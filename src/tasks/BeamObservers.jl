@@ -259,23 +259,55 @@ function _collect_spec_s!(out, hook::Union{ScheduledObserver,AbstractBeamObserve
     _kind_matches(:__probe__, K) && push!(out, (s[], 0.0, hook))
     return out
 end
+# A hook placed through a line (`LineEntry`): collected with the placement's
+# provenance segments (plan step 9, owner decision 17 (iii)), so the probe's
+# `path` names the lines enclosing it; the walker hands them over
+# (`_collect_placed_hook_s!`, Tasks.jl).
+function _collect_placed_hook_s!(out, hook::Union{ScheduledObserver,AbstractBeamObserver},
+                                 path, s, ::Val{K}) where {K}
+    _kind_matches(:__probe__, K) && push!(out, (s[], 0.0, (hook, path)))
+    return out
+end
 
 """
-Arc position of every in-line observer, keyed by the OBSERVER OBJECT
-(unwrapped from its ScheduledObserver), from one spec-line walk. Consumed
-through the `_ACTIVE_PROBE_S_MAP` scope during prepare, so the artifact bind
-can stamp the design's `s` attribute; task-hook observers are absent from
-the map and stamp nothing.
+    _line_probe_placements(elements, more...) -> IdDict
+
+The placement of every in-line observer, keyed by the OBSERVER OBJECT
+(unwrapped from its ScheduledObserver), from one spec-line walk per line: its
+arc position `s` and `lines`, the rendered names of the lines enclosing its
+placement (the `LineEntry.path` segments before its own, `RING/ARC1`, a
+repeated line with its index, `ARC1[2]`; `""` for a hook placed at the top of
+a task's tuple; plan step 9, owner decision 17 (iii)). Consumed through the
+`_ACTIVE_PROBE_S_MAP` scope during prepare, so the artifact bind can stamp the
+design's `s` attribute and the provenance `path` (`_active_probe_s`,
+`_active_probe_path`); task-hook observers are absent from the map and stamp
+neither.
 """
-function _line_probe_s_map(elements, more...)
-    d = IdDict{Any,Float64}()
+function _line_probe_placements(elements, more...)
+    d = IdDict{Any,NamedTuple{(:s, :lines),Tuple{Float64,String}}}()
     for line in (elements, more...)
         out = Tuple{Float64,Float64,Any}[]
         _collect_spec_s!(out, line, Ref(0.0), Val(:__probe__))
-        for (pos, _, hook) in out
+        for (pos, _, item) in out
+            hook, segments = item isa Tuple ? item : (item, nothing)
             obs = hook isa ScheduledObserver ? hook.observer : hook
-            d[obs] = pos
+            lines = segments === nothing || length(segments) <= 1 ? "" :
+                    _render_entry_path(segments[1:(end - 1)])
+            d[obs] = (s=pos, lines=lines)
         end
+    end
+    return d
+end
+
+"""
+Arc position of every in-line observer, keyed by the OBSERVER OBJECT
+(unwrapped from its ScheduledObserver), from one spec-line walk: the `s` of
+`_line_probe_placements`. Task-hook observers are absent from the map.
+"""
+function _line_probe_s_map(elements, more...)
+    d = IdDict{Any,Float64}()
+    for (obs, p) in _line_probe_placements(elements, more...)
+        d[obs] = p.s
     end
     return d
 end
@@ -1008,9 +1040,11 @@ function _bind_snapshot_probe!(observer::CoordinateSnapshotObserver, first_turn:
         "CoordinateSnapshotObserver(name=$(repr(observer.name))) is an " *
         "artifact view: the task must carry artifact=RunArtifact(...)"))
     observer.artifact_ref = art
+    # No `producer`: a snapshot writes its block per fire and batches nothing.
     observer.artifact_key = _ra_bind_probe!(art, "snapshot", observer.name,
                                             _SNAPSHOT_ARTIFACT_COLUMNS, first_turn;
-                                            s=_active_probe_s(observer))
+                                            s=_active_probe_s(observer),
+                                            path=_active_probe_path(observer))
     return nothing
 end
 
@@ -1125,10 +1159,14 @@ function _prepare_moment_observer!(observer::MomentObserver, schedule, turns,
         "MomentObserver(name=$(repr(observer.name))) is an artifact view: " *
         "the task must carry artifact=RunArtifact(...)"))
     observer.artifact_ref = art
+    # The observer joins the artifact's bound producers: its buffer batches
+    # rows under `capacity`, which a mid-run save flushes first (plan step 9).
     observer.artifact_key = _ra_bind_probe!(art, "moments", observer.name,
                                             observer.column_names,
                                             Int(first_turn);
-                                            s=_active_probe_s(observer))
+                                            s=_active_probe_s(observer),
+                                            path=_active_probe_path(observer),
+                                            producer=observer)
     # Buffering is the artifact's: one capacity for every producer.
     observer.buffer_capacity = art.capacity
     observer.buffer = Matrix{Float64}(undef, art.capacity,
@@ -1194,6 +1232,9 @@ function _scheduled_turns(schedule::AtTurns, turns, first_turn::Integer=0)
 end
 
 _scheduled_turns(schedule::PredicateSchedule, turns, first_turn::Integer=0) = nothing
+
+# A mid-run save's flush of this producer (`_ra_flush_producers!`, plan step 9).
+_ra_flush_producer!(observer::MomentObserver) = _flush_moment_observer!(observer)
 
 function _flush_moment_observer!(observer::MomentObserver)
     observer.buffer_length == 0 && return nothing

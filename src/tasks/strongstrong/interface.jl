@@ -841,12 +841,62 @@ function _strong_strong_collisions(line)
     _collect_strong_strong_collisions!(out, line)
     return out
 end
-_collect_strong_strong_collisions!(out, line::Union{Tuple,AbstractVector}) =
-    foreach(item -> _collect_strong_strong_collisions!(out, item), line)
-_collect_strong_strong_collisions!(out, entry::LineEntry) =
-    _collect_strong_strong_collisions!(out, getfield(entry, :spec))
-_collect_strong_strong_collisions!(out, item) =
-    item isa StrongStrongCollision ? (push!(out, item); nothing) : nothing
+
+"""
+    _strong_strong_collision_arcs(line) -> Vector{Tuple{Symbol,Float64}}
+
+Each collision marker of one line, in line order, with its arc length in that
+line (plan step 9, owner decision 17 (ii): the luminosity channel's `s_beam1`
+and `s_beam2`): the markers found by the walk the compile cuts the line by
+(`_strong_strong_collisions`' methods), the arc advanced over every other item
+by the one arc walker (`_collect_spec_s!`, matching no kind), so the markers
+are exactly the compile's and the arc exactly the probes'.
+"""
+function _strong_strong_collision_arcs(line)
+    out = Any[]
+    _collect_strong_strong_collisions!(out, line, Ref(0.0))
+    return Tuple{Symbol,Float64}[(c.label, s) for (c, s) in out]
+end
+_collect_strong_strong_collisions!(out, line::Union{Tuple,AbstractVector}, arc=nothing) =
+    foreach(item -> _collect_strong_strong_collisions!(out, item, arc), line)
+function _collect_strong_strong_collisions!(out, entry::LineEntry, arc=nothing)
+    spec = getfield(entry, :spec)
+    spec isa StrongStrongCollision && return _collect_strong_strong_collisions!(out, spec, arc)
+    _strong_strong_advance_arc!(arc, entry)
+    return nothing
+end
+function _collect_strong_strong_collisions!(out, item, arc=nothing)
+    if item isa StrongStrongCollision
+        push!(out, arc === nothing ? item : (item, arc[]))
+    else
+        _strong_strong_advance_arc!(arc, item)
+    end
+    return nothing
+end
+_strong_strong_advance_arc!(::Nothing, item) = nothing
+_strong_strong_advance_arc!(arc::Base.RefValue{Float64}, item) =
+    (_collect_spec_s!(Tuple{Float64,Float64,Any}[], item, arc, Val(:__arc_only__)); nothing)
+
+"""
+    _strong_strong_channel_attrs(task, labels) -> Vector{NamedTuple}
+
+Each strong-strong luminosity channel's own attributes (plan step 9, owner
+decision 17 (ii)), aligned with `labels` (the collision labels in the blocks'
+order): `(s_beam1 = ..., s_beam2 = ...)`, the collision marker's arc length in
+beam 1's and beam 2's line (`_strong_strong_collision_arcs`), stamped on the
+channel as `s_beam1` and `s_beam2`. The markers are the ones the compile cut
+each line by, matched by the compile already; a disagreement with `labels` is
+an internal error naming both.
+"""
+function _strong_strong_channel_attrs(task, labels)
+    a1 = _strong_strong_collision_arcs(task.line1)
+    a2 = _strong_strong_collision_arcs(task.line2)
+    want = Symbol.(labels)
+    (first.(a1) == want && first.(a2) == want) || error(
+        "the strong-strong luminosity channels $(want) are not the collision markers the arc " *
+        "walk finds in the two lines ($(first.(a1)), $(first.(a2)))")
+    return NamedTuple[(s_beam1=a1[i][2], s_beam2=a2[i][2]) for i in eachindex(labels)]
+end
 
 """
     _solver_in_beams_type(solver, beam1, beam2) -> Bool
@@ -3293,7 +3343,9 @@ as sugar): one HDF5 file per task -- THE output since the standalone files
 retired (text luminosity 2026-08-18; the path keywords 2026-08-17). It
 carries the per-collision luminosity channel on INDEPENDENT turn axes
 (per-IP schedules may disagree freely: each collision writes a row exactly
-when its own schedule evaluated), the named probe groups, and the
+when its own schedule evaluated), each stamped with the marker's arc length in
+each beam's line (`s_beam1`, `s_beam2`; read as `s = (beam_1 = ..., beam_2 =
+...)`, plan step 9), the named probe groups, and the
 per-execution ledger. `RunArtifact(path; append=true)` continues one file
 across `execute!` calls, tasks sharing the path, and process restarts, with
 replayed windows dropped per group and a collision-label mismatch refused.
@@ -4420,7 +4472,8 @@ function _execute_strong_strong_task!(
                               turn_modulation=prov, turn_modulation_columns=columns,
                               aperture_names=(beam_1=beam_apertures[1], beam_2=beam_apertures[2]),
                               task_kind=string(nameof(typeof(task))),
-                              machine=task.machine, machine_cache=task.machine_snapshot_cache)
+                              machine=task.machine, machine_cache=task.machine_snapshot_cache,
+                              channel_attrs=_strong_strong_channel_attrs(task, labels))
         # The window's `/beam_references` rows, one per beam (API migration stage 6, ruling 41).
         _ra_write_beam_references!(task.artifact,
             [_beam_reference_row((beam1, beam2)[which], which, _strong_strong_reference_source(task, which),
@@ -4440,7 +4493,7 @@ function _execute_strong_strong_task!(
         Base.ScopedValues.with(_ACTIVE_RUN_ARTIFACT => task.artifact,
                                _ACTIVE_PROBE_S_MAP =>
                                    (task.artifact === nothing ? nothing :
-                                    _line_probe_s_map(task.line1, task.line2))) do
+                                    _line_probe_placements(task.line1, task.line2))) do
             prepare_observers!(_line_observers(blocks1), _strong_strong_physics_line(blocks1);
                                turns=Int(turns), first_turn=Int(first_turn))
             prepare_observers!(_line_observers(blocks2), _strong_strong_physics_line(blocks2);

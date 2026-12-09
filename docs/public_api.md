@@ -574,8 +574,10 @@ first_second = read(moments; orders = 1:2)
 names = column_names(moments)
 
 out = TaskOutput("result/pic_hcc.h5")
-read(out)                                 # recursive contents: columns/rows/s per group
-read(out, :luminosity; name = "ip")       # one collision's (turn, value)
+read(out)                                 # recursive contents: columns/rows/s(/path) per group
+read(out, :luminosity; name = "ip")       # one collision's (turn, value, s); s = (beam_1 = ..., beam_2 = ...)
+read(out, :luminosity; name = "GSB")      # a weak-strong channel, by its strong-beam element's name; s its centre
+read(out, :moments; name = "proton").path # a line-placed probe's provenance, e.g. "RING/ARC1/proton"
 read(out, :moments; name = "proton", column = Moment(; x = 1))
 read(out, :moments; name = "proton", orders = 1:2)   # selection, MomentObserver rules
 read(out, :bpm; name = "BPM_07", column = :x)
@@ -603,6 +605,29 @@ read(MomentOutput(art; name = "proton"))
 save_run_artifact(art)                             # the image to result/pic_hcc.h5, byte for byte
 save_run_artifact(art, "elsewhere.h5")             # or to another path
 ```
+
+A save called while the run is live -- from an observer, a hook or other
+code -- is complete up to its turn (plan step 9, owner decision 17 of
+2026-12-05): it first flushes every producer that batches rows under
+`capacity` (the luminosity channels, the turn-modulation series, the moment
+observers' and the artifact-mode BPMs' rows), each through its own flush so
+its cursor moves with it, and stamps the ledger's `current_turn`; the run's
+own rows and its finished artifact are those of a run without the save.
+Before, a mid-run save held the flushed rows only.
+
+Since the same step a weak-strong luminosity channel is labelled by its
+strong-beam element's own `name` (`<name>[k]` for the k-th of several sharing
+one; the positional `strong_beam_<i>` for an element without a name or with
+one that cannot be an HDF5 group name -- empty, `"."`, or containing `/`; a
+file written with the positional labels is continued under them, with one
+`@info` naming the mapping), and the `:tracking_output` receipt's `channels`
+lists the labels applied. Each luminosity channel carries its arc position
+(`s`: the weak-strong strong-beam element's centre; `s = (beam_1, beam_2)`:
+the strong-strong collision marker in each line; `nothing` on an older file),
+and a line-placed probe its provenance `path` beside `s` (the enclosing lines
+from the root down ending in its own `name`, `RING/ARC1[2]/IP6` for a probe in
+the second `ARC1`; `nothing` for a task hook). `path` is the probe protocol's
+attribute, so a probe's own `attrs` may not use the name.
 
 Moment names are canonical strings such as `m100000`; if any exponent is
 multi-digit, separator form is used, such as `m10_0_0_0_0_0`. The execution

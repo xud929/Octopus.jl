@@ -295,9 +295,11 @@ carry `collision_markers`, the count.
 `artifact` attaches the task's [`RunArtifact`](@ref) — the one-HDF5-per-task
 sink (`docs/design/run_artifact.md`), the same one `StrongStrongTask` takes.
 A bare path string is sugar for `RunArtifact(path)`. It carries the
-per-strong-beam luminosity channel (`/luminosity/strong_beam_<i>`, read back
-with `read(TaskOutput(path), :luminosity)`), the `/losses` group, the
-execution ledger,
+per-strong-beam luminosity channel (`/luminosity/<label>`, read back with
+`read(TaskOutput(path), :luminosity)`: the strong-beam element's own `name`,
+`<name>[k]` for the k-th of several sharing one, the positional
+`strong_beam_<i>` for an element without a usable name, and its centre arc
+length as `s`; plan step 9), the `/losses` group, the execution ledger,
 and every named probe view (`MomentObserver(; name=...)`,
 `CoordinateSnapshotObserver(; name=...)`, `BPMObserver(...; artifact=true)`)
 placed in the line or hooks.
@@ -481,12 +483,15 @@ tracking_task_option_schema() = (
         supported_backends=(CPUThreadsBackend,)),
     artifact=ConfigurationOptionMeta(Union{Nothing,RunArtifact}, nothing,
         "The run artifact (docs/design/run_artifact.md): one HDF5 file per task " *
-        "carrying the per-strong-beam luminosity channel (/luminosity/strong_beam_<i>) " *
-        "on independent turn axes, the /losses group, the per-execution ledger and " *
+        "carrying the per-strong-beam luminosity channel (/luminosity/<label>: the " *
+        "strong-beam element's own name, <name>[k] for the k-th of several sharing one, " *
+        "the positional strong_beam_<i> without a usable name; its centre arc length " *
+        "stamped as s) on independent turn axes, the /losses group, the per-execution ledger and " *
         "every named probe view; a bare path is constructor sugar, the same sink " *
         "StrongStrongTask takes. Read it back with read(TaskOutput(path), kind; ...). " *
         "The :tracking_output receipt carries the path and the channel labels the " *
-        "artifact opened with; the artifact's own options (append, capacity, " *
+        "artifact opened with, as applied (a continued file written with the positional " *
+        "labels keeps them); the artifact's own options (append, capacity, " *
         "record_turn_modulation) are carried as resolved by the :run_artifact_output " *
         "receipt its prepare records.";
         category=:output, consumer=:tracking_output),
@@ -1028,8 +1033,11 @@ function _collect_spec_s!(out, entry::LineEntry, s, Kv::Val{K}) where {K}
     # audit (F-75) the placement fell through to the length advance below, the
     # probe arm never saw a hook placed through `BeamLine`, and every probe
     # view of a `BeamLine`-built lattice was written without its `s` (probe
-    # map size 0 against 1 for the flat tuple of the same line).
-    spec isa AbstractElementSpec || return _collect_spec_s!(out, spec, s, Kv)
+    # map size 0 against 1 for the flat tuple of the same line). Forwarded
+    # with the placement's provenance segments since plan step 9 (owner
+    # decision 17 (iii)): the probe arm stamps the probe's `path` from them;
+    # every other arm ignores them (`_collect_placed_hook_s!` below).
+    spec isa AbstractElementSpec || return _collect_placed_hook_s!(out, spec, getfield(entry, :path), s, Kv)
     spec isa ElementSpec &&
         _kind_matches(kind(spec), K) &&
         push!(out, (s[], _placement_length(entry), entry))
@@ -1043,6 +1051,103 @@ function _collect_spec_s!(out, element, s, ::Val)
     element isa AbstractElementSpec && (s[] += _placement_length(element))
     return out
 end
+# A non-spec placement forwarded from a `LineEntry` with its provenance
+# segments (`entry.path`): the bare object to every arm but the probe's, which
+# keeps the segments for the probe's `path` (src/tasks/BeamObservers.jl).
+_collect_placed_hook_s!(out, hook, path, s, K::Val) = _collect_spec_s!(out, hook, s, K)
+# The strong-beam arm (plan step 9, owner decision 17 (ii) and (iv)): a
+# compiled strong beam handed to a task as a runtime object -- a bare
+# `GaussianStrongBeam`, or a runtime wrapper holding one -- is collected under
+# the strong beam's kind, in the order `_collect_strong_beams!` reads it (the
+# same walk `_strong_beams_of` takes), at the arc it sits; a runtime object
+# advances nothing, the walker's contract for every non-spec. The specs are
+# collected by the kind arms above.
+function _collect_spec_s!(out, element::AbstractTrackOp, s, ::Val{K}) where {K}
+    if _kind_matches(:gaussian_strong_beam, K)
+        for beam in _collect_strong_beams!(Any[], element)
+            push!(out, (s[], 0.0, beam))
+        end
+    end
+    return out
+end
+
+"""
+    _weak_strong_channels(elements, strong_beams) -> NamedTuple
+
+The luminosity channels of a weak-strong task (plan step 9, owner decision 17
+of 2026-12-05, items (ii) and (iv)): one per compiled strong beam of
+`strong_beams` (`_strong_beams_of`, line order), each found by the ONE arc walk
+the probes use (`_collect_spec_s!` under the strong beam's kind, the
+`AbstractTrackOp` arm above collecting a compiled one) in the same order --
+checked equal, count and kind, so a channel can never take another element's
+name or position. Returns
+
+- `labels`: the strong-beam element's own `name` (the spec's, never the kind's
+  default path label); the k-th of several channels sharing a name
+  `<name>[k]`; the positional `strong_beam_<i>` for an element without a name
+  or whose name cannot be an HDF5 group name (empty, `"."`, or containing `/`);
+  if the labels so built are not unique (a name spelling another channel's
+  label), every channel takes its positional label, with one warning naming
+  the clash;
+- `positional`: the positional labels `strong_beam_<i>`, which a continued file
+  written before the channels were named keeps (`prepare_run_artifact!`'s
+  `positional_labels`);
+- `attrs`: `(s = <centre>,)` per channel, the element's entry arc length plus
+  half its placement length, stamped on the channel as `s`.
+"""
+function _weak_strong_channels(elements, strong_beams)
+    found = Tuple{Float64,Float64,Any}[]
+    _collect_spec_s!(found, elements, Ref(0.0), Val(:gaussian_strong_beam))
+    n = length(strong_beams)
+    walked = Symbol[_ws_channel_kind(f[3]) for f in found]
+    compiled = Symbol[_ws_channel_kind(b) for b in strong_beams]
+    walked == compiled || error(
+        "the weak-strong luminosity channels: the arc walk over the task's line found the strong " *
+        "beams $(walked) and the compiled line holds $(compiled); the two walks disagree, so no " *
+        "channel could be given its element's name and position")
+    positional = [string("strong_beam_", i) for i in 1:n]
+    names = Union{Nothing,String}[_ws_channel_name(f[3]) for f in found]
+    counts = Dict{String,Int}()
+    for nm in names
+        nm === nothing || (counts[nm] = get(counts, nm, 0) + 1)
+    end
+    seen = Dict{String,Int}()
+    labels = Vector{String}(undef, n)
+    for i in 1:n
+        nm = names[i]
+        if nm === nothing
+            labels[i] = positional[i]
+        elseif counts[nm] > 1
+            k = seen[nm] = get(seen, nm, 0) + 1
+            labels[i] = string(nm, "[", k, "]")
+        else
+            labels[i] = nm
+        end
+    end
+    if !allunique(labels)
+        @warn "the weak-strong luminosity channels: the element-name labels $(labels) are not " *
+              "unique (a strong beam's name spells another channel's label); every channel " *
+              "takes its positional label" positional
+        copyto!(labels, positional)
+    end
+    attrs = NamedTuple[(s=f[1] + f[2] / 2,) for f in found]
+    return (labels=labels, positional=positional, attrs=attrs)
+end
+_ws_channel_kind(entry::LineEntry) = _ws_channel_kind(getfield(entry, :spec))
+_ws_channel_kind(::ElementSpec{K}) where {K} = K
+_ws_channel_kind(::GaussianStrongBeam) = :gaussian_strong_beam
+_ws_channel_kind(::ThinStrongBeam) = :thin_strong_beam
+_ws_channel_kind(x) = Symbol(nameof(typeof(x)))
+# The element's own name as a channel label, `nothing` when it has none or it
+# cannot be an HDF5 group name: a compiled strong beam carries no name.
+_ws_channel_name(entry::LineEntry) = _ws_channel_name(getfield(entry, :spec))
+function _ws_channel_name(spec::ElementSpec)
+    nm = getparam(spec, :name, nothing)
+    nm isa AbstractString || return nothing
+    (isempty(nm) || nm == "." || occursin('/', nm)) && return nothing
+    return String(nm)
+end
+_ws_channel_name(x) = nothing
 
 """
 Attach the shared record and the lattice-order id to every aperture in the line.
@@ -2247,11 +2352,16 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     # window's; the window's receipt follows the per-run receipts.
     ramp = _reference_ramp_of(runtime_entries)
     ramp === nothing || _check_reference_ramp_run(ramp, task, first_turn)
-    # Per-strong-beam luminosity channel labels are positional; the element
-    # `name` will take over when runtime elements carry it. Computed once for
-    # the prepare and the output receipt below; `nothing` without an artifact.
-    labels = art === nothing ? nothing :
-             [string("strong_beam_", i) for i in eachindex(strong_beams)]
+    # The per-strong-beam luminosity channels (plan step 9, owner decision 17):
+    # labelled by the strong-beam element's own name where it has one (the
+    # positional `strong_beam_<i>` otherwise), each with its element's centre
+    # arc length `s`, from the one arc walk checked against `strong_beams`
+    # (`_weak_strong_channels`). Computed once for the prepare, the push loop
+    # and the output receipt below; the prepare rewrites `labels` in place to
+    # the positional labels a continued file written before kept. `nothing`
+    # without an artifact.
+    channels = art === nothing ? nothing : _weak_strong_channels(task.elements, strong_beams)
+    labels = channels === nothing ? nothing : channels.labels
     if art !== nothing
         # The artifact opens BEFORE the observers prepare, because named probes
         # bind to it during their prepare through the active-artifact scope.
@@ -2270,7 +2380,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                               turn_modulation_columns=_turn_modulation_columns!(Any[], runtime_elems),
                               aperture_names=record === nothing ? String[] : aperture_names(record),
                               task_kind=string(nameof(typeof(task))),
-                              machine=task.machine, machine_cache=task.machine_snapshot_cache)
+                              machine=task.machine, machine_cache=task.machine_snapshot_cache,
+                              channel_attrs=channels.attrs, positional_labels=channels.positional)
         # The window's `/beam_references` row (API migration stage 6, ruling 41): the executing beam's
         # references as the window starts, the design reference the task's machine saves for its lattice,
         # and the source of the reference's motion; completed by the success path.
@@ -2281,7 +2392,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
     Base.ScopedValues.with(_ACTIVE_RUN_ARTIFACT => art,
                            _ACTIVE_PROBE_S_MAP =>
                                (art === nothing ? nothing :
-                                _line_probe_s_map(task.elements))) do
+                                _line_probe_placements(task.elements))) do
         prepare_observers!(task.observers, runtime_elems; turns=turns, first_turn=first_turn)
         prepare_line_observers!(runtime_entries; turns=turns, first_turn=first_turn)
     end
@@ -2468,18 +2579,25 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 foreign_move |= before != settled_epoch
                 settled_epoch = after
             end
-            run_observers!(task.observers, ctx, rep)
+            # The turn's luminosity rows BEFORE the task-level observers (plan
+            # step 9, owner decision 17 (i)): the values were stored while the
+            # strong beams tracked, so an observer of this turn -- one calling
+            # `save_run_artifact` among them -- finds every product of the turn
+            # pushed; until then the rows followed the observers, and a save
+            # from an observer at turn k held the luminosity through k - 1.
             if art !== nothing
                 for (i, elem) in enumerate(live_beams)
                     lum = luminosity(elem, ctx, rep)
                     # The positive filter, per element (carried over
                     # from the retired text observer): a strong beam whose
                     # luminosity diagnostic is off reports 0.0 and gets no
-                    # row on its axis.
-                    lum > 0.0 && push_luminosity!(art, string("strong_beam_", i),
+                    # row on its axis. The channel's label as the prepare
+                    # applied it (`_weak_strong_channels`).
+                    lum > 0.0 && push_luminosity!(art, (labels::Vector{String})[i],
                                                   turn, Float64(lum))
                 end
             end
+            run_observers!(task.observers, ctx, rep)
             reset_state === nothing || _finish_reset_trial!(
                 reset_state.ledger, rep, task.loss_record[], art;
                 completed=true, folded=true,

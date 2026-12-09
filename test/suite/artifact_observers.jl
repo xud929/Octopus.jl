@@ -57,6 +57,16 @@ Octopus.finalize_observer!(::ThrowingFinalizeObserver) = error("finalize failure
 struct ReseedGlobalRNGAction <: Octopus.AbstractBeamAction end
 Octopus.apply_action!(::ReseedGlobalRNGAction, ctx, rep) =
     (set_global_rng!(seed=999); nothing)
+# Mid-run checkpoint for the plan-step-9 testset (owner decision 17 (i)):
+# saves the in-memory artifact it holds to `path` at one turn, from inside the
+# run, as a user's checkpoint observer would.
+struct SaveArtifactAtTurn <: Octopus.AbstractBeamObserver
+    art::RunArtifact
+    at::Int64
+    path::String
+end
+Octopus.observe!(o::SaveArtifactAtTurn, ctx::Octopus.TrackingContext, rep) =
+    (ctx.turn == o.at && save_run_artifact(o.art, o.path); nothing)
 @testset "Observer finalizers, BPM noise keys, and the schedule planner" begin
     # T7: one throwing finalizer must not strand the others -- a finalizer is
     # where buffered measurements reach disk. The first error still surfaces.
@@ -4429,5 +4439,330 @@ end
     root = pkgdir(Octopus)
     for doc in ("docs/design/run_artifact.md", "docs/public_api.md")
         @test occursin("`source_beam`", read(joinpath(root, doc), String))
+    end
+end
+
+@testset "A mid-run save_run_artifact flushes every producer first: the checkpoint holds every product through its turn and the run's own artifact is unchanged (plan step 9, owner decision 17 (i))" begin
+    # docs/design/run_artifact.md, the plan-step-9 addendum (i). Every row
+    # producer here batches under a `capacity` larger than the run, so before
+    # the fix nothing but the ledger row had reached the image when an
+    # observer saved it at turn k: on 4fbd578 the checkpoint held zero rows of
+    # the luminosity, the moments, the BPM and the turn-modulation series, and
+    # its ledger said turn -1. The fixtures: the turn-modulation record's crab
+    # line (series recorded), a strong beam wide enough to report a
+    # luminosity row every turn, a line-placed moment observer and an
+    # artifact-mode BPM; the save is a task-level observer.
+    mktempdir() do dir
+        H = Octopus.HDF5
+        crab = ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), strengthY=(0.0, 5.0e-4), phase=(0.1, 0.2),
+                                     phase_noise=(WhiteNoise(1.0e-2), PinkNoise(2.0e-3; octaves=4)),
+                                     strength_noise=(nothing, TurnTable(collect(0.001:0.001:0.012); name="ck_amp")))
+        disp = CrabDispersionSpec{Float64}(zeta1=0.1)
+        sb = GaussianStrongBeamSpec(; kbb=1.0e-6, beta=(1.0, 1.0), sigma=(1.0e-1, 1.0e-1), klum=1.0, ns=1)
+        tail() = (disp, sb, DriftSpec(L=1.0), ScheduledObserver(MomentObserver(; name="m", orders=1)),
+                  ScheduledObserver(BPMObserver("b"; artifact=true)))
+        mkp() = Phase6DRep([1.0e-4, -2.0e-4], [0.0, 0.0], [3.0e-5, 0.0], [0.0, 0.0], [1.0e-2, -1.0e-2], [0.0, 0.0])
+        turns, k = 5, 2
+        function run(art, line=(crab, tail()...); hooks=())
+            set_global_rng!(seed=0x5eed, method=:philox)
+            execute!(TrackingTask(line; hooks=hooks, artifact=art), mkp(); turns=turns)
+            return art
+        end
+        mem(name) = RunArtifact(joinpath(dir, name); storage=:memory, capacity=64, record_turn_modulation=true)
+        keys3 = ("luminosity/strong_beam_1", "moments/m", "bpm/b")
+        cursors(h) = [(Octopus._ra_get_attr(h[key], "rows_valid", -1), Octopus._ra_get_attr(h[key], "rows_valid_through_turn", -1))
+                      for key in keys3]
+        series(src) = [s.series for s in only(only(turn_modulation_provenance(src)).elements).slots]
+        columns(t) = (; (c => v for (c, v) in pairs(t) if v isa AbstractVector)...)   # the BPM's attrs carry its own rng_id
+
+        # (a) The checkpoint an observer saved at turn k: every product's rows
+        # through turn k, each cursor moved with its rows, the ledger at k.
+        pck = joinpath(dir, "checkpoint.h5")
+        am = mem("mem.h5")
+        run(am; hooks=(ScheduledObserver(SaveArtifactAtTurn(am, k, pck)),))
+        ck = TaskOutput(pck)
+        @test read(ck, :luminosity; name="strong_beam_1").turn == collect(0:k)       # was Int64[]
+        @test read(ck, :moments; name="m").turn == collect(0.0:k)                    # was Float64[]
+        @test read(ck, :bpm; name="b").turn == collect(0.0:k)                        # was Float64[]
+        @test H.h5open(f -> size(f["turn_modulation/1/1/series"], 1), pck, "r") == k + 1   # was 0
+        @test H.h5open(cursors, pck, "r") == fill((k + 1, k), 3)                     # was [(-1, -2147483648), ...]
+        @test read(ck, :execution).current_turn == [k]                               # was [-1]
+        @test read(ck, :luminosity; name="strong_beam_1").value ==
+              read(TaskOutput(am), :luminosity; name="strong_beam_1").value[1:min(end, k + 1)]
+
+        # (b) The run's own artifact after the run equals a run without the
+        # save, in memory and on file: every product's rows and values, each
+        # cursor, the series and the ledger's window (only the batched
+        # datasets' chunk boundaries may differ).
+        aref = run(mem("ref.h5"))
+        pfile = joinpath(dir, "file.h5")
+        run(RunArtifact(pfile; capacity=64, record_turn_modulation=true))
+        got = TaskOutput(am)
+        for (ref, src) in ((TaskOutput(aref), aref), (TaskOutput(pfile), pfile))
+            @test read(got, :luminosity) == read(ref, :luminosity)
+            @test read(got, :moments; name="m") == read(ref, :moments; name="m")
+            @test columns(read(got, :bpm; name="b")) == columns(read(ref, :bpm; name="b"))
+            @test series(am) == series(src)
+            @test all(read(got)[kind] == read(ref)[kind] for kind in ("luminosity", "moments", "bpm"))
+            @test read(got, :execution).current_turn == read(ref, :execution).current_turn == [turns - 1]
+        end
+        @test cursors(am.image) == cursors(aref.image) == H.h5open(cursors, pfile, "r") == fill((turns, turns - 1), 3)
+        @test all(length(s) == turns for s in series(am))
+
+        # (c) A save from a line-placed hook inside a turn finds that turn's
+        # modulation values half-recorded: the complete turns are written, the
+        # turn in flight stays for its own end of turn, and the run's series
+        # is unchanged (never a misaligned row).
+        pmid = joinpath(dir, "midturn.h5")
+        amid = mem("mid.h5")
+        run(amid, (crab, ScheduledObserver(SaveArtifactAtTurn(amid, k, pmid)), tail()...))
+        @test H.h5open(f -> size(f["turn_modulation/1/1/series"], 1), pmid, "r") == k        # was 0
+        @test series(amid) == series(aref)
+
+        # (d) The strong-strong task: a line observer after the collision saves
+        # at turn 1; the checkpoint holds the collision's luminosity and the
+        # line's moments through turn 1, and the finished artifact equals a
+        # run without the save.
+        drift = DriftSpec(L=1.0)
+        rid = Octopus.next_rng_id!() + 3_200_000
+        mkb(rng_id, charge, mc2, E0) = begin
+            set_global_rng!(seed=5, method=:philox)
+            Beam(64, CPUThreadsExecutionPolicy(), Float64;
+                 beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                 emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0, rng_id=rng_id,
+                 charge=charge, mc2=mc2, E0=E0, npart=1.0e10)
+        end
+        ip = StrongStrongCollision(:ip)
+        function run_ss(art; save=())
+            b1, b2 = mkb(rid + 1, -1.0, EMASS_EV, 10.0e9), mkb(rid + 2, 1.0, PMASS_EV, 275.0e9)
+            line1 = (ip, drift, ScheduledObserver(MomentObserver(; name="m1", orders=1)), save...)
+            execute!(StrongStrongTask(line1, (ip, drift); artifact=art), b1, b2; turns=3)
+            return art
+        end
+        pss_ck = joinpath(dir, "ss_checkpoint.h5")
+        ass = RunArtifact(joinpath(dir, "ss.h5"); storage=:memory, capacity=64)
+        run_ss(ass; save=(ScheduledObserver(SaveArtifactAtTurn(ass, 1, pss_ck)),))
+        @test read(TaskOutput(pss_ck), :luminosity; name="ip").turn == [0, 1]        # was Int64[]
+        @test read(TaskOutput(pss_ck), :moments; name="m1").turn == [0.0, 1.0]       # was Float64[]
+        @test read(TaskOutput(pss_ck), :execution).current_turn == [1]               # was [-1]
+        aref_ss = run_ss(RunArtifact(joinpath(dir, "ss_ref.h5"); storage=:memory, capacity=64))
+        @test read(TaskOutput(ass), :luminosity) == read(TaskOutput(aref_ss), :luminosity)
+        @test read(TaskOutput(ass), :moments; name="m1") == read(TaskOutput(aref_ss), :moments; name="m1")
+        @test read(TaskOutput(ass))["luminosity"] == read(TaskOutput(aref_ss))["luminosity"]
+        @test read(TaskOutput(ass), :luminosity; name="ip").turn == [0, 1, 2]
+
+        # (e) Outside a live window the save writes the image as it stands, and
+        # the artifact holds no bound producer between windows.
+        @test isempty(am.bound_producers) && isempty(ass.bound_producers)
+        @test save_run_artifact(am, joinpath(dir, "after.h5")) == joinpath(dir, "after.h5")
+        @test read(TaskOutput(joinpath(dir, "after.h5")), :moments; name="m") == read(got, :moments; name="m")
+    end
+end
+
+@testset "Luminosity channels carry their arc position: a weak-strong channel its strong-beam element's centre, a strong-strong channel the marker's in each line, re-stamped on a continuation, read back, nothing on an older file (plan step 9, owner decision 17 (ii))" begin
+    # docs/design/run_artifact.md, the plan-step-9 addendum (ii); F-64 of the
+    # 2026-10-18 audit, documented as unstamped by fix batch 4a and reversed by
+    # the owner on 2026-12-05. On 4fbd578 no channel carried an `s` and the
+    # readers had no `s` field.
+    mktempdir() do dir
+        H = Octopus.HDF5
+        sb = GaussianStrongBeamSpec(; kbb=1.0e-6, beta=(1.0, 1.0), sigma=(1.0e-1, 1.0e-1), klum=1.0, ns=1)
+        axis() = Phase6DRep(zeros(1), zeros(1), zeros(1), zeros(1), zeros(1), zeros(1))
+        lumattrs(p, label) = H.h5open(p, "r") do f
+            a = H.attributes(f["luminosity/" * label])
+            Dict(String(n) => read(a[n]) for n in keys(a))
+        end
+        s_of(p, label) = (r = read(TaskOutput(p), :luminosity; name=label); haskey(r, :s) ? r.s : :no_field)
+        # (a) Weak-strong, elements before it: two strong beams at 1.5 and 3.5 m.
+        pw = joinpath(dir, "ws.h5")
+        execute!(TrackingTask((DriftSpec(L=1.5), sb, DriftSpec(L=2.0), sb, DriftSpec(L=1.0));
+                              artifact=RunArtifact(pw; append=true)), axis(); turns=2)
+        @test get(lumattrs(pw, "strong_beam_1"), "s", nothing) == 1.5                # was nothing
+        @test get(lumattrs(pw, "strong_beam_2"), "s", nothing) == 3.5
+        @test s_of(pw, "strong_beam_1") == 1.5                                       # was :no_field
+        @test read(TaskOutput(pw), :luminosity)["strong_beam_2"].s == 3.5
+        @test get(read(TaskOutput(pw))["luminosity"]["strong_beam_1"], :s, :no_field) == 1.5
+        # (b) Through a wrapper `_strong_beams_of` walks: the strong beam inside
+        # a misaligned sub-line (a MisalignedElement around a CompositeLine),
+        # recorded on the fused route.
+        cryo = BeamLine("CRYO", DriftSpec(L=0.5), sb; x_offset=1.0e-9)
+        pc = joinpath(dir, "cryo.h5")
+        tcryo = TrackingTask((DriftSpec(L=1.0), cryo, DriftSpec(L=1.0)); artifact=RunArtifact(pc), luminosity_tracking=:fused)
+        execute!(tcryo, axis(); turns=1)
+        @test Octopus._count_hidden_strong_beams(Octopus._physics_line(tcryo.runtime_entries_cache[][1])) == 1
+        @test s_of(pc, "strong_beam_1") == 1.5
+        # (c) Re-stamped on a continuation: the same channels, their elements
+        # moved by a longer drift ahead of them.
+        execute!(TrackingTask((DriftSpec(L=2.5), sb, DriftSpec(L=2.0), sb, DriftSpec(L=1.0));
+                              artifact=RunArtifact(pw; append=true)), axis(); turns=2, start_turn=2)
+        @test s_of(pw, "strong_beam_1") == 2.5 && s_of(pw, "strong_beam_2") == 4.5
+        @test read(TaskOutput(pw), :luminosity; name="strong_beam_1").turn == [0, 1, 2, 3]
+        # (d) Strong-strong: the marker at 1 m in beam 1's line and 3 m in beam
+        # 2's (built through BeamLine, so the marker is a LineEntry), stamped
+        # as `s_beam1` and `s_beam2` and read as one pair; re-stamped when the
+        # marker moves in a continuation.
+        mkb() = Beam(64, CPUThreadsExecutionPolicy(), Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                     emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+                     charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.0e10)
+        ip = StrongStrongCollision(:ip)
+        line2 = BeamLine("B2", DriftSpec(L=3.0), ip, DriftSpec(L=1.0))
+        pss = joinpath(dir, "ss.h5")
+        execute!(StrongStrongTask((DriftSpec(L=1.0), ip, DriftSpec(L=2.0)), line2; artifact=RunArtifact(pss; append=true)),
+                 mkb(), mkb(); turns=1)
+        a = lumattrs(pss, "ip")
+        @test get(a, "s_beam1", nothing) == 1.0 && get(a, "s_beam2", nothing) == 3.0 && !haskey(a, "s")   # was neither
+        @test s_of(pss, "ip") == (beam_1=1.0, beam_2=3.0)
+        @test get(read(TaskOutput(pss))["luminosity"]["ip"], :s, :no_field) == (beam_1=1.0, beam_2=3.0)
+        execute!(StrongStrongTask((DriftSpec(L=0.5), ip, DriftSpec(L=2.5)), line2; artifact=RunArtifact(pss; append=true)),
+                 mkb(), mkb(); turns=1, start_turn=1)
+        @test s_of(pss, "ip") == (beam_1=0.5, beam_2=3.0)
+        @test read(TaskOutput(pss), :luminosity; name="ip").turn == [0, 1]
+        # (e) A file written before the channels carried it reads `nothing`,
+        # its rows as before.
+        # (Each attribute is (re)written first, so the delete runs on the
+        # unfixed tree too, where none was stamped.)
+        H.h5open(pw, "r+") do f
+            Octopus._ra_set_attr!(f["luminosity/strong_beam_1"], "s", 0.0)
+            H.delete_attribute(f["luminosity/strong_beam_1"], "s")
+        end
+        H.h5open(pss, "r+") do f
+            for n in ("s_beam1", "s_beam2")
+                Octopus._ra_set_attr!(f["luminosity/ip"], n, 0.0)
+                H.delete_attribute(f["luminosity/ip"], n)
+            end
+        end
+        @test s_of(pw, "strong_beam_1") === nothing                                  # was :no_field
+        @test get(read(TaskOutput(pw))["luminosity"]["strong_beam_1"], :s, :no_field) === nothing
+        @test read(TaskOutput(pw), :luminosity; name="strong_beam_1").turn == [0, 1, 2, 3]
+        @test s_of(pss, "ip") === nothing
+    end
+end
+
+@testset "Line-placed probes carry a provenance path: the enclosing lines from the root down ending in the probe's name, a repeated line with its index; a task hook carries none; `path` is the protocol's (plan step 9, owner decision 17 (iii))" begin
+    # docs/design/run_artifact.md, the plan-step-9 addendum (iii); the path
+    # rendering is the placement's own (`LineEntry.path`, `_render_entry_path`:
+    # an ordinal 1 bare, a repeat `ARC1[2]`), the probe's own name in place of
+    # its placement's kind label. On 4fbd578 the probe groups carried no `path`
+    # and the reader had no field for it.
+    mktempdir() do dir
+        H = Octopus.HDF5
+        rep() = Phase6DRep([1.0e-4], [0.0], [1.0e-4], [0.0], [0.0], [0.0])
+        d(L) = DriftSpec(L=L)
+        ring = BeamLine("RING", d(1.0),
+                        BeamLine("ARC1", d(0.5), ScheduledObserver(MomentObserver(; name="IP6", orders=1))),
+                        BeamLine("ARC1", d(0.25), ScheduledObserver(BPMObserver("P2"; artifact=true)),
+                                 ScheduledObserver(CoordinateSnapshotObserver(; name="S", npart=1))),
+                        d(1.0), ScheduledObserver(MomentObserver(; name="TOP", orders=1)))
+        p = joinpath(dir, "ring.h5")
+        execute!(TrackingTask(ring; hooks=(ScheduledObserver(MomentObserver(; name="HOOK", orders=1)),), artifact=p),
+                 rep(); turns=2)
+        out = TaskOutput(p)
+        path_of(kind, name) = (r = read(out, kind; name=name); haskey(r, :path) ? r.path : :no_field)
+        @test path_of(:moments, "IP6") == "RING/ARC1/IP6"                            # was :no_field
+        @test path_of(:bpm, "P2") == "RING/ARC1[2]/P2"
+        @test path_of(:snapshot, "S") == "RING/ARC1[2]/S"
+        @test path_of(:moments, "TOP") == "RING/TOP"
+        @test read(out, :moments; name="IP6").s == 1.5 && read(out, :bpm; name="P2").s == 1.75
+        # A task hook has no placement: no path, as it has no `s`.
+        @test path_of(:moments, "HOOK") === nothing && read(out, :moments; name="HOOK").s === nothing
+        H.h5open(p, "r") do f
+            @test Octopus._ra_get_attr(f["moments/IP6"], "path", nothing) == "RING/ARC1/IP6"
+            @test !haskey(H.attributes(f["moments/HOOK"]), "path")
+        end
+        # Provenance beside `s`, not one of the probe's own attributes; the
+        # table of contents lists it where stamped, as it lists `s`.
+        @test !haskey(read(out, :moments; name="IP6").attrs, :path) && !haskey(read(out, :bpm; name="P2").attrs, :path)
+        toc = read(out)
+        @test get(toc["moments"]["IP6"], :path, nothing) == "RING/ARC1/IP6"
+        @test get(toc["bpm"]["P2"], :path, nothing) == "RING/ARC1[2]/P2"
+        @test !haskey(toc["moments"]["HOOK"], :path)
+        # A probe at the top of a task's tuple has no enclosing line: its name.
+        pt = joinpath(dir, "tuple.h5")
+        execute!(TrackingTask((d(1.0), ScheduledObserver(MomentObserver(; name="T", orders=1))); artifact=pt), rep(); turns=1)
+        @test (r = read(TaskOutput(pt), :moments; name="T"); haskey(r, :path) ? r.path : :no_field) == "T"
+        # A strong-strong line's probe: its own line's path.
+        ip = StrongStrongCollision(:ip)
+        mkb() = Beam(64, CPUThreadsExecutionPolicy(), Float64; beta=(0.55, 0.056, 12.7), alpha=(0.0, 0.0, 0.0),
+                     emit=(106.0e-6, 9.5e-6, 7.0e-3) .^ 2 ./ (0.55, 0.056, 12.7), cutoff=5.0,
+                     charge=1.0, mc2=PMASS_EV, E0=275.0e9, npart=1.0e10)
+        pss = joinpath(dir, "ss.h5")
+        execute!(StrongStrongTask(BeamLine("B1", ip, d(1.0), BeamLine("ARC", d(1.0), ScheduledObserver(MomentObserver(; name="Q", orders=1)))),
+                                  (ip, d(1.0)); artifact=pss), mkb(), mkb(); turns=1)
+        rq = read(TaskOutput(pss), :moments; name="Q")
+        @test (haskey(rq, :path) ? rq.path : :no_field) == "B1/ARC/Q" && rq.s == 2.0
+        # `path` joined the names the probe protocol owns: a probe's own
+        # attribute of that name is refused by name (before anything opens).
+        err = try
+            Octopus._ra_bind_probe!(RunArtifact(joinpath(dir, "x.h5")), "bpm", "x", ["turn", "x", "y"], 0; attrs=(path="mine",))
+            "did not throw"
+        catch e
+            sprint(showerror, e)
+        end
+        @test occursin("declares attributes path", err) && occursin("probe protocol owns", err)   # was "needs an open run artifact"
+    end
+end
+
+@testset "Weak-strong luminosity channels are labelled by element name: a shared name indexed, an unnamed or unusable name positional, the receipt lists the labels applied, a positional file continued under its labels, a renamed line refused (plan step 9, owner decision 17 (iv))" begin
+    # docs/design/run_artifact.md, the plan-step-9 addendum (iv). On 4fbd578
+    # every weak-strong channel was `strong_beam_<i>`, named or not.
+    mktempdir() do dir
+        sb = GaussianStrongBeamSpec(; kbb=1.0e-6, beta=(1.0, 1.0), sigma=(1.0e-1, 1.0e-1), klum=1.0, ns=1)
+        named(n) = GaussianStrongBeamSpec(sb; name=n)
+        axis() = Phase6DRep(zeros(1), zeros(1), zeros(1), zeros(1), zeros(1), zeros(1))
+        audited(f) = (a = ExecutionAudit(); with_execution_audit(f, a); execution_receipts(a))
+        channels(rs) = only(filter(r -> r.consumer === :tracking_output, rs)).values.channels
+        groups(p) = sort(collect(keys(read(TaskOutput(p), :luminosity))))
+        drift = DriftSpec(L=1.0)
+        # (a) The element's own name; the k-th of a shared name `<name>[k]`; an
+        # unnamed element, a name with `/` and the name "." (neither can be an
+        # HDF5 group name) positional, by the channel's index; each with its `s`.
+        p1 = joinpath(dir, "names.h5")
+        line = (named("IP6"), drift, named("IP"), drift, named("IP"), sb, named("A/B"), named("."), drift)
+        rs1 = audited(() -> execute!(TrackingTask(line; artifact=RunArtifact(p1)), axis(); turns=1))
+        want = ["IP6", "IP[1]", "IP[2]", "strong_beam_4", "strong_beam_5", "strong_beam_6"]
+        @test channels(rs1) == want                                                  # was strong_beam_1 .. 6
+        @test groups(p1) == sort(want)
+        @test [Octopus.HDF5.h5open(f -> Octopus._ra_get_attr(f["luminosity/" * l], "s", nothing), p1, "r") for l in want if l in groups(p1)] ==
+              [0.0, 1.0, 2.0, 2.0, 2.0, 2.0]
+        # Through a BeamLine the label is still the spec's own name, never the
+        # placement's path or its kind label.
+        p1b = joinpath(dir, "beamline.h5")
+        rs1b = audited(() -> execute!(TrackingTask(BeamLine("RING", drift, named("IP6"), drift, sb); artifact=RunArtifact(p1b)),
+                                      axis(); turns=1))
+        @test channels(rs1b) == ["IP6", "strong_beam_2"]
+        # (b) A name that spells another channel's positional label would make
+        # two channels one: every channel takes its positional label, warned.
+        p1c = joinpath(dir, "clash.h5")
+        rs1c = @test_logs (:warn, r"not unique") match_mode=:any audited(
+            () -> execute!(TrackingTask((named("strong_beam_2"), drift, sb); artifact=RunArtifact(p1c)), axis(); turns=1))
+        @test channels(rs1c) == ["strong_beam_1", "strong_beam_2"]
+        # (c) A file written with the positional labels (every file before this
+        # change), continued by the same line with its strong beams named: the
+        # file's labels are kept, one @info names the mapping, the receipt
+        # lists the labels applied and the rows continue on them.
+        p2 = joinpath(dir, "positional.h5")
+        execute!(TrackingTask((sb, drift, sb); artifact=RunArtifact(p2; append=true)), axis(); turns=2)
+        @test groups(p2) == ["strong_beam_1", "strong_beam_2"]
+        rs2 = @test_logs (:info, r"IP6 => strong_beam_1, IP8 => strong_beam_2") match_mode=:any audited(
+            () -> execute!(TrackingTask((named("IP6"), drift, named("IP8")); artifact=RunArtifact(p2; append=true)),
+                           axis(); turns=2, start_turn=2))
+        @test channels(rs2) == ["strong_beam_1", "strong_beam_2"]
+        @test groups(p2) == ["strong_beam_1", "strong_beam_2"]
+        @test read(TaskOutput(p2), :luminosity; name="strong_beam_2").turn == [0, 1, 2, 3]
+        # (d) A file with name labels continued by a line whose names changed:
+        # refused by the label check, by name, the file as found.
+        p3 = joinpath(dir, "renamed.h5")
+        execute!(TrackingTask((named("IP6"), drift, named("IP8")); artifact=RunArtifact(p3; append=true)), axis(); turns=1)
+        before = read(p3)
+        err = try
+            execute!(TrackingTask((named("IP2"), drift, named("IP8")); artifact=RunArtifact(p3; append=true)), axis();
+                     turns=1, start_turn=1)
+            "did not throw"
+        catch e
+            sprint(showerror, e)
+        end
+        @test occursin("do not match this task's collision labels", err) && occursin("\"IP2\"", err) &&
+              occursin("\"IP6\"", err)                                               # was "did not throw"
+        @test read(p3) == before
     end
 end

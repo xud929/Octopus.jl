@@ -69,7 +69,8 @@ carries the bunch and never a run's count, and `config.n_macro` is this run's
 choice alone.
 
 OUTPUTS. ONE run artifact, result/<seed>/<case_name>.h5
-(docs/design/run_artifact.md): `/luminosity/strong_beam_1`,
+(docs/design/run_artifact.md): `/luminosity/GSB` (the strong beam's channel,
+labelled by its element name),
 `/moments/weak_beam`, the `/execution` ledger, `/turn_modulation` with the
 recorded series per active slot (`output.record_turn_modulation = true`), and
 the derived lattice's snapshot under `/machine_snapshots` (`read(out,
@@ -353,9 +354,11 @@ last(scale_receipts).values.n_macro == config.n_macro || error(
     "the derived luminosity scale divided by $(last(scale_receipts).values.n_macro) macroparticles, not config.n_macro = $(config.n_macro)")
 
 out = TaskOutput(artifact_path)
-lum = read(out, :luminosity; name = "strong_beam_1")
+# The strong beam's channel carries its element's name, `GSB` (plan step 9 of
+# docs/design/run_artifact.md), and its centre's arc length as `s`.
+lum = read(out, :luminosity; name = "GSB")
 println("luminosity mean over ", length(lum.value), " turns = ", sum(lum.value) / length(lum.value),
-        " (per-turn values in /luminosity/strong_beam_1, scaled by the recorded klum)")
+        " (per-turn values in /luminosity/GSB at s = ", lum.s, " m, scaled by the recorded klum)")
 mom = read(out, :moments; name = "weak_beam")
 eps_x = sqrt.(mom.m200000 .* mom.m020000 .- mom.m110000 .^ 2)
 eps_y = sqrt.(mom.m002000 .* mom.m000200 .- mom.m001100 .^ 2)

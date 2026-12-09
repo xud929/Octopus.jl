@@ -392,6 +392,8 @@ function _flush_bpm_artifact_rows!(bpm::BPMObserver)
 end
 
 finalize_observer!(bpm::BPMObserver) = (_flush_bpm_artifact_rows!(bpm); nothing)
+# A mid-run save's flush of this producer (`_ra_flush_producers!`, plan step 9).
+_ra_flush_producer!(bpm::BPMObserver) = _flush_bpm_artifact_rows!(bpm)
 
 """
     readings(bpm)
@@ -446,7 +448,8 @@ function _bpm_prepare!(bpm::BPMObserver, first_turn)
         bpm.artifact_ref = art
         bpm.artifact_key = _ra_bind_probe!(art, "bpm", bpm.name,
                                            ["turn", "x", "y"], Int(first_turn);
-                                           s=_active_probe_s(bpm), attrs=_bpm_model_attrs(bpm))
+                                           s=_active_probe_s(bpm), path=_active_probe_path(bpm),
+                                           attrs=_bpm_model_attrs(bpm), producer=bpm)
         # The discard above kept the memory prefix with turns < first_turn,
         # and the commit truncates the artifact group to the same boundary
         # (`commit_run_artifact!`, after every bind; the bind itself did it

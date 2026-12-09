@@ -64,8 +64,9 @@ TurnModulationRecorder(file, capacity, beam, keys, active, buffers, cursor, rows
 A probe bound to the artifact this `execute!` and not yet committed: what
 `_ra_bind_probe!` validated and `commit_run_artifact!` creates or continues
 (`_ra_commit_probe!`) -- the group key, its kind and name, the column layout,
-the window's first turn the replay rule truncates against, and the probe's arc
-position `s` (`nothing` for a task-hook probe). 2026-10-19 fix batch, F-58.
+the window's first turn the replay rule truncates against, the probe's arc
+position `s` and its provenance `path` (both `nothing` for a task-hook probe;
+the path since plan step 9). 2026-10-19 fix batch, F-58.
 """
 struct PendingProbeBind
     key::String
@@ -74,6 +75,9 @@ struct PendingProbeBind
     colnames::Vector{String}
     first_turn::Int64
     s::Union{Nothing,Float64}
+    # The provenance path of a line-placed probe (`RING/ARC1/IP6`; plan step 9,
+    # owner decision 17), `nothing` for a task-hook probe.
+    path::Union{Nothing,String}
     attrs::Union{Nothing,NamedTuple}     # the probe's own attributes (the BPM's device model)
 end
 
@@ -91,16 +95,28 @@ The artifact carries every product of the run:
 
 - `/luminosity/<label>`: per-producer `turns`/`values` datasets with
   INDEPENDENT turn axes — a collision (strong-strong labels) or strong beam
-  (weak-strong `strong_beam_<i>`) writes a row exactly when its own
-  luminosity schedule evaluated, so per-IP schedules may disagree freely.
-  `NaN` keeps its meaning: evaluated and failed.
+  (weak-strong) writes a row exactly when its own luminosity schedule
+  evaluated, so per-IP schedules may disagree freely. `NaN` keeps its
+  meaning: evaluated and failed. A weak-strong channel is labelled by its
+  strong-beam element's own `name` (plan step 9, owner decision 17 of
+  2026-12-05): the k-th of several elements sharing a name `<name>[k]`; an
+  element without a name, or whose name cannot be an HDF5 group name (empty,
+  `"."`, or containing `/`), keeps the positional `strong_beam_<i>`, and a
+  file written with positional labels is continued under them (one `@info`
+  names the mapping). Each channel carries its arc position: `s` on a
+  weak-strong channel, its strong-beam element's centre in the tracked line;
+  `s_beam1` and `s_beam2` on a strong-strong one, the collision marker's arc
+  length in each beam's line; stamped at creation and re-stamped on a
+  continuation.
 - `/moments/<name>`, `/snapshot/<name>`, `/bpm/<name>`: the named probe
   views (`MomentObserver(; name=...)`, `CoordinateSnapshotObserver(;
   name=...)`, `BPMObserver(...; artifact=true)`) — row-matrix groups whose
   column 1 is the absolute turn, names unique within a task; a line-placed
   probe additionally carries its arc position as the `s` attribute (the
-  design's `attrs: name, s`; task-hook probes have no line position and
-  carry none).
+  design's `attrs: name, s`) and its provenance as `path`, the names of the
+  lines enclosing its placement from the root down ending in its own name
+  (`RING/ARC1/IP6`; plan step 9); task-hook probes have no line position and
+  carry neither. `name` stays the identity, `path` is provenance.
 - `/losses`: the loss accounting in the `write_loss_record` layout, written
   per `execute!` under the replay rule like every other group (2026-10-19 fix
   batch, F-57): a continued file keeps the earlier windows' loss rows below the
@@ -355,6 +371,17 @@ mutable struct RunArtifact <: AbstractRunArtifact
     turn_modulation_recorders::Vector{TurnModulationRecorder}
     pending_turns::Dict{String,Vector{Int64}}
     pending_values::Dict{String,Vector{Float64}}
+    # Plan step 9 (owner decision 17), execute!-scoped on rank 0: each
+    # luminosity channel's own attributes -- `s` on a weak-strong channel,
+    # `s_beam1` and `s_beam2` on a strong-strong one -- keyed by the label the
+    # prepare applied, stamped at a fresh channel's creation and re-stamped at
+    # the commit of a continued file (the probes' rule).
+    channel_attrs::Dict{String,NamedTuple}
+    # The producers bound to this artifact in this execute! that batch rows
+    # under `capacity` (a probe's bind, `_ra_bind_probe!(...; producer)`),
+    # which a mid-run `save_run_artifact` flushes first
+    # (`_ra_flush_producers!`); emptied at prepare and at finalize. Rank 0.
+    bound_producers::Vector{Any}
     execution_slot::Int
     start_time_ns::UInt64
     registered::Bool
@@ -448,6 +475,7 @@ function _run_artifact(path::Union{Nothing,String}, append, capacity, record_tur
                        nothing, nothing,
                        TurnModulationRecorder[],
                        Dict{String,Vector{Int64}}(), Dict{String,Vector{Float64}}(),
+                       Dict{String,NamedTuple}(), Any[],
                        0, UInt64(0), false, Int64(0), Set{String}(), nothing, false, :none,
                        Int64(0), false, PendingProbeBind[])
 end
@@ -649,8 +677,10 @@ end
 
 The values of a task kind's output receipt (`:tracking_output`,
 `:strong_strong_output`): `artifact` (the path, `nothing` without one),
-`channels` (the luminosity channel labels the artifact opened with, `nothing`
-without one) and the task's own output options in `extra` (`loss_report` on
+`channels` (the luminosity channel labels the artifact opened with, as
+applied -- a weak-strong channel's element-name label, or the positional label
+a continued file kept, plan step 9; `nothing` without an artifact) and the
+task's own output options in `extra` (`loss_report` on
 the `TrackingTask`). Recorded by each task once per `execute!` AFTER its
 artifact is prepared -- or in its place when there is none -- so a prepare
 refusal leaves no output receipt claiming a run.
@@ -1275,6 +1305,19 @@ with the codec's message and records the empty column, so the run proceeds
 and `read(out, :machine)` later refuses by name. The text is rendered on rank
 0 before the lock and the open, so a codec error touches nothing. What was
 done is on the `:run_artifact_output` receipt as `machine_recorded`.
+
+`channel_attrs` (plan step 9, owner decision 17 (ii)), when given, holds one
+NamedTuple per label, aligned with `labels`: the channel's own attributes,
+`(s = ...,)` for a weak-strong channel (its strong-beam element's centre arc
+length), `(s_beam1 = ..., s_beam2 = ...)` for a strong-strong one (the
+collision marker's arc length in each beam's line), stamped on a fresh
+channel at creation and re-stamped by the commit on a continued one.
+`positional_labels` (owner decision 17 (iv)), when given, is the positional
+labels the task's channels had before they were named by element: a continued
+file whose luminosity groups are exactly those keeps them (`_ra_applied_labels`;
+the file's identities win), `labels` is rewritten in place to the labels
+applied after the last refusal, and one `@info` names the mapping. On a rank
+other than 0, which opens no file, `labels` is left as given.
 """
 function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
                                first_turn::Int, planned_turns::Int;
@@ -1283,9 +1326,17 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
                                aperture_names::Union{Nothing,AbstractVector{<:AbstractString},NamedTuple}=nothing,
                                task_kind::AbstractString="prepare_run_artifact!",
                                machine::Union{Nothing,Machine}=nothing,
-                               machine_cache::Union{Nothing,Base.RefValue{Any}}=nothing)
+                               machine_cache::Union{Nothing,Base.RefValue{Any}}=nothing,
+                               channel_attrs::AbstractVector=Any[],
+                               positional_labels::Union{Nothing,AbstractVector{<:AbstractString}}=nothing)
     art.file === nothing || error("RunArtifact at $(art.path) is already open; " *
                                   "one artifact serves one execute! at a time")
+    (isempty(channel_attrs) || length(channel_attrs) == length(labels)) || error(
+        "prepare_run_artifact!: $(length(channel_attrs)) channel attribute set(s) for " *
+        "$(length(labels)) luminosity label(s)")
+    (positional_labels === nothing || length(positional_labels) == length(labels)) || error(
+        "prepare_run_artifact!: $(length(positional_labels)) positional label(s) for " *
+        "$(length(labels)) luminosity label(s)")
     # A recorder outlives nothing: whatever the previous execute! left is gone
     # before this one decides whether it records (on every rank, so a
     # non-root rank never holds one either).
@@ -1347,15 +1398,27 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
         end
     end
     try
+        # The labels this window applies (plan step 9, owner decision 17 (iv)):
+        # the task's, unless a continued file's channels carry the POSITIONAL
+        # labels of the same line (a file written before the weak-strong
+        # channels were named), whose identities win; decided before the
+        # checks, which judge the applied labels, and written back into
+        # `labels` with one @info after the last of them.
+        applied = _ra_applied_labels(file, fresh, labels, positional_labels)
+        attrs_by_label = Dict{String,NamedTuple}(
+            applied[i] => channel_attrs[i] for i in eachindex(channel_attrs))
         if fresh
             _ra_set_attr!(file, "octopus_run_artifact", Int64(1))
             lum = HDF5.create_group(file, "luminosity")
-            for label in labels
+            for label in applied
                 g = HDF5.create_group(lum, label)
                 _ra_extendable!(g, "turns", Int64)
                 _ra_extendable!(g, "values", Float64)
                 _ra_set_attr!(g, "label", label)
                 _ra_set_attr!(g, "rows_valid_through_turn", Int64(typemin(Int32)))
+                # The channel's own attributes, stamped at creation: `s`
+                # (weak-strong) or `s_beam1`/`s_beam2` (strong-strong).
+                _ra_stamp_channel_attrs!(g, get(attrs_by_label, label, nothing))
             end
             ex = HDF5.create_group(file, "execution")
             for (name, T) in _RA_LEDGER_COLUMNS
@@ -1373,7 +1436,7 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
         # both. Checked BEFORE the ledger datasets are extended, so a refusal
         # leaves the ledger as it found it (U5-3: a refusal after the append
         # left a phantom row the reader paired with a stranger group).
-        ctx = (path=art.path, labels=labels, first_turn=Int64(first_turn),
+        ctx = (path=art.path, labels=applied, first_turn=Int64(first_turn),
                entries=turn_modulation, columns=turn_modulation_columns,
                aperture_names=aperture_names)
         for check in _RA_PREPARE_CHECKS
@@ -1435,7 +1498,20 @@ function prepare_run_artifact!(art::RunArtifact, labels::Vector{String},
         art.committed = false
         empty!(art.pending_probes)
         empty!(art.probe_names)
+        empty!(art.bound_producers)
+        # The channels' attributes for the commit's re-stamp of a continued
+        # file, keyed by the applied labels (plan step 9).
+        art.channel_attrs = attrs_by_label
         HDF5.flush(file)
+        if applied !== labels
+            # The file's positional identities win (plan step 9, owner decision
+            # 17 (iv)): one @info names the mapping, after the last refusal.
+            @info "RunArtifact(append=true): the luminosity channels at $(art.path) carry the " *
+                  "positional labels of a file written before the weak-strong channels were " *
+                  "named by element; the file's labels are kept for this line's channels: " *
+                  join(("$(l) => $(a)" for (l, a) in zip(labels, applied) if l != a), ", ")
+            copyto!(labels, applied)
+        end
     catch
         # A refusal leaves the artifact as it found it: a file closed, its
         # lock gone and -- the registry being written only below -- not
@@ -1479,7 +1555,8 @@ group the window writes, at once, after the last refusal that can stop the run
 before its first turn (2026-10-19 fix batch, F-56/F-58). Each luminosity
 channel of a continued file is truncated to `min(cursor, first_turn - 1)` --
 the torn tail beyond its `rows_valid_through_turn` cursor and the rows at or
-beyond this window's first turn, one bound -- and each probe bound this
+beyond this window's first turn, one bound -- and re-stamped with its own
+attributes (`s`, or `s_beam1`/`s_beam2`; plan step 9), and each probe bound this
 `execute!` (`_ra_bind_probe!`, which validated without touching the file) is
 created, or truncated the same way, and stamped with its `s`
 (`_ra_commit_probe!`). Then rows may arrive: `push_luminosity!` and
@@ -1514,6 +1591,9 @@ function commit_run_artifact!(art::RunArtifact)
             # Torn tail first (rows the cursor never blessed), then the
             # replay rule: both reduce to one keep-through bound.
             _ra_truncate_group!(g, min(cursor, keep_through))
+            # The channel's own attributes re-stamped, the probes' rule (plan
+            # step 9): idempotent for the same lattice, corrective if moved.
+            _ra_stamp_channel_attrs!(g, get(art.channel_attrs, String(label), nothing))
         end
     end
     for pending in art.pending_probes
@@ -1633,6 +1713,44 @@ function _ra_check_is_artifact(file, ctx)
     haskey(file, "luminosity") || throw(ArgumentError(
         "RunArtifact(append=true): $(ctx.path) is not a run artifact " *
         "(no /luminosity group). Use a new path."))
+    return nothing
+end
+
+"""
+    _ra_applied_labels(file, fresh, labels, positional_labels) -> Vector{String}
+
+The luminosity labels a window applies (plan step 9, owner decision 17 (iv)):
+`labels`, the task's own (the same object), unless the file is continued,
+`positional_labels` is given (a weak-strong task's `strong_beam_<i>`, one per
+channel) and differs from `labels`, and the file's luminosity groups are
+exactly those positional labels -- a file written before the weak-strong
+channels were named by element continued by the same line -- when the file's
+identities win and the positional labels are returned (a new vector). Any
+other disagreement is the label check's (`_ra_check_labels`), which refuses
+it by name: a file with name labels continued by a line whose names changed
+included. Reads the file only.
+"""
+function _ra_applied_labels(file, fresh::Bool, labels::Vector{String}, positional_labels)
+    (fresh || positional_labels === nothing || labels == positional_labels) && return labels
+    haskey(file, "luminosity") || return labels
+    existing = sort!([String(k) for k in keys(file["luminosity"])])
+    existing == sort(collect(String, positional_labels)) || return labels
+    return collect(String, positional_labels)
+end
+
+"""
+Stamp one luminosity channel's own attributes (plan step 9, owner decision 17
+(ii)): `s` on a weak-strong channel, `s_beam1` and `s_beam2` on a
+strong-strong one, each an arc length in metres; nothing for `nothing` (a
+channel the caller gave no attributes, `prepare_run_artifact!` called without
+them). At a fresh channel's creation and at the commit of a continued file,
+idempotent for the same lattice, corrective if the element moved.
+"""
+_ra_stamp_channel_attrs!(g, ::Nothing) = nothing
+function _ra_stamp_channel_attrs!(g, attrs::NamedTuple)
+    for (k, v) in pairs(attrs)
+        _ra_set_attr!(g, String(k), v)
+    end
     return nothing
 end
 
@@ -1948,9 +2066,14 @@ that did not finish -- the crash path's finalize, a run stopped between
 `_tm_begin_turn!` and `_tm_end_turn!` -- and are dropped, never written as a
 misaligned row; the dataset's row count after a crash is the number of turns
 completed through the last flush, and the ledger's `current_turn` carries the
-progress, as for every producer.
+progress, as for every producer. `keep_partial = true` is the mid-run
+`save_run_artifact`'s flush (`_ra_flush_producers!`, plan step 9): a save
+called from a line-placed hook inside a turn finds that turn still being
+recorded, so its values stay in the buffer for the turn's own `_tm_end_turn!`
+(dropped, its end of turn would find them short) and only the complete rows
+are written.
 """
-function _ra_flush_turn_modulation!(rec::TurnModulationRecorder)
+function _ra_flush_turn_modulation!(rec::TurnModulationRecorder; keep_partial::Bool=false)
     for k in eachindex(rec.keys)
         ncols = length(rec.active[k])
         buf = rec.buffers[k]
@@ -1965,7 +2088,7 @@ function _ra_flush_turn_modulation!(rec::TurnModulationRecorder)
             HDF5.set_extent_dims(d, (n + rec.rows, ncols))
             d[(n + 1):(n + rec.rows), :] = permutedims(reshape(view(buf, 1:nvals), ncols, rec.rows))
         end
-        empty!(buf)
+        (keep_partial && length(buf) > nvals) ? deleteat!(buf, 1:nvals) : empty!(buf)
     end
     if rec.rows > 0
         # Rows first, the ledger after, flushed together (the luminosity
@@ -2309,6 +2432,7 @@ function finalize_run_artifact!(art::RunArtifact)
         empty!(art.turn_modulation_recorders)
         art.committed = false
         empty!(art.pending_probes)
+        empty!(art.bound_producers)
         _ra_release_lock!(art)
     end
     return nothing
@@ -2336,12 +2460,23 @@ refused by name and nothing is written.
 Nothing is saved automatically (owner decision 2026-11-03): a memory run
 that is not saved is gone with the process. Allowed at any time after the
 first `execute!` began -- between windows, after a run that failed (the image
-is kept), or from an observer while a run is live, when the image holds the
-rows flushed so far (the batched tail is not yet in it, as a file reader of a
-live file sees). Before any `execute!` there is no image and the call is
-refused by name; so is a `storage=:file` artifact, whose file is already on
-disk. Under the multi-process policy rank 0 holds the image and writes;
-every other rank returns `nothing`.
+is kept), or from an observer, a hook or other code while a run is live. A
+mid-run save is complete up to its turn (plan step 9, owner decision 17 of
+2026-12-05): before the image is taken it flushes every producer that batches
+rows under `capacity` -- the luminosity channels, the turn-modulation
+recorders, and every probe bound to the artifact in this `execute!` (the
+moment observers' buffers, the BPM's artifact rows) -- each through its own
+flush function, so its cursor moves with it, and stamps the ledger's
+`current_turn` (`_ra_flush_producers!`). Saved from a task-level observer at
+turn `k`, the file holds every product's rows through turn `k`; the flush is
+each producer's ordinary partial flush, so the rows and the file after the run
+are those of a run without the save (only the batched datasets' chunk
+boundaries may differ). Before that change the image held the flushed rows
+only, the batched tail missing. Outside a live window there is nothing
+pending and the save writes the image as it stands. Before any `execute!`
+there is no image and the call is refused by name; so is a `storage=:file`
+artifact, whose file is already on disk. Under the multi-process policy rank 0
+holds the image, flushes and writes; every other rank returns `nothing`.
 """
 function save_run_artifact(art::RunArtifact)
     _ra_has_path(art) || throw(ArgumentError(
@@ -2361,6 +2496,10 @@ function save_run_artifact(art::RunArtifact, path::AbstractString)
         "save_run_artifact: the in-memory RunArtifact $(art.path) holds no image yet; " *
         "nothing has executed with it, so there is nothing to save"))
     p = String(path)
+    # A live window's batched rows first (plan step 9, owner decision 17): each
+    # producer's ordinary partial flush, so the saved file is complete up to
+    # the save's turn; nothing outside a live window.
+    _ra_flush_producers!(art)
     # The image after a flush is the file a file-storage run would hold at
     # this moment; the library sizes it first, then fills the buffer.
     HDF5.flush(h)
@@ -2426,19 +2565,43 @@ function _ra_truncate_probe!(g, keep_through::Int64)
     return nothing
 end
 
-# The prepare walk's observer -> arc-position map (one spec traversal, the
-# U11-1 walker; built in BeamObservers.jl where ScheduledObserver exists).
-# nothing outside a prepare, or for a task-hook probe with no line position.
+# The prepare walk's observer -> placement map (one spec traversal, the U11-1
+# walker; built by `_line_probe_placements` in BeamObservers.jl where
+# ScheduledObserver exists): each line-placed probe's arc position `s` and the
+# rendered names of its enclosing lines `lines` (`""` at the top of a task's
+# tuple; plan step 9, owner decision 17). `nothing` outside a prepare; a
+# task-hook probe, which has no placement, is absent from it.
 const _ACTIVE_PROBE_S_MAP = Base.ScopedValues.ScopedValue{Any}(nothing)
-function _active_probe_s(observer)
+function _active_probe_placement(observer)
     m = _ACTIVE_PROBE_S_MAP[]
     m === nothing && return nothing
     return get(m, observer, nothing)
 end
+function _active_probe_s(observer)
+    p = _active_probe_placement(observer)
+    return p === nothing ? nothing : p.s
+end
+"""
+    _active_probe_path(observer) -> Union{Nothing,String}
+
+The provenance path a line-placed probe stamps (plan step 9, owner decision
+17): the names of the lines enclosing its placement from the root down, in the
+`LineEntry.path` rendering (a repeated line carries its index, `ARC1[2]`),
+ending in the probe's own `name` -- `RING/ARC1/IP6`; the name alone for a probe
+placed at the top of a task's tuple. `nothing` for a task-hook probe, which has
+no placement. Provenance, not identity: `name` stays the group's identity.
+"""
+function _active_probe_path(observer)
+    p = _active_probe_placement(observer)
+    p === nothing && return nothing
+    name = String(getfield(observer, :name))
+    return isempty(p.lines) ? name : p.lines * "/" * name
+end
 
 # The attribute names the probe protocol owns on a probe group: stamped by the
-# commit, kept out of a read's `attrs`, refused in a probe's own `attrs`.
-const _RA_PROBE_RESERVED_ATTRS = (:name, :s, :rows_valid, :rows_valid_through_turn)
+# commit, kept out of a read's `attrs`, refused in a probe's own `attrs`. `path`
+# joined them in plan step 9 (owner decision 17).
+const _RA_PROBE_RESERVED_ATTRS = (:name, :s, :path, :rows_valid, :rows_valid_through_turn)
 
 """
 Bind one probe to the open artifact: validate it -- a name, one of the table's
@@ -2450,14 +2613,21 @@ here (2026-10-19 fix batch, F-58: binding truncated one group at a time, so a
 later probe's refusal left the earlier probes cut back to `first_turn - 1`). A
 bind after the commit is refused by name. `attrs`, a NamedTuple of the probe's
 own scalar attributes (the BPM's device model, F-90), is stamped at the commit
-beside `name` and `s` and returned by the readers under `attrs`; a name the
-protocol owns (`_RA_PROBE_RESERVED_ATTRS`) is refused. Returns the group key
-the probe pushes rows through.
+beside `name`, `s` and `path` and returned by the readers under `attrs`; a name
+the protocol owns (`_RA_PROBE_RESERVED_ATTRS`) is refused. `path` is a
+line-placed probe's provenance path (`_active_probe_path`; plan step 9).
+`producer`, the probe object when it batches rows under `capacity` (a
+`MomentObserver`, a `BPMObserver` in artifact mode), joins the artifact's list
+of bound producers, which a mid-run [`save_run_artifact`](@ref) flushes first
+through `_ra_flush_producer!` (plan step 9, owner decision 17). Returns the
+group key the probe pushes rows through.
 """
 function _ra_bind_probe!(art::RunArtifact, kind::String, name::String,
                          colnames::Vector{String}, first_turn::Int;
                          s::Union{Nothing,Real}=nothing,
-                         attrs::Union{Nothing,NamedTuple}=nothing)
+                         path::Union{Nothing,AbstractString}=nothing,
+                         attrs::Union{Nothing,NamedTuple}=nothing,
+                         producer=nothing)
     isempty(name) && throw(ArgumentError("a probe bound to the artifact needs a name"))
     attrs === nothing || isdisjoint(keys(attrs), _RA_PROBE_RESERVED_ATTRS) || throw(ArgumentError(
         "the probe /$(kind)/$(name) declares attributes " *
@@ -2492,8 +2662,53 @@ function _ra_bind_probe!(art::RunArtifact, kind::String, name::String,
     push!(art.probe_names, key)
     push!(art.pending_probes,
           PendingProbeBind(key, kind, name, copy(colnames), Int64(first_turn),
-                           s === nothing ? nothing : Float64(s), attrs))
+                           s === nothing ? nothing : Float64(s),
+                           path === nothing ? nothing : String(path), attrs))
+    producer === nothing || push!(art.bound_producers, producer)
     return key
+end
+
+"""
+    _ra_flush_producer!(producer)
+
+Flush one bound producer's pending rows into the artifact through its own
+flush function, so its cursor moves with its rows: `_flush_moment_observer!`
+for a `MomentObserver` (BeamObservers.jl), `_flush_bpm_artifact_rows!` for a
+`BPMObserver` (BPMObserver.jl). Nothing for a producer that batches nothing
+(a snapshot writes its block per fire). Called by `_ra_flush_producers!`.
+"""
+_ra_flush_producer!(producer) = nothing
+
+"""
+    _ra_flush_producers!(art)
+
+The first step of a mid-run [`save_run_artifact`](@ref) (plan step 9, owner
+decision 17): every producer that batches rows under `capacity` flushes its
+pending rows through its own flush function, so each cursor moves with its
+rows -- the luminosity channels (`_ra_flush_luminosity!`), the turn-modulation
+recorders (`_ra_flush_turn_modulation!`, which keeps a turn still being
+recorded for its own end of turn) and every probe bound to the artifact in this
+`execute!` (`art.bound_producers`, `_ra_flush_producer!`) -- then the ledger's
+live-progress columns are stamped, as every flush stamps them. The flush is
+each producer's ordinary partial flush, the one `finalize` runs on the tail:
+the rows, their values and the file after the run are those of a run without
+the save, only the chunk boundaries of the batched datasets may differ.
+Nothing outside a live, committed window (between `execute!` calls, after a
+crash, before the commit): nothing is pending then.
+"""
+function _ra_flush_producers!(art::RunArtifact)
+    (art.file === nothing || !art.committed) && return nothing
+    for label in collect(keys(art.pending_turns))
+        _ra_flush_luminosity!(art, label)
+    end
+    for rec in art.turn_modulation_recorders
+        _ra_flush_turn_modulation!(rec; keep_partial=true)
+    end
+    for producer in art.bound_producers
+        _ra_flush_producer!(producer)
+    end
+    _ra_stamp_ledger!(art)
+    return nothing
 end
 
 """
@@ -2505,7 +2720,9 @@ is created with its `data` matrix, `column_names`, `name` and the
 nothing-known cursor. The design's `attrs: name, s` either way: a line-placed
 probe records WHERE in the line it sat (arc length at its placement), so the
 file answers it without the script that made it; stamped on continue too --
-idempotent for the same lattice, corrective if the probe moved.
+idempotent for the same lattice, corrective if the probe moved. Its provenance
+`path` (`RING/ARC1/IP6`, plan step 9, owner decision 17) is stamped beside `s`
+under the same rule; a task-hook probe stamps neither.
 """
 function _ra_commit_probe!(f, pending::PendingProbeBind)
     parent = haskey(f, pending.kind) ? f[pending.kind] : HDF5.create_group(f, pending.kind)
@@ -2524,6 +2741,7 @@ function _ra_commit_probe!(f, pending::PendingProbeBind)
         _ra_set_attr!(g, "rows_valid_through_turn", Int64(typemin(Int32)))
     end
     pending.s === nothing || _ra_set_attr!(g, "s", pending.s)
+    pending.path === nothing || _ra_set_attr!(g, "path", pending.path)
     # The probe's own attributes (the BPM's device model), rewritten on
     # continue like `s`: idempotent for the same model, corrective if it moved.
     if pending.attrs !== nothing
@@ -2858,7 +3076,25 @@ function _ra_lum_series(g)
     dt, dv = g["turns"], g["values"]
     n = _ra_rows_valid(g, min(length(dt), length(dv)), String(HDF5.name(g)))
     return (turn=n == 0 ? Int64[] : Int64.(dt[1:n]),
-            value=n == 0 ? Float64[] : Float64.(dv[1:n]))
+            value=n == 0 ? Float64[] : Float64.(dv[1:n]),
+            s=_ra_lum_s(g))
+end
+
+"""
+    _ra_lum_s(g) -> Union{Nothing,Float64,NamedTuple}
+
+A luminosity channel's arc position as stamped (plan step 9, owner decision 17
+(ii)): a weak-strong channel's `s`, its strong-beam element's centre in the
+tracked line, as a number; a strong-strong channel's `s_beam1` and `s_beam2`,
+the collision marker's arc length in each beam's line, as `(beam_1 = ...,
+beam_2 = ...)`; `nothing` for a file written before the channels carried it.
+"""
+function _ra_lum_s(g)
+    s = _ra_get_attr(g, "s", nothing)
+    s === nothing || return Float64(s)
+    s1, s2 = _ra_get_attr(g, "s_beam1", nothing), _ra_get_attr(g, "s_beam2", nothing)
+    (s1 === nothing || s2 === nothing) && return nothing
+    return (beam_1=Float64(s1), beam_2=Float64(s2))
 end
 
 function _ra_probe_columns(g)
@@ -2868,14 +3104,17 @@ function _ra_probe_columns(g)
     data = n == 0 ? zeros(Float64, 0, size(d, 2)) : d[1:n, :]
     # `s` is the probe's arc position (the design's attrs: name, s), nothing
     # for task-hook probes and files from before the attribute existed --
-    # the read_losses mixed scalars-and-columns precedent; `attrs` the
-    # probe's own attributes beyond the protocol's (the BPM's device model,
-    # F-90), an empty NamedTuple where the group stamps none.
+    # the read_losses mixed scalars-and-columns precedent; `path` its
+    # provenance path beside it (`RING/ARC1/IP6`, plan step 9), nothing
+    # likewise; `attrs` the probe's own attributes beyond the protocol's (the
+    # BPM's device model, F-90), an empty NamedTuple where the group stamps
+    # none.
     a = HDF5.attributes(g)
     extra = sort!([String(k) for k in keys(a) if !(Symbol(String(k)) in _RA_PROBE_RESERVED_ATTRS)])
     attrs = (; (Symbol(k) => read(a[k]) for k in extra)...)
-    (; :s => _ra_get_attr(g, "s", nothing), :attrs => attrs,
-       (Symbol(nm) => vec(data[:, i]) for (i, nm) in pairs(names))...)
+    path = _ra_get_attr(g, "path", nothing)
+    (; :s => _ra_get_attr(g, "s", nothing), :path => path === nothing ? nothing : String(path),
+       :attrs => attrs, (Symbol(nm) => vec(data[:, i]) for (i, nm) in pairs(names))...)
 end
 
 _ra_column_key(column::Symbol) = column
@@ -3693,10 +3932,13 @@ snapshot's text (below).
 
 For the named kinds, no `name` returns every group as a
 `Dict{String,NamedTuple}`; `name` selects one group, returned as a
-`NamedTuple` of column vectors (luminosity: `(turn, value)`, each series on
+`NamedTuple` of column vectors (luminosity: `(turn, value, s)`, each series on
 its OWN turn axis -- a collision has a row exactly where its schedule
 evaluated; the execution ledger's `turns` is a different thing, the planned
-window length per `execute!`). `column` narrows a probe group to one column vector and accepts a
+window length per `execute!` -- and `s` the channel's arc position, plan step
+9: a weak-strong channel's strong-beam element centre as a number, a
+strong-strong collision's marker in each line as `(beam_1 = ..., beam_2 =
+...)`, `nothing` for a file written before the channels carried it). `column` narrows a probe group to one column vector and accepts a
 `Symbol`, a column-name string, or a `Moment` (moment groups). `turn` narrows
 a snapshot group to one fired block, `particle_id` to one particle's rows (the
 id the snapshot's `particle_id` column carries, 1-based over the whole beam),
@@ -3712,10 +3954,13 @@ name="IP6", orders=1)` is the keyword twin of
 selection as a matrix.
 
 Probe groups carry the scalar `s` — the probe's arc position in its line —
-beside the columns (`nothing` for task-hook probes and pre-attribute files),
-and `attrs`, the group's own attributes beyond the protocol's (the BPM's
-device model, `x_offset` to `y_noise` and `rng_id`; F-90, 2026-10-21), an
-empty NamedTuple where none are stamped.
+and `path` — its provenance path, the names of the lines enclosing its
+placement from the root down ending in its own name (`RING/ARC1/IP6`, a
+repeated line with its index, `ARC1[2]`; plan step 9) — beside the columns
+(both `nothing` for task-hook probes and pre-attribute files), and `attrs`,
+the group's own attributes beyond the protocol's (the BPM's device model,
+`x_offset` to `y_noise` and `rng_id`; F-90, 2026-10-21), an empty NamedTuple
+where none are stamped.
 
 `:reset_trials` returns one outcome row per attempted phase-space reset trial,
 with its particle counts, completion and fold flags, reference epoch and
@@ -3853,10 +4098,12 @@ end
 
 The artifact's table of contents, RECURSIVE and metadata-only (shape and
 attribute reads; no data): each named kind maps to `Dict(name =>
-(columns, rows, rows_on_disk[, s]))` -- `rows` the cursor-blessed rows a
+(columns, rows, rows_on_disk[, s][, path]))` -- `rows` the cursor-blessed rows a
 `read(out, kind; name)` returns, `rows_on_disk` the dataset's extent (a torn
-tail beyond the cursor shows as the difference; 2026-10-19), `s` the probe's
-arc position where stamped --
+tail beyond the cursor shows as the difference; 2026-10-19), `s` and `path` a
+probe's arc position and provenance path where stamped, and on every
+luminosity channel `s` as `read(out, :luminosity)` returns it (a number, `(beam_1,
+beam_2)`, or `nothing`; plan step 9) --
 and the single products carry their own `(columns, rows, ...)`;
 `machine_snapshots`, present when a row embedded a machine snapshot (D14, R9),
 maps each snapshot's SHA-256 digest to its byte count, and `machine_tables`,
@@ -3906,18 +4153,25 @@ function Base.read(out::TaskOutput)
                     # `rows_on_disk` the dataset's extent, so a torn tail shows
                     # as the difference (2026-10-19, F-59).
                     if k == "luminosity"
+                        # `s` as `read(out, :luminosity)` returns it (plan step
+                        # 9): a number, `(beam_1, beam_2)`, or `nothing` on a
+                        # file written before the channels carried it.
                         on_disk = min(length(g["turns"]), length(g["values"]))
                         groups[String(name)] = (columns=["turn", "value"],
                                                 rows=_ra_rows_valid(g, on_disk, String(HDF5.name(g))),
-                                                rows_on_disk=on_disk)
+                                                rows_on_disk=on_disk, s=_ra_lum_s(g))
                     else
                         s = _ra_get_attr(g, "s", nothing)
+                        path = _ra_get_attr(g, "path", nothing)
                         on_disk = size(g["data"], 1)
                         base = (columns=String.(read(g["column_names"])),
                                 rows=_ra_rows_valid(g, on_disk, String(HDF5.name(g))),
                                 rows_on_disk=on_disk)
-                        groups[String(name)] = s === nothing ? base :
-                                               merge(base, (s=Float64(s),))
+                        # `s` and the provenance `path` (plan step 9) where
+                        # stamped, a line-placed probe's two placement facts.
+                        s === nothing || (base = merge(base, (s=Float64(s),)))
+                        path === nothing || (base = merge(base, (path=String(path),)))
+                        groups[String(name)] = base
                     end
                 end
                 toc[k] = groups

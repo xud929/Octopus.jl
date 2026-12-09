@@ -46,8 +46,12 @@ function _sbs_run(x, beam; policy=_sbs_policy(), turns=2)
     audit = with_execution_audit() do
         execute!(task, beam; turns=turns)
     end
-    lum = read(TaskOutput(path), :luminosity; name="strong_beam_1")
-    return (task=task, scales=_sbs_scales(task), lum=lum.value, receipts=_sbs_receipts(audit))
+    # The one channel under the label the run applied (plan step 9, owner
+    # decision 17 (iv)): the element's own name for a lattice's named strong
+    # beam (`GSB`, `GSE`), `strong_beam_1` for an unnamed one.
+    label = only(only(filter(r -> r.consumer === :tracking_output, execution_receipts(audit))).values.channels)
+    lum = read(TaskOutput(path), :luminosity; name=label)
+    return (task=task, scales=_sbs_scales(task), lum=lum.value, receipts=_sbs_receipts(audit), label=label)
 end
 
 "The ArgumentError message `f()` throws, or `nothing` when it does not throw."
@@ -172,6 +176,9 @@ end
     ex = _sbs_run(_sbs_lattice(_sbs_explicit(); name="GSE"), _sbs_beam())
     e = ex.receipts[1].values.elements[1]
     @test e.element == "GSE" && e.form === :explicit && e.kbb == _sbs_kbb() && e.charge === nothing && e.npart === nothing
+    # Its luminosity channel carries the element's name (plan step 9, owner
+    # decision 17 (iv)); an unnamed strong beam's keeps the positional label.
+    @test ex.label == "GSE" && _sbs_run(_sbs_explicit(), _sbs_beam()).label == "strong_beam_1"
     # A line without a strong beam records no such receipt.
     plain = with_execution_audit() do
         execute!(TrackingTask((DriftSpec(L=0.1),); policy=_sbs_policy()), _sbs_beam(); turns=1)
