@@ -852,7 +852,8 @@ and `s_beam2`): the markers found by the walk the compile cuts the line by
 by the one arc walker (`_collect_spec_s!`, matching no kind, under the
 stamped-arc tag the probes' walk carries), so the markers are exactly the
 compile's and the arc exactly the probes': NaN for a marker behind a runtime
-object, whose length no accessor gives (review lead R1-4).
+object with no length (`_runtime_arc_length`; since plan step 9 part (c) a
+runtime object of known length advances the walk by it; review lead R1-4).
 """
 function _strong_strong_collision_arcs(line)
     out = Any[]
@@ -897,8 +898,9 @@ function _strong_strong_channel_attrs(task, labels)
     (first.(a1) == want && first.(a2) == want) || error(
         "the strong-strong luminosity channels $(want) are not the collision markers the arc " *
         "walk finds in the two lines ($(first.(a1)), $(first.(a2)))")
-    # A marker behind a runtime object in either line has no known arc (NaN,
-    # `_collect_spec_s!`'s `AbstractTrackOp` arm; review lead R1-4): the pair
+    # A marker behind a runtime object with no length in either line has no
+    # known arc (NaN, `_collect_spec_s!`'s `AbstractTrackOp` arm reading
+    # `_runtime_arc_length`; review lead R1-4): the pair
     # is stamped whole or not at all, as `_ra_lum_s` reads it.
     return NamedTuple[(isnan(a1[i][2]) || isnan(a2[i][2])) ? (s_beam1=nothing, s_beam2=nothing) :
                       (s_beam1=a1[i][2], s_beam2=a2[i][2]) for i in eachindex(labels)]
