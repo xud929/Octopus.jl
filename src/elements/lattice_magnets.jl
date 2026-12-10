@@ -136,6 +136,39 @@ would be a complex threshold and would not order.
     return atan(u) / u
 end
 
+# `sin(a)/a`, 1 at `a = 0`: `_curv_sin(a, 1)`, whose series below `|a| = 1e-4`
+# keeps the removable singularity off the division. The bend's arc over its
+# chord is `1/_sin_over(theta/2)` (`_lattice_bend`'s path-length excess).
+@inline _sin_over(a) = _curv_sin(a, one(a))
+
+# `(sin(a)/a - sin(b)/b)/(a - b)`, the divided difference of the entire, even
+# function `sin(a)/a`, finite and smooth as `a -> b` and at `a = 0` or `b = 0`:
+# `(a + b) sum_{k>=1} (-1)^k Q_k / (2k+1)!` with `Q_k = (a^2k - b^2k)/(a^2 - b^2)`
+# (`Q_1 = 1`, `Q_k = a^2 Q_(k-1) + b^(2k-2)`), every term formed as such, so
+# nothing cancels when the two arguments are close. Twelve terms: the bend
+# calls it with `|a|, |b| < pi/2` (half its momentum's turn per step, inside
+# the branch that is cancellation-free), where the first omitted term is below
+# `1e-21` of the first; the alternating terms fall by at least a factor of
+# about 4 each, so the sum keeps its digits. Plan step 9b unit WB, for
+# `_lattice_bend`'s path-length excess: `F(t) = (t/2)/sin(t/2)` is the arc of
+# angle `t` over its chord, and `F(t) - F(t0)` is
+# `-(t - t0)/2 * _sin_over_divdiff(t/2, t0/2) / (_sin_over(t/2) _sin_over(t0/2))`.
+@inline function _sin_over_divdiff(a, b)
+    α = a * a
+    β = b * b
+    Q = one(α)
+    βk = one(α)
+    f = one(α) / 6
+    acc = -f
+    for k in 2:12
+        βk *= β
+        Q = α * Q + βk
+        f /= (2k) * (2k + 1)
+        acc += isodd(k) ? -f * Q : f * Q
+    end
+    return (a + b) * acc
+end
+
 """
 Exact drift in a frame of curvature `h`, in the `z = s - l` convention.
 
@@ -161,10 +194,11 @@ the derivations sit at each kernel): the curved drift's from
 exit momentum and the particle's rotation away from it, the solenoids' from
 the kinetic momenta. Measured in ulps of the computation's own scale
 `max(|z|, |excess|)` over a sweep of a hundred particles: curved drift 2835 to
-4.7, sector bend 5190 to 15.6 (the weak bend's floor is the deviation
-angle's rounding over `b0`), solenoid 4855 to 0.5, curved solenoid 768 to
-2.1; the one regime kept on the direct form, a bend whose field is weaker
-than half its frame's curvature, stays at its eps(L) class and says so.
+4.7, sector bend 5190 to 15.6, solenoid 4855 to 0.5, curved solenoid 768 to
+2.1. The bend's form of 2026-10-17 still divided the departure angle's
+rounding by `b0` (a weak bend's floor) and kept the direct form where its
+field is weaker than half its frame's curvature (eps(L)); since plan step 9b
+(unit WB) both take the excess from the in-plane chord (`_lattice_bend`).
 
 `p_x^2 + p_y^2` is `_pt2_fused`: one `fma` on IEEE floats, because the device
 contracts a multiply feeding an add into `fma.rn` on its own while Julia's
@@ -508,6 +542,160 @@ is what it is. `z`'s products feed divisions, which nothing contracts.
            z - L * _pt2_fused(px, py) / (ps0 * ((1 + pz) + ps0)), pz
 end
 
+# The departure angle of the bend's particle from its design orbit and the design orbit's own excess,
+# shared by both forms of the path-length excess below: `Ed = -_bend_design_excess(...)/b0`,
+# `dphi = phi - phi_d`, the design orbit's `psd` and `mdpsn = psd - psn`.
+@inline function _bend_departure_angle(h::T, b0::T, L::T, kappa, C1, c, s, pxd, dp, pxn, psn, px, ps0, py, pz) where {T}
+    S1 = _curv_sin_excess(h, L)
+    psd = _ps_or_dead(one(T) - pxd * pxd)
+    mdpsn = ((py * py - pz * (2 + pz)) + dp * (pxn + pxd)) / (psd + psn)   # psd - psn
+    Pi = dp * psd + pxd * mdpsn
+    Pr = psn * psd + pxn * pxd
+    dphi = _atan2(_diff_of_products(Pi, ps0, Pr, px), Pr * ps0 + Pi * px)
+    Ed = -_bend_design_excess(h, b0, L, kappa, C1, S1, s, c, pxd, psd) / b0
+    return Ed, dphi, psd, mdpsn
+end
+
+# The path-length excess E = (1 + pz) Δ - L, so z -> z - E. With
+# phi = asin(pxn/w) - asin(px/w) the in-plane momentum rotation and
+# Δ = (hL - phi)/b0,
+#   E = [L (h - b0) - phi_d]/b0 - (phi - phi_d)/b0 + pz Δ,
+# phi_d = asin(kappa C1) the design orbit's rotation. The first term is the
+# design orbit's own excess E_d, -(kappa S1 + (asin(pxd) - pxd))/b0 with
+# S1 = C1 - L (zero on a sector bend with h = b0; the straight-frame bend's
+# (asin(b0 L) - b0 L)/b0; formed from small quantities near its second
+# zero b0 = 2h by `_bend_design_excess`, F-161); the second is the
+# particle's departure, dphi = phi - phi_d the angle of
+# (psn + i pxn)(psd - i pxd)(ps0 - i px) formed from `dp` so the near-equal
+# products never meet (unit K, 2026-10-17: 48 ulp of z on the probe
+# particle and 3629 at worst over the sweep before, h = b0 = 0.3, L = 0.5,
+# 41519 at L = 2).
+#
+# That second term divides the rounding of dphi, O(eps px) absolute, by b0,
+# so a weak bend's z lost digits as 1/b0 (plan step 8 fix unit FX-KR, the
+# review's lead R1-1; the rounding triage of 2026-12-08: SBendSpec(L = 0.5,
+# angle = a), 2000 particles, 3 turns, z from its 256-bit result in ulps of
+# z's scale, CPU and CUDA alike, 282 / 149 (Float64 / Float32) at a = 1e-5,
+# 45817 / 14595 at 1e-7, 2.69e6 / 8.06e5 at 1e-9), and the third cancelled
+# pz's share of the second at eps(pz L). Plan step 9b unit WB forms the
+# departure without 1/b0, from the in-plane chord, wherever `_lattice_bend`'s
+# Δ is its cancellation-free one. In the bend the in-plane motion is an arc of
+# radius w/b0 through the angle theta = b0 Δ (= atan(b0 G)), its length
+# w Δ, its chord c_p from the entry point (x, 0) to the exit point
+# (xn c - C2, C1 + xn s) in the entry frame's Cartesian coordinates, and
+# an arc is its chord times F(theta) = (theta/2)/sin(theta/2), so b0
+# appears only through theta, which goes to 0 with it (F(0) = 1, the arc
+# is the chord):
+#   E = E_d + (w Δ - Δ_d) + py^2 Δ / ((1 + pz) + w),        (1 + pz) - w = py^2/((1 + pz) + w)
+#   w Δ - Δ_d = (c_p - c_d) F(theta) + c_d (F(theta) - F(theta_d)),
+# c_d, theta_d = theta + dphi the design orbit's chord and turn (w = 1,
+# entering at x = 0, leaving at xd = C1 pxd Kd / (dend (1 + c)), the exit
+# position below at the design values; zero on a sector bend). Each piece
+# is a small quantity formed as such:
+#   c_p - c_d = [(dxn c - x)(DX + DXd) + dxn s (DS + DSd)] / (c_p + c_d),
+# dxn = xn - xd formed from the departures (the plain difference of the
+# exit positions carries xn's own rounding, a few ulps of |xd|, onto z:
+# measured 6.4 ulps of z's scale on the straight-frame bend b0 = 0.3,
+# L = 2, against 2.5 for the old form and 2.8 for this one), and
+#   F(theta) - F(theta_d) = (dphi/2) _sin_over_divdiff(theta/2, theta_d/2)
+#                           / (_sin_over(theta/2) _sin_over(theta_d/2)),
+# which carries dphi's rounding times L theta/12 instead of over b0. The
+# map is the same map; only its rounding moves (`docs/theory/
+# lattice_hamiltonian_and_conventions.md`, Section 5.2, "the weak bend").
+#
+# Where the field is weaker than half the frame's curvature the bend is a
+# curved drift with a perturbation and both terms of E_d tend to the same
+# u^3/6 with opposite signs; there the excess is taken against the frame's
+# own arc instead (chord c_r = sqrt(C1^2 + C2^2), angle u = hL, so
+# c_r F(u) = L exactly):
+#   E = (c_p - c_r) F(u) + c_p (F(theta) - F(u)) + py^2 Δ / ((1 + pz) + w),
+# where the direct `(1 + pz) Δ - L` rounded at eps(L) (166 ulps of z's
+# scale at h = 2e-5, b0 = 0.9e-5, L = 0.5; 112 at h = 0.3, b0 = 0.14,
+# L = 2). It cannot serve the departure regime: near b0 = 2h its two terms
+# are each of order L u^2/8 with opposite signs (F-161 again). The strict
+# `>` keeps b0 = 0 exactly, reachable through this function though not
+# through `_body_step`, off the 1/b0 terms; theta = 0 there and the second
+# form is the curved drift's excess.
+#
+# Beyond the cancellation-free branch (a quarter turn of frame rotation per
+# step, or a particle whose den or D is not positive) theta may pass pi/2
+# and xn is the direct form: the excess keeps the forms it had (the
+# departure over b0, the direct `(1 + pz) Δ - L`), well conditioned there.
+#
+# Both forms are called from inside `_lattice_bend`'s branches rather than after
+# them: naming the branch's condition to test it a second time (`cfree = ...;
+# if cfree`) moved the device's x and px by up to 11 ulps of scale on every
+# curved bend (the fingerprint; the CPU stayed bitwise), the control flow alone
+# changing what CUDA contracts ("Removing an untaken branch is not
+# arithmetic-neutral on the device").
+@inline function _bend_chord_excess(h::T, b0::T, L::T, C1, C2, c, s, kappa, pxd, dp, pxn, psn, den, w2,
+                                    x, px, ps0, py, pz, xn, Δ) where {T}
+    # The chords are signed with the step: a body step of an order-4 integrator
+    # runs backwards (L < 0), where the arc w Δ and the frame's c_r F(u) = L are
+    # negative and the chord's length is not.
+    sgn = real(L) < 0 ? -one(real(T)) : one(real(T))
+    Epy = py * py * Δ / ((1 + pz) + _ps_or_dead(w2))
+    if abs(real(b0)) > abs(real(h)) / 2
+        Ed, dphi, psd, mdpsn = _bend_departure_angle(h, b0, L, kappa, C1, c, s, pxd, dp, pxn, psn, px, ps0, py, pz)
+        # xn - xd from the departures: with K = (1 + c) + s (pxn - px)/(ps0 + psn),
+        # xn = x + q C1 (pxn + px) K / (den (1 + c)) and xd its design value,
+        #   xn - xd = x + C1/(1 + c) [h x (pxn + px) K / den + N/(den dend)],
+        #   N = (pxn + px) K dend - pxd Kd den
+        #     = (dp + px) K dend + pxd (K - Kd) dend - pxd Kd (den - dend),
+        #   K - Kd = s [(dp - px)(1 + psd) - pxd ((ps0 - 1) + (psn - psd))] / ((ps0 + psn)(1 + psd)),
+        #   den - dend = (psn - psd) + (psr - c),  psr - c = (ps0 - 1) c - px s.
+        dps0 = (pz * (2 + pz) - _pt2_fused(px, py)) / (1 + ps0)            # ps0 - 1
+        K = (1 + c) + s * (pxn - px) / (ps0 + psn)
+        Kd = (1 + c) + s * pxd / (1 + psd)
+        dend = psd + c
+        M = (dp - px) * (1 + psd) - pxd * (dps0 - mdpsn)
+        N = (dp + px) * K * dend + pxd * (s * M / ((ps0 + psn) * (1 + psd))) * dend -
+            pxd * Kd * ((dps0 * c - px * s) - mdpsn)
+        # `_mul_rn(h, x)`: the plain `h * x` is the product of `_lattice_bend`'s
+        # `q = 1 + h x`, which CUDA fuses into an fma; a second use of the
+        # product turned that fma off on the device and moved x by an ulp on a
+        # few particles (6 of 4096 on the fingerprint's h != b0 bend, 8 in
+        # Float32; the CPU was bitwise). Spelled, the device keeps q's fma.
+        dxn = x + C1 / (1 + c) * (_mul_rn(h, x) * (pxn + px) * K / den + N / (den * dend))
+        xd = C1 * pxd * Kd / (dend * (1 + c))
+        DX = xn * c - x - C2
+        DS = C1 + xn * s
+        DXd = xd * c - C2
+        DSd = C1 + xd * s
+        cp = sgn * sqrt(DX * DX + DS * DS)
+        cd = sgn * sqrt(DXd * DXd + DSd * DSd)
+        dcp = ((dxn * c - x) * (DX + DXd) + dxn * s * (DS + DSd)) / (cp + cd)
+        a = b0 * Δ / 2                  # theta/2
+        ad = a + dphi / 2               # theta_d/2
+        sa = _sin_over(a)
+        sad = _sin_over(ad)
+        return Ed + dcp / sa + cd * (dphi / 2) * _sin_over_divdiff(a, ad) / (sa * sad) + Epy
+    end
+    ex = xn * c - x
+    DX = ex - C2
+    DS = C1 + xn * s
+    cp = sgn * sqrt(DX * DX + DS * DS)
+    dcp = (ex * (DX - C2) + xn * s * (DS + C1)) / (cp + sgn * sqrt(C2 * C2 + C1 * C1))
+    a = b0 * Δ / 2                      # theta/2
+    ar = h * L / 2                      # u/2
+    sa = _sin_over(a)
+    sr = _sin_over(ar)
+    return dcp / sr - cp * (a - ar) * _sin_over_divdiff(a, ar) / (sa * sr) + Epy
+end
+
+# The excess where `_lattice_bend` leaves its cancellation-free branch (beyond a
+# quarter turn per step, or a particle whose den or D is not positive): the
+# forms of unit K (2026-10-17), well conditioned there -- the departure over b0
+# and pz's share, and the direct `(1 + pz) Δ - L` where the field is weaker than
+# half the frame's curvature.
+@inline function _bend_direct_excess(h::T, b0::T, L::T, C1, c, s, kappa, pxd, dp, pxn, psn, px, ps0, py, pz, Δ) where {T}
+    if abs(real(b0)) > abs(real(h)) / 2
+        Ed, dphi, _, _ = _bend_departure_angle(h, b0, L, kappa, C1, c, s, pxd, dp, pxn, psn, px, ps0, py, pz)
+        return Ed - dphi / b0 + pz * Δ
+    end
+    return (1 + pz) * Δ - L
+end
+
 """
 Exact sector bend: frame curvature `h`, dipole strength `b0`, independent.
 
@@ -564,6 +752,8 @@ sector bend on its design orbit.
         xn = x + q * C1 * (pxn + px) * ((1 + c) + s * (pxn - px) / (ps0 + psn)) / (den * (1 + c))
         G = q * C1 * (pxr * R + psr) / D
         Δ = G * _atan_over(b0 * G)
+        # The path-length excess from the in-plane chord (plan step 9b, unit WB).
+        E = _bend_chord_excess(h, b0, L, C1, C2, c, s, kappa, pxd, dp, pxn, psn, den, w2, x, px, ps0, py, pz, xn, Δ)
     else
         # Beyond a quarter turn of frame rotation in one step the b0 -> 0 state
         # runs backwards through the rotated frame, so there is no small-b0
@@ -579,41 +769,7 @@ sector bend on its design orbit.
         w = _ps_or_dead(w2)
         xn = x + ((psn - ps0) + px * s + dpx0 * C2) / b0
         Δ = (h * L - (_asin_or_dead(pxn / w) - _asin_or_dead(px / w))) / b0
-    end
-    # The path-length excess E = (1 + pz) Δ - L, so z -> z - E. With
-    # phi = asin(pxn/w) - asin(px/w) the in-plane momentum rotation and
-    # Δ = (hL - phi)/b0,
-    #   E = [L (h - b0) - phi_d]/b0 - (phi - phi_d)/b0 + pz Δ,
-    # phi_d = asin(kappa C1) the design orbit's rotation. The first term is the
-    # design orbit's own excess, -(kappa S1 + (asin(pxd) - pxd))/b0 with
-    # S1 = C1 - L (zero on a sector bend with h = b0; the straight-frame bend's
-    # (asin(b0 L) - b0 L)/b0; formed from small quantities near its second
-    # zero b0 = 2h by `_bend_design_excess`, F-161); the second is the particle's departure, the
-    # angle of (psn + i pxn)(psd - i pxd)(ps0 - i px) formed from `dp` so the
-    # near-equal products never meet; the third is small by itself. Where the
-    # field is weaker than half the frame's curvature the bend is a curved
-    # drift with a perturbation and both terms of the design excess tend to
-    # the same u^3/6 with opposite signs, so that regime keeps the direct form
-    # and its eps(L) rounding (the curved drift proper has its own form). The
-    # strict `>` also keeps b0 = 0 exactly, reachable through this function
-    # though not through `_body_step`, off the 1/b0 terms.
-    # Measured before: 48 ulp of z on the probe particle and 3629 at worst
-    # over the sweep (h = b0 = 0.3, L = 0.5), 41519 at L = 2.
-    # Open (plan step 8 fix unit FX-KR, the review's lead R1-1): `dphi / b0`
-    # divides the rounding of the departure angle, O(eps px) absolute, by b0, so
-    # a weak bend's z loses digits as 1/b0: one pass of SBendSpec(L=0.5,
-    # angle=a) against 256 bits, z in ulps of its scale, a = 1e-5: 1130 in
-    # Float64 (3.9e-15 m), 327 in Float32 (6.1e-7 m); a = 1e-7: 78500 and 38600
-    # (7.2e-5 m); a = 1e-9: 6.2e6 and 8.8e5 (1.6e-3 m). Theory note, Section 8.
-    if abs(real(b0)) > abs(real(h)) / 2
-        S1 = _curv_sin_excess(h, L)
-        psd = _ps_or_dead(one(T) - pxd * pxd)
-        Pi = dp * psd + pxd * (((py * py - pz * (2 + pz)) + dp * (pxn + pxd)) / (psd + psn))
-        Pr = psn * psd + pxn * pxd
-        dphi = _atan2(_diff_of_products(Pi, ps0, Pr, px), Pr * ps0 + Pi * px)
-        E = -_bend_design_excess(h, b0, L, kappa, C1, S1, s, c, pxd, psd) / b0 - dphi / b0 + pz * Δ
-    else
-        E = (1 + pz) * Δ - L
+        E = _bend_direct_excess(h, b0, L, C1, c, s, kappa, pxd, dp, pxn, psn, px, ps0, py, pz, Δ)
     end
     return xn, pxn, y + py * Δ, py, z - E, pz
 end
@@ -2027,7 +2183,7 @@ function _lattice_body_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}, curved
         abs(real(op.h)) * abs(real(op.L)) <= _ROUNDING_EDGE_BEND_PASS &&
             return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=128, ulp_bound_float32=128,
                 turns=3, regime="a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step",
-                why="a curved frame or a bend without pole-face angles: sin and cos of h d on each backend's libm and the device's fused rotation and kick products, on a body whose exit momentum and path-length excess are formed from small quantities (fix batch 3 unit K, 2026-10-17: 932 to 1260 ulps of scale over 3 turns before, when `px c + ps0 s` was cancelled against `b0 q C1` and z carried `z + L - (1+pz) Delta`; 2 to 10 after); on 10000 particles at every turn count up to 3, at most 31 ulps of scale up to 1.2 rad per pass (a curved drift of h L = 0.5 at its third turn; sector bends at most 28); pz is never written")
+                why="a curved frame or a bend without pole-face angles: sin and cos of h d on each backend's libm and the device's fused rotation and kick products, on a body whose exit momentum and path-length excess are formed from small quantities (fix batch 3 unit K, 2026-10-17: 932 to 1260 ulps of scale over 3 turns before, when `px c + ps0 s` was cancelled against `b0 q C1` and z carried `z + L - (1+pz) Delta`; 2 to 10 after); on 10000 particles at every turn count up to 3, at most 31 ulps of scale up to 1.2 rad per pass (a curved drift of h L = 0.5 at its third turn; sector bends at most 28); at weak fields, where plan step 9b (unit WB) formed the excess from the in-plane chord (sector bends of 1e-5, 1e-7, 1e-9 rad, a straight-frame bend of b0 = 2e-9, a curved frame of h = 2e-5 on both sides of the excess's switch |b0| = |h|/2; 2000 particles, 3 turns), at most 2 ulps of scale in Float64 and 3 in Float32, z bitwise (until then z was 282 to 2.69e6 ulps of scale from its 256-bit result on both backends, and the Float32 class was violated at 1e-5 rad, 147 in z); pz is never written")
         return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1024, ulp_bound_float32=1024,
             turns=3, regime="a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step",
             why="a curved body turning near a quarter turn per pass: the arithmetic of the base class, but the beam's px rotates through a small scale at the second turn (1.42e-5 against 3e-5), so an absolute 3.7e-19 is 218 ulps of px's scale (on 10000 particles at every turn count up to 3: 152 at 1.5 rad per pass, 218 and 227 at 1.55 and just under 1.56, 39 on a bend of 3 rad stepped at 0.75 rad; the review's lead R1-8 made every turn count up to 3 judged); pz is never written")

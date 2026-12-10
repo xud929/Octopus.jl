@@ -491,7 +491,7 @@ applies $z'=z-E$:
   $(p_s'+ip_x')(p_{s,d}-ip_{x,d})(p_{s,0}-ip_x)$ formed from $\mathrm dp$ so
   that no near-equal products meet, and $\delta\,\Delta$. Where
   $|b_0|\le|h|/2$ the two design terms tend to the same $u^3/6$ with opposite
-  signs and the kernel keeps the direct form. For the same reason the bracket
+  signs and the kernel kept the direct form (until plan step 9b, below). For the same reason the bracket
   of $x'=x+(1+hx)(C_1R-C_2)$ is formed as $C_1\big(R-\tan\tfrac{hL}2\big)$
   expanded in $p_x'+p_x$;
 - the solenoid, $z'=z-L\,(P_x^2+P_y^2)/\big(p_s((1+\delta)+p_s)\big)$ in the
@@ -502,13 +502,80 @@ Measured after: 4.7 ulp for the curved drift (the sweep's worst case, at
 $h=0.35$; the $h=10^{-3}$ case quoted above reads 0.5), 15.6 for the bend, 0.5
 for the solenoid and 2.1 for the curved solenoid — each bounded by its own pin
 in the suite's "Cancellation-free longitudinal updates" testset and re-measured
-at the suite's seed by the 2026-10-18 audit (U48); the bend's floor is
-the deviation angle's rounding over $b_0$, 52.6 ulp at $b_0=0.05$. The bend's
+at the suite's seed by the 2026-10-18 audit (U48); the bend's floor was
+the deviation angle's rounding over $b_0$, 52.6 ulp at $b_0=0.05$ (removed by
+plan step 9b, below). The bend's
 $x'$ went from 5863 to 2.1 ulp and $p_x'$ from 1225 to 1.6 ($L=0.5$). The
 price is two more roundings at the $hC_1$ scale in $p_x'$ as $b_0\to0$: 2.8
 ulp of $p_x'$ against the drift at $b_0=10^{-15}$ where it was 0.4, which the
 suite's pin carries as an explicit eight-ulp floor. The PTC reference cases
 pass unchanged.
+
+**Resolved, the weak bend (plan step 9b, unit WB, 2026-12-09).** The departure
+term above, $-\delta\varphi/b_0$, divides the rounding of $\delta\varphi$, an
+absolute $O(\epsilon\,p_x)$ (it is the angle of products of $p$-sized numbers),
+by $b_0$, and $p_z\Delta$ cancels $p_z$'s share of it at $\epsilon\,p_zL$: a
+weak bend's $z$ lost digits as $1/b_0$, CPU and CUDA alike, so no backend
+comparison saw it. The rounding triage of 2026-12-08 measured
+`SBendSpec(L=0.5, angle=a)` (2000 particles, 3 turns, $z$ from its 256-bit
+result in ulps of $z$'s scale) at 282 / 149 (Float64 / Float32) for
+$a=10^{-5}$, 45817 / 14595 for $10^{-7}$ and $2.69\times10^6$ /
+$8.06\times10^5$ for $10^{-9}$; the curved-drift regime's direct
+$(1+\delta)\Delta-L$ rounded at $\epsilon L$ (166 ulps at $h=2\times10^{-5}$,
+$b_0=0.9\times10^{-5}$, one body step). The excess is now formed from the
+in-plane chord, which carries no $1/b_0$. The in-plane motion is an arc of
+radius $w/b_0$ through $\theta=b_0\Delta=\arctan b_0G$, of length $w\Delta$;
+its chord $c_p$ joins the entry point $(x,0)$ to the exit point
+$(x'\cos u-C_2,\;C_1+x'\sin u)$ in the entry frame's Cartesian coordinates;
+and an arc is its chord times $F(\theta)=\dfrac{\theta/2}{\sin(\theta/2)}$, so
+$b_0$ enters only through $\theta$, which vanishes with it ($F(0)=1$: the arc
+is the chord). With the design orbit's chord $c_d$ and turn
+$\theta_d=\theta+\delta\varphi$ ($x=p_x=p_y=\delta=0$, $w=1$, exit position
+$x_d$, zero on a sector bend), and $(1+\delta)-w=p_y^2/((1+\delta)+w)$:
+
+$$E=E_d+(c_p-c_d)\,F(\theta)+c_d\,\big(F(\theta)-F(\theta_d)\big)+\frac{p_y^2\,\Delta}{(1+\delta)+w},$$
+
+$$c_p-c_d=\frac{(\delta x'\cos u-x)(D_X+D_{X,d})+\delta x'\sin u\,(D_S+D_{S,d})}{c_p+c_d},\qquad
+F(\theta)-F(\theta_d)=\frac{\delta\varphi}{2}\,\frac{\mathrm{sinc}[\theta/2,\theta_d/2]}{\mathrm{sinc}\frac\theta2\,\mathrm{sinc}\frac{\theta_d}2},$$
+
+with $\delta x'=x'-x_d$ formed from the departures ($\mathrm dp$, $p_{s,0}-1$,
+$p_{s,n}-p_{s,d}$, $p_{s,r}-\cos u$; the plain difference would carry $x'$'s
+own rounding, a few ulps of $|x_d|$, onto $z$) and
+$\mathrm{sinc}[a,b]=(\mathrm{sinc}\,a-\mathrm{sinc}\,b)/(a-b)$ the divided
+difference of $\sin a/a$, the series
+$(a+b)\sum_{k\ge1}(-1)^kQ_k/(2k+1)!$, $Q_k=(a^{2k}-b^{2k})/(a^2-b^2)$
+(`_sin_over_divdiff`). $\delta\varphi$'s rounding is now multiplied by about
+$L(\theta+\theta_d)/24$ instead of divided by $b_0$. In the curved-drift
+regime the same construction is taken against the frame's own arc (chord
+$c_r=\sqrt{C_1^2+C_2^2}$, angle $u$, $c_rF(u)=L$ exactly):
+$E=(c_p-c_r)F(u)+c_p\big(F(\theta)-F(u)\big)+p_y^2\Delta/((1+\delta)+w)$,
+which at $b_0=0$ is the curved drift's excess. It cannot serve the departure
+regime: near $b_0=2h$ its two terms are each of order $Lu^2/8$ with opposite
+signs (F-161 again). Beyond the cancellation-free branch (a quarter turn per
+step, or a particle whose `den` or `D` is not positive) $\theta$ may pass
+$\pi/2$ and $x'$ is the direct form, so the excess keeps its former forms
+there. The map is the same map: the two forms agree at 256 bits to $10^{-24}$
+(the series truncations of `_atan_over` and `_sin_over` at $10^{-4}$), and
+$x'$, $p_x'$, $y'$ are bitwise unchanged on the CPU. Measured, one body step on
+the class point's 2000 particles against the 256-bit kernel, $z$ in ulps of its
+scale, Float64 (Float32): a sector bend of $10^{-5}$, $10^{-7}$, $10^{-9}$,
+$10^{-12}$ rad at $L=0.5$ from 238 (49.5), $2.08\times10^4$ (4860),
+$1.61\times10^6$ ($2.69\times10^5$), $4.87\times10^8$ ($2.69\times10^5$) to
+at most 0.5 (0.5); straight-frame and weak curved frames on both sides of the
+switch from 161 to $1.73\times10^6$ to at most 0.5; the curved-drift regime at
+$h=0.3$, $L=2$ from 112 / 29.4 to 13 / 9.1 ($b_0=0.14$ / $10^{-12}$; the
+remainder is $x'$'s own rounding, 4.6 to 6.6 ulps of $x$'s scale, carried by
+$\partial c_p/\partial x'$); strong bends unchanged within a fraction of an
+ulp (sector 0.1 to 1.2 rad 0.50 to 0.57 against 0.53 to 0.88; straight-frame
+$b_0L=0.2$, $0.6$ 1.27 / 2.82 against 1.13 / 2.53; $h=0.3$, $b_0=0.16$, $-0.3$
+1.76 / 6.64 against 1.53 / 6.42, the design term's own rounding the larger
+part). The seam with the drift `_body_step` takes at $b_0=0$: $z$'s jump at
+$b_0=10^{-12}$ minus the exact jump went from $3.3\times10^9$ ($h=0$), 171
+($h=2\times10^{-5}$) and 267 ($h=0.18$, $L=1.1$) ulps of $z$'s scale to 0.95,
+0.97 and 7.7 (Float64). The suite holds the rewrite near exact ("A weak
+bend's z is near its 256-bit result", the class rows at weak angles in
+`_cross_backend_regime_instances`); unit WB's report and the batch record carry
+the element-level and CPU-against-CUDA numbers.
 
 Beyond $|hL|>\pi/2$ in one step the $b_0=0$ state runs *backwards* through the
 rotated frame, so $p_{s,n}+p_{s,r}$ can vanish and the $\arctan$ difference
@@ -1596,8 +1663,10 @@ Two practical points for the contract:
   $x$'s from its 256-bit result at the rounding triage's point, 6530 at order 4.
   Section 5.4 composes the two in the step's design angle; every case measured
   is within 9.5 ulps of scale since, the map unchanged in exact arithmetic.
-- A weak sector bend's path-length excess loses digits as $1/b_0$ (measured
-  for plan step 8 by fix unit FX-KR after the review's lead R1-1; not fixed):
+- Resolved (plan step 9b, unit WB, 2026-12-09; Section 5.2, "Resolved, the
+  weak bend": the excess is formed from the in-plane chord, with no $1/b_0$).
+  A weak sector bend's path-length excess lost digits as $1/b_0$ (measured
+  for plan step 8 by fix unit FX-KR after the review's lead R1-1):
   the body's $E = \ldots - \delta\phi/b_0$ divides the rounding of the
   particle's departure angle, an $O(\epsilon\,p_x)$ absolute error, by $b_0$.
   `SBendSpec(L=0.5, angle=a, bend_fringe=false)`, one pass on the point's 400
@@ -1607,9 +1676,9 @@ Two practical points for the contract:
   78500 (2.7e-13 m) and 38600 (7.2e-5 m); $a = 10^{-9}$ 6.2e6 (2.1e-11 m) and
   8.8e5 (1.6e-3 m); the transverse coordinates within 2.5 ulps everywhere. In
   Float32 a trim bend of $10^{-5}$ to $10^{-6}$ rad carries micrometres of $z$
-  error per pass. A small-$b_0$ form of the departure angle's share of the
-  excess (a series in $b_0 L$, or the curved-drift limit spliced below a
-  measured $|b_0 L|$) would remove it; a row for the rounding triage.
+  error per pass. Removed without a series or a splice: the chord form holds
+  across the whole cancellation-free branch, one formula on each side of the
+  existing switch $|b_0|=|h|/2$.
 - Reference-energy change (ramping) makes conventions #3/#4 explicitly
   $s$-dependent through $\beta_0$; out of scope here, but it is where the
   conversion in Section 2.2 stops being a constant-coefficient map.

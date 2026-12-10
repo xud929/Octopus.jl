@@ -603,6 +603,15 @@ class's, 10 and 100 turns): 883 of 937 points in Float64 and 927 of 940 in Float
 is an elliptic strong beam (the two Faddeeva algorithms, up to 86 x) or a patch beyond its angle edge applied 100
 times (385 x), every other point is within 19 x (a quadrupole at a 1 cm offset, Float32, 10 turns). The quick mode's run is in the gate's table above.
 
+The weak bend's z (the first B row) re-measured after plan step 9b's rewrite (unit WB, 2026-12-09: `_lattice_bend`
+forms its path-length excess from the in-plane chord, with no `1/b0`; theory note Section 5.2), the same instances,
+`OCTOPUS_TRIAGE_ONLY="sbend angle"`: z is 2.1 / 1.39 / 1.48 ulps of its scale from the 256-bit result at 1e-5 /
+1e-7 / 1e-9 rad in Float64 and 1.47 / 0.54 / 0.50 in Float32 (282 / 45817 / 2.69e6 and 149 / 14595 / 8.06e5
+before), CPU and CUDA bitwise in z (the Float32 class violation at 1e-5 rad, CPU-CUDA z 147 against 128, is gone),
+envX 1: category A for all six (B before). The same rewrite moved z of every straight magnet with a dipole
+component and of every straight-frame or `h != b0` bend toward exact by 50 to 1400 ulps of scale (the fingerprint's
+`quad_b0_nst4_o4`: 999 -> 6.3 in Float64), instances no triage row had run.
+
 ## Tracking Backend Consistency
 
 `tracking_backend_consistency.jl` runs `ElementTrackingBackendConsistencyContract`

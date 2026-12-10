@@ -2208,6 +2208,17 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         ("drift-kick combined-function body", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=4, bend_model=:drift_kick)),
         ("curved multipole, K0 at h/2 (the drift-kick body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.05,), nst=4)),
         ("curved multipole, K0 under h/2 (the plain body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.0499,), nst=4)),
+        # Plan step 9b, unit WB: the body's path-length excess where its chord form acts at weak fields (the
+        # rounding triage's weak bend, `dphi / b0`, 282 to 2.69e6 ulps of z's scale from exact before; its
+        # Float32 class violated at 1e-5 rad), without pole faces (the faced 1e-9 rows are above): sector
+        # bends of 1e-5, 1e-7 and 1e-9 rad, a straight-frame bend of b0 = 2e-9, and a weak curved frame on
+        # both sides of `_lattice_bend`'s switch |b0| = |h|/2 (the departure form and the frame-arc form).
+        ("sbend angle 1e-5, no pole faces", SBendSpec(L=0.5, angle=1.0e-5)),
+        ("sbend angle 1e-7, no pole faces", SBendSpec(L=0.5, angle=1.0e-7)),
+        ("sbend angle 1e-9, no pole faces", SBendSpec(L=0.5, angle=1.0e-9)),
+        ("straight-frame bend b0 2e-9", SBendSpec(L=0.5, h=0.0, b0=2.0e-9)),
+        ("weak curved frame h 2e-5, b0 1.1e-5 (departure form)", SBendSpec(L=0.5, h=2.0e-5, b0=1.1e-5)),
+        ("weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)", SBendSpec(L=0.5, h=2.0e-5, b0=0.9e-5)),
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
         ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(_ROUNDING_EDGE_SOLENOID_STEP)),
