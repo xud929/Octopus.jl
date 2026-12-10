@@ -43,7 +43,13 @@
 # script's wall time is printed and the total summed; the sizes in the header
 # lines were measured under `--check-bounds=yes` through the stage runner on
 # 2026-10-20 (validation/README.md, "The gate's CUDA arm", carries the table).
-# A script that hangs is killed after 900 s and fails. The subprocess loads
+# A script that hangs is killed after 1800 s and fails (`wait_or_kill`, SIGKILL
+# to its tree). The bound is a hang guard, not the budget: it was 900 s until
+# plan step 9b, when `validation/tracking_backend_consistency.jl`, measured at
+# 661 to 709 s in plan step 8's gates and 886.6 s in plan step 9 (c)'s (b6c80f2,
+# the GPU shared with another job), crossed it with that batch's regime rows
+# (the gate on 62b5b1c killed it at 900 s); 1800 s is the other watchdogs'
+# bound. The subprocess loads
 # Octopus as a PACKAGE (`-L preload.jl` with `using Octopus`, so each script's
 # `isdefined(Main, :Octopus)` guard skips the source include and the
 # extensions are active) with the parent's flags (`Base.julia_cmd()`, so the
@@ -192,7 +198,7 @@ if _lane_gate("CUDA-requiring validation scripts run in the gate's CUDA arm")
                 buf = IOBuffer()
                 t0 = time()
                 proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-                waited = wait_or_kill(proc, 900; label=name, out=buf)
+                waited = wait_or_kill(proc, 1800; label=name, out=buf)
                 dt = time() - t0
                 text = String(take!(buf))
                 written = [out => isfile(joinpath(root, out)) for out in spec.outputs]
@@ -201,7 +207,11 @@ if _lane_gate("CUDA-requiring validation scripts run in the gate's CUDA arm")
                 end
                 # One line per script in the gate's log, so the record names
                 # what ran and how long it took (the budget is measured here).
-                println("    ", name, ": exit ", proc.exitcode, ", ", round(dt; digits=1), " s")
+                # "killed" when the watchdog ended it: a SIGKILLed process reads exitcode 0 with
+                # termsignal 9, which the gate on 62b5b1c printed as "exit 0" (plan step 9b).
+                println("    ", name, ": ", waited.killed ? "killed by the watchdog" :
+                        string("exit ", proc.exitcode, proc.termsignal == 0 ? "" : string(", signal ", proc.termsignal)),
+                        ", ", round(dt; digits=1), " s")
                 (; name, spec, ok=waited.ok, exitcode=proc.exitcode, dt, text, written)
             end
         end
