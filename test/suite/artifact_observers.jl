@@ -4405,6 +4405,12 @@ end
                          g = Octopus._ra_column_table_group!(f, "pic_mesh_cells", Octopus._RA_PIC_MESH_CELL_COLUMNS)
                          HDF5.delete_attribute(g, "rows_valid")
                      end, ["ip"], (;), "/pic_mesh_cells at"),
+                # Review lead R2-2 of plan step 9 (c): the luminosity channels the commit truncates after the
+                # ledger row, judged before it (the derived testset "Every named group a window truncates or
+                # merges after its ledger row ..." tears each piece the commit reads).
+                Octopus._ra_check_luminosity_channels =>
+                    (p -> HDF5.h5open(f -> HDF5.delete_attribute(f["luminosity"]["ip"], "rows_valid"), p, "r+"),
+                     ["ip"], (;), "/luminosity/ip at"),
             )
             @test !isempty(Octopus._RA_PREPARE_CHECKS)
             for check in Octopus._RA_PREPARE_CHECKS
@@ -4726,6 +4732,176 @@ end
         @test err isa ArgumentError && occursin("the /losses group at $(p) carries the per-loss columns", sprint(showerror, err))
         @test read(p) == before && art.file === nothing && !isfile(p * ".lock")
         art.file === nothing || Octopus.finalize_run_artifact!(art)
+    end
+end
+
+@testset "Every named group a window truncates or merges after its ledger row is judged by the prepare's table: a torn luminosity channel or loss group is refused by name before the ledger row, the file byte-identical (plan step 9 (c), review leads R2-1 and R2-2)" begin
+    # The testset above tears every COLUMN table; a window also reads back two families of named groups after
+    # its ledger row, and on a07158e a torn member of either was refused there, on rank 0 alone (a phantom ledger
+    # row; an MPI launch hung at three ranks, review leads R2-1 and R2-2): the luminosity channels, which
+    # `commit_run_artifact!` truncates (`_ra_truncate_group!`: a torn row cursor refused by name, a missing `turns`
+    # or `values` a bare `KeyError`), and the loss groups, whose earlier rows or counts `_ra_write_losses!` merges
+    # at the window's end (a group holding `aperture_names` alone, the state a crash inside that writer leaves: a
+    # bare `KeyError` on `aperture_counts`, after the whole run). Both are DERIVED here from the source through the
+    # parser: (1) every function that reads a group's row cursor (`_ra_row_cursor`) is classified -- the channels'
+    # judge, which the commit's truncation and the prepare's check both read through, is torn here; any other
+    # caller is named with the reason its group cannot tear unseen, so a new row-cursor group cannot join the
+    # writers unclassified; (2) the datasets the channels' judge reads, each deleted, and the cursor; (3) the
+    # datasets the loss layout judge reads -- the one judge `_ra_write_losses!` and the prepare's loss check both
+    # call, and the writer reads nothing of the continued group the judge does not -- each deleted, in both
+    # layouts the writer leaves (per-loss rows; counts only) and both task kinds' places (`/losses`,
+    # `/losses/beam_1`). Every tear: a continuation's prepare refuses it by name before the ledger row, the file
+    # byte-identical, its lock gone. Red on a07158e: every channel tear accepted by the prepare (the commit refused
+    # it after the row), every loss tear but the column names accepted.
+    HDF5 = Octopus.HDF5
+    src = Meta.parseall(read(joinpath(pkgdir(Octopus), "src", "tasks", "RunArtifact.jl"), String))
+    defname(sig) = sig isa Expr && sig.head === :where ? defname(sig.args[1]) :
+                   sig isa Expr && sig.head === :call && sig.args[1] isa Symbol ? sig.args[1] : nothing
+    bodies = Dict{Symbol,Vector{Any}}()
+    function collect_bodies!(ex)
+        ex isa Expr || return nothing
+        if ex.head in (:function, :(=)) && length(ex.args) == 2 && defname(ex.args[1]) !== nothing
+            push!(get!(bodies, defname(ex.args[1]), Any[]), ex.args[2])
+        end
+        foreach(collect_bodies!, ex.args)
+        return nothing
+    end
+    collect_bodies!(src)
+    function walk(f, ex)
+        f(ex)
+        ex isa Expr && foreach(a -> walk(f, a), ex.args)
+        return nothing
+    end
+    function callees(name)
+        out = Set{Symbol}()
+        for b in get(bodies, name, Any[])
+            walk(e -> (e isa Expr && e.head === :call && e.args[1] isa Symbol && push!(out, e.args[1])), b)
+        end
+        return out
+    end
+    # The string literals a function indexes an object by (`g["turns"]`), only on the variable `on` if given.
+    function indexed(name; on=nothing)
+        out = Set{String}()
+        for b in get(bodies, name, Any[])
+            walk(b) do e
+                e isa Expr && e.head === :ref && length(e.args) == 2 && e.args[2] isa String &&
+                    (on === nothing || e.args[1] === on) && push!(out, e.args[2])
+            end
+        end
+        return out
+    end
+    # (1) The row-cursor family, classified.
+    cursor_readers = Set(n for n in keys(bodies) if :_ra_row_cursor in callees(n))
+    not_torn_here = Dict(
+        # Probe groups are judged as each probe binds, in the observers' prepare after the ledger row, on rank 0
+        # alone: an open docs/todo.md row ("A continued file's probe-group refusal is raised on rank 0 alone under
+        # MPI"), not this table's.
+        :_ra_truncate_probe! => "probe groups: bound in the observers' prepare (open todo row)",
+        # The phase-space reset groups: rank 0 reads them at the window's bind and broadcasts its verdict before
+        # the next collective; the trial writer reads the cursor that bind judged.
+        :_next_reset_reference_epoch => "reset groups: judged at bind, broadcast to every rank",
+        :_ra_write_reset_trial! => "reset groups: the cursor _next_reset_reference_epoch judged",
+    )
+    unclassified = setdiff(cursor_readers, union(Set([:_ra_channel_blessed_prefix]), keys(not_torn_here)))
+    isempty(unclassified) || @info "row-cursor readers this tripwire does not classify" unclassified
+    @test cursor_readers == union(Set([:_ra_channel_blessed_prefix]), keys(not_torn_here))
+    # The commit truncates the channels through the judge the prepare's check calls.
+    @test :_ra_channel_blessed_prefix in callees(:_ra_truncate_group!)
+    @test :_ra_truncate_group! in callees(:commit_run_artifact!)
+    @test :_ra_channel_blessed_prefix in callees(:_ra_check_luminosity_channels)
+    # (3)'s derivation: the writer reads nothing of a continued loss group (`g0`) the layout judge does not.
+    loss_reads = indexed(:_ra_continued_loss_layout)
+    @test issubset(indexed(:_ra_write_losses!; on=:g0), loss_reads)
+    @test :_ra_continued_loss_layout in callees(:_ra_write_losses!)
+    @test :_ra_continued_loss_layout in callees(:_ra_check_loss_group_apertures)
+    @test issubset(Set(["aperture_names", "aperture_counts", "data", "column_names"]), loss_reads)
+    channel_reads = indexed(:_ra_channel_blessed_prefix)
+    @test issubset(Set(["turns", "values"]), channel_reads)
+    mktempdir() do dir
+        # A continuation's prepare on the file `p`: refused (by name, the test says) or accepted.
+        function attempt(p, labels; kw...)
+            before = read(p)
+            art = RunArtifact(p; append=true)
+            err = try; Octopus.prepare_run_artifact!(art, labels, 3, 2; task_kind="suite", kw...); nothing; catch e; e; end
+            unchanged = read(p) == before
+            art.file === nothing || Octopus.finalize_run_artifact!(art)
+            return (err=err, msg=err === nothing ? "" : sprint(showerror, err), unchanged=unchanged,
+                    unlocked=!isfile(p * ".lock"))
+        end
+        function channel_file(p)
+            art = RunArtifact(p)
+            Octopus.prepare_run_artifact!(art, ["ip"], 0, 3; task_kind="suite")
+            Octopus.commit_run_artifact!(art)
+            foreach(t -> Octopus.push_luminosity!(art, "ip", t, 1.0 + t), 0:2)
+            Octopus.finalize_run_artifact!(art)
+            return p
+        end
+        # (2) The channels: the row cursor deleted, then each dataset the judge reads.
+        ctrl = attempt(channel_file(joinpath(dir, "channel_control.h5")), ["ip"])
+        @test ctrl.err === nothing                             # the untorn channel continues
+        tears = vcat([("cursor", g -> HDF5.delete_attribute(g, "rows_valid"), "no row cursor rows_valid")],
+                     [(d, g -> HDF5.delete_object(g, d), "has no $(d) dataset") for d in sort!(collect(channel_reads))])
+        for (what, tear!, fragment) in tears
+            @testset let channel_tear = what
+                p = channel_file(joinpath(dir, "channel_$(what).h5"))
+                HDF5.h5open(f -> tear!(f["luminosity"]["ip"]), p, "r+")
+                r = attempt(p, ["ip"])
+                ok = r.err isa ArgumentError && occursin("/luminosity/ip at $(p)", r.msg) && occursin(fragment, r.msg) &&
+                     occursin("append=false", r.msg)
+                ok || @info "the continuation of a torn luminosity channel" what r.msg
+                @test ok
+                @test r.unchanged && r.unlocked                    # no ledger row, nothing else
+            end
+        end
+        # (3) The loss groups: the two layouts the writer leaves, in both task kinds' places.
+        ncols = length(Octopus.LOSS_RECORD_COLUMNS)
+        layouts = (rows=g -> (g["aperture_names"] = ["COLL"]; g["aperture_counts"] = Int64[1];
+                              g["data"] = zeros(1, ncols); g["column_names"] = collect(String, Octopus.LOSS_RECORD_COLUMNS)),
+                   counts=g -> (g["aperture_names"] = ["COLL"]; g["aperture_counts"] = Int64[1]))
+        places = (tracking=("losses", (; aperture_names=["COLL"])),
+                  strong_strong=("losses/beam_1", (; aperture_names=(beam_1=["COLL"], beam_2=String[]))))
+        function loss_file(p, layout!, where)
+            art = RunArtifact(p)
+            Octopus.prepare_run_artifact!(art, ["ip"], 0, 3; task_kind="suite")
+            Octopus.commit_run_artifact!(art)
+            Octopus.finalize_run_artifact!(art)
+            HDF5.h5open(p, "r+") do f
+                g = HDF5.create_group(f, "losses")
+                where == "losses" || (g = HDF5.create_group(g, "beam_1"))
+                layout!(g)
+            end
+            return p
+        end
+        shapes = Dict("counts_length" => g -> (HDF5.delete_object(g, "aperture_counts"); g["aperture_counts"] = Int64[1, 2]),
+                      "data_width" => g -> (HDF5.delete_object(g, "data"); g["data"] = zeros(1, 2)))
+        for (kind, (where, kw)) in pairs(places), (layout, layout!) in pairs(layouts)
+            @testset let task_kind = kind, loss_layout = layout
+                ctrl = attempt(loss_file(joinpath(dir, "loss_$(kind)_$(layout)_control.h5"), layout!, where), ["ip"]; kw...)
+                @test ctrl.err === nothing                         # the untorn group continues
+                # Each dataset the judge reads, deleted where the layout holds it; and the two shapes the merge
+                # indexes by: counts not one per aperture, per-loss rows of another width.
+                cases = Any[(d, g -> HDF5.delete_object(g, d)) for d in sort!(collect(loss_reads))]
+                push!(cases, ("counts_length", shapes["counts_length"]))
+                layout === :rows && push!(cases, ("data_width", shapes["data_width"]))
+                for (what, tear!) in cases
+                    p = loss_file(joinpath(dir, "loss_$(kind)_$(layout)_$(what).h5"), layout!, where)
+                    HDF5.h5open(f -> haskey(shapes, what) || haskey(f[where], what), p, "r") || continue
+                    HDF5.h5open(f -> tear!(f[where]), p, "r+")
+                    r = attempt(p, ["ip"]; kw...)
+                    if layout === :rows && what == "data"
+                        # Without its rows the group is the counts-only layout, which the writer continues (its
+                        # counts carried whole, with its warning): not a tear.
+                        @test r.err === nothing
+                        continue
+                    end
+                    ok = r.err isa ArgumentError && occursin("the /$(where) group at $(p)", r.msg) &&
+                         occursin("append=false", r.msg) && (haskey(shapes, what) || occursin(what, r.msg))
+                    ok || @info "the continuation of a torn loss group" kind layout what r.msg
+                    @test ok
+                    @test r.unchanged && r.unlocked
+                end
+            end
+        end
     end
 end
 
@@ -6531,4 +6707,29 @@ end
         @test_logs (:warn, r"lock file was removed while this writer held it") Octopus.finalize_run_artifact!(artH)
         @test !process_running(wH)
     end
+end
+
+@testset "The lock watcher's script parses under every POSIX shell this host has, and each cuts a stat line's fields after a command name holding ') ' (plan step 9 part (c), review lead R2-3)" begin
+    # The watcher is started with `sh`, whatever that is here, its stderr closed: a shell that cannot parse the script
+    # dies at once and silently, and the lock is never refreshed. ksh93 (an `sh` on some systems) refused the unquoted
+    # pattern `${st##*) }` ("syntax error at line 8: `)' unexpected", review lead R2-3); the pattern is now quoted,
+    # `${st##*") "}`. Every shell of the list this host has parses the script (`-n`) and runs its cut line, read from
+    # the script itself, on a stat line whose command name holds ") "; the shells it lacks are named in the log (a
+    # statement, not a pass). Red on a07158e: ksh93 and ksh "syntax error at line 8".
+    script = tempname() * ".sh"
+    write(script, Octopus._RA_HEARTBEAT_SCRIPT)
+    candidates = (`sh`, `bash --posix`, `dash`, `ksh93`, `ksh`, `mksh`, `busybox sh`, `yash`, `posh`, `zsh --emulate sh`)
+    have(c) = Sys.which(first(c.exec)) !== nothing
+    found = [c for c in candidates if have(c)]
+    absent = [join(c.exec, " ") for c in candidates if !have(c)]
+    isempty(absent) || println("    the lock watcher's script was NOT parsed by (absent from this host): ", join(absent, ", "))
+    @test !isempty(found)
+    cut = strip(only(filter(l -> occursin("st=\${st##", l), split(Octopus._RA_HEARTBEAT_SCRIPT, '\n'))))
+    for sh in found
+        @testset let shell = join(sh.exec, " ")
+            @test success(pipeline(`$(sh) -n $(script)`; stdout=devnull, stderr=devnull))
+            @test read(`$(sh) -c $("st='123 (a) b) S 1 2 3'\n$(cut)\nprintf '%s' \"\$st\"")`, String) == "S 1 2 3"
+        end
+    end
+    rm(script; force=true)
 end

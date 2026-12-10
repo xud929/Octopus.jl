@@ -2873,7 +2873,14 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
     # whose `/beam_recipes` table is torn (TrackingTask, then StrongStrongTask:
     # review lead R1-1, the table's check joined the prepare's table; on d5a10f1
     # rank 0 alone refused it, after the ledger row, and the launch hung, FX1's
-    # hand probe at two and three ranks), and a fresh path that
+    # hand probe at two and three ranks), a continued file whose loss group
+    # holds `aperture_names` alone (TrackingTask `/losses`, then StrongStrongTask
+    # `/losses/beam_1`: review lead R2-1, the state a crash inside the loss writer
+    # leaves, refused before by that writer at the window's end, on rank 0 alone),
+    # a continued file whose luminosity channel carries no row cursor (review lead
+    # R2-2: refused before by `commit_run_artifact!`, on rank 0 alone, after the
+    # ledger row; on a07158e both hung the launch at two and three ranks, FX2's
+    # hand probe), and a fresh path that
     # runs (the control). Each rank writes its verdict and its passage through
     # the barrier to files of its own (docs/experiences.md, "A launcher's merged
     # stdout is not a data channel"). Red on 362b5f2: the launch hung in the
@@ -2899,17 +2906,19 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
                 L6(dmu) = Linear6DSpec{Float64}(beta1=(1.0, 1.0, 1.0), beta2=(1.0, 1.0, 1.0), dmu=dmu)
                 solver = GaussianPoissonSolver(kbb1=1.0e-6, kbb2=1.0e-6, luminosity_scale=1.0,
                                                slicing=LongitudinalSlicing(nslices=3, method=:equal_area))
+                # A "*_aperture" kind's line carries the recording aperture COLL (review lead R2-1's windows).
+                coll(kind) = endswith(kind, "_aperture") ? (ApertureSpec(shape=:rectangle, x_limit=1.0, y_limit=1.0, name="COLL"),) : ()
                 function window(name, kind)
                     p = joinpath(dir, name * ".h5")
                     set_global_rng!(seed=7, method=:philox)
                     verdict = try
-                        if kind == "tracking"
+                        if startswith(kind, "tracking")
                             beam = Beam(64, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0),
                                         emit=(1.0e-9, 1.0e-9, 1.0e-6), cutoff=5.0)
-                            execute!(TrackingTask((DriftSpec(L=1.0), ScheduledObserver(MomentObserver(; name="m", orders=1)));
+                            execute!(TrackingTask((DriftSpec(L=1.0), coll(kind)..., ScheduledObserver(MomentObserver(; name="m", orders=1)));
                                                   policy=policy, artifact=RunArtifact(p; append=true)), beam; turns=2)
                         else
-                            line = (L6((0.31, 0.27, 0.02)), StrongStrongCollision(:ip; poisson_solver=solver))
+                            line = (L6((0.31, 0.27, 0.02)), coll(kind)..., StrongStrongCollision(:ip; poisson_solver=solver))
                             b1 = Beam(96, policy, Float64; rng_id=1, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
                             b2 = Beam(96, policy, Float64; rng_id=2, beta=(1.0, 1.0, 1.0), emit=(1.0e-9, 1.0e-9, 1.0e-6), npart=1.0e11)
                             execute!(StrongStrongTask(line, line; policy=policy, artifact=RunArtifact(p; append=true)),
@@ -2928,6 +2937,9 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
                 window("labels", "tracking")
                 window("torn_recipes_tracking", "tracking")
                 window("torn_recipes_strong", "strong_strong")
+                window("torn_losses_tracking", "tracking_aperture")
+                window("torn_losses_strong", "strong_aperture")
+                window("torn_channel_strong", "strong_strong")
                 window("fresh", "tracking")
                 """
             # The windows' fixtures: two paths whose lock this live process holds,
@@ -2956,6 +2968,29 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
                 end
                 torn_before[name] = read(p)
             end
+            # Review leads R2-1 and R2-2: two continued files whose loss group holds `aperture_names` alone (the
+            # TrackingTask's `/losses`, the StrongStrongTask's `/losses/beam_1`; their lines record the aperture
+            # COLL), and one whose luminosity channel "ip" holds two rows and no row cursor.
+            for (name, labels, where) in (("torn_losses_tracking", String[], "losses"),
+                                          ("torn_losses_strong", ["ip"], "losses/beam_1"),
+                                          ("torn_channel_strong", ["ip"], nothing))
+                p = joinpath(dir, name * ".h5")
+                art = RunArtifact(p)
+                Octopus.prepare_run_artifact!(art, labels, 0, 2; task_kind="suite")
+                Octopus.commit_run_artifact!(art)
+                where === nothing && foreach(t -> Octopus.push_luminosity!(art, "ip", t, 1.0 + t), 0:1)
+                Octopus.finalize_run_artifact!(art)
+                Octopus.HDF5.h5open(p, "r+") do f
+                    if where === nothing
+                        Octopus.HDF5.delete_attribute(f["luminosity"]["ip"], "rows_valid")
+                    else
+                        g = Octopus.HDF5.create_group(f, "losses")
+                        where == "losses" || (g = Octopus.HDF5.create_group(g, "beam_1"))
+                        g["aperture_names"] = ["COLL"]
+                    end
+                end
+                torn_before[name] = read(p)
+            end
             cmd = addenv(`$(launcher) -n $(np) $(Base.julia_cmd()) --startup-file=no --threads=1 -e $(child) $(dir)`,
                          "JULIA_LOAD_PATH" => join(Base.LOAD_PATH, ":"), "JULIA_PROJECT" => Base.active_project())
             out = IOBuffer()
@@ -2978,7 +3013,10 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
                                      ("locked_strong", "locked_strong.h5.lock"),
                                      ("labels", "do not match"),
                                      ("torn_recipes_tracking", "/beam_recipes at"),
-                                     ("torn_recipes_strong", "/beam_recipes at"))
+                                     ("torn_recipes_strong", "/beam_recipes at"),
+                                     ("torn_losses_tracking", "the /losses group at"),
+                                     ("torn_losses_strong", "the /losses/beam_1 group at"),
+                                     ("torn_channel_strong", "/luminosity/ip at"))
                 vs = [verdict(name, r) for r in 0:(np - 1)]
                 ok = all(v -> v !== nothing && startswith(v, "refused ArgumentError: ") && occursin(fragment, v), vs) &&
                      allequal(vs)

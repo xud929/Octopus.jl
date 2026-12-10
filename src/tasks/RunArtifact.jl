@@ -969,6 +969,53 @@ function _ra_check_turn_order(turns, where::String, path::String)
 end
 
 """
+    _ra_channel_blessed_prefix(g, path) -> (turns_dataset, values_dataset, turns)
+
+What the append-open of one luminosity channel `g` (of the file at `path`)
+reads, judged: its `turns` and `values` datasets, present; the row cursor over
+the rows both hold (`_ra_row_cursor`); the blessed prefix's turns, in turn
+order (`_ra_check_turn_order`). Read-only, refusals by name. ONE judge for the
+commit's truncation (`_ra_truncate_group!`, after the ledger row, rank 0 only)
+and the prepare's check (`_ra_check_luminosity_channels`, in
+`_RA_PREPARE_CHECKS`, before it and decided for every rank): until review lead
+R2-2 of plan step 9 (c) a torn channel (its row cursor deleted, a dataset
+missing) was refused by the commit alone, after the ledger row (a phantom row;
+an MPI launch hung), a missing dataset as a bare `KeyError`. A tail beyond the
+cursor stays accepted; the commit cuts it (F-59).
+"""
+function _ra_channel_blessed_prefix(g, path::String)
+    where = String(HDF5.name(g))
+    for name in ("turns", "values")
+        (haskey(g, name) && g[name] isa HDF5.Dataset) || throw(ArgumentError(
+            "RunArtifact(append=true): $(where) at $(path) has no $(name) dataset, so the channel is torn " *
+            "or not this writer's; use a new path or append=false"))
+    end
+    dt, dv = g["turns"], g["values"]
+    valid = _ra_row_cursor(g, min(length(dt), length(dv)), where, path)
+    turns = valid == 0 ? Int64[] : Int64.(dt[1:valid])
+    _ra_check_turn_order(turns, where, path)
+    return dt, dv, turns
+end
+
+"""
+    _ra_luminosity_channels(file) -> Vector{Pair{String,HDF5.Group}}
+
+The channel groups of `file`'s `/luminosity`, by label, as the commit
+truncates them and the prepare's check judges them (one rule for which
+members are channels: the groups; another object under `/luminosity` is the
+label check's).
+"""
+function _ra_luminosity_channels(file)
+    lum = file["luminosity"]
+    channels = Pair{String,HDF5.Group}[]
+    for label in keys(lum)
+        g = lum[label]
+        g isa HDF5.Group && push!(channels, String(label) => g)
+    end
+    return channels
+end
+
+"""
     _ra_truncate_group!(g, keep_through)
 
 The append-open of one luminosity group: the torn-tail rule by the ROW cursor
@@ -981,15 +1028,13 @@ prefix is in non-decreasing turn order by construction (one writer, rows in
 turn order within a window, a replayed window dropped before the next is
 appended); one that is not is refused by name. Both datasets are cut to the
 rows kept and the cursor pair is re-stamped. Until 2026-10-19 this searched
-the whole turn column for the turn cursor (F-74).
+the whole turn column for the turn cursor (F-74). Everything it reads of the
+group it reads through `_ra_channel_blessed_prefix`, the judge the prepare's
+check `_ra_check_luminosity_channels` runs before the ledger row, so its
+refusals here are that check's backstop.
 """
 function _ra_truncate_group!(g, keep_through::Int64)
-    where, path = String(HDF5.name(g)), String(HDF5.filename(g))
-    dt, dv = g["turns"], g["values"]
-    nrows = min(length(dt), length(dv))
-    valid = _ra_row_cursor(g, nrows, where, path)
-    turns = valid == 0 ? Int64[] : Int64.(dt[1:valid])
-    _ra_check_turn_order(turns, where, path)
+    dt, dv, turns = _ra_channel_blessed_prefix(g, String(HDF5.filename(g)))
     keep = searchsortedlast(turns, keep_through)
     if keep < length(dt) || keep < length(dv)
         HDF5.set_extent_dims(dt, (keep,))
@@ -1870,7 +1915,12 @@ end
 # 2026-12-09: an orphan `sleep 60`, parent 1, in the worker's group at its exit).
 # SIGKILL for the `sleep`: a TERM landing in the forked child before it execs
 # `sleep` meets the shell's inherited trap and is lost (measured: a stopped
-# watcher then waited out its whole period), which a KILL cannot be.
+# watcher then waited out its whole period), which a KILL cannot be. The stat
+# line's fields after the command name are cut with the pattern's `) ` QUOTED
+# (`${st##*") "}`): unquoted, ksh93 (an `sh` on some systems) refused the whole
+# script as a syntax error, and the watcher, its stderr closed, died at once and
+# silently, the lock never refreshed (review lead R2-3 of plan step 9 (c);
+# parsed since by bash in POSIX mode, ksh93 and zsh's sh emulation).
 const _RA_HEARTBEAT_SCRIPT = raw"""
 lock=$1; pid=$2; period=$3; line=$4; start=$5
 sp=
@@ -1879,7 +1929,7 @@ trap 'stop=1; test -n "$sp" && kill -KILL "$sp" 2>/dev/null' TERM INT HUP
 alive() {
   if test -r "/proc/$pid/stat"; then
     st=$(cat "/proc/$pid/stat" 2>/dev/null) || return 1
-    st=${st##*) }
+    st=${st##*") "}
     set -f
     set -- $st
     set +f
@@ -2225,9 +2275,7 @@ end
 Stop a lock's heartbeat watcher at its release and WAIT, bounded, until it has
 exited and been reaped (plan step 9 part (c), the todo row "Small observations
 of plan step 9", item 7): SIGTERM, whose trap stops and reaps the watcher's
-`sleep` and exits; then `sleep` in small steps, which yields to libuv's loop,
-the one that reaps the child and reports its exit (the handle is unreferenced,
-`_ra_start_heartbeat`, which leaves the reporting to whenever the loop runs).
+`sleep` and exits; then a wait on the watcher's exit (`_ra_await_watcher`).
 Until then the release sent the signal and returned, and the run's last release
 before the process ended could leave the watcher (exiting, or a zombie not yet
 reaped) in the process group: the parallel gate's sweep reported "left
@@ -2238,20 +2286,35 @@ warning naming it. Returns whether it is gone.
 function _ra_stop_watcher(proc::Base.Process; limit::Real=10.0)
     process_running(proc) || return true
     kill(proc)
-    t0 = time()
-    while process_running(proc) && time() - t0 < limit
-        sleep(0.002)
-    end
-    process_running(proc) || return true
+    _ra_await_watcher(proc, limit) && return true
     kill(proc, Base.SIGKILL)
-    t1 = time()
-    while process_running(proc) && time() - t1 < 1.0
-        sleep(0.002)
-    end
-    process_running(proc) || return true
+    _ra_await_watcher(proc, 1.0) && return true
     @warn "the run artifact's lock watcher did not exit within $(limit) s of SIGTERM nor 1 s of SIGKILL; it is " *
           "left running and exits within one heartbeat period of this process" pid = getpid(proc)
     return false
+end
+
+# Wait until the watcher `proc` has exited and been reaped, at most `limit`
+# seconds; whether it has. The wait ends on the process's own exit notification
+# (a task waiting on `proc`), raced with a timer for the bound: as soon as libuv
+# reports the exit, where the first form polled in `sleep(0.002)` steps and paid
+# about 2.6 ms per release, whatever the watcher took (review lead R2-4 of plan
+# step 9 (c)). The timer is a REFERENCED handle and keeps libuv's loop polling
+# while the main task waits, which the watcher's handle, unreferenced for the
+# whole run (`_ra_start_heartbeat`: a referenced child slows every threaded
+# turn), does not; it is closed at once. A watcher that never exits leaves its
+# waiting task blocked, nothing else.
+function _ra_await_watcher(proc::Base.Process, limit::Real)
+    process_running(proc) || return true
+    done = Base.Event()
+    timer = Timer(_ -> notify(done), limit)
+    @async begin
+        wait(proc)
+        notify(done)
+    end
+    wait(done)
+    close(timer)
+    return !process_running(proc)
 end
 
 # The release on a PATH (the artifact's and `save_run_artifact`'s): the entry
@@ -2352,7 +2415,10 @@ refused prepare leaves it for the next writer. A continued path that exists and 
 an HDF5 file is refused by name BEFORE the open (`HDF5.ishdf5`; before the
 2026-10-16 fix batch HDF5's own "unable to determine if ... is accessible"
 message surfaced first, S5-7). The table's checks, in order: the file is a
-run artifact (`/luminosity`); its luminosity groups are exactly `labels`; it
+run artifact (`/luminosity`); its luminosity groups are exactly `labels`,
+each readable as the commit truncates it (`turns` and `values` present, a row
+cursor within their rows, the blessed prefix in turn order: review lead R2-2 of
+plan step 9 (c), the commit's refusal on rank 0 after the ledger row before); it
 carries the `/execution` ledger with every column of `_RA_LEDGER_COLUMNS`
 (a continued file lacking any predates the seed columns of 2026-10-16 or the
 machine columns of 2026-11-25 and is refused by name rather than padded); no
@@ -2366,9 +2432,11 @@ ledger row would take is free, with the recorder's column walk agreeing with
 the provenance; its `/beam_references` and `/beam_recipes` tables, its
 `/pic_mesh_cells` table and, when the take found lock events, its
 `/lock_events` table, are readable at their cursors with every column, and its
-`/losses` per-loss rows carry this writer's columns (all written after the
-ledger row, where a torn table refused after the append, on rank 0 alone,
-before plan step 9 (c): FX2's findings and review lead R1-1). The in-process
+`/losses` groups hold the layout the window's loss write merges
+(`_ra_continued_loss_layout`: names, one count per name, per-loss rows of this
+writer's columns) (all written after the ledger row, where a torn table or
+group refused after the append, on rank 0 alone, before plan step 9 (c): FX2's
+findings and review leads R1-1 and R2-1). The in-process
 path registry is written AFTER the last of
 these refusals, so a refused writer is never registered as a live one (unit
 A's open point, 2026-10-16); the lock keeps its place before the registry.
@@ -2771,10 +2839,8 @@ function commit_run_artifact!(art::RunArtifact)
     keep_through = art.first_turn - 1
     if art.continued
         # A fresh file's channels are new and empty: nothing to replay.
-        lum = f["luminosity"]
-        for label in keys(lum)
-            g = lum[label]
-            g isa HDF5.Group || continue
+        # The channels the prepare's check judged before the ledger row (`_ra_check_luminosity_channels`).
+        for (label, g) in _ra_luminosity_channels(f)
             cursor = Int64(_ra_get_attr(g, "rows_valid_through_turn",
                                         Int64(typemin(Int32))))
             # Torn tail first (rows the cursor never blessed), then the
@@ -3035,8 +3101,10 @@ The `/losses` group, when the file has one and the task records losses
 (`aperture_names !== nothing`), names exactly this task's apertures: a
 continued file keeps the earlier windows' loss rows under the file's aperture
 ids (`_ra_write_losses!`, F-57), so a line with other apertures -- or none --
-is refused rather than silently mixed, the luminosity labels' rule. A group
-without the names dataset is not one this writer wrote and is refused as torn.
+is refused rather than silently mixed, the luminosity labels' rule. Each
+group's layout is judged first, by the judge the window's loss write reads it
+through (`_ra_continued_loss_layout`): a group missing a dataset that write
+reads is torn or not this writer's and is refused by name.
 `aperture_names` is a vector for a one-beam writer (a `TrackingTask`, whose
 group is `/losses` itself) and a NamedTuple `(beam_1 = ..., beam_2 = ...)` for
 a `StrongStrongTask` (one entry per beam, that beam's record names or none;
@@ -3065,23 +3133,11 @@ function _ra_check_loss_apertures(file, ctx)
 end
 
 # One loss group (`where`: `/losses` or `/losses/beam_<i>`) against the
-# apertures `names` the task's line carries for it.
+# apertures `names` the task's line carries for it: its layout first, by the
+# judge the window's /losses write reads it through (`_ra_continued_loss_layout`).
 function _ra_check_loss_group_apertures(g, where::String, names::Vector{String}, path::String)
-    haskey(g, "aperture_names") || throw(ArgumentError(
-        "RunArtifact(append=true): the $(where) group at $(path) has no aperture_names " *
-        "dataset, so it is not a group this writer can continue; use a new path or append=false"))
+    _ra_continued_loss_layout(g, where, path)
     stored = String.(read(g["aperture_names"]))
-    # The per-loss rows' columns, read by the window's /losses write at its end (`_ra_write_losses!`, which
-    # keeps a continued file's earlier rows under the replay rule): judged here, before the ledger row and on
-    # every rank, rather than there, on rank 0 after the run (plan step 9 (c), FX1's neighbour sweep of review
-    # lead R1-1).
-    if haskey(g, "data")
-        cols = haskey(g, "column_names") ? String.(read(g["column_names"])) : nothing
-        cols == LOSS_RECORD_COLUMNS || throw(ArgumentError(
-            "RunArtifact(append=true): the $(where) group at $(path) carries the per-loss columns " *
-            (cols === nothing ? "of no column_names dataset" : "$(cols)") * ", not $(LOSS_RECORD_COLUMNS), so it " *
-            "is not a group this writer can continue; use a new path or append=false"))
-    end
     stored == names || throw(ArgumentError(
         "RunArtifact(append=true): the $(where) group at $(path) names the apertures " *
         "$(stored) but this task's line has " *
@@ -3173,7 +3229,25 @@ function _ra_check_pic_mesh_cells(file, ctx)
     return nothing
 end
 
-const _RA_PREPARE_CHECKS = (_ra_check_is_artifact, _ra_check_labels, _ra_check_ledger,
+"""
+The luminosity channels `commit_run_artifact!` truncates after the ledger row
+(every group of `/luminosity`, `_ra_luminosity_channels`) are each readable as
+the commit reads them (`_ra_channel_blessed_prefix`: `turns` and `values`
+present, a row cursor within the rows both hold, the blessed prefix in turn
+order), read-only. Review lead R2-2 of plan step 9 (c): the commit, which runs
+on rank 0 alone after the ledger row, refused a torn channel there (a phantom
+row; under MPI the other ranks went on into the turn loop's collectives and
+the launch hung), a missing dataset as a bare `KeyError`. Judged for a fresh
+file too, whose channels were just created and pass by construction.
+"""
+function _ra_check_luminosity_channels(file, ctx)
+    for (_, g) in _ra_luminosity_channels(file)
+        _ra_channel_blessed_prefix(g, ctx.path)
+    end
+    return nothing
+end
+
+const _RA_PREPARE_CHECKS = (_ra_check_is_artifact, _ra_check_labels, _ra_check_luminosity_channels, _ra_check_ledger,
                             _ra_check_ledger_columns, _ra_check_partial_slots,
                             _ra_check_loss_apertures, _ra_check_turn_modulation,
                             _ra_check_beam_references, _ra_check_lock_events,
@@ -3512,6 +3586,50 @@ function _ra_losses_group!(file, beam::Integer)
     return HDF5.create_group(parent, name)
 end
 
+"""
+    _ra_continued_loss_layout(g, where, path) -> Symbol
+
+The layout of a continued loss group `g` (`where`: `/losses` or
+`/losses/beam_<i>`, in the file at `path`) as the window's `/losses` write reads
+it at its end (`_ra_write_losses!`, which merges the group's earlier rows or
+counts under the replay rule): `:rows` when it holds per-loss `data`, `:counts`
+when it logged none. ONE judge for that writer and for the prepare's loss check
+(`_ra_check_loss_group_apertures`, in `_RA_PREPARE_CHECKS`), so the prepare
+refuses before the ledger row, on every rank, what the writer would meet after
+the run on rank 0 alone; the writer reads nothing of the continued group this
+judge does not (a suite tripwire derives both sets through the parser).
+Read-only. Refused by name, the remedy a new path or `append=false`: `g` not a
+group; no `aperture_names`; no `aperture_counts`, or not one count per aperture
+name (the `:counts` branch adds them to this window's; a crash inside the
+writer leaves a group holding `aperture_names` alone, which until review lead
+R2-1 of plan step 9 (c) failed as a bare `KeyError` after the whole window, its
+ledger row written); with `data`, per-loss columns other than
+`LOSS_RECORD_COLUMNS` (FX1's sweep of lead R1-1), or a `data` matrix whose
+width is not theirs (the merge indexes its columns by position).
+"""
+function _ra_continued_loss_layout(g, where::String, path::String)
+    g isa HDF5.Group || throw(_ra_loss_layout_error(where, path, "is not a group"))
+    haskey(g, "aperture_names") || throw(_ra_loss_layout_error(where, path, "has no aperture_names dataset"))
+    napertures = length(g["aperture_names"])
+    haskey(g, "aperture_counts") || throw(_ra_loss_layout_error(where, path, "has no aperture_counts dataset"))
+    ncounts = length(g["aperture_counts"])
+    ncounts == napertures || throw(_ra_loss_layout_error(where, path,
+        "holds $(ncounts) aperture_counts for $(napertures) aperture_names"))
+    haskey(g, "data") || return :counts
+    cols = haskey(g, "column_names") ? String.(read(g["column_names"])) : nothing
+    cols == LOSS_RECORD_COLUMNS || throw(_ra_loss_layout_error(where, path,
+        "carries the per-loss columns " * (cols === nothing ? "of no column_names dataset" : "$(cols)") *
+        ", not $(LOSS_RECORD_COLUMNS)"))
+    dims = size(g["data"])
+    (length(dims) == 2 && dims[2] == length(LOSS_RECORD_COLUMNS)) || throw(_ra_loss_layout_error(where, path,
+        "holds per-loss data of size $(dims), not rows of the $(length(LOSS_RECORD_COLUMNS)) columns it names"))
+    return :rows
+end
+
+_ra_loss_layout_error(where::String, path::String, what::String) = ArgumentError(
+    "RunArtifact(append=true): the $(where) group at $(path) $(what), so it is not a group this writer can " *
+    "continue; use a new path or append=false")
+
 # The group of a continued file whose earlier rows this window's write merges
 # under the replay rule (F-57; `_ra_write_losses!`): `/losses` itself for a
 # one-beam writer when it is the one-beam layout, `/losses/beam_<i>` for beam
@@ -3631,20 +3749,19 @@ function _ra_write_losses!(art::RunArtifact, record, s_positions, summary,
     kept = zeros(Float64, 0, length(LOSS_RECORD_COLUMNS))
     g0 = _ra_existing_losses_group(art.file, beam)
     if art.continued && g0 !== nothing
+        # Read through the judge the prepare's loss check ran before the ledger row (`_ra_continued_loss_layout`,
+        # review lead R2-1 of plan step 9 (c)): a refusal here is that check's backstop, never the first word.
+        layout = _ra_continued_loss_layout(g0, beam === nothing ? "/losses" : "/losses/beam_$(beam)", art.path)
         stored = String.(read(g0["aperture_names"]))
         stored == names || error(
             "RunArtifact at $(art.path): the /losses group names the apertures $(stored) but " *
             "this record's are $(names); prepare_run_artifact! validates this for every task " *
             "that records losses (aperture_names)")
-        if haskey(g0, "data")
-            cols0 = String.(read(g0["column_names"]))
-            cols0 == LOSS_RECORD_COLUMNS || error(
-                "RunArtifact at $(art.path): the /losses group carries columns $(cols0), not " *
-                "$(LOSS_RECORD_COLUMNS); not a group this writer can continue")
+        if layout === :rows
             kept = _ra_retained_loss_rows(read(g0["data"]), gathered, art.first_turn)
         else
-            stored_counts = Int.(read(g0["aperture_counts"]))
-            length(stored_counts) == length(counts) && (counts .+= stored_counts)
+            # One count per aperture name (the judge), and the names are this record's: one per count here.
+            counts .+= Int.(read(g0["aperture_counts"]))
             @warn "the continued run artifact's /losses group logged no per-loss rows, so the " *
                   "replay rule cannot apply to its earlier windows: their per-aperture counts " *
                   "are carried whole and added to this window's, and a replayed window counts " *
@@ -4529,6 +4646,13 @@ function _ra_losses(g)
         beams = sort([String(k) for k in keys(g) if g[k] isa HDF5.Group])
         return (; (Symbol(b) => _ra_losses(g[b]) for b in beams)...)
     end
+    # The datasets read below unguarded, named when absent (the group a crash inside the writer leaves holds
+    # `aperture_names` alone; review lead R2-1 of plan step 9 (c): a bare `KeyError` until then).
+    for name in (haskey(g, "data") ? ("aperture_counts", "column_names") : ("aperture_counts",))
+        haskey(g, name) || throw(ArgumentError(
+            "$(HDF5.filename(g)): $(HDF5.name(g)) has no $(name) dataset (it holds " *
+            "$(join(sort!(collect(String, keys(g))), ", "))): the loss group is torn or not this writer's"))
+    end
     a = HDF5.attributes(g)
     rows = if haskey(g, "data")
         names = String.(read(g["column_names"]))
@@ -4886,11 +5010,18 @@ entry of `_ra_window_beam_recipes` at the window's first turn with `source =
 and a swap's (`source = "swap"`, `_ra_record_swap_recipe!`). Each distinct text
 is written under `/beam_recipe_texts/<sha256>` before the rows; each row is
 written column by column at the cursor (a torn tail is cut first) and blessed
-by it. Nothing on a rank that holds no file.
+by it. Nothing on a rank that holds no file. A swap's rows are flushed at once
+(mid-run, the next flush is a luminosity flush away); the window's are not
+(`flush = false`): `commit_run_artifact!` flushes before the window's first
+turn, and a window refused before it closes the file, which flushes. The
+cursor rule does not rest on this flush: it came after the row AND its cursor,
+so it never ordered the two; it only made them durable a few statements earlier
+than the commit's flush does (review lead R2-4 of plan step 9 (c): the window's
+own flush cost about a millisecond per `execute!`).
 """
 _ra_write_window_beam_recipes!(art::RunArtifact, entries, first_turn::Integer) =
-    _ra_write_beam_recipes!(art, entries, first_turn, "window")
-function _ra_write_beam_recipes!(art::RunArtifact, entries, turn::Integer, source::String)
+    _ra_write_beam_recipes!(art, entries, first_turn, "window"; flush=false)
+function _ra_write_beam_recipes!(art::RunArtifact, entries, turn::Integer, source::String; flush::Bool=true)
     f = art.file
     f === nothing && return nothing
     isempty(entries) && return nothing
@@ -4909,7 +5040,7 @@ function _ra_write_beam_recipes!(art::RunArtifact, entries, turn::Integer, sourc
         # The row is complete: bless it. A crash before this line leaves the row beyond the cursor.
         _ra_set_attr!(g, "rows_valid", Int64(n + i))
     end
-    HDF5.flush(f)
+    flush && HDF5.flush(f)
     return nothing
 end
 
