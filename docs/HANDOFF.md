@@ -1,6 +1,7 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-09 by the session that carried out plan step 9's part (c), the
+**Status: approved** (2026-12-09, as written; every recommendation of the interview taken; section 8).
+Written 2026-12-09 by the session that carried out plan step 9's part (c), the
 machine description's items and four side items ([record](history/machine_description_items_2026_12_09.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -115,5 +116,34 @@ rule. Questions for the owner at approval, asked together in one interview:
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved 2026-12-09** at the interview of the session that carries out plan step 9b, in one interview (one
+dialog). The state of section 1 verified first, with no difference: `main` level with `origin/main` at `76e8c4a`
+(fetched), the tree clean, the worktrees the main checkout and `paper-cpc`, no job of the session's; the owner's GPU
+job `run_eic_ss_mesh.jl` running (13.6 GB of 24.5 GB, 83 %); CI run 522 (id 48464130550) on `76e8c4a` in progress at
+the interview (its result in the ledger archive's CI table). The owner's answers to section 6:
+
+1. **Plan step 9b's scope and setup:** section 3 and section 4 as written: the weak bend's z and the drift-kick
+   body, then the moderate cancellations as time allows, each its own measured row; two units in worktrees with
+   depots of their own (Claude Opus 5.5, high effort), the coordinator at xhigh integrating, one reviewer at xhigh
+   for two passes; the full gate CUDA active.
+2. **The GPU:** quiet for the fingerprints and the gate: the session records the fingerprints and runs the gate only
+   when no other process holds the GPU (it waits for the owner's running job to end), and the owner starts no new
+   GPU job until the session ends; the units' own checks may share the GPU.
+3. **The push:** once the session's full gate (CUDA active) is green on the final tree and the fast lane on the
+   record's commit, push without asking again; a red gate is never pushed.
+4. **Plan step 9 (c)'s nineteen questions** (the record's section 7), every recommendation taken: (1) the Perlmutter
+   harness has not been run: the heartbeat stays off under MPI and its row stays open; (2) an exception of another
+   type reaching the other ranks as an `ErrorException` with rank 0's text: kept; (3) the probe-group refusal on rank
+   0 alone: fixed in a later batch; (4) `_runtime_arc_length` stays internal, and the refusal's remedy for a runtime
+   type defined outside Octopus says only "hand the element as its spec"; (5) the floor plan refuses a compiled
+   runtime object by name; (6) the `:adopted` recipe row of a bare `Phase6DRep` window: kept; (7) the refusal of a
+   recipe whose coordinate type cannot be spelled back, before the file opens: kept; (8) the Gaussian beam's maps
+   move to the host for a CUDA beam, so it is the CPU beam of its seed and stream bit for bit; (9) a rebuilt beam's
+   receipt gains `rebuilt = true`; (10) the class form's refusal of an explicit `template` keyword: kept; (11) a
+   `template` label on a line is refused; (12) the label accepts any non-empty `AbstractString`, stored as a
+   `String`; (13) `data[:overlays]` keeps the absolute path (provenance); (14) the refusal of an empty
+   `data[:overlays]`: kept; (15) an overlay equal to the values in force: accepted, kept; (16) the heartbeat period
+   stays a whole number of seconds; (17) the `/pic_mesh_cells` check on every continued window: kept; (18) the
+   channel check's double read (17.8 ms per window at 1e6 rows): accepted; (19) the strict `aperture_counts` on the
+   per-loss-rows layout: kept. The code changes, (3), (4), (5), (8), (9), (11) and (12), are `todo.md` rows for a
+   later batch, not plan step 9b's.
