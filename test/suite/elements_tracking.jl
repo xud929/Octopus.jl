@@ -3257,8 +3257,9 @@ end
         e
     end
     bend_param(op) = typeof(op).parameters[end]
-    # The straight frame's drift is `_straight_body_drift`, the curved frame's `_lattice_drift`.
-    drifts(names) = :_straight_body_drift in names || :_lattice_drift in names
+    # The straight frame's drift is `_straight_body_drift`, the curved frame's `_lattice_drift`, the
+    # drift-kick body's `_dk_drift` (its own `BEND = :drift_kick`, plan step 9b unit DK: no bend map either).
+    drifts(names) = :_straight_body_drift in names || :_lattice_drift in names || :_dk_drift in names
     # Every kind whose declared runtime is `LatticeMagnet`, against an
     # independent enumeration: the kinds whose registered example compiles to one.
     kinds = sort!([k for (k, meta) in O.ELEMENT_META_BY_KIND
@@ -3284,7 +3285,8 @@ end
         for (label, kw) in straight
             op = bare(compile_runtime(ElementSpec{k}(; kw...)))
             names = walk(op, T)
-            (bend_param(op) === false && drifts(names) && !(:_lattice_bend in names)) ||
+            (bend_param(op) === (label == "drift-kick bend" ? :drift_kick : false) && drifts(names) &&
+             !(:_lattice_bend in names)) ||
                 push!(straight_failures, "$(k) $(T) nst=$(nst) order=$(order) $(label): BEND=$(bend_param(op)), " *
                                          "drift $(drifts(names)), bend $(:_lattice_bend in names)")
         end
@@ -6231,6 +6233,150 @@ end
             end
         end
     end
+end
+@testset "The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)" begin
+    # Plan step 9b unit DK (the rounding triage's design signal 2; docs/history/rounding_triage_2026_12_08.md):
+    # under `bend_model = :drift_kick` the curved drift turns px by about sin(h d) and the dipole kick takes it
+    # back, so the plain body rounded px at eps(sin(h d)) and x at eps(C2) against a beam of 1e-4: on 76e8c4a,
+    # one pass on 2000 particles of the point's beam, Float64 / Float32 ulps of scale from the 256-bit result,
+    # the triage's instance (faces 0.05, fint) px 2440 / 2260 and x 556 / 514, nst 1 px 1450 / 1230 and x 739 /
+    # 589, order 4 at nst 3 px 6530 / 6330, a combined-function bend (k1 0.3, the curved potential) px 573 / 461
+    # and x 584 / 443. The body now composes the drift's turn with the kick's design term in the design angle
+    # (`_dk_design`, `_dk_drift`; docs/theory/lattice_hamiltonian_and_conventions.md, section 5.4): at most 6.8
+    # ulps of scale on any coordinate over these instances on 2000 particles (x of the triage's instance,
+    # Float32). Each arm (the CPU; CUDA where a device is visible, through `track!`) on the point's first 400
+    # particles, inputs in the precision, against the 256-bit evaluation of the SAME instance (the precision's
+    # element widened, `_cross_backend_in_precision`), every coordinate, in ulps of its scale; the bound is the
+    # 400-particle measurement times four rounded up to a power of two (at most 7.8 on the CPU, the angle 1.0 in
+    # one step in Float64, and 7.1 on the RTX 4500 Ada: 32). Red on 76e8c4a (the plain body), 16 of the 24 arms
+    # beyond the bound: the triage's instance 1778 ulps of scale on the CPU and 1838 on CUDA in Float64, 2257 in
+    # Float32; order 4 at nst 3 5170 on the CPU.
+    O = Octopus
+    cases = (("the triage's instance: angle 0.1, nst 4, faces 0.05, fint",
+              SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick, e1=0.05, e2=0.05, fint1=0.5, hgap1=0.02)),
+             ("nst 1, no fringe", SBendSpec(L=1.0, angle=0.1, nst=1, bend_model=:drift_kick, bend_fringe=false)),
+             ("integrator order 4, nst 3", SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4, bend_model=:drift_kick,
+                                                     bend_fringe=false)),
+             ("angle 1.0 in one step", SBendSpec(L=1.0, angle=1.0, nst=1, bend_model=:drift_kick, bend_fringe=false)),
+             ("combined function, k1 0.3 (the curved potential)", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=4,
+                                                                            bend_model=:drift_kick)),
+             ("a curved multipole's K0 at the route's edge h/2", MultipoleSpec(L=1.0, h=0.1, kn=(0.05,), nst=4)))
+    gpu = O._HAS_CUDA && O.CUDA.functional()
+    setprecision(BigFloat, 256) do
+        npart = 400
+        for (label, spec) in cases, T in (Float64, Float32)
+            specT = O._cross_backend_in_precision(spec, T)
+            op = compile_runtime(specT)
+            opB = compile_runtime(O._cross_backend_in_precision(specT, BigFloat))
+            base = O._contract_default_initial_rep(npart, T)
+            arrays = coordinate_arrays(base)
+            ref = [opB((BigFloat(a[i]) for a in arrays)...) for i in 1:npart]
+            arms = Pair{String,Any}["CPU" => [op((a[i] for a in arrays)...) for i in 1:npart]]
+            if gpu
+                dev = O._contract_rep_for_backend(base, CUDABackend)
+                track!(dev, (op,), 1; policy=CUDAExecutionPolicy())
+                host = [Array(a) for a in coordinate_arrays(dev)]
+                push!(arms, "CUDA" => [Tuple(host[k][i] for k in 1:6) for i in 1:npart])
+            end
+            for (arm, v) in arms
+                ulps = maximum(1:6) do k
+                    scale = maximum(i -> abs(Float64(ref[i][k])), 1:npart)
+                    d = maximum(i -> abs(BigFloat(v[i][k]) - ref[i][k]), 1:npart)
+                    scale == 0 ? Float64(d) : Float64(d / BigFloat(eps(T(scale))))
+                end
+                get(ENV, "OCTOPUS_DK_PRINT", "") == "1" && println("DK-MEASURE ", label, " ", T, " ", arm, " ", round(ulps; sigdigits=3))
+                @testset let case = label, T = T, arm = arm, ulps = ulps
+                    @test ulps <= 32
+                end
+            end
+        end
+    end
+    gpu || @test_skip "CUDA device not available: the drift-kick body's device arm against its 256-bit result is not checked"
+end
+@testset "The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)" begin
+    # The composed body (`BEND = :drift_kick`) only rewrites the plain body's rounding: every identity of
+    # `_dk_drift`, `_dk_kick`, `_dk_curved_kick` and `_dk_design` is exact, so in 256 bits the two agree to
+    # the series the kernels share. The plain body is the same compiled fields with `BEND = false` (the
+    # generic `track_particle`: `_body_step`, the curved drift, and `_step_kick`). Measured, worst over the
+    # point's first 400 particles, |composed - plain| over the coordinate's scale: below 2e-23 wherever the
+    # drift turns less than 0.04 rad per step; 4.7e-20 at nst 1, 1.4e-19 at angle 0.5 and 2.4e-18 on PTC's
+    # order-4 bend (`sbend_m4_n2`), the u^10 truncation of `_curv_vers`'s series (a Float64-grade series,
+    # which the plain body evaluates in every drift and the composed one once per design); with that series
+    # replaced by `2 sin^2(u/2)/h` in BigFloat every case below agrees to 3e-43 (the remaining series of
+    # `_curv_sin_excess`). Bound 1e-17 of scale: a twentieth of a Float64 ulp, where a defect of the
+    # rewrite (a term of the design dropped, a kick's constant counted twice) is of the size of the map.
+    O = Octopus
+    plain(op) = begin
+        P = typeof(op).parameters
+        O.LatticeMagnet{P[1],P[2],P[3],P[4],P[5],P[6],P[7],P[8],false}((getfield(op, f) for f in fieldnames(typeof(op)))...)
+    end
+    cases = (("the triage's instance", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick, e1=0.05, e2=0.05,
+                                                 fint1=0.5, hgap1=0.02)),
+             ("nst 1", SBendSpec(L=1.0, angle=0.1, nst=1, bend_model=:drift_kick, bend_fringe=false)),
+             ("nst 3", SBendSpec(L=1.0, angle=0.1, nst=3, bend_model=:drift_kick, bend_fringe=false)),
+             ("order 4, nst 4", SBendSpec(L=1.0, angle=0.1, nst=4, integrator_order=4, bend_model=:drift_kick, bend_fringe=false)),
+             ("order 4, nst 3", SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4, bend_model=:drift_kick, bend_fringe=false)),
+             ("angle 0.5", SBendSpec(L=1.0, angle=0.5, nst=4, bend_model=:drift_kick, bend_fringe=false)),
+             ("h 0.1, b0 0.12", SBendSpec(L=1.0, h=0.1, b0=0.12, nst=4, bend_model=:drift_kick, bend_fringe=false)),
+             ("combined function k1", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=4, bend_model=:drift_kick, bend_fringe=false)),
+             ("combined function, order 4, k1 k2 and a skew quadrupole",
+              SBendSpec(L=1.0, angle=0.1, k1=0.3, k2=2.0, ks=(0.0, 0.05), nst=3, integrator_order=4, bend_model=:drift_kick,
+                        bend_fringe=false)),
+             ("PTC's sbend_m4_n2", SBendSpec(L=1.1, h=0.18, b0=0.18, nst=2, integrator_order=4, bend_model=:drift_kick,
+                                            bend_fringe=true)),
+             ("a curved multipole with K0", MultipoleSpec(L=0.5, h=0.05, kn=(0.04, 0.3), nst=4)))
+    setprecision(BigFloat, 256) do
+        npart = 400
+        base = coordinate_arrays(O._contract_default_initial_rep(npart, Float64))
+        for (label, spec) in cases
+            op = compile_runtime(O._cross_backend_in_precision(spec, BigFloat))
+            ref = plain(op)
+            a = [op((BigFloat(c[i]) for c in base)...) for i in 1:npart]
+            b = [ref((BigFloat(c[i]) for c in base)...) for i in 1:npart]
+            rel = maximum(1:6) do k
+                scale = maximum(i -> abs(b[i][k]), 1:npart)
+                d = maximum(i -> abs(a[i][k] - b[i][k]), 1:npart)
+                scale == 0 ? Float64(d) : Float64(d / scale)
+            end
+            @testset let case = label, rel = rel
+                @test typeof(op).parameters[9] === :drift_kick && typeof(ref).parameters[9] === false
+                @test rel <= 1.0e-17
+            end
+        end
+    end
+end
+@testset "The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)" begin
+    # `_dk_route`: a curved frame, no dipole in the exact map, a normal dipole K0 in the kick within
+    # `_DK_ROUTE_KAPPA |h|` of h, and a design that exists. Both sides of the K0 switch are accurate (outside it
+    # the plain body's px is of the size of (h - K0) L: at h = 0.1 the plain body at K0 = 0.0499 read 5.8 ulps
+    # of scale, the composed one at K0 = 0.05 5.0), so the switch is a route, not a rounding class.
+    O = Octopus
+    route(spec) = typeof(compile_runtime(spec)).parameters[9]
+    @test O._DK_ROUTE_KAPPA == 0.5
+    @test route(SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)) === :drift_kick
+    @test route(SBendSpec(L=1.0, angle=0.1, nst=4)) === true
+    @test route(SBendSpec(L=1.0, h=0.0, b0=0.1, nst=4, bend_model=:drift_kick)) === false     # a straight frame
+    @test route(QuadrupoleSpec(L=0.5, k1=0.3, h=0.05, nst=2)) === false                       # no K0
+    @test route(DriftSpec(L=0.5, h=0.05)) === false
+    @test route(QuadrupoleSpec(L=0.5, kn=(0.05, 0.3), curved=true, nst=2)) === false          # curved = true at h = 0
+    # the K0 switch, both sides of each end
+    @test route(MultipoleSpec(L=1.0, h=0.1, kn=(0.05,), nst=4)) === :drift_kick
+    @test route(MultipoleSpec(L=1.0, h=0.1, kn=(0.05 * (1 - 1.0e-6),), nst=4)) === false
+    @test route(MultipoleSpec(L=1.0, h=0.1, kn=(0.15,), nst=4)) === :drift_kick
+    @test route(MultipoleSpec(L=1.0, h=0.1, kn=(0.15 * (1 + 1.0e-6),), nst=4)) === false
+    @test route(MultipoleSpec(L=1.0, h=0.1, kn=(-0.1,), nst=4)) === false
+    # a design that does not exist (the kick turns the design past the plane: sin(1.2) - 2.4 < -1) keeps the
+    # plain body, whose on-axis particle dies; where the design exists and the particle's own kick turns it
+    # past the plane (angle 1.6 in one step), the composed body kills it as the plain one did
+    @test !O._dk_design_exists(2.4, 2.4, 1.0, 1, 2) && O._dk_design_exists(1.6, 1.6, 1.0, 1, 2)
+    infeasible = compile_runtime(SBendSpec(L=1.0, angle=2.4, nst=1, bend_model=:drift_kick))
+    @test typeof(infeasible).parameters[9] === false && all(isnan, infeasible(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+    steep = compile_runtime(SBendSpec(L=1.0, angle=1.6, nst=1, bend_model=:drift_kick))
+    @test typeof(steep).parameters[9] === :drift_kick && all(isnan, steep(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+    # the class reads the body's curvature, the same on both routes
+    cls(spec) = O._cross_backend_rounding(compile_runtime(spec))
+    @test cls(SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)).regime ==
+          cls(SBendSpec(L=1.0, angle=0.1, nst=4)).regime
 end
 @testset "A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8)" begin
     # `_face_pair_is_identity(b0, kn)` decides at compile that a magnet's pole-face maps (`FRINGE_DIPOLE_EDGE`:

@@ -2191,6 +2191,23 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
          (:_ROUNDING_EDGE_FACE_MAX, :inside)),
         ("bend of angle 1e-9, a pole face beyond the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6)),
          (:_ROUNDING_EDGE_FACE_MAX, :outside)),
+        # Plan step 9b unit DK: the drift-kick body (`bend_model = :drift_kick`; `BEND = :drift_kick`, the curved
+        # drift's turn composed with the kick's design term, `_dk_design`), which no row ran until the rounding
+        # triage found the curved body's and the faces' class of 128 violated at its point (CPU-CUDA px 607 / 788,
+        # each backend 3000 ulps of scale from its 256-bit result, before the rewrite): the triage's instance, the
+        # body alone, a weaker (0.00125 rad) and a stronger (0.5 rad) turn per body step, integrator order 4, the
+        # curved potential, and both sides of the route's K0 switch (`_DK_ROUTE_KAPPA`: a route between two
+        # accurate bodies inside one class, not a class edge). Measured after the rewrite in the classes they
+        # read (the faces' and the curved body's 128, Float64 and Float32).
+        ("drift-kick body, faces 0.05 and fint (the triage's instance)",
+         SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick, e1=0.05, e2=0.05, fint1=0.5, hgap1=0.02)),
+        ("drift-kick body", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)),
+        ("drift-kick body, 0.00125 rad per body step", SBendSpec(L=1.0, angle=0.01, nst=4, bend_model=:drift_kick)),
+        ("drift-kick body, 0.5 rad per body step", SBendSpec(L=1.0, angle=1.0, nst=1, bend_model=:drift_kick)),
+        ("drift-kick body, integrator order 4", SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick combined-function body", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=4, bend_model=:drift_kick)),
+        ("curved multipole, K0 at h/2 (the drift-kick body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.05,), nst=4)),
+        ("curved multipole, K0 under h/2 (the plain body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.0499,), nst=4)),
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
         ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(_ROUNDING_EDGE_SOLENOID_STEP)),

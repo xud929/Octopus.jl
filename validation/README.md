@@ -592,7 +592,8 @@ every coordinate and the records are the triage's evidence under `docs/history/`
 reference, 23 against the Float64 proxy, 10 that draw), B 58, F 2, no C, D or E at the class's turns. The B rows are
 the known cancellations, now measured against the exact result: a weak bend's z through `dphi / b0` (282, 45817
 and 2.69e6 ulps of scale at 1e-5, 1e-7, 1e-9 rad in Float64; 149, 14595 and 8.1e5 in Float32), the drift-kick
-body (px 2997 / 3131, the split itself: the same bend under `bend_model = :exact` is 2.3 after one pass), a bend turning a quarter or half turn per
+body (px 2997 / 3131, the split itself: the same bend under `bend_model = :exact` is 2.3 after one pass; A since plan step 9b's
+unit DK composed the drift's turn with the kick's design term: 11.9 / 11.3 from exact, CPU-CUDA 9 / 10), a bend turning a quarter or half turn per
 pass (5600 to 13700), a pitched frame (150 to 8570), a 1 cm translation (170 to 760), the solenoid near
 pi per step and damping inside a map (77 to 140), a faced bend tilted 0.3 rad in Float32 (z 110; 17 in Float64), the R1-1 and R1-7 lens compositions (430 to 810), and case L at
 3 turns (78 / 154, both backends equally far: CPU-CUDA 41 / 101 ulps against envT 40 / 95 at 1 / 20 turns). The

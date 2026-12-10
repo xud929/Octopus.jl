@@ -729,6 +729,97 @@ tolerance (`default_atol = 1e-11`). Same class of switch as `MODEL` and
 `METHOD` (2026-10-18 audit, U48;
 `docs/history/comprehensive_audit_2026_10_18_unit_reports/U48_report.md`).
 
+### 5.4 The drift-kick body: the drift's turn composed with the kick's design term
+
+Under `bend_model = :drift_kick` (PTC's `MODEL=1`) the dipole sits in the kick:
+the compile moves $b_0$ into $K_0 = $ `kn[1]` and the body steps are the curved
+drift of length $d$ (rotation $\alpha = hd$, $p_x' = p_x\cos\alpha + p_s\sin\alpha$)
+and the kick of length $k$ ($p_x' = p_x - k(1+hx)K_0$). On a sector bend
+($h = K_0$) the drift turns $p_x$ by about $\sin\alpha$ and the kick takes it
+back, so every body step rounded $p_x$ at $\epsilon\sin\alpha$ and $x$ at
+$\epsilon\,C_2$ (the design's excursion $C_2 \approx hd^2/2$) against a beam a
+hundred times smaller. The rounding triage of 2026-12-08 measured it against
+the 256-bit evaluation of the same map (one pass, 2000 particles of the
+measurement point's beam, Float64): $p_x$ 2440 ulps of its scale and $x$ 556 at
+$L = 1$, angle 0.1, `nst = 4`; 1450 and 739 at `nst = 1`; 6530 and 1520 at
+integrator order 4, `nst = 3`; CPU and CUDA equally far, so no backend
+comparison saw it ([`../history/rounding_triage_2026_12_08.md`](../history/rounding_triage_2026_12_08.md),
+design signal 2). The splitting itself is physics (what a PTC comparison at finite
+`nst` requires); only its rounding was at fault.
+
+Plan step 9b (unit DK) carries the body step's $x$ and $p_x$ as their departures
+from the step's **design**: the on-momentum particle that enters the step on
+the axis with $p_x = 0$ and takes only the kicks' constant $kK_0$ (the kicks'
+$x$ dependence belongs to the departure). Its momentum angle $\theta$
+($p_x = \sin\theta$, $p_s = \cos\theta$) advances by $\alpha$ in a drift
+exactly, and a kick sets $\sin\theta' = \sin\theta - m$, $m = kK_0$; its $x$
+follows from the invariant $J = (1 + hX)\cos\theta$, which a drift conserves and
+a kick scales by $\cos\theta'/\cos\theta$. With $x = X + \xi$, $p_x = \sin\theta + u$,
+the drift's departures are exact identities in small quantities,
+
+$$
+u' = u\,c + \delta_s\, s,\qquad
+\delta_s = p_s - \cos\theta = \frac{p_z(2+p_z) - (2\sin\theta + u)\,u - p_y^2}{p_s + \cos\theta},
+$$
+$$
+\xi' = \xi\,\frac{p_s}{p_{s,n}} + (1 + hX)\,C_1\,\frac{u\cos\theta - \delta_s\sin\theta}{p_{s,n}\cos(\theta+\alpha)},
+$$
+
+($c, s = \cos\alpha, \sin\alpha$, $C_1 = s/h$, $p_{s,n}$ the particle's exit
+$p_s$; the second from $(1+hx')p_{s,n} = (1+hx)p_s$ for the particle and the
+design alike), and the kick's is $u' = u - k(hxK_0 + R)$, $R$ the kick's content
+beyond its constant (zero for a pure normal dipole; the curved potential's
+other terms, Section 4.4). The design's turn ($\sin\alpha$ in $p_x$, $C_2$ in
+$x$) therefore never meets the kick's as two rounded numbers: at the step's
+end $p_x = \sin\theta_{\rm end} + u$ and $x = X_{\rm end} + \xi$, the design formed
+analytically from small terms,
+
+$$
+\theta_{\rm end} = (h - K_0)\,D + K_0\,(D - K) + \sum_k \rho_k,\qquad
+\rho_k = \arcsin(\sin\theta_k - m_k) - (\theta_k - m_k),
+$$
+$$
+X_{\rm end} = \frac{(J - 1) + 2\sin^2(\theta_{\rm end}/2)}{h\cos\theta_{\rm end}},\qquad
+J = \prod_k (1 + r_k),\quad r_k = -\frac{2\sin(S_k/2)\,\sin((\rho_k - m_k)/2)}{\cos\theta_k},
+$$
+
+$D$ and $K$ the step's drift and kick lengths, $\theta_k$ the design angle at the
+$k$-th kick, $S_k = 2\theta_k - m_k + \rho_k$ its entry and exit angles' sum
+formed like $\theta_{\rm end}$, and $\rho_k$ itself from $\delta = \sin\theta_k - m_k
+- \sin(\theta_k - m_k) = 2\cos\psi\,(\sin\tfrac m2 - \tfrac m2) - 2m\sin^2\tfrac\psi2$
+($\psi = \theta_k - m/2$, both terms of one sign) as
+$\sin\rho = \delta\,[\cos\varphi + \sin\varphi\,(t + \sin\varphi)/(\cos\varphi + \sqrt{1 - t^2})]$,
+$\varphi = \theta_k - m$, $t = \sin\theta_k - m$. At order 2 $D = K$ exactly; at
+order 4 (Forest-Ruth) $D - K = \mathrm{hstep}\,c$ with $c = (2D_1 - K_1) + (2D_2 -
+(K_1 + K_2)) = 5.55\times10^{-17}$ formed exactly from the Float64 coefficients
+(`_FR_DRIFT_MINUS_KICK`), which the 256-bit evaluation widens too: the rounded
+step lengths would otherwise carry $K_0\,\epsilon(\mathrm{hstep})$ into $p_x$.
+The design is the same in every step, so it is formed once per particle.
+
+The map is the old one in exact arithmetic: in 256 bits the composed and the
+plain body agree to $3\times10^{-43}$ of each coordinate's scale on every case
+measured (both orders, `nst` 1 to 4, faces, the curved potential, PTC's
+`sbend_m4_n2`) once `_curv_vers`'s Float64-grade series is replaced by its
+closed form; with the series as shipped, to its $u^{10}$ truncation, at most
+$2.4\times10^{-18}$ (suite: "The drift-kick body is the plain body's map in exact
+arithmetic, at both integrator orders"). Measured after, one pass, 2000
+particles, Float64 / Float32: the triage's instance $p_x$ 5.1 / 3.5 and $x$ 6.7 /
+6.7 ulps of scale; `nst = 1` 2.8 / 3.1 and 3.3 / 3.2; order 4, `nst = 3`, 5.7 / 6.7
+and 6.8 / 4.9; a combined-function bend ($k_1 = 0.3$) 3.0 / 2.9 and 5.2 / 9.5; every
+coordinate of every case within 9.5 ulps.
+
+The route is decided at compile (`_dk_route`, the `BEND = :drift_kick` type
+parameter of `LatticeMagnet`): a curved frame, no dipole in the exact map, a
+normal dipole in the kick with $|h - K_0| \le |h|/2$, and a design that exists
+(every $|\sin\theta| < 1$ after a kick, every drift's design exit forward). Outside
+the $K_0$ window the plain body's $p_x$ is of the size of $(h - K_0)L$ and it is
+accurate (5.8 ulps at $h = 0.1$, $K_0 = 0.0499$), while the composed design's
+$1/h$ would grow as $h$ falls below $K_0$ (10200 ulps of $x$'s scale at $h =
+10^{-6}$, $K_0 = 0.1$); a straight frame turns nothing; a curved drift or a curved
+quadrupole without $K_0$ turns $p_x$ by $\sin\alpha$ for real. Those keep their
+kernels bit for bit (`validation/lattice_magnet_fingerprint.jl`: every case but
+the drift-kick bends and the fused line that holds one).
+
 ## 6. Fringe fields, as PTC implements them
 
 Decoded from the PTC source shipped inside MAD-X
@@ -1499,6 +1590,12 @@ Two practical points for the contract:
   terms): every faced case measured is within 7.1 ulps of its 256-bit result,
   at 0.5 rad and with every fringe running included (47420 ulps on a
   combined-function bend with every fringe at 0.5 rad before plan step 8).
+- Resolved (plan step 9b, unit DK; the owner's answer 6 of 2026-12-08): the
+  drift-kick body (`bend_model = :drift_kick`) rounded the curved drift's turn
+  $\sin hd$ against the kick's $kK_0$, 2440 ulps of $p_x$'s scale and 556 of
+  $x$'s from its 256-bit result at the rounding triage's point, 6530 at order 4.
+  Section 5.4 composes the two in the step's design angle; every case measured
+  is within 9.5 ulps of scale since, the map unchanged in exact arithmetic.
 - A weak sector bend's path-length excess loses digits as $1/b_0$ (measured
   for plan step 8 by fix unit FX-KR after the review's lead R1-1; not fixed):
   the body's $E = \ldots - \delta\phi/b_0$ divides the rounding of the
