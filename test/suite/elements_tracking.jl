@@ -6563,6 +6563,49 @@ end
                                      bend_model=:drift_kick))(u0...)[2], p), 0.1)
     @test isfinite(d2) && d2 != 0
 end
+@testset "An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)" begin
+    # The owner's answer 2 at plan step 9d's interview (2026-12-10): a drift-kick body under the Forest-Ruth
+    # integrator whose design term q = |g| |h| (L/nst)^3 exceeds `_ROUNDING_EDGE_DK_DESIGN_TERM` (0.25 per body
+    # step) loses its beam where `bend_model = :exact` keeps it, and the run reported only particles "lost with no
+    # aperture responsible": the compile now warns, naming the smallest nst that brings q inside, and never
+    # refuses. Measured on 62f8510 (probe `large_step.jl` of plan step 9d's evidence): a particle 1e-4 off the axis
+    # is NaN after one pass at angle 0.8 in one step (q 0.512) and after three at angle 1.2, k1 0.3, nst 2 (q
+    # 0.261); `:exact` keeps it near 1e-4 and the named nst (2 and 3) keeps it alive. Silent at order 2, under
+    # `:exact`, inside the edge, on a straight magnet. Red before plan step 9d: no warning at all.
+    O = Octopus
+    mk(; angle, k1 = 0.0, nst, order = 4, model = :drift_kick) =
+        SBendSpec(L = 1.0, angle = angle, k1 = k1, nst = nst, integrator_order = order, bend_model = model, bend_fringe = false)
+    function dkwarnings(spec)
+        logs = Test.collect_test_logs(() -> compile_runtime(spec))[1]
+        return filter(l -> l.level == Base.CoreLogging.Warn && occursin("design term", string(l.message)), logs)
+    end
+    v0 = (1.0e-4, 0.0, 1.0e-4, 0.0, 0.0, 0.0)
+    passes(op, n) = (v = v0; for _ in 1:n; v = op(v...); end; v)
+    for (angle, k1, nst, need, q) in ((0.8, 0.0, 1, 2, 0.512), (1.0, 0.0, 1, 2, 1.0), (1.2, 0.3, 2, 3, 0.261),
+                                      (0.6, 0.3, 1, 2, 0.396))
+        w = dkwarnings(mk(; angle, k1, nst))
+        @test length(w) == 1
+        @test w[1].kwargs[:nst_needed] == need && isapprox(w[1].kwargs[:q], q; rtol = 1.0e-2)
+        @test occursin("nst >= $need", string(w[1].message)) && occursin("bend_model = :exact", string(w[1].message))
+        # the claim the warning makes, at the consumer: the beam dies here, `:exact` keeps it, the named nst keeps it
+        @test any(isnan, passes(compile_runtime(mk(; angle, k1, nst)), 3))
+        @test all(isfinite, passes(compile_runtime(mk(; angle, k1, nst, model = :exact)), 3))
+        @test isempty(dkwarnings(mk(; angle, k1, nst = need)))
+        @test all(isfinite, passes(compile_runtime(mk(; angle, k1, nst = need)), 3))
+    end
+    # silent: order 2, `:exact`, inside the edge (q 0.216), a straight quadrupole of a large gradient at order 4
+    @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, order = 2)))
+    @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, model = :exact)))
+    @test isempty(dkwarnings(mk(; angle = 0.6, nst = 1)))
+    @test isempty(dkwarnings(QuadrupoleSpec(L = 1.0, k1 = 3.0, nst = 1, integrator_order = 4)))
+    # the plain drift-kick body outside `_dk_route`'s window (h = 1, K0 = 2.0: |h - K0| > |h|/2) warns alike
+    w = dkwarnings(MultipoleSpec(L = 1.0, h = 1.0, kn = (2.0,), nst = 1, integrator_order = 4))
+    @test typeof(compile_runtime(MultipoleSpec(L = 1.0, h = 1.0, kn = (2.0,), nst = 1, integrator_order = 4))).parameters[9] === false
+    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2
+    # a dual element reads the primal and warns as its Float64 evaluation does
+    w = dkwarnings(mk(; angle = ForwardDiff.Dual(0.8, 1.0), nst = 1))
+    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2
+end
 @testset "A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8)" begin
     # `_face_pair_is_identity(b0, kn)` decides at compile that a magnet's pole-face maps (`FRINGE_DIPOLE_EDGE`:
     # `_rot_xz(e)`, `_face`, `_wedge_quad`, `_wedge(-e, b1)` at each face) are left out: no dipole the faces

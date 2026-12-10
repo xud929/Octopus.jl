@@ -2435,6 +2435,53 @@ function _warn_fringe_integrals_without_bend_fringe(spec::ElementSpec, bend_frin
 end
 
 """
+    _warn_dk_large_step(spec, op::LatticeMagnet)
+
+The compile-time warning for a drift-kick body taken in steps too large for the
+Forest-Ruth integrator (the owner's answer 2 at plan step 9d's interview,
+2026-12-10; `docs/todo.md` row "An order-4 drift-kick body of large steps kills
+the beam where the `:exact` model keeps it"). A curved magnet with no dipole in
+its exact map and a dipole in its kick (`bend_model = :drift_kick`, or a curved
+magnet given K0 directly, on either drift-kick body: the composed one,
+`BEND = :drift_kick`, or the plain one outside `_dk_route`'s window) at
+`integrator_order = 4` whose design term `q = |g| |h| (L/nst)^3`
+(`_dk_design_term`) exceeds `_ROUNDING_EDGE_DK_DESIGN_TERM` (0.25 per body step)
+is past the edge where the integrator leaves its design: plan step 9b's fix unit
+FXR measured the class point's beam dead within three turns from q = 0.26, and
+on its first pass at 0.8 rad in one step, on the plain and the composed body
+alike, where `bend_model = :exact` keeps it; the run then reports only particles
+"lost with no aperture responsible". The warning names the magnet by its kind
+and values (the spec carries no name) and the smallest `nst` that brings `q`
+inside (`q` scales as `nst^-3`). It never refuses: a translated lattice still
+compiles. Once per distinct magnet and process (`maxlog`, keyed on the values).
+Inside the edge the integrator's truncation can still be large (angle 0.6 in
+one step: a particle 1e-4 off the axis leaves at px 0.045, against 3e-5 under
+`:exact`; plan step 9d's probe `large_step.jl`);
+that is the model's, as in PTC's drift-kick integration, and not warned.
+"""
+function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M,T,N,ORDER,F,MC,NC,C,BEND}
+    (ORDER == 4 && C && BEND !== true && (N > 0 || NC > 0)) || return nothing
+    iszero(_primal(real(_dk_dipole(op)))) && return nothing
+    q = Float64(_primal(real(_dk_design_term(op))))
+    edge = _ROUNDING_EDGE_DK_DESIGN_TERM
+    q > edge || return nothing
+    nst = op.nst
+    need = ceil(Int, nst * cbrt(q / edge))
+    while q * (nst / need)^3 > edge
+        need += 1
+    end
+    L, h = Float64(_primal(real(op.L))), Float64(_primal(real(op.h)))
+    g = Float64(_primal(real(_dk_kick_design_gradient(op))))
+    @warn "ElementSpec{$(repr(kind(spec)))} (L = $L, h = $h, kick gradient on the design g = $g, nst = $nst, " *
+          "integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = " *
+          "$(round(q; sigdigits = 3)) per body step exceeds $edge, where the Forest-Ruth integrator leaves " *
+          "its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where " *
+          "bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= $need " *
+          "(q = $(round(q * (nst / need)^3; sigdigits = 3))), or bend_model = :exact." kind = kind(spec) L = L h = h nst = nst q = q nst_needed = need maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash((L, h, g, nst)))
+    return nothing
+end
+
+"""
 Pad the normal/skew strength lists to a common length; index `i` holds
 `K_{i-1}`. A magnet with no multipole content compiles to `N = 0`, which makes
 the kick and the multipole fringe identities at compile time and lets the body
@@ -2604,8 +2651,11 @@ end
 
 # `_lattice_magnet` has always been generic in `T`; this was the only caller and
 # it pinned Float64, which is what kept parameter derivatives out.
-LatticeMagnet(spec::ElementSpec, method::AbstractTrackingMethod=tracking_method(spec)) =
-    _lattice_magnet(spec, method, numeric_type(spec))
+function LatticeMagnet(spec::ElementSpec, method::AbstractTrackingMethod=tracking_method(spec))
+    op = _lattice_magnet(spec, method, numeric_type(spec))
+    _warn_dk_large_step(spec, op)
+    return op
+end
 
 const _COMMON_PARAMS = (
     L=ParamMeta(type=Real, required=true, meaning="arc length in metres"),
