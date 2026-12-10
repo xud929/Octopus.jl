@@ -1,6 +1,7 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-10 by the session that carried out plan step 9b, the design-signal
+**Status: approved** (2026-12-10, every recommendation taken, the designs stored on the bends only; section 8).
+Written 2026-12-10 by the session that carried out plan step 9b, the design-signal
 batch, and fixed CI run 522's hang ([record](history/design_signals_2026_12_10.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -116,5 +117,28 @@ approval, asked together in one interview (the record's section 7 has the number
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved 2026-12-10** at the interview of the session that carries out the designs formed at compile (plan step
+9d), in one interview. The state of section 1 verified first, with no difference: `main` level with `origin/main` at
+`53aa7dc` (fetched), the tree clean, the worktrees the main checkout and `paper-cpc`, no job of the session's, no
+process on the GPU. CI run 523 (id 48567858314, `53aa7dc`): **green**, six shards and the join, 14:26:46 to
+15:17:29 UTC (50 min 43 s); shard 1's `mpi.jl` 46.7 min in the join's "Suite minutes per file" notice (46.5 in run
+521), the first run with unit FXCI's bounded waits; recorded in the ledger archive's CI table. Before answering, the
+owner asked for the task explained and confirmed that the design is the same for every particle of an element, so
+that a magnet whose design orbit is its axis (no dipole field) has nothing to store. The owner's answers to section 6:
+
+1. **The next task:** the designs formed at compile, now, before the rounding policy's simplification; the designs
+   stored on the bends only, that is on every `LatticeMagnet` whose body is a bend's (`BEND` `true` or
+   `:drift_kick`: any dipole field, straight-frame magnets with a b0 included), in a field whose type is `Nothing`
+   where `BEND` is `false`. The simplification follows in a later session.
+2. **An order-4 drift-kick body of large steps:** warn at compile beyond 0.25 rad per body step (the regime's
+   design-term edge), naming the element and an `nst` that brings it inside; never refuse; in this batch, with its
+   test.
+3. **Standing approvals:** the push once the session's full gate (parallel form, CUDA active) is green on the final
+   tree and the fast lane on the record's commit, without asking again; the GPU quiet for the fingerprints and the
+   gate (the owner starts no new GPU job until the session ends; the units' checks may share it); implementation
+   units as subagents in worktrees with depots of their own (Claude Opus 5.5, high effort), one independent reviewer
+   at xhigh for two passes, the coordinator at xhigh, the worktrees retired at the end.
+4. **The Perlmutter harness:** not yet run; the heartbeat stays off under MPI and its row stays open.
+
+The session also takes small observation (2) of plan step 9b (`bend = !(b0 == 0)` read in a dual type) into the
+batch, a defect in the compile path the batch changes; the owner was told and did not object.
