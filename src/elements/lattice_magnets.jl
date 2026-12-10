@@ -2710,7 +2710,7 @@ that is the model's, as in PTC's drift-kick integration, and not warned.
 """
 function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M,T,N,ORDER,F,MC,NC,C,BEND}
     (ORDER == 4 && C && BEND !== true && (N > 0 || NC > 0)) || return nothing
-    iszero(_primal(real(_dk_dipole(op)))) && return nothing
+    iszero(_primal(real(_dk_dipole(op.kn, op.psi)))) && return nothing
     q = Float64(_primal(real(_dk_design_term(op))))
     edge = _ROUNDING_EDGE_DK_DESIGN_TERM
     q > edge || return nothing
