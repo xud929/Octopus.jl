@@ -988,6 +988,13 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   artifact's mesh cells, Float32 judged in the rounding classes, the
   dispersion's a-posteriori error, the PTC cavities' voltage route); the
   review's three passes and five fix units, the gate, the owner's questions.
+- [`machine_description_items_2026_12_09.md`](history/machine_description_items_2026_12_09.md) —
+  plan step 9's part (c) (2026-12-09): the beam's recipe (`BeamRecipe`, a bitwise rebuild, `/beam_recipes`), the
+  class form's `template` label, overlay files, three closures of owner decision 13; beside it the strong-strong
+  marker refusals, the run artifact's prepare decided once for every MPI rank and every table a window reads back
+  judged before its ledger row, the arc positions after a compiled runtime object, the draw preflight, the
+  watcher's orphaned `sleep`, the opt-in Perlmutter heartbeat harness; the review's two passes and two fix units,
+  the gate, nineteen questions for the owner.
 - [`run_artifact_lock_2026_12_08.md`](history/run_artifact_lock_2026_12_08.md) —
   plan step 9's first part (2026-12-08/09): the run artifact's sidecar lock (the `atexit` release, the takeover
   of a holder confirmed dead in its own pid namespace, the heartbeat watcher with its libuv handle unreferenced,

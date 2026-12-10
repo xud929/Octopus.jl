@@ -1,137 +1,119 @@
 # Handoff
 
-**Status: approved** (2026-12-09, as written, with the four "possibly beside it" items added to the batch; section 8).
-Written 2026-12-08/09 by the session that carried out plan step 9's first part, the
-run artifact's lock and its choices ([record](history/run_artifact_lock_2026_12_08.md)).
+**Status: awaiting approval.** Written 2026-12-09 by the session that carried out plan step 9's part (c), the
+machine description's items and four side items ([record](history/machine_description_items_2026_12_09.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## 1. State, and how to verify it
 
-- **Branch:** `main`, level with `origin/main` at the commit carrying this file, pushed on the owner's word given at plan step 9's interview (after the batch's green full gate and the fast lane on the commit carrying this file). Check: `git status -sb`
-  shows `## main...origin/main` with nothing ahead or behind (fetch first; the tool shell needs an ssh-agent socket,
-  see the session notes).
-- **The last commits:** the commit carrying this file (the record and this handoff), then `f7cf62f` (the evidence and
-  the ledger), `547371f` (the watcher's handle), `e451b6f` (fix unit FX2), `9dba451` (fix unit FX1), `470ff31` (unit
-  LK), `ee03b91`, `d03cafa` (unit AC), `272301e` (unit RN), `82ec2c7`, `e51989f` (the addendum) and `6fe2959` (the
-  approval). Check: `git log --oneline 4fbd578..HEAD`.
+- **Branch:** `main`, level with `origin/main` at the commit carrying this file, pushed on the owner's word given at
+  the session's interview (after the batch's green full gate and the fast lane on the commit carrying this file).
+  Check: `git status -sb` shows `## main...origin/main` with nothing ahead or behind (fetch first; the tool shell
+  needs an ssh-agent socket, see the session notes).
+- **The last commits:** the commit carrying this file (the record and this handoff), then `b6c80f2` (the evidence,
+  the as-landed notes, the ledger, the lessons), `cf15a3f` (fix unit FX2), `a07158e` (fix unit FX1), `d5a10f1` (the
+  integration), `7a920b1`, `25e88e2`, `08ebc9e` (unit TL), `48acc0c` (unit AP), `431dc16` (unit OV), `5139239` (unit
+  BR), `de18287` (unit SM), `d5d9315` (the addenda) and `154323b` (the approval). Check: `git log --oneline 362b5f2..HEAD`.
 - **Working tree:** clean. Check: `git status --porcelain` prints nothing.
-- **Worktrees:** the main checkout and the owner's paper worktree (`paper-cpc`); the session's agent, fix and review
-  worktrees retired. Check: `git worktree list`.
-- **Running jobs:** none in this repository. Check: `pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec'` and
-  `nvidia-smi --query-compute-apps=pid,process_name --format=csv` (the host carries months-old defunct `julia`
-  zombies of the owner's: not jobs).
+- **Worktrees:** the main checkout and the owner's paper worktree (`paper-cpc`); the session's agent worktrees and
+  their branches retired. Check: `git worktree list`, `git branch`.
+- **Running jobs:** none of the session's. Check: `pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec'` and
+  `nvidia-smi --query-compute-apps=pid,process_name --format=csv`. The owner's own jobs may be running (a GPU
+  strong-strong run, `run_eic_ss.jl`, was at the session's end): they are not the session's; see section 7 on depots.
 - **CI:** the run of the pushed `main` is the next session's to read first and record in the ledger archive's CI
   table; if red, read the red shard's "Failed assertions" annotation. Public API:
   `curl -s https://api.github.com/repos/xud929/Octopus.jl/actions/runs?per_page=3`, the jobs with
   `.../actions/runs/<id>/jobs`, a red shard's annotations with `.../check-runs/<job id>/annotations`. New in this
-  batch: the lock's pid-namespace test skips (loudly) where unprivileged user namespaces are refused; CI shows that
-  as a skip, not a failure.
+  batch: a testset parses the lock watcher's script with every `sh` present (CI's runner: dash and bash); the MPI
+  prepare testset launches at three ranks.
 
 ## 2. Done in the last session
 
-- **Plan step 9, first part** ([record](history/run_artifact_lock_2026_12_08.md)): the addendum to
-  `design/run_artifact.md` (two blockquotes with "as landed" notes); (a) the sidecar lock's four layers and audit
-  F-60 (the `atexit` release on SIGTERM, the takeover of a holder confirmed dead in its own pid namespace, a heartbeat
-  watcher with its libuv handle unreferenced, one verdict for writers and readers, `/lock_events`); (b) the artifact
-  choices (a mid-run save complete to its turn, luminosity `s`, probes' `path`, weak-strong element-name labels);
-  the counter RNG's BigFloat refusal; the cavities' stored-form wording (answer 9). The review: one Major (a
-  container's live lock taken over) and fourteen Minor or Info leads, fixed or ledgered. The owner's Faddeeva question
-  answered with a measurement (the simplification row).
-- **Gates:** the full gate in its parallel form, CUDA active, green on `f7cf62f` (28 workers `ok`, 823 testset units each once, 176,844 passes, 0 failed or errored, 1 standing broken mark, 30.8 min; the record's section 6; the driver stopped processes `artifact_observers.jl` left in its process group, a `todo.md` item). The commit carrying this file is markdown-only: the fast lane ran on its own tree before the push, and a red fast lane would have stopped the push (log `result/step9_2026_12_08/gates/fast_lane_<that commit>.log`).
-- **Owed:** CI's run of the push, read and recorded; the owner's check of the moved registry examples' sources (an
-  owner item, unchanged).
+- **Plan step 9, part (c)** ([record](history/machine_description_items_2026_12_09.md)): the addenda; the beam's
+  recipe (`BeamRecipe` on every beam, `Beam(recipe, policy)` bit for bit, the saved-data codec, `/beam_recipes`); the
+  `template` label (one table of the kind-independent stored keys); overlay files (`read_overlay`, `parse_overlay`,
+  `MachineOverlay`, `apply_overlay`); the marker removal verb, the collision-owned IP geometry and a JSON export
+  closed with their reasons; beside it the strong-strong marker refusals, the prepare decided once for every MPI rank
+  (and, from the review, every table and named group a window reads back after its ledger row judged before it), the
+  arc positions after a compiled runtime object (`_runtime_arc_length`), the draw preflight, the watcher's orphaned
+  `sleep`, and the opt-in Perlmutter harness `profiling/mpi_lock_heartbeat.jl`. The review: two passes, three Major
+  leads (one a seam of two units, two present since before the batch), all fixed by two fix units.
+- **Gates:** the full gate in its parallel form, CUDA active, green on `b6c80f2` (28 workers `ok`, 853 testset units each once, 179,052 passes, 0 failed or errored, 0 skipped, 1 standing broken mark, 42.2 min, the GPU shared with the owner's own job; the record's section 6; no "left processes" line). The commit carrying this file is markdown-only: the fast lane ran on its own tree before the push, and a red fast lane would have stopped the push (log `result/step9c_2026_12_09/gates/fast_lane_<that commit>.log`). Earlier: the fast lane green on the integrated tree `d5a10f1`.
+- **Owed:** CI's run of the push, read and recorded; the owner's run of the Perlmutter harness; the owner's check of
+  the moved registry examples' sources (unchanged).
 
 ## 3. The next task
 
-**Plan step 9, part (c): the machine description's decided items** (owner decision 13 of 2026-12-05,
-[record](history/owner_decisions_2026_12_05.md); the `todo.md` rows "The run artifact, the machine description's
-decided items, and the sidecar lock" (open for (c) only) and "The machine description: the items the follow-ups note
-deferred by decision").
-- **In scope:** an addendum first (to `design/machine_description.md` or `design/run_artifact.md`, whichever owns
-  each item): an automatic record of how the beam was built, in the run artifact; a `template` label on specs derived
-  by the class form (in the snapshot); overlay files (small scenario files applied on a base machine through
-  `with_overrides` and the knobs, with the same refusal guards as every override route, the overlays applied
-  recorded); and closing, with their reasons, the removal verb for collision markers, collision-owned IP geometry and
-  a JSON export. Keep deferred: converters for codes other than MAD-X; filling patterns.
-- **Possibly beside it** (the owner decides at the interview, section 6): the strong-strong collision-marker defects,
-  the prepare's rank-0 refusals, the aperture and RF-survey arc positions.
-- **Out of scope:** plan step 9b (the design-signal batch) and step 10.
-- **Routing rows:** "Add or modify a solver, policy, or public option" (overlay and record options), "Change public
-  documentation or APIs", "Finish and commit"; the machine description's design notes.
-- **Gate owed:** full, CUDA active.
-- **Done:** the addendum; each item red then green with its effectiveness tests; the neighbour review; the gate; the
-  record; pushed only on the owner's word. Estimate: one session (a prediction).
+**Plan step 9b: the design-signal batch** (the owner's placement of 2026-12-08; the plan of record, the first row of
+`todo.md`, step (9b)): the rows "The weak bend's z: `dphi / b0` far from exact on both backends" (a rewrite, the
+owner's answer (7) of 2026-12-08), "The drift-kick body: px far from exact, its class violated at its point" (the
+body rewritten from small quantities, then a measured drift-kick regime row; answer (6)), and, at low priority,
+"Moderate cancellations the rounding triage found".
+- **In scope:** each rewrite judged against the 256-bit reference of the rounding triage
+  (`validation/rounding_triage.jl`, its exact map's envelope), in both precisions, with the class re-measured at the
+  regimes it borders (weak angles for the bend; the drift-kick model's own row), CPU and CUDA; the fingerprints the
+  rewrites move re-recorded with each move named; the moderate cancellations as time allows, each its own measured
+  row.
+- **Out of scope:** the rounding policy's simplification batch (after 9b, its own session), step 10 (the
+  turn-modulation redesign).
+- **Routing rows:** "Diagnose or fix a defect", "Change CUDA-reachable or concurrent code", "Perform scientific
+  validation or a numerical study", "Finish and commit"; the theory note `theory/lattice_hamiltonian_and_conventions.md`
+  (the bend body, sections 5) and `design/rounding_policy.md`.
+- **Gate owed:** full, CUDA active, on a quiet GPU (the fingerprints).
+- **Done:** each rewrite red (its distance from exact at its point) then green; the classes re-measured; the
+  neighbour review; the gate; the record; pushed only on the owner's word. Estimate: one session (a prediction).
 
 ## 4. Recommended setup (the owner decides)
 
-- **Model:** Claude Opus 5.5. **Effort:** xhigh for the coordinator and the addendum (design); high for the
-  implementation units; one reviewer at xhigh for the closing neighbour review, two passes (this session's second pass
-  found the Major lead).
-- **Fan-out:** after the addendum, three units in worktrees with depots of their own (the beam-build record, the
-  template label, the overlays), the coordinator integrating; the closures written by the coordinator.
-- **Machine:** this host. **Before the gate:** re-measure any performance claim a unit makes on the integrated tree
-  (this session's lesson).
+- **Model:** Claude Opus 5.5. **Effort:** xhigh for the coordinator; high for the implementation units; one reviewer
+  at xhigh for two passes (each pass of this session found a Major lead the units had not).
+- **Fan-out:** two units in worktrees with depots of their own (the weak bend; the drift-kick body), a third for the
+  moderate cancellations only if the first two land early; the coordinator integrating.
+- **Machine:** this host, the GPU quiet for the fingerprints and the gate (ask the owner to hold GPU jobs during the
+  gate). Every Julia run of the session, the gate included, in a depot of its own (section 7).
 
 ## 5. Reading list, in order
 
-1. `docs/todo.md`: the rows named in section 3 and the six opened by this session.
-2. `docs/history/owner_decisions_2026_12_05.md`: decision 13.
-3. `docs/design/machine_description_followups.md` ("Deferred by decision") and `docs/design/machine_description.md`
-   (D14, D17, D18).
-4. `docs/experiences.md`: "A new route to an old state inherits the old route's missing guards", "A writer must refuse
-   what its own reader refuses", "Saved data has a persistence consumer of its own", "A serializer is the strictest
-   reader of metadata", and this session's two new lessons.
+1. `docs/todo.md`: the three design-signal rows, the simplification row, and "Plan step 9 (c)'s questions for the
+   owner".
+2. `docs/history/rounding_triage_2026_12_08.md`, section 2 (the triage's B items) and `docs/design/rounding_policy.md`.
+3. `docs/history/machine_description_items_2026_12_09.md` (this session's record), sections 2 and 7.
+4. `docs/experiences.md`: "A comparison between backends is blind to an error they share", "Remove the cancellation
+   first", "An exact kernel breaks the pins that leaned on its rounding", "Removing an untaken branch is not
+   arithmetic-neutral on the device", "A bound measured where a feature is inactive bounds nothing about the
+   feature", and this session's lessons (from "A product written after a decision joins the decision's check table"
+   on).
 
 ## 6. Binding decisions and open questions
 
-Binding: the owner's decisions of 2026-12-04/05 and section 4's standing rules; the owner's answers of 2026-12-08
-(`git show 6fe2959:docs/HANDOFF.md`, section 8), including the decline of the `AGENTS.md` wording (AGENTS.md is the
-entry point); the one-interview rule. Questions for the owner at approval, asked together in one interview:
+Binding: the owner's decisions of 2026-12-04/05 and section 4's standing rules; the owner's answers of 2026-12-08 to
+the rounding triage's questions and of 2026-12-09 (`git show 154323b:docs/HANDOFF.md`, section 8); the one-interview
+rule. Questions for the owner at approval, asked together in one interview:
 
-1. The heartbeat under MPI: who measures the watcher's fork under the production launcher and fabric (Perlmutter),
-   and enable it after a clean measurement? (Until then an MPI run's lock carries `heartbeat=0`.)
-2. The prepare's refusals raised on rank 0 alone (pre-existing): a broadcast of the prepare's outcome, in this batch
-   or a later one?
-3. The aperture and the RF cavity survey after a compiled runtime object (a silent wrong slip-corrected kick): a
-   derived length on the runtime objects, or a refusal of a runtime object ahead of a position-dependent spec?
-4. The refused draw on a line tracked element by element: a preflight from a derived "draws" property, when?
-5. The strong-strong collision-marker defects: beside (c), or later?
-6. Plan step 9's (c): the scope of section 3, and the setup of section 4?
-7. The push: once the session's gate is green, push without asking again?
+1. Plan step 9b's scope (section 3) and setup (section 4)?
+2. The push: once the session's gate is green, push without asking again?
+3. Plan step 9 (c)'s nineteen questions (the `todo.md` row of that name, each with its numbers in the record's
+   section 7): answer them now, or carry them to a later session? The ones that change code: the exception types
+   the prepare's broadcast keeps (2), the remaining probe-group refusal (3), `_runtime_arc_length` as a public
+   extension point (4), the floor plan and runtime objects (5), the Gaussian maps on the host for CUDA beams (8), a
+   `rebuilt` receipt field (9), the label's rules (10 to 12), the overlay record's `source` (13), sub-second
+   heartbeat periods (16), the channel check's double read (18). The ones that confirm what landed: 1, 6, 7, 14, 15,
+   17, 19.
+4. The Perlmutter harness: has the owner run it (paste its summary), and if so, enable the heartbeat under MPI?
 
 ## 7. Risks: the lessons that apply (`docs/experiences.md`)
 
-- A new route to an old state inherits its missing guards: overlays through `with_overrides` take every override
-  route's guard family.
-- A writer must refuse what its own reader refuses, and a serializer is the strictest reader: the `template` label
-  and the overlays' record round-trip through the snapshot codec.
-- A design note's sentence about existing code is a claim: read it against the code before committing (this
-  session's R2-2).
-- A unit's timing is a measurement of its tree: re-measure on the integrated tree (this session's watcher).
-- One suite at a time; a recompile in the default depot during a suite run can delete the image its workers mapped.
+- A comparison between backends is blind to an error they share: judge a rewrite against the exact reference first.
+- An exact kernel breaks the pins that leaned on its rounding; a moved kernel moves CUDA fingerprints: name every
+  move.
+- A long job's package image lives in a shared depot: the owner runs long GPU jobs from this checkout's project;
+  the session's compiles, the gate's included, go to a depot of their own
+  (`result/step9c_2026_12_09/bin/jl-CO` is the pattern: `JULIA_DEPOT_PATH=/tmp/<depot>:$HOME/.julia:...`).
+- A suite run killed whole leaves its driver's fixtures holding what they inherited: stop a run by its driver, and
+  check `fuser` on the session's lock files before the next.
+- One suite at a time per lock; a unit does not commit while an `only=` run of its worktree is in flight.
 
 ## 8. Approval
 
-**Approved 2026-12-09** at the interview of the session that carries out part (c), in one interview (two dialogs).
-The state of section 1 verified first: `main` level with `origin/main` at `362b5f2`, the tree clean, the worktrees the
-main checkout and `paper-cpc`, no job; CI run 521 (id 48232340678) on `362b5f2` green, six shards and the accounting
-job, 58 min 25 s, recorded in the ledger archive's CI table. The owner's answers to section 6:
-
-1. **The heartbeat under MPI:** this batch writes an opt-in harness (a multi-rank job, the watcher spawned on rank 0,
-   its refresh seen, the run's results and turn time compared with and without it) that the owner runs on Perlmutter;
-   whether to enable it is decided from that measurement at a later interview. Until then an MPI run's lock keeps
-   `heartbeat=0`.
-2. **The prepare's rank-0 refusals:** in this batch (the broadcast of the prepare's outcome).
-3. **The aperture and the RF cavity survey after a compiled runtime object:** a derived length on the runtime objects
-   that carry one, the walks advancing by it; a runtime object with no length ahead of a position-dependent spec (an
-   RF cavity, a recording aperture) refused by name. In this batch.
-4. **The refused draw on a line tracked element by element:** in this batch (a preflight from a derived "draws"
-   property), with the `todo.md` item 7 of "Small observations of plan step 9" (the process `artifact_observers.jl`
-   leaves in the gate's process group) beside it.
-5. **The strong-strong collision-marker defects:** in this batch.
-6. **Part (c)'s scope and setup:** section 3 and section 4 as written. The fan-out: Agent subagents, each in a git
-   worktree with a depot of its own; three units for (c) after the addendum and two for the side items (the
-   strong-strong markers with the prepare's broadcast and the MPI harness; the arc positions with the draw preflight
-   and the leftover process), the coordinator integrating, then one reviewer at xhigh for two passes.
-7. **The push:** once the session's full gate (CUDA active) is green on the final tree and the fast lane on the
-   record's commit, push without asking again; a red gate is never pushed.
+*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
+section 6.)*
