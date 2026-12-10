@@ -55,3 +55,13 @@ Octopus._is_method_number(::Octopus.ForwardDiffLinearization, x) =
 # primal value, so a dual element takes the route its value takes; nested duals
 # (a second derivative) unwrap to the innermost value.
 Octopus._primal(x::ForwardDiff.Dual) = Octopus._primal(ForwardDiff.value(x))
+
+# The working type of a design formed at compile (`Octopus._design_wide`, plan step 9d unit
+# SD): a dual's design is formed in the dual of its widened value type (256-bit BigFloat
+# for Float32 and Float64, recursively for a nested dual) and rounded once, value and each
+# partial, so a parameter derivative's design has the Float64 element's value to the bit.
+Octopus._design_wide(::Type{ForwardDiff.Dual{T,V,N}}) where {T,V,N} =
+    ForwardDiff.Dual{T,Octopus._design_wide(V),N}
+Octopus._design_round(::Type{ForwardDiff.Dual{T,V,N}}, x::ForwardDiff.Dual{T}) where {T,V,N} =
+    ForwardDiff.Dual{T}(Octopus._design_round(V, ForwardDiff.value(x)),
+                        ForwardDiff.Partials(ntuple(k -> Octopus._design_round(V, ForwardDiff.partials(x)[k]), Val(N))))

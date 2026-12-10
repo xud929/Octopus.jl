@@ -3256,10 +3256,17 @@ end
         end
         e
     end
-    bend_param(op) = typeof(op).parameters[end]
+    bend_param(op) = typeof(op).parameters[9]
     # The straight frame's drift is `_straight_body_drift`, the curved frame's `_lattice_drift`, the
     # drift-kick body's `_dk_drift` (its own `BEND = :drift_kick`, plan step 9b unit DK: no bend map either).
     drifts(names) = :_straight_body_drift in names || :_lattice_drift in names || :_dk_drift in names
+    # The design slot (plan step 9d unit SD): `DES === Nothing` iff `BEND === false`, an isbits design on every
+    # body that carries one, and no design formed in the kernel (`_bend_step_design`, `_dk_design` and the
+    # design excess run at compile only; on 53aa7dc the drift-kick kernel called `_dk_design` and the exact
+    # bend's `_bend_design_excess`, red here).
+    design_slot(op) = (bend_param(op) === false) == (typeof(op).parameters[10] === Nothing) &&
+                      isbitstype(typeof(op).parameters[10])
+    formed_in_kernel(names) = any(in(names), (:_bend_step_design, :_dk_design, :_bend_design_excess, :_dk_kick_angle))
     # Every kind whose declared runtime is `LatticeMagnet`, against an
     # independent enumeration: the kinds whose registered example compiles to one.
     kinds = sort!([k for (k, meta) in O.ELEMENT_META_BY_KIND
@@ -3286,17 +3293,19 @@ end
             op = bare(compile_runtime(ElementSpec{k}(; kw...)))
             names = walk(op, T)
             (bend_param(op) === (label == "drift-kick bend" ? :drift_kick : false) && drifts(names) &&
-             !(:_lattice_bend in names)) ||
+             !(:_lattice_bend in names) && design_slot(op) && !formed_in_kernel(names)) ||
                 push!(straight_failures, "$(k) $(T) nst=$(nst) order=$(order) $(label): BEND=$(bend_param(op)), " *
-                                         "drift $(drifts(names)), bend $(:_lattice_bend in names)")
+                                         "drift $(drifts(names)), bend $(:_lattice_bend in names), " *
+                                         "design slot $(design_slot(op)), design formed in the kernel $(formed_in_kernel(names))")
         end
         for (label, kw) in bent
             op = bare(compile_runtime(ElementSpec{k}(; kw...)))
             names = walk(op, T)
             (bend_param(op) === true && :_lattice_bend in names && :_lattice_drift in names &&
-             !(:_straight_body_drift in names)) ||
+             !(:_straight_body_drift in names) && design_slot(op) && !formed_in_kernel(names)) ||
                 push!(bend_failures, "$(k) $(T) nst=$(nst) order=$(order) $(label): BEND=$(bend_param(op)), " *
-                                     "drift $(drifts(names)), bend $(:_lattice_bend in names)")
+                                     "drift $(drifts(names)), bend $(:_lattice_bend in names), " *
+                                     "design slot $(design_slot(op)), design formed in the kernel $(formed_in_kernel(names))")
         end
     end
     foreach(f -> @info("straight magnet carries a bend map or no drift: " * f), straight_failures)
@@ -3313,6 +3322,7 @@ end
         op = compile_runtime(spec)
         @test op.b0 === value && bend_param(op) === bend
         @test (:_lattice_bend in walk(op, Float64)) === bend
+        @test design_slot(op) && (op.design === nothing) === !bend
     end
     # The straight body drift rounds as the CPU's on both backends (plan step 7
     # (a)): with the runtime test gone the device contracted `x + (px/ps0) L`
@@ -6318,7 +6328,9 @@ end
     O = Octopus
     plain(op) = begin
         P = typeof(op).parameters
-        O.LatticeMagnet{P[1],P[2],P[3],P[4],P[5],P[6],P[7],P[8],false}((getfield(op, f) for f in fieldnames(typeof(op)))...)
+        # the same fields without the stored design (`DES === Nothing` iff `BEND === false`, plan step 9d)
+        O.LatticeMagnet{P[1],P[2],P[3],P[4],P[5],P[6],P[7],P[8],false,Nothing}(
+            (getfield(op, f) for f in fieldnames(typeof(op)) if f !== :design)..., nothing)
     end
     cases = (("the triage's instance", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick, e1=0.05, e2=0.05,
                                                  fint1=0.5, hgap1=0.02)),
@@ -6606,6 +6618,243 @@ end
     w = dkwarnings(mk(; angle = ForwardDiff.Dual(0.8, 1.0), nst = 1))
     @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2
 end
+@testset "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)" begin
+    # Plan step 9d (unit SD; the owner's decision of 2026-12-10, `docs/todo.md` "The designs formed at compile"):
+    # a bend's design orbit depends on the element's parameters alone, and its kernel formed it per particle,
+    # element and turn (the drift-kick body's stations, theta_end and X_end, about 40 transcendental calls per
+    # element at order 4; the exact bend's C1, C2, cos and sin of h d, design exit, excess and chords per body
+    # step). The compile forms it once, in 256-bit BigFloat for Float32 and Float64, rounds each number once
+    # (`_bend_body_design`, `_dk_body_design`) and stores it (`LatticeMagnet`'s `design`). Checked against an
+    # independent oracle in 1024 bits: the exact bend's quantities from their closed forms (`sin(u)/h`,
+    # `(1 - cos u)/h`, the design excess `-(asin(pxd) - (h - b0) d)/b0`, the design's exit from the direct form
+    # `((psd - 1) + (h - b0) C2)/b0`, its chord from the exit point), the drift-kick design by running the design
+    # particle through the step's drifts and kicks (the exact multiples of the kernel's `hstep`, each drift turning
+    # by its exact `h d`); every stored number equals the oracle rounded once to T (an
+    # exact zero within 2^-300), at every step length the kernel takes (the whole length of a pure bend, order
+    # 2's half step, order 4's `_FR_D1` and backward `_FR_D2` of the step), in both precisions. Red on 53aa7dc:
+    # no design is stored (`LatticeMagnet` has no tenth type parameter).
+    O = Octopus
+    once(v, x, ::Type{T}) where {T} = T(x) == v || abs(BigFloat(v) - x) < big(2.0)^-300
+    bend_oracle(h, b0, d) = begin
+        u = h * d
+        C1 = iszero(h) ? d : sin(u) / h
+        C2 = iszero(h) ? zero(d) : (1 - cos(u)) / h
+        c, s = cos(u), sin(u)
+        kappa = h - b0
+        pxd = kappa * C1
+        psd = sqrt(1 - pxd^2)
+        xd = ((psd - 1) + kappa * C2) / b0
+        DXd, DSd = xd * c - C2, C1 + xd * s
+        sgn = d < 0 ? -1 : 1
+        (C1=C1, C2=C2, c=c, s=s, opc=1 + c, pxd=pxd, psd=psd, Ed=-(asin(pxd) - kappa * d) / b0,
+         Kd=(1 + c) + s * pxd / (1 + psd), dend=psd + c, xd=xd, DXd=DXd, DSd=DSd, cd=sgn * sqrt(DXd^2 + DSd^2),
+         cr=sgn * sqrt(C1^2 + C2^2), sr=iszero(u) ? one(u) : sin(u / 2) / (u / 2))
+    end
+    # the drift-kick design: the step of `hstep = L / nst` (in T, as the kernel forms it), its drifts and kicks
+    # the exact multiples of it, each drift turning by its exact `h d`
+    dk_oracle(op, order) = begin
+        hstep = big(op.L / op.nst)
+        D1, D2, K1, K2 = big(O._FR_D1), big(O._FR_D2), big(O._FR_K1), big(O._FR_K2)
+        seq = order == 2 ? ((:d, hstep / 2), (:k, hstep), (:d, hstep / 2)) :
+              ((:d, D1 * hstep), (:k, K1 * hstep), (:d, D2 * hstep), (:k, K2 * hstep), (:d, D2 * hstep),
+               (:k, K1 * hstep), (:d, D1 * hstep))
+        h, K0 = big(op.h), big(O._dk_dipole(op.kn, op.psi))
+        theta, X = zero(h), zero(h)
+        st = []
+        for (i, (what, len)) in enumerate(seq)
+            if what === :d
+                i > 1 && push!(st, (sin(theta), cos(theta), X, 1 + h * X))
+                J = (1 + h * X) * cos(theta)          # a drift conserves (1 + h X) cos(theta)
+                theta += h * len
+                X = (J / cos(theta) - 1) / h
+            else
+                theta = asin(sin(theta) - len * K0)
+            end
+        end
+        return Tuple(st), sin(theta), X
+    end
+    bends = (("a pure sector bend, one step", SBendSpec(L=1.0, angle=0.1, nst=4)),
+             ("order 2, nst 3, k1", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3)),
+             ("order 4, nst 3, k1 (a backward substep)", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4)),
+             ("a straight-frame bend at order 4", SBendSpec(L=1.0, h=0.0, b0=0.1, k1=0.2, nst=2, integrator_order=4)),
+             ("h 0.1, b0 0.12 at order 4", SBendSpec(L=1.0, h=0.1, b0=0.12, kn=(0.0, 0.2), nst=4, integrator_order=4)),
+             ("a weak field, b0 = h/3", SBendSpec(L=0.5, h=0.3, b0=0.1, bend_fringe=false)),
+             ("b0 = 2h (F-161)", SBendSpec(L=2.0, h=0.3, b0=0.6, bend_fringe=false)),
+             ("0.6 rad per step", SBendSpec(L=1.0, angle=1.2, k1=0.1, nst=2, integrator_order=4)))
+    dks = (("drift-kick, order 2", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)),
+           ("drift-kick, order 4, nst 3", SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4, bend_model=:drift_kick)),
+           ("drift-kick, h 0.1, b0 0.12", SBendSpec(L=1.0, h=0.1, b0=0.12, nst=4, bend_model=:drift_kick)),
+           ("drift-kick, the curved potential at order 4", SBendSpec(L=1.0, angle=0.1, k1=0.3, k2=2.0, nst=3,
+                                                                      integrator_order=4, bend_model=:drift_kick)),
+           ("a curved multipole with K0", MultipoleSpec(L=0.5, h=0.05, kn=(0.04, 0.3), nst=4)))
+    setprecision(BigFloat, 1024) do
+        for (label, spec) in bends, T in (Float64, Float32)
+            op = compile_runtime(O._cross_backend_in_precision(spec, T))
+            P = typeof(op).parameters
+            N, ORDER, NC = P[3], P[4], P[7]
+            hstep = op.L / op.nst
+            lens = N == 0 && NC == 0 ? (op.L,) : ORDER == 2 ? (hstep / 2,) : (T(O._FR_D1) * hstep, T(O._FR_D2) * hstep)
+            ok = P[9] === true && P[10] !== Nothing && isbitstype(P[10]) && length(op.design) == length(lens)
+            bad = String[]
+            if ok
+                for (d, ds) in zip(lens, op.design)
+                    ref = bend_oracle(big(op.h), big(op.b0), big(d))
+                    for name in keys(ref)
+                        once(getfield(ds, name), getfield(ref, name), T) ||
+                            push!(bad, "d = $(d): $(name) stored $(getfield(ds, name)), exact $(Float64(getfield(ref, name)))")
+                    end
+                end
+            end
+            @testset let case = label, T = T, bad = bad
+                @test ok
+                @test ok && any(<(0), lens) == (ORDER == 4 && !(N == 0 && NC == 0))
+                @test isempty(bad)
+            end
+        end
+        for (label, spec) in dks, T in (Float64, Float32)
+            op = compile_runtime(O._cross_backend_in_precision(spec, T))
+            P = typeof(op).parameters
+            ok = P[9] === :drift_kick && isbitstype(P[10])
+            bad = String[]
+            if ok
+                st, pend, xend = op.design
+                rst, rpend, rxend = dk_oracle(op, P[4])
+                ok = length(st) == length(rst) == (P[4] == 2 ? 1 : 3)
+                for (k, (a, b)) in enumerate(zip(st, rst)), j in 1:4
+                    once(a[j], b[j], T) || push!(bad, "station $(k)[$(j)] stored $(a[j]), exact $(Float64(b[j]))")
+                end
+                once(pend, rpend, T) || push!(bad, "P_end stored $(pend), exact $(Float64(rpend))")
+                once(xend, rxend, T) || push!(bad, "X_end stored $(xend), exact $(Float64(rxend))")
+            end
+            @testset let case = label, T = T, bad = bad
+                @test ok
+                @test isempty(bad)
+            end
+        end
+    end
+    # A knob that moves a bend's strength recompiles it, and the stored design follows: the knob-valued bend
+    # and a task built on it equal their numeric twins, design and tracks, at each value.
+    try
+        @knob sd9d.b0 = 0.1
+        knobbed = SBendSpec(L=1.0, h=0.1, b0=@knob_expr(sd9d.b0), kn=[0.0, 0.2], nst=3, integrator_order=4)
+        numeric(v) = SBendSpec(L=1.0, h=0.1, b0=v, kn=[0.0, 0.2], nst=3, integrator_order=4)
+        u = (1.0e-3, 2.0e-4, -5.0e-4, 1.0e-4, 1.0e-3, 3.0e-4)
+        rep() = Phase6DRep([u[1]], [u[2]], [u[3]], [u[4]], [u[5]], [u[6]])
+        task = TrackingTask(BeamLine("SD9D", knobbed, DriftSpec(L=0.5)))
+        designs = []
+        for v in (0.1, 0.13, -0.02)
+            set_knob!("sd9d.b0", v)
+            op = compile_runtime(knobbed)
+            push!(designs, op.design)
+            a = rep(); execute!(task, a; turns=1)
+            b = rep(); execute!(TrackingTask(BeamLine("SD9D", numeric(v), DriftSpec(L=0.5))), b; turns=1)
+            @testset let b0 = v
+                @test op.b0 == v && op.design == compile_runtime(numeric(v)).design
+                @test coordinate_arrays(a) == coordinate_arrays(b)
+            end
+        end
+        @test allunique(designs)
+    finally
+        reset_knobs!()
+    end
+end
+@testset "A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD)" begin
+    # The designs are formed at compile (`_bend_body_design`, `_dk_body_design`): a ForwardDiff dual's in the
+    # dual of 256-bit BigFloat, rounded once in its value and each partial (`_design_wide`, so its value is the
+    # Float64 element's to the bit), a complex step's in its own type. Each case: the derivative of x, px, y,
+    # py and z against a central difference (step 1e-6 of the parameter's scale; bound 1e-9 + 1e-6 |d|, the
+    # difference's own error, as plan step 9b's R1-1 testset) and a complex step of 1e-20 (bound 1e-13 of the
+    # largest of the five derivatives: the complex step's design is formed in Float64, the dual's in 256 bits,
+    # and y's derivative in the angle, 2e-7 against x's 1e-3, reads their difference at 6.5e-19), for duals of
+    # partial +1 and -1 alike (a coordinate the map leaves alone, the drift's py, has the derivative 0).
+    #
+    # Through b0 = 0 (plan step 9b's small observation (2)): a perturbed b0 of value 0 compiles to the bend,
+    # whose map is smooth through b0 = 0, while the primal compiles to the drift, which does not read b0, so
+    # the bend's route carries the derivative the drift's cannot (measured on 53aa7dc: through the drift, dx/db0
+    # and dpx/db0 of a quadrupole read 0 against -0.124 and -0.494); the two values agree within 7e-18. The
+    # bend's own excess regime (`_bend_departs`) is read on the primal: on 53aa7dc a straight frame (h = 0)
+    # with a dual b0 of value 0 and partial +1 read the tie `abs(b0) > 0` on its partials and took the 1/b0
+    # departure form, so z's derivative was NaN for the partial +1 only (red there: the quadrupole's and the
+    # straight drift's z).
+    O = Octopus
+    u0 = (1.0e-3, 2.0e-4, 5.0e-4, 1.0e-4, 1.0e-2, 3.0e-3)
+    route(el) = typeof(el).parameters[9]
+    cases = (("an exact bend at order 4, the angle", p -> SBendSpec(L=1.0, angle=p, k1=0.3, nst=3, integrator_order=4), 0.1, true),
+             ("an exact bend, h 0.1, b0", p -> SBendSpec(L=1.0, h=0.1, b0=p, kn=(0.0, 0.2), nst=4), 0.12, true),
+             ("a weak field, b0", p -> SBendSpec(L=0.5, h=0.3, b0=p, bend_fringe=false), 0.1, true),
+             ("a straight-frame bend, b0", p -> SBendSpec(L=1.0, h=0.0, b0=p, k1=0.2, nst=2, integrator_order=4), 0.1, true),
+             ("a drift-kick bend at order 4, the angle", p -> SBendSpec(L=1.0, angle=p, nst=3, integrator_order=4,
+                                                                    bend_model=:drift_kick), 0.1, :drift_kick),
+             ("a drift-kick bend at order 2, h", p -> SBendSpec(L=1.0, h=p, b0=0.1, nst=4, bend_model=:drift_kick), 0.12, :drift_kick),
+             ("b0 through 0, a quadrupole", p -> QuadrupoleSpec(L=0.5, k1=0.3, b0=p, nst=4), 0.0, false),
+             ("b0 through 0, a straight drift", p -> DriftSpec(L=0.5, b0=p), 0.0, false),
+             ("b0 through 0, a curved frame", p -> SBendSpec(L=1.0, h=0.1, b0=p, nst=4), 0.0, false))
+    for (label, f, p0, expected) in cases
+        g(p) = compile_runtime(f(p))(u0...)
+        plus, minus = g(ForwardDiff.Dual(p0, 1.0)), g(ForwardDiff.Dual(p0, -1.0))
+        zc = compile_runtime(f(complex(p0, 1.0e-20)))(complex.(u0)...)
+        δ = 1.0e-6 * max(abs(p0), 0.1)
+        lo, hi = g(p0 - δ), g(p0 + δ)
+        perturbed = (route(compile_runtime(f(ForwardDiff.Dual(p0, 1.0)))), route(compile_runtime(f(ForwardDiff.Dual(p0, -1.0)))),
+                     route(compile_runtime(f(complex(p0, 1.0e-20)))))
+        partial(v) = v isa ForwardDiff.Dual ? ForwardDiff.partials(v)[1] : zero(v)
+        dscale = maximum(k -> abs(partial(plus[k])), 1:5)
+        for k in 1:5
+            dp = partial(plus[k])
+            dm = -partial(minus[k])
+            fd = (hi[k] - lo[k]) / (2δ)
+            cs = imag(zc[k]) / 1.0e-20
+            v = g(p0)[k]
+            @testset let case = label, coordinate = k
+                @test route(compile_runtime(f(p0))) === expected
+                # a perturbed b0 at 0 takes the bend; elsewhere every perturbation takes the primal's route
+                @test all(==(iszero(p0) ? true : expected), perturbed)
+                @test isfinite(dp) && dp == dm
+                @test abs(dp - fd) <= 1.0e-9 + 1.0e-6 * abs(dp)
+                @test abs(dp - cs) <= 1.0e-13 * dscale
+                # the dual's value: the Float64 element's to the bit off the tie, the bend's b0 -> 0 limit at it
+                @test iszero(p0) ? abs(ForwardDiff.value(plus[k]) - v) <= 1.0e-16 : ForwardDiff.value(plus[k]) == v
+            end
+        end
+    end
+end
+@testset "A bend with a stored design tracks on the device within its cross-backend rounding class (plan step 9d unit SD)" begin
+    # The CUDA lane of the stored designs: the device reads the same stored numbers as the host, so a bend's
+    # CPU and CUDA tracks part only by the kernels' own rounding, held by the element's declared class
+    # (`_cross_backend_rounding`: its bound in ulps of each coordinate's scale over its turns), on the contract's
+    # default beam of 2000 particles, in both precisions: the exact bend at both integrator orders, a weak field,
+    # and the drift-kick body at both orders.
+    O = Octopus
+    if O._HAS_CUDA && O.CUDA.functional()
+        specs = (("an exact bend at order 2", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3)),
+                 ("an exact bend at order 4", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4)),
+                 ("a weak field", SBendSpec(L=0.5, h=0.3, b0=0.1)),
+                 ("a drift-kick body at order 2", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)),
+                 ("a drift-kick body at order 4", SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4, bend_model=:drift_kick)))
+        for (label, spec) in specs, T in (Float64, Float32)
+            op = compile_runtime(O._cross_backend_in_precision(spec, T))
+            cls = O._cross_backend_rounding(op)
+            bound = T === Float32 && cls.ulp_bound_float32 !== nothing ? cls.ulp_bound_float32 : cls.ulp_bound
+            base = O._contract_default_initial_rep(2000, T)
+            cpu = deepcopy(base)
+            track!(cpu, (op,), cls.turns; policy=CPUThreadsExecutionPolicy())
+            dev = O._contract_rep_for_backend(base, CUDABackend)
+            track!(dev, (op,), cls.turns; policy=CUDAExecutionPolicy())
+            a = coordinate_arrays(cpu)
+            b = [Array(c) for c in coordinate_arrays(dev)]
+            ulps = maximum(1:6) do k
+                scale = maximum(abs, a[k])
+                scale == 0 ? 0.0 : maximum(abs.(Float64.(a[k]) .- Float64.(b[k]))) / Float64(eps(T(scale)))
+            end
+            @testset let case = label, T = T, ulps = ulps
+                @test typeof(op).parameters[10] !== Nothing && cls.measured
+                @test all(isfinite, a[1]) && ulps <= bound
+            end
+        end
+    else
+        @test_skip "CUDA device not available: the stored designs' device lane is not checked"
+    end
+end
 @testset "A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8)" begin
     # `_face_pair_is_identity(b0, kn)` decides at compile that a magnet's pole-face maps (`FRINGE_DIPOLE_EDGE`:
     # `_rot_xz(e)`, `_face`, `_wedge_quad`, `_wedge(-e, b1)` at each face) are left out: no dipole the faces
@@ -6621,7 +6870,7 @@ end
     edge = O.FRINGE_DIPOLE_EDGE
     forced(op, F) = begin
         P = typeof(op).parameters
-        O.LatticeMagnet{P[1],P[2],P[3],P[4],F,P[6],P[7],P[8],P[9]}((getfield(op, f) for f in fieldnames(typeof(op)))...)
+        O.LatticeMagnet{P[1],P[2],P[3],P[4],F,P[6],P[7],P[8],P[9],P[10]}((getfield(op, f) for f in fieldnames(typeof(op)))...)
     end
     bits(op) = typeof(op).parameters[5]
     base = O._contract_default_initial_rep(64, Float64)

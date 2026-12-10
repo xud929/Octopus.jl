@@ -393,17 +393,110 @@ narrow on purpose: the form's own rounding, eps |eps| tan(u)/h, grows with
 direct form measures 2-9 ulps (b0 = 1.6h, 2.4h). Measured after the repair,
 same sweep and metric: see the suite's pins (F-161 testset).
 """
-@inline function _bend_design_excess(h::T, b0::T, L::T, kappa, C1, S1, s, c, pxd, psd) where {T}
+@inline function _bend_design_excess(X, h::T, b0::T, L::T, kappa, C1, S1, s, c, pxd, psd) where {T}
     eps_b = h + kappa                       # 2h - b0, exact by Sterbenz when small
     if abs(real(eps_b)) <= abs(real(h)) / 16 && abs(real(h * L)) < real(T)(pi) / 2
         den = s * psd - pxd * c             # sin u sqrt(1 - pxd^2) - pxd cos u, both terms of one sign
         y = eps_b * b0 * C1 * C1 / den
-        G = _sin_minus_ucos(h, L)
+        G = _form_sin_minus_ucos(X, h, L)
         RmL = b0 * C1 * (G - eps_b * L * h * C1 * C1 / (psd + c)) / den
-        return _asin_excess(y) + eps_b * RmL
+        return _form_asin_excess(X, y) + eps_b * RmL
     end
-    return kappa * S1 + _asin_excess(pxd)
+    return kappa * S1 + _form_asin_excess(X, pxd)
 end
+
+# ---------------------------------------------------------------------------
+# The forms a design is formed with (plan step 9d unit SD). The bends' designs
+# (`_bend_step_design`, `_dk_design`) depend on the element's parameters alone and
+# are formed once, at compile (`_bend_body_design`, `_dk_body_design`), and stored on
+# the runtime (`LatticeMagnet`'s `design`). For an element of Float32 or Float64
+# (or a dual of one) they are formed in 256-bit BigFloat and rounded once, so the
+# series the kernel's helpers use below their crossovers -- Float64-grade (the
+# u^10 truncation of `_curv_vers`'s, 4e-18 relative at |u| = 0.125) -- would cap
+# that precision (docs/experiences.md, "A 256-bit reference is as exact as the
+# series inside the kernel"): `_ExactForms` routes each helper to a series summed
+# to the working precision where its closed form cancels (|u| < 1; |t| < 1/8 for
+# `asin t - t`) and to the closed form beyond, where at most a few digits of the
+# 77 cancel. `_KernelForms` is the kernel's own helpers, which every other number
+# type's design (a BigFloat reference, a complex step) is formed with, so a 256-bit
+# element's design is the one its kernel formed per particle before plan step 9d.
+# ---------------------------------------------------------------------------
+struct _KernelForms end
+struct _ExactForms end
+
+@inline _form_curv_sin(::_KernelForms, h, L) = _curv_sin(h, L)
+@inline _form_curv_vers(::_KernelForms, h, L) = _curv_vers(h, L)
+@inline _form_curv_sin_excess(::_KernelForms, h, L) = _curv_sin_excess(h, L)
+@inline _form_sin_minus_ucos(::_KernelForms, h, L) = _sin_minus_ucos(h, L)
+@inline _form_asin_excess(::_KernelForms, t) = _asin_excess(t)
+@inline _form_sin_over(::_KernelForms, a) = _sin_over(a)
+
+# Terms of the converged series: below |u| = 1 the k-th term of a sine-type series is
+# under 1/(2k+1)!, below 2^-300 of the first from k = 33 (40 summed); below |t| = 1/8
+# the asin series falls by t^2 <= 2^-6 a term, under 2^-300 from k = 50 (56 summed).
+const _EXACT_SIN_TERMS = 40
+const _EXACT_ASIN_TERMS = 56
+
+# sin(u)/h = L sum_k (-1)^k u^(2k)/(2k+1)!
+function _form_curv_sin(::_ExactForms, h, L)
+    u = h * L
+    abs(real(u)) < 1 || return sin(u) / h
+    u2 = u * u
+    term = one(u); acc = one(u)
+    for k in 1:_EXACT_SIN_TERMS
+        term *= -u2 / ((2k) * (2k + 1))
+        acc += term
+    end
+    return L * acc
+end
+# (1 - cos u)/h = L u sum_k (-1)^k u^(2k)/(2k+2)!
+function _form_curv_vers(::_ExactForms, h, L)
+    u = h * L
+    abs(real(u)) < 1 || return 2 * sin(u / 2)^2 / h
+    u2 = u * u
+    term = one(u) / 2; acc = term
+    for k in 1:_EXACT_SIN_TERMS
+        term *= -u2 / ((2k + 1) * (2k + 2))
+        acc += term
+    end
+    return L * u * acc
+end
+# (sin u - u)/h = L sum_{k>=1} (-1)^k u^(2k)/(2k+1)!
+function _form_curv_sin_excess(::_ExactForms, h, L)
+    u = h * L
+    abs(real(u)) < 1 || return (sin(u) - u) / h
+    u2 = u * u
+    term = -u2 / 6; acc = term
+    for k in 2:_EXACT_SIN_TERMS
+        term *= -u2 / ((2k) * (2k + 1))
+        acc += term
+    end
+    return L * acc
+end
+# (sin u - u cos u)/h = L sum_{k>=1} (-1)^(k+1) 2k u^(2k)/(2k+1)!
+function _form_sin_minus_ucos(::_ExactForms, h, L)
+    u = h * L
+    abs(real(u)) < 1 || return (sin(u) - u * cos(u)) / h
+    u2 = u * u
+    b = u2 / 6; acc = 2 * b
+    for k in 2:_EXACT_SIN_TERMS
+        b *= -u2 / ((2k) * (2k + 1))
+        acc += (2k) * b
+    end
+    return L * acc
+end
+# asin(t) - t = sum_{k>=1} a_k t^(2k+1), a_1 = 1/6, a_k = a_(k-1) (2k-1)^2 / (2k (2k+1))
+function _form_asin_excess(::_ExactForms, t)
+    abs(real(t)) < one(real(t)) / 8 || return _asin_or_dead(t) - t
+    t2 = t * t
+    term = t * t2 / 6; acc = term
+    for k in 2:_EXACT_ASIN_TERMS
+        term *= t2 * (2k - 1)^2 / (2k * (2k + 1))
+        acc += term
+    end
+    return acc
+end
+_form_sin_over(X::_ExactForms, a) = _form_curv_sin(X, a, one(a))
 
 @inline function _lattice_drift(::Val{false}, h::T, L::T, x, px, y, py, z, pz) where {T}
     ps0 = _ps_or_dead(_ps_radicand(px, py, pz))
@@ -542,18 +635,65 @@ is what it is. `z`'s products feed divisions, which nothing contracts.
            z - L * _pt2_fused(px, py) / (ps0 * ((1 + pz) + ps0)), pz
 end
 
+"""
+    _bend_step_design(X, h, b0, L) -> NamedTuple
+
+The design orbit of one body step of length `L` through the exact bend (`_lattice_bend`):
+every quantity the bend map and its excess forms take from `(h, b0, L)` alone, the
+on-momentum particle entering on the axis (plan step 9d unit SD). `C1 = sin(u)/h`, `C2 =
+(1 - cos u)/h`, `c`, `s` = cos, sin of `u = h L`, `opc = 1 + c`; the design's exit momentum
+`pxd = (h - b0) C1` and `psd = sqrt(1 - pxd^2)`; its path-length excess over `b0`, `Ed =
+-_bend_design_excess(...)/b0` (`_bend_departure_angle`); its exit position `xd` (with `Kd`
+and `dend`), chord components `DXd`, `DSd` and signed chord `cd` (`_bend_chord_excess`'s
+departure form); the frame's own chord `cr = sqrt(C1^2 + C2^2)` and `sr = sin(u/2)/(u/2)`
+(its weak-field form). The chords are signed with the step (a Forest-Ruth substep runs
+backwards). Formed with the forms `X` (`_KernelForms`, `_ExactForms`); `_lattice_bend(h,
+b0, L, x...)` forms it on the fly with the kernel's forms, every value then the one the
+kernel formed per particle before plan step 9d; a compiled bend stores one per body-step
+length (`_bend_body_design`). Where a quantity is not reached (the departure forms with
+`|b0| <= |h|/2`, `Ed` at `b0 = 0`) it may be non-finite, unread.
+"""
+@inline function _bend_step_design(X, h::T, b0::T, L::T) where {T}
+    C1 = _form_curv_sin(X, h, L)
+    C2 = _form_curv_vers(X, h, L)
+    c, s = cos(h * L), sin(h * L)
+    opc = 1 + c
+    kappa = h - b0
+    pxd = kappa * C1
+    psd = _ps_or_dead(one(T) - pxd * pxd)
+    S1 = _form_curv_sin_excess(X, h, L)
+    Ed = -_bend_design_excess(X, h, b0, L, kappa, C1, S1, s, c, pxd, psd) / b0
+    Kd = opc + s * pxd / (1 + psd)
+    dend = psd + c
+    xd = C1 * pxd * Kd / (dend * opc)
+    DXd = xd * c - C2
+    DSd = C1 + xd * s
+    sgn = real(L) < 0 ? -one(real(T)) : one(real(T))
+    cd = sgn * sqrt(DXd * DXd + DSd * DSd)
+    cr = sgn * sqrt(C2 * C2 + C1 * C1)
+    sr = _form_sin_over(X, h * L / 2)
+    return (C1=C1, C2=C2, c=c, s=s, opc=opc, pxd=pxd, psd=psd, Ed=Ed, Kd=Kd, dend=dend, xd=xd,
+            DXd=DXd, DSd=DSd, cd=cd, cr=cr, sr=sr)
+end
+
+# The bend's excess regime: the departure from the design orbit where the field is stronger
+# than half the frame's curvature, the frame's own arc where it is weaker. A property of the
+# element, read on the primal values (`_primal`): a dual `b0` of value 0 at `h = 0` (a parameter
+# derivative through `b0 = 0`) otherwise read its partials at the tie and took the `1/b0`
+# departure form for a partial of +1 only, its z's derivative NaN (plan step 9d unit SD).
+@inline _bend_departs(h, b0) = abs(_primal(real(b0))) > abs(_primal(real(h))) / 2
+
 # The departure angle of the bend's particle from its design orbit and the design orbit's own excess,
 # shared by both forms of the path-length excess below: `Ed = -_bend_design_excess(...)/b0`,
-# `dphi = phi - phi_d`, the design orbit's `psd` and `mdpsn = psd - psn`.
-@inline function _bend_departure_angle(h::T, b0::T, L::T, kappa, C1, c, s, pxd, dp, pxn, psn, px, ps0, py, pz) where {T}
-    S1 = _curv_sin_excess(h, L)
-    psd = _ps_or_dead(one(T) - pxd * pxd)
+# `dphi = phi - phi_d`, the design orbit's `psd` and `mdpsn = psd - psn`. `ds` is the step's
+# design (`_bend_step_design`).
+@inline function _bend_departure_angle(ds, dp, pxn, psn, px, ps0, py, pz)
+    pxd, psd = ds.pxd, ds.psd
     mdpsn = ((py * py - pz * (2 + pz)) + dp * (pxn + pxd)) / (psd + psn)   # psd - psn
     Pi = dp * psd + pxd * mdpsn
     Pr = psn * psd + pxn * pxd
     dphi = _atan2(_diff_of_products(Pi, ps0, Pr, px), Pr * ps0 + Pi * px)
-    Ed = -_bend_design_excess(h, b0, L, kappa, C1, S1, s, c, pxd, psd) / b0
-    return Ed, dphi, psd, mdpsn
+    return ds.Ed, dphi, psd, mdpsn
 end
 
 # The path-length excess E = (1 + pz) Δ - L, so z -> z - E. With
@@ -628,15 +768,17 @@ end
 # curved bend (the fingerprint; the CPU stayed bitwise), the control flow alone
 # changing what CUDA contracts ("Removing an untaken branch is not
 # arithmetic-neutral on the device").
-@inline function _bend_chord_excess(h::T, b0::T, L::T, C1, C2, c, s, kappa, pxd, dp, pxn, psn, den, w2,
+@inline function _bend_chord_excess(h::T, b0::T, L::T, ds, dp, pxn, psn, den, w2,
                                     x, px, ps0, py, pz, xn, Δ) where {T}
+    C1, C2, c, s, opc = ds.C1, ds.C2, ds.c, ds.s, ds.opc
     # The chords are signed with the step: a body step of an order-4 integrator
     # runs backwards (L < 0), where the arc w Δ and the frame's c_r F(u) = L are
     # negative and the chord's length is not.
     sgn = real(L) < 0 ? -one(real(T)) : one(real(T))
     Epy = py * py * Δ / ((1 + pz) + _ps_or_dead(w2))
-    if abs(real(b0)) > abs(real(h)) / 2
-        Ed, dphi, psd, mdpsn = _bend_departure_angle(h, b0, L, kappa, C1, c, s, pxd, dp, pxn, psn, px, ps0, py, pz)
+    if _bend_departs(h, b0)
+        Ed, dphi, psd, mdpsn = _bend_departure_angle(ds, dp, pxn, psn, px, ps0, py, pz)
+        pxd, Kd, dend = ds.pxd, ds.Kd, ds.dend
         # xn - xd from the departures: with K = (1 + c) + s (pxn - px)/(ps0 + psn),
         # xn = x + q C1 (pxn + px) K / (den (1 + c)) and xd its design value,
         #   xn - xd = x + C1/(1 + c) [h x (pxn + px) K / den + N/(den dend)],
@@ -645,9 +787,7 @@ end
         #   K - Kd = s [(dp - px)(1 + psd) - pxd ((ps0 - 1) + (psn - psd))] / ((ps0 + psn)(1 + psd)),
         #   den - dend = (psn - psd) + (psr - c),  psr - c = (ps0 - 1) c - px s.
         dps0 = (pz * (2 + pz) - _pt2_fused(px, py)) / (1 + ps0)            # ps0 - 1
-        K = (1 + c) + s * (pxn - px) / (ps0 + psn)
-        Kd = (1 + c) + s * pxd / (1 + psd)
-        dend = psd + c
+        K = opc + s * (pxn - px) / (ps0 + psn)
         M = (dp - px) * (1 + psd) - pxd * (dps0 - mdpsn)
         N = (dp + px) * K * dend + pxd * (s * M / ((ps0 + psn) * (1 + psd))) * dend -
             pxd * Kd * ((dps0 * c - px * s) - mdpsn)
@@ -656,14 +796,11 @@ end
         # product turned that fma off on the device and moved x by an ulp on a
         # few particles (6 of 4096 on the fingerprint's h != b0 bend, 8 in
         # Float32; the CPU was bitwise). Spelled, the device keeps q's fma.
-        dxn = x + C1 / (1 + c) * (_mul_rn(h, x) * (pxn + px) * K / den + N / (den * dend))
-        xd = C1 * pxd * Kd / (dend * (1 + c))
+        dxn = x + C1 / opc * (_mul_rn(h, x) * (pxn + px) * K / den + N / (den * dend))
         DX = xn * c - x - C2
         DS = C1 + xn * s
-        DXd = xd * c - C2
-        DSd = C1 + xd * s
+        DXd, DSd, cd = ds.DXd, ds.DSd, ds.cd
         cp = sgn * sqrt(DX * DX + DS * DS)
-        cd = sgn * sqrt(DXd * DXd + DSd * DSd)
         dcp = ((dxn * c - x) * (DX + DXd) + dxn * s * (DS + DSd)) / (cp + cd)
         a = b0 * Δ / 2                  # theta/2
         ad = a + dphi / 2               # theta_d/2
@@ -675,11 +812,11 @@ end
     DX = ex - C2
     DS = C1 + xn * s
     cp = sgn * sqrt(DX * DX + DS * DS)
-    dcp = (ex * (DX - C2) + xn * s * (DS + C1)) / (cp + sgn * sqrt(C2 * C2 + C1 * C1))
+    dcp = (ex * (DX - C2) + xn * s * (DS + C1)) / (cp + ds.cr)
     a = b0 * Δ / 2                      # theta/2
     ar = h * L / 2                      # u/2
     sa = _sin_over(a)
-    sr = _sin_over(ar)
+    sr = ds.sr
     return dcp / sr - cp * (a - ar) * _sin_over_divdiff(a, ar) / (sa * sr) + Epy
 end
 
@@ -688,26 +825,35 @@ end
 # forms of unit K (2026-10-17), well conditioned there -- the departure over b0
 # and pz's share, and the direct `(1 + pz) Δ - L` where the field is weaker than
 # half the frame's curvature.
-@inline function _bend_direct_excess(h::T, b0::T, L::T, C1, c, s, kappa, pxd, dp, pxn, psn, px, ps0, py, pz, Δ) where {T}
-    if abs(real(b0)) > abs(real(h)) / 2
-        Ed, dphi, _, _ = _bend_departure_angle(h, b0, L, kappa, C1, c, s, pxd, dp, pxn, psn, px, ps0, py, pz)
+@inline function _bend_direct_excess(h::T, b0::T, L::T, ds, dp, pxn, psn, px, ps0, py, pz, Δ) where {T}
+    if _bend_departs(h, b0)
+        Ed, dphi, _, _ = _bend_departure_angle(ds, dp, pxn, psn, px, ps0, py, pz)
         return Ed - dphi / b0 + pz * Δ
     end
     return (1 + pz) * Δ - L
 end
 
 """
+    _lattice_bend(h, b0, L, x, px, y, py, z, pz)
+    _lattice_bend(h, b0, L, ds, x, px, y, py, z, pz)
+
 Exact sector bend: frame curvature `h`, dipole strength `b0`, independent.
 
 `h == 0` is a straight-frame bend; `b0 == 0` is a curved drift; `h == b0` is a
 sector bend on its design orbit.
+
+`ds` is the step's design orbit (`_bend_step_design`): a compiled bend reads the one
+its compile stored for this step's length (`LatticeMagnet`'s `design`, formed in
+extended precision, `_bend_body_design`); the form without it forms it here, in `T`,
+with the kernel's own helpers (the suite's and the probes' entry).
 """
-@inline function _lattice_bend(h::T, b0::T, L::T, x, px, y, py, z, pz) where {T}
+@inline _lattice_bend(h::T, b0::T, L::T, x, px, y, py, z, pz) where {T} =
+    _lattice_bend(h, b0, L, _bend_step_design(_KernelForms(), h, b0, L), x, px, y, py, z, pz)
+
+@inline function _lattice_bend(h::T, b0::T, L::T, ds::NamedTuple, x, px, y, py, z, pz) where {T}
     ps0 = _ps_or_dead((1 + pz)^2 - px * px - py * py)
     w2 = (1 + pz)^2 - py * py
-    C1 = _curv_sin(h, L)
-    C2 = _curv_vers(h, L)
-    c, s = cos(h * L), sin(h * L)
+    C1, C2, c, s = ds.C1, ds.C2, ds.c, ds.s
     q = 1 + h * x
     # The b0 = 0 state: the frame turns by hL and the momentum turns with it.
     # Everything below is a departure from it, which is what makes the factor of
@@ -722,8 +868,7 @@ sector bend on its design orbit.
     # 2026-10-17):
     #   ps0 s - b0 q C1 = s (ps0 - 1) + (h - b0) C1 - b0 h x C1,
     #   ps0 - 1 = (pz (2 + pz) - (px^2 + py^2)) / (1 + ps0).
-    kappa = h - b0
-    pxd = kappa * C1
+    pxd = ds.pxd
     dp = px * c + s * ((pz * (2 + pz) - _pt2_fused(px, py)) / (1 + ps0)) - b0 * h * x * C1
     pxn = pxd + dp
     psn = _ps_or_dead(w2 - pxn * pxn)
@@ -749,11 +894,11 @@ sector bend on its design orbit.
         # ps0 - psn = (pxn - px)(pxn + px)/(ps0 + psn). Before, `C1 R - C2`
         # rounded two numbers near C2: 5863 ulp of x at worst over the sweep
         # (h = b0 = 0.3, L = 0.5), 6156 at L = 2.
-        xn = x + q * C1 * (pxn + px) * ((1 + c) + s * (pxn - px) / (ps0 + psn)) / (den * (1 + c))
+        xn = x + q * C1 * (pxn + px) * (ds.opc + s * (pxn - px) / (ps0 + psn)) / (den * ds.opc)
         G = q * C1 * (pxr * R + psr) / D
         Δ = G * _atan_over(b0 * G)
         # The path-length excess from the in-plane chord (plan step 9b, unit WB).
-        E = _bend_chord_excess(h, b0, L, C1, C2, c, s, kappa, pxd, dp, pxn, psn, den, w2, x, px, ps0, py, pz, xn, Δ)
+        E = _bend_chord_excess(h, b0, L, ds, dp, pxn, psn, den, w2, x, px, ps0, py, pz, xn, Δ)
     else
         # Beyond a quarter turn of frame rotation in one step the b0 -> 0 state
         # runs backwards through the rotated frame, so there is no small-b0
@@ -769,7 +914,7 @@ sector bend on its design orbit.
         w = _ps_or_dead(w2)
         xn = x + ((psn - ps0) + px * s + dpx0 * C2) / b0
         Δ = (h * L - (_asin_or_dead(pxn / w) - _asin_or_dead(px / w))) / b0
-        E = _bend_direct_excess(h, b0, L, C1, c, s, kappa, pxd, dp, pxn, psn, px, ps0, py, pz, Δ)
+        E = _bend_direct_excess(h, b0, L, ds, dp, pxn, psn, px, ps0, py, pz, Δ)
     end
     return xn, pxn, y + py * Δ, py, z - E, pz
 end
@@ -1508,7 +1653,7 @@ end
 # power series is `<:Number`, so the tighter bound would refuse both and with them
 # every parameter derivative. Ordinary magnets are still built at Float64.
 """
-    LatticeMagnet{M,T,N,ORDER,FRINGE,MC,NC,CURVED,BEND}
+    LatticeMagnet{M,T,N,ORDER,FRINGE,MC,NC,CURVED,BEND,DES}
 
 Compiled runtime for a straight or curved lattice magnet. One type covers
 drift, quadrupole, sextupole, octupole, general multipole and sector bend: the
@@ -1525,9 +1670,19 @@ body composes the drift's turn with the kick's design term, `_dk_route`, plan st
 9b) are decided by the compile, so a straight magnet's kernel contains
 no bend map (plan step 7 (a); a bend keeps e3eb90d's runtime-tested body step, see `_body_step`).
 
+`design::DES` holds a bend's design orbit, which depends on the element's parameters
+alone and is formed once, here at compile, rather than per particle, element and turn
+(plan step 9d unit SD): `nothing` (`DES === Nothing`) where `BEND === false`; under
+`BEND === true` one `_bend_step_design` per body-step length the kernel takes (one for
+the whole length without multipole content or at integrator order 2, two at order 4,
+`_FR_D1` and `_FR_D2` of the step), `_bend_body_design`; under `BEND === :drift_kick`
+`_dk_design`'s `(stations, P_end, X_end)`, `_dk_body_design`. For Float32 and Float64
+(and a dual of one) it is formed in 256-bit BigFloat from the element's stored
+parameters and rounded once; for every other number type in that type itself.
+
 Derivations: `docs/theory/lattice_hamiltonian_and_conventions.md`.
 """
-struct LatticeMagnet{M<:AbstractTrackingMethod,T<:Number,N,ORDER,FRINGE,MC,NC,CURVED,BEND} <: AbstractTrackOp
+struct LatticeMagnet{M<:AbstractTrackingMethod,T<:Number,N,ORDER,FRINGE,MC,NC,CURVED,BEND,DES} <: AbstractTrackOp
     method::M
     L::T
     h::T                     # reference-frame curvature
@@ -1544,6 +1699,13 @@ struct LatticeMagnet{M<:AbstractTrackingMethod,T<:Number,N,ORDER,FRINGE,MC,NC,CU
     wc1::T; wc2::T           # PTC MAD8_WEDGE coefficients
     hf::Int                  # multipole-fringe order cap; 0 means uncapped
     kill1::Bool; kill2::Bool # PTC KILL_ENT_FRINGE / KILL_EXI_FRINGE
+    design::DES              # the bend's design orbit, formed at compile; `nothing` iff BEND === false
+    function LatticeMagnet{M,T,N,ORDER,FRINGE,MC,NC,CURVED,BEND,DES}(args...) where {M,T,N,ORDER,FRINGE,MC,NC,CURVED,BEND,DES}
+        (BEND === false) == (DES === Nothing) || throw(ArgumentError(
+            "LatticeMagnet: a design (DES = $(DES)) is stored iff the body carries one (BEND = $(repr(BEND))): " *
+            "DES === Nothing iff BEND === false"))
+        return new{M,T,N,ORDER,FRINGE,MC,NC,CURVED,BEND,DES}(args...)
+    end
 end
 
 @inline _has(::LatticeMagnet{M,T,N,O,F,MC,NC,C}, bit) where {M,T,N,O,F,MC,NC,C} = (F & bit) != 0
@@ -1714,14 +1876,20 @@ straight closed form of Section 4.5, which is exact and cheaper.
 # 1/b0. It no longer is: that map is cancellation-free and its own b0 -> 0 limit
 # is finite, so the two paths agree at b0 = 0 rather than one of them being
 # undefined there. Sending b0 = 0 to the bend would be correct and slow.
-@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,false,false}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
+#
+# `Val(i)` names the body step's design among the bend's stored ones (`elem.design[i]`,
+# plan step 9d unit SD: 1 for the whole length or a Strang half step, 1 and 2 for the
+# Forest-Ruth drifts `_FR_D1` and `_FR_D2` of the step, `_bend_body_design`), a type so
+# the index rests on no constant propagation; the bodies without a stored step design
+# ignore it.
+@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,false,false}, d, i, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
     _straight_body_drift(d, x, px, y, py, z, pz)
-@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,true,false}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
+@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,true,false}, d, i, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
     _lattice_drift(Val(true), elem.h, d, x, px, y, py, z, pz)
 # e3eb90d's body step, its runtime test kept (see above).
-@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C,true}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C} =
+@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C,true}, d, ::Val{I}, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C,I} =
     elem.b0 == 0 ? _lattice_drift(Val(C), elem.h, d, x, px, y, py, z, pz) :
-                   _lattice_bend(elem.h, elem.b0, d, x, px, y, py, z, pz)
+                   _lattice_bend(elem.h, elem.b0, d, elem.design[I], x, px, y, py, z, pz)
 
 @inline function track_particle(::Symplectic6DMap, elem::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C},
                                 x, px, y, py, z, pz) where {M,T,N,ORDER,F,MC,NC,C}
@@ -1730,27 +1898,27 @@ straight closed form of Section 4.5, which is exact and cheaper.
         # No multipole content: the body is integrable in one exact step, so
         # nst and integrator_order are genuinely inactive rather than merely
         # harmless. This is also the fast path for drifts and pure bends.
-        elem.L != 0 && ((x, px, y, py, z, pz) = _body_step(elem, elem.L, x, px, y, py, z, pz))
+        elem.L != 0 && ((x, px, y, py, z, pz) = _body_step(elem, elem.L, Val(1), x, px, y, py, z, pz))
     elseif elem.L != 0
         hstep = elem.L / elem.nst
         if ORDER == 2
             d = hstep / 2
             @inbounds for _ in 1:elem.nst
-                x, px, y, py, z, pz = _body_step(elem, d, x, px, y, py, z, pz)
+                x, px, y, py, z, pz = _body_step(elem, d, Val(1), x, px, y, py, z, pz)
                 x, px, y, py, z, pz = _step_kick(elem, hstep, x, px, y, py, z, pz)
-                x, px, y, py, z, pz = _body_step(elem, d, x, px, y, py, z, pz)
+                x, px, y, py, z, pz = _body_step(elem, d, Val(1), x, px, y, py, z, pz)
             end
         else
             d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep
             k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep
             @inbounds for _ in 1:elem.nst
-                x, px, y, py, z, pz = _body_step(elem, d1, x, px, y, py, z, pz)
+                x, px, y, py, z, pz = _body_step(elem, d1, Val(1), x, px, y, py, z, pz)
                 x, px, y, py, z, pz = _step_kick(elem, k1, x, px, y, py, z, pz)
-                x, px, y, py, z, pz = _body_step(elem, d2, x, px, y, py, z, pz)
+                x, px, y, py, z, pz = _body_step(elem, d2, Val(2), x, px, y, py, z, pz)
                 x, px, y, py, z, pz = _step_kick(elem, k2, x, px, y, py, z, pz)
-                x, px, y, py, z, pz = _body_step(elem, d2, x, px, y, py, z, pz)
+                x, px, y, py, z, pz = _body_step(elem, d2, Val(2), x, px, y, py, z, pz)
                 x, px, y, py, z, pz = _step_kick(elem, k1, x, px, y, py, z, pz)
-                x, px, y, py, z, pz = _body_step(elem, d1, x, px, y, py, z, pz)
+                x, px, y, py, z, pz = _body_step(elem, d1, Val(1), x, px, y, py, z, pz)
             end
         end
     end
@@ -1787,26 +1955,26 @@ end
 # (theta - m)` (`_dk_kick_angle`). The map is the old one in exact arithmetic
 # (every identity is exact; the suite holds the two equal in 256 bits at both
 # integrator orders); only its rounding changes. The design is the same in
-# every step, so it is formed once per particle, before the step loop.
-# `_body_step` keeps the old body for this type (the curved drift) for any
-# caller composing the old loop.
+# every step and depends on the element's parameters alone, so it is formed
+# once, at compile, in extended precision (`_dk_body_design`, plan step 9d unit
+# SD), and the kernel reads it from `elem.design`. `_body_step` keeps the old
+# body for this type (the curved drift) for any caller composing the old loop.
 # ---------------------------------------------------------------------------
 
-@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C,:drift_kick}, d, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C} =
+@inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C,:drift_kick}, d, i, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C} =
     _lattice_drift(Val(C), elem.h, d, x, px, y, py, z, pz)
 
 # The design dipole: the kick's constant, `kn[1]` through `_lattice_kick`, the
 # potential's `-psi[2]` (the same number, `_curved_potential_coeffs`) through
-# `_curved_kick`.
-@inline _dk_dipole(elem::LatticeMagnet{M,T,N,O,F,MC,NC}) where {M,T,N,O,F,MC,NC} =
-    NC == 0 ? elem.kn[1] : -elem.psi[2]
+# `_curved_kick`; read at compile, where the design is formed (`_dk_body_design`).
+_dk_dipole(kn, psi) = isempty(psi) ? kn[1] : -psi[2]
 
 @inline _dk_step_kick(elem::LatticeMagnet{M,T,N,O,F,MC,NC}, k, x, u, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
     NC == 0 ? _dk_kick(elem.kn, elem.ks, elem.h, k, x, u, y, py, z, pz) :
               _dk_curved_kick(elem.psi, Val(MC), k, x, u, y, py, z, pz)
 
 """
-    _dk_kick_angle(theta, m)
+    _dk_kick_angle(X, theta, m)
 
 `asin(sin(theta) - m) - (theta - m)`: the angle a kick `m` turns the design's
 momentum through beyond `m` itself, `O(m theta^2, m^3)`, formed from small
@@ -1816,13 +1984,13 @@ quantities. With `phi = theta - m`, `t = sin(theta) - m` and `psi = theta - m/2`
     sin(rho) = delta (cos(phi) + sin(phi) (t + sin(phi)) / (cos(phi) + sqrt(1 - t^2))),
 
 both terms of `delta` of the sign of `-m` (no cancellation), `sin(m/2) - m/2` by
-`_curv_sin_excess`. `theta` enters as a coefficient only: its rounding costs a
-relative eps of `rho`.
+`_curv_sin_excess` (in the forms `X`, `_dk_design`). `theta` enters as a coefficient only:
+its rounding costs a relative eps of `rho`.
 """
-@inline function _dk_kick_angle(theta::T, m::T) where {T}
+@inline function _dk_kick_angle(X, theta::T, m::T) where {T}
     psi = theta - m / 2
     sh = sin(psi / 2)
-    delta = 2 * cos(psi) * _curv_sin_excess(one(T), m / 2) - 2 * m * sh * sh
+    delta = 2 * cos(psi) * _form_curv_sin_excess(X, one(T), m / 2) - 2 * m * sh * sh
     phi = theta - m
     t = sin(theta) - m
     sf, cf = sin(phi), cos(phi)
@@ -1838,7 +2006,7 @@ end
 const _FR_DRIFT_MINUS_KICK = (2 * _FR_D1 - _FR_K1) + (2 * _FR_D2 - (_FR_K1 + _FR_K2))
 
 """
-    _dk_design(elem, K0, hstep) -> (stations, P_end, X_end)
+    _dk_design(X, h, K0, hstep, Val(order)) -> (stations, P_end, X_end)
 
 The design of one body step of a drift-kick dipole (`BEND = :drift_kick`): the
 on-momentum particle entering the step on the axis with px = 0 (`theta = 0`,
@@ -1862,16 +2030,20 @@ design's `(1 + h X) cos(theta)`, which a drift conserves and a kick scales by
 Order 4 (Forest-Ruth): `2 d1 = k1` exactly, `D - K = hstep c` with `c =
 _FR_DRIFT_MINUS_KICK`, and the three kicks' `2 theta_k - m_k` are `(h - K0) 2 D_k +
 K0 hstep (0, c, 2 c)`, `D_k` the drift length before kick k.
+
+Formed in the working type of its arguments with the forms `X` (`_KernelForms`,
+`_ExactForms`), the step's lengths and the Forest-Ruth constants in that type, once per
+element at compile (`_dk_body_design`, plan step 9d unit SD), and read by the kernel from
+`LatticeMagnet`'s `design`.
 """
-@inline function _dk_design(elem::LatticeMagnet{M,T,N,2}, K0, hstep) where {M,T,N}
-    h = elem.h
+@inline function _dk_design(X, h::T, K0::T, hstep::T, ::Val{2}) where {T}
     d = hstep / 2
     a = h * d
     m = hstep * K0
-    r1 = _dk_kick_angle(a, m)
+    r1 = _dk_kick_angle(X, a, m)
     th2 = (a - m) + r1
     ca = cos(a)
-    X1 = _curv_vers(h, d) / ca
+    X1 = _form_curv_vers(X, h, d) / ca
     # D = 2 (hstep / 2) = K = hstep exactly; the kick's S = a + th2 = theta_end.
     thend = (h - K0) * hstep + r1
     sh = sin(thend / 2)
@@ -1882,12 +2054,11 @@ end
 
 # The design's x after a drift `d` (rotation `a = h d`) from `(theta, X)`: `(1 + h X)
 # cos(theta)` conserved, `X' = X + (1 + h X) 2 sin(theta + a/2) sin(a/2) / (h cos(theta + a))`,
-# the `sin(a/2)/h` by `_curv_sin`. A coefficient of the next drift (`_dk_design`).
-@inline _dk_design_x(h, d, theta, X) =
-    X + (1 + h * X) * 2 * sin(theta + h * d / 2) * _curv_sin(h, d / 2) / cos(theta + h * d)
+# the `sin(a/2)/h` by `_curv_sin` (in the forms `F`). A coefficient of the next drift (`_dk_design`).
+@inline _dk_design_x(F, h, d, theta, X) =
+    X + (1 + h * X) * 2 * sin(theta + h * d / 2) * _form_curv_sin(F, h, d / 2) / cos(theta + h * d)
 
-@inline function _dk_design(elem::LatticeMagnet{M,T,N,4}, K0, hstep) where {M,T,N}
-    h = elem.h
+@inline function _dk_design(X, h::T, K0::T, hstep::T, ::Val{4}) where {T}
     kap = h - K0
     d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep
     k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep
@@ -1895,21 +2066,21 @@ end
     m1 = k1 * K0; m2 = k2 * K0
     c = K0 * (hstep * T(_FR_DRIFT_MINUS_KICK))
     # kick 1 at a1, then the first d2 drift's entry (tha, XA)
-    r1 = _dk_kick_angle(a1, m1)
+    r1 = _dk_kick_angle(X, a1, m1)
     tha = (a1 - m1) + r1
-    XA = _curv_vers(h, d1) / cos(a1)
+    XA = _form_curv_vers(X, h, d1) / cos(a1)
     s1 = kap * (2 * d1) + r1
     # kick 2 at tk2, then the second d2 drift's entry (thb, XB)
     tk2 = tha + a2
-    r2 = _dk_kick_angle(tk2, m2)
+    r2 = _dk_kick_angle(X, tk2, m2)
     thb = (tk2 - m2) + r2
-    XB = _dk_design_x(h, d2, tha, XA)
+    XB = _dk_design_x(X, h, d2, tha, XA)
     s2 = kap * (2 * (d1 + d2)) + c + (2 * r1 + r2)
     # kick 3 at tk3, then the last d1 drift's entry (thc, XC)
     tk3 = thb + a2
-    r3 = _dk_kick_angle(tk3, m1)
+    r3 = _dk_kick_angle(X, tk3, m1)
     thc = (tk3 - m1) + r3
-    XC = _dk_design_x(h, d2, thb, XB)
+    XC = _dk_design_x(X, h, d2, thb, XB)
     s3 = kap * (2 * (d1 + 2 * d2)) + 2 * c + (2 * (r1 + r2) + r3)
     thend = kap * (2 * (d1 + d2)) + c + (r1 + r2 + r3)
     j1 = -2 * sin(s1 / 2) * sin((r1 - m1) / 2) / cos(a1)
@@ -1921,6 +2092,82 @@ end
     Xend = (J + 2 * sh * sh) / (h * cos(thend))
     return ((sin(tha), cos(tha), XA, 1 + h * XA), (sin(thb), cos(thb), XB, 1 + h * XB),
             (sin(thc), cos(thc), XC, 1 + h * XC)), sin(thend), Xend
+end
+
+"""
+    _dk_body_design(T, h, K0, kn, ks, psi, L, nst, order) -> (stations, P_end, X_end)
+
+The drift-kick body's design (`_dk_design`) of a compiled element of number type `T`,
+formed once at compile from its stored parameters (plan step 9d unit SD) and stored on
+the runtime (`LatticeMagnet`'s `design`): the step `hstep = L / nst` as the kernel forms it
+in `T`, then for `T` of Float32 or Float64 (or a dual of one, `_design_wide`) the design in
+256-bit BigFloat with `_ExactForms`, rounded once to `T` (`_design_round`); for every
+other `T` (a BigFloat reference, a complex step) in `T` with the kernel's forms, the
+design the kernel formed per particle before. `kn`, `ks`, `psi` are the kick's content
+(the design takes its constant `-k K0` today).
+
+The design is the exact one of the step's exact lengths (`_FR_D1 hstep`, ...), each drift
+turning by its exact `h d`, not by the `h d` the kernel rounds in `T`: the departures then
+carry the kernel's rotation error only on their own small size, and the design's end
+restores the exact turn at every step. A design run through the kernel's rounded turns
+(measured, plan step 9d unit SD, `probes/dk_design_ab.jl`) made the design itself the
+rounded map, its error coherent over steps and turns: 3 turns, px 6.9 -> 157 ulps of
+scale on a sector body at nst 3, 8.2 -> 2580 at order 4.
+"""
+function _dk_body_design(::Type{T}, h, K0, kn, ks, psi, L, nst::Int, order::Int) where {T}
+    hstep = L / nst
+    return _formed_design(T, (X, a...) -> _dk_design(X, a..., Val(order)), (h, K0, hstep))
+end
+
+"""
+    _bend_body_design(T, h, b0, L, nst, order, single) -> NTuple{K,NamedTuple}
+
+The exact bend's step designs (`_bend_step_design`) of a compiled element of number type
+`T`, one per body-step length its kernel takes (`track_particle`): the whole `L` where
+the body is one step (`single`, no multipole content), the half step at integrator order
+2, the Forest-Ruth drifts `_FR_D1` and `_FR_D2` of the step at order 4 (`_body_step`'s
+index 1 and 2), each length formed in `T` as the kernel forms it. Formed as
+`_dk_body_design` is (plan step 9d unit SD).
+"""
+function _bend_body_design(::Type{T}, h, b0, L, nst::Int, order::Int, single::Bool) where {T}
+    lens = if single
+        (L,)
+    else
+        hstep = L / nst
+        order == 2 ? (hstep / 2,) : (T(_FR_D1) * hstep, T(_FR_D2) * hstep)
+    end
+    return map(d -> _formed_design(T, _bend_step_design, (h, b0, d)), lens)
+end
+
+# The precision a design is formed in where it is widened (`_formed_design`).
+const _DESIGN_PRECISION = 256
+
+"""
+    _design_wide(T) -> Type
+    _design_round(T, x)
+
+The working type a design of an element of number type `T` is formed in (`_formed_design`):
+BigFloat for Float32 and Float64, the dual of the widened value type for a ForwardDiff dual
+(`ext/OctopusForwardDiffRules.jl`; so a parameter derivative's design has the Float64
+element's value to the bit, the value the R1-1 testset holds equal), `T` itself otherwise.
+`_design_round` rounds a formed design (a tuple or named tuple of numbers) to `T`, each
+number once.
+"""
+_design_wide(::Type{T}) where {T} = T
+_design_wide(::Type{Float64}) = BigFloat
+_design_wide(::Type{Float32}) = BigFloat
+_design_round(::Type{T}, x::Union{Tuple,NamedTuple}) where {T} = map(v -> _design_round(T, v), x)
+_design_round(::Type{T}, x) where {T} = convert(T, x)
+
+# `f(X, args...)` in the working type of `T` (`_design_wide`): with `_ExactForms` at
+# `_DESIGN_PRECISION` bits (a task-scoped precision) and rounded once where it widens,
+# with the kernel's forms in `T` where it does not.
+function _formed_design(::Type{T}, f, args::Tuple) where {T}
+    W = _design_wide(T)
+    W === T && return f(_KernelForms(), map(a -> convert(T, a), args)...)
+    return setprecision(BigFloat, _DESIGN_PRECISION) do
+        _design_round(T, f(_ExactForms(), map(a -> convert(W, a), args)...))
+    end
 end
 
 """
@@ -2004,8 +2251,8 @@ end
     if elem.L != 0
         h = elem.h
         hstep = elem.L / elem.nst
-        K0 = _dk_dipole(elem)
-        st, pend, xend = _dk_design(elem, K0, hstep)
+        # the step's design, formed at compile (`_dk_body_design`, plan step 9d unit SD)
+        st, pend, xend = elem.design
         z0, o1 = zero(T), one(T)
         # Each step enters on the design's (0, 1, 0, 1): xi = x, u = px; it leaves
         # at x = X_end + xi, px = P_end + u. The kicks read the full x.
@@ -2108,8 +2355,10 @@ const _ROUNDING_EDGE_SAD_SOFT_MAX = 1.2
 #   point's beam dies within three turns on the plain body as on the composed one, at 0.8 rad in one
 #   step on the first), the kick's x-gradient times the step squared `|g| hstep^2` up to 1
 #   (Forest-Ruth is stable to about 2.5; `_dk_step_focusing`), and the frame's turn per pass up to
-#   `_ROUNDING_EDGE_BEND_PASS`; beyond any the class is UNMEASURED. A design formed at compile in
-#   extended precision would remove the remainder (the owner's question; fix unit FXR's report).
+#   `_ROUNDING_EDGE_BEND_PASS`; beyond any the class is UNMEASURED. The design is formed at compile
+#   in extended precision since plan step 9d (unit SD), which does not remove the remainder while the
+#   design carries the kicks' constant only (the review's instance, 3 turns: px 419 -> 448 ulps of
+#   scale from exact, x 93 -> 52); a design carrying the kicks' x-linear terms at its stations would.
 const _ROUNDING_EDGE_DK_DESIGN_TERM = 0.25
 const _ROUNDING_EDGE_DK_STEP_FOCUSING = 1.0
 # Two more edges since the second review pass (fix unit FXR's second task, the review's leads R2-1 and
@@ -2137,7 +2386,7 @@ const _ROUNDING_EDGE_DK_DIPOLE_TURN = 0.07
 # Float64, 5411.5 in Float32, both at angle 1.2, nst 6, k1 3 on 10000 particles: 32768 in both).
 const _DK_ORDER4_BOUND = 32768
 const _DK_ORDER4_BOUND_FLOAT32 = 32768
-const _DK_ORDER4_WHY = "a drift-kick body (`BEND = :drift_kick`) under the Forest-Ruth integrator whose kick is the dipole and a normal gradient (the dipole alone above 0.07 rad per body step keeps this bound, below it the curved body's 128: the review's lead R2-5): its design takes only the kicks' constant -k K0, so the kicks' x-linear terms at the design's stations (the gradient's k1 X_k, the dipole's h X_k K0) stay in the departure u, of order |g| |h| hstep^3 each with a net thousands of times smaller (Forest-Ruth's quadrature of the integrator's own design excursion: 1.15e-3, -2.31e-3, 1.15e-3, net -4.1e-7 at angle 0.1, k1 1, nst 3), and u rounds at their eps on each backend's libm and the device's fused products (plan step 9b fix unit FXR, the review's lead R1-2); measured over a grid of 118 instances inside the range (angle 0.03 to 1.2 per pass, nst 1 to 6, k1 -3 to 3, k2 up to 20; 2000 particles, 3 turns) and on the regime table's rows (the review's instance, k1 0.3, the grid's worst at the 1.2 rad per pass edge, a pure dipole at 0.6 rad per step, each edge's inside row) at 400, 1024, 2000 and 10000 particles, at most 4980.5 ulps of px's scale in Float64 and 5411.5 in Float32 (angle 1.2, nst 6, k1 3, 10000 particles; the grid read 4808 and 5160 there), 390 / 452 on the review's instance (angle 0.1, k1 1, nst 3), z 184 / 160 on the pure dipole; each backend is as far from its 256-bit result (category B: 3760 / 3590 there over 3 turns, envX 1.22), 10 to 25 times closer than the plain body before plan step 9b (85400 / 67400), and the :exact twins read 29 to 110; a design formed at compile in extended precision would remove the remainder; pz is never written"
+const _DK_ORDER4_WHY = "a drift-kick body (`BEND = :drift_kick`) under the Forest-Ruth integrator whose kick is the dipole and a normal gradient (the dipole alone above 0.07 rad per body step keeps this bound, below it the curved body's 128: the review's lead R2-5): its design takes only the kicks' constant -k K0, so the kicks' x-linear terms at the design's stations (the gradient's k1 X_k, the dipole's h X_k K0) stay in the departure u, of order |g| |h| hstep^3 each with a net thousands of times smaller (Forest-Ruth's quadrature of the integrator's own design excursion: 1.15e-3, -2.31e-3, 1.15e-3, net -4.1e-7 at angle 0.1, k1 1, nst 3), and u rounds at their eps on each backend's libm and the device's fused products (plan step 9b fix unit FXR, the review's lead R1-2); measured over a grid of 118 instances inside the range (angle 0.03 to 1.2 per pass, nst 1 to 6, k1 -3 to 3, k2 up to 20; 2000 particles, 3 turns) and on the regime table's rows (the review's instance, k1 0.3, the grid's worst at the 1.2 rad per pass edge, a pure dipole at 0.6 rad per step, each edge's inside row) at 400, 1024, 2000 and 10000 particles, at most 4980.5 ulps of px's scale in Float64 and 5411.5 in Float32 (angle 1.2, nst 6, k1 3, 10000 particles; the grid read 4808 and 5160 there), 390 / 452 on the review's instance (angle 0.1, k1 1, nst 3), z 184 / 160 on the pure dipole; each backend is as far from its 256-bit result (category B: 3760 / 3590 there over 3 turns, envX 1.22), 10 to 25 times closer than the plain body before plan step 9b (85400 / 67400), and the :exact twins read 29 to 110; the design formed at compile in extended precision (plan step 9d) does not remove the remainder while it carries the kicks' constant only (the review's instance, 3 turns, 400 particles: px 419 -> 448 ulps of scale from exact, x 93 -> 52), a design carrying the kicks' x-linear terms at its stations would; pz is never written"
 
 """
     _sad_soft_edge_unmeasured(op::LatticeMagnet) -> Bool
@@ -2633,6 +2882,15 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     # (b0 == 0) by TYPE: the test the body step made per particle and per step
     # until plan step 7 (a), made once here on the value the element stores, so
     # the arm is the same and the other is not compiled (`_body_step`).
+    #
+    # Not read on the primal (plan step 9b's small observation (2), measured by plan step
+    # 9d unit SD): a b0 perturbed at value 0 (a ForwardDiff dual of nonzero partials, whose
+    # `==` reads them at the tie, or a complex step) takes the bend, whose map is smooth
+    # through b0 = 0 and carries the derivative in b0, while the drift does not read b0 at
+    # all: on the primal's route dx/db0 and dpx/db0 of a quadrupole with b0 = 0 read 0
+    # against -0.124 and -0.494 (central difference and complex step), the bend's value
+    # within 7e-18 of the drift's. The bend's own regime test is read on the primal
+    # (`_bend_departs`); the suite differentiates through b0 = 0 with both signs.
     bend = !(b0 == 0)
     # A curved frame whose kick carries a normal dipole of about the frame's
     # curvature (`bend_model = :drift_kick`, or a curved magnet given K0 directly,
@@ -2642,11 +2900,17 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     # rounded them against each other. Decided here, on the values the element
     # stores, never in the kernel.
     _dk_route(bend, curved, hc, kn, L, nst, order) && (bend = :drift_kick)
-    return LatticeMagnet{typeof(method),T,length(kn),order,bits,mc,length(psi),curved,bend}(
+    # The bend's design orbit, which depends on these parameters alone, formed once here
+    # (in extended precision for Float32 and Float64) and stored, where the kernel formed
+    # it per particle, element and turn until plan step 9d (unit SD; `LatticeMagnet`).
+    design = bend === true ? _bend_body_design(T, hc, b0, L, nst, order, isempty(kn) && isempty(psi)) :
+             bend === :drift_kick ? _dk_body_design(T, hc, _dk_dipole(kn, psi), kn, ks, psi, L, nst, order) :
+             nothing
+    return LatticeMagnet{typeof(method),T,length(kn),order,bits,mc,length(psi),curved,bend,typeof(design)}(
         method, L, hc, b0, kn, ks, psi, nst,
         e1, e2, fint1, fint2, hgap1, hgap2, hface1, hface2,
         T(getparam(spec, :va, zero(T))), T(getparam(spec, :vs, zero(T))),
-        T(wc[1]), T(wc[2]), hf, kill1, kill2)
+        T(wc[1]), T(wc[2]), hf, kill1, kill2, design)
 end
 
 # `_lattice_magnet` has always been generic in `T`; this was the only caller and

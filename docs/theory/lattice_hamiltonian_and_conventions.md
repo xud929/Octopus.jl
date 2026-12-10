@@ -583,6 +583,39 @@ bend's z is near its 256-bit result", the class rows at weak angles in
 `_cross_backend_regime_instances`); unit WB's report and the batch record carry
 the element-level and CPU-against-CUDA numbers.
 
+**The design orbit is formed at compile** (plan step 9d, unit SD). Every
+quantity above that depends on $(h,b_0,L)$ alone, the design orbit of one body
+step — $C_1$, $C_2$, $\cos u$, $\sin u$, $1+\cos u$, the design's exit momentum
+$p_{x,d}=\kappa C_1$ and $p_{s,d}$, its excess $E_d$, its exit $x_d$ (with $K_d$
+and $p_{s,d}+\cos u$), its chord's components and signed chord $c_d$, the
+frame's own chord $c_r$ and $\mathrm{sinc}(u/2)$ — is formed once per body-step
+length when the magnet is compiled (`_bend_step_design`, `_bend_body_design`:
+one for a body taken in one step or at integrator order 2, two at order 4, the
+Forest-Ruth drifts $D_1$ and the backward $D_2$ of the step, each at the length
+the kernel forms in the element's type) and stored on the runtime
+(`LatticeMagnet`'s `design`), where the kernel had formed it per particle,
+element and turn. For a Float32 or Float64 element, or a dual of one, each
+number is formed in 256-bit BigFloat from the element's stored parameters, with
+the helpers' Float64-grade series replaced by series summed to the working
+precision or by closed forms where those do not cancel (`_ExactForms`), and
+rounded once; every other number type (a 256-bit reference, a complex step)
+forms it in its own type with the kernel's helpers, the values its kernel
+formed before, and `_lattice_bend(h, b0, L, x...)` without a design forms it so
+on the fly (bitwise the former map on the CPU). The map is the same map; a
+bend's coordinates move by the design's former rounding, a few ulps of scale
+(the fingerprint, against 53aa7dc: every magnet without a dipole in its exact
+map bitwise on both backends, the bends' arrays by at most 20 ulps of scale
+alone and 32.5 in the fused line, Float32 on CUDA). The excess's regime test
+$|b_0|>|h|/2$ is read on the primal values (`_bend_departs`): read in a
+ForwardDiff dual it took the tie $|b_0|>0$ at $h=0$, $b_0=0$ on the partials and
+sent a partial of $+1$ to the $1/b_0$ departure form, $z$'s derivative NaN. The
+compile's own `b0 == 0` test (below) is deliberately not read on the
+primal: a $b_0$ perturbed at value 0 (a dual of nonzero partials, a complex
+step) compiles to the bend, whose map carries the derivative in $b_0$ that the
+drift, which does not read $b_0$, cannot (on the drift's route $\partial
+p_x/\partial b_0$ of a quadrupole reads 0 against $-0.494$); the two values
+differ by $7\times10^{-18}$.
+
 Beyond $|hL|>\pi/2$ in one step the $b_0=0$ state runs *backwards* through the
 rotated frame, so $p_{s,n}+p_{s,r}$ can vanish and the $\arctan$ difference
 wraps. There is also nothing to protect there — no small-$b_0$ limit exists,
@@ -867,7 +900,26 @@ order 4 (Forest-Ruth) $D - K = \mathrm{hstep}\,c$ with $c = (2D_1 - K_1) + (2D_2
 (K_1 + K_2)) = 5.55\times10^{-17}$ formed exactly from the Float64 coefficients
 (`_FR_DRIFT_MINUS_KICK`), which the 256-bit evaluation widens too: the rounded
 step lengths would otherwise carry $K_0\,\epsilon(\mathrm{hstep})$ into $p_x$.
-The design is the same in every step, so it is formed once per particle.
+The design is the same in every step and depends on the element's parameters
+alone, so since plan step 9d it is formed once per element, at compile
+(`_dk_body_design`), and stored on the runtime (`LatticeMagnet`'s `design`, a
+field of type `Nothing` on every magnet without a design), where the kernel had
+formed it per particle, element and turn (about 40 transcendental calls per
+element at order 4). For a Float32 or Float64 element (or a dual of one) it is
+formed in 256-bit BigFloat from the element's stored parameters (the step
+`hstep` as the kernel forms it in the element's type), the kernel's
+Float64-grade series replaced by series summed to the working precision or by
+closed forms where those do not cancel (`_ExactForms`), and each number rounded
+once; for every other number type (a 256-bit reference, a complex step) it is
+formed in that type with the kernel's own helpers, the values the kernel formed
+before. It is the exact design of the step's exact lengths, each drift turning
+by its exact $hd$: the kernel's drift turns the departure by $hd$ rounded in the
+element's type, an error carried only on the departure's small size, and the
+design restores the exact turn at every step; a design run through the
+kernel's rounded turns instead was itself the rounded map, its error coherent
+over steps and turns (three turns, $p_x$ 6.9 to 157 ulps of scale on a sector
+body at `nst = 3`, 8.2 to 2580 at order 4; plan step 9d unit SD).
+The design still takes only the kicks' constant $-kK_0$.
 
 The map is the old one in exact arithmetic: in 256 bits the composed and the
 plain body agree to $3\times10^{-43}$ of each coordinate's scale on every case
@@ -914,7 +966,10 @@ design's stations (the most a design that absorbed the terms could do) it is
 itself 89 / 160 ulps of a $p_x$ of $4.25\times10^{-5}$ per step from its exact
 value, so the rounding would move from $u$ into $\theta_{\rm end}$; a design
 formed at compile in extended precision, with the departure's kick as a divided
-difference, would remove it, and is the owner's question (Section 8). Its
+difference, would remove it: plan step 9d forms the design at compile in
+extended precision, but while it carries the kicks' constant only the remainder
+stays (the review's instance, three turns: $p_x$ 419 to 448 ulps of scale from
+exact, $x$ 93 to 52); the kick at the stations is the open item (Section 8). Its
 cross-backend class is a regime of its own (`_DK_ORDER4_BOUND`), measured where
 the kick is the dipole and a normal gradient, $q\le0.25$ rad per step,
 $|g|\,\mathrm{hstep}^2\le1$ and the frame turns at most 1.2 rad per pass,
@@ -1721,8 +1776,9 @@ Two practical points for the contract:
   regime of its own with a measured bound, on the dipole and a normal gradient
   (skew and higher-order content UNMEASURED); the dipole alone up to 0.07 rad
   per body step keeps the curved body's class. The cure is a design formed at
-  compile in extended precision (the owner's question on forming the design at
-  compile, which also answers its cost per particle on the GPU).
+  compile in extended precision that carries the kicks' $x$-linear terms at its
+  stations: plan step 9d forms and stores the design at compile in 256 bits
+  (Section 5.4), with the kicks' constant only, which leaves the remainder.
 - Resolved (plan step 9b, unit WB, 2026-12-09; Section 5.2, "Resolved, the
   weak bend": the excess is formed from the in-plane chord, with no $1/b_0$).
   A weak sector bend's path-length excess lost digits as $1/b_0$ (measured
