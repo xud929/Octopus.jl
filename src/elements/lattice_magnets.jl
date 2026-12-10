@@ -548,50 +548,53 @@ end
                 _lattice_drift(Val(true), h, L, x, px, y, py, z, pz)
 
 """
-    _dk_drift(h, L, P, cP, X, gX, xi, u, y, py, z, pz)
+    _dk_drift(h, L, P, cP, X, gX, xi, u, y, py, zeta, pz)
 
 The curved drift of a drift-kick dipole's body (`BEND = :drift_kick`, plan step 9b
-unit DK), carrying x and px as their departures `xi = x - X`, `u = px - P` from the
-step's design at the drift's entry: `P = sin(theta)`, `cP = cos(theta)`, `X` and
-`gX = 1 + h X` (`_dk_design`). Its `y` and `z` are `_lattice_drift(Val(true))`'s
-formulas at `x = X + xi`, `px = P + u`, its forward test and dead particle the same.
-The departures after the rotation by `h L` (`c`, `s`; the design's exit
-`cos(theta + h L) = cP c - P s`, `psn` the particle's) are
+unit DK; z a departure since plan step 9d unit O4), carrying x, px and z as their
+departures `xi = x - X`, `u = px - P`, `zeta = z - Z` from the step's design at the
+drift's entry: `P = sin(theta)`, `cP = cos(theta)`, `X` and `gX = 1 + h X`
+(`_dk_design`; the design's z is not needed: the drift's change of it is). Its
+forward test and dead particle are `_lattice_drift(Val(true))`'s. With `c`, `s`
+the rotation by `h L`, `C1 = sin(h L)/h`, `psn` the particle's exit `ps` and `cD =
+cos(theta + h L) = cP c - P s` the design's,
 
-    u'  = u c + dps s,                       dps = ps - cos(theta)
-        = (pz (2 + pz) - (2 P + u) u - py^2) / (ps + cos(theta)),
-    xi' = xi ps / psn + gX C1 (cos(theta) u - P dps) / (psn cos(theta + h L)),
+    u'    = u c + dps s,                       dps = ps - cos(theta)
+          = (pz (2 + pz) - (2 P + u) u - py^2) / (ps + cos(theta)),
+    xi'   = xi ps / psn + gX C1 (cos(theta) u - P dps) / (psn cD),
+    zeta' = zeta - C1 (pz gX cD + (1 + pz) h xi cD - gX dn) / (psn cD),   dn = psn - cD = -u s + dps c,
+    y'    = y + py (gX + h xi) C1 / psn,
 
-exactly `px' - sin(theta + h L)` and `x' - X'` (the drift conserves `(1 + h x) ps`
-for the particle and the design alike, and `ps cos(theta + h L) - cos(theta) psn =
-s (cos(theta) px - ps P)`), every term small: the design's own turn, of the size of
-`sin(h L)` in px and of `C2` in x, never meets the kick's as two rounded numbers
-(the drift-kick body was 2440 ulps of px's scale and 556 of x's from its 256-bit
-result through that cancellation; `docs/theory/lattice_hamiltonian_and_conventions.md`,
-section 5.4). A twin rather than a refactor of the shared curved drift, so every
-other caller of that drift (curved drifts and quadrupoles, the PTC elements, the
-`:exact` bends at b0 = 0) compiles the code it compiled before.
+exactly `px' - sin(theta + h L)`, `x' - X'` (the drift conserves `(1 + h x) ps` for the
+particle and the design alike, and `ps cos(theta + h L) - cos(theta) psn = s (cos(theta)
+px - ps P)`) and `z' - Z'`: the drift's path is `l = (1 + pz)(1 + h x) C1 / psn` (the
+horizontal chord `(1 + h x) C1 / cos(phi + h L)` over the horizontal fraction of the
+momentum), the design's `(1 + h X) C1 / cD`, and z loses `l - L`; `y` moves by `py l /
+(1 + pz)`. Every term is small: the design's own turn (`sin(h L)` in px), excursion (`C2`
+in x) and path excess (`L theta^2 / 2` in z, 2e-2 at 0.6 rad per step) never meet the
+particle's as two rounded numbers (the drift-kick body was 2440 ulps of px's scale and 556
+of x's from its 256-bit result through that cancellation before plan step 9b, and the
+pure dipole at 0.6 rad per step z 115 / 191 before plan step 9d;
+`docs/theory/lattice_hamiltonian_and_conventions.md`, section 5.4). A twin rather than a
+refactor of the shared curved drift, so every other caller of that drift (curved drifts
+and quadrupoles, the PTC elements, the `:exact` bends at b0 = 0) compiles the code it
+compiled before.
 """
-@inline function _dk_drift(h::T, L::T, P::T, cP::T, X::T, gX::T, xi, u, y, py, z, pz) where {T}
-    x = X + xi
+@inline function _dk_drift(h::T, L::T, P::T, cP::T, X::T, gX::T, xi, u, y, py, zeta, pz) where {T}
     px = P + u
     ps0 = _ps_or_dead((1 + pz)^2 - px * px - py * py)
     c, s = cos(h * L), sin(h * L)
     C1 = _curv_sin(h, L)
-    C2 = _curv_vers(h, L)
-    pxn = px * c + ps0 * s
     psn = -px * s + ps0 * c
-    real(psn) > 0 || return _dead(xi, u, y, py, z, pz)
-    xn = (ps0 * C2 + px * C1 + x * ps0) / psn
-    w2 = (1 + pz)^2 - py * py
-    Delta = (-px * C2 + ps0 * C1 + xn * pxn - x * px) / w2
-    S1 = _curv_sin_excess(h, L)
-    E = (L * (py * py * ps0 - (1 + pz) * px * px) / ((1 + pz) + ps0) +
-         (1 + pz) * (ps0 * S1 - px * C2 + (xn * pxn - x * px))) / w2
+    real(psn) > 0 || return _dead(xi, u, y, py, zeta, pz)
     dps = (pz * (2 + pz) - (2 * P + u) * u - py * py) / (ps0 + cP)
+    cD = cP * c - P * s
     un = u * c + dps * s
-    xin = xi * ps0 / psn + gX * C1 * (cP * u - P * dps) / (psn * (cP * c - P * s))
-    return xin, un, y + py * Delta, py, z - E, pz
+    xin = xi * ps0 / psn + gX * C1 * (cP * u - P * dps) / (psn * cD)
+    dn = -u * s + dps * c
+    dE = C1 * (pz * gX * cD + (1 + pz) * h * xi * cD - gX * dn) / (psn * cD)
+    Delta = (gX + h * xi) * C1 / psn
+    return xin, un, y + py * Delta, py, zeta - dE, pz
 end
 
 """
@@ -1082,51 +1085,59 @@ order.
 end
 
 # The kicks of a drift-kick dipole's body (`BEND = :drift_kick`, plan step 9b unit
-# DK) on the momentum's departure `u = px - P` from the step's design (`_dk_drift`):
-# the design takes the kick's constant `-L K0`, the departure the rest, so the two
-# kicks below are `_lattice_kick` and `_curved_kick` with that constant left out of
-# px's sum. `_lattice_kick` on this route carries a pure normal dipole (a curved
-# frame sends anything else to the curved potential, `_needs_curved_potential`), so
-# its `-L (1 + h x) ar` is `-L K0 - L (h x K0 + (1 + h x) R)` with `R`, the content
-# beyond `kn[1]`, exactly zero; `_curved_kick`'s constant is `L psi[2] = -L K0` (the
-# potential's `x` coefficient, `_curved_potential_coeffs`), its other terms the
-# departure's. `py` takes the same sums as the shared kicks.
-@inline function _dk_kick(kn::NTuple{N,T}, ks::NTuple{N,T}, h::T, L::T,
-                          x, u, y, py, z, pz) where {N,T}
-    ar = zero(x); ai = zero(x)
-    tr = one(x);  ti = zero(x)
-    @inbounds for n in 1:N
-        n == 1 || (ar += kn[n] * tr)
-        ar -= ks[n] * ti
-        ai += kn[n] * ti + ks[n] * tr
-        tr, ti = (tr * x - ti * y) / n, (tr * y + ti * x) / n
-    end
-    g = 1 + h * x
-    return x, u - L * (h * x * kn[1] + g * ar), y, py + L * g * ai, z, pz
-end
+# DK; the full-kick design since plan step 9d unit O4) on the momentum's departure
+# `u = px - P` from the step's design (`_dk_drift`). The design takes the kick's FULL
+# x-force at its station `X` (`y = 0`), so the departure's kick is `-k (F(X + xi, y) -
+# F(X, 0))`, formed without any term of the design's size: a kick's x-linear terms at
+# the station (the dipole's `h X K0`, the gradient's `k1 X`, of order |g| |h| hstep^3
+# each and cancelling over the Forest-Ruth substeps thousands to one) never enter `u`,
+# where they rounded at their own eps until plan step 9d (category B, 400 to 5000 ulps
+# of px's scale from the 256-bit result: fix unit FXR, the review's lead R1-2).
+#
+# `_lattice_kick` on this route carries a PURE normal dipole: a curved frame sends any
+# other content (a gradient, a skew dipole, anything beyond) to the curved potential
+# (`_needs_curved_potential`), and the compile asserts it (`_dk_body_design`). Its
+# `-k (1 + h x) K0` departs from the design's `-k (1 + h X) K0` by exactly `-k h xi K0`,
+# and py, which a pure normal dipole does not kick, is unchanged.
+@inline _dk_kick(kn::NTuple{N,T}, h::T, k::T, xi, u) where {N,T} = u - k * (h * xi * kn[1])
 
-@inline function _dk_curved_kick(ψ::NTuple{NC,T}, ::Val{M}, L::T,
-                                 x, u, y, py, z, pz) where {NC,T,M}
+# `_curved_kick` on the departure: `dpx = k sum_kk y^kk Rx_kk(x)`, `Rx_kk(x) = sum_(j>=1)
+# j psi[kk, j] x^(j-1)`, and `dpy = k sum_(kk>=1) kk y^(kk-1) R_kk(x)`. The design took
+# `k Rx_0(X)`; the departure takes `k (xi Q(x) + sum_(kk>=1) y^kk Rx_kk(x))`, `Q` the
+# synthetic division of `Rx_0` at the station, `Rx_0(x) - Rx_0(X) = (x - X) Q(x)`:
+# `b_p = c_p + X b_(p+1)`, `Q = sum_(p>=1) b_p x^(p-1)`, `c_p = (p + 1) psi[0, p + 1]`,
+# one descending loop. `x = X + xi` is formed only as the argument of `Q` and of the
+# y rows (its rounding costs a relative eps of the departure's own terms). `py` takes
+# the shared kick's sum: normal content has no py kick at y = 0 (every odd row of the
+# potential is zero), and a skew content's part at y = 0 stays in py, as the planar
+# design does not take it.
+@inline function _dk_curved_kick(ψ::NTuple{NC,T}, ::Val{M}, k::T, X::T,
+                                 xi, u, y, py) where {NC,T,M}
     np = M + 1
-    dx = zero(x); dy = zero(x)
-    ypow = one(x)
-    yprev = zero(x)
-    @inbounds for k in 0:M
+    x = X + xi
+    b = zero(x); q = zero(x)
+    @inbounds for j in M:-1:2
+        b = j * ψ[j + 1] + X * b
+        q = q * x + b
+    end
+    dx = xi * q
+    dy = zero(x)
+    ypow = y
+    yprev = one(x)
+    @inbounds for kk in 1:M
         rx = zero(x); r = zero(x)
-        for j in M:-1:2
-            rx = rx * x + j * ψ[k * np + j + 1]
+        for j in M:-1:1
+            rx = rx * x + j * ψ[kk * np + j + 1]
         end
-        # the j = 1 coefficient: at k = 0 it is psi[2] = -K0, the design's
-        rx = k == 0 ? rx * x : rx * x + ψ[k * np + 2]
         for j in M:-1:0
-            r = r * x + ψ[k * np + j + 1]
+            r = r * x + ψ[kk * np + j + 1]
         end
         dx += rx * ypow
-        k >= 1 && (dy += k * r * yprev)
+        dy += kk * r * yprev
         yprev = ypow
         ypow *= y
     end
-    return x, u + L * dx, y, py + L * dy, z, pz
+    return u + k * dx, py + k * dy
 end
 
 # ---------------------------------------------------------------------------
@@ -1676,7 +1687,8 @@ alone and is formed once, here at compile, rather than per particle, element and
 `BEND === true` one `_bend_step_design` per body-step length the kernel takes (one for
 the whole length without multipole content or at integrator order 2, two at order 4,
 `_FR_D1` and `_FR_D2` of the step), `_bend_body_design`; under `BEND === :drift_kick`
-`_dk_design`'s `(stations, P_end, X_end)`, `_dk_body_design`. For Float32 and Float64
+`_dk_design`'s `(stations, P_end, X_end, Z_end)`, the full-kick design (plan step 9d unit
+O4), `_dk_body_design`. For Float32 and Float64
 (and a dual of one) it is formed in 256-bit BigFloat from the element's stored
 parameters and rounded once; for every other number type in that type itself.
 
@@ -1926,7 +1938,8 @@ straight closed form of Section 4.5, which is exact and cheaper.
 end
 
 # ---------------------------------------------------------------------------
-# The drift-kick dipole's body (`BEND = :drift_kick`; plan step 9b unit DK;
+# The drift-kick dipole's body (`BEND = :drift_kick`; plan step 9b unit DK, its
+# design formed at compile with the full kick since plan step 9d units SD and O4;
 # docs/theory/lattice_hamiltonian_and_conventions.md, section 5.4).
 #
 # Under `bend_model = :drift_kick` (or a curved magnet whose kick carries a
@@ -1936,29 +1949,31 @@ end
 # nst 4) px and x leave each step at O(1e-4) having been rounded at eps(0.0125)
 # and eps(7.8e-4), 2440 and 556 ulps of their scales from the 256-bit result in
 # Float64, 2260 and 514 in Float32 (`docs/history/rounding_triage_2026_12_08.md`,
-# design signal 2). The route below carries x and px as their departures `xi`,
-# `u` from the step's DESIGN, the on-momentum particle entering the step on the
-# axis with px = 0 and taking only the kicks' constant `-k K0`, so that the
-# drift's turn and the kick's design term meet analytically, in the design
-# angle, and never as rounded numbers:
+# design signal 2). The route below carries x, px and z as their departures
+# `xi`, `u`, `zeta` from the step's DESIGN, so that the drift's turn and the
+# kick's design term never meet as rounded numbers:
 #
-#     px = sin(theta) + u,   x = X + xi,   drift: theta += h d, (1 + h X) cos(theta) kept,
-#     kick: sin(theta) -= k K0,
+#     px = sin(theta) + u,   x = X + xi,   z = Z + zeta,
 #
-# the departures' maps being `_dk_drift`, `_dk_kick` and `_dk_curved_kick`. At
-# the step's end px = sin(theta_end) + u and x = X_end + xi, both formed from
-# small terms (`_dk_design`):
-#
-#     theta_end = (h - K0) D + K0 (D - K) + sum over kicks of rho,
-#
-# D and K the step's drift and kick lengths, `rho = asin(sin theta - m) -
-# (theta - m)` (`_dk_kick_angle`). The map is the old one in exact arithmetic
-# (every identity is exact; the suite holds the two equal in 256 bits at both
-# integrator orders); only its rounding changes. The design is the same in
-# every step and depends on the element's parameters alone, so it is formed
-# once, at compile, in extended precision (`_dk_body_design`, plan step 9d unit
-# SD), and the kernel reads it from `elem.design`. `_body_step` keeps the old
-# body for this type (the curved drift) for any caller composing the old loop.
+# the departures' maps being `_dk_drift`, `_dk_kick` and `_dk_curved_kick`. The
+# design is the integrator's own trajectory of the on-momentum particle that
+# enters the step on the axis with px = 0, through the step's drifts and its
+# FULL kicks (each kick's x-force at the design's station, `_dk_design`), formed
+# once at compile in extended precision and stored (`_dk_body_design`,
+# `elem.design`): stations `(sin theta, cos theta, X, 1 + h X)` after each kick,
+# and the step's end `(P_end, X_end, Z_end)`, each its exact value rounded once.
+# At the step's end px = P_end + u, x = X_end + xi, z = Z_end + zeta. A design
+# that took only the kicks' constant `-k K0` (plan step 9b) left the kicks'
+# x-linear terms at its stations in `u`, where under the Forest-Ruth integrator
+# they rounded at their own eps against a net thousands of times smaller (fix
+# unit FXR, the review's lead R1-2); a design whose drifts turn by the kernel's
+# rounded `h d` makes the design itself the rounded map (plan step 9d unit SD).
+# The stations enter the departures' maps as base points only (their rounding
+# costs a relative eps of the departures' own terms), the end values first-order,
+# each rounded once. The map is the old one in exact arithmetic (every identity is
+# exact; the suite holds the two equal in 256 bits at both integrator orders);
+# only its rounding changes. `_body_step` keeps the old body for this type (the
+# curved drift) for any caller composing the old loop.
 # ---------------------------------------------------------------------------
 
 @inline _body_step(elem::LatticeMagnet{M,T,N,O,F,MC,NC,C,:drift_kick}, d, i, x, px, y, py, z, pz) where {M,T,N,O,F,MC,NC,C} =
@@ -1966,157 +1981,103 @@ end
 
 # The design dipole: the kick's constant, `kn[1]` through `_lattice_kick`, the
 # potential's `-psi[2]` (the same number, `_curved_potential_coeffs`) through
-# `_curved_kick`; read at compile, where the design is formed (`_dk_body_design`).
+# `_curved_kick`; read at compile (`_dk_route`, the classes, the large-step warning).
 _dk_dipole(kn, psi) = isempty(psi) ? kn[1] : -psi[2]
 
-@inline _dk_step_kick(elem::LatticeMagnet{M,T,N,O,F,MC,NC}, k, x, u, y, py, z, pz) where {M,T,N,O,F,MC,NC} =
-    NC == 0 ? _dk_kick(elem.kn, elem.ks, elem.h, k, x, u, y, py, z, pz) :
-              _dk_curved_kick(elem.psi, Val(MC), k, x, u, y, py, z, pz)
+# One kick of the body on the departures `u`, `py`, at the design's station `s`
+# (`_dk_kick`, `_dk_curved_kick`).
+@inline _dk_step_kick(elem::LatticeMagnet{M,T,N,O,F,MC,NC}, k, s, xi, u, y, py) where {M,T,N,O,F,MC,NC} =
+    NC == 0 ? (_dk_kick(elem.kn, elem.h, k, xi, u), py) :
+              _dk_curved_kick(elem.psi, Val(MC), k, s[3], xi, u, y, py)
 
 """
-    _dk_kick_angle(X, theta, m)
+    _dk_design(F, h, kn, ks, psi, hstep, Val(M), Val(order)) -> (stations, P_end, X_end, Z_end) or nothing
 
-`asin(sin(theta) - m) - (theta - m)`: the angle a kick `m` turns the design's
-momentum through beyond `m` itself, `O(m theta^2, m^3)`, formed from small
-quantities. With `phi = theta - m`, `t = sin(theta) - m` and `psi = theta - m/2`,
-
-    delta = t - sin(phi) = 2 cos(psi) (sin(m/2) - m/2) - 2 m sin^2(psi/2),
-    sin(rho) = delta (cos(phi) + sin(phi) (t + sin(phi)) / (cos(phi) + sqrt(1 - t^2))),
-
-both terms of `delta` of the sign of `-m` (no cancellation), `sin(m/2) - m/2` by
-`_curv_sin_excess` (in the forms `X`, `_dk_design`). `theta` enters as a coefficient only:
-its rounding costs a relative eps of `rho`.
+The design of one body step of a drift-kick dipole (`BEND = :drift_kick`): the step's
+own maps run on the on-momentum particle entering the step on the axis with px = 0
+(`x = px = z = 0`, `y = py = pz = 0`): each drift the curved drift of length `d`
+(`_lattice_drift(Val(true))`'s formulas at `py = pz = 0`, its `C1`, `C2` and `S1` through
+the forms `F`), each kick the body's full kick (`_lattice_kick` with `kn`, `ks`, or
+`_curved_kick` with the potential `psi` of order `M`) at `y = 0`, its py part not taken
+(a skew content's kick at `y = 0` stays in the departure's py: the design is planar).
+`stations` holds `(sin theta, cos theta, X, 1 + h X)` after each kick (one at order 2,
+three at order 4), the base points of the next drift's and kick's departure maps;
+`P_end`, `X_end`, `Z_end` the design's px, x and z at the step's end. The drifts' and
+kicks' lengths are the exact multiples of `hstep` (`_FR_D1 hstep`, ... in the working
+type): each drift turns by its exact `h d`, not by the `h d` the kernel rounds (plan step
+9d unit SD: a design run through the kernel's rounded turns made the design itself the
+rounded map). `nothing` where the design particle dies: a kick leaves `|px| >= 1` or a
+drift's exit is not forward (`_dk_design_exists`).
 """
-@inline function _dk_kick_angle(X, theta::T, m::T) where {T}
-    psi = theta - m / 2
-    sh = sin(psi / 2)
-    delta = 2 * cos(psi) * _form_curv_sin_excess(X, one(T), m / 2) - 2 * m * sh * sh
-    phi = theta - m
-    t = sin(theta) - m
-    sf, cf = sin(phi), cos(phi)
-    return asin(delta * (cf + sf * (t + sf) / (cf + sqrt(1 - t * t))))
+function _dk_design(F, h::T, kn, ks, psi, hstep::T, ::Val{M}, ::Val{ORDER}) where {T,M,ORDER}
+    if ORDER == 2
+        drifts = (hstep / 2, hstep / 2); kicks = (hstep,)
+    else
+        d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep
+        k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep
+        drifts = (d1, d2, d2, d1); kicks = (k1, k2, k1)
+    end
+    o = zero(h)
+    X, P, Z = o, o, o
+    stations = ()
+    for i in eachindex(drifts)
+        if i > 1
+            k = kicks[i - 1]
+            P = isempty(psi) ? _lattice_kick(kn, ks, h, k, X, P, o, o, o, o)[2] :
+                               _curved_kick(psi, Val(M), k, X, P, o, o, o, o)[2]
+            abs(real(P)) < 1 || return nothing
+            stations = (stations..., (P, sqrt(1 - P * P), X, 1 + h * X))
+        end
+        d = drifts[i]
+        cP = sqrt(1 - P * P)
+        c, s = cos(h * d), sin(h * d)
+        C1 = _form_curv_sin(F, h, d); C2 = _form_curv_vers(F, h, d); S1 = _form_curv_sin_excess(F, h, d)
+        pxn = P * c + cP * s
+        psn = -P * s + cP * c
+        real(psn) > 0 || return nothing
+        xn = (cP * C2 + P * C1 + X * cP) / psn
+        Z -= d * (-P * P) / (1 + cP) + (cP * S1 - P * C2 + (xn * pxn - X * P))
+        X, P = xn, pxn
+    end
+    return stations, P, X, Z
 end
 
-# `(2 d1 + 2 d2) - (2 k1 + k2)` of the Forest-Ruth step over its length, from the
-# Float64 constants every precision's step is built from (`T(_FR_D1) * hstep`,
-# ...; a 256-bit run widens these very constants): `2 _FR_D1 == _FR_K1` exactly,
-# `_FR_K1 + _FR_K2` and `2 _FR_D2 - (_FR_K1 + _FR_K2)` are exact by Sterbenz, so this
-# is the exact value (5.55e-17), the design's closure the step's rounded lengths
-# would otherwise carry into px as `K0 (2 d2 - (k1 + k2))`.
-const _FR_DRIFT_MINUS_KICK = (2 * _FR_D1 - _FR_K1) + (2 * _FR_D2 - (_FR_K1 + _FR_K2))
+# the order of the potential `psi` (`(M + 1)^2` coefficients, empty for none)
+_dk_potential_order(psi) = isempty(psi) ? 0 : isqrt(length(psi)) - 1
 
 """
-    _dk_design(X, h, K0, hstep, Val(order)) -> (stations, P_end, X_end)
-
-The design of one body step of a drift-kick dipole (`BEND = :drift_kick`): the
-on-momentum particle entering the step on the axis with px = 0 (`theta = 0`,
-`X = 0`), turned by each drift `h d` and kicked by each kick's constant `k K0`
-(the kicks' `x` dependence is the departure's, `_dk_kick`). `stations` holds
-`(sin theta, cos theta, X, 1 + h X)` at the entry of each drift after the first
-(the first is at `(0, 1, 0, 1)`), coefficients of the departures' maps (their
-rounding costs a relative eps of a small term); `P_end = sin(theta_end)` and
-`X_end` the design's px and x at the step's end, formed from small terms, never by
-running the drifts' and kicks' sums:
-
-    theta_end = (h - K0) D + K0 (D - K) + sum_k rho_k,
-    X_end = ((J - 1) + 2 sin^2(theta_end / 2)) / (h cos(theta_end)),
-    J = prod_k (1 + r_k),   r_k = -2 sin(S_k / 2) sin((rho_k - m_k) / 2) / cos(theta_k),
-
-`D`, `K` the step's drift and kick lengths, `rho_k = _dk_kick_angle(theta_k, m_k)`
-the k-th kick's nonlinearity at its entry angle `theta_k`, `S_k = 2 theta_k - m_k +
-rho_k` (the sum of its entry and exit angles) formed like `theta_end`, and `J` the
-design's `(1 + h X) cos(theta)`, which a drift conserves and a kick scales by
-`cos(theta') / cos(theta)`. Order 2: `D = 2 (hstep/2) = K`, `S_1 = theta_end`.
-Order 4 (Forest-Ruth): `2 d1 = k1` exactly, `D - K = hstep c` with `c =
-_FR_DRIFT_MINUS_KICK`, and the three kicks' `2 theta_k - m_k` are `(h - K0) 2 D_k +
-K0 hstep (0, c, 2 c)`, `D_k` the drift length before kick k.
-
-Formed in the working type of its arguments with the forms `X` (`_KernelForms`,
-`_ExactForms`), the step's lengths and the Forest-Ruth constants in that type, once per
-element at compile (`_dk_body_design`, plan step 9d unit SD), and read by the kernel from
-`LatticeMagnet`'s `design`.
-"""
-@inline function _dk_design(X, h::T, K0::T, hstep::T, ::Val{2}) where {T}
-    d = hstep / 2
-    a = h * d
-    m = hstep * K0
-    r1 = _dk_kick_angle(X, a, m)
-    th2 = (a - m) + r1
-    ca = cos(a)
-    X1 = _form_curv_vers(X, h, d) / ca
-    # D = 2 (hstep / 2) = K = hstep exactly; the kick's S = a + th2 = theta_end.
-    thend = (h - K0) * hstep + r1
-    sh = sin(thend / 2)
-    J1 = -2 * sh * sin((r1 - m) / 2) / ca
-    Xend = (J1 + 2 * sh * sh) / (h * cos(thend))
-    return ((sin(th2), cos(th2), X1, 1 / ca),), sin(thend), Xend
-end
-
-# The design's x after a drift `d` (rotation `a = h d`) from `(theta, X)`: `(1 + h X)
-# cos(theta)` conserved, `X' = X + (1 + h X) 2 sin(theta + a/2) sin(a/2) / (h cos(theta + a))`,
-# the `sin(a/2)/h` by `_curv_sin` (in the forms `F`). A coefficient of the next drift (`_dk_design`).
-@inline _dk_design_x(F, h, d, theta, X) =
-    X + (1 + h * X) * 2 * sin(theta + h * d / 2) * _form_curv_sin(F, h, d / 2) / cos(theta + h * d)
-
-@inline function _dk_design(X, h::T, K0::T, hstep::T, ::Val{4}) where {T}
-    kap = h - K0
-    d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep
-    k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep
-    a1 = h * d1; a2 = h * d2
-    m1 = k1 * K0; m2 = k2 * K0
-    c = K0 * (hstep * T(_FR_DRIFT_MINUS_KICK))
-    # kick 1 at a1, then the first d2 drift's entry (tha, XA)
-    r1 = _dk_kick_angle(X, a1, m1)
-    tha = (a1 - m1) + r1
-    XA = _form_curv_vers(X, h, d1) / cos(a1)
-    s1 = kap * (2 * d1) + r1
-    # kick 2 at tk2, then the second d2 drift's entry (thb, XB)
-    tk2 = tha + a2
-    r2 = _dk_kick_angle(X, tk2, m2)
-    thb = (tk2 - m2) + r2
-    XB = _dk_design_x(X, h, d2, tha, XA)
-    s2 = kap * (2 * (d1 + d2)) + c + (2 * r1 + r2)
-    # kick 3 at tk3, then the last d1 drift's entry (thc, XC)
-    tk3 = thb + a2
-    r3 = _dk_kick_angle(X, tk3, m1)
-    thc = (tk3 - m1) + r3
-    XC = _dk_design_x(X, h, d2, thb, XB)
-    s3 = kap * (2 * (d1 + 2 * d2)) + 2 * c + (2 * (r1 + r2) + r3)
-    thend = kap * (2 * (d1 + d2)) + c + (r1 + r2 + r3)
-    j1 = -2 * sin(s1 / 2) * sin((r1 - m1) / 2) / cos(a1)
-    j2 = -2 * sin(s2 / 2) * sin((r2 - m2) / 2) / cos(tk2)
-    j3 = -2 * sin(s3 / 2) * sin((r3 - m1) / 2) / cos(tk3)
-    J = j1 + j2 + j1 * j2
-    J = J + j3 + J * j3
-    sh = sin(thend / 2)
-    Xend = (J + 2 * sh * sh) / (h * cos(thend))
-    return ((sin(tha), cos(tha), XA, 1 + h * XA), (sin(thb), cos(thb), XB, 1 + h * XB),
-            (sin(thc), cos(thc), XC, 1 + h * XC)), sin(thend), Xend
-end
-
-"""
-    _dk_body_design(T, h, K0, kn, ks, psi, L, nst, order) -> (stations, P_end, X_end)
+    _dk_body_design(T, h, kn, ks, psi, L, nst, order) -> (stations, P_end, X_end, Z_end)
 
 The drift-kick body's design (`_dk_design`) of a compiled element of number type `T`,
-formed once at compile from its stored parameters (plan step 9d unit SD) and stored on
-the runtime (`LatticeMagnet`'s `design`): the step `hstep = L / nst` as the kernel forms it
-in `T`, then for `T` of Float32 or Float64 (or a dual of one, `_design_wide`) the design in
-256-bit BigFloat with `_ExactForms`, rounded once to `T` (`_design_round`); for every
-other `T` (a BigFloat reference, a complex step) in `T` with the kernel's forms, the
-design the kernel formed per particle before. `kn`, `ks`, `psi` are the kick's content
-(the design takes its constant `-k K0` today).
+formed once at compile from its stored parameters (plan step 9d units SD and O4) and
+stored on the runtime (`LatticeMagnet`'s `design`): the step `hstep = L / nst` as the
+kernel forms it in `T`, then for `T` of Float32 or Float64 (or a dual of one,
+`_design_wide`; a complex step of either in the complex of BigFloat) the design in 256-bit
+BigFloat with `_ExactForms`, its curved potential re-formed in that precision from the stored
+`kn`, `ks` and `h` (`_curved_potential_coeffs`: the stored table's own rounding would enter the
+design's kicks first-order), rounded once to `T` (`_design_round`); for every other `T` (a
+BigFloat reference) in `T` with the kernel's forms. Asserts what `_dk_kick` relies on: without a potential the
+kick is a pure normal dipole (`_needs_curved_potential`).
 
-The design is the exact one of the step's exact lengths (`_FR_D1 hstep`, ...), each drift
-turning by its exact `h d`, not by the `h d` the kernel rounds in `T`: the departures then
-carry the kernel's rotation error only on their own small size, and the design's end
-restores the exact turn at every step. A design run through the kernel's rounded turns
-(measured, plan step 9d unit SD, `probes/dk_design_ab.jl`) made the design itself the
-rounded map, its error coherent over steps and turns: 3 turns, px 6.9 -> 157 ulps of
-scale on a sector body at nst 3, 8.2 -> 2580 at order 4.
+The design takes the kick's FULL x-force at its stations (unit O4): measured on fix unit
+FXR's grid (118 order-4 instances, the class point's 400 particles, CPU), one pass, every
+instance within 60 ulps of each coordinate's scale from the 256-bit result in both
+precisions where the constant-only design read up to 853; three turns, the grid's worst
+(angle 1.2, nst 6, k1 3) 3763 / 3590 -> 834 / 1012 (Float64 / Float32).
 """
-function _dk_body_design(::Type{T}, h, K0, kn, ks, psi, L, nst::Int, order::Int) where {T}
+function _dk_body_design(::Type{T}, h, kn, ks, psi, L, nst::Int, order::Int) where {T}
+    isempty(psi) && (any(!iszero, kn[2:end]) || any(!iszero, ks)) && error(
+        "_dk_body_design: a drift-kick body without a curved potential carries content beyond its " *
+        "normal dipole (kn = $(kn), ks = $(ks)); `_dk_kick` takes a pure normal dipole only " *
+        "(`_needs_curved_potential` routes anything else to the potential)")
+    M = _dk_potential_order(psi)
     hstep = L / nst
-    return _formed_design(T, (X, a...) -> _dk_design(X, a..., Val(order)), (h, K0, hstep))
+    des = _formed_design(T, (F, hw, knw, ksw, hs) -> _dk_design(F, hw, knw, ksw,
+                         M == 0 ? () : _curved_potential_coeffs(typeof(hw), knw, ksw, hw, M), hs, Val(M), Val(order)),
+                         (h, kn, ks, hstep))
+    des === nothing && error("_dk_body_design: the design of a drift-kick body that `_dk_route` admitted died " *
+                             "(h = $(h), kn = $(kn), L = $(L), nst = $(nst), order = $(order))")
+    return des
 end
 
 """
@@ -2149,24 +2110,32 @@ const _DESIGN_PRECISION = 256
 The working type a design of an element of number type `T` is formed in (`_formed_design`):
 BigFloat for Float32 and Float64, the dual of the widened value type for a ForwardDiff dual
 (`ext/OctopusForwardDiffRules.jl`; so a parameter derivative's design has the Float64
-element's value to the bit, the value the R1-1 testset holds equal), `T` itself otherwise.
-`_design_round` rounds a formed design (a tuple or named tuple of numbers) to `T`, each
-number once.
+element's value to the bit, the value the R1-1 testset holds equal), the complex of BigFloat for
+a complex step of either (plan step 9d unit O4: the drift-kick body's full-kick design is the
+step's own maps run on the design particle, whose end is a small difference of large terms, and
+a complex step's derivative of it formed in Complex{Float64} read 1.1e-13 of the largest
+derivative from the dual's, 3.1e-16 against the test's 2.8e-16 on a drift-kick bend at order 4),
+`T` itself otherwise. `_design_round` rounds a formed design (a tuple or named tuple of numbers)
+to `T`, each number once.
 """
 _design_wide(::Type{T}) where {T} = T
 _design_wide(::Type{Float64}) = BigFloat
 _design_wide(::Type{Float32}) = BigFloat
+_design_wide(::Type{Complex{T}}) where {T<:Union{Float32,Float64}} = Complex{BigFloat}
 _design_round(::Type{T}, x::Union{Tuple,NamedTuple}) where {T} = map(v -> _design_round(T, v), x)
 _design_round(::Type{T}, x) where {T} = convert(T, x)
+# an argument of a design converted to its working type, a tuple (the kick's content) element by element
+_design_convert(::Type{W}, a::Tuple) where {W} = map(v -> _design_convert(W, v), a)
+_design_convert(::Type{W}, a) where {W} = convert(W, a)
 
 # `f(X, args...)` in the working type of `T` (`_design_wide`): with `_ExactForms` at
 # `_DESIGN_PRECISION` bits (a task-scoped precision) and rounded once where it widens,
 # with the kernel's forms in `T` where it does not.
 function _formed_design(::Type{T}, f, args::Tuple) where {T}
     W = _design_wide(T)
-    W === T && return f(_KernelForms(), map(a -> convert(T, a), args)...)
+    W === T && return f(_KernelForms(), map(a -> _design_convert(T, a), args)...)
     return setprecision(BigFloat, _DESIGN_PRECISION) do
-        _design_round(T, f(_ExactForms(), map(a -> convert(W, a), args)...))
+        _design_round(T, f(_ExactForms(), map(a -> _design_convert(W, a), args)...))
     end
 end
 
@@ -2189,60 +2158,53 @@ _primal(x) = x
 # The drift-kick body's regime (`_dk_route`): the kick's dipole within half the
 # frame's curvature of it, `|h - K0| <= _DK_ROUTE_KAPPA |h|`. Inside, the plain body
 # cancels the drift's turn against the kick (2440 ulps of px's scale at h = K0, the
-# triage's point) and the composed design is accurate (its `X_end`, `(J - 1 + 2
-# sin^2(theta_end/2)) / h`, cancels at most `theta_end / (2 h d) <= 1/2`); outside the
-# plain body's px is of the size of `(h - K0) L` and it is accurate (measured on a
-# curved multipole at h = 0.1: K0 = 0.05, the edge, plain 5.9 / 5.2 ulps of x's scale,
-# composed 5.0 / 4.5, Float64 / Float32), while the composed design's `1/h` grows as
-# h falls below K0 (K0 = 0.1: x 8.5 composed against 3.7 plain at h = 1e-3, 10200
-# against 4.2 at h = 1e-6).
+# triage's point) and the composed body is accurate; outside the plain body's px is
+# of the size of `(h - K0) L` and it is accurate (measured on a curved multipole at
+# h = 0.1: K0 = 0.05, the edge, plain 5.9 / 5.2 ulps of x's scale, composed 5.0 /
+# 4.5, Float64 / Float32). Plan step 9b chose the edge because its composed design's
+# `X_end`, `(J - 1 + 2 sin^2(theta_end/2)) / h`, grew as h fell below K0 (K0 = 0.1: x
+# 8.5 composed against 3.7 plain at h = 1e-3, 10200 against 4.2 at h = 1e-6); the
+# design formed at compile (plan step 9d) has no `1/h`, but the window is kept as it
+# was measured: the composed body was not measured beyond it.
 const _DK_ROUTE_KAPPA = 0.5
 
 """
-    _dk_route(bend, curved, h, kn, L, nst, order) -> Bool
+    _dk_route(bend, curved, h, kn, ks, psi, L, nst, order) -> Bool
 
 Whether a magnet compiles to the drift-kick body (`BEND = :drift_kick`): no dipole in
 its exact map (`bend` false), a curved frame of nonzero curvature, a normal dipole
 `K0 = kn[1]` in its kick within `_DK_ROUTE_KAPPA |h|` of `h`, and a design that exists
-(`_dk_design_exists`). Read in Float64 on the real parts' primal values (`_primal`), so
-an element of dual parameters (a parameter derivative), a complex step or a BigFloat
-reference takes the route its Float64 evaluation takes.
+(`_dk_design_exists`, the full kick `kn`, `ks` or the potential `psi`). Read in Float64
+on the real parts' primal values (`_primal`), so an element of dual parameters (a
+parameter derivative), a complex step or a BigFloat reference takes the route its
+Float64 evaluation takes.
 """
-function _dk_route(bend, curved::Bool, h, kn, L, nst::Int, order::Int)
+function _dk_route(bend, curved::Bool, h, kn, ks, psi, L, nst::Int, order::Int)
     (bend === false && curved && !isempty(kn)) || return false
     hr, k0 = Float64(_primal(real(h))), Float64(_primal(real(kn[1])))
     (iszero(hr) || iszero(k0)) && return false
     abs(hr - k0) <= _DK_ROUTE_KAPPA * abs(hr) || return false
-    return _dk_design_exists(hr, k0, L, nst, order)
+    return _dk_design_exists(hr, kn, ks, psi, L, nst, order)
 end
 
 """
-    _dk_design_exists(h, K0, L, nst, order) -> Bool
+    _dk_design_exists(h, kn, ks, psi, L, nst, order) -> Bool
 
-Whether the drift-kick body's design (`_dk_design`) exists for these values: every
-kick leaves `|sin theta| < 1` and every drift's design exit stays forward
-(`cos(theta + h d) > 0`), read in Float64 on the real parts' primal values at
-compile (`_primal`, as `_dk_route`). A magnet kicked past that (a kick of a radian,
-say) keeps the plain body, whose particles die where the design would.
+Whether the drift-kick body's design (`_dk_design`: the step's maps with the full kick
+of content `kn`, `ks`, or the curved potential `psi`, on the design particle) exists for
+these values: every kick leaves `|px| < 1` and every drift's design exit stays forward,
+read in Float64 on the real parts' primal values at compile (`_primal`, as `_dk_route`),
+with the kernel's forms. A magnet kicked past that (a kick of a radian, say) keeps the
+plain body, whose particles die where the design would.
 """
-function _dk_design_exists(h, K0, L, nst::Int, order::Int)
-    h, K0 = Float64(_primal(real(h))), Float64(_primal(real(K0)))
-    hstep = Float64(_primal(real(L))) / nst
-    seq = order == 2 ? ((:d, hstep / 2), (:k, hstep), (:d, hstep / 2)) :
-          ((:d, _FR_D1 * hstep), (:k, _FR_K1 * hstep), (:d, _FR_D2 * hstep), (:k, _FR_K2 * hstep),
-           (:d, _FR_D2 * hstep), (:k, _FR_K1 * hstep), (:d, _FR_D1 * hstep))
-    theta = 0.0
-    for (what, len) in seq
-        if what === :d
-            theta += h * len
-            cos(theta) > 0 || return false
-        else
-            t = sin(theta) - len * K0
-            abs(t) < 1 || return false
-            theta = asin(t)
-        end
-    end
-    return isfinite(theta)
+function _dk_design_exists(h, kn, ks, psi, L, nst::Int, order::Int)
+    f(v) = Float64(_primal(real(v)))
+    hstep = f(L) / nst
+    des = _dk_design(_KernelForms(), f(h), map(f, kn), map(f, ks), map(f, psi), hstep,
+                     Val(_dk_potential_order(psi)), Val(order))
+    des === nothing && return false
+    stations, P, X, Z = des
+    return all(isfinite, (P, X, Z)) && all(s -> all(isfinite, s), stations)
 end
 
 @inline function track_particle(::Symplectic6DMap, elem::LatticeMagnet{M,T,N,ORDER,F,MC,NC,true,:drift_kick},
@@ -2251,33 +2213,37 @@ end
     if elem.L != 0
         h = elem.h
         hstep = elem.L / elem.nst
-        # the step's design, formed at compile (`_dk_body_design`, plan step 9d unit SD)
-        st, pend, xend = elem.design
+        # the step's full-kick design, formed at compile (`_dk_body_design`, plan step
+        # 9d units SD and O4)
+        st, pend, xend, zend = elem.design
         z0, o1 = zero(T), one(T)
-        # Each step enters on the design's (0, 1, 0, 1): xi = x, u = px; it leaves
-        # at x = X_end + xi, px = P_end + u. The kicks read the full x.
+        # Each step enters on the design's (0, 1, 0, 1) with Z = 0: xi = x, u = px,
+        # zeta = z; it leaves at x = X_end + xi, px = P_end + u, z = Z_end + zeta. The
+        # kicks take the departure from their station's full kick.
         if ORDER == 2
             d = hstep / 2
             @inbounds for _ in 1:elem.nst
                 xi, u, y, py, z, pz = _dk_drift(h, d, z0, o1, z0, o1, x, px, y, py, z, pz)
-                _, u, y, py, z, pz = _dk_step_kick(elem, hstep, st[1][3] + xi, u, y, py, z, pz)
+                u, py = _dk_step_kick(elem, hstep, st[1], xi, u, y, py)
                 xi, u, y, py, z, pz = _dk_drift(h, d, st[1]..., xi, u, y, py, z, pz)
                 x = xend + xi
                 px = pend + u
+                z = zend + z
             end
         else
             d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep
             k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep
             @inbounds for _ in 1:elem.nst
                 xi, u, y, py, z, pz = _dk_drift(h, d1, z0, o1, z0, o1, x, px, y, py, z, pz)
-                _, u, y, py, z, pz = _dk_step_kick(elem, k1, st[1][3] + xi, u, y, py, z, pz)
+                u, py = _dk_step_kick(elem, k1, st[1], xi, u, y, py)
                 xi, u, y, py, z, pz = _dk_drift(h, d2, st[1]..., xi, u, y, py, z, pz)
-                _, u, y, py, z, pz = _dk_step_kick(elem, k2, st[2][3] + xi, u, y, py, z, pz)
+                u, py = _dk_step_kick(elem, k2, st[2], xi, u, y, py)
                 xi, u, y, py, z, pz = _dk_drift(h, d2, st[2]..., xi, u, y, py, z, pz)
-                _, u, y, py, z, pz = _dk_step_kick(elem, k1, st[3][3] + xi, u, y, py, z, pz)
+                u, py = _dk_step_kick(elem, k1, st[3], xi, u, y, py)
                 xi, u, y, py, z, pz = _dk_drift(h, d1, st[3]..., xi, u, y, py, z, pz)
                 x = xend + xi
                 px = pend + u
+                z = zend + z
             end
         end
     end
@@ -2340,25 +2306,26 @@ const _ROUNDING_EDGE_BEND_PASS = 1.2
 const _ROUNDING_EDGE_SAD_SOFT_MIN = 1.2e-9
 const _ROUNDING_EDGE_SAD_SOFT_MAX = 1.2
 # - the drift-kick body under the Forest-Ruth integrator (`BEND = :drift_kick`, integrator order
-#   4; plan step 9b fix unit FXR, the review's lead R1-2): its design (`_dk_design`) takes only the
-#   kicks' constant `-k K0`, so the kicks' x-linear terms at the design's stations X_k (the
-#   gradient's `k1 X_k`, the dipole's `h X_k K0`) stay in the departure, each of order `q = |g| |h|
-#   hstep^3` (`g` the kick's x-gradient on the design, `_dk_design_term`) with a net that is
-#   Forest-Ruth's quadrature of the integrator's own design excursion, thousands of times smaller
-#   (5570 at angle 0.1, k1 1, nst 3), and the departure rounds at their eps. Measured CPU against
-#   CUDA on the point's beam over a grid of 118 instances (angle 0.03 to 1.2 per pass, nst 1 to 6,
-#   k1 -3 to 3, k2 to 20) inside the range below, the worst at every count of the suite's class
-#   testset: see `_DK_ORDER4_BOUND`. Each backend is as far from its 256-bit result (category B,
-#   envX 1.1 to 1.4) and 10 to 25 times closer than the plain body before plan step 9b; the
-#   `:exact` twins of the worst instances read 29 to 110. The range, three edges: the design term
-#   `q` up to 0.25 rad per step (above it the integrator leaves its design: at q 0.26 to 0.51 the
-#   point's beam dies within three turns on the plain body as on the composed one, at 0.8 rad in one
-#   step on the first), the kick's x-gradient times the step squared `|g| hstep^2` up to 1
-#   (Forest-Ruth is stable to about 2.5; `_dk_step_focusing`), and the frame's turn per pass up to
-#   `_ROUNDING_EDGE_BEND_PASS`; beyond any the class is UNMEASURED. The design is formed at compile
-#   in extended precision since plan step 9d (unit SD), which does not remove the remainder while the
-#   design carries the kicks' constant only (the review's instance, 3 turns: px 419 -> 448 ulps of
-#   scale from exact, x 93 -> 52); a design carrying the kicks' x-linear terms at its stations would.
+#   4; plan step 9b fix unit FXR, the review's lead R1-2; its design taking the full kick since plan
+#   step 9d unit O4). Until plan step 9d its design took only the kicks' constant `-k K0`, so the
+#   kicks' x-linear terms at the design's stations X_k (the gradient's `k1 X_k`, the dipole's `h X_k
+#   K0`), of order `q = |g| |h| hstep^3` each with a net thousands of times smaller, stayed in the
+#   departure and rounded at their eps (CPU against CUDA up to 4980.5 / 5411.5 ulps of scale: a
+#   regime bound of 32768). The full-kick design (`_dk_design`, formed at compile in 256 bits) takes
+#   them, and the departure's kicks are divided differences: one pass, every instance of fix unit
+#   FXR's grid within 67 ulps of each coordinate's scale of its 256-bit result. What is left over three
+#   turns is the point's beam collapsing in scale at its third turn under the strongest gradients and
+#   turns, which no kernel holding the state in its precision between body steps avoids: the 256-bit
+#   body with the state rounded after every step is itself 132 / 135 ulps of scale from exact at the
+#   grid's worst (angle 1.2, nst 6, k1 3), 263 / 302 on its order-2 twin (unit O4's floor probe), the
+#   kernel 770 / 1161. Measured CPU against CUDA on the point's beam over the grid of 118 instances
+#   (angle 0.03 to 1.2 per pass, nst 1 to 6, k1 -3 to 3, k2 5 and 20) and the table's rows at 400,
+#   1024, 2000 and 10000 particles, every one alive: see `_DK_ORDER4_BOUND`. The range, three edges:
+#   the design term `q` up to 0.25 rad per step (above it the integrator leaves its design: at q 0.26
+#   to 0.51 the point's beam dies within three turns, at 0.8 rad in one step on the first; the compile
+#   warns beyond it, `_warn_dk_large_step`), the kick's x-gradient times the step squared `|g| hstep^2`
+#   up to 1 (Forest-Ruth is stable to about 2.5; `_dk_step_focusing`), and the frame's turn per pass up
+#   to `_ROUNDING_EDGE_BEND_PASS`; beyond any the class is UNMEASURED.
 const _ROUNDING_EDGE_DK_DESIGN_TERM = 0.25
 const _ROUNDING_EDGE_DK_STEP_FOCUSING = 1.0
 # Two more edges since the second review pass (fix unit FXR's second task, the review's leads R2-1 and
@@ -2369,24 +2336,28 @@ const _ROUNDING_EDGE_DK_STEP_FOCUSING = 1.0
 #   rad in one step, k2 100 at 0.4 rad per step, k1s 3 at 0.1 rad in one step, an octupole of 2000) or
 #   the drift-kick map turns sensitive (k1s 6, 0.033 rad per step: envX 109 where its `:exact` twin reads
 #   1.0; k1s 10: x 62990 ulps of scale from exact). So the content beyond the normal quadrupole, the largest
-#   `|kn[n]|` (n >= 3) or `|ks[n]|`, is measured up to 0 only: anything else is UNMEASURED;
+#   `|kn[n]|` (n >= 3) or `|ks[n]|`, is measured up to 0 only: anything else is UNMEASURED. The full-kick
+#   design (plan step 9d) carries a normal sextupole's design terms too (the grid's k2 5 and 20 instances
+#   read at most 31 ulps of scale CPU against CUDA), but a skew content's py kick at the station stays in
+#   the departure (the design is planar: y 112 / 187 ulps of scale from exact on the skew row, 3 turns);
+#   the edge is kept at 0, no k2 grid with its survival having been run;
 # - the dipole alone keeps the curved body's class while its frame turns up to 0.07 rad per body step
-#   (|h| times `_max_body_step`): there the kicks' design term is `h^3 hstep^3`, inert, and the grid of
-#   c9d57f8 read every such pure dipole within 18 ulps of scale CPU against CUDA (0.0034 to 0.068 rad
-#   per body step, nst 1 to 6, 2000 particles, 3 turns; the edge's own row 23 / 22 in Float64 / Float32
-#   at 10000 particles), four times which is within 128; above it the
-#   pure dipoles read 50 (0.1 rad), 100 (0.135) and 176 (0.405), so they take the regime's bound with the
-#   gradients. A normal gradient takes the regime's bound at any strength: the grid has no lower
-#   gradient edge under which every instance stays within 32 (k1 0.3 at 0.15 rad per step 54.5, k1 1 at
-#   |g| hstep^2 0.028 already 144).
+#   (|h| times `_max_body_step`): there the grid read every such pure dipole within 20 ulps of scale CPU
+#   against CUDA, four times which is within 128 (plan step 9d unit O4, the full-kick design; c9d57f8's
+#   kernel within 18). Kept at 0.07 since plan step 9d: above it the pure dipoles still read up to 58 / 54
+#   (0.135 rad per body step at 1.2 rad per pass) and 88 / 106 in z (0.405, 0.6 rad per step at 1.2 rad
+#   per pass), so they take the regime's bound with the gradients. A normal gradient takes the regime's
+#   bound at any strength (k1 1 at 0.0101 rad per body step, angle 0.03, nst 2: 74 / 70).
 const _ROUNDING_EDGE_DK_EXTRA_CONTENT = 0.0
 const _ROUNDING_EDGE_DK_DIPOLE_TURN = 0.07
 # The drift-kick body's bound under the Forest-Ruth integrator, in its range (above): four times the
-# worst CPU-CUDA measurement over the grid and the table's rows, rounded up to a power of two (4980.5 in
-# Float64, 5411.5 in Float32, both at angle 1.2, nst 6, k1 3 on 10000 particles: 32768 in both).
-const _DK_ORDER4_BOUND = 32768
-const _DK_ORDER4_BOUND_FLOAT32 = 32768
-const _DK_ORDER4_WHY = "a drift-kick body (`BEND = :drift_kick`) under the Forest-Ruth integrator whose kick is the dipole and a normal gradient (the dipole alone above 0.07 rad per body step keeps this bound, below it the curved body's 128: the review's lead R2-5): its design takes only the kicks' constant -k K0, so the kicks' x-linear terms at the design's stations (the gradient's k1 X_k, the dipole's h X_k K0) stay in the departure u, of order |g| |h| hstep^3 each with a net thousands of times smaller (Forest-Ruth's quadrature of the integrator's own design excursion: 1.15e-3, -2.31e-3, 1.15e-3, net -4.1e-7 at angle 0.1, k1 1, nst 3), and u rounds at their eps on each backend's libm and the device's fused products (plan step 9b fix unit FXR, the review's lead R1-2); measured over a grid of 118 instances inside the range (angle 0.03 to 1.2 per pass, nst 1 to 6, k1 -3 to 3, k2 up to 20; 2000 particles, 3 turns) and on the regime table's rows (the review's instance, k1 0.3, the grid's worst at the 1.2 rad per pass edge, a pure dipole at 0.6 rad per step, each edge's inside row) at 400, 1024, 2000 and 10000 particles, at most 4980.5 ulps of px's scale in Float64 and 5411.5 in Float32 (angle 1.2, nst 6, k1 3, 10000 particles; the grid read 4808 and 5160 there), 390 / 452 on the review's instance (angle 0.1, k1 1, nst 3), z 184 / 160 on the pure dipole; each backend is as far from its 256-bit result (category B: 3760 / 3590 there over 3 turns, envX 1.22), 10 to 25 times closer than the plain body before plan step 9b (85400 / 67400), and the :exact twins read 29 to 110; the design formed at compile in extended precision (plan step 9d) does not remove the remainder while it carries the kicks' constant only (the review's instance, 3 turns, 400 particles: px 419 -> 448 ulps of scale from exact, x 93 -> 52), a design carrying the kicks' x-linear terms at its stations would; pz is never written"
+# worst CPU-CUDA measurement over the grid and the table's rows at every count, rounded up to a power of
+# two (plan step 9d unit O4, the full-kick design: 1216 in Float64 at angle 1.2, nst 6, k1 3 on 10000
+# particles, the grid; 960 in Float32 on the table's row at the 1.2 rad per pass edge, 10000 particles:
+# 8192 and 4096; until then 32768 in both).
+const _DK_ORDER4_BOUND = 8192
+const _DK_ORDER4_BOUND_FLOAT32 = 4096
+const _DK_ORDER4_WHY = "a drift-kick body (`BEND = :drift_kick`) under the Forest-Ruth integrator whose kick is the dipole and a normal gradient (the dipole alone above 0.07 rad per body step keeps this bound, below it the curved body's 128: the review's lead R2-5): since plan step 9d (unit O4) its design is the integrator's own trajectory of the on-axis particle through the step with the FULL kick at its stations, formed at compile in 256 bits and rounded once, and the departure's kicks are divided differences, so the kicks' x-linear terms at the design's stations (the gradient's k1 X_k, the dipole's h X_k K0, of order |g| |h| hstep^3 each with a net thousands of times smaller) no longer round in the departure (they did under plan step 9b's constant-only design: CPU against CUDA up to 4980.5 / 5411.5 ulps of scale, each backend 3760 / 3590 from its 256-bit result, a bound of 32768); one pass, every instance of the grid within 67 ulps of scale of its 256-bit result; over three turns the point's beam collapses in scale at its third turn under the strongest gradients and turns (angle 1.2, nst 6, k1 3: px's scale 1.7e-3 at the second turn, 4.4e-5 at the third, the absolute error unchanged at 5e-18), where no kernel that holds the state in its precision between body steps reaches the curved body's 128: the 256-bit body with the state rounded to the precision after every body step is itself 132 / 135 ulps of scale from exact there (263 / 302 on its order-2 twin), the kernel 770 / 1161 (2.4 to 4 times the floor of rounding only its six departures after every sub-map); measured CPU against CUDA over a grid of 118 instances inside the range (angle 0.03 to 1.2 per pass, nst 1 to 6, k1 -3 to 3, k2 5 and 20; every one alive at every count) and on the regime table's rows (the review's instance, k1 0.3, the grid's worst at the 1.2 rad per pass edge, a pure dipole at 0.6 rad per step, each edge's inside row) at 400, 1024, 2000 and 10000 particles, at most 1216 ulps of px's scale in Float64 (angle 1.2, nst 6, k1 3, 10000 particles) and 960 in Float32 (the same instance's row at the 1.2 rad per pass edge), 67 / 88.5 on the review's instance (angle 0.1, k1 1, nst 3; 390 / 452 before), z 88 / 100 on the pure dipole at 0.6 rad per step (184 / 160 before); pz is never written"
 
 """
     _sad_soft_edge_unmeasured(op::LatticeMagnet) -> Bool
@@ -2431,7 +2402,7 @@ The x-gradient `g` of a drift-kick body's kick on its design, times the body ste
 coefficient; zero at `curved_order` 1, whose kick has no `x`-linear term), `h K0` through
 `_dk_kick` (a pure dipole, whose `-k h x K0` is the same term). The range of the drift-kick body's
 class under the Forest-Ruth integrator (`_ROUNDING_EDGE_DK_STEP_FOCUSING`, plan step 9b fix unit
-FXR): the kicks' design terms the departure carries are of order `g h hstep^3`.
+FXR; Forest-Ruth is stable to about 2.5).
 """
 function _dk_step_focusing(op::LatticeMagnet)
     hstep = abs(real(op.L)) / op.nst
@@ -2443,8 +2414,11 @@ end
 
 The size of a drift-kick body's kick x-linear terms at its design's stations, `q = |g| |h|
 hstep^3` in radians per step (`g` as `_dk_step_focusing`; the design's excursion is of order `h
-hstep^2`): the terms the departure carries under the Forest-Ruth integrator, and the first edge of
-its class's range (`_ROUNDING_EDGE_DK_DESIGN_TERM`, plan step 9b fix unit FXR).
+hstep^2`): the terms the departure carried under the Forest-Ruth integrator while the design took
+the kicks' constant only (plan step 9b), which the full-kick design carries since plan step 9d (unit
+O4); the measure of how far the integrator leaves its design in a step, and the first edge of its
+class's range (`_ROUNDING_EDGE_DK_DESIGN_TERM`, plan step 9b fix unit FXR: beyond 0.25 the point's
+beam dies), read by the large-step warning (`_warn_dk_large_step`).
 """
 function _dk_design_term(op::LatticeMagnet)
     hstep = abs(real(op.L)) / op.nst
@@ -2534,16 +2508,40 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
     return _lattice_body_rounding(op, curved, turn)
 end
 
+"""
+    _dk_design_dies(op::LatticeMagnet) -> Bool
+
+Whether a magnet in the drift-kick body's window (a curved frame, no dipole in the exact map,
+a normal dipole `K0` in the kick within `_DK_ROUTE_KAPPA |h|` of `h`, `_dk_route`) compiled to
+the plain body because its design does not exist (`_dk_design_exists`, read on the full-kick
+design since plan step 9d unit O4). The design particle is the plain body's own on-axis,
+on-momentum particle through the same maps, so the plain body kills it as well: the point's beam
+dies there. Under the Forest-Ruth integrator its class is the drift-kick body's UNMEASURED one
+(`_lattice_body_rounding`; plan step 9b fix unit FXR: a class whose range includes a dead beam reads
+every coordinate violated). At integrator order 2 such a magnet keeps the plain body's class, as
+before plan step 9d (a pure dipole of 2.4 rad in one step, whose design did not exist then either;
+not measured here). Read on the primal, as the route.
+"""
+function _dk_design_dies(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M,T,N,ORDER,F,MC,NC,C,BEND}
+    (BEND === false && C && N > 0) || return false
+    hr, k0 = Float64(_primal(real(op.h))), Float64(_primal(real(op.kn[1])))
+    (iszero(hr) || iszero(k0) || abs(hr - k0) > _DK_ROUTE_KAPPA * abs(hr)) && return false
+    return !_dk_design_exists(hr, op.kn, op.ks, op.psi, op.L, op.nst, ORDER)
+end
+
 # The body's class of a magnet with content (a field, or pole faces) in the
 # measured body regimes, read by `_cross_backend_rounding` for the body alone
 # and as the floor of the pole-face classes (plan step 8).
 function _lattice_body_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, curved::Bool, turn) where {M,T,N,ORDER,F,MC,NC,C,BEND}
-    if BEND === :drift_kick && ORDER == 4
+    # an order-4 magnet in the drift-kick window whose full-kick design does not exist compiled to the plain
+    # body, which kills its on-axis particle too (`_dk_design_dies`, plan step 9d unit O4): beyond the range
+    dies = ORDER == 4 && _dk_design_dies(op)
+    if (BEND === :drift_kick && ORDER == 4) || dies
         extra = _dk_kick_extra_content(op)
         dipole = extra <= _ROUNDING_EDGE_DK_EXTRA_CONTENT && (N < 2 || iszero(op.kn[2]))
         # the dipole alone at small turns per body step: the curved body's classes below
-        if !(dipole && turn <= _ROUNDING_EDGE_DK_DIPOLE_TURN)
-            extra <= _ROUNDING_EDGE_DK_EXTRA_CONTENT && abs(real(op.h)) * abs(real(op.L)) <= _ROUNDING_EDGE_BEND_PASS &&
+        if dies || !(dipole && turn <= _ROUNDING_EDGE_DK_DIPOLE_TURN)
+            !dies && extra <= _ROUNDING_EDGE_DK_EXTRA_CONTENT && abs(real(op.h)) * abs(real(op.L)) <= _ROUNDING_EDGE_BEND_PASS &&
             _dk_design_term(op) <= _ROUNDING_EDGE_DK_DESIGN_TERM && _dk_step_focusing(op) <= _ROUNDING_EDGE_DK_STEP_FOCUSING &&
                 return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=_DK_ORDER4_BOUND,
                     ulp_bound_float32=_DK_ORDER4_BOUND_FLOAT32, turns=3,
@@ -2552,7 +2550,7 @@ function _lattice_body_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, c
             return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
                 turns=3, regime="a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime",
                 measured=false,
-                why="a drift-kick body under the Forest-Ruth integrator whose kick carries more than the dipole and a normal gradient (a skew component, a sextupole or beyond), or whose kicks' design term, kick's x-gradient times the step squared or frame's turn per pass lies beyond the measured range (`_ROUNDING_EDGE_DK_EXTRA_CONTENT`, `_ROUNDING_EDGE_DK_DESIGN_TERM`, `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`): not claimed; the departure carries the kicks' design terms in every plane they act in, and beyond the range the point's beam dies within three turns or the drift-kick map turns sensitive where the `:exact` model does not (plan step 9b fix unit FXR, the review's leads R1-2 and R2-1); pz is never written")
+                why="a drift-kick body under the Forest-Ruth integrator whose kick carries more than the dipole and a normal gradient (a skew component, a sextupole or beyond), or whose kicks' design term, kick's x-gradient times the step squared or frame's turn per pass lies beyond the measured range (`_ROUNDING_EDGE_DK_EXTRA_CONTENT`, `_ROUNDING_EDGE_DK_DESIGN_TERM`, `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`), or whose full-kick design does not exist so that it compiled to the plain body, which kills the design's own particle, the on-axis one, too (`_dk_design_dies`; plan step 9d unit O4: an octupole of 2000 at 0.6 rad per step, a pure dipole of 0.8 rad in one step): not claimed; the departure carries the kicks' design terms in every plane they act in, and beyond the range the point's beam dies within three turns or the drift-kick map turns sensitive where the `:exact` model does not (plan step 9b fix unit FXR, the review's leads R1-2 and R2-1); pz is never written")
         end
     end
     if !curved
@@ -2916,12 +2914,12 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     # design term composed in the design angle (`_dk_design`), where the plain body
     # rounded them against each other. Decided here, on the values the element
     # stores, never in the kernel.
-    _dk_route(bend, curved, hc, kn, L, nst, order) && (bend = :drift_kick)
+    _dk_route(bend, curved, hc, kn, ks, psi, L, nst, order) && (bend = :drift_kick)
     # The bend's design orbit, which depends on these parameters alone, formed once here
     # (in extended precision for Float32 and Float64) and stored, where the kernel formed
     # it per particle, element and turn until plan step 9d (unit SD; `LatticeMagnet`).
     design = bend === true ? _bend_body_design(T, hc, b0, L, nst, order, isempty(kn) && isempty(psi)) :
-             bend === :drift_kick ? _dk_body_design(T, hc, _dk_dipole(kn, psi), kn, ks, psi, L, nst, order) :
+             bend === :drift_kick ? _dk_body_design(T, hc, kn, ks, psi, L, nst, order) :
              nothing
     return LatticeMagnet{typeof(method),T,length(kn),order,bits,mc,length(psi),curved,bend,typeof(design)}(
         method, L, hc, b0, kn, ks, psi, nst,

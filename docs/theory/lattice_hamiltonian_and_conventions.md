@@ -839,7 +839,7 @@ tolerance (`default_atol = 1e-11`). Same class of switch as `MODEL` and
 `METHOD` (2026-10-18 audit, U48;
 `docs/history/comprehensive_audit_2026_10_18_unit_reports/U48_report.md`).
 
-### 5.4 The drift-kick body: the drift's turn composed with the kick's design term
+### 5.4 The drift-kick body: the drift's turn composed with the kick in the step's design
 
 Under `bend_model = :drift_kick` (PTC's `MODEL=1`) the dipole sits in the kick:
 the compile moves $b_0$ into $K_0 = $ `kn[1]` and the body steps are the curved
@@ -858,14 +858,14 @@ design signal 2). The splitting itself is physics (what a PTC comparison at fini
 `nst` requires); only its rounding was at fault.
 
 Plan step 9b (unit DK) carries the body step's $x$ and $p_x$ as their departures
-from the step's **design**: the on-momentum particle that enters the step on
-the axis with $p_x = 0$ and takes only the kicks' constant $kK_0$ (the kicks'
-$x$ dependence belongs to the departure). Its momentum angle $\theta$
-($p_x = \sin\theta$, $p_s = \cos\theta$) advances by $\alpha$ in a drift
-exactly, and a kick sets $\sin\theta' = \sin\theta - m$, $m = kK_0$; its $x$
-follows from the invariant $J = (1 + hX)\cos\theta$, which a drift conserves and
-a kick scales by $\cos\theta'/\cos\theta$. With $x = X + \xi$, $p_x = \sin\theta + u$,
-the drift's departures are exact identities in small quantities,
+from the step's **design**, an on-momentum particle that enters the step on the
+axis with $p_x = 0$; since plan step 9d (units SD and O4) $z$ too, and the
+design takes the kicks in full. Its momentum angle $\theta$ ($p_x = \sin\theta$,
+$p_s = \cos\theta$) advances by $\alpha$ in a drift exactly, its $x$ follows
+from the invariant $(1 + hX)\cos\theta$, which a drift conserves, and its $z$
+loses the drift's path over the frame's arc. With $x = X + \xi$,
+$p_x = \sin\theta + u$, $z = Z + \zeta$, the drift's departures are exact
+identities in small quantities,
 
 $$
 u' = u\,c + \delta_s\, s,\qquad
@@ -874,124 +874,160 @@ $$
 $$
 \xi' = \xi\,\frac{p_s}{p_{s,n}} + (1 + hX)\,C_1\,\frac{u\cos\theta - \delta_s\sin\theta}{p_{s,n}\cos(\theta+\alpha)},
 $$
-
-($c, s = \cos\alpha, \sin\alpha$, $C_1 = s/h$, $p_{s,n}$ the particle's exit
-$p_s$; the second from $(1+hx')p_{s,n} = (1+hx)p_s$ for the particle and the
-design alike), and the kick's is $u' = u - k(hxK_0 + R)$, $R$ the kick's content
-beyond its constant (zero for a pure normal dipole; the curved potential's
-other terms, Section 4.4). The design's turn ($\sin\alpha$ in $p_x$, $C_2$ in
-$x$) therefore never meets the kick's as two rounded numbers: at the step's
-end $p_x = \sin\theta_{\rm end} + u$ and $x = X_{\rm end} + \xi$, the design formed
-analytically from small terms,
-
 $$
-\theta_{\rm end} = (h - K_0)\,D + K_0\,(D - K) + \sum_k \rho_k,\qquad
-\rho_k = \arcsin(\sin\theta_k - m_k) - (\theta_k - m_k),
-$$
-$$
-X_{\rm end} = \frac{(J - 1) + 2\sin^2(\theta_{\rm end}/2)}{h\cos\theta_{\rm end}},\qquad
-J = \prod_k (1 + r_k),\quad r_k = -\frac{2\sin(S_k/2)\,\sin((\rho_k - m_k)/2)}{\cos\theta_k},
+\zeta' = \zeta - C_1\,\frac{p_z(1+hX)\cos(\theta+\alpha) + (1+p_z)\,h\xi\cos(\theta+\alpha) - (1+hX)\,\delta_n}{p_{s,n}\cos(\theta+\alpha)},
+\qquad \delta_n = p_{s,n} - \cos(\theta+\alpha) = -u\,s + \delta_s\,c,
 $$
 
-$D$ and $K$ the step's drift and kick lengths, $\theta_k$ the design angle at the
-$k$-th kick, $S_k = 2\theta_k - m_k + \rho_k$ its entry and exit angles' sum
-formed like $\theta_{\rm end}$, and $\rho_k$ itself from $\delta = \sin\theta_k - m_k
-- \sin(\theta_k - m_k) = 2\cos\psi\,(\sin\tfrac m2 - \tfrac m2) - 2m\sin^2\tfrac\psi2$
-($\psi = \theta_k - m/2$, both terms of one sign) as
-$\sin\rho = \delta\,[\cos\varphi + \sin\varphi\,(t + \sin\varphi)/(\cos\varphi + \sqrt{1 - t^2})]$,
-$\varphi = \theta_k - m$, $t = \sin\theta_k - m$. At order 2 $D = K$ exactly; at
-order 4 (Forest-Ruth) $D - K = \mathrm{hstep}\,c$ with $c = (2D_1 - K_1) + (2D_2 -
-(K_1 + K_2)) = 5.55\times10^{-17}$ formed exactly from the Float64 coefficients
-(`_FR_DRIFT_MINUS_KICK`), which the 256-bit evaluation widens too: the rounded
-step lengths would otherwise carry $K_0\,\epsilon(\mathrm{hstep})$ into $p_x$.
-The design is the same in every step and depends on the element's parameters
-alone, so since plan step 9d it is formed once per element, at compile
+and $y' = y + p_y (1 + hx) C_1/p_{s,n}$ ($c, s = \cos\alpha, \sin\alpha$,
+$C_1 = s/h$, $p_{s,n}$ the particle's exit $p_s$; the second from $(1+hx')p_{s,n}
+= (1+hx)p_s$ for the particle and the design alike; the third from the drift's
+path $\ell = (1+p_z)(1+hx)C_1/p_{s,n}$, the horizontal chord
+$(1+hx)C_1/\cos(\varphi+\alpha)$ over the horizontal fraction of the momentum, and
+the design's $(1+hX)C_1/\cos(\theta+\alpha)$; $z$ loses $\ell - d$). The kick of
+the design is the body's FULL kick at its station, $\sin\theta' = \sin\theta -
+kF(X, 0)$ with $F$ the kick's $x$-force (the pure normal dipole's $(1+hX)K_0$,
+or the curved potential's $-\partial_x\Psi(X, 0)$, Section 4.4), so the
+departure's kick is $u' = u - k\,(F(X + \xi, y) - F(X, 0))$, formed without a
+term of the design's size: the pure normal dipole's is $-k\,h\xi K_0$ exactly
+(on this route a curved frame sends every other content to the curved potential,
+`_needs_curved_potential`; the compile asserts it), the potential's
+$\xi\,Q(x) + \sum_{k\ge1} y^k R_{x,k}(x)$ with $Q$ the synthetic division of
+the $y^0$ row's $x$-force at $X$ ($R_{x,0}(x) - R_{x,0}(X) = (x - X)Q(x)$, one
+descending loop), the $y$ rows unchanged (normal content kicks $p_y$ by nothing
+at $y = 0$; a skew content's $p_y$ kick at $y = 0$ is not taken into the design,
+which is planar, and stays in the departure as before).
+
+The design is the integrator's own trajectory of the on-axis particle through
+one body step, so it has no closed form: it is formed by running the step's own
+maps on that particle (`_dk_design`: the curved drift's formulas at $p_y = p_z =
+0$, the body's kick at $y = 0$), and it is the same in every step and depends on
+the element's parameters alone, so it is formed once per element, at compile
 (`_dk_body_design`), and stored on the runtime (`LatticeMagnet`'s `design`, a
-field of type `Nothing` on every magnet without a design), where the kernel had
-formed it per particle, element and turn (about 40 transcendental calls per
-element at order 4). For a Float32 or Float64 element (or a dual of one) it is
+field of type `Nothing` on every magnet without a design): the stations
+$(\sin\theta_k, \cos\theta_k, X_k, 1 + hX_k)$ after each kick, the base points of
+the next maps, and the step's end $(P_{\rm end}, X_{\rm end}, Z_{\rm end})$; the
+kernel ends the step at $p_x = P_{\rm end} + u$, $x = X_{\rm end} + \xi$, $z =
+Z_{\rm end} + \zeta$. For a Float32 or Float64 element (or a dual of one) it is
 formed in 256-bit BigFloat from the element's stored parameters (the step
-`hstep` as the kernel forms it in the element's type), the kernel's
+`hstep` as the kernel forms it in the element's type; the curved potential's table
+re-formed in that precision from the stored `kn`, `ks` and $h$, since the stored
+table's own rounding would enter the design's kicks first-order), the kernel's
 Float64-grade series replaced by series summed to the working precision or by
 closed forms where those do not cancel (`_ExactForms`), and each number rounded
-once; for every other number type (a 256-bit reference, a complex step) it is
-formed in that type with the kernel's own helpers, the values the kernel formed
-before. It is the exact design of the step's exact lengths, each drift turning
-by its exact $hd$: the kernel's drift turns the departure by $hd$ rounded in the
-element's type, an error carried only on the departure's small size, and the
-design restores the exact turn at every step; a design run through the
-kernel's rounded turns instead was itself the rounded map, its error coherent
-over steps and turns (three turns, $p_x$ 6.9 to 157 ulps of scale on a sector
-body at `nst = 3`, 8.2 to 2580 at order 4; plan step 9d unit SD).
-The design still takes only the kicks' constant $-kK_0$.
+once (a complex step of either in the complex of BigFloat: the design's end is a
+small difference of large terms, and a complex step formed in its own type read
+$10^{-13}$ of the largest derivative from the dual's); for a 256-bit reference it
+is formed in that type with the kernel's own helpers. It is the exact design of the
+step's exact lengths, each drift turning by its exact $hd$: the kernel's drift
+turns the departure by $hd$ rounded in the element's type, an error carried only
+on the departure's small size, and the design restores the exact turn at every
+step; a design run through the kernel's rounded turns instead was itself the
+rounded map, its error coherent over steps and turns (three turns, $p_x$ 6.9 to
+157 ulps of scale on a sector body at `nst = 3`, 8.2 to 2580 at order 4; plan
+step 9d unit SD). A rounded station costs only a second-order error (the
+departures' maps are exact differences of the step's maps at whatever base point
+they are handed, so a station enters as the point a difference is taken at); the
+end values enter first-order, each rounded once.
 
-The map is the old one in exact arithmetic: in 256 bits the composed and the
-plain body agree to $3\times10^{-43}$ of each coordinate's scale on every case
-measured (both orders, `nst` 1 to 4, faces, the curved potential, PTC's
-`sbend_m4_n2`) once `_curv_vers`'s Float64-grade series is replaced by its
-closed form; with the series as shipped, to its $u^{10}$ truncation, at most
-$2.4\times10^{-18}$ (suite: "The drift-kick body is the plain body's map in exact
-arithmetic, at both integrator orders"). Measured after, one pass, 2000
-particles, Float64 / Float32: the triage's instance $p_x$ 5.1 / 3.5 and $x$ 6.7 /
-6.7 ulps of scale; `nst = 1` 2.8 / 3.1 and 3.3 / 3.2; order 4, `nst = 3`, 5.7 / 6.7
-and 6.8 / 4.9; a combined-function bend ($k_1 = 0.3$) 3.0 / 2.9 and 5.2 / 9.5; every
-coordinate of every case within 9.5 ulps.
+Plan step 9b's design took only the kicks' constant $-kK_0$ and was formed in
+closed form from small terms ($\theta_{\rm end} = (h - K_0)D + K_0(D - K) +
+\sum_k\rho_k$, $\rho_k$ each kick's nonlinearity in angle, and $X_{\rm end}$ from the
+product of the kicks' scalings of $(1+hX)\cos\theta$;
+[`../history/design_signals_2026_12_10.md`](../history/design_signals_2026_12_10.md)).
+The kicks' $x$-linear terms at its stations, the gradient's $k_1X_k$ and the
+dipole's own $hX_kK_0$, stayed in the departure $u$. At order 2 the one kick's
+term does not cancel; under the Forest-Ruth integrator the three kicks ($1.35$,
+$-1.70$, $1.35$ of the step) make them of order $q = |g|\,|h|\,\mathrm{hstep}^3$
+each ($g = k_1 + hK_0$ the kick's $x$-gradient on the design) while their net is
+Forest-Ruth's quadrature of the integrator's own design excursion, thousands of
+times smaller ($1.15\times10^{-3}$, $-2.31\times10^{-3}$, $1.15\times10^{-3}$, net
+$-4.1\times10^{-7}$ at angle 0.1, $k_1 = 1$, `nst = 3`), so $u$ rounded at their
+$\epsilon$: category B, three turns on the point's 400 particles 474 / 413 ulps of
+$p_x$'s scale from the 256-bit result there (Float64 / Float32), 3760 / 3590 at
+angle 1.2, `nst = 6`, $k_1 = 3$, and CPU against CUDA up to 4980.5 / 5411.5 (plan
+step 9b fix unit FXR, the review's lead R1-2). The net has no closed form from
+small quantities (evaluated in the precision from the stations it is itself 89 /
+160 ulps of a $p_x$ of $4.25\times10^{-5}$ per step from its exact value), which
+is why the full-kick design is formed numerically in extended precision rather
+than composed in the kernel.
+
+The map is the old one in exact arithmetic: in 256 bits the composed body and
+the plain body (the same fields through `_body_step` and `_step_kick`) agree to
+the series they evaluate differently, at most $3.7\times10^{-20}$ of a
+coordinate's scale over three turns (a pure dipole at 0.6 rad per step; below
+$4\times10^{-22}$ wherever the drift turns less than 0.1 rad), and the
+phase-1 probe of plan step 9d unit O4 holds the full-kick body equal to the
+constant-only one to $10^{-71}$ .. $1.6\times10^{-27}$ of scale with `_curv_vers`
+and `_curv_sin` in closed form for BigFloat (17 instances: $L < 0$, both orders,
+the window's edges $K_0 = h/2$ and $3h/2$, a curved quadrupole, a curved multipole
+through the potential, $k_2 = 20$, a skew gradient, faces with FINT, a pure dipole
+at 0.6 rad per step; suite: "The drift-kick body is the plain body's map in exact
+arithmetic, at both integrator orders").
+
+Measured (unit O4, the class point's 400 particles, CPU, each coordinate in ulps
+of its scale from the 256-bit result): one pass, fix unit FXR's grid of 118
+order-4 instances (angle 0.03 to 1.2 per pass, `nst` 1 to 6, $k_1$ $-3$ to 3 and
+$k_2$ 5 to 20, $q \le 0.25$, $|g|\,\mathrm{hstep}^2 \le 1$) every instance within
+67 in both precisions where the constant-only design read up to 853; the review's
+instance $p_x$ 6.3 / 7.2 (112 / 192 before); unit DK's order-2 cases unchanged
+(within 10). Over three turns the grid's worst (angle 1.2, `nst` 6, $k_1 = 3$) is
+770 / 1161 (3763 / 3590 before), the review's instance 56 / 55 (474 / 413), a pure
+dipole at 0.6 rad per step $z$ 92 / 140 (120 / 342). What three turns leave above
+64 is not a design term: the point's beam collapses in scale at its third turn
+(at the grid's worst $p_x$'s scale falls from $1.7\times10^{-3}$ to
+$4.4\times10^{-5}$ while the absolute error stays $5\times10^{-18}$), and no kernel
+that holds the state in its precision between body steps can do better there: the
+256-bit body with the state rounded to the precision after every step is itself
+132 / 135 ulps from exact at the grid's worst, 263 / 302 on an order-2 twin (unit
+O4's floor probe; the composed body is 2.4 to 4 times above the floor of rounding
+only its six departures after every sub-map). The envelope of the exact map
+under one-ulp perturbations of the state at every turn boundary (not only the
+input's) reads 13.5 to 58.5 on exactly those instances, and every grid instance
+is within 64 times it.
 
 The route is decided at compile (`_dk_route`, the `BEND = :drift_kick` type
 parameter of `LatticeMagnet`): a curved frame, no dipole in the exact map, a
-normal dipole in the kick with $|h - K_0| \le |h|/2$, and a design that exists
-(every $|\sin\theta| < 1$ after a kick, every drift's design exit forward). Outside
+normal dipole in the kick with $|h - K_0| \le |h|/2$, and a design that exists:
+the full-kick design's particle, which is the on-axis particle, survives the step
+(every $|p_x| < 1$ after a kick, every drift's exit forward; since plan step 9d
+read on the full kick, so a pure dipole of 1.6 rad in one step, whose constant-only
+design existed while its on-axis particle died, keeps the plain body). Outside
 the $K_0$ window the plain body's $p_x$ is of the size of $(h - K_0)L$ and it is
-accurate (5.8 ulps at $h = 0.1$, $K_0 = 0.0499$), while the composed design's
-$1/h$ would grow as $h$ falls below $K_0$ (10200 ulps of $x$'s scale at $h =
-10^{-6}$, $K_0 = 0.1$); a straight frame turns nothing; a curved drift or a curved
-quadrupole without $K_0$ turns $p_x$ by $\sin\alpha$ for real. Those keep their
-kernels bit for bit (`validation/lattice_magnet_fingerprint.jl`: every case but
-the drift-kick bends and the fused line that holds one).
+accurate (5.8 ulps at $h = 0.1$, $K_0 = 0.0499$); plan step 9b set the window
+where its closed-form design's $1/h$ grew (10200 ulps of $x$'s scale at $h =
+10^{-6}$, $K_0 = 0.1$); the formed design has no $1/h$, but the window is kept as
+measured. A straight frame turns nothing; a curved drift or a curved quadrupole
+without $K_0$ turns $p_x$ by $\sin\alpha$ for real. Those keep their kernels bit
+for bit (`validation/lattice_magnet_fingerprint.jl`: every case but the
+drift-kick bends and the fused line that holds one).
 
-The remainder under the Forest-Ruth integrator (plan step 9b fix unit FXR, the
-review's lead R1-2). The design takes only the kicks' constant $-kK_0$; the
-kicks' $x$-linear terms at the design's stations $X_k$, the gradient's $k_1X_k$
-and the dipole's own $hX_kK_0$, stay in the departure $u$. At order 2 the one
-kick's term does not cancel. At order 4 the three kicks ($1.35$, $-1.70$, $1.35$
-of the step) make them of order $q=|g|\,|h|\,\mathrm{hstep}^3$ each
-($g=k_1+hK_0$ the kick's $x$-gradient on the design) while their net is
-Forest-Ruth's quadrature of the integrator's own design excursion, thousands of
-times smaller: $1.15\times10^{-3}$, $-2.31\times10^{-3}$, $1.15\times10^{-3}$,
-net $-4.1\times10^{-7}$ at angle 0.1, $k_1=1$, `nst = 3`. So $u$ rounds at their
-$\epsilon$: three turns on the point's 400 particles, 474 / 413 ulps of $p_x$'s
-scale from the 256-bit result there (Float64 / Float32, envX 1.26), 3760 / 3590
-at angle 1.2, `nst = 6`, $k_1=3$, a pure dipole at 0.6 rad per step 120 / 342 in
-$z$; 10 to 25 times closer than the plain body (85400 / 67400 at the second),
-and the second's `:exact` twin 223 / 334 (CPU against CUDA, the `:exact` twins of
-the worst instances read 29 to 110 ulps, the drift-kick bodies up to 5412). It is not removed in the kernel: the net has no
-closed form from small quantities, and evaluated in the precision from the
-design's stations (the most a design that absorbed the terms could do) it is
-itself 89 / 160 ulps of a $p_x$ of $4.25\times10^{-5}$ per step from its exact
-value, so the rounding would move from $u$ into $\theta_{\rm end}$; a design
-formed at compile in extended precision, with the departure's kick as a divided
-difference, would remove it: plan step 9d forms the design at compile in
-extended precision, but while it carries the kicks' constant only the remainder
-stays (the review's instance, three turns: $p_x$ 419 to 448 ulps of scale from
-exact, $x$ 93 to 52); the kick at the stations is the open item (Section 8). Its
-cross-backend class is a regime of its own (`_DK_ORDER4_BOUND`), measured where
-the kick is the dipole and a normal gradient, $q\le0.25$ rad per step,
-$|g|\,\mathrm{hstep}^2\le1$ and the frame turns at most 1.2 rad per pass,
-UNMEASURED beyond; above $q\approx0.25$ the point's beam dies within three turns
-on the plain body as on the composed one (at 0.8 rad in one step, a pure dipole,
-on the first pass), where the `:exact` model keeps it. Two edges since the
-second review pass (fix unit FXR, leads R2-1 and R2-5). A skew gradient, a skew
-dipole or a sextupole and beyond put their own design terms into $y$, $p_y$ and
-the feed-down at the stations, which $g$ does not read; there the beam dies at
-large steps ($k_2=100$ at 0.4 rad per step, an octupole) or the drift-kick map
-turns sensitive where the `:exact` one is not ($k_{1s}=6$ at 0.033 rad per step:
-envX 109 against 1.0), so any such content is UNMEASURED. And the dipole alone
-keeps the curved body's 128 up to 0.07 rad per body step ($|h|$ times
-$D_1\,\mathrm{hstep}$), where its design term $h^3\mathrm{hstep}^3$ is inert
-(every such pure dipole within 18 ulps of scale CPU against CUDA on the grid,
-23 at the edge on 10000 particles); a normal
-gradient takes the regime's bound at any strength, no lower gradient edge
-keeping the grid within 32 (four times which is 128).
+The cross-backend class under the Forest-Ruth integrator is a regime of its own
+(`_DK_ORDER4_BOUND`), measured where the kick is the dipole and a normal
+gradient, $q \le 0.25$ rad per step, $|g|\,\mathrm{hstep}^2 \le 1$ and the frame
+turns at most 1.2 rad per pass, UNMEASURED beyond; above $q \approx 0.25$ the
+point's beam dies within three turns (at 0.8 rad in one step, a pure dipole, on
+the first pass), where the `:exact` model keeps it, and the compile warns
+(`_warn_dk_large_step`); an order-4 magnet in the window whose full-kick
+design does not exist compiles to the plain body, which kills the design's own
+particle, the on-axis one, too, and is UNMEASURED as well (`_dk_design_dies`). With the full-kick design (plan step 9d unit O4) CPU
+against CUDA on fix unit FXR's grid and the regime table's rows, at 400, 1024,
+2000 and 10000 particles, every instance alive, reads at most 1216 ulps of
+scale in Float64 and 960 in Float32 (the grid's worst, the point's third-turn
+collapse above; 4980.5 / 5411.5 under the constant-only design), the review's
+instance 67 / 88.5 (390 / 452), so the bound is 8192 / 4096 (32768 before); the
+curved body's 128 is not reached there, for the floor reason above. A skew
+gradient, a skew dipole or a sextupole and beyond stay UNMEASURED (fix unit FXR,
+lead R2-1): the full-kick design carries a normal sextupole's design terms (the
+grid's $k_2$ 5 and 20 instances read at most 31 CPU against CUDA), but a skew
+content's $p_y$ kick at the station stays in the departure (the design is planar;
+$y$ 112 / 187 ulps of scale from exact on the skew row over three turns), and no
+$k_2$ grid with its survival has been run. The dipole alone keeps the curved
+body's 128 up to 0.07 rad per body step ($|h|$ times $D_1\,\mathrm{hstep}$; every
+such pure dipole within 20 ulps of scale CPU against CUDA on the grid); above it
+the pure dipoles at 1.2 rad per pass read up to 58 / 54 (0.135 rad per body step)
+and 88 / 106 in $z$ (0.405), so they keep the regime's bound, and a normal
+gradient takes it at any strength.
 
 ## 6. Fringe fields, as PTC implements them
 
@@ -1771,18 +1807,19 @@ Two practical points for the contract:
   measured is within 9.5 ulps of scale since (integrator order 2, and order 4
   without a gradient at 0.033 rad per step), the map unchanged in exact
   arithmetic. Not under the Forest-Ruth integrator with a gradient or a large
-  turn per step: the open item below.
-- Open (plan step 9b fix unit FXR, the review's lead R1-2; Section 5.4, last
-  paragraph): the drift-kick body under the Forest-Ruth integrator keeps the
-  kicks' design terms in its departure, category B (474 ulps of $p_x$'s scale
-  from exact at angle 0.1, $k_1=1$, `nst = 3`; 3760 at angle 1.2, $k_1=3$,
-  `nst = 6`), 10 to 25 times closer than before plan step 9b. Its class is a
-  regime of its own with a measured bound, on the dipole and a normal gradient
-  (skew and higher-order content UNMEASURED); the dipole alone up to 0.07 rad
-  per body step keeps the curved body's class. The cure is a design formed at
-  compile in extended precision that carries the kicks' $x$-linear terms at its
-  stations: plan step 9d forms and stores the design at compile in 256 bits
-  (Section 5.4), with the kicks' constant only, which leaves the remainder.
+  turn per step until plan step 9d: the item below.
+- Resolved (plan step 9d unit O4; plan step 9b fix unit FXR, the review's lead
+  R1-2; Section 5.4): the drift-kick body under the Forest-Ruth integrator kept
+  the kicks' design terms in its departure, category B (474 ulps of $p_x$'s
+  scale from exact at angle 0.1, $k_1=1$, `nst = 3`; 3760 at angle 1.2, $k_1=3$,
+  `nst = 6`; CPU against CUDA up to 5411.5, a regime bound of 32768). Its design
+  now takes the full kick at its stations, formed at compile in 256 bits, and the
+  departure's kicks are divided differences: one pass, every instance of the
+  grid within 67 ulps of scale of exact; three turns 56 and 770 at the two
+  instances above, where the point's beam collapses in scale at its third turn and
+  a kernel holding its state in the precision has a floor of 132; the regime's
+  bound 8192 / 4096. Skew content (its $p_y$ kick at the station, outside the
+  planar design) and sextupoles and beyond stay UNMEASURED.
 - Resolved (plan step 9b, unit WB, 2026-12-09; Section 5.2, "Resolved, the
   weak bend": the excess is formed from the in-plane chord, with no $1/b_0$).
   A weak sector bend's path-length excess lost digits as $1/b_0$ (measured

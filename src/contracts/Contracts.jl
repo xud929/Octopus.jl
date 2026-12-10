@@ -2232,7 +2232,12 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         # measured grid's worst (k1 3, nst 6, at the 1.2 rad per pass edge), a pure dipole at 0.6 rad per step (z 176
         # against 128 in Float64), and each side of the three edges of its range (`_ROUNDING_EDGE_DK_DESIGN_TERM`,
         # `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`), built from the constants with a relative margin
-        # of 1e-6 inside and 1e-5 outside (the guard reads a product of the precision's fields).
+        # of 1e-6 inside and 1e-5 outside (the guard reads a product of the precision's fields). Plan step 9d unit O4:
+        # the design takes the full kick, so the kicks' design terms no longer round in the departure; the rows read
+        # (CPU-CUDA, every count, Float64 / Float32) the review's instance 67 / 88.5, k1 0.3 11 / 11, the grid's worst
+        # row 1136 / 960 (the point's third-turn scale collapse, where no kernel holding its state in the precision
+        # reaches 128), the pure dipole at 0.6 rad per step z 88 / 100, each edge's inside row at most 59, the regime's
+        # bound now 8192 / 4096 (`_DK_ORDER4_BOUND`, `_DK_ORDER4_WHY`).
         ("drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick),
          (:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :inside)),
         # the second review pass (R2-1): content beyond the dipole and a normal gradient is UNMEASURED: a skew

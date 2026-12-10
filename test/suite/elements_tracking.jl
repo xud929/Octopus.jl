@@ -6389,44 +6389,53 @@ end
     @test route(MultipoleSpec(L=1.0, h=0.1, kn=(0.15,), nst=4)) === :drift_kick
     @test route(MultipoleSpec(L=1.0, h=0.1, kn=(0.15 * (1 + 1.0e-6),), nst=4)) === false
     @test route(MultipoleSpec(L=1.0, h=0.1, kn=(-0.1,), nst=4)) === false
-    # a design that does not exist (the kick turns the design past the plane: sin(1.2) - 2.4 < -1) keeps the
-    # plain body, whose on-axis particle dies; where the design exists and the particle's own kick turns it
-    # past the plane (angle 1.6 in one step), the composed body kills it as the plain one did
-    @test !O._dk_design_exists(2.4, 2.4, 1.0, 1, 2) && O._dk_design_exists(1.6, 1.6, 1.0, 1, 2)
+    # a design that does not exist keeps the plain body, whose on-axis particle dies. Plan step 9d unit O4 (a
+    # deliberate update): the existence is read on the FULL-kick design, the step's own maps on the on-axis
+    # particle (so it takes the kick's content, here a pure dipole `kn = (K0,)`): the kick `(1 + h X) K0` at
+    # the design's X turns it past the plane at 2.4 rad in one step (as the constant-only design did) and now at
+    # 1.6 rad too (X = 0.27 after the first half step, the kick 2.3 against sin(0.8) = 0.72), where the
+    # constant-only design existed and the composed body killed the on-axis particle as the plain one does; the
+    # design particle IS the on-axis particle, so a design that exists keeps it alive (1.0 rad in one step)
+    @test !O._dk_design_exists(2.4, (2.4,), (0.0,), (), 1.0, 1, 2) && !O._dk_design_exists(1.6, (1.6,), (0.0,), (), 1.0, 1, 2)
+    @test O._dk_design_exists(1.0, (1.0,), (0.0,), (), 1.0, 1, 2)
     infeasible = compile_runtime(SBendSpec(L=1.0, angle=2.4, nst=1, bend_model=:drift_kick))
     @test typeof(infeasible).parameters[9] === false && all(isnan, infeasible(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
     steep = compile_runtime(SBendSpec(L=1.0, angle=1.6, nst=1, bend_model=:drift_kick))
-    @test typeof(steep).parameters[9] === :drift_kick && all(isnan, steep(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+    @test typeof(steep).parameters[9] === false && all(isnan, steep(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+    feasible = compile_runtime(SBendSpec(L=1.0, angle=1.0, nst=1, bend_model=:drift_kick))
+    @test typeof(feasible).parameters[9] === :drift_kick && all(isfinite, feasible(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
     # the class reads the body's curvature, the same on both routes
     cls(spec) = O._cross_backend_rounding(compile_runtime(spec))
     @test cls(SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)).regime ==
           cls(SBendSpec(L=1.0, angle=0.1, nst=4)).regime
 end
-@testset "The drift-kick body under the Forest-Ruth integrator is held at its measured distance from its 256-bit result (plan step 9b fix unit FXR, R1-2)" begin
-    # The review's lead R1-2: the drift-kick body's design (`_dk_design`) takes only the kicks' constant
-    # `-k K0`; at integrator order 4 the kicks' x-linear terms at the design's stations X_k (the gradient's
-    # `k1 X_k` and the dipole's `h X_k K0`, `_dk_kick_design_gradient`) stay in the departure, and Forest-Ruth's
-    # kicks (1.35, -1.70, 1.35 of the step) make them O(1e-3) each with a net 5570 times smaller (k1 1.0,
-    # nst 3: 1.15e-3, -2.31e-3, 1.15e-3, net -4.1e-7), so the departure rounds at eps(1e-3) against a px of
-    # 4e-5. Not fixed in the kernel: the net is the Forest-Ruth quadrature of the integrator's own design
-    # excursion, which has no closed form from small quantities, and the net evaluated in the precision from
-    # the design's stations is itself 89 / 160 ulps of that px scale from exact (Float64 / Float32; 164 / 392
-    # at nst 2), so a design that absorbed the terms would carry the same rounding into theta_end; a design
-    # formed at compile in extended precision would not, and is the owner's question (fix unit FXR's report).
-    # This testset holds the remainder at its size, one pass of the point's first 400 particles, each arm
-    # against the 256-bit evaluation of the same instance, every coordinate in ulps of its scale; the bound is
-    # four times the worst arm, rounded up to a power of two, per case. The class is a regime of its own
-    # (`_ROUNDING_EDGE_DK_DESIGN_TERM`). Measured on c9d57f8's kernels (fix unit FXR, RTX 4500 Ada), CPU / CUDA in
-    # Float64; Float32: k1 0.3 59.8 / 55.9; 104 / 102 (bounds 256; 512), k1 1.0 at nst 3 112 / 112; 192 / 196
-    # (512; 1024), at nst 2 56.2 / 54.7; 86.1 / 84.0 (256; 512), the pure dipole 17.3 / 13.9; 25.0 / 22.4 (128;
-    # 128). For contrast, the same bodies' `:exact` twins and order 2 read under 8, unit DK's cases under 8.
+@testset "The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)" begin
+    # The review's lead R1-2 (plan step 9b): the drift-kick body's design took only the kicks' constant `-k K0`,
+    # so at integrator order 4 the kicks' x-linear terms at the design's stations X_k (the gradient's `k1 X_k`,
+    # the dipole's `h X_k K0`) stayed in the departure, O(1e-3) each with a net 5570 times smaller (k1 1.0, nst
+    # 3), and the departure rounded at eps(1e-3) against a px of 4e-5. Fix unit FXR held that remainder at its
+    # size here (plan step 9b). Plan step 9d unit O4 cures it: the design takes the FULL kick at its stations,
+    # formed at compile in 256 bits (`_dk_body_design`, `_dk_design`), and the departure's kicks are divided
+    # differences (`_dk_kick`, `_dk_curved_kick`), so no design-sized term enters `u`; z is a departure too
+    # (`_dk_drift`). This testset now holds the body NEAR its 256-bit result: one pass of the point's first 400
+    # particles, each arm (the CPU; CUDA where a device is visible, through `track!`) against the 256-bit
+    # evaluation of the same instance (the precision's element widened), every coordinate in ulps of its scale;
+    # the bound per case is four times its worst arm over both precisions, rounded up to a power of two. Measured
+    # (unit O4, RTX 4500 Ada; Float64 CPU / CUDA, Float32 CPU / CUDA): k1 0.3 6.8 / 7.8, 8.4 / 7.6 (bound 64), k1
+    # 1.0 at nst 3 7.8 / 7.0, 8.0 / 6.4 (32), at nst 2 5.6 / 5.2, 5.0 / 5.1 (32), the pure dipole at 0.6 rad per
+    # step 3.6 / 4.0, 6.9 / 5.8 (32), k1 3 at nst 6 and 1.2 rad per pass (the grid's worst before) 11.3 / 12.0,
+    # 16.8 / 12.6 (128), a curved multipole kn (0.1, 1, 5) 4.5 / 4.4, 8.2 / 6.8 (64). Red on 11fcb09 (the
+    # constant-only design; the CPU arms, 7 of 12 beyond their bounds): k1 1.0 at nst 3 76 / 166, at nst 2 55 /
+    # 86, k1 0.3 88 (Float32), the curved multipole 66 / 140.
     O = Octopus
     cases = (("k1 0.3, nst 3", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4, bend_model=:drift_kick)),
              ("k1 1.0, nst 3", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick)),
              ("k1 1.0, nst 2", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=2, integrator_order=4, bend_model=:drift_kick)),
-             ("a pure dipole, 0.6 rad per step", SBendSpec(L=1.0, angle=1.2, nst=2, integrator_order=4, bend_model=:drift_kick)))
-    bounds = Dict("k1 0.3, nst 3" => (256, 512), "k1 1.0, nst 3" => (512, 1024), "k1 1.0, nst 2" => (256, 512),
-                  "a pure dipole, 0.6 rad per step" => (128, 128))
+             ("a pure dipole, 0.6 rad per step", SBendSpec(L=1.0, angle=1.2, nst=2, integrator_order=4, bend_model=:drift_kick)),
+             ("k1 3, nst 6, 1.2 rad per pass", SBendSpec(L=1.0, angle=1.2, k1=3.0, nst=6, integrator_order=4, bend_model=:drift_kick)),
+             ("a curved multipole kn (0.1, 1, 5)", MultipoleSpec(L=1.0, h=0.1, kn=(0.1, 1.0, 5.0), nst=3, integrator_order=4)))
+    bounds = Dict("k1 0.3, nst 3" => 64, "k1 1.0, nst 3" => 32, "k1 1.0, nst 2" => 32, "a pure dipole, 0.6 rad per step" => 32,
+                  "k1 3, nst 6, 1.2 rad per pass" => 128, "a curved multipole kn (0.1, 1, 5)" => 64)
     gpu = O._HAS_CUDA && O.CUDA.functional()
     setprecision(BigFloat, 256) do
         npart = 400
@@ -6454,7 +6463,7 @@ end
                 end
                 get(ENV, "OCTOPUS_DK_PRINT", "") == "1" && println("DK4-MEASURE ", label, " ", T, " ", arm, " ", round(ulps; sigdigits=3))
                 @testset let case = label, T = T, arm = arm, ulps = ulps
-                    @test ulps <= bounds[label][T === Float64 ? 1 : 2]
+                    @test ulps <= bounds[label]
                 end
             end
         end
@@ -6507,9 +6516,29 @@ end
                           ("an octupole (the beam dies)", dk(angle=1.2, nst=2, kn=(0.0, 0.0, 0.0, 2000.0))),
                           ("a pure dipole with a sextupole at 0.0225 rad per body step", dk(angle=0.1, k2=0.5, nst=3)))
         c = cls(spec)
+        # plan step 9d unit O4 (a deliberate update): the route's existence is read on the full-kick design,
+        # whose particle the octupole of 2000 turns past the plane at 0.6 rad per step, so that magnet compiles
+        # to the plain body, which kills its on-axis particle too: still UNMEASURED (`_dk_design_dies`)
+        route = label == "an octupole (the beam dies)" ? false : :drift_kick
         @testset let case = label
-            @test typeof(compile_runtime(spec)).parameters[9] === :drift_kick
+            @test typeof(compile_runtime(spec)).parameters[9] === route
             @test !c.measured
+            @test route !== false || (O._dk_design_dies(compile_runtime(spec)) && occursin("beyond its measured range", c.regime))
+        end
+    end
+    # an order-4 magnet in the window whose full-kick design does not exist compiles to the plain body, whose
+    # on-axis particle dies as the design's does: the drift-kick body's UNMEASURED class (plan step 9d unit O4;
+    # until then such a magnet whose constant-only design existed took the drift-kick body and the regime's bound,
+    # its beam dead: FXR's 0.8 rad in one step), while one whose design exists keeps its measured class
+    for (label, spec, dies) in (("0.8 rad in one step", dk(angle=0.8, nst=1), true),
+                                ("an octupole of 2000 at 0.6 rad per step", dk(angle=1.2, nst=2, kn=(0.0, 0.0, 0.0, 2000.0)), true),
+                                ("0.8 rad in two steps", dk(angle=0.8, nst=2), false))
+        op = compile_runtime(spec)
+        c = cls(spec)
+        @testset let case = label
+            @test (typeof(op).parameters[9] === false) == dies && O._dk_design_dies(op) == dies
+            @test c.measured == !dies
+            @test !dies || occursin("beyond its measured range", c.regime)
         end
     end
     # the turn edge from its constant, both sides (the table's rows), in both precisions
@@ -6643,7 +6672,11 @@ end
     # by its exact `h d`); every stored number equals the oracle rounded once to T (an
     # exact zero within 2^-300), at every step length the kernel takes (the whole length of a pure bend, order
     # 2's half step, order 4's `_FR_D1` and backward `_FR_D2` of the step), in both precisions. Red on 53aa7dc:
-    # no design is stored (`LatticeMagnet` has no tenth type parameter).
+    # no design is stored (`LatticeMagnet` has no tenth type parameter). Plan step 9d unit O4 (a deliberate
+    # update of this testset): the drift-kick design takes the FULL kick at its stations and stores the design's
+    # z at the step's end (`Z_end`), so its oracle does too; red on 11fcb09, whose design took the kicks'
+    # constant only (every station after the first kick and P_end, X_end of the gradient and curved-potential
+    # cases differ, and the design held no Z_end).
     O = Octopus
     once(v, x, ::Type{T}) where {T} = T(x) == v || abs(BigFloat(v) - x) < big(2.0)^-300
     bend_oracle(h, b0, d) = begin
@@ -6662,27 +6695,35 @@ end
          cr=sgn * sqrt(C1^2 + C2^2), sr=iszero(u) ? one(u) : sin(u / 2) / (u / 2))
     end
     # the drift-kick design: the step of `hstep = L / nst` (in T, as the kernel forms it), its drifts and kicks
-    # the exact multiples of it, each drift turning by its exact `h d`
+    # the exact multiples of it, each drift turning by its exact `h d`, each kick the FULL kick at the design's
+    # x (plan step 9d unit O4: the pure dipole's `(1 + h X) K0`, the curved potential's x-force at y = 0, its
+    # table formed in the oracle's precision from the element's kn, ks and h), the design's z losing each
+    # drift's path over its arc, `(1 + h X) sin(h d) / (h cos(theta'))  - d`
     dk_oracle(op, order) = begin
         hstep = big(op.L / op.nst)
         D1, D2, K1, K2 = big(O._FR_D1), big(O._FR_D2), big(O._FR_K1), big(O._FR_K2)
         seq = order == 2 ? ((:d, hstep / 2), (:k, hstep), (:d, hstep / 2)) :
               ((:d, D1 * hstep), (:k, K1 * hstep), (:d, D2 * hstep), (:k, K2 * hstep), (:d, D2 * hstep),
                (:k, K1 * hstep), (:d, D1 * hstep))
-        h, K0 = big(op.h), big(O._dk_dipole(op.kn, op.psi))
-        theta, X = zero(h), zero(h)
+        h, kn, ks = big(op.h), big.(op.kn), big.(op.ks)
+        M = isempty(op.psi) ? 0 : isqrt(length(op.psi)) - 1   # the table holds (M + 1)^2 coefficients
+        psi = M == 0 ? () : O._curved_potential_coeffs(BigFloat, kn, ks, h, M)
+        force(X) = M == 0 ? (1 + h * X) * kn[1] : -sum(j * psi[j + 1] * X^(j - 1) for j in 1:M)
+        theta, X, Z = zero(h), zero(h), zero(h)
         st = []
         for (i, (what, len)) in enumerate(seq)
             if what === :d
-                i > 1 && push!(st, (sin(theta), cos(theta), X, 1 + h * X))
                 J = (1 + h * X) * cos(theta)          # a drift conserves (1 + h X) cos(theta)
+                l = (1 + h * X) * sin(h * len) / (h * cos(theta + h * len))
                 theta += h * len
                 X = (J / cos(theta) - 1) / h
+                Z -= l - len
             else
-                theta = asin(sin(theta) - len * K0)
+                theta = asin(sin(theta) - len * force(X))
+                push!(st, (sin(theta), cos(theta), X, 1 + h * X))
             end
         end
-        return Tuple(st), sin(theta), X
+        return Tuple(st), sin(theta), X, Z
     end
     bends = (("a pure sector bend, one step", SBendSpec(L=1.0, angle=0.1, nst=4)),
              ("order 2, nst 3, k1", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3)),
@@ -6728,14 +6769,17 @@ end
             ok = P[9] === :drift_kick && isbitstype(P[10])
             bad = String[]
             if ok
-                st, pend, xend = op.design
-                rst, rpend, rxend = dk_oracle(op, P[4])
+                st, pend, xend = op.design[1], op.design[2], op.design[3]
+                rst, rpend, rxend, rzend = dk_oracle(op, P[4])
+                length(op.design) == 4 || push!(bad, "no Z_end stored")
                 ok = length(st) == length(rst) == (P[4] == 2 ? 1 : 3)
                 for (k, (a, b)) in enumerate(zip(st, rst)), j in 1:4
                     once(a[j], b[j], T) || push!(bad, "station $(k)[$(j)] stored $(a[j]), exact $(Float64(b[j]))")
                 end
                 once(pend, rpend, T) || push!(bad, "P_end stored $(pend), exact $(Float64(rpend))")
                 once(xend, rxend, T) || push!(bad, "X_end stored $(xend), exact $(Float64(rxend))")
+                length(op.design) == 4 && (once(op.design[4], rzend, T) ||
+                                           push!(bad, "Z_end stored $(op.design[4]), exact $(Float64(rzend))"))
             end
             @testset let case = label, T = T, bad = bad
                 @test ok
