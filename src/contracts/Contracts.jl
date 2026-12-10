@@ -374,7 +374,8 @@ child cannot load the extension and the leg fails with its output -- and each
 child writes the beams gathered onto rank 0 and the luminosity series to a file
 this process reads. With `mpiexec = nothing` the result is `:skipped`, naming
 what was not exercised; an unrun leg is never reported as a pass. A child that
-blocks is killed after `timeout` seconds and reported as a failure.
+blocks is killed after `timeout` seconds -- SIGKILL to the launcher and its
+ranks, never SIGTERM (`_wait_or_kill`) -- and reported as a failure.
 
 Which fields reach the legs is DERIVED, not listed (2026-10-18 audit, F-53):
 every field not in `_MPI_PIC_CONTRACT_OWN_FIELDS` (the launch and tolerance
@@ -3665,8 +3666,107 @@ function _mpi_pic_contract_spec(args)
 end
 
 """
+    _wait_or_kill(proc, limit; grace=30.0) -> NamedTuple
+
+The one bounded wait on a launched process (CI run 522, plan step 9b): wait
+for `proc` -- its exit and the copy of its output into the caller's buffer,
+what `wait(proc)` waits for -- at most `limit` seconds. Past the bound, SIGKILL
+to the launcher and to every descendant it has at that moment (read from
+`/proc` by parent id, the tree taken before the launcher dies, since its
+children are re-parented after: MPICH's hydra starts its proxy and the ranks in
+sessions of their own, so a signal to the launcher's process group would miss
+them), then at most `grace` seconds more for the output copy. Never SIGTERM:
+Julia's first SIGTERM is a graceful exit that runs the exit hooks and can stall
+(docs/experiences.md), and a bound reached through it does not bound. Returns
+`(; ok, killed, ended, seconds, stopped, message)`: `ok` the process exited 0
+within the bound; `killed` the bound passed and the SIGKILLs were sent;
+`ended` the wait completed (false only when something outside the tree still
+holds the output after `grace`: the caller must not call `wait`/`success` on
+`proc` then, which would block, and reads `ok` instead); `stopped` how many
+processes the SIGKILL reached; `message` empty, or the loud line a caller
+reports ("killed by the watchdog after N s ..."). Off Linux the tree is the
+launcher alone. The suite reaches it through `wait_or_kill`
+(test/suite/common.jl); a tripwire in test/suite/core.jl fails any `Timer`
+callback that sends a process SIGTERM.
+"""
+function _wait_or_kill(proc::Base.Process, limit::Real; grace::Real=30.0)
+    t0 = time()
+    finished = Ref(false)
+    done = Base.Event(true)
+    @async begin
+        try
+            wait(proc)
+        catch
+        end
+        finished[] = true
+        notify(done)
+    end
+    timer = Timer(_ -> notify(done), limit)
+    wait(done)
+    close(timer)
+    killed = !finished[]
+    stopped = 0
+    if killed
+        root = try
+            process_running(proc) ? Int(getpid(proc)) : 0
+        catch
+            0
+        end
+        tree = root > 0 ? vcat(root, _process_descendants(root)) : Int[]
+        for pid in tree
+            ccall(:kill, Cint, (Cint, Cint), pid, Base.SIGKILL) == 0 && (stopped += 1)
+        end
+        process_running(proc) && kill(proc, Base.SIGKILL)
+        if !finished[]
+            settle = Timer(_ -> notify(done), grace)
+            wait(done)
+            close(settle)
+        end
+    end
+    seconds = time() - t0
+    ok = !killed && finished[] && proc.exitcode == 0 && proc.termsignal == 0
+    message = !killed ? "" :
+        string("killed by the watchdog after ", limit, " s (SIGKILL to the launcher and ", max(stopped - 1, 0),
+               " descendant(s))", finished[] ? "" :
+               string("; its output was still held open ", grace, " s later, by a process outside the launcher's tree"))
+    return (; ok, killed, ended=finished[], seconds, stopped, message)
+end
+
+# Every descendant of process `root` now, by parent id from /proc (Linux); empty elsewhere.
+function _process_descendants(root::Integer)
+    isdir("/proc") || return Int[]
+    children = Dict{Int,Vector{Int}}()
+    for entry in readdir("/proc")
+        all(isdigit, entry) || continue
+        stat = try
+            read(joinpath("/proc", entry, "stat"), String)
+        catch
+            continue
+        end
+        close_paren = findlast(')', stat)
+        close_paren === nothing && continue
+        fields = split(stat[close_paren+1:end])
+        length(fields) >= 2 || continue
+        ppid = tryparse(Int, fields[2])
+        ppid === nothing || push!(get!(children, ppid, Int[]), parse(Int, entry))
+    end
+    found = Int[]
+    frontier = [Int(root)]
+    while !isempty(frontier)
+        for child in get(children, pop!(frontier), Int[])
+            child in found && continue
+            push!(found, child)
+            push!(frontier, child)
+        end
+    end
+    return found
+end
+
+"""
 Run one MPI leg: launch the child at `ranks` ranks under the launcher, bounded
-by the contract's `timeout`, and return `(ok, output)`.
+by the contract's `timeout` (`_wait_or_kill`: SIGKILL to the launcher and its
+ranks past it), and return `(ok, output)`; a killed leg's output ends with the
+watchdog's line.
 """
 function _mpi_pic_contract_launch(c::StrongStrongPICMultiProcessConsistencyContract,
                                   ranks::Int, out::AbstractString)
@@ -3680,12 +3780,9 @@ function _mpi_pic_contract_launch(c::StrongStrongPICMultiProcessConsistencyContr
     cmd = addenv(cmd, env...)
     buffer = IOBuffer()
     proc = run(pipeline(cmd; stdout=buffer, stderr=buffer); wait=false)
-    watchdog = Timer(c.timeout) do _
-        process_running(proc) && kill(proc)
-    end
-    wait(proc)
-    close(watchdog)
-    return success(proc), String(take!(buffer))
+    w = _wait_or_kill(proc, c.timeout)
+    output = String(take!(buffer))
+    return w.ok, w.killed ? string(output, "\n", w.message) : output
 end
 
 function _mpi_pic_contract_read(out::AbstractString)

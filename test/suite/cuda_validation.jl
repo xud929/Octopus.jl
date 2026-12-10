@@ -192,11 +192,7 @@ if _lane_gate("CUDA-requiring validation scripts run in the gate's CUDA arm")
                 buf = IOBuffer()
                 t0 = time()
                 proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-                watchdog = Timer(900) do _
-                    process_running(proc) && kill(proc)
-                end
-                wait(proc)
-                close(watchdog)
+                waited = wait_or_kill(proc, 900; label=name, out=buf)
                 dt = time() - t0
                 text = String(take!(buf))
                 written = [out => isfile(joinpath(root, out)) for out in spec.outputs]
@@ -206,7 +202,7 @@ if _lane_gate("CUDA-requiring validation scripts run in the gate's CUDA arm")
                 # One line per script in the gate's log, so the record names
                 # what ran and how long it took (the budget is measured here).
                 println("    ", name, ": exit ", proc.exitcode, ", ", round(dt; digits=1), " s")
-                (; name, spec, ok=success(proc), exitcode=proc.exitcode, dt, text, written)
+                (; name, spec, ok=waited.ok, exitcode=proc.exitcode, dt, text, written)
             end
         end
         t_arm = time()

@@ -102,12 +102,8 @@ if _lane_gate("Every example script runs against the current interface")
         buf = IOBuffer()
         t0 = time()
         p = run(pipeline(cmd, stdout=buf, stderr=buf); wait=false)
-        watchdog = Timer(1800) do _
-            process_running(p) && kill(p)
-        end
-        wait(p)
-        close(watchdog)
-        (; script, ok=success(p), exitcode=p.exitcode, dt=time() - t0, text=String(take!(buf)))
+        waited = wait_or_kill(p, 1800; label=relpath(script, root), out=buf)
+        (; script, ok=waited.ok, exitcode=p.exitcode, dt=time() - t0, text=String(take!(buf)))
     end
     check_run(r) = begin
         # One line per script in the suite's log, so a gate's record names
@@ -223,9 +219,9 @@ end # _lane_gate("Every example script runs against the current interface")
             cmd = addenv(`$(Base.julia_cmd()) --startup-file=no --project=$(root) $(script)`,
                          "OCTOPUS_MP" => value)
             p = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-            wait(p)
+            waited = wait_or_kill(p, 600; label=string(harness, " under OCTOPUS_MP=", value), out=buf)
             text = String(take!(buf))
-            @test !success(p)
+            @test !waited.killed && !waited.ok
             @test occursin("OCTOPUS_USE_MPI", text)
         end
     end

@@ -3963,22 +3963,18 @@ end
                          "OCTOPUS_TM_PROBE_CPU_REF" => dir_cpu)
             buf = IOBuffer()
             proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
-            watchdog = Timer(1800) do _
-                process_running(proc) && kill(proc)
-            end
-            wait(proc)
-            close(watchdog)
+            waited = wait_or_kill(proc, 1800; label="the turn-modulation probe's MPI child", out=buf)
             raw = String(take!(buf))
             files = [joinpath(dir_mpi, "rank_$(r).txt") for r in 0:1]
             delivered = count(isfile, files)
             receipts = join((isfile(f) ? read(f, String) : "" for f in files), "")
             ran = occursin("TM-PROBE", receipts)
-            if !success(proc) && !ran
+            if !waited.ok && !ran
                 @info "the MPI launcher could not run the probe child; the probe's MPI arm was NOT exercised" out=last(raw, 3000)
                 @test_broken false
             else
-                success(proc) || @info "the probe's MPI child failed" out=last(raw, 4000) receipts=last(receipts, 4000)
-                @test success(proc)
+                waited.ok || @info "the probe's MPI child failed" out=last(raw, 4000) receipts=last(receipts, 4000)
+                @test waited.ok
                 @test delivered == 2
                 lines = split(receipts, '\n')
                 done = filter(l -> startswith(l, "TM-PROBE-DONE "), lines)

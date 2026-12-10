@@ -1330,6 +1330,67 @@ end
             @info "receipt kinds $(reach[impl]) share the clock $(named) of $(impl)"
     end
 end
+# Run `f(item)` for every item, side by side as far as `budget` allows: an item
+# starts, in list order, once the weights of the items running plus its own fit
+# the budget, or when nothing runs (an item heavier than the budget runs alone).
+# Results in item order. The MPI launches' rule (plan step 9b, CI run 522): the
+# weight of a launch is its ranks times the threads of each, the budget the CPUs
+# this process may use (`_available_cpus()`), so the ranks running at once fit
+# the CPUs: six launches side by side on the 128-core gate host, about one at a
+# time on a 4-vCPU runner, where fifteen ranks of two threads busy-polling in
+# their collectives while their peers compiled oversubscribed four CPUs.
+function _side_by_side(f, items::AbstractVector, weights::AbstractVector{<:Integer}; budget::Integer)
+    length(weights) == length(items) || throw(ArgumentError("_side_by_side: $(length(items)) items, $(length(weights)) weights"))
+    budget >= 1 && all(>=(1), weights) || throw(ArgumentError("_side_by_side: budget and weights must be positive"))
+    results = Vector{Any}(undef, length(items))
+    load = Ref(0)
+    freed = Condition()
+    @sync for k in eachindex(items)
+        weight = Int(weights[k])
+        while load[] > 0 && load[] + weight > budget
+            wait(freed)
+        end
+        load[] += weight
+        @async try
+            results[k] = f(items[k])
+        finally
+            load[] -= weight
+            notify(freed)
+        end
+    end
+    return results
+end
+@testset "Side-by-side launches keep the running weight within the CPU budget, one at a time when each fills it" begin
+    # The rule the MPI seam's launches run under (`_side_by_side`): the running
+    # weight never exceeds the budget unless one item alone exceeds it, items
+    # start in list order, results come back in item order.
+    function trace(weights, budget)
+        running = Ref(0)
+        peak = Ref(0)
+        started = Int[]
+        results = _side_by_side(collect(eachindex(weights)), weights; budget=budget) do k
+            push!(started, k)
+            running[] += weights[k]
+            peak[] = max(peak[], running[])
+            sleep(0.05 * (1 + k % 3))
+            running[] -= weights[k]
+            10k
+        end
+        return (; results, peak=peak[], started)
+    end
+    seam = [2, 4, 8, 6, 4, 6]                          # the seam's launches: ranks x 2 threads
+    wide = trace(seam, 128)                             # the gate host: all six at once
+    @test wide.results == 10 .* collect(1:6) && wide.peak == sum(seam) && wide.started == 1:6
+    narrow = trace(seam, 4)                             # a 4-vCPU runner
+    @test narrow.results == 10 .* collect(1:6) && narrow.started == 1:6
+    @test narrow.peak == 8                              # the 4-rank launch alone; nothing beside it
+    mid = trace(seam, 10)
+    @test mid.peak <= 10 && mid.started == 1:6
+    @test trace([3, 3, 3], 1).peak == 3                 # each heavier than the budget: one at a time
+    @test_throws ArgumentError _side_by_side(identity, [1, 2], [1]; budget=4)
+    @test_throws ArgumentError _side_by_side(identity, [1], [0]; budget=4)
+    @test 1 <= _available_cpus() <= Sys.CPU_THREADS
+end
 if _lane_gate("The multi-process seam runs under an MPI launcher")
 @testset "The multi-process seam runs under an MPI launcher" begin
     # The only place the MPI half of the seam executes. Everything above this
@@ -1365,6 +1426,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
     # parse. Every assertion below reads `outN`, which is now the rank files
     # joined in rank order; the raw merged stream is kept as `rawN` for saying
     # what happened when a rank dies, which is what it is good for.
+    threads_per_rank = 2                            # each rank's --threads, and its weight on the CPUs below
     run_ranks(n; shard=nothing) = begin
         # `Pkg.test` runs this process with JULIA_LOAD_PATH emptied and
         # `Base.julia_cmd()` inherits the environment, so the child is given
@@ -1382,20 +1444,19 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                                   "JULIA_PROJECT" => Base.active_project(),
                                   "OCTOPUS_MPI_RECEIPT_DIR" => dir]
         shard === nothing || push!(env, "OCTOPUS_MPI_CHECK_SHARD" => String(shard))
-        cmd = addenv(`$(launcher) -n $(n) $(Base.julia_cmd()) --startup-file=no --threads=2 $(child)`,
+        cmd = addenv(`$(launcher) -n $(n) $(Base.julia_cmd()) --startup-file=no --threads=$(threads_per_rank) $(child)`,
                      env...)
         out = IOBuffer()
         # Bounded (step 4b): every multi-process hazard shows up as ranks
         # blocked in a collective, and a rank that blocks WITHOUT exiting
         # would otherwise hang the whole suite rather than fail it. Generous,
         # because the child precompiles on a cold depot; a kill is a failed
-        # test with the captured output, never a silent pass.
+        # test with the captured output, never a silent pass. SIGKILL to the
+        # launcher and its ranks (`wait_or_kill`): the SIGTERM this sent until
+        # plan step 9b is a graceful exit in each rank, which can stall.
         proc = run(pipeline(cmd; stdout=out, stderr=out); wait=false)
-        watchdog = Timer(1800) do _
-            process_running(proc) && kill(proc)
-        end
-        wait(proc)
-        close(watchdog)
+        waited = wait_or_kill(proc, 1800; label=string("MPI seam launch at ", n, " rank(s)",
+                                                   shard === nothing ? "" : ", shard = :$(shard)"), out=out)
         # Rank order, so a fold printed rank by rank still reads in rank order
         # downstream. A rank that wrote nothing leaves no file and is counted,
         # not silently skipped: `delivered` is asserted against `n` below,
@@ -1404,7 +1465,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
         files = [joinpath(dir, "rank_$(r).txt") for r in 0:(n - 1)]
         delivered = count(isfile, files)
         receipts = join((isfile(f) ? read(f, String) : "" for f in files), "")
-        (success(proc), receipts, String(take!(out)), delivered)
+        (waited.ok, receipts, String(take!(out)), delivered)
     end
     # The child builds every multi-process policy through its one `mp_policy`
     # helper, which reads the shard rule from `OCTOPUS_MPI_CHECK_SHARD`, and
@@ -1441,14 +1502,29 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
         # directory and artifact directory (`run_ranks`; the child's per-launch
         # artifact directory, F-223) -- so they run side by side (stage 1 of the
         # parallel gate, 2026-12-05): the testset waits for its slowest launch,
-        # not for the sum of six. Each launch's exit and wall time is printed, so
-        # the gate's log names what ran (the 3-rank default launch exits non-zero
-        # by design); the assertions below run in this task and judge each.
+        # not for the sum of six. As many side by side as the CPUs this process
+        # may use hold their ranks' threads (`_side_by_side`, plan step 9b): on a
+        # 4-vCPU runner the six at once were fifteen ranks of two threads on four
+        # CPUs, and a launch ran past its bound (CI run 522). The plan is
+        # printed first, each launch's end as it happens (so a slow seam keeps
+        # the worker's log moving), then each launch's exit and wall time in
+        # list order, so the gate's log names what ran (the 3-rank default
+        # launch exits non-zero by design); the assertions below run in this
+        # task and judge each.
         launches = [(1, nothing), (2, nothing), (4, nothing), (3, :balanced), (2, :balanced), (3, nothing)]
+        weights = [n * threads_per_rank for (n, _) in launches]
+        cpus = _available_cpus()
+        println(string("    MPI seam: ", length(launches), " launches of ", join(weights, ", "),
+                       " rank threads (", sum(weights), " in all); ", cpus,
+                       " CPUs available to this process (Sys.CPU_THREADS = ", Sys.CPU_THREADS,
+                       "): at most ", cpus, " rank threads at once, a launch heavier than that alone"))
         t_seam = time()
-        seam = asyncmap(launches; ntasks=length(launches)) do (n, shard)
+        seam = _side_by_side(launches, weights; budget=cpus) do (n, shard)
             t = time()
             r = run_ranks(n; shard=shard)
+            println(string("    MPI seam launch at ", n, n == 1 ? " rank" : " ranks",
+                           shard === nothing ? "" : ", shard = :$(shard)", " ended after ",
+                           round(time() - t; digits=1), " s (", round(time() - t_seam; digits=1), " s into the seam)"))
             (r..., time() - t)
         end
         for ((n, shard), r) in zip(launches, seam)
@@ -1456,7 +1532,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                            shard === nothing ? "" : ", shard = :$(shard)", ": ",
                            r[1] ? "exited 0" : "exited non-zero", ", ", round(r[5]; digits=1), " s"))
         end
-        println(string("    MPI seam: ", length(launches), " launches side by side, ",
+        println(string("    MPI seam: ", length(launches), " launches, ", cpus, " CPUs, ",
                        round(time() - t_seam; digits=1), " s wall"))
         (ok1, out1, raw1, got1), (ok2, out2, raw2, got2), (ok4, out4, raw4, got4),
             (ok3b, out3b, raw3b, got3b), (ok2b, out2b, raw2b, got2b), (ok3d, out3d, raw3d, got3d) =
@@ -2552,8 +2628,14 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             # its own under `src/contracts/`, launched under THIS project, so
             # a launcher that runs the seam check and not the contract's child
             # is caught here rather than in a user's session.
+            # Each validate's legs are bounded by the contract's `timeout` (1800 s a leg) and print
+            # nothing, so a line before and after each keeps the worker's log moving past the
+            # parallel driver's idle limit on a slow runner (plan step 9b, CI run 522).
+            t_contract = time()
+            println("    MPI PIC contract: ranks (1, 2), launching")
             rmp = validate(StrongStrongPICMultiProcessConsistencyContract(
                 mpiexec=launcher, ranks=(1, 2), cuda=CUDA_TESTS_ACTIVE))
+            println(string("    MPI PIC contract: ranks (1, 2), ", rmp.status, " after ", round(time() - t_contract; digits=1), " s"))
             rmp.status === :passed ||
                 @info "multi-process PIC contract result" rmp.status rmp.message rmp.metrics
             @test rmp.status === :passed
@@ -2573,8 +2655,12 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
             # the rank-ordered fold. The children record the rule they ran under; the
             # metrics carry it per rank count. The CUDA leg does not depend on the shard
             # rule and ran above, so it is not requested here.
+            t_contract = time()
+            println("    MPI PIC contract: ranks (1, 3), shard = :balanced, launching")
             rmp3 = validate(StrongStrongPICMultiProcessConsistencyContract(
                 mpiexec=launcher, ranks=(1, 3), shard=:balanced, cuda=false))
+            println(string("    MPI PIC contract: ranks (1, 3), shard = :balanced, ", rmp3.status, " after ",
+                           round(time() - t_contract; digits=1), " s"))
             rmp3.status === :passed ||
                 @info "multi-process PIC contract result (shard = :balanced)" rmp3.status rmp3.message rmp3.metrics
             @test rmp3.status === :passed
@@ -2679,13 +2765,10 @@ if _lane_gate("The developer harnesses run divided under an MPI launcher")
             # Bounded for the same reason the seam check is: a multi-process
             # hazard shows up as ranks blocked in a collective, and a rank that
             # blocks without exiting would hang the suite rather than fail it.
-            watchdog = Timer(1800) do _
-                process_running(proc) && kill(proc)
-            end
-            wait(proc)
-            close(watchdog)
+            # SIGKILL to the launcher and its ranks past the bound (`wait_or_kill`).
+            waited = wait_or_kill(proc, 1800; label=string("MPI harness ", harness), out=buf)
             text = String(take!(buf))
-            ok = success(proc)
+            ok = waited.ok
             # Did the child RUN, or can this environment not launch one at all?
             # The seam-check testset above already draws that line -- "the
             # environment could not run an MPI child at all (no launcher

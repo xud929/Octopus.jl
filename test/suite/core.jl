@@ -796,6 +796,138 @@ end
                           setup=() -> (made[] += 1; zeros(10^5); Ref(0))) == 0 && made[] == 3
     @test least_allocated(s -> zeros(10^5); setup=() -> nothing) >= 8 * 10^5
 end
+@testset "No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522)" begin
+    # CI run 522 (plan step 9b): the MPI seam's watchdog was `Timer(1800) do _;
+    # process_running(proc) && kill(proc); end`, i.e. SIGTERM to `mpiexec`, which a
+    # process may ignore and on which Julia starts a graceful exit that can stall
+    # (docs/experiences.md, "Julia's first SIGTERM is a graceful exit that can
+    # stall"); the pattern was hand-copied into five suite sites, the PIC
+    # multi-process contract and a profiling driver. Every bounded wait now goes
+    # through `Octopus._wait_or_kill` (the suite's `wait_or_kill`, common.jl). This
+    # sweep reads every `.jl` file of the package's code, tests, validation,
+    # profiling and examples through the parser and fails any `Timer` whose
+    # callback (a `do` block or a `->` argument) sends a kill with no signal or
+    # with SIGTERM: `kill(p)`, `kill(p, SIGTERM)`, `kill(p, 15)`, or
+    # `ccall(:kill, ...)` with SIGTERM or 15. A callback passed by name is not
+    # followed (a stated limit; the tree has none).
+    is_name(f, name) = f === name || (f isa Expr && f.head === :. && f.args[end] == QuoteNode(name))
+    is_sigterm(a) = a === :SIGTERM || a == 15 || is_name(a, :SIGTERM)
+    function soft_kill(x)
+        x isa Expr || return false
+        if x.head === :call
+            args = [a for a in x.args[2:end] if !(a isa Expr && a.head === :parameters)]
+            is_name(x.args[1], :kill) && (length(args) == 1 || (length(args) >= 2 && is_sigterm(args[2]))) && return true
+            x.args[1] === :ccall && !isempty(args) && args[1] == QuoteNode(:kill) && is_sigterm(args[end]) && return true
+        end
+        return any(soft_kill, x.args)
+    end
+    function timer_sites!(sites, x, file, line)
+        x isa Expr || return sites
+        # a `do` block's callback is the :do's second argument (its call holds no `->`); a `->` argument
+        # is the other form
+        lambdas = x.head === :call && is_name(x.args[1], :Timer) ? [a for a in x.args[2:end] if a isa Expr && a.head === :->] : []
+        timer = x.head === :do && x.args[1] isa Expr && x.args[1].head === :call && is_name(x.args[1].args[1], :Timer) ? x.args[2] :
+                isempty(lambdas) ? nothing : Expr(:block, lambdas...)
+        timer === nothing || push!(sites, (file=file, line=line[], kills=soft_kill(timer)))
+        for a in x.args
+            a isa LineNumberNode ? (line[] = a.line) : timer_sites!(sites, a, file, line)
+        end
+        return sites
+    end
+    scan(text, file) = timer_sites!(NamedTuple[], Meta.parseall(text; filename=file), file, Ref(0))
+    root = pkgdir(Octopus)
+    files = [joinpath(d, f) for top in ("src", "ext", "test", "validation", "profiling", "examples")
+             if isdir(joinpath(root, top)) for (d, _, fs) in walkdir(joinpath(root, top)) for f in fs if endswith(f, ".jl")]
+    sites = reduce(vcat, (scan(read(f, String), relpath(f, root)) for f in files); init=NamedTuple[])
+    @test length(files) >= 200                                       # the tree was read, not an empty walk
+    # The helper's own timers are found (the sweep sees `Timer` sites at all) and kill nothing
+    @test count(s -> s.file == joinpath("src", "contracts", "Contracts.jl"), sites) >= 2
+    @test [string(s.file, ":", s.line) for s in sites if s.kills] == String[]
+    # Shown failing: the pattern CI run 522 hung on, and its spellings, are each found; SIGKILL is not
+    soft = ["watchdog = Timer(1800) do _\n    process_running(proc) && kill(proc)\nend",
+            "Timer(_ -> kill(p, Base.SIGTERM), 5)",
+            "Base.Timer(5) do _\n    Base.kill(p, SIGTERM)\nend",
+            "Timer(5) do t\n    ccall(:kill, Cint, (Cint, Cint), pid, 15)\nend",
+            "Timer(5) do _\n    if process_running(p)\n        timed_out[] = true\n        kill(p)\n    end\nend"]
+    for text in soft
+        @testset let snippet = text
+            @test [s.kills for s in scan(text, "synthetic.jl")] == [true]
+        end
+    end
+    @test [s.kills for s in scan("Timer(5) do _\n    kill(p, Base.SIGKILL)\nend", "synthetic.jl")] == [false]
+    @test [s.kills for s in scan("Timer(_ -> notify(done), 5)", "synthetic.jl")] == [false]
+    @test scan("kill(p)", "synthetic.jl") == NamedTuple[]           # a kill outside a Timer is not this sweep's
+end
+@testset "The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own" begin
+    # The class CI run 522 belongs to: a launched process that does not exit on
+    # SIGTERM (here a shell that ignores it, its child in a session of its own
+    # holding the output pipe, as an MPI rank under hydra) keeps `wait` blocked
+    # under the old watchdog; `Octopus._wait_or_kill` (SIGKILL to the launcher
+    # and its tree) returns at the bound with the process and the child gone.
+    if !Sys.islinux() || Sys.which("setsid") === nothing
+        @test_skip false          # the tree is read from /proc; visible in the summary
+    else
+        launch(dir) = begin
+            out = IOBuffer()
+            script = "trap '' TERM; setsid sleep 600 & echo \$! > $(joinpath(dir, "child.pid")); echo started; wait"
+            proc = run(pipeline(`sh -c $(script)`; stdout=out, stderr=out); wait=false)
+            t = time()
+            while !isfile(joinpath(dir, "child.pid")) && time() - t < 30
+                sleep(0.05)
+            end
+            sleep(0.2)
+            (proc, out, parse(Int, strip(read(joinpath(dir, "child.pid"), String))))
+        end
+        gone(pid) = try
+            stat = read("/proc/$(pid)/stat", String)
+            split(stat[findlast(')', stat)+2:end])[1] in ("Z", "X")      # a zombie has exited
+        catch
+            true                                                        # no /proc entry: gone
+        end
+        function gone_within(pid, seconds)
+            t = time()
+            while !gone(pid) && time() - t < seconds
+                sleep(0.05)
+            end
+            return gone(pid)
+        end
+        # The control, the old watchdog's signal (not through a Timer, which the sweep above forbids):
+        # SIGTERM to the launcher, and the wait has not returned five seconds later.
+        mktempdir() do dir
+            proc, out, child = launch(dir)
+            returned = Ref(false)
+            waiter = @async (wait(proc); returned[] = true)
+            kill(proc)
+            sleep(5.0)
+            @test !returned[] && process_running(proc) && !gone(child)
+            foreach(p -> ccall(:kill, Cint, (Cint, Cint), p, Base.SIGKILL), (child, getpid(proc)))
+            @test gone_within(child, 10) && (wait(proc); !process_running(proc))
+        end
+        # The bounded wait: back at the bound, killed, launcher and child gone, the line a caller reports.
+        mktempdir() do dir
+            proc, out, child = launch(dir)
+            t = time()
+            w = Octopus._wait_or_kill(proc, 2.0)
+            @test w.killed && !w.ok && w.ended && w.stopped == 2
+            @test 2.0 <= w.seconds < 15.0 && time() - t < 15.0
+            @test startswith(w.message, "killed by the watchdog after 2.0 s (SIGKILL to the launcher and 1 descendant(s))")
+            @test !process_running(proc) && gone_within(child, 10)
+            @test occursin("started", String(take!(out)))
+        end
+        # Within the bound nothing is killed and the exit status is read.
+        quick = Octopus._wait_or_kill(run(pipeline(`sh -c "exit 0"`; stdout=devnull); wait=false), 30.0)
+        @test quick.ok && !quick.killed && quick.ended && quick.stopped == 0 && isempty(quick.message)
+        failing = Octopus._wait_or_kill(run(pipeline(`sh -c "exit 3"`; stdout=devnull); wait=false), 30.0)
+        @test !failing.ok && !failing.killed && failing.ended
+        # The suite's wrapper prints the watchdog line and appends it to the capture.
+        mktempdir() do dir
+            proc, out, child = launch(dir)
+            w = wait_or_kill(proc, 1.0; label="synthetic launch", out=out)
+            @test w.killed && occursin("synthetic launch: killed by the watchdog after 1.0 s", String(take!(out)))
+            gone_within(child, 10)
+        end
+    end
+end
 @testset "No docstring is detached by comment lines" begin
     # 2026-08-05_b audit, U12-9. On Julia 1.12 a string literal followed by
     # COMMENT lines and then a definition attaches to nothing, silently. The

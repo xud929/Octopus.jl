@@ -1552,6 +1552,27 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
     end
 end
 end # _lane_gate("Contract coverage guards: declared kinds, solver tree, broken baselines, unrun contracts")
+@testset "The multi-process PIC contract's timeout bounds a leg whose launcher ignores SIGTERM, and the leg fails by the watchdog's line (plan step 9b)" begin
+    # The contract's `timeout` at its consumer (`_mpi_pic_contract_launch`, through
+    # `Octopus._wait_or_kill`): a launcher that ignores SIGTERM and never exits (a
+    # shell trapping it; the contract's `-n P julia ... child` words become its
+    # positional arguments, unread) is stopped at the bound by SIGKILL, and the leg
+    # is a failure naming the watchdog. Under the SIGTERM watchdog it replaced, this
+    # validate never returned (plan step 9b, red on c9d57f8 in the unit's record).
+    if !Sys.islinux() || Sys.which("sh") === nothing
+        @test_skip false          # the bound's tree is read from /proc
+    else
+        stubborn = `sh -c "trap '' TERM; sleep 600"`
+        t = time()
+        r = validate(StrongStrongPICMultiProcessConsistencyContract(n_particles=256, turns=1, ranks=(1,),
+                                                                    mpiexec=stubborn, timeout=3.0, cuda=false))
+        @test r.status === :failed
+        @test r.metrics[:mpi_1_status] === :failed && r.metrics[:mpi_ranks_checked] == 0
+        @test occursin("the 1-rank child failed or timed out", r.message)
+        @test occursin("killed by the watchdog after 3.0 s", r.message)
+        @test time() - t < 600                       # the bound held: the launcher would sleep 600 s
+    end
+end
 @testset "The PIC backend contract takes interaction_grid, and :node is contracted on both backends (plan step 5b)" begin
     # Plan step 5's question 1, the owner's item (r): the CPU/CUDA parity of the
     # `:node` route's cross-turn Green cache lived only in the suite, because

@@ -156,6 +156,7 @@ using Statistics
 using SHA
 using HDF5
 using Dates
+import Octopus           # `Octopus._wait_or_kill`, the one bounded wait on a child (run_child)
 
 const ROOT = normpath(joinpath(@__DIR__, ".."))
 const JULIA = joinpath(Sys.BINDIR, Base.julia_exename())
@@ -374,24 +375,16 @@ function child_command(arm::Arm, switches)
     setenv(jl, child_env(switches, nothing))
 end
 
-# Run the child with its output in a log file; returns (ok, wall_s, timed_out).
+# Run the child with its output in a log file; returns (ok, wall_s, timed_out). Bounded by
+# Octopus's one bounded wait (`_wait_or_kill`): past TIMEOUT_S, SIGKILL to the launcher and every
+# descendant (an MPI arm's ranks), never the SIGTERM whose graceful exit can stall (plan step 9b).
 function run_child(cmd::Cmd, logpath::String)
     t0 = time()
-    proc = open(logpath, "w") do io
+    waited = open(logpath, "w") do io
         p = run(pipeline(cmd; stdout = io, stderr = io); wait = false)
-        timed_out = Ref(false)
-        watchdog = Timer(TIMEOUT_S) do _
-            if process_running(p)
-                timed_out[] = true
-                kill(p)
-            end
-        end
-        wait(p)
-        close(watchdog)
-        (p, timed_out[])
+        Octopus._wait_or_kill(p, TIMEOUT_S)    # its `killed` is the TIMEOUT the caller reports
     end
-    p, timed_out = proc
-    (success(p), time() - t0, timed_out)
+    (waited.ok, time() - t0, waited.killed)
 end
 
 # ----------------------------------------------------------------- parsing
