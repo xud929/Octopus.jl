@@ -1,0 +1,5 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                          | Pass  Total   Time
+The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5) |   35     35  37.7s
+=== extracted run finished; failed blocks: 0 ===

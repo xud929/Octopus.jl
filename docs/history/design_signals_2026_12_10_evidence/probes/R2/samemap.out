@@ -1,0 +1,30 @@
+skew a0.3 nst3 k1s 1               route drift_kick point    worst |composed-plain|/scale 6.520000000000001e-73  dead 0/200  loss mismatch 0
+skew a0.3 nst3 k1s 1               route drift_kick x100     worst |composed-plain|/scale 9.0e-75  dead 0/200  loss mismatch 0
+skew a0.3 nst3 k1s 1               route drift_kick extreme  worst |composed-plain|/scale 8.64e-76  dead 1/8  loss mismatch 0
+sext a1.2 nst6 k2 30               route drift_kick point    worst |composed-plain|/scale 2.71e-72  dead 0/200  loss mismatch 0
+sext a1.2 nst6 k2 30               route drift_kick x100     worst |composed-plain|/scale 2.7299999999999997e-74  dead 0/200  loss mismatch 0
+sext a1.2 nst6 k2 30               route drift_kick extreme  worst |composed-plain|/scale 2.05e-75  dead 2/8  loss mismatch 0
+g0 a1.0 nst1 k1 -1                 route drift_kick point    worst |composed-plain|/scale 6.519999999999999e-72  dead 0/200  loss mismatch 0
+g0 a1.0 nst1 k1 -1                 route drift_kick x100     worst |composed-plain|/scale 4.78e-74  dead 0/200  loss mismatch 0
+g0 a1.0 nst1 k1 -1                 route drift_kick extreme  worst |composed-plain|/scale 6.69e-75  dead 3/8  loss mismatch 0
+o2 a1.2 nst2 k1 3                  route drift_kick point    worst |composed-plain|/scale 9.230000000000001e-73  dead 0/200  loss mismatch 0
+o2 a1.2 nst2 k1 3                  route drift_kick x100     worst |composed-plain|/scale 9.780000000000001e-75  dead 0/200  loss mismatch 0
+o2 a1.2 nst2 k1 3                  route drift_kick extreme  worst |composed-plain|/scale 4.86e-76  dead 1/8  loss mismatch 0
+h!=K0 o4 h0.1 K0 0.0501 k1 0.5     route drift_kick point    worst |composed-plain|/scale 1.6300000000000002e-73  dead 0/200  loss mismatch 0
+h!=K0 o4 h0.1 K0 0.0501 k1 0.5     route drift_kick x100     worst |composed-plain|/scale 1.9e-75  dead 0/200  loss mismatch 0
+h!=K0 o4 h0.1 K0 0.0501 k1 0.5     route drift_kick extreme  worst |composed-plain|/scale 1.3e-75  dead 0/8  loss mismatch 0
+h!=K0 o4 h0.1 K0 0.1499 ks1        route drift_kick point    worst |composed-plain|/scale 4.0700000000000005e-73  dead 0/200  loss mismatch 0
+h!=K0 o4 h0.1 K0 0.1499 ks1        route drift_kick x100     worst |composed-plain|/scale 4.890000000000001e-75  dead 0/200  loss mismatch 0
+h!=K0 o4 h0.1 K0 0.1499 ks1        route drift_kick extreme  worst |composed-plain|/scale 8.64e-76  dead 0/8  loss mismatch 0
+neg h o4 a-0.3 nst3 k1 1           route drift_kick point    worst |composed-plain|/scale 6.34e-73  dead 0/200  loss mismatch 0
+neg h o4 a-0.3 nst3 k1 1           route drift_kick x100     worst |composed-plain|/scale 5.91e-75  dead 0/200  loss mismatch 0
+neg h o4 a-0.3 nst3 k1 1           route drift_kick extreme  worst |composed-plain|/scale 2.37e-75  dead 0/8  loss mismatch 0
+L 2.5 o4 a0.5 nst4 k1 0.2          route drift_kick point    worst |composed-plain|/scale 9.51e-73  dead 0/200  loss mismatch 0
+L 2.5 o4 a0.5 nst4 k1 0.2          route drift_kick x100     worst |composed-plain|/scale 6.96e-75  dead 0/200  loss mismatch 0
+L 2.5 o4 a0.5 nst4 k1 0.2          route drift_kick extreme  worst |composed-plain|/scale 6.050000000000001e-75  dead 0/8  loss mismatch 0
+curved_order 1 o4 a0.3 k1 1        route drift_kick point    worst |composed-plain|/scale 5.6500000000000003e-73  dead 0/200  loss mismatch 0
+curved_order 1 o4 a0.3 k1 1        route drift_kick x100     worst |composed-plain|/scale 5.09e-75  dead 0/200  loss mismatch 0
+curved_order 1 o4 a0.3 k1 1        route drift_kick extreme  worst |composed-plain|/scale 8.64e-76  dead 0/8  loss mismatch 0
+faces+fint o4 a0.2 k1 0.4 e 0.07   route drift_kick point    worst |composed-plain|/scale 3.1000000000000003e-73  dead 0/200  loss mismatch 0
+faces+fint o4 a0.2 k1 0.4 e 0.07   route drift_kick x100     worst |composed-plain|/scale 3.9200000000000003e-75  dead 0/200  loss mismatch 0
+faces+fint o4 a0.2 k1 0.4 e 0.07   route drift_kick extreme  worst |composed-plain|/scale 2.59e-75  dead 0/8  loss mismatch 0

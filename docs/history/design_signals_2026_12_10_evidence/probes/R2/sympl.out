@@ -1,0 +1,7 @@
+dk o4 skew a0.3 k1s 1                    route drift_kick  |J'SJ - S|max 1.3322676295501878e-15
+dk o4 sext a1.2 nst6 k2 30 faces         route drift_kick  |J'SJ - S|max 3.3306690738754696e-16
+dk o2 h!=K0 curved multipole K0 0.149    route drift_kick  |J'SJ - S|max 4.440892098500626e-16
+exact weak 1e-9 L 2 nst 4                route true        |J'SJ - S|max 1.1102230246251565e-16
+exact frame-arc h 0.3 b0 0.14 o4         route true        |J'SJ - S|max 2.220446049250313e-16
+quad b0 0.01 o4                          route true        |J'SJ - S|max 5.551115123125783e-16
+exact b0 = 2h band h 0.2 b0 0.4          route true        |J'SJ - S|max 2.220446049250313e-16

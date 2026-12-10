@@ -1,0 +1,4 @@
+/tmp/claude-octopus-s9b/FXR/regsdir/new_dba_dk_f32/cuda_track_kernel!_1.asm: Used 133 registers;    976 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+/tmp/claude-octopus-s9b/FXR/regsdir/new_dba_dk_f64/cuda_track_kernel!_1.asm: Used 255 registers;    2496 bytes stack frame, 112 bytes spill stores, 104 bytes spill loads
+/tmp/claude-octopus-s9b/FXR/regsdir/new_dba_exact_f32/cuda_track_kernel!_1.asm: Used 89 registers;    960 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+/tmp/claude-octopus-s9b/FXR/regsdir/new_dba_exact_f64/cuda_track_kernel!_1.asm: Used 156 registers;    1600 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads

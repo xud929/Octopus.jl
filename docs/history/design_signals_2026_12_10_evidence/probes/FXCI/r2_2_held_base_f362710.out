@@ -1,0 +1,7 @@
+Precompiling packages...
+  37085.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+launcher running after 1 s: false
+returned after 5.34 s: (ok = false, killed = true, ended = false, seconds = 5.034427881240845, stopped = 0, message = "killed by the watchdog after 2.0 s (SIGKILL to the launcher and 0 descendant(s)); its output was still held open 3.0 s later, by a process outside the launcher's tree")
+holder still alive after the wait: yes, pid(s) 915927
+after cleanup: gone

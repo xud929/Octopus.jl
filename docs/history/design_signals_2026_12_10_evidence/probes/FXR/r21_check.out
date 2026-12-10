@@ -1,0 +1,8 @@
+k2 100 a1.2 nst3           alive 0/2000  measured false  bound 65536
+k2 10 a0.3 nst1            alive 0/2000  measured false  bound 65536
+k1s 3 a0.1 nst1            alive 0/2000  measured false  bound 65536
+k1s 10 a0.1 nst3           alive 17/2000  measured false  bound 65536
+k1s 6 a0.1 nst3            alive 1673/2000  measured false  bound 65536
+k1s 1 a0.3 nst3            alive 2000/2000  measured false  bound 65536
+octupole 2000 a1.2 nst2    alive 0/2000  measured false  bound 65536
+k2 5 a0.1 nst3             alive 2000/2000  measured false  bound 65536

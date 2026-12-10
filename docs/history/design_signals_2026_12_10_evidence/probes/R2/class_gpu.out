@@ -1,0 +1,112 @@
+Thu Dec 10 10:48:44 AM UTC 2026
+GPU LOCK TAKEN
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 327
+│   dead = 327
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 327
+│   dead = 327
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 327
+│   dead = 327
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 327
+│   dead = 327
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 1983
+│   dead = 1983
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 1983
+│   dead = 1983
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 1983
+│   dead = 1983
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 1983
+│   dead = 1983
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 2000
+│   dead = 2000
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 2000
+│   dead = 2000
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 2000
+│   dead = 2000
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 2000
+│   dead = 2000
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+R1-2 dk o4 a0.1 nst3 k1 1.0               Float64  n 2000   status passed worst px 355.5  bound 32768  judged true  viol 0  (47.8 s)  [x=56.0/u px=355.5/u y=9.0/u py=8.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 ]
+R1-2 dk o4 a0.1 nst3 k1 1.0               Float32  n 2000   status failed worst px 407.0  bound 32768  judged true  viol 0  (11.4 s)  [x=55.0/u px=407.0/u y=7.0/u py=7.0/u z=3.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term u]
+skew dk o4 a0.3 nst3 k1s 1                Float64  n 2000   status passed worst y 28.0  bound 32768  judged true  viol 0  (3.9 s)  [x=16.0/u px=25.0/u y=28.0/u py=23.0/u z=4.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25]
+skew dk o4 a0.3 nst3 k1s 1                Float32  n 2000   status failed worst y 26.5  bound 32768  judged true  viol 0  (4.3 s)  [x=19.0/u px=23.5/u y=26.5/u py=25.5/u z=5.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term ]
+loss summary: 327 of 2000 particles lost (1673 live)
+  (unattributed)          327
+loss summary: 327 of 2000 particles lost (1673 live)
+  (unattributed)          327
+skew dk o4 a0.1 nst3 k1s 6                Float64  n 2000   status passed worst x 2279.0  bound 32768  judged true  viol 0  (0.5 s)  [x=2279.0/u px=1635.25/u y=2276.5/u py=1938.88/u z=2232.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design te]
+loss summary: 327 of 2000 particles lost (1673 live)
+  (unattributed)          327
+loss summary: 327 of 2000 particles lost (1673 live)
+  (unattributed)          327
+skew dk o4 a0.1 nst3 k1s 6                Float32  n 2000   status failed worst z 2828.0  bound 32768  judged true  viol 0  (0.0 s)  [x=2791.0/u px=1933.25/u y=2776.5/u py=2283.25/u z=2828.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks']
+loss summary: 1983 of 2000 particles lost (17 live)
+  (unattributed)          1983
+loss summary: 1983 of 2000 particles lost (17 live)
+  (unattributed)          1983
+skew dk o4 a0.1 nst3 k1s 10               Float64  n 2000   status passed worst x 13288.5  bound 32768  judged true  viol 0  (0.0 s)  [x=13288.5/u px=6510.0/u y=11292.0/u py=4742.0/u z=7121.5/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design te]
+loss summary: 1983 of 2000 particles lost (17 live)
+  (unattributed)          1983
+loss summary: 1983 of 2000 particles lost (17 live)
+  (unattributed)          1983
+skew dk o4 a0.1 nst3 k1s 10               Float32  n 2000   status failed worst x 30118.5  bound 32768  judged true  viol 0  (0.0 s)  [x=30118.5/u px=14496.0/u y=25517.0/u py=4434.0/u z=16188.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick]
+loss summary: 2000 of 2000 particles lost (0 live)
+  (unattributed)          2000
+loss summary: 2000 of 2000 particles lost (0 live)
+  (unattributed)          2000
+sext dk o4 a1.2 nst3 k2 100 (dead)        Float64  n 2000   status failed worst - NaN  bound 32768  judged true  viol 6  (4.1 s)  [x=B/u px=B/u y=B/u py=B/u z=B/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step,]
+loss summary: 2000 of 2000 particles lost (0 live)
+  (unattributed)          2000
+loss summary: 2000 of 2000 particles lost (0 live)
+  (unattributed)          2000
+sext dk o4 a1.2 nst3 k2 100 (dead)        Float32  n 2000   status failed worst - NaN  bound -  judged false  viol 0  (4.1 s)  [x=B/u px=B/u y=B/u py=B/u z=B/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: o]
+seam dk o4 a1e-6 nst3 faces 0.05 fint     Float64  n 2000   status passed worst px 28.0  bound 32768  judged true  viol 0  (5.0 s)  [x=21.0/u px=28.0/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=32768 turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]]
+seam dk o4 a1e-6 nst3 faces 0.05 fint     Float32  n 2000   status failed worst y 3.0  bound 32768  judged true  viol 0  (4.9 s)  [x=1.0/u px=B/u y=3.0/u py=B/u z=0.12/u pz=B/-  bound=32768 (Float32) turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole compo]
+WB sbend 1e-5 L 0.5                       Float64  n 2000   status passed worst y 2.0  bound 128  judged true  viol 0  (5.0 s)  [x=1.0/u px=0.03/u y=2.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56]
+WB sbend 1e-5 L 0.5                       Float32  n 2000   status passed worst y 3.0  bound 128  judged true  viol 0  (4.2 s)  [x=0.5/u px=1.5/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less ]
+R1-3 quad b0 0.01 o4                      Float64  n 2000   status passed worst px 6.0  bound 128  judged true  viol 0  (7.1 s)  [x=4.0/u px=6.0/u y=5.0/u py=4.0/u z=0.5/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1]
+R1-3 quad b0 0.01 o4                      Float32  n 2000   status failed worst px 7.0  bound 128  judged true  viol 0  (5.4 s)  [x=5.0/u px=7.0/u y=5.0/u py=4.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and l]
+pure dk o4 a0.3 nst1                      Float64  n 2000   status passed worst px 35.5  bound 32768  judged true  viol 0  (3.5 s)  [x=30.5/u px=35.5/u y=2.0/u py=B/u z=23.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 ra]
+pure dk o4 a0.3 nst1                      Float32  n 2000   status failed worst px 38.5  bound 32768  judged true  viol 0  (3.7 s)  [x=30.5/u px=38.5/u y=2.0/u py=B/u z=20.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up ]
+pure dk o4 a0.1 nst1                      Float64  n 2000   status passed worst px 14.75  bound 32768  judged true  viol 0  (0.0 s)  [x=11.0/u px=14.75/u y=1.25/u py=B/u z=4.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 r]
+pure dk o4 a0.1 nst1                      Float32  n 2000   status failed worst px 14.0  bound 32768  judged true  viol 0  (0.0 s)  [x=12.0/u px=14.0/u y=1.0/u py=B/u z=4.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up t]
+pure dk o4 ESR-like L 5.6 a0.0131 nst8    Float64  n 2000   status passed worst x 13.0  bound 32768  judged true  viol 0  (0.0 s)  [x=13.0/u px=11.0/u y=3.0/u py=B/u z=1.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad]
+pure dk o4 ESR-like L 5.6 a0.0131 nst8    Float32  n 2000   status failed worst x 32.0  bound 32768  judged true  viol 0  (0.0 s)  [x=32.0/u px=20.0/u y=4.0/u py=B/u z=1.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up t]
+pure dk o4 a0.3 nst3 (0.1 rad per step)   Float64  n 2000   status passed worst px 18.0  bound 32768  judged true  viol 0  (0.0 s)  [x=15.0/u px=18.0/u y=1.5/u py=B/u z=4.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad]
+pure dk o4 a0.3 nst3 (0.1 rad per step)   Float32  n 2000   status failed worst px 18.0  bound 32768  judged true  viol 0  (0.0 s)  [x=15.0/u px=18.0/u y=1.5/u py=B/u z=5.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kicks' design term up t]
+EXIT 0
+Thu Dec 10 10:50:49 AM UTC 2026

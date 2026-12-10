@@ -247,3 +247,62 @@ no reset/merge).
   they started; the core.jl race fix landed before the pinned run took the lock).
 - Scratch kept: probe/ (stall_*, contract_timeout_probe.jl, mpi_bounded.jl, sweep_fns.jl, watch_*.sh), all
   logs named above. The base tree copy used for the red was deleted (66 MB). No background loops left.
+
+## Second task: R2-2, R2-4 (base f362710, branch fxci-s9b moved there with `git checkout -B fxci-s9b f362710`)
+
+### R2-2: the launcher already exited, an orphan holds the output pipe (status: done)
+- Change, src/contracts/Contracts.jl: `_wait_or_kill` now reads the output pipes at its start
+  (`_process_output_pipes`: the read ends of the copy tasks Base keeps on the Process, `proc.syncd`, as
+  `pipe:[inode]` links of /proc/self/fd, plus the launcher's fd 1/2 while it runs) and past the bound calls the
+  new `_kill_and_wait(proc; grace, pipes)`: SIGKILL to the launcher's tree if it runs (as before), then SIGKILL
+  to every process of THIS user (uid from /proc/<pid> ownership), other than this one and the tree just killed,
+  whose /proc/<pid>/fd holds one of those pipes (`_pipe_holders`): no group, no name. Then the bounded grace.
+  Results now `(; ok, timed_out, killed, ended, seconds, stopped, holders, message)`: `timed_out` = the bound
+  passed; `killed` = a SIGKILL was actually sent. The message is worded by what happened, e.g. "killed by the
+  watchdog after 2.0 s: the launcher had exited (code 0); its output was held open by pid(s) N, SIGKILLed", or
+  "... the launcher (pid P) was running, SIGKILL to it and k descendant(s)", or "stopped by the watchdog ..."
+  with "its output was still open G s later (...)" when nothing could be stopped.
+  Callers moved to `timed_out` where they meant "the watchdog fired": common.jl `wait_or_kill`, the contract's
+  leg, the profiling driver, examples_validation.jl's refusal launches; cuda_validation.jl's status line keeps
+  `killed` (its words are "killed by the watchdog", now exact).
+- Red on f362710 (the reviewer's probe /tmp/claude-octopus-s9b/R2/probes/held.jl, copied to
+  /tmp/claude-octopus-s9b/FXCI/probe/held.jl; log r2_2_held_base_f362710.log): returned after 5.34 s,
+  killed = true, stopped = 0, ended = false, "SIGKILL to the launcher and 0 descendant(s) ...", holder still
+  alive. Green on this tree (r2_2_held_fxci.log): 2.55 s, timed_out, killed, ended, stopped = 1,
+  holders = [pid], "the launcher had exited (code 0); its output was held open by pid(s) ..., SIGKILLed",
+  holder gone.
+- Suite test (core.jl, inside "The bounded wait stops a launched process that ignores SIGTERM, ..."; 20/20
+  extracted, r2_extract1.log): the held-pipe case (the holder writes its own pid; `finally` SIGKILLs it whatever
+  the assertions read): exact message, holders == [holder], stopped == 1, under 7.5 s, holder gone; and a
+  `_kill_and_wait` case (stop on purpose: launcher + child in its own session, both gone).
+
+### R2-4: the four hand-written kill-then-wait stops of mpi.jl (status: done)
+- Routed: the prepare broadcast's poll-to-900-s + `kill(proc, SIGKILL)` + `wait(proc)` is now
+  `wait_or_kill(proc, 900; label, out)` (`hung = waited.timed_out`, `waited.ok` for `success(proc)`); the three
+  deliberate stops (the SIGTERM-in-a-collective test's `stop_launch()`, the heartbeat test's two) call
+  `Octopus._kill_and_wait(proc)` (bounded; the launcher's tree and any holder of the output).
+- New core.jl tripwire "No scope waits bare on a process it killed: a stop goes through
+  Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4)": every .jl of
+  src, ext, test, validation, profiling, examples through the parser; a function, `->` or top-level unit that
+  calls `kill(x, ...)` and a one-argument `wait(x)` on the same expression fails, unless the unit is on the
+  argued exemption list (5 units: the bounded-wait testset's control arm; four artifact_observers.jl lock
+  testsets whose killed processes are single Julia children or sleeps with devnull or no descendants; each
+  exemption must still match a site, with a reason over 60 characters). Census on f362710 before the routing
+  (/tmp/claude-octopus-s9b/FXCI/killwait_census_f362710.log): the three mpi.jl units plus those five.
+  Synthetic: three spellings flagged, a wait on another process and the helper not. Red on a synthetic
+  reintroduction (one heartbeat-test stop reverted, then restored; r2_4_red_reintroduced.log): `Evaluated:
+  ["test/suite/mpi.jl | Under the internal MPI heartbeat switch ... | proc"]`. Green 12/12 (r2_extract1.log).
+  Stated limits: spelling match within one scope; a bare wait with no kill (short subprocesses) is not
+  this sweep's (the earlier proposed todo row stands).
+- Extracted green on this tree: the two new/changed core testsets, the SIGTERM sweep 11/11, Core.Box 5/5,
+  detached docstrings 11/11, exports 1/1, the contract-timeout testset 5/5.
+- Suite run (/tmp/claude-octopus-s9b/FXCI/only_r2_changed.log): `only=core,mpi,examples_validation,
+  contracts_metadata`, unpinned, CUDA hidden (the GPU lock was the coordinator's), suite lock: EXIT 0 at
+  12:02:01Z; core 5.7, examples_validation 7.1, contracts_metadata 18.2, mpi.jl 27.2 min, all ok; accounting
+  16/16; the seam 2882/2882, harnesses 13/13, SIGTERM-in-collective 8/8 (release 0.2 s after the signal),
+  prepare broadcast and heartbeat testsets green ("launch at 3 ranks exited after 78.8 s"), the new tripwire
+  12/12, the bounded wait 20/20, the contract timeout 5/5, OCTOPUS_MP refusals 13/13.
+- Not run this time: only=cuda_validation and only=turn_modulation (files not changed by this task;
+  cuda_validation.jl's `waited.killed` status line now means "a SIGKILL was sent", which is what it prints).
+- Commit: e07aea0 on fxci-s9b (parent f362710); `git status --porcelain` empty. Scratch: probe/held.jl,
+  probe/killwait_scan.jl, killwait_census_f362710.log, r2_* logs. No background loops left.

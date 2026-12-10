@@ -1,0 +1,4 @@
+launcher running after 1 s: false
+returned after 2.55 s: (ok = false, timed_out = true, killed = true, ended = true, seconds = 2.051304817199707, stopped = 1, holders = [916049], message = "killed by the watchdog after 2.0 s: the launcher had exited (code 0); its output was held open by pid(s) 916049, SIGKILLed")
+holder still alive after the wait: no
+after cleanup: gone

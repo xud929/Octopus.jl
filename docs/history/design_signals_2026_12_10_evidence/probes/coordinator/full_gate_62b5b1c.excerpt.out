@@ -1,0 +1,400 @@
+START 2026-12-10T10:10:55Z HEAD 62b5b1ced970d58e58101b031d26b7cdd228f61c tree c9af26356acef86768093a72289a1dc0a3472956 index-tree c9af26356acef86768093a72289a1dc0a3472956 depot /tmp/octopus_depots/s9b-CO
+Test Summary:                                                                                                                 | Pass  Total  Time
+=== PARALLEL GATE: 28 suite files, at most 8 workers at a time, lane=full ===
+PARALLEL GATE [0.0 min]: started mpi.jl (pid 851327)
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 851330)
+PARALLEL GATE [0.0 min]: started contracts_metadata.jl (pid 851331)
+PARALLEL GATE [0.0 min]: started lattice_machine.jl (pid 851332)
+PARALLEL GATE [0.0 min]: started strong_strong.jl (pid 851334)
+PARALLEL GATE [0.0 min]: started cuda_validation.jl (pid 851337)
+PARALLEL GATE [0.0 min]: started turn_modulation.jl (pid 851338)
+PARALLEL GATE [0.0 min]: started examples_validation.jl (pid 851340)
+PARALLEL GATE [8.1 min]: examples_validation.jl ended: ok (exit 0) after 8.1 min
+PARALLEL GATE [8.2 min]: started beam_core.jl (pid 865874)
+PARALLEL GATE [10.0 min]: running beam_core.jl for 1.8 min, in "The counter RNG refuses by name a type it cannot draw: the draws, a counter-RNG Beam and a drawing element"
+PARALLEL GATE [10.0 min]: running contracts_metadata.jl for 10.0 min, in "The validators check every key: declared defaults beyond the example, discrete defaults in their alternatives, runtime maps against method lists, free text non-empty, placement entries against the one table, a method-less kind's answers, policy defaults against constructed policies"
+PARALLEL GATE [10.0 min]: running cuda_validation.jl for 10.0 min, in "CUDA-requiring validation scripts run in the gate's CUDA arm"
+PARALLEL GATE [10.0 min]: running elements_tracking.jl for 10.0 min, in "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form"
+PARALLEL GATE [10.0 min]: running lattice_machine.jl for 10.0 min, in "Machine description: a collision marker in a single-beam line is inert, counted, never an error"
+PARALLEL GATE [10.0 min]: running mpi.jl for 10.0 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [10.0 min]: running strong_strong.jl for 10.0 min, in "CUDA last_luminosity is the final turn's value, as on CPU"
+PARALLEL GATE [10.0 min]: running turn_modulation.jl for 10.0 min, in "Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam"
+PARALLEL GATE [10.0 min]: waiting: artifact_observers.jl, analysis_twiss.jl, cuda.jl, reference_preparation.jl, core.jl, emittance_interface.jl, lattice_identity.jl, machine_composition.jl, task_selection.jl, beam_reference.jl, large_lattice_execution.jl, madx_ptc.jl, element_constructors.jl, strong_beam_scales.jl, madx_translator.jl, madx_reference.jl, madx_expressions.jl, madx_geometry.jl, ptc_elements.jl
+PARALLEL GATE [14.1 min]: turn_modulation.jl ended: ok (exit 0) after 14.1 min
+PARALLEL GATE [14.2 min]: started artifact_observers.jl (pid 874260)
+PARALLEL GATE [20.0 min]: running artifact_observers.jl for 5.8 min, in "Run artifact exclusion and seed provenance: the sidecar lock, lock-aware readers, the ledger's rng columns"
+PARALLEL GATE [20.0 min]: running beam_core.jl for 11.8 min, in "Phase-space reset: trial output, replay, recapture and failures"
+PARALLEL GATE [20.0 min]: running contracts_metadata.jl for 20.0 min, in "Physics contracts"
+PARALLEL GATE [20.0 min]: running cuda_validation.jl for 20.0 min, in "CUDA-requiring validation scripts run in the gate's CUDA arm"
+PARALLEL GATE [20.0 min]: running elements_tracking.jl for 20.0 min, in "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule"
+PARALLEL GATE [20.0 min]: running lattice_machine.jl for 20.0 min, in "Removed stored keys: the one table equals the constructors' removed keywords, and every row is refused by name on every route"
+PARALLEL GATE [20.0 min]: running mpi.jl for 20.0 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [20.0 min]: running strong_strong.jl for 20.0 min, in "Float32 beams: CPU and CUDA PIC agree at the declared Float32 class at its two measured points, the size of CUDA's own run-to-run spread (F-27)"
+PARALLEL GATE [20.0 min]: waiting: analysis_twiss.jl, cuda.jl, reference_preparation.jl, core.jl, emittance_interface.jl, lattice_identity.jl, machine_composition.jl, task_selection.jl, beam_reference.jl, large_lattice_execution.jl, madx_ptc.jl, element_constructors.jl, strong_beam_scales.jl, madx_translator.jl, madx_reference.jl, madx_expressions.jl, madx_geometry.jl, ptc_elements.jl
+PARALLEL GATE [20.5 min]: lattice_machine.jl ended: ok (exit 0) after 20.5 min
+PARALLEL GATE [20.6 min]: started analysis_twiss.jl (pid 882466)
+PARALLEL GATE [21.4 min]: beam_core.jl ended: ok (exit 0) after 13.2 min
+PARALLEL GATE [21.5 min]: started cuda.jl (pid 884110)
+PARALLEL GATE [22.1 min]: contracts_metadata.jl ended: ok (exit 0) after 22.1 min
+PARALLEL GATE [22.2 min]: started reference_preparation.jl (pid 885148)
+PARALLEL GATE [25.3 min]: strong_strong.jl ended: ok (exit 0) after 25.3 min
+PARALLEL GATE [25.4 min]: started core.jl (pid 888408)
+PARALLEL GATE [27.5 min]: analysis_twiss.jl ended: ok (exit 0) after 6.8 min
+PARALLEL GATE [27.5 min]: started emittance_interface.jl (pid 891331)
+PARALLEL GATE [28.9 min]: artifact_observers.jl ended: ok (exit 0) after 14.7 min
+PARALLEL GATE [29.0 min]: started lattice_identity.jl (pid 893919)
+PARALLEL GATE [29.2 min]: cuda_validation.jl ended: failed (exit 1) after 29.2 min
+PARALLEL GATE [29.3 min]: started machine_composition.jl (pid 894315)
+PARALLEL GATE [29.7 min]: mpi.jl ended: ok (exit 0) after 29.7 min
+PARALLEL GATE [29.8 min]: started task_selection.jl (pid 894825)
+PARALLEL GATE [30.0 min]: running core.jl for 4.7 min, in "The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own"
+PARALLEL GATE [30.0 min]: running cuda.jl for 8.6 min, in "The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14)"
+PARALLEL GATE [30.0 min]: running elements_tracking.jl for 30.0 min, in "A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8)"
+PARALLEL GATE [30.0 min]: running emittance_interface.jl for 2.5 min, in "Emittance interface: no deprecated spelling remains, the deprecation machinery left with its last entries, and the metadata validator prints no deprecation"
+PARALLEL GATE [30.0 min]: running lattice_identity.jl for 1.1 min, in "Composition holes: TrackingTask runs every holed spelling as the hole-free one, on CPU and CUDA"
+PARALLEL GATE [30.0 min]: running machine_composition.jl for 0.8 min, in "Machine composition: includes resolve forward references and report definition sources"
+PARALLEL GATE [30.0 min]: running reference_preparation.jl for 7.8 min, in "Reference chain: a strength-route cavity built with `reference` stores its particle and is held to the beam's species on every route, a bare gamma0 still energy-only (rounding triage CP, the owner's answer 11)"
+PARALLEL GATE [30.0 min]: running task_selection.jl for 0.3 min, in "Task selection: the lattice's beam slot admits nothing and any Beam without specializing, and only the slot is replaceable"
+PARALLEL GATE [30.0 min]: waiting: beam_reference.jl, large_lattice_execution.jl, madx_ptc.jl, element_constructors.jl, strong_beam_scales.jl, madx_translator.jl, madx_reference.jl, madx_expressions.jl, madx_geometry.jl, ptc_elements.jl
+PARALLEL GATE [30.2 min]: reference_preparation.jl ended: ok (exit 0) after 8.0 min
+PARALLEL GATE [30.3 min]: started beam_reference.jl (pid 895664)
+PARALLEL GATE [31.0 min]: core.jl ended: ok (exit 0) after 5.6 min
+PARALLEL GATE [31.0 min]: started large_lattice_execution.jl (pid 896974)
+PARALLEL GATE [32.5 min]: machine_composition.jl ended: ok (exit 0) after 3.3 min
+PARALLEL GATE [32.6 min]: started madx_ptc.jl (pid 898295)
+PARALLEL GATE [32.6 min]: beam_reference.jl ended: ok (exit 0) after 2.3 min
+PARALLEL GATE [32.7 min]: started element_constructors.jl (pid 898427)
+PARALLEL GATE [32.8 min]: emittance_interface.jl ended: ok (exit 0) after 5.3 min
+PARALLEL GATE [32.9 min]: started strong_beam_scales.jl (pid 898577)
+PARALLEL GATE [32.9 min]: lattice_identity.jl ended: ok (exit 0) after 3.9 min
+PARALLEL GATE [33.0 min]: started madx_translator.jl (pid 898714)
+PARALLEL GATE [33.2 min]: large_lattice_execution.jl ended: ok (exit 0) after 2.2 min
+PARALLEL GATE [33.3 min]: started madx_reference.jl (pid 898984)
+PARALLEL GATE [34.1 min]: madx_translator.jl ended: ok (exit 0) after 1.1 min
+PARALLEL GATE [34.1 min]: started madx_expressions.jl (pid 899640)
+PARALLEL GATE [34.6 min]: element_constructors.jl ended: ok (exit 0) after 1.8 min
+PARALLEL GATE [34.6 min]: madx_reference.jl ended: ok (exit 0) after 1.3 min
+PARALLEL GATE [34.6 min]: started madx_geometry.jl (pid 900077)
+PARALLEL GATE [34.6 min]: started ptc_elements.jl (pid 900078)
+PARALLEL GATE [34.7 min]: madx_ptc.jl ended: ok (exit 0) after 2.1 min
+PARALLEL GATE [34.7 min]: strong_beam_scales.jl ended: ok (exit 0) after 1.8 min
+PARALLEL GATE [34.8 min]: madx_expressions.jl ended: ok (exit 0) after 0.7 min
+PARALLEL GATE [35.1 min]: madx_geometry.jl ended: ok (exit 0) after 0.5 min
+PARALLEL GATE [36.1 min]: ptc_elements.jl ended: ok (exit 0) after 1.4 min
+PARALLEL GATE [36.2 min]: task_selection.jl ended: ok (exit 0) after 6.4 min
+PARALLEL GATE [36.5 min]: elements_tracking.jl ended: ok (exit 0) after 36.5 min
+PARALLEL GATE [37.0 min]: cuda.jl ended: ok (exit 0) after 15.5 min
+Test Summary:        | Pass  Total  Time
+Test Summary:          | Pass  Total     Time
+Test Summary:                                 | Pass  Total  Time
+Test Summary:                                           | Pass  Total  Time
+Test Summary:              | Pass  Total  Time
+Test Summary:                                | Pass  Total  Time
+Test Summary:                                              | Pass  Total   Time
+Test Summary:                                                         | Pass  Total  Time
+Test Summary:                                                | Pass  Total  Time
+Test Summary:                                                                                                       | Pass  Total  Time
+Test Summary:                                                                                 | Pass  Total  Time
+Test Summary:                                                                       | Pass  Total  Time
+Test Summary:                                                                                      | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total  Time
+    WATCHDOG: synthetic launch: killed by the watchdog after 1.0 s (SIGKILL to the launcher and 1 descendant(s))
+Test Summary:                                                                                                 | Pass  Total  Time
+Test Summary:                             | Pass  Total  Time
+Test Summary:                                                  | Pass  Total  Time
+Test Summary:                                            | Pass  Total  Time
+Test Summary:                        | Pass  Total  Time
+Test Summary:                                                                                                                | Pass  Total   Time
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+Test Summary:                                                                                                | Pass  Total  Time
+Test Summary:                                                                              | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+Test Summary:                                              | Pass  Total  Time
+Test Summary:                                                                        | Pass  Total  Time
+Test Summary:                                               | Pass  Total  Time
+Test Summary:                                                          | Pass  Total  Time
+Test Summary:                                                           | Pass  Total  Time
+Test Summary:                                         | Pass  Total  Time
+Test Summary:                                           | Pass  Total  Time
+Test Summary:                                           | Pass  Total  Time
+Test Summary:                              | Pass  Total  Time
+Test Summary:                                                                                        | Pass  Total  Time
+Test Summary:                                                                                                                                                        | Pass  Total  Time
+Test Summary:                                                                                                    | Pass  Total     Time
+Test Summary:                                                                                                                     | Pass  Total  Time
+Test Summary:                                                                                | Pass  Total  Time
+Test Summary:                                                                                                                                  | Pass  Total  Time
+Test Summary:                                                                 | Pass  Total  Time
+Test Summary:                                                                                                                                                | Pass  Total  Time
+Test Summary:                                                                                    | Pass  Total     Time
+Test Summary:                                                                                                                                                                            | Pass  Total  Time
+Test Summary:                                                                                        | Pass  Total  Time
+Test Summary:                                                                         |  Pass  Total  Time
+Test Summary:                                                                                | Pass  Total  Time
+Test Summary:                                                                            | Pass  Total  Time
+Test Summary:                                                                                                  | Pass  Total  Time
+Test Summary:                                                                                                                                      | Pass  Total  Time
+Test Summary:                                                                                      | Pass  Total  Time
+Test Summary:                                                                        | Pass  Total  Time
+Test Summary:                                                                               | Pass  Total  Time
+Test Summary:                                                                               | Pass  Total  Time
+Test Summary:                                                                                                                           |  Pass  Total  Time
+Test Summary:                                                                      | Pass  Total   Time
+Test Summary:                                                                                                                   | Pass  Total  Time
+Test Summary:                                                                                                      | Pass  Total  Time
+Test Summary:                                                                                                                                     | Pass  Total  Time
+Test Summary:                                                                                                                      | Pass  Total  Time
+Test Summary:                                           | Pass  Total  Time
+Test Summary:                                                          | Pass  Total  Time
+Test Summary:                                                                   | Pass  Total  Time
+Test Summary:                                                             |  Pass  Total  Time
+Test Summary:                                                                 | Pass  Total  Time
+Test Summary:                                                     | Pass  Total  Time
+Test Summary:                                                                           | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+Test Summary:                                                                  | Pass  Total  Time
+Test Summary:                                                                            | Pass  Total  Time
+Test Summary:                                                                                | Pass  Total  Time
+Test Summary:                                                        | Pass  Total  Time
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                                                 | Pass  Total  Time
+Test Summary:                                          | Pass  Total  Time
+Test Summary:                                                                    | Pass  Total  Time
+Test Summary:                                                                         | Pass  Total  Time
+Test Summary:                                                     | Pass  Total  Time
+Test Summary:                                                  | Pass  Total  Time
+Test Summary:                                   | Pass  Total  Time
+Test Summary:                                                                  | Pass  Total  Time
+Test Summary:                                                                                                   |  Pass  Total  Time
+Test Summary:                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                                                   | Pass  Total  Time
+Test Summary:                                                                                                                                                             | Pass  Total  Time
+Test Summary:                                                                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total   Time
+Test Summary:                                                                                         | Pass  Total  Time
+Test Summary:                                                                                             | Pass  Total  Time
+Test Summary:                                                                                                                       | Pass  Total  Time
+Test Summary:                                                                     | Pass  Total  Time
+Test Summary:                                                                                          | Pass  Total  Time
+Test Summary:                                                                                          | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total  Time
+Test Summary:                                                                         | Pass  Total  Time
+Test Summary:                                                                                   | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total  Time
+Test Summary:                                                        | Pass  Total  Time
+Test Summary:                                                                                     | Pass  Total  Time
+Test Summary:                                                                              | Pass  Total  Time
+Test Summary:                                                                                             | Pass  Total  Time
+Test Summary:                                                                | Pass  Total  Time
+Test Summary:                                                                                      | Pass  Total  Time
+Test Summary:                                                            | Pass  Total  Time
+Test Summary:                                                       | Pass  Total  Time
+Test Summary:                                                                | Pass  Total  Time
+Test Summary:                                                                  | Pass  Total  Time
+Test Summary:                                                                               | Pass  Total  Time
+Test Summary:                                             | Pass  Total  Time
+Test Summary:                                                              | Pass  Total  Time
+Test Summary:                                                       | Pass  Total  Time
+Test Summary:                                                                    | Pass  Total  Time
+Test Summary:                                                                             | Pass  Total  Time
+Test Summary:                                                                                                                       | Pass  Total  Time
+Test Summary:                                                                                                                  | Pass  Total  Time
+Test Summary:                                                                              | Pass  Total  Time
+Test Summary:                                                               | Pass  Total  Time
+Test Summary:                                                                            | Pass  Total  Time
+Test Summary:                                                                                                          | Pass  Total  Time
+Test Summary:                                                                                                           | Pass  Total  Time
+Test Summary:                                                                                              | Pass  Total  Time
+Test Summary:                                                                                                                        | Pass  Total  Time
+Test Summary:                                                                                                                        | Pass  Total  Time
+Test Summary:                                                                                                                             | Pass  Total  Time
+Test Summary:                                                                                                                      | Pass  Total  Time
+Test Summary:                                                                                                                                              | Pass  Total  Time
+Test Summary:                                                                                                                        | Pass  Total  Time
+Test Summary:                                                                                               | Pass  Total  Time
+Test Summary:                                                                               | Pass  Total  Time
+Test Summary:                                                                                              | Pass  Total  Time
+Test Summary:                                                                                                                                                                                                                               | Pass  Total  Time
+Test Summary:                                                                                                                                                                                                                                                                                                                         | Pass  Total  Time
+Test Summary:                                        | Pass  Total   Time
+Test Summary:                                                                     | Pass  Total  Time
+Test Summary:                                                                 | Pass  Total  Time
+Test Summary:                          | Pass  Total  Time
+Test Summary:                                                                        | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+Test Summary:                                                                                      | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total  Time
+Test Summary:                                                                                  | Pass  Total  Time
+Test Summary:                                                  | Pass  Total  Time
+Test Summary:                                                      | Pass  Total  Time
+Test Summary:                                                | Pass  Total   Time
+Test Summary:                                                                | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+Test Summary:            | Pass  Total  Time
+Test Summary:                                   | Pass  Total  Time
+Test Summary:                              | Pass  Total     Time
+Test Summary:                          | Pass  Total   Time
+Test Summary:                           | Pass  Total     Time
+Test Summary:                                                                    | Pass  Total  Time
+Test Summary:                                                                                                                         | Pass  Total   Time
+Test Summary:                                                                                                                                                     | Pass  Total   Time
+Test Summary:                                                                                                          | Pass  Total  Time
+Test Summary:                                                                                   | Pass  Total     Time
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                                                | Pass  Total  Time
+Test Summary:                                                                                                          | Pass  Total  Time
+Test Summary:                                                                                                                                              | Pass  Total   Time
+Test Summary:                                                                                                                               | Pass  Total   Time
+Test Summary:                                                                                                                                                                                                        | Pass  Total   Time
+Test Summary:                                                                                                                                                                                                      | Pass  Total  Time
+Test Summary:                                                                                                                                | Pass  Total   Time
+Test Summary:                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                                     | Pass  Total  Time
+Test Summary:                                                                                                                          | Pass  Total   Time
+Test Summary:                                                                                                                                                        | Pass  Total  Time
+Test Summary:                                                                 | Pass  Total  Time
+Test Summary:                                                                               | Pass  Total  Time
+Test Summary:                                                           | Pass  Total  Time
+Test Summary:                                                             | Pass  Total  Time
+Test Summary:                                                                                                   | Pass  Total  Time
+Test Summary:                                                                                   | Pass  Total  Time
+Test Summary:                                                                                                      | Pass  Total  Time
+Test Summary:                                                                                                     | Pass  Total  Time
+Test Summary:                                                                                                                                              | Pass  Total  Time
+Test Summary:                                                                                              | Pass  Total   Time
+Test Summary:                                                                                                             | Pass  Total   Time
+Test Summary:                                                                                          | Pass  Total  Time
+Test Summary:                                                                                             | Pass  Total  Time
+Test Summary:                                                             | Pass  Total  Time
+Test Summary:                                            | Pass  Total  Time
+Test Summary:                                                                                                                  | Pass  Total  Time
+Test Summary:                                                                                                                    | Pass  Total  Time
+Test Summary:                                                                       | Pass  Total   Time
+Test Summary:                                                               | Pass  Total  Time
+Test Summary:                                                                     | Pass  Total  Time
+Test Summary:                                       | Pass  Total  Time
+Test Summary:                                                                             | Pass  Total  Time
+Test Summary:                                                                                                   | Pass  Total  Time
+Test Summary:                                                                                                        | Pass  Total  Time
+Test Summary:                                                                                                | Pass  Total  Time
+Test Summary:                                                                                                                           | Pass  Total  Time
+Test Summary:                                                                                                         | Pass  Total  Time
+Test Summary:                                                                                     | Pass  Total  Time
+Test Summary:                                            | Pass  Total   Time
+Test Summary:                                                                    | Pass  Total  Time
+Test Summary:                                                            | Pass  Total  Time
+Test Summary:                                                                                   | Pass  Broken  Total  Time
+Test Summary:                                                                        | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total  Time
+Test Summary:                                                                         | Pass  Total  Time
+Test Summary:                                                                                                                  | Pass  Total  Time
+Test Summary:                                                                                                         | Pass  Total  Time
+Test Summary:                                                                                                                            | Pass  Total  Time
+Test Summary:                                                                                                                   | Pass  Total  Time
+Test Summary:                                                                                                                     | Pass  Total  Time
+Test Summary:                                                                                      | Pass  Total  Time
+Test Summary:                                                                                                       | Pass  Total   Time
+Test Summary:                                                                                                        | Pass  Total  Time
+Test Summary:                                                      | Pass  Total  Time
+Test Summary:                                                           | Pass  Total  Time
+Test Summary:                               | Pass  Total  Time
+Test Summary:                                                                | Pass  Total   Time
+Test Summary:                                                    | Pass  Total     Time
+Test Summary:                                                                                                                        | Pass  Total  Time
+Test Summary:                                                      | Pass  Total   Time
+Test Summary:                                                                                            | Pass  Total  Time
+Test Summary:                                                                                                                                      | Pass  Total  Time
+Test Summary: | Pass  Total   Time
+Test Summary:                                   | Pass  Total  Time
+Test Summary:                                                                                            | Pass  Total  Time
+Test Summary:                                                      | Pass  Total  Time
+Test Summary:                                                                                                                 | Pass  Total   Time
+Test Summary:                                                                            | Pass  Total  Time
+Test Summary:                                                                                                                                      | Pass  Total  Time
+Test Summary:                                                                                                                                                       | Pass  Total  Time
+Machine overlays: data[:overlays] is reserved, round-trips, is carried by with_overrides and appended by a second overlay; machine_diff lists the overlay's changes |   36     36  4.1s
+Test Summary:                                                                                                                    | Pass  Total  Time
+Test Summary:                                                                                                                                               | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+Test Summary:                                | Pass  Total  Time
+Test Summary:                            | Pass  Total  Time
+Test Summary:           | Pass  Total   Time
+Test Summary:                                            | Pass  Total   Time
+Test Summary:                                                       | Pass  Total  Time
+Test Summary:                                             | Pass  Total  Time
+Test Summary:                                                   | Pass  Total  Time
+Test Summary:                                         | Pass  Total  Time
+Test Summary:                              | Pass  Total  Time
+Test Summary:                                       | Pass  Total   Time
+Test Summary:                                  | Pass  Total  Time
+Test Summary:                      | Pass  Total  Time
+Test Summary:                  | Pass  Total  Time
+Test Summary:                                       | Pass  Total  Time
+Test Summary:                                          | Pass  Total  Time
+Test Summary:                                                          | Pass  Total  Time
+Test Summary:                                                                                                     | Pass  Total   Time
+Test Summary:                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                             | Pass  Total  Time
+Test Summary:                               | Pass  Total  Time
+Test Summary:                                                                                                     | Pass  Total  Time
+Test Summary:                                                                                                                                                                                     | Pass  Total   Time
+Test Summary:                                                                                                                                                                                                     | Pass  Total     Time
+Test Summary:                                                                                                                                          | Pass  Total  Time
+Test Summary:                                                                                                                  | Pass  Total  Time
+Test Summary:                                                                                                                       | Pass  Total   Time
+Test Summary:                       | Pass  Total  Time
+Test Summary:   | Pass  Total   Time
+Test Summary:                  | Pass  Total  Time
+Test Summary:                    | Pass  Total  Time
+Test Summary:     | Pass  Total  Time
+Test Summary:                                                                                        | Pass  Total  Time
+Test Summary:                                                                                                            | Pass  Total   Time
+Test Summary:                                                       | Pass  Total   Time
+Test Summary:                                                         | Pass  Total   Time
+Test Summary:                                        | Pass  Total  Time
+Test Summary:                                                                          | Pass  Total  Time
+Test Summary:                                              | Pass  Total  Time
+Test Summary:                   | Pass  Total  Time
+Test Summary:                                                          | Pass  Total  Time
+Test Summary:                                                                                                                                         | Pass  Total     Time
+Test Summary:                                                           | Pass  Total   Time
+Test Summary:                                                                                                                | Pass  Total      Time
+Test Summary:                                                                                         | Pass  Total   Time
+Test Summary:                                                                                                               | Pass  Total  Time
+Test Summary:                                                                              | Pass  Total  Time
+Test Summary:                                                                                | Pass  Total  Time
+Test Summary:                                                                                                                                                                   | Pass  Total  Time
+Test Summary:                                                                         | Pass  Total  Time
+Test Summary:                                                                                                          | Pass  Total  Time
+Test Summary:                                                                                                                         | Pass  Total  Time
+Test Summary:                                                                           | Pass  Total  Time
+Test Summary:                                                                                                              | Pass  Total  Time
+Test Summary:                                                                                                        | Pass  Total   Time
+Test Summary:                                                                                                  | Pass  Total  Time
+Test Summary:                                                                                             | Pass  Total   Time
+Test Summary:                                                                           | Pass  Total   Time
+Test Summary:                                                                                                      | Pass  Total   Time
+Test Summary:                                                                   | Pass  Total  Time
+Test Summary:                                                                                                                                   | Pass  Total   Time
+Test Summary:                                                                                                      | Pass  Total   Time
+Test Summary:                                                                                | Pass  Total   Time
+Test Summary:                                                            | Pass  Total  Time
+Test Summary:                                                                                                     | Pass  Total   Time
+Test Summary:                                                                                                                                          | Pass  Total  Time
+Test Summary:                                                                                                                                                                         | Pass  Total   Time
+Test Summary:                                                                                                                                                                                            | Pass  Total  Time
+Test Summary:                                                           | Pass  Total  Time
+Test Summary:                    | Pass  Total  Time
+Test Summary:                                   | Pass  Total  Time
+Test Summary:                                                  | Pass  Total  Time
+Test Summary:                       | Pass  Total   Time
+Test Summary:                                                                | Pass  Total  Time
+Test Summary:                                                  | Pass  Total  Time
+Test Summary:                                  | Pass  Total   Time
+Test Summary:                           | Pass  Total  Time
+Test Summary:                                      | Pass  Total  Time
+Test Summary:                                               | Pass  Total  Time
+Test Summary:                                                                    | Pass  Total  Time
+Test Summary:                                                    | Pass  Total  Time

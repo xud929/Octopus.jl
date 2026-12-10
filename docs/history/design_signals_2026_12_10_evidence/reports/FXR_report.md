@@ -425,3 +425,132 @@ on the primal, its order-4 body a measured regime of its own"; message file comm
 --check` clean; `git status --porcelain` empty after the commit (LocalPreferences.toml untracked/ignored). Gate: none
 (unit commit). Large scratch deleted (fp_new, the two git-archive copies, the asm dumps); probes and logs kept under
 /tmp/claude-octopus-s9b/FXR/. No background loops left running.
+
+# Second task: R2-1, R2-5, R2-6
+
+Base: worktree moved to f362710 (`git checkout -B worktree-agent-aae5203496ac4f96a f362710`, authorized; f2d68ff =
+my 136f492 on main; checked `git rev-parse --short HEAD` = f362710) before any edit.
+
+## R2-6 (the theory note's corrupted LaTeX). Status: DONE
+
+The paragraph was written through a Python heredoc whose non-raw string read `\t`, `\r`, `\a` as escapes. Restored
+from bytes (probes/fix_r26.py): `\times` x5 (TAB+"imes"), `\theta_{\rm end}` (TAB+"heta_{" LF "m end}"), `\approx`
+(BEL+"pprox"). Scan after: `LC_ALL=C grep -rlP '[\x00-\x08\x0B-\x1F\x7F]'` over every .md/.jl/.toml under docs, src,
+test, validation, ext, examples, profiling: none; the theory note has 0 tabs (base 76e8c4a: 0). In f2d68ff's diff the
+only control characters were these (4 tab lines, 1 BEL line). Tripwire added: test/suite/core.jl, "No tracked source
+or document holds a control character other than newline and tab" (reads every .jl/.md/.toml under those seven
+directories, names each file with a byte < 0x20 other than LF/TAB, or DEL; a synthetic can-fail line): RED on an
+f362710 archive copy (`isempty(["docs/theory/lattice_hamiltonian_and_conventions.md"])`, log red_r2_f362710.log),
+green 3/3 here. (Tabs are allowed: src/track/*.jl and src/beam/Beam.jl hold some.) Later edits in this task went
+through files written by the Write tool or raw strings.
+
+## R2-1 and R2-5 (the regime's content and its lower edge). Status: DONE, option "restrict" for R2-1
+
+Re-measured R2-1 (probes/r21_check.jl, CPU, the point's 2000 particles, 3 turns; log r21_check.log): k2 100 at angle
+1.2 nst 3 alive 0/2000; k2 10 at 0.3 rad in one step 0/2000; k1s 3 at 0.1 rad in one step 0/2000; k1s 10 at 0.1 nst 3
+17/2000; k1s 6 1673/2000; an octupole kn[4] 2000 at 1.2 nst 2 0/2000; k1s 1 at 0.3 nst 3 and k2 5 alive. The review's
+numbers reproduce where I re-ran them (its far-from-exact 62990 / 170400 at k1s 10 and envX 109 at k1s 6 I take from
+its logs, not re-run).
+
+Decision for R2-1: the measured regime is RESTRICTED to the kick content it was measured on (the dipole and a normal
+gradient); any other content (a skew gradient, a skew dipole, a sextupole or beyond) at order 4 is UNMEASURED (NOT
+JUDGED). Why not a measure covering every multipole: (1) none of my grid measured skew or higher content where it
+acts, and a guard quantity for it needs its own grid; (2) the review's dead instances do not sit beyond any edge such
+a quantity would naturally set: k2 10 at 0.3 rad in one step has the station feed-down k2 X ~ 0.7 (X ~ 0.07), so the
+full Hessian-based |g| hstep^2 ~ 0.77 and q ~ 0.2, inside 1 and 0.25, yet the beam dies; k1s 3 at 0.1 rad in one step
+reads |k1s| hstep^2 = 3 (it would be excluded) but k1s 6 at nst 3 (0.67) is a sensitive map (envX 109) inside; (3)
+higher-order content's stability boundary in the drift-kick model sits far below the exact model's (the `:exact` twins
+keep these beams), so its range is a physics question (the todo row on large-step order-4 drift-kick beams) before it
+is a rounding one. Restricting costs coverage: an order-4 drift-kick body with sextupole or skew content (a MAD-X
+combined-function bend with k2 translated at method 4) reads NOT JUDGED, loudly, instead of a class it was not measured
+on.
+
+Decision for R2-5: a lower edge for the dipole alone, `_ROUNDING_EDGE_DK_DIPOLE_TURN = 0.07` on the turn per body step
+the curved body's guard already reads (|h| times `_max_body_step`, at order 4 `_FR_D1 hstep`): a pure dipole up to it
+keeps the curved body's classes (128). From c9d57f8's grid (r12_class_grid2000.log): every pure dipole with turn per
+body step <= 0.068 (h hstep 0.005 to 0.1, nst 1 to 6) read 7 to 18 CPU-CUDA, four times which is 72 <= 128 (the class
+rule); above, 0.101 read 50, 0.135 100 and 0.405 176 (four times 50 is already 200 > 128), so 0.07. No lower edge for
+the normal gradient: sorted by |g| hstep^2 the grid's gradient instances interleave (p 0.0122 reads 39, p 0.015 54.5,
+p 0.028 144, p 0.99 15), and none of q, p or the turn per step keeps every instance below it within 32; so a normal
+gradient takes 32768 at any strength (stated in `_DK_ORDER4_WHY`). Consequence: unit DK's order-4 row (0.0225 rad per
+body step), R1's ESR-like bend (0.0011), every MAD-X pure-dipole bend translated at method 4 with a step under 0.07 rad,
+and 0.1 rad in one step (0.068) read 128 again; translated combined-function bends (k1) read 32768.
+
+Change (src/elements/lattice_magnets.jl): two constants beside the others (`_ROUNDING_EDGE_DK_EXTRA_CONTENT = 0.0`,
+`_ROUNDING_EDGE_DK_DIPOLE_TURN = 0.07`) with their measurement comment; `_dk_kick_extra_content(op)` (the largest
+|kn[n]| for n >= 3 and |ks[n]| for every n); the guard in `_lattice_body_rounding`: the dipole alone at turn <= 0.07
+falls through to the curved body's classes; otherwise extra content 0 and the three range edges give the measured
+regime, whose literal now names its content ("its kick the dipole and a normal gradient (the dipole alone turning
+more than 0.07 rad per body step), ..."), and everything else the UNMEASURED class (its `why` names the content).
+`_DK_ORDER4_WHY` says what the bound covers. Host-side only.
+
+Rows (src/contracts/Contracts.jl, FXR's block): the R1-2 instance (k1 1.0) now tagged `(:_ROUNDING_EDGE_DK_EXTRA_CONTENT,
+:inside)`; outside rows (UNMEASURED): a skew gradient k1s 1 at 0.1 rad per step, a sextupole k2 5, a sextupole k2 100
+whose beam dies; the dipole-turn edge from its constant at nst 3 (angle = 3 x turn / _FR_D1), inside (x (1 - 1e-6), the
+curved body's 128) and outside (x (1 + 1e-5), the regime's 32768).
+
+Testset (test/suite/elements_tracking.jl, column 0): "The drift-kick body under the Forest-Ruth integrator is classed by
+its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5)": four dipoles under the edge
+(DK's row, ESR-like, 0.1 rad in one step, with pole faces) read 128 and the curved body's regime; two dipoles above it
+and two normal gradients read 32768; seven instances with skew, sextupole or octupole content (two whose beam dies, one
+at k2 0.5 under the dipole edge) read UNMEASURED; the table's dipole-turn rows from the constant in both precisions.
+RED on the f362710 copy (15 fail, 2 error: the dipoles read 32768, the skew/sextupole/octupole read measured, the
+constants and rows absent; log red_r2_f362710.log); GREEN here 35/35 (green_r2b.log). Also green: "Cross-backend
+rounding classes state their measurement point, and the regime guards read the instance" 208/208 (the edge and
+literal tripwires with the two new constants), the docstring and Core.Box sweeps (green_r2.log).
+
+Theory note (Section 5.4's closing paragraph and the Section 8 open item): the regime's content and the two new edges.
+
+Class rows measured (probes/r12_rows.jl on every "Forest-Ruth" row, CPU against CUDA, every count, GPU lock; log
+r2_rows.log): the dipole-turn edge, inside (the curved body's 128) x/px worst 23 (Float64, 10000 particles) / 22
+(Float32), 18.25 / 16 at 2000; outside (the regime's 32768) 20 / 19.9; the R1-2 rows as in the first task (k1 1.0 px 390
+/ 452 etc.); the three content-outside rows UNMEASURED (NOT JUDGED, not tracked by the probe). Four times 23 is 92,
+within 128.
+
+Fingerprint against the coordinator's merged arrays (fp_compare2.log): `FINGERPRINT: 344 bitwise, 0 differ, 4 new-only
+or unsupported`. Registers of the fused DBA ring kernel (regs_new2.log): drift_kick Float32 133 / 976 B, Float64 255 /
+2496 B / 112-104 B spills, exact Float32 89 / 960 B, Float64 156 / 1600 B: unchanged.
+
+FINDING during the checks: the dead-beam row the review suggested ("a sextupole k2 100, its beam dead within three
+turns", tagged outside) cannot stand in the regime table: `validation/tracking_backend_consistency.jl` reads every
+row's contract status, and a dead beam fails it even CPU against CPU ("Tracking backends disagree beyond tolerance",
+tbc2.log, exit 1; the class itself read NOT JUDGED as intended). Removed from the table (with a comment saying why);
+the instance stays in the new testset as UNMEASURED by name. Re-run on the final tree (tbc3.log): exit 0, "197 in
+Float64 and 195 in Float32 instances within their declared classes ...; 24 in Float64 and 24 in Float32 row(s) ...
+reported NOT JUDGED", complete.
+
+Triage, drift-kick instances (triage_new2/run.log; run on the table WITH the dead row, before its removal):
+`ROUNDING TRIAGE COMPLETE: 44 instance-precision rows classified (A 29, B 15), every 256-bit reference verified`.
+Unit DK's eight rows A, "drift-kick body, integrator order 4" back at bound 128 (A, 11.6 / 16.9 from exact). New:
+the dipole-turn edge inside 46.9 / 72.1 from exact, CPU-CUDA 18.2 / 16, envX 1.71: A at bound 128; outside 25.5 / 105,
+A at 32768; the skew gradient k1s 1 (UNMEASURED) y 88.6 / 147 from exact, envX 1.05: B; the sextupole k2 5 (UNMEASURED)
+A; the dead row read 0 everywhere (the triage cannot judge a dead beam: "A" means nothing there, one more reason the
+row could not stand). The other Forest-Ruth rows as in the first task.
+
+Lessons (second task):
+1. **A guard reads the content it was measured on, or it claims the content it was not.** The first regime's
+   edges read the normal gradient; skew and higher-order content passed them and the class said "measured" where
+   the beam dies. How to apply: a regime's guard enumerates the element's content and sends what no row measured to
+   UNMEASURED; an edge on a scalar summary of the content is only as wide as the content the grid varied.
+2. **An upper edge alone widens everything below it.** A regime added for the worst instances took over the inert
+   ones (the pure dipoles, 13 to 38 ulps against 32768). How to apply: when a new regime takes a route, read the grid
+   for the sub-range still within the old bound under the class rule (four times the worst) and give it a lower edge.
+3. **A regime-table row must be a trackable instance.** A row whose beam dies fails the element contract's own
+   status (all NaN on both sides), even CPU against CPU, so a dead-beam case belongs in a testset that asserts its
+   class, not in the table.
+4. **Write a document's LaTeX through a raw string or a file, never through an escaping heredoc.** Python's
+   non-raw strings turned `\t`, `\r`, `\a` into control characters in eight commands; nothing read the bytes until a
+   reviewer did. Now a core sweep reads them.
+
+Checks on the final tree (second task): `only=elements_tracking` (suite lock + GPU lock, CUDA active; log
+only_elements_tracking2.log): core.jl 24 testsets 376 pass, elements_tracking.jl 115 testsets 8553 pass, 0 failed /
+errored / broken / skipped, "testset units expected: 139; exactly-once violations: 0"; among them the class testset
+1536/1536, "... state their measurement point ..." 208/208, the new content testset 35/35, the control-character sweep
+3/3, R1-2's 32/32, R1-1's 122/122. NOT RUN: the 26 other suite files. tracking_backend_consistency (tbc3.log) complete.
+
+Commit (second task): 64c9751 on branch worktree-agent-aae5203496ac4f96a (parent f362710); message
+commit_msg2.txt; `git diff --cached --check` clean, no control character in its added lines; `git status --porcelain`
+empty. The f362710 archive copy deleted; no background jobs left.
+
+Not verified (second task): the review's far-from-exact numbers for k1s 6 / 10 (taken from its logs); the full gate;
+a guard quantity for skew or higher-order content (not built: that content is UNMEASURED by decision).

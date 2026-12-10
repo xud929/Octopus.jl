@@ -1,0 +1,40 @@
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 400
+│   dead = 400
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 400
+│   dead = 400
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 400
+│   dead = 400
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 400
+│   dead = 400
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a5af1e0ce77a6098c/src/tasks/Tasks.jl:2197
+a1.2 nst3 k2 10        route drift_kick q 0.064 focus 0.16 class measured 32768 | composed (0.012, 0.0214, 0.0, 0.0, 0.0023, 0.0) plain (0.012, 0.0214, 0.0, 0.0, 0.0023, 0.0) exact (4.4e-5, -0.000108, 0.0, 0.0, -9.85e-5, 0.0)
+a1.2 nst3 k2 30        route drift_kick q 0.064 focus 0.16 class measured 32768 | composed (0.0274, 0.0511, 0.0, 0.0, -0.000287, 0.0) plain (0.0274, 0.0511, 0.0, 0.0, -0.000287, 0.0) exact (4.39e-5, -0.000108, 0.0, 0.0, -9.85e-5, 0.0)
+a1.2 nst3 k2 100       route drift_kick q 0.064 focus 0.16 class measured 32768 | composed (NaN, NaN, NaN, NaN, NaN, NaN) plain (NaN, NaN, NaN, NaN, NaN, NaN) exact (4.38e-5, -0.000108, 0.0, 0.0, -9.84e-5, 0.0)
+a0.6 nst1 k2 20        route drift_kick q 0.216 focus 0.36 class measured 32768 | composed (NaN, NaN, NaN, NaN, NaN, NaN) plain (NaN, NaN, NaN, NaN, NaN, NaN) exact (9.19e-5, -2.57e-5, 0.0, 0.0, -5.94e-5, 0.0)
+a0.6 nst1 k2 50        route drift_kick q 0.216 focus 0.36 class measured 32768 | composed (NaN, NaN, NaN, NaN, NaN, NaN) plain (NaN, NaN, NaN, NaN, NaN, NaN) exact (9.18e-5, -2.59e-5, 0.0, 0.0, -5.94e-5, 0.0)
+a0.3 nst1 k2 100       route drift_kick q 0.027 focus 0.09 class measured 32768 | composed (NaN, NaN, NaN, NaN, NaN, NaN) plain (NaN, NaN, NaN, NaN, NaN, NaN) exact (0.000105, 1.61e-7, 0.0, 0.0, -3.1e-5, 0.0)
+a0.1 nst3 k2 1000      route drift_kick q 3.7e-5 focus 0.00111 class measured 32768 | composed (0.00338, 0.00642, 0.0, 0.0, -6.36e-5, 0.0) plain (0.00338, 0.00642, 0.0, 0.0, -6.36e-5, 0.0) exact (0.000107, 3.55e-6, 0.0, 0.0, -1.04e-5, 0.0)
+a1.2 nst2 k3 2000      route drift_kick q 0.216 focus 0.36 class measured 32768 | composed (NaN, NaN, NaN, NaN, NaN, NaN) plain (NaN, NaN, NaN, NaN, NaN, NaN) exact (4.4e-5, -0.000108, 0.0, 0.0, -9.85e-5, 0.0)
+loss summary: 400 of 400 particles lost (0 live)
+  (unattributed)          400
+loss summary: 400 of 400 particles lost (0 live)
+  (unattributed)          400
+CONTRACT a1.2 nst3 k2 100 Float64 status failed judged false viol - summary -
+   message: Tracking backends disagree beyond tolerance.
+loss summary: 400 of 400 particles lost (0 live)
+  (unattributed)          400
+loss summary: 400 of 400 particles lost (0 live)
+  (unattributed)          400
+CONTRACT a0.6 nst1 k2 50 Float64 status failed judged false viol - summary -
+   message: Tracking backends disagree beyond tolerance.
