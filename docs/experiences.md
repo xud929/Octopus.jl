@@ -3934,6 +3934,11 @@ rank by the prepare's existing collective"; the review found no such collective 
 once on the other ranks). A design note's sentence about code that already exists is a claim like a record's, and is
 read against the code before it is committed; corrected beside it, the hazard ledgered.
 
+Third instance (plan step 9's part (c), 2026-12-09): the coordinator's addendum (v) said a CUDA beam is the CPU beam
+of its seed and stream "(F-189)"; unit BR measured that it holds only without the coupling, dispersion and offset
+maps, which run on the device (a `beam_core` testset already said so). A cited audit id is a claim about the code
+too; the addendum's "as landed" note corrects it.
+
 ## Remove the cancellation first: the reorder noise above it shrinks with it
 
 Unit SG measured the CUDA split class at 2733.5 / 3173.9 ulps of scale on the base kernels; after unit KR removed
@@ -4059,6 +4064,75 @@ automatic action on another process's resource (a takeover, a cleanup, a kill) j
 host, boot and pid namespace, and treats "cannot tell" as alive; the test that shows it runs a holder in another
 namespace, not only a SIGKILLed one.
 
+## A product written after a decision joins the decision's check table
+
+Plan step 9's part (c) (2026-12-09, record [`history/machine_description_items_2026_12_09.md`](history/machine_description_items_2026_12_09.md))
+made the run artifact's prepare one decision on every MPI rank (unit SM) and, in another worktree, added a column
+table written after that decision's ledger row, `/beam_recipes` (unit BR). Each was right on its tree. Merged, a torn
+`/beam_recipes` in a continued file was refused by its writer after the ledger row: a phantom row, on rank 0 alone (a
+two-rank launch hung), a strong-strong artifact left open and locked, a missing column a bare `KeyError` (review lead
+R1-1). The common brief had said "a refusal added to the prepare goes into its check table"; a writer's cursor
+refusal is a refusal too, and it was not seen as one. Fix unit FX1 found two more of the same shape
+(`/pic_mesh_cells`, the per-loss columns of `/losses`) and made a parser-derived tripwire tear every column table.
+**How to apply:** every writer that runs after a collective decision point gets a read-only check in that decision's
+table, and the table's tripwire derives the writers from the source, not from a list the next writer must remember.
+
+The second pass found the census itself one level short: FX1's tripwire derived the guarded groups from their
+CREATOR (`_ra_column_table_group!`), and two families written or truncated after the ledger row by other means, the
+loss groups' merge and the luminosity channels' truncation, kept the same defect, present since before the batch
+(review leads R2-1, R2-2; three-rank launches hung). Fix unit FX2 started the census from the READ primitive the
+late writers share (every caller of `_ra_row_cursor`, each classified with a reason) and gave each family one judge
+that both the late reader and the prepare's check call, its dataset reads enumerated through the parser and torn one
+by one. **How to apply:** when a decision point guards later writers, find what they READ of existing state, route
+each read through one judge the decision's check also calls, and derive the tripwire's tears from that judge.
+
+## A suite run killed whole leaves its driver's fixtures holding what they inherited
+
+The coordinator SIGKILLed an orphaned `only=` run's process group (2026-12-09); two fixture processes of the
+parallel driver's self-test (`stubborn.jl`, which ignores SIGTERM, and `chatty.jl`) live in sessions of their own,
+survived, and kept the inherited descriptor of the session's suite lock (`flock`), so the coordinator's fast lane
+waited 35 minutes behind them. `fuser` on the lock file named them at once. **How to apply:** stop a suite run by its
+driver (or let it finish), not by killing its group; after any kill, `fuser <lockfile>` and `ps` for the driver's
+fixtures before the next run.
+
+## A long job's package image lives in a shared depot, and any compile there can remove it
+
+On 2026-12-09 the owner's GPU strong-strong job, started from this checkout at about 12:42, mapped an Octopus image
+that had since been removed from the default depot (its `/proc/<pid>/maps` showed an NFS silly-renamed `.nfs...`
+file): a later compile into that depot (the owner's comparison runs on a copy of the repository, or the
+coordinator's) had rotated it out. The running code is intact; an unwind through Octopus code re-reads the image by
+its path ("A package image replaced under a running process breaks its unwinder, silently"). **How to apply:** a job
+meant to run for hours, and a session's gates, get a depot of their own first in `JULIA_DEPOT_PATH`
+(`/tmp/<depot>:$HOME/.julia:...`), as the units' wrappers already do; before compiling into the default depot, look
+for long Julia processes mapping it (`grep compiled /proc/<pid>/maps`).
+
+## A shell runs a pending trap between two commands
+
+The run artifact lock's heartbeat watcher started its `sleep` in one command and recorded its pid in the next
+(`sleep $p & sp=$!`); a SIGTERM delivered between them ran the trap with no pid to kill, and the `sleep` outlived the
+watcher (14 of 300 random stops, unit AP; the gate's "left processes" line of plan step 9). **How to apply:** a
+script's trap only marks the stop; the loop kills (SIGKILL) and reaps what it started after checking the mark, and a
+release waits, bounded, for the helper to be reaped. Found by listing the worker's process group at its exit, not by
+reading the script.
+
+## Small lessons of plan step 9's part (c)
+
+- An empty comprehension over a `Vector{Any}` is a `Vector{Any}`: the strong-strong labels were `Vector{String}`
+  whenever a marker existed, so the marker-less task's `MethodError` had no fixture (unit SM). A comprehension feeding
+  a typed signature is typed, and its empty case is a fixture.
+- A sensitivity arm must move the output it guards: the recipe's omission probe for `cutoff` passed vacuously at 3.3
+  sigma, where no draw of 576 was clipped (unit BR); the fixture moved to 2.2 sigma, about 3 % clipped.
+- A key no schema declares still needs a decoder entry: the snapshot reader types a value by its kind's schema hint,
+  so a kind-independent `template = 3` would have read with no check (unit TL); the hint function falls back to the
+  key's own table entry.
+- A builder that claims process-global state claims after its own last refusal: `with_overrides` claimed an
+  `rng_id` stream before its `Lattice` tripwire could refuse (unit OV); the claims now follow the built object.
+- A poll's step is a floor on every wait: the lock's release polled for the watcher's exit in 2 ms steps and so
+  cost about 3 ms whatever the watcher took (it exits in under 1 ms); a wait on the exit notification raced with a
+  timer for the bound took 0.9 ms (fix unit FX2, ten pinned pairs). Wait on the event, bound it with a timer.
+- Do not commit in a worktree while an `only=` run of it is in flight: the parallel gate's accounting holds the
+  workers' HEAD to the parent's and fails on the commit, every testset green (unit TL).
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
@@ -4128,6 +4202,13 @@ Closed with reasons; reopen only if the stated condition changes.
   kept running. Supersedes the deprecate-and-keep condition of 2026-11-22 (the lesson "A
   deprecation keeps the code" above). Reopen if Octopus gains users whose scripts the
   owner does not migrate.
+- **A removal verb for collision markers, collision-owned IP geometry and boosts, a JSON projection of the machine
+  snapshot** (owner decision 13 of 2026-12-05, closed with their reasons 2026-12-09:
+  [`design/machine_description.md`](design/machine_description.md), the addendum after D18, (c)). A marker outside a
+  strong-strong task is inert and counted, and the keyword line form removes one; the boost-element pair placed in
+  each beam's line is good enough; the TOML snapshot is the one machine-readable format. Reopen: a second use for a
+  `without_entries`; a tilted ring whose beams need a roll before the half-angle boost (a theory note first); a
+  consumer that needs JSON and cannot convert the TOML.
 - **Physics studies in the Octopus ledger** (owner decision 2026-12-05, same record, section
   4). A study that uses Octopus (the crab-noise production study is the first instance) is
   the owner's research, not Octopus development: it gets no `todo.md` row, and the ledger

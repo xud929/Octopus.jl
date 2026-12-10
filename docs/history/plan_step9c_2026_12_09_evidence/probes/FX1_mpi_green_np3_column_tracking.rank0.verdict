@@ -1,0 +1,1 @@
+refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_column/tracking.h5 has no column source (it holds beam, recipe_sha256, slot, turn): the group is torn or not this writer's; use a new path or append=false

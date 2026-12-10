@@ -1,0 +1,32 @@
+tree=old project=/tmp/claude-octopus-s9c/FX2/old_a07158e np=3 mode=each bound=240 dir=/tmp/claude-octopus-s9c/FX2/mpi/old_np3_192106
+case trk_ap__losses: first window written, torn (losses); ledger rows 1
+case ss_ap__losses: first window written, torn (losses); ledger rows 1
+case ss__cursor: first window written, torn (cursor); ledger rows 1
+case ws__cursor: first window written, torn (cursor); ledger rows 1
+np=3 [trk_ap__losses]: launch exited 0 after 61.7 s
+np=3 [ss_ap__losses]: launch HUNG (killed at 240.0 s) after 240.3 s
+┌ Warning: the crashed run's loss accounting could not be flushed; the error that stopped the run is the one below
+│   loss_error = KeyError: key "aperture_counts" not found
+└ @ Octopus /tmp/claude-octopus-s9c/FX2/old_a07158e/src/tasks/strongstrong/interface.jl:4729
+
+np=3 [ss__cursor]: launch HUNG (killed at 240.0 s) after 240.2 s
+
+np=3 [ws__cursor]: launch HUNG (killed at 240.0 s) after 240.2 s
+
+  [trk_ap__losses] rank 0 verdict: refused KeyError: KeyError: key "aperture_counts" not found
+  [trk_ap__losses] rank 1 verdict: ran
+  [trk_ap__losses] rank 2 verdict: ran
+  [trk_ap__losses] every rank reported: true; verdicts all equal: false; all passed barrier: true; bytes unchanged: false; ledger rows: 2; lock left: false
+  [ss_ap__losses] rank 0 verdict: refused KeyError: KeyError: key "aperture_counts" not found
+  [ss_ap__losses] rank 1 verdict: (none)
+  [ss_ap__losses] rank 2 verdict: (none)
+  [ss_ap__losses] every rank reported: false; verdicts all equal: false; all passed barrier: false; bytes unchanged: false; ledger rows: 2; lock left: false
+  [ss__cursor] rank 0 verdict: refused ArgumentError: RunArtifact(append=true): /luminosity/ip at /tmp/claude-octopus-s9c/FX2/mpi/old_np3_192106/ss__cursor.h5 carries the turn cursor rows_valid_through_turn = 2 but no row cursor rows_valid: the file predates the row-indexed cursor (2026-10-19), under which a torn tail of fill row
+  [ss__cursor] rank 1 verdict: (none)
+  [ss__cursor] rank 2 verdict: (none)
+  [ss__cursor] every rank reported: false; verdicts all equal: false; all passed barrier: false; bytes unchanged: false; ledger rows: 2; lock left: false
+  [ws__cursor] rank 0 verdict: refused ArgumentError: RunArtifact(append=true): /luminosity/strong_beam_1 at /tmp/claude-octopus-s9c/FX2/mpi/old_np3_192106/ws__cursor.h5 carries the turn cursor rows_valid_through_turn = 1 but no row cursor rows_valid: the file predates the row-indexed cursor (2026-10-19), under which a torn tail
+  [ws__cursor] rank 1 verdict: (none)
+  [ws__cursor] rank 2 verdict: (none)
+  [ws__cursor] every rank reported: false; verdicts all equal: false; all passed barrier: false; bytes unchanged: false; ledger rows: 2; lock left: false
+parent exit 0

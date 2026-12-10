@@ -1,0 +1,1 @@
+refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np2_cursor/strong.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or append=false

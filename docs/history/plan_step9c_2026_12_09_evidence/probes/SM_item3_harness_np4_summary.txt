@@ -1,0 +1,12 @@
+HB-HARNESS profiling/mpi_lock_heartbeat.jl  ranks=4 nodes=1 n_macro=65536 turns/arm=300 pairs=2 period=1 s out=/tmp/claude-octopus-s9c/SM/hb_np4
+HB-ENV mpi_library: MPICH Version:      5.0.2
+HB-ENV implementation: ("MPICH", v"5.0.2")
+HB-ENV FI_PROVIDER=<unset>
+HB-ENV SLURM_JOB_ID=<unset> SLURM_JOB_NODELIST=<unset> hosts=acnlinj4.pbn.bnl.gov
+HB-ARM  1 off heartbeat=0 watcher=none refreshes=0 (about 0 expected) watcher_after=- lock_after=released turn_time=0.025564 s (slowest rank) digests=identical verdict=ok
+HB-ARM  2 on  heartbeat=1 watcher=started(pid 3419246) refreshes=6 (about 6 expected) watcher_after=gone lock_after=released turn_time=0.020336 s (slowest rank) digests=identical verdict=ok
+HB-ARM  3 on  heartbeat=1 watcher=started(pid 3419487) refreshes=6 (about 7 expected) watcher_after=gone lock_after=released turn_time=0.022050 s (slowest rank) digests=identical verdict=ok
+HB-ARM  4 off heartbeat=0 watcher=none refreshes=0 (about 0 expected) watcher_after=- lock_after=released turn_time=0.020577 s (slowest rank) digests=identical verdict=ok
+HB-TIME median turn time on=0.021193 s off=0.023070 s ratio on/off=0.9186; OFF arms' spread 21.62 %
+HB-STDERR 0 flagged line(s) across the ranks' stderr files
+HB-VERDICT CLEAN: the watcher started, refreshed and stopped in every ON arm; results bitwise identical ON and OFF; turn time ON/OFF 0.9186; no fabric warning. Whether to enable the heartbeat under MPI is the owner's decision.

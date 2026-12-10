@@ -698,6 +698,35 @@ left out is in section 2's last decision.
 > **(d) Kept deferred:** translators for codes other than MAD-X (D17's order
 > stands: Xsuite next, Bmad when it is in the validation path); filling
 > patterns and bunch trains (no multi-bunch task yet).
+>
+> *As landed (plan step 9 part (c) session, 2026-12-09; units TL, OV and SM, the review's leads R1-2 and R1-4,
+> fix unit FX1; `../history/` of the session):* (a) The one table is `_KIND_INDEPENDENT_PARAMS` /
+> `_KIND_INDEPENDENT_SPEC_KEYS` (`name`, `numeric_type`, `template`) with the labels `_SPEC_LABELS` (`name`,
+> `template`), in `src/knowledge/Knowledge.jl`, read by the unknown-key warning, `setproperty!`, the snapshot's
+> declared keys and value hints, the effectiveness contract's carried keys, the line's own-state rule (one
+> function, `_line_own_state_keys`, which the strong-strong hidden-marker refusal and the whole-line hook refusal
+> call since fix unit FX1, R1-4) and a placement guard `_guard_spec_label`; its tripwire calls
+> every reader on every key for all 35 kinds. `template` is declared by no kind's schema, so the parameter lists,
+> the registry snapshot and the effectiveness contract's metrics are unchanged; every friendly constructor already
+> passed an unknown keyword to its stored dictionary (35 of 35), so no wrapper was needed. A `template` keyword on
+> the class form is refused by name (the form records the label itself); a line may carry one as a label. Red on
+> `362b5f2`: 159 failures across 33 kinds. The MAD-X translator flattens a class element (`QF: Q, K1 = 1.0`), so a
+> translated lattice carries no label (a `todo.md` row). (b) `src/lattice/overlay.jl`. The values decode through
+> the snapshot reader's own member-override rule (`_toml_decode_member_override`, one function both call), per
+> matched placement; a selector whose placements would read a value differently is refused by name (unreachable
+> with today's registry, pinned from it). `apply_overlay` judges the knobs, decodes and guard-checks every entry,
+> builds one unclaimed `with_overrides` variant per lattice and the derived machine with its record, then claims the
+> `rng_id` streams and sets the knobs under the knob table's lock; about 25 refused overlays leave the snapshot
+> text, every knob value and the knob epoch unchanged. **Correction of the addendum's text (R1-2):** "an overlay
+> that changes nothing is refused" holds for an overlay with no knob and no override; one whose values equal the
+> ones in force is accepted (applying a scenario twice is a legitimate use; an owner question). The reserved
+> `data[:overlays]` is checked in the `Machine` constructor (its shape, each digest against its text, the text
+> re-parsed). The record's `source` is the absolute path for `read_overlay` (an owner question). Neighbour fix:
+> `with_overrides` claimed an `rng_id` override's stream before its `Lattice` tripwire could refuse; the claims now
+> follow the variant. (c) The hidden-marker refusal (unit SM) refuses a collision marker inside an item the
+> strong-strong cut compiles whole (a line in a tuple or vector, a line with parameters of its own, a line placement
+> with occurrence overrides, nested or in a `Lattice`) at the task's construction, naming the line, the marker and
+> its path, the sub-line and the remedy; a tripwire holds its walk's containers to the cut's.
 
 ## 3. Staging, tests, verification
 

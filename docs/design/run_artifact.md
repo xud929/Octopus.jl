@@ -354,6 +354,36 @@ is -- fix batch 4a, owner default -- rather than changed.)
 > runtime object with no length ahead of a position-dependent spec (an RF
 > cavity whose kick reads the survey, a recording aperture) is refused by name
 > at compile; the stamped walks keep "unknown" after such an object.
+>
+> *As landed (plan step 9 part (c) session, 2026-12-09; units BR and AP, the review's leads R1-1, R1-3, R1-7 and
+> R1-8, fix unit FX1; `../history/` of the session):* (v) `BeamRecipe` is exported; its `options` are keyed by the
+> form's table (`_BEAM_RECIPE_OPTIONS`), its `stream` is `(seed, method, rng_id, requested_rng_id, rng)` or
+> `nothing` (a grid, an adopted representation), and it carries `reference_spelling` beside the construction
+> reference so a rebuild keeps the spelling's derived-scale admission; an explicit generator is recorded by its
+> printed, module-qualified type name (`_recipe_rng_name`), saved as text and never resolved, descriptive only (FX1,
+> R1-3: a generator type the reader had not loaded made the whole artifact unreadable); a coordinate type the reader
+> cannot resolve is refused by `read(out, :beam_recipes)` with the remedy (load its module), while `read(out, :all)`
+> warns and reads that row's recipe as `nothing`. Equality is type-exact and structural (`===` calls two equal BigFloat options different). The
+> receipt is `_beam_initialization_receipt(recipe)`: 17 configurations in both precisions, CPU and CUDA, gave
+> byte-identical receipts and coordinate digests against `362b5f2`. The rebuild runs the constructor with the
+> recipe's counter key and claims the stream only when the beam class does not hold it (`_rng_id_held_by`). The
+> codec is a registered machine-data codec named `BeamRecipe`. A window on a bare representation records an
+> `:adopted` recipe, as a swap to one does. The texts are cached per recipe value (0.25 ms a render) and kept in
+> one list of content-addressed groups (`_RA_CONTENT_ADDRESSED_GROUPS`). **Correction of the addendum's text:** a
+> CUDA beam with coupling, dispersion or offset maps is the CUDA rebuild of its recipe, not the CPU beam of its seed
+> and stream: the draw and the normalization run on the host, the maps on the device (as a `beam_core` testset
+> already said); without maps the two are equal bit for bit. A torn `/beam_recipes` of a continued file is judged
+> in `_RA_PREPARE_CHECKS` before the ledger row (FX1, R1-1: it was refused after the row, on rank 0 alone, where an
+> MPI launch hung, and a strong-strong task left its artifact open and locked); the same fix judges
+> `/pic_mesh_cells` and the per-loss columns of `/losses` there, refuses a missing column of any column table by
+> name on writing and reading, moves the strong-strong task's post-prepare writes inside its finalizing `try`, and
+> a tripwire derives every column table from the parser and tears each one two ways. (vi) The accessor is `_runtime_arc_length`
+> (`src/elements/runtime_arc_length.jl`), equal bit for bit to the spec walk's number for every registered kind;
+> only a runtime type defined outside Octopus has none. A thin RF cavity spec or a recording aperture behind one is
+> refused by name at the compile, before the artifact is prepared. Measured: a compiled 2 m drift ahead of a cavity
+> had given it `ds_turn` 3.0 for 5.0 (dz 1.758e-5, dpz 1.796e-7 off after one turn at 10 GeV); now bit for bit the
+> spec line, CPU and CUDA; a spec-only line unchanged on both backends. The floor-plan `survey` still drops a
+> runtime object (a `todo.md` row).
 
 **Independent turn axes per dataset.** This is the payoff of declaring
 channels on producers: each collision writes its own `(turns, values)` pair,
@@ -1117,6 +1147,37 @@ continuation (a refused writer is not registered as live). Record:
 > watcher's refresh seen, the results' digest and the turn time with and
 > without it, any fabric warning, per rank); enabling it is decided from that
 > measurement at a later interview.
+>
+> *As landed (plan step 9 part (c) session, 2026-12-09; units SM and AP, fix unit FX1):* rank 0 runs
+> `_ra_prepare_root!` (the lock, the open, every `_RA_PREPARE_CHECKS` entry, the ledger row) and
+> `_ra_share_prepare_outcome` broadcasts its outcome (refused or not, the exception's type code, `ArgumentError`,
+> `ErrorException` or other, and its message) by two `_mp_bcast!` calls inside the execution scope, the reset
+> epoch's pattern; every rank raises the same refusal (an exception of another type reaches the other ranks as an
+> `ErrorException` carrying rank 0's text), and a non-root rank records its `:run_artifact_output` receipt only for
+> a completed prepare; nothing is communicated outside the multi-process policy. Shown by hand launches at two and
+> three ranks with per-rank verdict files: on `362b5f2` every window hung (rank 0 refused, the others never
+> reported); now every rank the same refusal, every rank through the barrier. Everything a window reads back after
+> its ledger row is judged before it: the column tables (`/beam_references`, `/lock_events` when the take found an
+> event, and since fix unit FX1 `/beam_recipes` and `/pic_mesh_cells`), and since fix unit FX2 the named groups,
+> each continued loss group by the one judge the loss writer reads it through (`_ra_continued_loss_layout`:
+> `aperture_names`, one `aperture_counts` per name, per-loss rows of this writer's columns and width; review lead
+> R2-1) and each luminosity channel by the one judge the commit's truncation reads it through
+> (`_ra_channel_blessed_prefix`: `turns`, `values`, the row cursor, the turn order; R2-2). Both were refused on rank 0
+> alone after the ledger row before (a phantom row; MPI launches hung at two and three ranks, a TrackingTask's loss
+> tear split the verdicts, all present on `362b5f2`); a parser-derived tripwire classifies every reader of a row
+> cursor and tears every dataset both judges read. The delete of a consumed `.lock.cancelled` warns instead of
+> throwing. One rank-0-only refusal remains, outside the prepare: a continued file's probe group (`_ra_bind_probe!`,
+> in the observers' prepare; a `todo.md` row). The heartbeat: the internal switch `_RA_MPI_HEARTBEAT` (default off, pinned
+> under the launcher) and `profiling/mpi_lock_heartbeat.jl`, whose verdict judges the five criteria its header
+> lists (the watcher started and refreshed, the digests identical, the turn-time ratio within the measured OFF
+> spread, no fabric warning) as CLEAN, NOT CLEAN or NOT JUDGED (the spread not measurable, fewer than two pairs;
+> fix unit FX1, R1-6), its period whole seconds (the lock's period is an integer); locally at two and four ranks
+> clean (11 and 6 refreshes, digests identical), not a measurement of the production fabric. The watcher's script (unit AP): its trap only marks the stop, and the loop kills and reaps
+> the `sleep` it started (a signal between the fork and `sp=$!` had orphaned it, 14 times in 300 stops); the
+> release and the exit hook wait, bounded, until the watcher is reaped, its libuv handle still unreferenced; since
+> fix unit FX2 the release's wait ends on the watcher's exit notification, raced with a timer for the bound (3.0 ms
+> to 0.9 ms per release, review lead R2-4), the window's `/beam_recipes` rows ride the commit's flush, and the
+> script's stat-line cut is quoted so ksh93 parses it (R2-3).
 
 ### Execution diagnostics
 

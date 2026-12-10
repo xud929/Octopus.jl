@@ -1,0 +1,8 @@
+HEAD d5a10f1 dirty=0
+np=3 tear=cursor: launch HUNG (killed at 300 s) after 300.5 s
+  [tracking] rank 0 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_red_tracking_np3/tracking.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or app | passed barrier: false
+  [tracking] rank 1 verdict: (none) | passed barrier: false
+  [tracking] rank 2 verdict: (none) | passed barrier: false
+  [tracking] verdicts all equal: false; file bytes unchanged: false; ledger rows: 2; lock left: false
+
+EXIT 0

@@ -1,0 +1,5 @@
+pairs=1 period=1: exit 0 after 78.3 s
+HB-ARM  1 off heartbeat=0 watcher=none refreshes=0 (about 0 expected) watcher_after=- lock_after=released turn_time=0.008523 s (slowest rank) digests=identical verdict=ok
+HB-ARM  2 on  heartbeat=1 watcher=started(pid 4149631) refreshes=1 (about 1 expected) watcher_after=gone lock_after=released turn_time=0.009606 s (slowest rank) digests=identical verdict=ok
+HB-TIME median turn time on=0.009606 s off=0.008523 s ratio on/off=1.1271; OFF arms' spread NaN % (1 OFF arm(s)); timing NOT JUDGED: the spread needs at least two OFF arms (OCTOPUS_HB_PAIRS >= 2) and a finite value
+HB-VERDICT NOT JUDGED: the watcher started, refreshed and stopped in every ON arm; results bitwise identical ON and OFF; turn time ON/OFF 1.1271 (not judged: fewer than two OFF arms, or a spread that is not finite); no fabric warning. Whether to enable the heartbeat under MPI is the owner's decision.

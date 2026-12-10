@@ -1,0 +1,23 @@
+pairs=1 period=0.5: exit 1 after 13.1 s
+ERROR: LoadError: ERROR: LoadError: ArgumentError: OCTOPUS_HB_PERIOD = "0.5": the heartbeat period must be a positive, finite, whole number of seconds (the lock's period _RA_HEARTBEAT_PERIOD counts whole seconds); set, e.g., OCTOPUS_HB_PERIOD=2
+Stacktrace:
+ [1] env_period(name::String, default::Int64)
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4a2cadbb23937968/profiling/mpi_lock_heartbeat.jl:93
+ [2] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4a2cadbb23937968/profiling/mpi_lock_heartbeat.jl:101
+ [3] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [4] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [5] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4a2cadbb23937968/profiling/mpi_lock_heartbeat.jl:101
+ArgumentError: OCTOPUS_HB_PERIOD = "0.5": the heartbeat period must be a positive, finite, whole number of seconds (the lock's period _RA_HEARTBEAT_PERIOD counts whole seconds); set, e.g., OCTOPUS_HB_PERIOD=2
+Stacktrace:
+ [1] env_period(name::String, default::Int64)
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4a2cadbb23937968/profiling/mpi_lock_heartbeat.jl:93
+ [2] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4a2cadbb23937968/profiling/mpi_lock_heartbeat.jl:101
+ [3] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [4] exec_options(opts::Base.JLOptions

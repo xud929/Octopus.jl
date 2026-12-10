@@ -1,0 +1,7 @@
+spec-only line:      ds_turn = 5.0  z = 0.0010439524642721224  pz = 0.001010663405538372
+compiled drift ahead: ds_turn = 3.0  z = 0.0010263715143835122  pz = 0.0010104838302679787
+difference: dz = -1.7580949888610156e-5  dpz = -1.7957527039327847e-7  (ds_turn missing 2.0 m)
+aperture_s after compiled 2 m drift: [0.0]
+artifact /losses aperture_s: [("record_count", 1), ("summary_dead", 1), ("summary_folded", 1), ("summary_live", 1), ("summary_logged", 1), ("summary_particles", 2), ("summary_unattributed", 0)] datasets: ["aperture_counts", "aperture_names", "aperture_s", "column_names", "data"]
+aperture_s dataset = [0.0]
+probe s after compiled 2 m drift: nothing

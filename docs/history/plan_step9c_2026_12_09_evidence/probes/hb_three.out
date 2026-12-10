@@ -1,0 +1,9 @@
+pairs=3 period=1.0: exit 0 after 82.3 s
+HB-ARM  1 off heartbeat=0 watcher=none refreshes=0 (about 0 expected) watcher_after=- lock_after=released turn_time=0.009599 s (slowest rank) digests=identical verdict=ok
+HB-ARM  2 on  heartbeat=1 watcher=started(pid 4151442) refreshes=2 (about 3 expected) watcher_after=gone lock_after=released turn_time=0.009521 s (slowest rank) digests=identical verdict=ok
+HB-ARM  3 on  heartbeat=1 watcher=started(pid 4151497) refreshes=2 (about 2 expected) watcher_after=gone lock_after=released turn_time=0.007638 s (slowest rank) digests=identical verdict=ok
+HB-ARM  4 off heartbeat=0 watcher=none refreshes=0 (about 0 expected) watcher_after=- lock_after=released turn_time=0.007094 s (slowest rank) digests=identical verdict=ok
+HB-ARM  5 off heartbeat=0 watcher=none refreshes=0 (about 0 expected) watcher_after=- lock_after=released turn_time=0.006701 s (slowest rank) digests=identical verdict=ok
+HB-ARM  6 on  heartbeat=1 watcher=started(pid 4151600) refreshes=2 (about 2 expected) watcher_after=gone lock_after=released turn_time=0.007055 s (slowest rank) digests=identical verdict=ok
+HB-TIME median turn time on=0.007638 s off=0.007094 s ratio on/off=1.0767; OFF arms' spread 40.85 % (3 OFF arm(s)); |ratio - 1| within the spread
+HB-VERDICT CLEAN: the watcher started, refreshed and stopped in every ON arm; results bitwise identical ON and OFF; turn time ON/OFF 1.0767 (within the OFF arms' spread 40.85 %); no fabric warning. Whether to enable the heartbeat under MPI is the owner's decision.

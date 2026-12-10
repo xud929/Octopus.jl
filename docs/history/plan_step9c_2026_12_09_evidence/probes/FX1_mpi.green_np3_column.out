@@ -1,0 +1,11 @@
+HEAD d5a10f1 dirty=6
+np=3 tear=column: launch exited 0 after 58.7 s
+  [tracking] rank 0 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_column/tracking.h5 has no column source (it holds beam, recipe_sha256, slot, turn): the group is torn or not thi | passed barrier: true
+  [tracking] rank 1 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_column/tracking.h5 has no column source (it holds beam, recipe_sha256, slot, turn): the group is torn or not thi | passed barrier: true
+  [tracking] rank 2 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_column/tracking.h5 has no column source (it holds beam, recipe_sha256, slot, turn): the group is torn or not thi | passed barrier: true
+  [tracking] verdicts all equal: true; file bytes unchanged: true; ledger rows: 1; lock left: false
+  [strong] rank 0 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_column/strong.h5 has no column source (it holds beam, recipe_sha256, slot, turn): the group is torn or not this  | passed barrier: true
+  [strong] rank 1 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_column/strong.h5 has no column source (it holds beam, recipe_sha256, slot, turn): the group is torn or not this  | passed barrier: true
+  [strong] rank 2 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_column/strong.h5 has no column source (it holds beam, recipe_sha256, slot, turn): the group is torn or not this  | passed barrier: true
+  [strong] verdicts all equal: true; file bytes unchanged: true; ledger rows: 1; lock left: false
+EXIT 0

@@ -1,0 +1,28 @@
+probe base-362b5f2-balanced on /tmp/claude-octopus-s9c/SM/base/src/Octopus.jl
+== np=3 | lock held by a live process, TrackingTask | launch exited 0 in 112.1 s
+   rank 0: verdict = refused ArgumentError: RunArtifact at /tmp/claude-octopus-s9c/SM/tmp/jl_pKJ9Dl/a.h5: another Octopus writer holds its lock /tmp/claude-octopus-s9c/SM/tmp/jl_pKJ...
+   rank 0: after the collective = <never passed it>
+   rank 1: verdict = <no verdict file>
+   rank 1: after the collective = <never passed it>
+   rank 2: verdict = <no verdict file>
+   rank 2: after the collective = <never passed it>
+   VERDICT: RANKS DISAGREE OR HUNG
+   launcher output (last 1500 bytes):
+== np=3 | a continued file's labels refused, TrackingTask | launch exited 0 in 113.1 s
+   rank 0: verdict = refused ArgumentError: RunArtifact(append=true): the luminosity groups at /tmp/claude-octopus-s9c/SM/tmp/jl_2B9Irl/a.h5 (["ip"]) do not match this task's collis...
+   rank 0: after the collective = <never passed it>
+   rank 1: verdict = <no verdict file>
+   rank 1: after the collective = <never passed it>
+   rank 2: verdict = <no verdict file>
+   rank 2: after the collective = <never passed it>
+   VERDICT: RANKS DISAGREE OR HUNG
+   launcher output (last 1500 bytes):
+== np=3 | lock held by a live process, StrongStrongTask | HUNG (killed after 120.0 s)
+   rank 0: verdict = refused ArgumentError: RunArtifact at /tmp/claude-octopus-s9c/SM/tmp/jl_kQPBBV/a.h5: another Octopus writer holds its lock /tmp/claude-octopus-s9c/SM/tmp/jl_kQP...
+   rank 0: after the collective = <never passed it>
+   rank 1: verdict = <no verdict file>
+   rank 1: after the collective = <never passed it>
+   rank 2: verdict = <no verdict file>
+   rank 2: after the collective = <never passed it>
+   VERDICT: RANKS DISAGREE OR HUNG
+   launcher output (last 1500 bytes):

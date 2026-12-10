@@ -1,0 +1,15 @@
+C3 load before: 25.87 26.98 26.26 24/4550 215302
+
+C3 load after: 22.93 25.91 25.98 12/4552 227342
+
+C3 trk arm A: per-round medians ms [10.71, 9.5, 9.34, 10.68, 10.96, 9.77, 9.92, 10.5, 13.66, 12.36] -> median 10.59, min 9.34, max 13.66
+C3 trk arm B: per-round medians ms [7.93, 7.71, 6.79, 6.57, 8.81, 7.57, 8.38, 7.54, 6.98, 7.4] -> median 7.56, min 6.57, max 8.81
+C3 ss arm A: per-round medians ms [14.35, 17.51, 15.69, 13.21, 14.43, 18.47, 17.14, 17.14, 14.39, 15.6] -> median 15.65, min 13.21, max 18.47
+C3 ss arm B: per-round medians ms [12.27, 10.48, 15.13, 12.28, 15.65, 11.64, 14.51, 15.97, 14.92, 13.52] -> median 14.01, min 10.48, max 15.97
+C3 stop arm A: per-round medians ms [3.07, 2.95, 2.98, 3.08, 3.03, 3.01, 2.88, 2.98, 3.12, 2.94] -> median 3.0, min 2.88, max 3.12
+C3 stop arm B: per-round medians ms [0.77, 1.01, 0.88, 1.06, 0.81, 1.03, 0.9, 0.75, 0.78, 1.04] -> median 0.89, min 0.75, max 1.06
+C3 trk: paired A - B per round ms [2.78, 1.79, 2.55, 4.11, 2.15, 2.2, 1.54, 2.97, 6.68, 4.96] -> median 2.67
+C3 ss: paired A - B per round ms [2.07, 7.03, 0.57, 0.92, -1.22, 6.83, 2.63, 1.17, -0.53, 2.08] -> median 1.62
+C3 stop: paired A - B per round ms [2.3, 1.93, 2.1, 2.02, 2.22, 1.99, 1.98, 2.23, 2.34, 1.9] -> median 2.06
+C3 bitwise trk: coordinates identical true, artifact data identical true
+C3 bitwise ss: coordinates identical true, artifact data identical true

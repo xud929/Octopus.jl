@@ -1,0 +1,9 @@
+HEAD d5a10f1 dirty=6
+np=2 tear=none: launch exited 0 after 70.3 s
+  [tracking] rank 0 verdict: ran | passed barrier: true
+  [tracking] rank 1 verdict: ran | passed barrier: true
+  [tracking] verdicts all equal: true; file bytes unchanged: false; ledger rows: 2; lock left: false
+  [strong] rank 0 verdict: ran | passed barrier: true
+  [strong] rank 1 verdict: ran | passed barrier: true
+  [strong] verdicts all equal: true; file bytes unchanged: false; ledger rows: 2; lock left: false
+EXIT 0

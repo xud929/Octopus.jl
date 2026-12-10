@@ -1,0 +1,1 @@
+refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_red_tracking_np3/tracking.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or append=false

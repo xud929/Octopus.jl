@@ -1,0 +1,10 @@
+Precompiling packages...
+  32051.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 34 seconds. 156 already precompiled.
+spec-only line:      ds_turn = 5.0  z = 0.0010439524642721224  pz = 0.001010663405538372
+compiled drift ahead: ds_turn = 5.0  z = 0.0010439524642721224  pz = 0.001010663405538372
+difference: dz = 0.0  dpz = 0.0  (ds_turn missing 0.0 m)
+aperture_s after compiled 2 m drift: [2.0]
+artifact /losses aperture_s: [("record_count", 1), ("summary_dead", 1), ("summary_folded", 1), ("summary_live", 1), ("summary_logged", 1), ("summary_particles", 2), ("summary_unattributed", 0)] datasets: ["aperture_counts", "aperture_names", "aperture_s", "column_names", "data"]
+aperture_s dataset = [2.0]
+probe s after compiled 2 m drift: 2.0

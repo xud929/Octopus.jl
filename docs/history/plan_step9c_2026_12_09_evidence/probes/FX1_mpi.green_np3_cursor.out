@@ -1,0 +1,11 @@
+HEAD d5a10f1 dirty=6
+np=3 tear=cursor: launch exited 0 after 60.7 s
+  [tracking] rank 0 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_cursor/tracking.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or app | passed barrier: true
+  [tracking] rank 1 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_cursor/tracking.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or app | passed barrier: true
+  [tracking] rank 2 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_cursor/tracking.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or app | passed barrier: true
+  [tracking] verdicts all equal: true; file bytes unchanged: true; ledger rows: 1; lock left: false
+  [strong] rank 0 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_cursor/strong.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or appen | passed barrier: true
+  [strong] rank 1 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_cursor/strong.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or appen | passed barrier: true
+  [strong] rank 2 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_green_np3_cursor/strong.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or appen | passed barrier: true
+  [strong] verdicts all equal: true; file bytes unchanged: true; ledger rows: 1; lock left: false
+EXIT 0

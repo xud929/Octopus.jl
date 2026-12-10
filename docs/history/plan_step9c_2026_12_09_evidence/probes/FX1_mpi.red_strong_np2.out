@@ -1,0 +1,10 @@
+HEAD d5a10f1 dirty=0
+Precompiling packages...
+   9118.4 ms  ✓ OctopusMPIExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+np=2 tear=cursor: launch HUNG (killed at 300 s) after 300.5 s
+  [strong] rank 0 verdict: refused ArgumentError: RunArtifact(append=true): /beam_recipes at /tmp/claude-octopus-s9c/FX1/mpi_red_strong_np2/strong.h5 carries no cursor (rows_valid): the group is torn or not this writer's; use a new path or append= | passed barrier: false
+  [strong] rank 1 verdict: (none) | passed barrier: false
+  [strong] verdicts all equal: false; file bytes unchanged: false; ledger rows: 2; lock left: true
+
+EXIT 0
