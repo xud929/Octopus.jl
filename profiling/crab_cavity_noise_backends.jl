@@ -382,9 +382,9 @@ function run_child(cmd::Cmd, logpath::String)
     t0 = time()
     waited = open(logpath, "w") do io
         p = run(pipeline(cmd; stdout = io, stderr = io); wait = false)
-        Octopus._wait_or_kill(p, TIMEOUT_S)    # its `killed` is the TIMEOUT the caller reports
+        Octopus._wait_or_kill(p, TIMEOUT_S)    # its `timed_out` is the TIMEOUT the caller reports
     end
-    (waited.ok, time() - t0, waited.killed)
+    (waited.ok, time() - t0, waited.timed_out)
 end
 
 # ----------------------------------------------------------------- parsing

@@ -221,7 +221,7 @@ end # _lane_gate("Every example script runs against the current interface")
             p = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
             waited = wait_or_kill(p, 600; label=string(harness, " under OCTOPUS_MP=", value), out=buf)
             text = String(take!(buf))
-            @test !waited.killed && !waited.ok
+            @test !waited.timed_out && !waited.ok
             @test occursin("OCTOPUS_USE_MPI", text)
         end
     end

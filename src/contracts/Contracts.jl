@@ -3707,29 +3707,102 @@ end
 
 The one bounded wait on a launched process (CI run 522, plan step 9b): wait
 for `proc` -- its exit and the copy of its output into the caller's buffer,
-what `wait(proc)` waits for -- at most `limit` seconds. Past the bound, SIGKILL
-to the launcher and to every descendant it has at that moment (read from
-`/proc` by parent id, the tree taken before the launcher dies, since its
-children are re-parented after: MPICH's hydra starts its proxy and the ranks in
-sessions of their own, so a signal to the launcher's process group would miss
-them), then at most `grace` seconds more for the output copy. Never SIGTERM:
-Julia's first SIGTERM is a graceful exit that runs the exit hooks and can stall
-(docs/experiences.md), and a bound reached through it does not bound. Returns
-`(; ok, killed, ended, seconds, stopped, message)`: `ok` the process exited 0
-within the bound; `killed` the bound passed and the SIGKILLs were sent;
-`ended` the wait completed (false only when something outside the tree still
-holds the output after `grace`: the caller must not call `wait`/`success` on
-`proc` then, which would block, and reads `ok` instead); `stopped` how many
-processes the SIGKILL reached; `message` empty, or the loud line a caller
-reports ("killed by the watchdog after N s ..."). Off Linux the tree is the
-launcher alone. The suite reaches it through `wait_or_kill`
+what `wait(proc)` waits for -- at most `limit` seconds; past the bound, stop it
+with `_kill_and_wait`. Never SIGTERM: Julia's first SIGTERM is a graceful exit
+that runs the exit hooks and can stall (docs/experiences.md), and a bound
+reached through it does not bound. Returns `(; ok, timed_out, killed, ended,
+seconds, stopped, holders, message)`: `ok` the process exited 0 within the
+bound; `timed_out` the bound passed; the rest as `_kill_and_wait` reports them
+(all zero or empty when the bound did not pass). The pipes the output arrives
+through are read at the start, while the launcher still holds them
+(`_process_output_pipes`). The suite reaches it through `wait_or_kill`
 (test/suite/common.jl); a tripwire in test/suite/core.jl fails any `Timer`
-callback that sends a process SIGTERM.
+callback that sends a process SIGTERM, and any bare `wait` on a process its own
+scope killed.
 """
 function _wait_or_kill(proc::Base.Process, limit::Real; grace::Real=30.0)
     t0 = time()
+    pipes = _process_output_pipes(proc)
     finished = Ref(false)
     done = Base.Event(true)
+    _notify_on_exit(proc, finished, done)
+    timer = Timer(_ -> notify(done), limit)
+    wait(done)
+    close(timer)
+    if finished[]
+        ok = proc.exitcode == 0 && proc.termsignal == 0
+        return (; ok, timed_out=false, killed=false, ended=true, seconds=time() - t0, stopped=0, holders=Int[],
+                message="")
+    end
+    s = _kill_and_wait(proc; grace=grace, pipes=pipes, finished=finished, done=done)
+    return (; ok=false, timed_out=true, s.killed, s.ended, seconds=time() - t0, s.stopped, s.holders,
+            message=string(s.killed ? "killed by the watchdog" : "stopped by the watchdog", " after ", limit, " s: ",
+                           s.message))
+end
+
+"""
+    _kill_and_wait(proc; grace=30.0) -> NamedTuple
+
+Stop a launched process now and wait, bounded, for its output (the stop
+`_wait_or_kill` makes past its bound, and the one a caller makes when it has
+what it needs from a launch): SIGKILL to the launcher, if it is still running,
+and to every descendant it has (read from `/proc` by parent id before anything
+dies: MPICH's hydra starts its proxy and the ranks in sessions of their own,
+so a signal to the launcher's process group would miss them); then SIGKILL to
+every process of this user, other than this one, that still holds one of the
+pipes the output arrives through (`/proc/<pid>/fd` links equal to the pipe's
+`pipe:[inode]`): a descendant re-parented after the launcher exited is found
+that way and no other process is touched -- never a process group, never a
+name; then at most `grace` seconds for the output copy. Returns `(; killed,
+ended, stopped, holders, message)`: `killed` some SIGKILL was sent; `ended`
+the wait completed (false only when the output is still open `grace` seconds
+later: the caller must not call `wait`/`success` on `proc` then, which would
+block); `stopped` how many processes a SIGKILL reached; `holders` the pids
+found holding the output pipe; `message` what happened, in words. Off Linux
+only the launcher is signalled.
+"""
+function _kill_and_wait(proc::Base.Process; grace::Real=30.0, pipes::Vector{String}=_process_output_pipes(proc),
+                        finished::Union{Nothing,Base.RefValue{Bool}}=nothing,
+                        done::Union{Nothing,Base.Event}=nothing)
+    own = finished === nothing
+    fin = own ? Ref(false) : finished
+    ev = own ? Base.Event(true) : something(done)
+    own && (_notify_on_exit(proc, fin, ev); yield())
+    stopped = 0
+    root = try
+        process_running(proc) ? Int(getpid(proc)) : 0
+    catch
+        0
+    end
+    launcher = root > 0 ? "the launcher (pid $(root)) was running" :
+               string("the launcher had exited (", proc.termsignal == 0 ? "code $(proc.exitcode)" : "signal $(proc.termsignal)", ")")
+    tree = root > 0 ? vcat(root, _process_descendants(root)) : Int[]
+    for pid in tree
+        ccall(:kill, Cint, (Cint, Cint), pid, Base.SIGKILL) == 0 && (stopped += 1)
+    end
+    process_running(proc) && kill(proc, Base.SIGKILL)
+    descendants = isempty(tree) ? "" : string(", SIGKILL to it and ", length(tree) - 1, " descendant(s)")
+    holders = fin[] ? Int[] : setdiff(_pipe_holders(pipes), tree)     # the tree's own fds close as it dies
+    for pid in holders
+        ccall(:kill, Cint, (Cint, Cint), pid, Base.SIGKILL) == 0 && (stopped += 1)
+    end
+    held = isempty(holders) ? "" : string("; its output was held open by pid(s) ", join(holders, ", "), ", SIGKILLed")
+    if !fin[]
+        settle = Timer(_ -> notify(ev), grace)
+        wait(ev)
+        close(settle)
+    end
+    still = fin[] ? "" :
+        string("; its output was still open ", grace, " s later",
+               isempty(pipes) ? " (its pipes could not be read, so no holder was looked for)" :
+               " (no process of this user holding it was left to stop)")
+    return (; killed=stopped > 0, ended=fin[], stopped, holders,
+            message=string(launcher, descendants, held, still))
+end
+
+# Set `finished[]` and notify `done` once `proc` has exited and its output has been copied (`wait(proc)`), from a
+# task of its own: the waiting side of `_wait_or_kill` and `_kill_and_wait`.
+function _notify_on_exit(proc::Base.Process, finished::Base.RefValue{Bool}, done::Base.Event)
     @async begin
         try
             wait(proc)
@@ -3738,35 +3811,84 @@ function _wait_or_kill(proc::Base.Process, limit::Real; grace::Real=30.0)
         finished[] = true
         notify(done)
     end
-    timer = Timer(_ -> notify(done), limit)
-    wait(done)
-    close(timer)
-    killed = !finished[]
-    stopped = 0
-    if killed
-        root = try
-            process_running(proc) ? Int(getpid(proc)) : 0
+    return nothing
+end
+
+# The pipes a launched process's output arrives through, as /proc link targets (`pipe:[inode]`): the read ends
+# this process holds for the output copy (the `PipeEndpoint`s of the copy tasks Base keeps on the Process,
+# `proc.syncd`) and the launcher's own fd 1 and 2 while it runs. Linux; empty elsewhere or when none is readable.
+function _process_output_pipes(proc::Base.Process)
+    isdir("/proc/self/fd") || return String[]
+    found = String[]
+    for t in proc.syncd
+        code = try
+            t.code
         catch
-            0
+            continue
         end
-        tree = root > 0 ? vcat(root, _process_descendants(root)) : Int[]
-        for pid in tree
-            ccall(:kill, Cint, (Cint, Cint), pid, Base.SIGKILL) == 0 && (stopped += 1)
-        end
-        process_running(proc) && kill(proc, Base.SIGKILL)
-        if !finished[]
-            settle = Timer(_ -> notify(done), grace)
-            wait(done)
-            close(settle)
+        for f in fieldnames(typeof(code))
+            v = getfield(code, f)
+            v isa Base.PipeEndpoint || continue
+            link = try
+                readlink("/proc/self/fd/$(Int(Base.cconvert(Cint, Base._fd(v))))")
+            catch
+                continue
+            end
+            startswith(link, "pipe:") && push!(found, link)
         end
     end
-    seconds = time() - t0
-    ok = !killed && finished[] && proc.exitcode == 0 && proc.termsignal == 0
-    message = !killed ? "" :
-        string("killed by the watchdog after ", limit, " s (SIGKILL to the launcher and ", max(stopped - 1, 0),
-               " descendant(s))", finished[] ? "" :
-               string("; its output was still held open ", grace, " s later, by a process outside the launcher's tree"))
-    return (; ok, killed, ended=finished[], seconds, stopped, message)
+    pid = try
+        process_running(proc) ? Int(getpid(proc)) : 0
+    catch
+        0
+    end
+    for fd in (1, 2)
+        pid > 0 || break
+        link = try
+            readlink("/proc/$(pid)/fd/$(fd)")
+        catch
+            continue
+        end
+        startswith(link, "pipe:") && push!(found, link)
+    end
+    return unique(found)
+end
+
+# The processes of this user, this one excluded, holding any of `pipes` (`pipe:[inode]` link targets) open, read
+# from /proc/<pid>/fd; empty off Linux.
+function _pipe_holders(pipes::Vector{String})
+    (isempty(pipes) || !isdir("/proc")) && return Int[]
+    me = getpid()
+    uid = ccall(:getuid, Cuint, ())
+    holders = Int[]
+    for entry in readdir("/proc")
+        all(isdigit, entry) || continue
+        pid = parse(Int, entry)
+        pid == me && continue
+        owner = try
+            stat(joinpath("/proc", entry)).uid
+        catch
+            continue
+        end
+        owner == uid || continue
+        fds = try
+            readdir(joinpath("/proc", entry, "fd"))
+        catch
+            continue
+        end
+        for fd in fds
+            link = try
+                readlink(joinpath("/proc", entry, "fd", fd))
+            catch
+                continue
+            end
+            if link in pipes
+                push!(holders, pid)
+                break
+            end
+        end
+    end
+    return holders
 end
 
 # Every descendant of process `root` now, by parent id from /proc (Linux); empty elsewhere.
@@ -3819,7 +3941,7 @@ function _mpi_pic_contract_launch(c::StrongStrongPICMultiProcessConsistencyContr
     proc = run(pipeline(cmd; stdout=buffer, stderr=buffer); wait=false)
     w = _wait_or_kill(proc, c.timeout)
     output = String(take!(buffer))
-    return w.ok, w.killed ? string(output, "\n", w.message) : output
+    return w.ok, w.timed_out ? string(output, "\n", w.message) : output
 end
 
 function _mpi_pic_contract_read(out::AbstractString)

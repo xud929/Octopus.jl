@@ -858,6 +858,91 @@ end
     @test [s.kills for s in scan("Timer(_ -> notify(done), 5)", "synthetic.jl")] == [false]
     @test scan("kill(p)", "synthetic.jl") == NamedTuple[]           # a kill outside a Timer is not this sweep's
 end
+@testset "No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4)" begin
+    # `wait(proc)` waits for the output copy too (CI run 522), so `kill(proc, SIGKILL); wait(proc)`
+    # bounds nothing if a descendant of the launcher holds the pipe: four MPI launches of mpi.jl
+    # stopped that way and were bounded only because MPICH's proxy SIGKILLs the ranks once mpiexec
+    # dies (plan step 9b's second review, R2-4). The stop is `Octopus._kill_and_wait` (the launcher's
+    # tree and any holder of the output, then a bounded wait) or `_wait_or_kill`. This sweep reads every
+    # `.jl` file of the package's code, tests, validation, profiling and examples through the parser and
+    # fails a function, `->` or top-level unit (an inner function is a scope of its own) that both calls
+    # `kill(x, ...)` and a one-argument `wait(x)` on the same expression `x`, unless the unit is exempt
+    # below with its reason. Stated limits: the pair is matched by spelling, within one scope; a process
+    # waited on without a kill is not this sweep's (an unbounded wait on a short subprocess, a todo row).
+    is_name(f, name) = f === name || (f isa Expr && f.head === :. && f.args[end] == QuoteNode(name))
+    function calls!(out, x, name)
+        x isa Expr || return out
+        x.head in (:function, :->) && return out
+        if x.head === :call && is_name(x.args[1], name)
+            args = [a for a in x.args[2:end] if !(a isa Expr && a.head === :parameters)]
+            isempty(args) || push!(out, (target=string(args[1]), n=length(args)))
+        end
+        foreach(a -> calls!(out, a, name), x.args)
+        return out
+    end
+    function scopes!(found, x, body_of)
+        x isa Expr || return found
+        body = body_of !== nothing ? body_of : x.head in (:function, :->) ? x.args[end] : nothing
+        if body !== nothing
+            killed = Set(c.target for c in calls!([], body, :kill))
+            append!(found, unique(c.target for c in calls!([], body, :wait) if c.n == 1 && c.target in killed))
+        end
+        foreach(a -> scopes!(found, a, nothing), (body_of !== nothing ? (body_of,) : x.args))
+        return found
+    end
+    title(x) = x isa Expr && x.head === :macrocall && length(x.args) >= 3 && x.args[3] isa String ? x.args[3] :
+               x isa Expr && x.head === :if && x.args[1] isa Expr && x.args[1].head === :call &&
+                   x.args[1].args[1] === :_lane_gate ? x.args[1].args[2] :
+               x isa Expr && x.head === :function ? string(x.args[1] isa Expr ? x.args[1].args[1] : x.args[1]) : nothing
+    function scan(text, file)
+        sites = NamedTuple[]
+        line = 0
+        for x in Meta.parseall(text; filename=file).args
+            x isa LineNumberNode && (line = x.line; continue)
+            for target in unique(scopes!(String[], x, x))
+                push!(sites, (file=file, unit=something(title(x), "line $(line)"), target=target))
+            end
+        end
+        return sites
+    end
+    exempt = [
+        (file=joinpath("test", "suite", "core.jl"),
+         unit="The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own",
+         reason="the control arm: it shows the old SIGTERM leaving the wait unbounded, then SIGKILLs the launcher and its child by pid before its `wait`, so the wait cannot block"),
+        (file=joinpath("test", "suite", "artifact_observers.jl"),
+         unit="Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields",
+         reason="a `sleep` and a watcher shell with no output pipe (devnull) and no descendant once SIGKILLed: nothing can hold their output open"),
+        (file=joinpath("test", "suite", "artifact_observers.jl"),
+         unit="Run artifact lock layers across processes: a SIGTERM in a busy CPU turn and during a CUDA kernel leaves the cancelled release, a SIGKILLed holder is taken over, its watcher exits",
+         reason="single Julia children whose one descendant, the lock's watcher, writes to devnull, and fixture sleeps: the SIGTERM and SIGKILL are the subject, and no other process holds their output"),
+        (file=joinpath("test", "suite", "artifact_observers.jl"),
+         unit="Run artifact lock across pid namespaces: a live holder in another pid namespace on this host is refused, not taken over, and its file stays whole",
+         reason="one Julia child under `unshare` (which execs it), its watcher writing to devnull: SIGKILL ends the only holder of its output"),
+        (file=joinpath("test", "suite", "artifact_observers.jl"),
+         unit="A run artifact's release stops its lock's heartbeat watcher and waits for it: neither the watcher nor its sleep is left in the process group (plan step 9 part (c), todo small observations item 7)",
+         reason="the watcher shell's own SIGTERM trap is the subject; its output is devnull, so its wait is its exit"),
+    ]
+    root = pkgdir(Octopus)
+    files = [joinpath(d, f) for top in ("src", "ext", "test", "validation", "profiling", "examples")
+             if isdir(joinpath(root, top)) for (d, _, fs) in walkdir(joinpath(root, top)) for f in fs if endswith(f, ".jl")]
+    sites = reduce(vcat, (scan(read(f, String), relpath(f, root)) for f in files); init=NamedTuple[])
+    is_exempt(s) = any(e -> e.file == s.file && e.unit == s.unit, exempt)
+    @test length(files) >= 200
+    @test [string(s.file, " | ", s.unit, " | ", s.target) for s in sites if !is_exempt(s)] == String[]
+    for e in exempt                                     # each exemption is used, and argued
+        @testset let unit = first(e.unit, 60)
+            @test any(s -> s.file == e.file && s.unit == e.unit, sites) && length(e.reason) > 60
+        end
+    end
+    # Shown failing: mpi.jl's former stops, in a closure and in a testset body; a SIGKILL then a wait in a
+    # `do` block; and not a wait on another process, nor a stop through the helper.
+    flagged(text) = [s.target for s in scan(text, "synthetic.jl")]
+    @test flagged("stop() = begin\n    process_running(proc) && kill(proc, Base.SIGKILL)\n    wait(proc)\nend") == ["proc"]
+    @test flagged("@testset \"t\" begin\n    hung && kill(proc, Base.SIGKILL)\n    wait(proc)\nend") == ["proc"]
+    @test flagged("mktempdir() do d\n    kill(p)\n    wait(p)\nend") == ["p"]
+    @test flagged("@testset \"t\" begin\n    kill(p, Base.SIGKILL)\n    wait(q)\nend") == String[]
+    @test flagged("@testset \"t\" begin\n    Octopus._kill_and_wait(proc)\nend") == String[]
+end
 @testset "The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own" begin
     # The class CI run 522 belongs to: a launched process that does not exit on
     # SIGTERM (here a shell that ignores it, its child in a session of its own
@@ -908,22 +993,59 @@ end
             proc, out, child = launch(dir)
             t = time()
             w = Octopus._wait_or_kill(proc, 2.0)
-            @test w.killed && !w.ok && w.ended && w.stopped == 2
+            @test w.timed_out && w.killed && !w.ok && w.ended && w.stopped == 2 && isempty(w.holders)
             @test 2.0 <= w.seconds < 15.0 && time() - t < 15.0
-            @test startswith(w.message, "killed by the watchdog after 2.0 s (SIGKILL to the launcher and 1 descendant(s))")
+            @test startswith(w.message, "killed by the watchdog after 2.0 s: the launcher (pid ")
+            @test endswith(w.message, " was running, SIGKILL to it and 1 descendant(s)")
             @test !process_running(proc) && gone_within(child, 10)
             @test occursin("started", String(take!(out)))
         end
         # Within the bound nothing is killed and the exit status is read.
         quick = Octopus._wait_or_kill(run(pipeline(`sh -c "exit 0"`; stdout=devnull); wait=false), 30.0)
-        @test quick.ok && !quick.killed && quick.ended && quick.stopped == 0 && isempty(quick.message)
+        @test quick.ok && !quick.timed_out && !quick.killed && quick.ended && quick.stopped == 0 && isempty(quick.message)
         failing = Octopus._wait_or_kill(run(pipeline(`sh -c "exit 3"`; stdout=devnull); wait=false), 30.0)
-        @test !failing.ok && !failing.killed && failing.ended
+        @test !failing.ok && !failing.timed_out && !failing.killed && failing.ended
+        # The launcher has exited and an orphan in a session of its own holds the output (review lead R2-2 of
+        # plan step 9b): found by the pipe, SIGKILLed, and the message says what happened. The holder's pid is
+        # recorded by the holder itself, and it is killed in `finally` whatever the assertions read.
+        mktempdir() do dir
+            pidfile = joinpath(dir, "holder.pid")
+            script = "setsid sh -c 'echo \$\$ > $(pidfile); exec sleep 300' & echo launched; exit 0"
+            out = IOBuffer()
+            proc = run(pipeline(`sh -c $(script)`; stdout=out, stderr=out); wait=false)
+            holder = 0
+            try
+                t = time()
+                while !isfile(pidfile) && time() - t < 30
+                    sleep(0.05)
+                end
+                holder = parse(Int, strip(read(pidfile, String)))
+                sleep(0.5)
+                @test !process_running(proc) && !gone(holder)          # the launcher exited, the orphan holds on
+                w = Octopus._wait_or_kill(proc, 2.0; grace=5.0)
+                @test w.timed_out && w.killed && w.ended && !w.ok && w.holders == [holder] && w.stopped == 1
+                @test w.seconds < 7.5                                     # the output closed at the kill
+                @test w.message == "killed by the watchdog after 2.0 s: the launcher had exited (code 0); " *
+                                   "its output was held open by pid(s) $(holder), SIGKILLed"
+                @test gone_within(holder, 10)
+                @test occursin("launched", String(take!(out)))
+            finally
+                holder > 0 && !gone(holder) && ccall(:kill, Cint, (Cint, Cint), holder, Base.SIGKILL)
+            end
+        end
+        # A stop on purpose (`_kill_and_wait`): the launcher, its child in a session of its own, then the wait.
+        mktempdir() do dir
+            proc, out, child = launch(dir)
+            s = Octopus._kill_and_wait(proc; grace=10.0)
+            @test s.killed && s.ended && s.stopped == 2 && isempty(s.holders)
+            @test startswith(s.message, "the launcher (pid ") && endswith(s.message, " was running, SIGKILL to it and 1 descendant(s)")
+            @test !process_running(proc) && gone_within(child, 10)
+        end
         # The suite's wrapper prints the watchdog line and appends it to the capture.
         mktempdir() do dir
             proc, out, child = launch(dir)
             w = wait_or_kill(proc, 1.0; label="synthetic launch", out=out)
-            @test w.killed && occursin("synthetic launch: killed by the watchdog after 1.0 s", String(take!(out)))
+            @test w.timed_out && occursin("synthetic launch: killed by the watchdog after 1.0 s: the launcher", String(take!(out)))
             gone_within(child, 10)
         end
     end

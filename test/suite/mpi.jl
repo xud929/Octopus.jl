@@ -2889,8 +2889,10 @@ if _lane_gate("A SIGTERM while rank 0 waits in a collective leaves the run artif
                 touch(joinpath(dir, "go"))
                 sleep(1.0)
                 foreach(pid -> ccall(:kill, Cint, (Cint, Cint), pid, 9), rank_pids())
-                process_running(proc) && kill(proc, Base.SIGKILL)
-                wait(proc)
+                # SIGKILL to the launcher, its tree and any holder of its output, then a bounded wait
+                # (`Octopus._kill_and_wait`; a bare `wait` here leaned on hydra's proxy taking the ranks).
+                stopped = Octopus._kill_and_wait(proc)
+                stopped.ended || @info "the launch's output was still open after its stop" stopped.message
             end
             if !isfile(ready_file)
                 stop_launch()
@@ -3079,17 +3081,15 @@ if _lane_gate("A refusal of the run artifact's prepare is raised on every rank w
             out = IOBuffer()
             proc = run(pipeline(cmd; stdout=out, stderr=out); wait=false)
             t0 = time()
-            while process_running(proc) && time() - t0 < 900
-                sleep(0.5)
-            end
-            hung = process_running(proc)
-            hung && kill(proc, Base.SIGKILL)
-            wait(proc)
+            # Bounded: past 900 s, SIGKILL to the launcher, its ranks and any holder of its output
+            # (`wait_or_kill`; the poll and bare `wait` it replaces leaned on hydra's proxy).
+            waited = wait_or_kill(proc, 900; label=string("MPI prepare broadcast at ", np, " ranks"), out=out)
+            hung = waited.timed_out
             foreach(((p, line),) -> Octopus._ra_remove_lock(p, line), held)
             verdict(name, r) = (f = joinpath(dir, string(name, ".rank", r, ".verdict")); isfile(f) ? read(f, String) : nothing)
             passed(name, r) = isfile(joinpath(dir, string(name, ".rank", r, ".after")))
             hung && @info "the MPI launch did not end within 900 s and was killed" out = last(String(take!(out)), 4000)
-            @test !hung && success(proc)
+            @test !hung && waited.ok
             println("    MPI prepare broadcast: launch at $(np) ranks ", hung ? "HUNG" : "exited", " after ",
                     round(time() - t0; digits=1), " s")
             for (name, fragment) in (("locked_tracking", "locked_tracking.h5.lock"),
@@ -3207,8 +3207,7 @@ if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's 
                 return !alive(pid)
             end
             if !isfile(ready)
-                process_running(proc) && kill(proc, Base.SIGKILL)
-                wait(proc)
+                Octopus._kill_and_wait(proc)                    # bounded, the launcher's tree and any holder
                 @info "the MPI child never reached its cancellation window; the switch was NOT exercised" out = last(String(take!(out)), 4000)
                 @test_broken false
             else
@@ -3223,8 +3222,7 @@ if _lane_gate("Under the internal MPI heartbeat switch rank 0 starts the lock's 
                 @test isfile(cancelled) && occursin(" heartbeat=1 ", read(cancelled, String))
                 @test gone_within(watcher, 10)                             # the cancellation stopped it
                 sleep(1.0)
-                process_running(proc) && kill(proc, Base.SIGKILL)
-                wait(proc)
+                Octopus._kill_and_wait(proc)                    # bounded, the launcher's tree and any holder
                 seen(name) = (s = split(read(joinpath(dir, name * ".h5.seen"), String), '\n'; limit=2);
                               (parse.(Float64, split(s[1])[1:3])..., s[2]))
                 pid_off, _, _, line_off = seen("off")

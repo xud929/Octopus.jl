@@ -84,17 +84,20 @@ _subprocess_slots() = clamp(_available_cpus() ÷ (4 * Threads.nthreads()), 1, 4)
 
 # The suite's one bounded wait on a launched subprocess (CI run 522, plan step 9b):
 # `Octopus._wait_or_kill` -- at most `limit` seconds, then SIGKILL to the launcher
-# and every descendant it has (an MPI launch's ranks run in sessions of their own),
-# never the SIGTERM whose graceful exit can stall -- with its watchdog line printed
-# under `label` and, given the capture buffer `out`, appended to it, so a caller's
-# failure report shows "killed by the watchdog after N s" beside the output. Returns
-# the wait's named tuple; a caller judges `w.ok` (exit 0 within the bound), never
-# `success(proc)`, which waits again and would block on an output still held open.
-# The tripwire in core.jl ("No watchdog sends a launched process SIGTERM ...") fails
-# a `Timer` that kills with SIGTERM anywhere in the tree.
+# and every descendant it has (an MPI launch's ranks run in sessions of their own)
+# and to any process of this user still holding the output pipe (one re-parented
+# after the launcher exited), never the SIGTERM whose graceful exit can stall --
+# with its watchdog line printed under `label` and, given the capture buffer `out`,
+# appended to it, so a caller's failure report shows "killed by the watchdog after
+# N s: ..." beside the output. Returns the wait's named tuple; a caller judges `w.ok`
+# (exit 0 within the bound) or `w.timed_out`, never `success(proc)`, which waits
+# again and would block on an output still held open. A caller that stops a launch
+# on purpose uses `Octopus._kill_and_wait`. The tripwires in core.jl ("No watchdog
+# sends a launched process SIGTERM ...") fail a `Timer` that kills with SIGTERM and
+# a bare `wait` on a process its own scope killed, anywhere in the tree.
 function wait_or_kill(proc::Base.Process, limit::Real; label::AbstractString, out::Union{Nothing,IO}=nothing)
     w = Octopus._wait_or_kill(proc, limit)
-    if w.killed
+    if w.timed_out
         println("    WATCHDOG: ", label, ": ", w.message)
         out === nothing || print(out, "\n", label, ": ", w.message, "\n")
     end
