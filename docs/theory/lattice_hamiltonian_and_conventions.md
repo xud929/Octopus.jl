@@ -603,8 +603,8 @@ forms it in its own type with the kernel's helpers, the values its kernel
 formed before, and `_lattice_bend(h, b0, L, x...)` without a design forms it so
 on the fly (bitwise the former map on the CPU). The map is the same map; a
 bend's coordinates move by the design's former rounding, a few ulps of scale
-(the fingerprint, against 53aa7dc: every magnet without a dipole in its exact
-map bitwise on both backends, the bends' arrays by at most 20 ulps of scale
+(the fingerprint, against 53aa7dc: every magnet without a bend body
+(`BEND = false`) bitwise on both backends, the bends' arrays by at most 20 ulps of scale
 alone and 32.5 in the fused line, Float32 on CUDA). The excess's regime test
 $|b_0|>|h|/2$ is read on the primal values (`_bend_departs`): read in a
 ForwardDiff dual it took the tie $|b_0|>0$ at $h=0$, $b_0=0$ on the partials and
@@ -614,7 +614,11 @@ primal: a $b_0$ perturbed at value 0 (a dual of nonzero partials, a complex
 step) compiles to the bend, whose map carries the derivative in $b_0$ that the
 drift, which does not read $b_0$, cannot (on the drift's route $\partial
 p_x/\partial b_0$ of a quadrupole reads 0 against $-0.494$); the two values
-differ by $7\times10^{-18}$.
+differ by $7\times10^{-18}$ where the faces see no kick dipole. A kick dipole
+$k_{n,1}$ with pole faces or the dipole fringe makes them differ by a face kick
+($4.8\times10^{-6}$ in $x$ at $e=0.05$): the faces see $b_0$ alone once
+$b_0\ne0$ (`_bend_strength`, a pre-existing convention and an open question,
+`docs/todo.md`).
 
 Beyond $|hL|>\pi/2$ in one step the $b_0=0$ state runs *backwards* through the
 rotated frame, so $p_{s,n}+p_{s,r}$ can vanish and the $\arctan$ difference

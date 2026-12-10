@@ -6617,6 +6617,17 @@ end
     # a dual element reads the primal and warns as its Float64 evaluation does
     w = dkwarnings(mk(; angle = ForwardDiff.Dual(0.8, 1.0), nst = 1))
     @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2
+    # a b0 in the exact map beside the kick's dipole does not silence it (plan step 9d's review lead R1-2: b0 =
+    # 1e-12 h compiles to the exact bend's body, was silent, and its beam is lost on the first pass); nor does a
+    # dual b0 of value 0, which compiles to the bend (`bend = !(b0 == 0)` read on the dual, deliberately)
+    for b0 in (1.0e-12 * 0.8, ForwardDiff.Dual(0.0, 1.0))
+        spec = MultipoleSpec(L = 1.0, h = 0.8, b0 = b0, kn = (0.8,), nst = 1, integrator_order = 4)
+        @test typeof(compile_runtime(spec)).parameters[9] === true
+        w = dkwarnings(spec)
+        @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2
+    end
+    @test any(isnan, passes(compile_runtime(MultipoleSpec(L = 1.0, h = 0.8, b0 = 1.0e-12 * 0.8, kn = (0.8,), nst = 1,
+                                                          integrator_order = 4)), 3))
 end
 @testset "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)" begin
     # Plan step 9d (unit SD; the owner's decision of 2026-12-10, `docs/todo.md` "The designs formed at compile"):

@@ -2686,30 +2686,41 @@ end
 """
     _warn_dk_large_step(spec, op::LatticeMagnet)
 
-The compile-time warning for a drift-kick body taken in steps too large for the
-Forest-Ruth integrator (the owner's answer 2 at plan step 9d's interview,
-2026-12-10; `docs/todo.md` row "An order-4 drift-kick body of large steps kills
-the beam where the `:exact` model keeps it"). A curved magnet with no dipole in
-its exact map and a dipole in its kick (`bend_model = :drift_kick`, or a curved
-magnet given K0 directly, on either drift-kick body: the composed one,
-`BEND = :drift_kick`, or the plain one outside `_dk_route`'s window) at
-`integrator_order = 4` whose design term `q = |g| |h| (L/nst)^3`
-(`_dk_design_term`) exceeds `_ROUNDING_EDGE_DK_DESIGN_TERM` (0.25 per body step)
-is past the edge where the integrator leaves its design: plan step 9b's fix unit
-FXR measured the class point's beam dead within three turns from q = 0.26, and
-on its first pass at 0.8 rad in one step, on the plain and the composed body
-alike, where `bend_model = :exact` keeps it; the run then reports only particles
-"lost with no aperture responsible". The warning names the magnet by its kind
-and values (the spec carries no name) and the smallest `nst` that brings `q`
-inside (`q` scales as `nst^-3`). It never refuses: a translated lattice still
-compiles. Once per distinct magnet and process (`maxlog`, keyed on the values).
-Inside the edge the integrator's truncation can still be large (angle 0.6 in
-one step: a particle 1e-4 off the axis leaves at px 0.045, against 3e-5 under
-`:exact`; plan step 9d's probe `large_step.jl`);
-that is the model's, as in PTC's drift-kick integration, and not warned.
+The compile-time warning for a drift-kick body taken in steps beyond the range
+its Forest-Ruth integration was measured in (the owner's answer 2 at plan step
+9d's interview, 2026-12-10; `docs/todo.md` row "An order-4 drift-kick body of
+large steps kills the beam where the `:exact` model keeps it"). A curved magnet
+whose kick carries a dipole (`bend_model = :drift_kick`, or a curved magnet given
+K0 directly; the composed body `BEND = :drift_kick`, the plain one outside
+`_dk_route`'s window, and a magnet with a `b0` in its exact map beside the kick's
+dipole alike: plan step 9d's review lead R1-2 found `b0 = 1e-12 h` silent and its
+beam lost on the first pass) at `integrator_order = 4` whose design term
+`q = |g| |h| (L/nst)^3` (`_dk_design_term`) exceeds
+`_ROUNDING_EDGE_DK_DESIGN_TERM` (0.25 per body step) is outside the range of the
+drift-kick body's rounding class, the edge where plan step 9b's fix unit FXR saw
+the class point's beam lost within three turns (from q = 0.26; on the first pass
+at 0.8 rad in one step) on the plain and the composed body alike while
+`bend_model = :exact` kept it, and the run reported only particles "lost with no
+aperture responsible". The warning names the magnet by its kind and values (the
+spec carries no name) and the smallest `nst` that brings `q` inside (`q` scales
+as `nst^-3`). It never refuses: a translated lattice still compiles. Once per
+distinct magnet and process (`maxlog`, keyed on the values).
+
+What it does NOT judge (plan step 9d's review lead R1-1, one element repeated
+100 passes): `q` is the class's measure, not a survival criterion. It misses a
+large turn per step whose kick gradient on the design `g = k1 + h K0` vanishes
+(angle 1.0, k1 -1, nst 1: q = 0, lost at pass 3) and losses inside the edge over
+many passes (angle 0.6 in one step, q 0.216: lost at pass 8; angle 1.2, nst 2:
+pass 4), and it fires on beams that live (angle 0.8, k1 -0.3, nst 1, q 0.272:
+1000 passes); the nst it names brings q inside, not necessarily the beam
+(angle 1.2 in one step names nst 2, lost at pass 4). The integrator's own
+truncation at large steps is the model's (as in PTC's drift-kick integration):
+a particle 1e-4 off the axis leaves an angle of 0.6 in one step at px 0.045
+against 3e-5 under `:exact` (plan step 9d's probe `large_step.jl`). A survival
+criterion is an owner question (`docs/todo.md`).
 """
-function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M,T,N,ORDER,F,MC,NC,C,BEND}
-    (ORDER == 4 && C && BEND !== true && (N > 0 || NC > 0)) || return nothing
+function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,ORDER,F,MC,NC,C}
+    (ORDER == 4 && C && (N > 0 || NC > 0)) || return nothing
     iszero(_primal(real(_dk_dipole(op.kn, op.psi)))) && return nothing
     q = Float64(_primal(real(_dk_design_term(op))))
     edge = _ROUNDING_EDGE_DK_DESIGN_TERM
@@ -2723,10 +2734,11 @@ function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,
     g = Float64(_primal(real(_dk_kick_design_gradient(op))))
     @warn "ElementSpec{$(repr(kind(spec)))} (L = $L, h = $h, kick gradient on the design g = $g, nst = $nst, " *
           "integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = " *
-          "$(round(q; sigdigits = 3)) per body step exceeds $edge, where the Forest-Ruth integrator leaves " *
-          "its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where " *
-          "bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= $need " *
-          "(q = $(round(q * (nst / need)^3; sigdigits = 3))), or bend_model = :exact." kind = kind(spec) L = L h = h nst = nst q = q nst_needed = need maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash((L, h, g, nst)))
+          "$(round(q; sigdigits = 3)) per body step exceeds $edge, the edge of the range its Forest-Ruth " *
+          "integration was measured in: beyond it the integrator can leave its design and the beam be lost " *
+          "where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= $need " *
+          "(q = $(round(q * (nst / need)^3; sigdigits = 3)), inside the measured range; survival at many " *
+          "passes is not judged), or bend_model = :exact." kind = kind(spec) L = L h = h nst = nst q = q nst_needed = need maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash((L, h, g, nst)))
     return nothing
 end
 
@@ -2889,8 +2901,13 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     # through b0 = 0 and carries the derivative in b0, while the drift does not read b0 at
     # all: on the primal's route dx/db0 and dpx/db0 of a quadrupole with b0 = 0 read 0
     # against -0.124 and -0.494 (central difference and complex step), the bend's value
-    # within 7e-18 of the drift's. The bend's own regime test is read on the primal
-    # (`_bend_departs`); the suite differentiates through b0 = 0 with both signs.
+    # within 7e-18 of the drift's where the faces see no kick dipole. Where they do (a kick
+    # dipole `kn[1]` with pole faces or the dipole fringe), the dual's value differs from
+    # the Float64 element's by a face kick (4.8e-6 in x, 1.0e-5 in px at e = 0.05; plan step
+    # 9d review lead R1-3): `_bend_strength` gives the faces `b0` alone once b0 != 0, a
+    # pre-existing convention (`docs/todo.md`, "The faces' dipole when b0 and a kick dipole
+    # are both set"). The bend's own regime test is read on the primal (`_bend_departs`);
+    # the suite differentiates through b0 = 0 with both signs.
     bend = !(b0 == 0)
     # A curved frame whose kick carries a normal dipole of about the frame's
     # curvature (`bend_model = :drift_kick`, or a curved magnet given K0 directly,
