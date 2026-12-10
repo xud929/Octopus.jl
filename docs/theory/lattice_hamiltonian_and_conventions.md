@@ -554,8 +554,14 @@ regime: near $b_0=2h$ its two terms are each of order $Lu^2/8$ with opposite
 signs (F-161 again). Beyond the cancellation-free branch (a quarter turn per
 step, or a particle whose `den` or `D` is not positive) $\theta$ may pass
 $\pi/2$ and $x'$ is the direct form, so the excess keeps its former forms
-there. The map is the same map: the two forms agree at 256 bits to $10^{-24}$
-(the series truncations of `_atan_over` and `_sin_over` at $10^{-4}$), and
+there. The map is the same map: the two forms agree at 256 bits to
+$4\times10^{-19}$ of $z$'s scale with the kernels' series as shipped (at
+$h=0.3$, $b_0=-0.14$, $L=-0.4$, $|hL|=0.12$: the chord form evaluates
+`_curv_vers`'s series, truncated at $u^{10}$ below $|hL|=0.125$, in $C_2$,
+$\delta x'$ and $c_r$, where the old excess did not; $10^{-27}$ with that
+series alone in closed form), and to $10^{-65}$ with every Float64-grade
+series replaced by its closed form (review lead R1-4 of
+plan step 9b: 8.4e-66 on the review's instances, 8.9e-75 on fix unit FXR's);
 $x'$, $p_x'$, $y'$ are bitwise unchanged on the CPU. Measured, one body step on
 the class point's 2000 particles against the 256-bit kernel, $z$ in ulps of its
 scale, Float64 (Float32): a sector bend of $10^{-5}$, $10^{-7}$, $10^{-9}$,
@@ -886,6 +892,36 @@ $1/h$ would grow as $h$ falls below $K_0$ (10200 ulps of $x$'s scale at $h =
 quadrupole without $K_0$ turns $p_x$ by $\sin\alpha$ for real. Those keep their
 kernels bit for bit (`validation/lattice_magnet_fingerprint.jl`: every case but
 the drift-kick bends and the fused line that holds one).
+
+The remainder under the Forest-Ruth integrator (plan step 9b fix unit FXR, the
+review's lead R1-2). The design takes only the kicks' constant $-kK_0$; the
+kicks' $x$-linear terms at the design's stations $X_k$, the gradient's $k_1X_k$
+and the dipole's own $hX_kK_0$, stay in the departure $u$. At order 2 the one
+kick's term does not cancel. At order 4 the three kicks ($1.35$, $-1.70$, $1.35$
+of the step) make them of order $q=|g|\,|h|\,\mathrm{hstep}^3$ each
+($g=k_1+hK_0$ the kick's $x$-gradient on the design) while their net is
+Forest-Ruth's quadrature of the integrator's own design excursion, thousands of
+times smaller: $1.15	imes10^{-3}$, $-2.31	imes10^{-3}$, $1.15	imes10^{-3}$,
+net $-4.1	imes10^{-7}$ at angle 0.1, $k_1=1$, `nst = 3`. So $u$ rounds at their
+$\epsilon$: three turns on the point's 400 particles, 474 / 413 ulps of $p_x$'s
+scale from the 256-bit result there (Float64 / Float32, envX 1.26), 3760 / 3590
+at angle 1.2, `nst = 6`, $k_1=3$, a pure dipole at 0.6 rad per step 120 / 342 in
+$z$; 10 to 25 times closer than the plain body (85400 / 67400 at the second),
+and the second's `:exact` twin 223 / 334 (CPU against CUDA, the `:exact` twins of
+the worst instances read 29 to 110 ulps, the drift-kick bodies up to 5412). It is not removed in the kernel: the net has no
+closed form from small quantities, and evaluated in the precision from the
+design's stations (the most a design that absorbed the terms could do) it is
+itself 89 / 160 ulps of a $p_x$ of $4.25	imes10^{-5}$ per step from its exact
+value, so the rounding would move from $u$ into $	heta_{
+m end}$; a design
+formed at compile in extended precision, with the departure's kick as a divided
+difference, would remove it, and is the owner's question (Section 8). Its
+cross-backend class is a regime of its own (`_DK_ORDER4_BOUND`), measured where
+$q\le0.25$ rad per step, $|g|\,\mathrm{hstep}^2\le1$ and the frame turns at
+most 1.2 rad per pass, UNMEASURED beyond; above $qpprox0.25$ the point's beam
+dies within three turns on the plain body as on the composed one (at 0.8 rad
+in one step, a pure dipole, on the first pass), where the `:exact` model keeps
+it.
 
 ## 6. Fringe fields, as PTC implements them
 
@@ -1661,8 +1697,19 @@ Two practical points for the contract:
   drift-kick body (`bend_model = :drift_kick`) rounded the curved drift's turn
   $\sin hd$ against the kick's $kK_0$, 2440 ulps of $p_x$'s scale and 556 of
   $x$'s from its 256-bit result at the rounding triage's point, 6530 at order 4.
-  Section 5.4 composes the two in the step's design angle; every case measured
-  is within 9.5 ulps of scale since, the map unchanged in exact arithmetic.
+  Section 5.4 composes the two in the step's design angle; every case unit DK
+  measured is within 9.5 ulps of scale since (integrator order 2, and order 4
+  without a gradient at 0.033 rad per step), the map unchanged in exact
+  arithmetic. Not under the Forest-Ruth integrator with a gradient or a large
+  turn per step: the open item below.
+- Open (plan step 9b fix unit FXR, the review's lead R1-2; Section 5.4, last
+  paragraph): the drift-kick body under the Forest-Ruth integrator keeps the
+  kicks' design terms in its departure, category B (474 ulps of $p_x$'s scale
+  from exact at angle 0.1, $k_1=1$, `nst = 3`; 3760 at angle 1.2, $k_1=3$,
+  `nst = 6`), 10 to 25 times closer than before plan step 9b. Its class is a
+  regime of its own with a measured bound. The cure is a design formed at
+  compile in extended precision (the owner's question on forming the design at
+  compile, which also answers its cost per particle on the GPU).
 - Resolved (plan step 9b, unit WB, 2026-12-09; Section 5.2, "Resolved, the
   weak bend": the excess is formed from the in-plane chord, with no $1/b_0$).
   A weak sector bend's path-length excess lost digits as $1/b_0$ (measured

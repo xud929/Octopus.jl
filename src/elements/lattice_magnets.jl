@@ -1923,6 +1923,22 @@ end
             (sin(thc), cos(thc), XC, 1 + h * XC)), sin(thend), Xend
 end
 
+"""
+    _primal(x) -> Real
+
+`x` without the derivative parts a number type carries: `x` itself for every core
+type; a ForwardDiff dual's value (nested duals to the innermost) through the method
+the ForwardDiff rules add (`ext/OctopusForwardDiffRules.jl`). A compile decision that
+must take the route its primal takes reads `Float64(_primal(real(v)))` (`_dk_route`):
+`Float64(::Dual)` has no method (a parameter derivative through every curved magnet
+with `b0 = 0` and a kick failed to compile so from plan step 9b unit DK to fix unit
+FXR, review lead R1-1), and a decision taken in the dual type itself would read the
+partials at a tie (ForwardDiff 1.x orders `<=` and `==` by the partials where the
+values are equal), so a derivative at the route's K0 window edge (`K0 = h/2`, a
+regime row) would take a route its primal does not.
+"""
+_primal(x) = x
+
 # The drift-kick body's regime (`_dk_route`): the kick's dipole within half the
 # frame's curvature of it, `|h - K0| <= _DK_ROUTE_KAPPA |h|`. Inside, the plain body
 # cancels the drift's turn against the kick (2440 ulps of px's scale at h = K0, the
@@ -1941,11 +1957,13 @@ const _DK_ROUTE_KAPPA = 0.5
 Whether a magnet compiles to the drift-kick body (`BEND = :drift_kick`): no dipole in
 its exact map (`bend` false), a curved frame of nonzero curvature, a normal dipole
 `K0 = kn[1]` in its kick within `_DK_ROUTE_KAPPA |h|` of `h`, and a design that exists
-(`_dk_design_exists`). Read on the real parts in Float64.
+(`_dk_design_exists`). Read in Float64 on the real parts' primal values (`_primal`), so
+an element of dual parameters (a parameter derivative), a complex step or a BigFloat
+reference takes the route its Float64 evaluation takes.
 """
 function _dk_route(bend, curved::Bool, h, kn, L, nst::Int, order::Int)
     (bend === false && curved && !isempty(kn)) || return false
-    hr, k0 = Float64(real(h)), Float64(real(kn[1]))
+    hr, k0 = Float64(_primal(real(h))), Float64(_primal(real(kn[1])))
     (iszero(hr) || iszero(k0)) && return false
     abs(hr - k0) <= _DK_ROUTE_KAPPA * abs(hr) || return false
     return _dk_design_exists(hr, k0, L, nst, order)
@@ -1956,12 +1974,13 @@ end
 
 Whether the drift-kick body's design (`_dk_design`) exists for these values: every
 kick leaves `|sin theta| < 1` and every drift's design exit stays forward
-(`cos(theta + h d) > 0`), read in Float64 on the real parts at compile. A magnet
-kicked past that (a kick of a radian, say) keeps the plain body, whose particles
-die where the design would.
+(`cos(theta + h d) > 0`), read in Float64 on the real parts' primal values at
+compile (`_primal`, as `_dk_route`). A magnet kicked past that (a kick of a radian,
+say) keeps the plain body, whose particles die where the design would.
 """
 function _dk_design_exists(h, K0, L, nst::Int, order::Int)
-    h, K0, hstep = Float64(real(h)), Float64(real(K0)), Float64(real(L)) / nst
+    h, K0 = Float64(_primal(real(h))), Float64(_primal(real(K0)))
+    hstep = Float64(_primal(real(L))) / nst
     seq = order == 2 ? ((:d, hstep / 2), (:k, hstep), (:d, hstep / 2)) :
           ((:d, _FR_D1 * hstep), (:k, _FR_K1 * hstep), (:d, _FR_D2 * hstep), (:k, _FR_K2 * hstep),
            (:d, _FR_D2 * hstep), (:k, _FR_K1 * hstep), (:d, _FR_D1 * hstep))
@@ -2073,6 +2092,32 @@ const _ROUNDING_EDGE_BEND_PASS = 1.2
 #   outside the range the class is UNMEASURED.
 const _ROUNDING_EDGE_SAD_SOFT_MIN = 1.2e-9
 const _ROUNDING_EDGE_SAD_SOFT_MAX = 1.2
+# - the drift-kick body under the Forest-Ruth integrator (`BEND = :drift_kick`, integrator order
+#   4; plan step 9b fix unit FXR, the review's lead R1-2): its design (`_dk_design`) takes only the
+#   kicks' constant `-k K0`, so the kicks' x-linear terms at the design's stations X_k (the
+#   gradient's `k1 X_k`, the dipole's `h X_k K0`) stay in the departure, each of order `q = |g| |h|
+#   hstep^3` (`g` the kick's x-gradient on the design, `_dk_design_term`) with a net that is
+#   Forest-Ruth's quadrature of the integrator's own design excursion, thousands of times smaller
+#   (5570 at angle 0.1, k1 1, nst 3), and the departure rounds at their eps. Measured CPU against
+#   CUDA on the point's beam over a grid of 118 instances (angle 0.03 to 1.2 per pass, nst 1 to 6,
+#   k1 -3 to 3, k2 to 20) inside the range below, the worst at every count of the suite's class
+#   testset: see `_DK_ORDER4_BOUND`. Each backend is as far from its 256-bit result (category B,
+#   envX 1.1 to 1.4) and 10 to 25 times closer than the plain body before plan step 9b; the
+#   `:exact` twins of the worst instances read 29 to 110. The range, three edges: the design term
+#   `q` up to 0.25 rad per step (above it the integrator leaves its design: at q 0.26 to 0.51 the
+#   point's beam dies within three turns on the plain body as on the composed one, at 0.8 rad in one
+#   step on the first), the kick's x-gradient times the step squared `|g| hstep^2` up to 1
+#   (Forest-Ruth is stable to about 2.5; `_dk_step_focusing`), and the frame's turn per pass up to
+#   `_ROUNDING_EDGE_BEND_PASS`; beyond any the class is UNMEASURED. A design formed at compile in
+#   extended precision would remove the remainder (the owner's question; fix unit FXR's report).
+const _ROUNDING_EDGE_DK_DESIGN_TERM = 0.25
+const _ROUNDING_EDGE_DK_STEP_FOCUSING = 1.0
+# The drift-kick body's bound under the Forest-Ruth integrator, in its range (above): four times the
+# worst CPU-CUDA measurement over the grid and the table's rows, rounded up to a power of two (4980.5 in
+# Float64, 5411.5 in Float32, both at angle 1.2, nst 6, k1 3 on 10000 particles: 32768 in both).
+const _DK_ORDER4_BOUND = 32768
+const _DK_ORDER4_BOUND_FLOAT32 = 32768
+const _DK_ORDER4_WHY = "a drift-kick body (`BEND = :drift_kick`) under the Forest-Ruth integrator: its design takes only the kicks' constant -k K0, so the kicks' x-linear terms at the design's stations (the gradient's k1 X_k, the dipole's h X_k K0) stay in the departure u, of order |g| |h| hstep^3 each with a net thousands of times smaller (Forest-Ruth's quadrature of the integrator's own design excursion: 1.15e-3, -2.31e-3, 1.15e-3, net -4.1e-7 at angle 0.1, k1 1, nst 3), and u rounds at their eps on each backend's libm and the device's fused products (plan step 9b fix unit FXR, the review's lead R1-2); measured over a grid of 118 instances inside the range (angle 0.03 to 1.2 per pass, nst 1 to 6, k1 -3 to 3, k2 up to 20; 2000 particles, 3 turns) and on the regime table's rows (the review's instance, k1 0.3, the grid's worst at the 1.2 rad per pass edge, a pure dipole at 0.6 rad per step, each edge's inside row) at 400, 1024, 2000 and 10000 particles, at most 4980.5 ulps of px's scale in Float64 and 5411.5 in Float32 (angle 1.2, nst 6, k1 3, 10000 particles; the grid read 4808 and 5160 there), 390 / 452 on the review's instance (angle 0.1, k1 1, nst 3), z 184 / 160 on the pure dipole; each backend is as far from its 256-bit result (category B: 3760 / 3590 there over 3 turns, envX 1.22), 10 to 25 times closer than the plain body before plan step 9b (85400 / 67400), and the :exact twins read 29 to 110; a design formed at compile in extended precision would remove the remainder; pz is never written"
 
 """
     _sad_soft_edge_unmeasured(op::LatticeMagnet) -> Bool
@@ -2107,6 +2152,41 @@ function _max_body_step(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,O
     (N == 0 && NC == 0) && return L
     hstep = L / op.nst
     return ORDER == 2 ? hstep / 2 : max(abs(_FR_D1), abs(_FR_D2)) * hstep
+end
+
+"""
+    _dk_step_focusing(op::LatticeMagnet) -> Real
+
+The x-gradient `g` of a drift-kick body's kick on its design, times the body step squared,
+`|g| (L/nst)^2`: `g = k1 + h K0` through the curved potential (`-2 psi[3]`, the potential's `x^2`
+coefficient; zero at `curved_order` 1, whose kick has no `x`-linear term), `h K0` through
+`_dk_kick` (a pure dipole, whose `-k h x K0` is the same term). The range of the drift-kick body's
+class under the Forest-Ruth integrator (`_ROUNDING_EDGE_DK_STEP_FOCUSING`, plan step 9b fix unit
+FXR): the kicks' design terms the departure carries are of order `g h hstep^3`.
+"""
+function _dk_step_focusing(op::LatticeMagnet)
+    hstep = abs(real(op.L)) / op.nst
+    return abs(_dk_kick_design_gradient(op)) * hstep^2
+end
+
+"""
+    _dk_design_term(op::LatticeMagnet) -> Real
+
+The size of a drift-kick body's kick x-linear terms at its design's stations, `q = |g| |h|
+hstep^3` in radians per step (`g` as `_dk_step_focusing`; the design's excursion is of order `h
+hstep^2`): the terms the departure carries under the Forest-Ruth integrator, and the first edge of
+its class's range (`_ROUNDING_EDGE_DK_DESIGN_TERM`, plan step 9b fix unit FXR).
+"""
+function _dk_design_term(op::LatticeMagnet)
+    hstep = abs(real(op.L)) / op.nst
+    return abs(_dk_kick_design_gradient(op)) * abs(real(op.h)) * hstep^3
+end
+
+# The kick's x-gradient on the drift-kick body's design: `k1 + h K0` (`-2 psi[3]`) through the curved
+# potential, `h K0` through `_dk_kick`.
+function _dk_kick_design_gradient(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC}) where {M,T,N,ORDER,F,MC,NC}
+    NC > 0 && return MC >= 2 ? -2 * real(op.psi[3]) : zero(real(T))
+    return real(op.h) * real(op.kn[1]) + (N >= 2 ? real(op.kn[2]) : zero(real(T)))
 end
 
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
@@ -2152,6 +2232,9 @@ function _cross_backend_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where
         # is the body's, floored at `_FACE_BOUND` in each precision, four times the faces' own
         # worst measurement, in the face angle's measured range.
         body = _lattice_body_rounding(op, curved, turn)
+        # a body outside its measured range keeps its UNMEASURED class with faces too (the drift-kick body
+        # under the Forest-Ruth integrator, plan step 9b fix unit FXR)
+        body.measured || return body
         face <= _ROUNDING_EDGE_FACE &&
             return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=max(body.ulp_bound, _FACE_BOUND),
                 ulp_bound_float32=max(body.ulp_bound_float32, _FACE_BOUND_FLOAT32),
@@ -2173,7 +2256,19 @@ end
 # The body's class of a magnet with content (a field, or pole faces) in the
 # measured body regimes, read by `_cross_backend_rounding` for the body alone
 # and as the floor of the pole-face classes (plan step 8).
-function _lattice_body_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}, curved::Bool, turn) where {M,T,N,ORDER,F,MC,NC,C}
+function _lattice_body_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, curved::Bool, turn) where {M,T,N,ORDER,F,MC,NC,C,BEND}
+    if BEND === :drift_kick && ORDER == 4
+        abs(real(op.h)) * abs(real(op.L)) <= _ROUNDING_EDGE_BEND_PASS && _dk_design_term(op) <= _ROUNDING_EDGE_DK_DESIGN_TERM &&
+        _dk_step_focusing(op) <= _ROUNDING_EDGE_DK_STEP_FOCUSING &&
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=_DK_ORDER4_BOUND,
+                ulp_bound_float32=_DK_ORDER4_BOUND_FLOAT32, turns=3,
+                regime="a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass",
+                why=_DK_ORDER4_WHY)
+        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
+            turns=3, regime="a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime",
+            measured=false,
+            why="a drift-kick body under the Forest-Ruth integrator whose kicks' design term, kick's x-gradient times the step squared or frame's turn per pass lies beyond the measured range (`_ROUNDING_EDGE_DK_DESIGN_TERM`, `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`): not claimed; the departure carries the kicks' design terms, which grow with each, and above the design term's range the point's beam dies within three turns (plan step 9b fix unit FXR); pz is never written")
+    end
     if !curved
         return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=64, ulp_bound_float32=64,
             turns=3, regime="a straight magnet without a pole face",

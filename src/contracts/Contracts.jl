@@ -2220,6 +2220,43 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         ("straight-frame bend b0 2e-9", SBendSpec(L=0.5, h=0.0, b0=2.0e-9)),
         ("weak curved frame h 2e-5, b0 1.1e-5 (departure form)", SBendSpec(L=0.5, h=2.0e-5, b0=1.1e-5)),
         ("weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)", SBendSpec(L=0.5, h=2.0e-5, b0=0.9e-5)),
+        # Plan step 9b fix unit FXR (the review's lead R1-3): where unit WB's chord form acted hardest, a STRAIGHT
+        # magnet with a dipole component at a moderate b0 (the curved body's class: `curved` reads b0). No row ran
+        # one until now, and on 76e8c4a the quadrupole's class was violated there, CPU against CUDA z 687 / 728
+        # ulps of scale (Float64 / Float32) against 128, z 218 / 183 from its 256-bit result on both backends.
+        ("straight quadrupole with b0 0.01, order 4 (the chord form)", QuadrupoleSpec(L=0.4, k1=1.7, b0=0.01, nst=4, integrator_order=4)),
+        ("straight sextupole with b0 -0.02, order 4 (the chord form)", SextupoleSpec(L=0.3, k2=5.0, b0=-0.02, nst=3, integrator_order=4)),
+        # Plan step 9b fix unit FXR (the review's lead R1-2): the drift-kick body under the Forest-Ruth integrator, a
+        # regime of its own (`_DK_ORDER4_BOUND`; the kicks' design terms stay in the departure): the review's instance
+        # (k1 1.0, nst 3: CPU-CUDA px 390 / 432 against the curved body's 128, which it read until now), k1 0.3, the
+        # measured grid's worst (k1 3, nst 6, at the 1.2 rad per pass edge), a pure dipole at 0.6 rad per step (z 176
+        # against 128 in Float64), and each side of the three edges of its range (`_ROUNDING_EDGE_DK_DESIGN_TERM`,
+        # `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`), built from the constants with a relative margin
+        # of 1e-6 inside and 1e-5 outside (the guard reads a product of the precision's fields).
+        ("drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick body under Forest-Ruth, k1 0.3, nst 3", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)",
+         SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_BEND_PASS), b0=edge_in(_ROUNDING_EDGE_BEND_PASS), k1=3.0, nst=6, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge",
+         SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_BEND_PASS), b0=edge_in(_ROUNDING_EDGE_BEND_PASS), nst=2, integrator_order=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_BEND_PASS, :inside)),
+        ("drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge",
+         SBendSpec(L=1.0, h=_ROUNDING_EDGE_BEND_PASS * (1 + 1.0e-6), b0=_ROUNDING_EDGE_BEND_PASS * (1 + 1.0e-6), nst=2, integrator_order=4,
+                   bend_model=:drift_kick), (:_ROUNDING_EDGE_BEND_PASS, :outside)),
+        # q = |k1 + h K0| |h| hstep^3 at angle 0.3 in one step: k1 = q / 0.3 - 0.09
+        ("drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge",
+         SBendSpec(L=1.0, angle=0.3, k1=_ROUNDING_EDGE_DK_DESIGN_TERM * (1 - 1.0e-6) / 0.3 - 0.09, nst=1, integrator_order=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_DESIGN_TERM, :inside)),
+        ("drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge",
+         SBendSpec(L=1.0, angle=0.3, k1=_ROUNDING_EDGE_DK_DESIGN_TERM * (1 + 1.0e-5) / 0.3 - 0.09, nst=1, integrator_order=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_DESIGN_TERM, :outside)),
+        # |k1 + h K0| hstep^2 at angle 0.03 in one step: k1 = focusing - 0.0009
+        ("drift-kick body under Forest-Ruth, its step focusing at the edge 1",
+         SBendSpec(L=1.0, angle=0.03, k1=_ROUNDING_EDGE_DK_STEP_FOCUSING * (1 - 1.0e-6) - 0.0009, nst=1, integrator_order=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :inside)),
+        ("drift-kick body under Forest-Ruth, its step focusing beyond the edge 1",
+         SBendSpec(L=1.0, angle=0.03, k1=_ROUNDING_EDGE_DK_STEP_FOCUSING * (1 + 1.0e-5) - 0.0009, nst=1, integrator_order=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :outside)),
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
         ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(_ROUNDING_EDGE_SOLENOID_STEP)),

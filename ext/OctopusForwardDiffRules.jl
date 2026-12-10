@@ -49,3 +49,9 @@ end
 # argument types involve a dual number is attributed to ForwardDiff.
 Octopus._is_method_number(::Octopus.ForwardDiffLinearization, x) =
     x isa ForwardDiff.Dual || (x isa Type && x <: ForwardDiff.Dual)
+
+# A compile decision's primal (`Octopus._primal`, fix unit FXR of plan step 9b, the
+# review's lead R1-1): the drift-kick route (`_dk_route`) decides in Float64 on the
+# primal value, so a dual element takes the route its value takes; nested duals
+# (a second derivative) unwrap to the innermost value.
+Octopus._primal(x::ForwardDiff.Dual) = Octopus._primal(ForwardDiff.value(x))

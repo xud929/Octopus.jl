@@ -6275,6 +6275,9 @@ end
             specT = O._cross_backend_in_precision(spec, T)
             op = compile_runtime(specT)
             opB = compile_runtime(O._cross_backend_in_precision(specT, BigFloat))
+            # the reference ran in 256 bits and the arm in T (fix unit FXR, the review's lead R1-6: a reference
+            # that fell back to the arm's precision would pass the bound vacuously)
+            @test typeof(opB).parameters[2] === BigFloat && precision(BigFloat) == 256 && typeof(op).parameters[2] === T
             base = O._contract_default_initial_rep(npart, T)
             arrays = coordinate_arrays(base)
             ref = [opB((BigFloat(a[i]) for a in arrays)...) for i in 1:npart]
@@ -6337,6 +6340,8 @@ end
         base = coordinate_arrays(O._contract_default_initial_rep(npart, Float64))
         for (label, spec) in cases
             op = compile_runtime(O._cross_backend_in_precision(spec, BigFloat))
+            # both maps in 256 bits (fix unit FXR, the review's lead R1-6)
+            @test typeof(op).parameters[2] === BigFloat && precision(BigFloat) == 256
             ref = plain(op)
             a = [op((BigFloat(c[i]) for c in base)...) for i in 1:npart]
             b = [ref((BigFloat(c[i]) for c in base)...) for i in 1:npart]
@@ -6384,6 +6389,116 @@ end
     cls(spec) = O._cross_backend_rounding(compile_runtime(spec))
     @test cls(SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)).regime ==
           cls(SBendSpec(L=1.0, angle=0.1, nst=4)).regime
+end
+@testset "The drift-kick body under the Forest-Ruth integrator is held at its measured distance from its 256-bit result (plan step 9b fix unit FXR, R1-2)" begin
+    # The review's lead R1-2: the drift-kick body's design (`_dk_design`) takes only the kicks' constant
+    # `-k K0`; at integrator order 4 the kicks' x-linear terms at the design's stations X_k (the gradient's
+    # `k1 X_k` and the dipole's `h X_k K0`, `_dk_kick_design_gradient`) stay in the departure, and Forest-Ruth's
+    # kicks (1.35, -1.70, 1.35 of the step) make them O(1e-3) each with a net 5570 times smaller (k1 1.0,
+    # nst 3: 1.15e-3, -2.31e-3, 1.15e-3, net -4.1e-7), so the departure rounds at eps(1e-3) against a px of
+    # 4e-5. Not fixed in the kernel: the net is the Forest-Ruth quadrature of the integrator's own design
+    # excursion, which has no closed form from small quantities, and the net evaluated in the precision from
+    # the design's stations is itself 89 / 160 ulps of that px scale from exact (Float64 / Float32; 164 / 392
+    # at nst 2), so a design that absorbed the terms would carry the same rounding into theta_end; a design
+    # formed at compile in extended precision would not, and is the owner's question (fix unit FXR's report).
+    # This testset holds the remainder at its size, one pass of the point's first 400 particles, each arm
+    # against the 256-bit evaluation of the same instance, every coordinate in ulps of its scale; the bound is
+    # four times the worst arm, rounded up to a power of two, per case. The class is a regime of its own
+    # (`_ROUNDING_EDGE_DK_DESIGN_TERM`). Measured on c9d57f8's kernels (fix unit FXR, RTX 4500 Ada), CPU / CUDA in
+    # Float64; Float32: k1 0.3 59.8 / 55.9; 104 / 102 (bounds 256; 512), k1 1.0 at nst 3 112 / 112; 192 / 196
+    # (512; 1024), at nst 2 56.2 / 54.7; 86.1 / 84.0 (256; 512), the pure dipole 17.3 / 13.9; 25.0 / 22.4 (128;
+    # 128). For contrast, the same bodies' `:exact` twins and order 2 read under 8, unit DK's cases under 8.
+    O = Octopus
+    cases = (("k1 0.3, nst 3", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4, bend_model=:drift_kick)),
+             ("k1 1.0, nst 3", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick)),
+             ("k1 1.0, nst 2", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=2, integrator_order=4, bend_model=:drift_kick)),
+             ("a pure dipole, 0.6 rad per step", SBendSpec(L=1.0, angle=1.2, nst=2, integrator_order=4, bend_model=:drift_kick)))
+    bounds = Dict("k1 0.3, nst 3" => (256, 512), "k1 1.0, nst 3" => (512, 1024), "k1 1.0, nst 2" => (256, 512),
+                  "a pure dipole, 0.6 rad per step" => (128, 128))
+    gpu = O._HAS_CUDA && O.CUDA.functional()
+    setprecision(BigFloat, 256) do
+        npart = 400
+        for (label, spec) in cases, T in (Float64, Float32)
+            specT = O._cross_backend_in_precision(spec, T)
+            op = compile_runtime(specT)
+            opB = compile_runtime(O._cross_backend_in_precision(specT, BigFloat))
+            @test typeof(opB).parameters[2] === BigFloat && precision(BigFloat) == 256 && typeof(op).parameters[2] === T
+            @test typeof(op).parameters[9] === :drift_kick && typeof(op).parameters[4] == 4
+            base = O._contract_default_initial_rep(npart, T)
+            arrays = coordinate_arrays(base)
+            ref = [opB((BigFloat(a[i]) for a in arrays)...) for i in 1:npart]
+            arms = Pair{String,Any}["CPU" => [op((a[i] for a in arrays)...) for i in 1:npart]]
+            if gpu
+                dev = O._contract_rep_for_backend(base, CUDABackend)
+                track!(dev, (op,), 1; policy=CUDAExecutionPolicy())
+                host = [Array(a) for a in coordinate_arrays(dev)]
+                push!(arms, "CUDA" => [Tuple(host[k][i] for k in 1:6) for i in 1:npart])
+            end
+            for (arm, v) in arms
+                ulps = maximum(1:6) do k
+                    scale = maximum(i -> abs(Float64(ref[i][k])), 1:npart)
+                    d = maximum(i -> abs(BigFloat(v[i][k]) - ref[i][k]), 1:npart)
+                    scale == 0 ? Float64(d) : Float64(d / BigFloat(eps(T(scale))))
+                end
+                get(ENV, "OCTOPUS_DK_PRINT", "") == "1" && println("DK4-MEASURE ", label, " ", T, " ", arm, " ", round(ulps; sigdigits=3))
+                @testset let case = label, T = T, arm = arm, ulps = ulps
+                    @test ulps <= bounds[label][T === Float64 ? 1 : 2]
+                end
+            end
+        end
+    end
+    gpu || @test_skip "CUDA device not available: the order-4 drift-kick body's device arm against its 256-bit result is not checked"
+end
+@testset "A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1)" begin
+    # The review's lead R1-1: `_dk_route` and `_dk_design_exists` read `Float64(real(x))`, which has no method
+    # for a ForwardDiff dual, so from unit DK (c36f783) a parameter derivative through every curved magnet with
+    # b0 = 0 and a kick (a `:drift_kick` bend, every MAD-X-translated bend among them; a curved quadrupole with
+    # no K0, whose route check runs before `iszero(K0)`; a curved multipole) failed to compile with
+    # `MethodError: no method matching Float64(::ForwardDiff.Dual...)`, where 76e8c4a differentiated. The route
+    # is now read on the primal (`_primal`, the ForwardDiff rules' method strips the partials), so a dual
+    # element takes the route of its Float64 evaluation, including at a tie of the K0 window (h = 1, K0 = 1.5:
+    # `|h - K0| == |h|/2` exactly, where ForwardDiff 1.x's `<=` would read the partials and send a dual of
+    # partial +1 to the plain body). Each case: the route of the Float64 element, of duals of partial +1 and -1
+    # and of a complex step, all equal; the dual's value equal to the Float64 evaluation (the same arithmetic);
+    # the derivative of x, px and z against a central difference of step 1e-6 |p| (measured within 9.1e-5 of
+    # a derivative of 1e-8 and 1.5e-7 elsewhere relative, about 1e-12 absolute: the difference's own error,
+    # so bound 1e-9 + 1e-6 |d|) and against a complex step of 1e-20 (measured within 3.5e-15 relative: bound
+    # 1e-13 relative). Red on c9d57f8: every drift-kick and curved quadrupole case a MethodError.
+    O = Octopus
+    u0 = (1.0e-3, 2.0e-4, 5.0e-4, 1.0e-4, 1.0e-2, 3.0e-3)
+    route(el) = typeof(el).parameters[9]
+    cases = (("drift-kick bend, the angle (K0 = h)", p -> SBendSpec(L=1.0, angle=p, nst=4, bend_model=:drift_kick), 0.1, :drift_kick),
+             ("drift-kick bend at order 4, k1", p -> SBendSpec(L=1.0, angle=0.1, k1=p, nst=3, integrator_order=4,
+                                                              bend_model=:drift_kick), 0.3, :drift_kick),
+             ("drift-kick bend, h off K0 = 0.1", p -> SBendSpec(L=1.0, h=p, b0=0.1, nst=4, bend_model=:drift_kick), 0.12, :drift_kick),
+             ("curved multipole, K0 at the window's inner edge h/2", p -> MultipoleSpec(L=1.0, h=0.1, kn=(p,), nst=4), 0.05, :drift_kick),
+             ("curved multipole, K0 under the window", p -> MultipoleSpec(L=1.0, h=0.1, kn=(p,), nst=4), 0.0499, false),
+             ("curved multipole, K0 at the window's outer edge, a tie", p -> MultipoleSpec(L=0.1, h=1.0, kn=(p,), nst=4), 1.5, :drift_kick),
+             ("curved multipole, K0 over the window", p -> MultipoleSpec(L=0.1, h=1.0, kn=(p,), nst=4), 1.5001, false),
+             ("curved quadrupole without K0, k1", p -> QuadrupoleSpec(L=0.5, k1=p, h=0.05, nst=2), 0.1, false),
+             ("curved quadrupole with K0, k1", p -> QuadrupoleSpec(L=0.5, k1=p, h=0.05, kn=(0.05,), nst=2), 0.1, :drift_kick),
+             ("curved multipole at order 4 (the curved potential), k2", p -> MultipoleSpec(L=1.0, h=0.1, kn=(0.1, 0.2, p), nst=4,
+                                                                                     integrator_order=4), 2.0, :drift_kick))
+    for (label, f, p0, expected) in cases, k in (1, 2, 5)
+        g(p) = compile_runtime(f(p))(u0...)[k]
+        routes = (route(compile_runtime(f(p0))), route(compile_runtime(f(ForwardDiff.Dual(p0, 1.0)))),
+                  route(compile_runtime(f(ForwardDiff.Dual(p0, -1.0)))), route(compile_runtime(f(complex(p0, 1.0e-20)))))
+        d = ForwardDiff.derivative(g, p0)
+        δ = 1.0e-6 * abs(p0)
+        fd = (g(p0 + δ) - g(p0 - δ)) / (2δ)
+        cs = imag(compile_runtime(f(complex(p0, 1.0e-20)))(complex.(u0)...)[k]) / 1.0e-20
+        @testset let case = label, coordinate = k
+            @test all(==(expected), routes)
+            @test ForwardDiff.value(g(ForwardDiff.Dual(p0, 1.0))) == g(p0)
+            @test d != 0 && abs(d - fd) <= 1.0e-9 + 1.0e-6 * abs(d)
+            @test abs(d - cs) <= 1.0e-13 * abs(d)
+        end
+    end
+    # the primal of a nested dual (a second derivative) is its innermost value
+    @test O._primal(ForwardDiff.Dual(ForwardDiff.Dual(0.25, 1.0), 2.0)) === 0.25 && O._primal(0.25f0) === 0.25f0
+    d2 = ForwardDiff.derivative(p -> ForwardDiff.derivative(q -> compile_runtime(SBendSpec(L=1.0, angle=q, nst=4,
+                                     bend_model=:drift_kick))(u0...)[2], p), 0.1)
+    @test isfinite(d2) && d2 != 0
 end
 @testset "A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8)" begin
     # `_face_pair_is_identity(b0, kn)` decides at compile that a magnet's pole-face maps (`FRINGE_DIPOLE_EDGE`:
@@ -6539,7 +6654,14 @@ end
              # an order-4 body runs some of its steps backwards (L < 0): the chords are signed with the step
              ("combined-function bend 1e-7 rad, order 4", SBendSpec(L=1.0, angle=1.0e-7, kn=[0.0, 0.3, 2.0], nst=2, integrator_order=4)),
              ("combined-function bend 0.1 rad, order 4", SBendSpec(L=1.0, angle=0.1, kn=[0.0, 0.3, 2.0], nst=2, integrator_order=4)),
-             ("quadrupole with b0 2e-9, order 4", QuadrupoleSpec(L=0.4, k1=1.7, b0=2.0e-9, nst=2, integrator_order=4)))
+             ("quadrupole with b0 2e-9, order 4", QuadrupoleSpec(L=0.4, k1=1.7, b0=2.0e-9, nst=2, integrator_order=4)),
+             # Fix unit FXR (the review's lead R1-3): where the chord form acted hardest, a STRAIGHT magnet with a
+             # dipole component at a moderate b0, whose 1/b0 loss no triage instance had run: on 76e8c4a z was 218 /
+             # 183 ulps of its scale from exact (the quadrupole, Float64 / Float32, the review's 120 particles) and
+             # 85.5 / 82.2 (the sextupole at order 2), CPU against CUDA z 687 / 728 on the quadrupole, beyond the
+             # class's 128; after the chord form 2.6 / 2.0 and 1.9 / 1.7.
+             ("quadrupole with b0 0.01, order 4 (R1-3)", QuadrupoleSpec(L=0.4, k1=1.7, b0=0.01, nst=4, integrator_order=4)),
+             ("sextupole with b0 -0.02, order 4 (R1-3)", SextupoleSpec(L=0.3, k2=5.0, b0=-0.02, nst=3, integrator_order=4)))
     setprecision(BigFloat, 256) do
         npart = 400
         base = O._contract_default_initial_rep(npart, Float64)
