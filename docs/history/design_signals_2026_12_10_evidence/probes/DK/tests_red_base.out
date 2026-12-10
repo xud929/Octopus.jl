@@ -1,0 +1,562 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) (elements_tracking.jl) ===
+DK-MEASURE the triage's instance: angle 0.1, nst 4, faces 0.05, fint Float64 CPU 1780.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 1778.040858528236 <= 32
+     Context: case = the triage's instance: angle 0.1, nst 4, faces 0.05, fint
+              T = Float64
+              arm = CPU
+              ulps = 1778.040858528236
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE the triage's instance: angle 0.1, nst 4, faces 0.05, fint Float64 CUDA 1840.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 1837.509608528236 <= 32
+     Context: case = the triage's instance: angle 0.1, nst 4, faces 0.05, fint
+              T = Float64
+              arm = CUDA
+              ulps = 1837.509608528236
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE the triage's instance: angle 0.1, nst 4, faces 0.05, fint Float32 CPU 2260.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 2257.20297481706 <= 32
+     Context: case = the triage's instance: angle 0.1, nst 4, faces 0.05, fint
+              T = Float32
+              arm = CPU
+              ulps = 2257.20297481706
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE the triage's instance: angle 0.1, nst 4, faces 0.05, fint Float32 CUDA 2260.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 2255.20297481706 <= 32
+     Context: case = the triage's instance: angle 0.1, nst 4, faces 0.05, fint
+              T = Float32
+              arm = CUDA
+              ulps = 2255.20297481706
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE nst 1, no fringe Float64 CPU 1260.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 1255.2986257322627 <= 32
+     Context: case = nst 1, no fringe
+              T = Float64
+              arm = CPU
+              ulps = 1255.2986257322627
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE nst 1, no fringe Float64 CUDA 1160.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 1164.2986257322627 <= 32
+     Context: case = nst 1, no fringe
+              T = Float64
+              arm = CUDA
+              ulps = 1164.2986257322627
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE nst 1, no fringe Float32 CPU 1190.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 1191.9037590189675 <= 32
+     Context: case = nst 1, no fringe
+              T = Float32
+              arm = CPU
+              ulps = 1191.9037590189675
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE nst 1, no fringe Float32 CUDA 1060.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 1060.3893979426123 <= 32
+     Context: case = nst 1, no fringe
+              T = Float32
+              arm = CUDA
+              ulps = 1060.3893979426123
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE integrator order 4, nst 3 Float64 CPU 5170.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 5165.1926889550205 <= 32
+     Context: case = integrator order 4, nst 3
+              T = Float64
+              arm = CPU
+              ulps = 5165.1926889550205
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE integrator order 4, nst 3 Float64 CUDA 4770.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 4766.4426889550205 <= 32
+     Context: case = integrator order 4, nst 3
+              T = Float64
+              arm = CUDA
+              ulps = 4766.4426889550205
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE integrator order 4, nst 3 Float32 CPU 5570.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 5566.180091823606 <= 32
+     Context: case = integrator order 4, nst 3
+              T = Float32
+              arm = CPU
+              ulps = 5566.180091823606
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE integrator order 4, nst 3 Float32 CUDA 5430.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 5434.879546480501 <= 32
+     Context: case = integrator order 4, nst 3
+              T = Float32
+              arm = CUDA
+              ulps = 5434.879546480501
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE angle 1.0 in one step Float64 CPU 22.2
+DK-MEASURE angle 1.0 in one step Float64 CUDA 20.2
+DK-MEASURE angle 1.0 in one step Float32 CPU 16.4
+DK-MEASURE angle 1.0 in one step Float32 CUDA 16.4
+DK-MEASURE combined function, k1 0.3 (the curved potential) Float64 CPU 408.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 407.7058102476561 <= 32
+     Context: case = combined function, k1 0.3 (the curved potential)
+              T = Float64
+              arm = CPU
+              ulps = 407.7058102476561
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE combined function, k1 0.3 (the curved potential) Float64 CUDA 434.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 433.93431237286677 <= 32
+     Context: case = combined function, k1 0.3 (the curved potential)
+              T = Float64
+              arm = CUDA
+              ulps = 433.93431237286677
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE combined function, k1 0.3 (the curved potential) Float32 CPU 389.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 389.47179440348634 <= 32
+     Context: case = combined function, k1 0.3 (the curved potential)
+              T = Float32
+              arm = CPU
+              ulps = 389.47179440348634
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE combined function, k1 0.3 (the curved potential) Float32 CUDA 371.0
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52
+  Expression: ulps <= 32
+   Evaluated: 371.3920110570394 <= 32
+     Context: case = combined function, k1 0.3 (the curved potential)
+              T = Float32
+              arm = CUDA
+              ulps = 371.3920110570394
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:52 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#146#147"{Bool, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)]:51
+DK-MEASURE a curved multipole's K0 at the route's edge h/2 Float64 CPU 4.96
+DK-MEASURE a curved multipole's K0 at the route's edge h/2 Float64 CUDA 4.44
+DK-MEASURE a curved multipole's K0 at the route's edge h/2 Float32 CPU 5.11
+DK-MEASURE a curved multipole's K0 at the route's edge h/2 Float32 CUDA 4.77
+Test Summary:                                                                           | Pass  Fail  Total   Time
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) |    8    16     24  43.5s
+RNG of the outermost testset: Xoshiro(0x2d2590a11b296cb8, 0x6fd7a87b171cfa19, 0x50fca5227916ffb2, 0x85b7d3ab3695adfc, 0xb9a28d6d3c0b1b61)
+!!! block failed: The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) -- Some tests did not pass: 8 passed, 16 failed, 0 errored, 0 broken.
+=== extracted: The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK) (elements_tracking.jl) ===
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = the triage's instance
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = nst 1
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = nst 3
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = order 4, nst 4
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = order 4, nst 3
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = angle 0.5
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = h 0.1, b0 0.12
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+Precompiling packages...
+  39115.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 41 seconds. 156 already precompiled.
+Precompiling packages...
+   9347.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = combined function k1
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = combined function, order 4, k1 k2 and a skew quadrupole
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = PTC's sbend_m4_n2
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47
+  Expression: (typeof(op)).parameters[9] === :drift_kick && (typeof(ref)).parameters[9] === false
+     Context: case = a curved multipole with K0
+              rel = 0.0
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:47 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#177#178"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, var"#plain#plain##0"{Module}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)]:46
+Test Summary:                                                                                                      | Pass  Fail  Total   Time
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK) |   11    11     22  12.5s
+RNG of the outermost testset: Xoshiro(0x2d2590a11b296cb8, 0x6fd7a87b171cfa19, 0x50fca5227916ffb2, 0x85b7d3ab3695adfc, 0xb9a28d6d3c0b1b61)
+!!! block failed: The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK) -- Some tests did not pass: 11 passed, 11 failed, 0 errored, 0 broken.
+=== extracted: The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) (elements_tracking.jl) ===
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Error During Test at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:8
+  Test threw exception
+  Expression: O._DK_ROUTE_KAPPA == 0.5
+  UndefVarError: `_DK_ROUTE_KAPPA` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] getproperty(x::Module, f::Symbol)
+     @ Base ./Base_compiler.jl:47
+   [2] top-level scope
+     @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:8 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:9
+  Expression: route(SBendSpec(L = 1.0, angle = 0.1, nst = 4, bend_model = :drift_kick)) === :drift_kick
+   Evaluated: false === drift_kick
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:9 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:16
+  Expression: route(MultipoleSpec(L = 1.0, h = 0.1, kn = (0.05,), nst = 4)) === :drift_kick
+   Evaluated: false === drift_kick
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:16 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:18
+  Expression: route(MultipoleSpec(L = 1.0, h = 0.1, kn = (0.15,), nst = 4)) === :drift_kick
+   Evaluated: false === drift_kick
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:18 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Error During Test at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:24
+  Test threw exception
+  Expression: !(O._dk_design_exists(2.4, 2.4, 1.0, 1, 2)) && O._dk_design_exists(1.6, 1.6, 1.0, 1, 2)
+  UndefVarError: `_dk_design_exists` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] getproperty(x::Module, f::Symbol)
+     @ Base ./Base_compiler.jl:47
+   [2] top-level scope
+     @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:24 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [6] macro expansion
+     @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:24 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:28
+  Expression: (typeof(steep)).parameters[9] === :drift_kick && all(isnan, steep(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:28 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                   | Pass  Fail  Error  Total  Time
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) |   10     4      2     16  3.6s
+RNG of the outermost testset: Xoshiro(0x2d2590a11b296cb8, 0x6fd7a87b171cfa19, 0x50fca5227916ffb2, 0x85b7d3ab3695adfc, 0xb9a28d6d3c0b1b61)
+!!! block failed: The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) -- Some tests did not pass: 10 passed, 4 failed, 2 errored, 0 broken.
+=== extracted run finished; failed blocks: 3 ===
+  FAILED: The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)
+  FAILED: The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)
+  FAILED: The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)
+exit 1

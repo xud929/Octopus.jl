@@ -1,0 +1,72 @@
+sbend angle 1e-5, no pole faces                          Float64 judged=true passed=true
+    summary: x=1.0/u px=0.03/u y=2.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend angle 1e-7, no pole faces                          Float64 judged=true passed=true
+    summary: x=1.0/u px=B/u y=2.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend angle 1e-9, no pole faces                          Float64 judged=true passed=true
+    summary: x=B/u px=B/u y=2.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+straight-frame bend b0 2e-9                              Float64 judged=true passed=true
+    summary: x=B/u px=B/u y=2.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+weak curved frame h 2e-5, b0 1.1e-5 (departure form)     Float64 judged=true passed=true
+    summary: x=1.0/u px=0.25/u y=2.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)     Float64 judged=true passed=true
+    summary: x=1.0/u px=1.0/u y=2.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+bend of angle 1e-9, pole faces at the 0.1 rad edge       Float64 judged=true passed=true
+    summary: x=1.0/u px=B/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=128 turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+bend of angle 1e-9, pole faces at the 0.5 rad edge       Float64 judged=true passed=true
+    summary: x=4.0/u px=B/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=128 turns=3 [a magnet with pole-face angles above 0.1 and up to 0.5 rad]
+sbend pole faces 0.1                                     Float64 judged=true passed=true
+    summary: x=2.5/u px=2.0/u y=2.0/u py=2.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+drift curved                                             Float64 judged=true passed=true
+    summary: x=5.0/u px=1.0/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend at the 1.2 rad per pass edge                       Float64 judged=true passed=true
+    summary: x=2.0/u px=9.0/u y=1.0/u py=1.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend fringe ref_tilt                                    Float64 judged=true passed=true
+    summary: x=4.0/u px=4.0/u y=6.0/u py=4.0/u z=0.5/u pz=B/-  bound=128 turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a design roll (ref_tilt) of any angle]
+sbend angle 1e-3 (extra)                                 Float64 judged=true passed=true
+    summary: x=1.0/u px=1.0/u y=2.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend angle 0.1 (extra)                                  Float64 judged=true passed=true
+    summary: x=2.0/u px=2.0/u y=2.0/u py=0.5/u z=0.06/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+h 0.3 b0 0.14 L 2 (extra)                                Float64 judged=true passed=true
+    summary: x=4.0/u px=1.0/u y=3.0/u py=3.0/u z=5.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+h 0.3 b0 0.16 L 2 (extra)                                Float64 judged=true passed=true
+    summary: x=3.0/u px=2.0/u y=2.0/u py=2.0/u z=4.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+straight b0 0.1 L 2 (extra)                              Float64 judged=true passed=true
+    summary: x=1.0/u px=B/u y=2.0/u py=5.12/u z=4.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+combined 0.1 order 4 (extra)                             Float64 judged=true passed=true
+    summary: x=5.0/u px=4.0/u y=3.0/u py=4.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend angle 1e-5, no pole faces                          Float32 judged=true passed=true
+    summary: x=0.5/u px=1.5/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend angle 1e-7, no pole faces                          Float32 judged=true passed=true
+    summary: x=B/u px=B/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend angle 1e-9, no pole faces                          Float32 judged=true passed=true
+    summary: x=B/u px=B/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+straight-frame bend b0 2e-9                              Float32 judged=true passed=true
+    summary: x=B/u px=B/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+weak curved frame h 2e-5, b0 1.1e-5 (departure form)     Float32 judged=true passed=true
+    summary: x=B/u px=B/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)     Float32 judged=true passed=true
+    summary: x=B/u px=0.12/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+bend of angle 1e-9, pole faces at the 0.1 rad edge       Float32 judged=true passed=false
+    summary: x=2.5/u px=B/u y=3.0/u py=B/u z=0.5/u pz=B/-  bound=128 (Float32) turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+bend of angle 1e-9, pole faces at the 0.5 rad edge       Float32 judged=true passed=false
+    summary: x=4.0/u px=B/u y=3.0/u py=B/u z=2.0/u pz=B/-  bound=128 (Float32) turns=3 [a magnet with pole-face angles above 0.1 and up to 0.5 rad]
+sbend pole faces 0.1                                     Float32 judged=true passed=false
+    summary: x=3.0/u px=2.0/u y=2.0/u py=2.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a magnet with pole-face angles above 0.1 and up to 0.5 rad]
+drift curved                                             Float32 judged=true passed=false
+    summary: x=4.0/u px=1.0/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend at the 1.2 rad per pass edge                       Float32 judged=true passed=false
+    summary: x=3.0/u px=7.5/u y=1.0/u py=1.0/u z=2.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend fringe ref_tilt                                    Float32 judged=true passed=false
+    summary: x=4.0/u px=4.0/u y=5.0/u py=4.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a design roll (ref_tilt) of any angle]
+sbend angle 1e-3 (extra)                                 Float32 judged=true passed=true
+    summary: x=0.5/u px=3.0/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+sbend angle 0.1 (extra)                                  Float32 judged=true passed=false
+    summary: x=2.0/u px=1.5/u y=3.0/u py=B/u z=0.5/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+h 0.3 b0 0.14 L 2 (extra)                                Float32 judged=true passed=false
+    summary: x=4.0/u px=1.0/u y=3.0/u py=3.0/u z=5.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+h 0.3 b0 0.16 L 2 (extra)                                Float32 judged=true passed=false
+    summary: x=4.0/u px=2.0/u y=2.0/u py=2.0/u z=3.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+straight b0 0.1 L 2 (extra)                              Float32 judged=true passed=false
+    summary: x=1.0/u px=B/u y=2.0/u py=4.62/u z=4.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+combined 0.1 order 4 (extra)                             Float32 judged=true passed=false
+    summary: x=5.0/u px=3.5/u y=3.0/u py=3.5/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]

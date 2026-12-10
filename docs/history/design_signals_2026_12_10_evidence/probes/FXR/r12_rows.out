@@ -1,0 +1,86 @@
+ROW straight quadrupole with b0 0.01, order 4 (the chord form) | Float64 | edge nothing | route true | q NaN p NaN | measured true bound 128 | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    n 400 judged true viol 0  x=3.0/u px=6.0/u y=5.0/u py=3.5/u z=0.5/u pz=B/-  bound=128 turns=3 [a curved frame or a b
+    n 1024 judged true viol 0  x=4.0/u px=6.0/u y=5.0/u py=4.0/u z=0.5/u pz=B/-  bound=128 turns=3 [a curved frame or a b
+    n 2000 judged true viol 0  x=4.0/u px=6.0/u y=5.0/u py=4.0/u z=0.5/u pz=B/-  bound=128 turns=3 [a curved frame or a b
+    n 10000 judged true viol 0  x=5.0/u px=8.0/u y=7.0/u py=4.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a b
+ROW straight sextupole with b0 -0.02, order 4 (the chord form) | Float64 | edge nothing | route true | q NaN p NaN | measured true bound 128 | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    n 400 judged true viol 0  x=B/u px=B/u y=1.0/u py=1.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend
+    n 1024 judged true viol 0  x=1.0/u px=1.0/u y=2.0/u py=1.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a b
+    n 2000 judged true viol 0  x=1.0/u px=1.0/u y=2.0/u py=1.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a b
+    n 10000 judged true viol 0  x=2.0/u px=1.0/u y=2.0/u py=2.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a b
+ROW drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) | Float64 | edge nothing | route drift_kick | q 0.0037407407407407407 p 0.11222222222222222 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=55.0/u px=355.5/u y=7.0/u py=7.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 1024 judged true viol 0  x=56.0/u px=355.5/u y=7.0/u py=7.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 2000 judged true viol 0  x=56.0/u px=355.5/u y=9.0/u py=8.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 10000 judged true viol 0  x=56.0/u px=390.0/u y=9.0/u py=8.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+ROW drift-kick body under Forest-Ruth, k1 0.3, nst 3 | Float64 | edge nothing | route drift_kick | q 0.0011481481481481481 p 0.034444444444444444 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=38.5/u px=52.0/u y=4.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body
+    n 1024 judged true viol 0  x=21.0/u px=26.0/u y=4.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body
+    n 2000 judged true viol 0  x=22.25/u px=26.5/u y=4.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 10000 judged true viol 0  x=28.0/u px=33.0/u y=4.0/u py=5.0/u z=3.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body
+ROW drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) | Float64 | edge nothing | route drift_kick | q 0.024666666666666663 p 0.12333333333333331 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=434.25/u px=3847.75/u y=4.0/u py=7.0/u z=12.0/u pz=B/-  bound=32768 turns=3 [a drift-kic
+    n 1024 judged true viol 0  x=460.5/u px=3847.75/u y=6.0/u py=9.0/u z=13.0/u pz=B/-  bound=32768 turns=3 [a drift-kick
+    n 2000 judged true viol 0  x=460.5/u px=3914.0/u y=6.0/u py=9.0/u z=13.0/u pz=B/-  bound=32768 turns=3 [a drift-kick
+    n 10000 judged true viol 0  x=587.0/u px=4980.5/u y=6.5/u py=11.0/u z=16.0/u pz=B/-  bound=32768 turns=3 [a drift-kick
+ROW drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge | Float64 | edge (:_ROUNDING_EDGE_BEND_PASS, :inside) | route drift_kick | q 0.216 p 0.36 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=21.0/u px=45.0/u y=5.0/u py=27.0/u z=136.0/u pz=B/-  bound=32768 turns=3 [a drift-kick b
+    n 1024 judged true viol 0  x=23.0/u px=56.0/u y=2.5/u py=28.0/u z=152.0/u pz=B/-  bound=32768 turns=3 [a drift-kick b
+    n 2000 judged true viol 0  x=23.0/u px=56.0/u y=2.5/u py=29.0/u z=152.0/u pz=B/-  bound=32768 turns=3 [a drift-kick b
+    n 10000 judged true viol 0  x=28.0/u px=64.0/u y=3.0/u py=39.0/u z=184.0/u pz=B/-  bound=32768 turns=3 [a drift-kick b
+ROW drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge | Float64 | edge (:_ROUNDING_EDGE_BEND_PASS, :outside) | route drift_kick | q 0.2160006480006479 p 0.3600007200003599 | measured false bound 65536 | a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+ROW drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge | Float64 | edge (:_ROUNDING_EDGE_DK_DESIGN_TERM, :inside) | route drift_kick | q 0.24999975 p 0.8333325 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=13.0/u px=49.0/u y=4.0/u py=3.0/u z=36.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 1024 judged true viol 0  x=13.0/u px=49.0/u y=6.0/u py=4.0/u z=37.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 2000 judged true viol 0  x=14.0/u px=51.0/u y=6.0/u py=4.0/u z=37.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 10000 judged true viol 0  x=14.0/u px=52.0/u y=6.0/u py=5.0/u z=44.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+ROW drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge | Float64 | edge (:_ROUNDING_EDGE_DK_DESIGN_TERM, :outside) | route drift_kick | q 0.2500025 p 0.8333416666666668 | measured false bound 65536 | a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+ROW drift-kick body under Forest-Ruth, its step focusing at the edge 1 | Float64 | edge (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :inside) | route drift_kick | q 0.029999969999999997 p 0.999999 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=13.0/u px=89.0/u y=4.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body
+    n 1024 judged true viol 0  x=13.0/u px=105.0/u y=5.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 2000 judged true viol 0  x=19.0/u px=112.0/u y=6.0/u py=4.0/u z=3.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+    n 10000 judged true viol 0  x=19.0/u px=124.0/u y=6.0/u py=6.0/u z=3.0/u pz=B/-  bound=32768 turns=3 [a drift-kick bod
+ROW drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 | Float64 | edge (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :outside) | route drift_kick | q 0.0300003 p 1.00001 | measured false bound 65536 | a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+ROW straight quadrupole with b0 0.01, order 4 (the chord form) | Float32 | edge nothing | route true | q NaN p NaN | measured true bound 128 | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    n 400 judged true viol 0  x=4.0/u px=6.0/u y=5.0/u py=3.0/u z=0.5/u pz=B/-  bound=128 (Float32) turns=3 [a curved fr
+    n 1024 judged true viol 0  x=5.0/u px=7.0/u y=5.0/u py=4.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved fr
+    n 2000 judged true viol 0  x=5.0/u px=7.0/u y=5.0/u py=4.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved fr
+    n 10000 judged true viol 0  x=5.0/u px=8.0/u y=11.0/u py=6.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved f
+ROW straight sextupole with b0 -0.02, order 4 (the chord form) | Float32 | edge nothing | route true | q NaN p NaN | measured true bound 128 | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    n 400 judged true viol 0  x=B/u px=1.0/u y=1.0/u py=1.0/u z=0.5/u pz=B/-  bound=128 (Float32) turns=3 [a curved fram
+    n 1024 judged true viol 0  x=1.0/u px=1.0/u y=1.0/u py=1.0/u z=0.5/u pz=B/-  bound=128 (Float32) turns=3 [a curved fr
+    n 2000 judged true viol 0  x=1.0/u px=1.0/u y=2.0/u py=1.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved fr
+    n 10000 judged true viol 0  x=1.0/u px=1.0/u y=2.0/u py=2.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved fr
+ROW drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) | Float32 | edge nothing | route drift_kick | q 0.0037407412 p 0.11222223 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=45.0/u px=407.0/u y=6.0/u py=5.0/u z=2.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 1024 judged true viol 0  x=45.0/u px=407.0/u y=6.0/u py=7.0/u z=3.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 2000 judged true viol 0  x=55.0/u px=407.0/u y=7.0/u py=7.0/u z=3.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 10000 judged true viol 0  x=63.0/u px=452.12/u y=10.0/u py=9.0/u z=3.0/u pz=B/-  bound=32768 (Float32) turns=3 [a dr
+ROW drift-kick body under Forest-Ruth, k1 0.3, nst 3 | Float32 | edge nothing | route drift_kick | q 0.0011481483 p 0.034444448 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=50.0/u px=47.0/u y=2.5/u py=4.0/u z=2.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift
+    n 1024 judged true viol 0  x=28.25/u px=24.5/u y=4.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 2000 judged true viol 0  x=28.25/u px=31.0/u y=4.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 10000 judged true viol 0  x=28.5/u px=33.5/u y=5.0/u py=5.0/u z=3.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift
+ROW drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) | Float32 | edge nothing | route drift_kick | q 0.024666665 p 0.12333333 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=476.88/u px=4627.25/u y=5.0/u py=9.0/u z=11.0/u pz=B/-  bound=32768 (Float32) turns=3 [a
+    n 1024 judged true viol 0  x=476.88/u px=4627.25/u y=5.0/u py=9.0/u z=12.0/u pz=B/-  bound=32768 (Float32) turns=3 [a
+    n 2000 judged true viol 0  x=477.25/u px=4627.25/u y=5.0/u py=9.0/u z=13.0/u pz=B/-  bound=32768 (Float32) turns=3 [a
+    n 10000 judged true viol 0  x=538.62/u px=5411.5/u y=5.0/u py=9.0/u z=14.0/u pz=B/-  bound=32768 (Float32) turns=3 [a
+ROW drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge | Float32 | edge (:_ROUNDING_EDGE_BEND_PASS, :inside) | route drift_kick | q 0.21599996 p 0.35999995 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=19.0/u px=50.0/u y=4.0/u py=27.0/u z=124.0/u pz=B/-  bound=32768 (Float32) turns=3 [a dr
+    n 1024 judged true viol 0  x=21.0/u px=50.0/u y=2.0/u py=28.0/u z=142.0/u pz=B/-  bound=32768 (Float32) turns=3 [a dr
+    n 2000 judged true viol 0  x=22.0/u px=50.0/u y=2.0/u py=28.0/u z=142.0/u pz=B/-  bound=32768 (Float32) turns=3 [a dr
+    n 10000 judged true viol 0  x=26.0/u px=61.0/u y=3.0/u py=31.0/u z=160.0/u pz=B/-  bound=32768 (Float32) turns=3 [a dr
+ROW drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge | Float32 | edge (:_ROUNDING_EDGE_BEND_PASS, :outside) | route drift_kick | q 0.21600066 p 0.36000073 | measured false bound nothing | a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+ROW drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge | Float32 | edge (:_ROUNDING_EDGE_DK_DESIGN_TERM, :inside) | route drift_kick | q 0.24999978 p 0.83333254 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=12.0/u px=42.0/u y=4.0/u py=3.0/u z=29.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 1024 judged true viol 0  x=12.0/u px=44.0/u y=4.0/u py=3.0/u z=30.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 2000 judged true viol 0  x=12.0/u px=44.0/u y=4.0/u py=3.0/u z=33.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 10000 judged true viol 0  x=16.0/u px=55.0/u y=4.0/u py=4.0/u z=40.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+ROW drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge | Float32 | edge (:_ROUNDING_EDGE_DK_DESIGN_TERM, :outside) | route drift_kick | q 0.25000253 p 0.8333417 | measured false bound nothing | a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+ROW drift-kick body under Forest-Ruth, its step focusing at the edge 1 | Float32 | edge (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :inside) | route drift_kick | q 0.02999997 p 0.999999 | measured true bound 32768 | a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+    n 400 judged true viol 0  x=15.0/u px=91.0/u y=3.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift
+    n 1024 judged true viol 0  x=16.0/u px=91.0/u y=5.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift
+    n 2000 judged true viol 0  x=16.0/u px=124.0/u y=5.0/u py=4.0/u z=3.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+    n 10000 judged true viol 0  x=16.0/u px=126.0/u y=5.0/u py=5.0/u z=4.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drif
+ROW drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 | Float32 | edge (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :outside) | route drift_kick | q 0.0300003 p 1.00001 | measured false bound nothing | a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime

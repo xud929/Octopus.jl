@@ -953,6 +953,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/rounding_triage_2026_12_08_evidence -->
 <!-- indexed-wholesale: history/plan_step9_2026_12_08_evidence -->
 <!-- indexed-wholesale: history/plan_step9c_2026_12_09_evidence -->
+<!-- indexed-wholesale: history/design_signals_2026_12_10_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.

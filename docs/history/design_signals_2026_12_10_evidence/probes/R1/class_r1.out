@@ -1,0 +1,48 @@
+dk k1 0.3 o4 nst3              Float64 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=22.25/u px=26.5/u y=4.0/u py=4.0/u z=2.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+dk k1 0.3 o4 nst3              Float32 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=28.25/u px=31.0/u y=4.0/u py=4.0/u z=2.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+dk k1 1.0 o4 nst3              Float64 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=56.0/u px=355.5/u y=9.0/u py=8.0/u z=2.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: ["the line: px is declared :ulp within 128 ulps of its scale (Float64) at 3 turn(s) (a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step) but measured 355.5 (max |a - b| = 2.40896170199123e-18, scale = 4.248334413497199e-5)"]
+dk k1 1.0 o4 nst3              Float32 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=55.0/u px=407.0/u y=7.0/u py=7.0/u z=3.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: ["the line: px is declared :ulp within 128 ulps of its scale (Float32) at 3 turn(s) (a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step) but measured 407.0 (max |a - b| = 1.4806573744863272e-9, scale = 4.248390905559063e-5)"]
+dk o4 nst1 angle 0.3           Float64 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=36.0/u px=35.0/u y=2.0/u py=2.0/u z=22.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+dk o4 nst1 angle 0.3           Float32 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=32.5/u px=42.0/u y=1.5/u py=1.0/u z=20.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+dk o4 nst1 angle 0.3 faces     Float64 judged=true regime=a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+    summary: x=31.5/u px=38.0/u y=3.0/u py=2.0/u z=25.5/u pz=B/-  bound=128 turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+    violations: String[]
+dk o4 nst1 angle 0.3 faces     Float32 judged=true regime=a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+    summary: x=34.0/u px=42.0/u y=3.0/u py=2.0/u z=24.0/u pz=B/-  bound=128 (Float32) turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+    violations: String[]
+dk angle 1e-9 faces 0.05       Float64 judged=true regime=a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+    summary: x=1.0/u px=B/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=128 turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+    violations: String[]
+dk angle 1e-9 faces 0.05       Float32 judged=true regime=a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+    summary: x=1.0/u px=B/u y=24.0/u py=B/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+    violations: String[]
+dk angle 1e-5 nst4             Float64 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=18.5/u px=8.5/u y=3.0/u py=B/u z=B/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+dk angle 1e-5 nst4             Float32 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=B/u px=B/u y=24.0/u py=B/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+exact quad b0 0.01 o4          Float64 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=4.0/u px=6.0/u y=5.0/u py=4.0/u z=0.5/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+exact quad b0 0.01 o4          Float32 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=5.0/u px=7.0/u y=5.0/u py=4.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+exact h0.3 b0 -0.14 L0.5       Float64 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=2.0/u px=1.0/u y=2.0/u py=2.38/u z=7.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+exact h0.3 b0 -0.14 L0.5       Float32 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=2.0/u px=1.0/u y=2.0/u py=2.34/u z=6.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]

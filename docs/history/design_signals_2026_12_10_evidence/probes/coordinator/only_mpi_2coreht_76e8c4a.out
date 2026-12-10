@@ -1,0 +1,474 @@
+START 2026-12-10T06:22:50Z HEAD 76e8c4a7201a3402c04bbb93ae8753e201fee360 affinity 0,1,64,65 (two physical cores and their SMT siblings, as a 4-vCPU runner) pwd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522
+     Testing Octopus
+      Status `/tmp/claude-octopus-s9b/CI/tmp/jl_PasG8E/Project.toml`
+⌃ [79e6a3ab] Adapt v4.7.0
+⌃ [052768ef] CUDA v6.3.1
+  [7a1cc6ca] FFTW v1.10.0
+  [f6369f11] ForwardDiff v1.5.0
+⌃ [f67ccb44] HDF5 v0.17.3
+⌃ [033835bb] JLD2 v0.6.6
+  [da04e1cc] MPI v0.20.29
+  [5da4648a] NVTX v1.0.3
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522`
+⌃ [276daf66] SpecialFunctions v2.9.0
+  [0c5d862f] Symbolics v7.52.0
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [de0858da] Printf v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [fa267f1f] TOML v1.0.3
+  [8dfed614] Test v1.11.0
+      Status `/tmp/claude-octopus-s9b/CI/tmp/jl_PasG8E/Manifest.toml`
+  [47edcb42] ADTypes v1.25.0
+  [621f4979] AbstractFFTs v1.5.0
+  [6e696c72] AbstractPlutoDingetjes v1.4.1
+  [1520ce14] AbstractTrees v0.4.5
+  [7d9f7c33] Accessors v0.1.46
+⌃ [79e6a3ab] Adapt v4.7.0
+  [ec485272] ArnoldiMethod v0.4.0
+  [4fba245c] ArrayInterface v7.31.0
+⌃ [a9b6321e] Atomix v1.1.3
+⌃ [ab4f0b2a] BFloat16s v0.6.1
+  [e2ed5e7c] Bijections v0.2.2
+⌅ [fa961155] CEnum v0.5.0
+⌃ [052768ef] CUDA v6.3.1
+⌅ [bd0ed864] CUDACore v6.3.1
+⌅ [9ec180c6] CUDATools v6.3.1
+⌃ [1af6417a] CUDA_Runtime_Discovery v2.1.1
+⌅ [9e67e8f6] CUPTI v6.3.1
+  [0b6fb165] ChunkCodecCore v1.0.2
+  [4c0bbee4] ChunkCodecLibZlib v1.1.0
+  [55437552] ChunkCodecLibZstd v1.0.0
+⌅ [861a8166] Combinatorics v1.0.2
+  [bbf7d656] CommonSubexpressions v0.3.1
+  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [34da2185] Compat v4.18.1
+⌅ [9db33cc3] CompilerCaching v0.5.0
+  [b152e2b5] CompositeTypes v0.1.4
+  [a33af91c] CompositionsBase v0.1.2
+  [187b0558] ConstructionBase v1.6.1
+  [a8cc5b0e] Crayons v4.2.0
+  [9a962f9c] DataAPI v1.16.0
+  [864edb3b] DataStructures v0.19.7
+  [e2d170a0] DataValueInterfaces v1.0.0
+  [163ba53b] DiffResults v1.1.0
+  [b552c78f] DiffRules v1.18.1
+⌅ [ffbed154] DocStringExtensions v0.9.5
+  [5b8099bc] DomainSets v0.8.3
+⌅ [7c1d4256] DynamicPolynomials v0.6.8
+  [4e289a0a] EnumX v1.0.7
+  [e2ba6199] ExprTools v0.1.11
+  [55351af7] ExproniconLite v0.10.16
+  [7a1cc6ca] FFTW v1.10.0
+  [5789e2e9] FileIO v1.20.0
+  [f6369f11] ForwardDiff v1.5.0
+  [a85aefff] FunctionMaps v0.1.2
+⌅ [0c68f7d7] GPUArrays v11.5.14
+⌅ [46192b85] GPUArraysCore v0.2.0
+⌃ [61eb1bfa] GPUCompiler v2.5.3
+⌃ [096a3bc2] GPUToolbox v3.0.0
+  [86223c79] Graphs v1.15.0
+⌃ [f67ccb44] HDF5 v0.17.3
+  [076d061b] HashArrayMappedTries v0.2.0
+  [d25df0c9] Inflate v0.1.5
+  [18e54dd8] IntegerMathUtils v0.1.4
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
+⌃ [92d709cd] IrrationalConstants v0.2.6
+  [82899510] IteratorInterfaceExtensions v1.0.0
+⌃ [033835bb] JLD2 v0.6.6
+  [692b3bcd] JLLWrappers v1.8.0
+  [ae98c720] Jieko v0.2.1
+⌅ [63c18a36] KernelAbstractions v0.9.42
+⌅ [929cbde3] LLVM v9.13.1
+  [8b046642] LLVMLoopInfo v1.0.0
+  [11f193de] LMDB v3.0.1
+  [b964fa9f] LaTeXStrings v1.4.1
+⌃ [2ab3a3ac] LogExpFunctions v1.0.1
+  [da04e1cc] MPI v0.20.29
+  [3da0fdf6] MPIPreferences v0.1.12
+⌃ [1914dd2f] MacroTools v0.5.16
+  [2e0e35c7] Moshi v0.3.13
+⌅ [102ac46a] MultivariatePolynomials v0.5.20
+  [d8a4904e] MutableArithmetics v1.9.5
+⌅ [611af6d1] NVML v6.3.1
+  [5da4648a] NVTX v1.0.3
+  [77ba4419] NaNMath v1.1.5
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522`
+⌃ [bac558e1] OrderedCollections v2.0.1
+  [eebad327] PkgVersion v0.3.4
+⌃ [aea7be01] PrecompileTools v1.3.4
+⌃ [21216c6a] Preferences v1.5.2
+⌃ [08abe8d2] PrettyTables v3.4.8
+  [27ebfcd6] Primes v0.5.7
+  [74087812] Random123 v1.7.1
+  [e6cf234a] RandomNumbers v1.6.0
+  [988b38a3] ReadOnlyArrays v0.2.0
+  [3cdcf5f2] RecipesBase v1.4.0
+  [189a3867] Reexport v1.2.2
+  [ae029012] Requires v1.3.1
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+  [431bcebd] SciMLPublic v1.3.0
+  [7e506255] ScopedValues v1.6.2
+  [6c6a2e73] Scratch v1.3.0
+  [efcf1570] Setfield v1.2.0
+  [699a6c99] SimpleTraits v0.9.6
+⌃ [276daf66] SpecialFunctions v2.9.0
+⌅ [0c0c59c1] StarAlgebras v0.3.1
+⌃ [90137ffa] StaticArrays v1.9.20
+⌃ [1e83bf80] StaticArraysCore v1.4.4
+  [10745b16] Statistics v1.11.5
+⌅ [892a3eda] StringManipulation v0.5.0
+  [2efcf032] SymbolicIndexingInterface v0.3.56
+  [19f23fe9] SymbolicLimits v1.2.3
+  [d1185830] SymbolicUtils v4.56.4
+  [0c5d862f] Symbolics v7.52.0
+  [3783bdb8] TableTraits v1.0.1
+  [bd369af6] Tables v1.14.0
+  [ed4db957] TaskLocalValues v0.1.3
+  [8ea1fca8] TermInterface v2.0.1
+  [e689c965] Tracy v0.1.6
+⌅ [013be700] UnsafeAtomics v0.3.2
+  [d30d5f5c] WeakCacheSets v0.1.0
+⌅ [182d3088] cuBLAS v6.3.1
+⌅ [533571aa] cuFFT v6.3.1
+⌅ [20fd9a0b] cuRAND v6.3.1
+⌅ [887afef0] cuSOLVER v6.3.1
+⌅ [b26da814] cuSPARSE v6.3.1
+⌃ [d1e2174e] CUDA_Compiler_jll v0.6.2+0
+⌃ [4ee394cb] CUDA_Driver_jll v13.3.4+0
+⌅ [76a88914] CUDA_Runtime_jll v0.24.4+2
+  [f5851436] FFTW_jll v3.3.12+0
+⌅ [0234f1f7] HDF5_jll v2.1.2+0
+⌃ [e33a78d0] Hwloc_jll v2.14.0+0
+  [1d5cc7b8] IntelOpenMP_jll v2025.2.0+0
+  [9c1d0b0a] JuliaNVTXCallbacks_jll v0.2.1+0
+⌅ [dad2f222] LLVMExtra_jll v0.0.47+0
+⌃ [6206cf0b] LMDB_jll v1.0.0+0
+  [ad6e5548] LibTracyClient_jll v0.13.1+0
+⌃ [94ce4f54] Libiconv_jll v1.18.0+0
+  [856f044c] MKL_jll v2025.2.0+0
+⌅ [b5ada748] MPIABI_jll v0.1.5+0
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+⌃ [f1f71cc9] MPItrampoline_jll v5.5.6+0
+⌃ [9237b28f] MicrosoftMPI_jll v10.1.4+3
+⌅ [ef6e0fe3] NVPTX_LLVM_Backend_jll v22.1.7+1
+  [e98f9f5b] NVTX_jll v3.2.2+0
+⌃ [fe0851c0] OpenMPI_jll v5.0.11+0
+  [efe28fd5] OpenSpecFun_jll v0.5.6+0
+⌅ [02c8fc9c] XML2_jll v2.13.9+0
+  [a65dc6b1] Xorg_libpciaccess_jll v0.19.0+0
+⌃ [3161d3a3] Zstd_jll v1.5.7+1
+⌅ [2b3700d1] aws_c_auth_jll v0.9.6+0
+⌅ [70f11efc] aws_c_cal_jll v0.9.13+0
+⌅ [73048d1d] aws_c_common_jll v0.12.6+0
+⌅ [73a04cd5] aws_c_compression_jll v0.3.2+0
+⌅ [3254fc65] aws_c_http_jll v0.10.15+0
+⌅ [13c41daa] aws_c_io_jll v0.26.3+0
+⌅ [bd1f34fb] aws_c_s3_jll v0.11.5+0
+⌅ [1282aa60] aws_c_sdkutils_jll v0.2.4+1
+⌅ [b2a88e68] aws_checksums_jll v0.2.10+0
+  [1e29f10c] demumble_jll v1.3.0+0
+⌃ [c4b69c83] dlfcn_win32_jll v1.4.2+0
+⌃ [477f73a3] libaec_jll v1.1.7+0
+⌅ [9aeb927a] mpif_jll v0.1.7+0
+⌃ [1317d2d5] oneTBB_jll v2022.3.0+0
+⌃ [cddc5d3d] s2n_tls_jll v1.7.8+0
+  [8b5cbfcf] tree_sitter_gcn_jll v0.1.0+0
+  [44208993] tree_sitter_llvm_jll v1.1.0+0
+  [71e3f6e6] tree_sitter_ptx_jll v0.1.0+0
+  [f0e86581] tree_sitter_spirv_jll v0.1.0+0
+  [0dad84c5] ArgTools v1.1.2
+  [56f22d72] Artifacts v1.11.0
+  [2a0f44e3] Base64 v1.11.0
+  [ade2ca70] Dates v1.11.0
+  [8ba89e20] Distributed v1.11.0
+  [f43a241f] Downloads v1.7.0
+  [7b1f6079] FileWatching v1.11.0
+  [9fa8497b] Future v1.11.0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [ac6e5ff7] JuliaSyntaxHighlighting v1.12.0
+  [4af54fe1] LazyArtifacts v1.11.0
+  [b27032c2] LibCURL v0.6.4
+  [76f85450] LibGit2 v1.11.0
+  [8f399da3] Libdl v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [d6f4376e] Markdown v1.11.0
+  [a63ad114] Mmap v1.11.0
+  [ca575930] NetworkOptions v1.3.0
+  [44cfe95a] Pkg v1.12.1
+  [de0858da] Printf v1.11.0
+  [3fa0cd96] REPL v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [9e88b42a] Serialization v1.11.0
+  [6462fe0b] Sockets v1.11.0
+  [2f01184e] SparseArrays v1.12.0
+  [f489334b] StyledStrings v1.11.0
+  [fa267f1f] TOML v1.0.3
+  [a4e569a6] Tar v1.10.0
+  [8dfed614] Test v1.11.0
+  [cf7118a7] UUIDs v1.11.0
+  [4ec0a83e] Unicode v1.11.0
+  [e66e0078] CompilerSupportLibraries_jll v1.3.0+1
+  [deac9b47] LibCURL_jll v8.15.0+0
+  [e37daf67] LibGit2_jll v1.9.0+0
+  [29816b5a] LibSSH2_jll v1.11.3+1
+  [14a3606d] MozillaCACerts_jll v2025.11.4
+  [4536629a] OpenBLAS_jll v0.3.29+0
+  [05823500] OpenLibm_jll v0.8.7+0
+  [458c3c95] OpenSSL_jll v3.5.4+0
+  [bea87d4a] SuiteSparse_jll v7.8.3+2
+  [83775a58] Zlib_jll v1.3.1+2
+  [8e850b90] libblastrampoline_jll v5.15.0+0
+  [8e850ede] nghttp2_jll v1.64.0+1
+  [3f19e933] p7zip_jll v17.7.0+0
+        Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading.
+     Testing Running tests...
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  5.7s
+
+=== PARALLEL GATE: 2 suite files, at most 8 workers at a time, lane=full ===
+  workers at a time: the default for this machine, clamp(min(128 threads ÷ (2 × 4 per worker) = 16, 503.1 GiB ÷ 6 GiB = 83, 8), 1, 8) = 8; parallel=<N> sets it, parallel=off runs the sequential form
+  order (slowest first, measured cpu minutes): mpi.jl 24.5, core.jl 4.8
+  a worker silent for 7200.0 s is stopped, and one running for 21600.0 s
+  run directory: /tmp/claude-octopus-s9b/CI/tmp/octopus_parallel_gate_UkNFwh
+PARALLEL GATE [0.0 min]: started mpi.jl (pid 716718)
+PARALLEL GATE [0.0 min]: started core.jl (pid 716721)
+PARALLEL GATE [5.4 min]: core.jl ended: ok (exit 0) after 5.4 min
+PARALLEL GATE [10.0 min]: running mpi.jl for 10.0 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [20.0 min]: running mpi.jl for 20.0 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [30.0 min]: running mpi.jl for 30.0 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [40.1 min]: running mpi.jl for 40.1 min, in "The multi-process seam runs under an MPI launcher"
+PARALLEL GATE [50.1 min]: running mpi.jl for 50.1 min, in "A refusal of the run artifact's prepare is raised on every rank with rank 0's type and message, and a caller that catches it passes its next collective, under an MPI launcher (plan step 9 (c), the owner's answer 2)"
+PARALLEL GATE [52.1 min]: mpi.jl ended: ok (exit 0) after 52.1 min
+
+===== worker log: core.jl (ok, 5.4 min) =====
+Test Summary:        | Pass  Broken  Total  Time
+CUDA coverage status |    2       1      3  1.2s
+┌ Info: NO CUDA DEVICE: the GPU half of this suite did NOT run.
+│ Every CUDA-gated testset was skipped, including all CPU/CUDA parity
+│ checks; each reports itself as Broken/skipped in the summary below.
+│ A green run here says nothing about ANY CUDA path. 16 source
+│ files carry CUDABackend code (derived from the tree, not a hand list):
+│ Octopus.jl, beam/Beam.jl, contracts/Contracts.jl, policies/Policies.jl, tasks/ExecutionMeasurement.jl, tasks/PhaseSpaceReset.jl, tasks/PhaseSpaceResetTrials.jl, tasks/Tasks.jl, tasks/strongstrong/gaussian_pic_cuda.jl, tasks/strongstrong/interface.jl, tasks/strongstrong/pic_cuda.jl, tasks/strongstrong/spectral.jl, tasks/strongstrong/spectral_cuda.jl, track/phase6d_track.jl, track/radiation_track.jl, track/strong_beam_track.jl
+│ -- and none of it ran.
+└ Run on a GPU host before trusting a CUDA change.
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/elements/radiation.jl:469
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/BPMObserver.jl:507 overwritten at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/test/suite/core.jl:432.
+WARNING: Method definition observer_option_schema(Type{Octopus.BPMObserver}) in module Octopus at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/test/suite/core.jl:432 overwritten at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/test/suite/core.jl:444.
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  3m08.1s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.2s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.7s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  2.0s
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.7s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  51.6s
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   27     27  5.7s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                                                                                                       | Pass  Total  Time
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+Test Summary:                                                                                 | Pass  Total  Time
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+Test Summary:                                                                       | Pass  Total  Time
+The element registry's save and restore cover every container a registration writes |   10     10  7.3s
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.2s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    9      9  2.1s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.4s
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  29.4s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  12.2s
+Test Summary:                                                                                                | Pass  Total  Time
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+Test Summary:                                                                              | Pass  Total  Time
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+===== end of worker log: core.jl =====
+
+===== worker log: mpi.jl (ok, 52.1 min) =====
+Test Summary:                                                                              | Pass  Total   Time
+The multi-process policy composes the CPU policy, and its seam is the identity at one rank |   47     47  29.7s
+Test Summary:                                        | Pass  Total  Time
+The rank shard is a whole number of reduction chunks |  226    226  0.6s
+Test Summary:                                                                                 | Pass  Total  Time
+A balanced shard accepts any rank count and is the aligned rule where that divides the chunks |  484    484  1.3s
+Test Summary:                                           | Pass  Total  Time
+The reduction chunk grid follows the alignment in force |   14     14  0.7s
+Test Summary:                                                      | Pass  Total  Time
+A sharded run keys its random streams on the global particle index |    9      9  1.9s
+Test Summary:                                                       | Pass  Total  Time
+A beam built under the multi-process policy is the beam it composes |    4      4  1.7s
+Test Summary:                                                               | Pass  Total     Time
+A strong-strong task under the multi-process policy is the task it composes |   37     37  1m17.7s
+Test Summary:                                                     | Pass  Total   Time
+A PIC task under the multi-process policy is the task it composes |  106    106  29.0s
+Test Summary:                                                                  | Pass  Total  Time
+The pair migration allocates nothing proportional to the particle count (F-32) |    5      5  0.5s
+Test Summary:                                                              | Pass  Total   Time
+A Gaussian-PIC task under the multi-process policy is the task it composes |   48     48  20.9s
+Test Summary:                                                          | Pass  Total   Time
+A spectral task under the multi-process policy is the task it composes |   68     68  56.1s
+Test Summary:                                                                                                                                                                                                                     | Pass  Total     Time
+A one-rank slice-aligned task of Float32 beams is the CPU policy's run bit for bit for PIC and Gaussian-PIC, luminosity included, whatever type the scales are stated in, and agrees at the Float32 class for the spectral 6D map |   30     30  2m33.0s
+Test Summary:                                                              | Pass  Total  Time
+Per-particle output carries the global particle id and gathers to one file |    7      7  0.4s
+Test Summary:                                          | Pass  Total  Time
+The multi-process policy rejects what it cannot honour |   18     18  1.0s
+Test Summary:                                                                   | Pass  Total  Time
+Every collective the MPI extension implements is clocked under its receipt kind |   36     36  1.1s
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 3.348429535710535e-8
+│   nsource = 86
+│   scope = :per_solve
+│   box = (0.0005056033842265606, 0.0005056033842265606)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 1.307433614364037e-9
+│   nsource = 65
+│   scope = :per_solve
+│   box = (0.0005056033842265606, 0.0005056033842265606)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 6.091945311602424e-9
+│   nsource = 85
+│   scope = :per_solve
+│   box = (0.0005056033842265606, 0.0005056033842265606)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 4.740979741601383e-8
+│   nsource = 85
+│   scope = :per_solve
+│   box = (0.0005056033842265606, 0.0005056033842265606)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 1.5262944193986746e-8
+│   nsource = 65
+│   scope = :per_solve
+│   box = (0.0005056033842265606, 0.0005056033842265606)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 3.764275894608608e-8
+│   nsource = 86
+│   scope = :per_solve
+│   box = (0.0005056033842265606, 0.0005056033842265606)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 4.2249522511921234e-8
+│   nsource = 63
+│   scope = :per_solve
+│   box = (0.0005056033842265606, 0.0005056033842265606)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:570
+┌ Warning: spectral deposit clipped charge at the Dirichlet wall; the box no longer covers the whole beam
+│   dropped_fraction = 9.186127606560203e-8
+│   nsource = 85
+│   scope = :per_solve
+│   box = (0.0005056033842265606, 0.0005056033842265606)
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:570
+[ Info: receipt kinds [:allsum, :lane_fold] share the clock [:allsum] of _mp_allsum_impl!
+    MPI seam launch at 1 rank: exited 0, 1662.6 s
+    MPI seam launch at 2 ranks: exited 0, 1691.6 s
+    MPI seam launch at 4 ranks: exited 0, 1749.5 s
+    MPI seam launch at 3 ranks, shard = :balanced: exited 0, 1725.2 s
+    MPI seam launch at 2 ranks, shard = :balanced: exited 0, 1704.1 s
+    MPI seam launch at 3 ranks: exited non-zero, 58.2 s
+    MPI seam: 6 launches side by side, 1750.3 s wall
+Test Summary:                                     | Pass  Total      Time
+The multi-process seam runs under an MPI launcher | 2882   2882  37m13.5s
+Test Summary:                                             | Pass  Total     Time
+The developer harnesses run divided under an MPI launcher |   13     13  4m08.6s
+    MPI wait SIGTERM: rank 0's release 0.23 s after the signal
+Test Summary:                                                                                                            | Pass  Total   Time
+A SIGTERM while rank 0 waits in a collective leaves the run artifact's lock released as cancelled, under an MPI launcher |    8      8  52.8s
+    MPI prepare broadcast: launch at 3 ranks exited after 113.8 s
+Test Summary:                                                                                                                                                                                                          | Pass  Total     Time
+A refusal of the run artifact's prepare is raised on every rank with rank 0's type and message, and a caller that catches it passes its next collective, under an MPI launcher (plan step 9 (c), the owner's answer 2) |   25     25  1m55.8s
+    MPI heartbeat switch: the lock's mtime advanced 2.01 s during rank 0's 2.5 s spin
+Test Summary:                                                                                                                                                                                                                                                  | Pass  Total     Time
+Under the internal MPI heartbeat switch rank 0 starts the lock's watcher, which refreshes the lock while the run turns, stops at the release and at a cancellation, and moves no bit of the run, under an MPI launcher (plan step 9 (c), the owner's answer 1) |    9      9  1m02.1s
+┌ Warning: spectral mesh width makes the DST slow: a transform of 128 interior points has logical size 258, whose largest prime factor is 43, and FFTW has no fast algorithm for it. A nearby width whose logical size is smooth runs several times faster per solve, and the solve is most of a 6D spectral collide.
+│   axis = :x
+│   grid_points = 128
+│   logical_size = 258
+│   largest_prime = 43
+│   suggested_points = 127
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:505
+┌ Warning: spectral mesh width makes the DST slow: a transform of 128 interior points has logical size 258, whose largest prime factor is 43, and FFTW has no fast algorithm for it. A nearby width whose logical size is smooth runs several times faster per solve, and the solve is most of a 6D spectral collide.
+│   axis = :y
+│   grid_points = 128
+│   logical_size = 258
+│   largest_prime = 43
+│   suggested_points = 127
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ci522/src/tasks/strongstrong/spectral.jl:505
+Test Summary:                                                                                                                                                                   | Pass  Total   Time
+A divided task refuses a typed solver of another type than the beams' before the policy activates, and runs the untyped one in the beams' type (the owner's rule of 2026-12-07) |   16     16  10.7s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+===== end of worker log: mpi.jl =====
+
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 52.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.4 min    21     0     0      351       0        0       1
+  mpi.jl                      ok         52.1 min    21     0     0     4092       0        0       0
+  testset units expected: 42; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+
+=== ONLY mpi: 26 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed
+EXIT 0 2026-12-10T07:15:39Z

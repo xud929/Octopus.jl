@@ -1,0 +1,28 @@
+dk full (faces 0.05, fint)        Float64 x 87.2 px 5.1 y 4.75 py 0.784 z 3.91
+dk full (faces 0.05, fint)        Float32 x 112.0 px 3.45 y 4.54 py 0.721 z 3.25
+dk no faces                       Float64 x 75.3 px 4.8 y 3.02 py 0.987 z 2.98
+dk no faces                       Float32 x 115.0 px 4.15 y 3.92 py 0.97 z 3.52
+dk no fringe                      Float64 x 69.7 px 5.13 y 2.46 py 0.0 z 2.54
+dk no fringe                      Float32 x 115.0 px 3.58 y 3.9 py 0.0 z 3.56
+dk nst 1                          Float64 x 395.0 px 2.98 y 1.09 py 0.0 z 1.11
+dk nst 1                          Float32 x 451.0 px 3.49 y 1.21 py 0.0 z 1.27
+dk nst 3 (hstep not 2^k)          Float64 x 181.0 px 3.45 y 2.3 py 0.0 z 2.2
+dk nst 3 (hstep not 2^k)          Float32 x 165.0 px 3.58 y 2.95 py 0.0 z 2.7
+dk order 4 nst 4                  Float64 x 294.0 px 4.81 y 4.07 py 0.0 z 3.19
+dk order 4 nst 4                  Float32 x 183.0 px 5.05 y 7.19 py 0.0 z 3.84
+dk order 4 nst 3                  Float64 x 313.0 px 6.42 y 3.39 py 0.0 z 3.13
+dk order 4 nst 3                  Float32 x 360.0 px 6.23 y 5.2 py 0.0 z 3.45
+dk angle 0.01                     Float64 x 9.87 px 7.85 y 2.76 py 0.0 z 2.76
+dk angle 0.01                     Float32 x 12.6 px 5.24 y 4.02 py 0.0 z 3.32
+dk angle 0.5                      Float64 x 90.7 px 5.84 y 2.84 py 0.0 z 2.66
+dk angle 0.5                      Float32 x 84.8 px 5.76 y 3.49 py 0.0 z 2.86
+dk h != K0 (h 0.1, b0 0.12)       Float64 x 5.55 px 1.94 y 2.57 py 0.0 z 2.66
+dk h != K0 (h 0.1, b0 0.12)       Float32 x 6.22 px 4.66 y 3.18 py 0.0 z 2.97
+dk combined k1 0.3                Float64 x 69.5 px 6.45 y 3.12 py 1.47 z 2.52
+dk combined k1 0.3                Float32 x 101.0 px 7.72 y 2.97 py 1.69 z 2.45
+dk straight frame (h 0, b0 0.1)   Float64 x 2.87 px 1.37 y 3.02 py 0.0 z 2.99
+dk straight frame (h 0, b0 0.1)   Float32 x 2.3 px 0.675 y 2.99 py 0.0 z 3.12
+exact same, full                  Float64 x 2.85 px 2.32 y 3.37 py 0.893 z 2.91
+exact same, full                  Float32 x 2.38 px 2.32 y 1.88 py 0.857 z 1.52
+exact no fringe                   Float64 x 1.07 px 2.34 y 0.942 py 0.0 z 0.626
+exact no fringe                   Float32 x 1.12 px 2.12 y 1.06 py 0.0 z 0.638

@@ -1,0 +1,57 @@
+mpiexec pid 726436, sid 726356, mode sigterm, bound 20.0 s
+descendants of mpiexec before the bound: [726437, 726438, 726439]
+  726437 state=S (sleeping) ppid=726436 pgid=726437 sid=726437 wchan=do_poll.constprop.0 SigPnd=0000000000000000 ShdPnd=0000000000000000 SigBlk=0000000000000000 SigIgn=0000000000100000 SigCgt=0000000000087206 threads=1 cmd=ries 10 --usize -2 --pmi-port 0 --gpus-per-proc -2 --gpu-subdevs-per-proc -2 --proxy-id 0
+  726438 state=R (running) ppid=726437 pgid=726438 sid=726438 wchan=0 SigPnd=0000000000000000 ShdPnd=0000000000000000 SigBlk=0000000000004206 SigIgn=0000000000101010 SigCgt=0000000140000eea threads=70 cmd=p/claude-octopus-s9b/FXCI/probe/stall_child.jl /tmp/claude-octopus-s9b/FXCI/tmp/jl_kt6Uju
+  726439 state=S (sleeping) ppid=726437 pgid=726439 sid=726439 wchan=ep_poll SigPnd=0000000000000000 ShdPnd=0000000000000000 SigBlk=0000000000004206 SigIgn=0000000000101010 SigCgt=0000000140000eea threads=70 cmd=p/claude-octopus-s9b/FXCI/probe/stall_child.jl /tmp/claude-octopus-s9b/FXCI/tmp/jl_kt6Uju
+RESULT mode=sigterm bound=20.0 fired=20.2 mpiexec_exit_seen=20.4 s wait_returned=20.4 s mpiexec_running=false exitcode=15 termsignal=0
+left after the outer bound:
+after SIGKILL to every one left: wait returned = true after 1.03 s; still present: String[]
+--- captured output (last 3000) ---
+:1404
+uv_run at /workspace/srcdir/libuv/src/unix/core.c:430
+ijl_task_get_next at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/scheduler.c:457
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+#wait#398 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+_trywait at ./asyncevent.jl:185
+wait at ./asyncevent.jl:202 [inlined]
+sleep at ./asyncevent.jl:312
+unknown function (ip: 0x7f7e9611c8d5) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+do_call at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:123
+eval_value at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:243
+eval_stmt_value at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:194 [inlined]
+eval_body at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:707
+jl_interpret_toplevel_thunk at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:898
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1035
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:975
+ijl_toplevel_eval at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1047
+ijl_toplevel_eval_in at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1092
+eval at ./boot.jl:489
+include_string at ./loading.jl:2870
+_include at ./loading.jl:2930
+include at ./Base.jl:306
+exec_options at ./client.jl:317
+_start at ./client.jl:550
+jfptr__start_38203.1 at /cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+true_main at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/jlapi.c:971
+jl_repl_entrypoint at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/jlapi.c:1139
+main at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/cli/loader_exe.c:58
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+unknown function (ip: 0x4010b8) at /workspace/srcdir/glibc-2.17/csu/../sysdeps/x86_64/start.S
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 684775 (Pool: 684711; Big: 64); GC: 1
+
+===================================================================================
+=   BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES
+=   PID 726438 RUNNING AT acnlinj4.pbn.bnl.gov
+=   EXIT CODE: 15
+=   CLEANING UP REMAINING PROCESSES
+=   YOU CAN IGNORE THE BELOW CLEANUP MESSAGES
+===================================================================================
+YOUR APPLICATION TERMINATED WITH THE EXIT STRING: Terminated (signal 15)
+This typically refers to a problem with your application.
+Please see the FAQ page for debugging suggestions

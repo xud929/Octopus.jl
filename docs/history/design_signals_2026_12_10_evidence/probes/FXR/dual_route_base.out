@@ -1,0 +1,19 @@
+Precompiling packages...
+  41166.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 43 seconds. 156 already precompiled.
+Precompiling packages...
+   6335.2 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 6 seconds
+Precompiling packages...
+   7830.3 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+ForwardDiff loaded: true
+sbend :exact, h=b0=p: d px/dp = 0.0027656834522034207
+sbend :drift_kick, h=b0=p: ERROR MethodError: no method matching Float64(::ForwardDiff.Dual{ForwardDiff.Tag{var"#17#18"{var"#9#10"}, Float64}, Float64, 1})
+The type `Float64` exists, but no method is defined for this combination of a
+sbend :drift_kick, k1=p: ERROR MethodError: no method matching Float64(::ForwardDiff.Dual{ForwardDiff.Tag{var"#17#18"{var"#11#12"}, Float64}, Float64, 1})
+The type `Float64` exists, but no method is defined for this combination of
+curved quad h=0.05, k1=p (no K0): ERROR MethodError: no method matching Float64(::ForwardDiff.Dual{ForwardDiff.Tag{var"#17#18"{var"#13#14"}, Float64}, Float64, 1})
+The type `Float64` exists, but no method is defined for this combination of
+multipole h 0.1, K0=p: ERROR MethodError: no method matching Float64(::ForwardDiff.Dual{ForwardDiff.Tag{var"#17#18"{var"#15#16"}, Float64}, Float64, 1})
+The type `Float64` exists, but no method is defined for this combination of

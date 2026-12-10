@@ -1,0 +1,40 @@
+o4 nst3 angle 0.1 k1 0.0                  Float64 drift_kick  worst x 4.99  [4.99 4.53 3.39 0.0 2.7 0.0]  plain NaN  max|u| 7.4e-5 pxf 6.8e-5 ratio 1.1
+o4 nst3 angle 0.1 k1 0.0                  Float32 drift_kick  worst px 5.61  [4.63 5.61 5.61 0.0 2.8 0.0]  plain NaN  max|u| 7.4e-5 pxf 6.8e-5 ratio 1.1
+o4 nst3 angle 0.1 k1 0.03                 Float64 drift_kick  worst px 8.91  [5.49 8.91 3.28 1.99 3.1 0.0]  plain NaN  max|u| 0.00011 pxf 6.6e-5 ratio 1.6
+o4 nst3 angle 0.1 k1 0.03                 Float32 drift_kick  worst px 15.5  [6.02 15.5 3.02 2.02 3.27 0.0]  plain NaN  max|u| 0.00011 pxf 6.6e-5 ratio 1.6
+o4 nst3 angle 0.1 k1 0.1                  Float64 drift_kick  worst px 22.7  [7.27 22.7 3.06 2.66 3.44 0.0]  plain NaN  max|u| 0.00018 pxf 6.3e-5 ratio 2.9
+o4 nst3 angle 0.1 k1 0.1                  Float32 drift_kick  worst px 37.0  [10.9 37.0 2.86 3.61 2.72 0.0]  plain NaN  max|u| 0.00018 pxf 6.3e-5 ratio 2.9
+o4 nst3 angle 0.1 k1 0.3                  Float64 drift_kick  worst px 54.0  [34.9 54.0 2.97 2.24 3.12 0.0]  plain NaN  max|u| 0.00042 pxf 6.9e-5 ratio 6.1
+o4 nst3 angle 0.1 k1 0.3                  Float32 drift_kick  worst px 111.0  [60.3 111.0 3.55 3.5 2.93 0.0]  plain NaN  max|u| 0.00042 pxf 6.9e-5 ratio 6.1
+o4 nst3 angle 0.1 k1 1.0                  Float64 drift_kick  worst x 123.0  [123.0 102.0 2.26 4.57 3.35 0.0]  plain NaN  max|u| 0.0013 pxf 0.00016 ratio 8.1
+o4 nst3 angle 0.1 k1 1.0                  Float32 drift_kick  worst x 206.0  [206.0 173.0 2.98 7.06 3.08 0.0]  plain NaN  max|u| 0.0013 pxf 0.00016 ratio 8.1
+o4 nst3 angle 0.1 k1 3.0                  Float64 drift_kick  worst px 57.8  [36.3 57.8 2.33 5.68 2.84 0.0]  plain NaN  max|u| 0.0047 pxf 0.00084 ratio 5.5
+o4 nst3 angle 0.1 k1 3.0                  Float32 drift_kick  worst px 88.7  [57.7 88.7 3.8 6.94 2.76 0.0]  plain NaN  max|u| 0.0047 pxf 0.00084 ratio 5.5
+o4 nst1 angle 0.1 k1 1.0                  Float64 drift_kick  worst x 26.3  [26.3 21.4 1.89 3.21 2.59 0.0]  plain NaN  max|u| 0.041 pxf 0.013 ratio 3.3
+o4 nst1 angle 0.1 k1 1.0                  Float32 drift_kick  worst x 26.1  [26.1 24.6 1.81 3.58 2.16 0.0]  plain NaN  max|u| 0.041 pxf 0.013 ratio 3.3
+o4 nst2 angle 0.1 k1 1.0                  Float64 drift_kick  worst x 61.3  [61.3 55.2 1.84 6.1 2.53 0.0]  plain NaN  max|u| 0.0046 pxf 0.00062 ratio 7.3
+o4 nst2 angle 0.1 k1 1.0                  Float32 drift_kick  worst x 100.0  [100.0 74.3 2.34 5.01 2.29 0.0]  plain NaN  max|u| 0.0046 pxf 0.00062 ratio 7.3
+o4 nst6 angle 0.1 k1 1.0                  Float64 drift_kick  worst px 37.8  [22.5 37.8 3.16 4.52 3.64 0.0]  plain NaN  max|u| 0.00024 pxf 9.0e-5 ratio 2.6
+o4 nst6 angle 0.1 k1 1.0                  Float32 drift_kick  worst px 57.2  [39.2 57.2 3.09 7.57 4.53 0.0]  plain NaN  max|u| 0.00024 pxf 9.0e-5 ratio 2.6
+o4 nst12 angle 0.1 k1 1.0                 Float64 drift_kick  worst x 16.7  [16.7 13.6 3.54 6.27 4.91 0.0]  plain NaN  max|u| 0.00011 pxf 9.6e-5 ratio 1.2
+o4 nst12 angle 0.1 k1 1.0                 Float32 drift_kick  worst x 20.2  [20.2 18.4 5.23 9.42 5.62 0.0]  plain NaN  max|u| 0.00011 pxf 9.6e-5 ratio 1.2
+o4 nst1 angle 0.3 k1 0                    Float64 drift_kick  worst x 41.7  [41.7 41.1 1.62 0.0 12.1 0.0]  plain NaN  max|u| 0.0093 pxf 0.00098 ratio 9.4
+o4 nst1 angle 0.3 k1 0                    Float32 drift_kick  worst x 73.1  [73.1 67.5 1.62 0.0 12.7 0.0]  plain NaN  max|u| 0.0093 pxf 0.00098 ratio 9.4
+o4 nst1 angle 0.1 k1 0                    Float64 drift_kick  worst px 22.7  [6.1 22.7 1.5 0.0 2.03 0.0]  plain NaN  max|u| 0.00036 pxf 6.6e-5 ratio 5.4
+o4 nst1 angle 0.1 k1 0                    Float32 drift_kick  worst px 32.3  [8.87 32.3 1.77 0.0 2.02 0.0]  plain NaN  max|u| 0.00036 pxf 6.6e-5 ratio 5.4
+o4 nst1 angle 0.03 k1 0                   Float64 drift_kick  worst x 4.13  [4.13 2.23 1.85 0.0 1.43 0.0]  plain NaN  max|u| 3.8e-5 pxf 3.4e-5 ratio 1.1
+o4 nst1 angle 0.03 k1 0                   Float32 drift_kick  worst x 4.05  [4.05 2.84 1.84 0.0 1.65 0.0]  plain NaN  max|u| 3.8e-5 pxf 3.4e-5 ratio 1.1
+o4 nst1 angle 0.6 k1 0                    Float64 drift_kick  worst z 21.2  [13.3 15.7 1.59 0.0 21.2 0.0]  plain NaN  max|u| 0.11 pxf 0.046 ratio 2.3
+o4 nst1 angle 0.6 k1 0                    Float32 drift_kick  worst x 27.0  [27.0 26.8 1.85 0.0 22.6 0.0]  plain NaN  max|u| 0.11 pxf 0.046 ratio 2.3
+o4 nst3 angle 0.3 k1 0                    Float64 drift_kick  worst px 22.9  [14.2 22.9 2.88 0.0 3.11 0.0]  plain NaN  max|u| 0.00045 pxf 0.00016 ratio 2.9
+o4 nst3 angle 0.3 k1 0                    Float32 drift_kick  worst px 57.2  [33.4 57.2 4.34 0.0 3.2 0.0]  plain NaN  max|u| 0.00045 pxf 0.00016 ratio 2.9
+o4 nst3 angle 0.1 k2 5                    Float64 drift_kick  worst px 8.8  [8.48 8.8 2.99 2.75 2.78 0.0]  plain NaN  max|u| 0.0001 pxf 8.9e-5 ratio 1.1
+o4 nst3 angle 0.1 k2 5                    Float32 drift_kick  worst px 9.93  [8.64 9.93 3.0 3.01 2.73 0.0]  plain NaN  max|u| 0.0001 pxf 8.9e-5 ratio 1.1
+o4 nst3 angle 0.1 k1 -1.0                 Float64 drift_kick  worst x 58.1  [58.1 54.3 5.13 2.88 3.16 0.0]  plain NaN  max|u| 0.0014 pxf 0.00026 ratio 5.3
+o4 nst3 angle 0.1 k1 -1.0                 Float32 drift_kick  worst x 107.0  [107.0 106.0 6.96 4.25 2.61 0.0]  plain NaN  max|u| 0.0014 pxf 0.00026 ratio 5.3
+o2 nst3 angle 0.1 k1 1.0                  Float64 drift_kick  worst x 5.44  [5.44 2.85 1.47 2.73 1.96 0.0]  plain NaN  max|u| 0.0 pxf 0.0 ratio NaN
+o2 nst3 angle 0.1 k1 1.0                  Float32 drift_kick  worst x 4.82  [4.82 3.39 1.63 2.83 1.85 0.0]  plain NaN  max|u| 0.0 pxf 0.0 ratio NaN
+exact o4 nst3 angle 0.1 k1 1.0            Float64 true        worst px 4.37  [3.33 4.37 1.85 3.8 2.52 0.0]  plain NaN  max|u| NaN pxf NaN ratio NaN
+exact o4 nst3 angle 0.1 k1 1.0            Float32 true        worst py 7.94  [4.19 4.5 3.51 7.94 2.52 0.0]  plain NaN  max|u| NaN pxf NaN ratio NaN
+curved multipole o4 h 0.1 K0 0.1 k1 1     Float64 drift_kick  worst x 123.0  [123.0 102.0 2.26 4.57 3.35 0.0]  plain NaN  max|u| 0.0013 pxf 0.00016 ratio 8.1
+curved multipole o4 h 0.1 K0 0.1 k1 1     Float32 drift_kick  worst x 206.0  [206.0 173.0 2.98 7.06 3.08 0.0]  plain NaN  max|u| 0.0013 pxf 0.00016 ratio 8.1

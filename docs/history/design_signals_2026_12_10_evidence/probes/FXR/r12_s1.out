@@ -1,0 +1,6 @@
+k1 1.0 nst3 Float64  terms 0.00115, -0.00231, 0.00115  net -4.14e-7  |terms|/|net| 5570.0  T net - exact 6.03e-19  = 89.0 ulps of a px scale 4.25e-5
+k1 1.0 nst3 Float32  terms 0.00115, -0.00231, 0.00115  net -4.14e-7  |terms|/|net| 5570.0  T net - exact 5.83e-10  = 160.0 ulps of a px scale 4.25e-5
+k1 1.0 nst2 Float64  terms 0.0039, -0.00779, 0.0039  net -3.15e-6  |terms|/|net| 2470.0  T net - exact 1.11e-18  = 164.0 ulps of a px scale 4.25e-5
+k1 1.0 nst2 Float32  terms 0.0039, -0.00779, 0.0039  net -3.15e-6  |terms|/|net| 2470.0  T net - exact 1.43e-9  = 392.0 ulps of a px scale 4.25e-5
+k1 0.3 nst3 Float64  terms 0.000354, -0.000708, 0.000354  net -1.27e-7  |terms|/|net| 5570.0  T net - exact 1.45e-19  = 21.4 ulps of a px scale 4.25e-5
+k1 0.3 nst3 Float32  terms 0.000354, -0.000708, 0.000354  net -1.27e-7  |terms|/|net| 5570.0  T net - exact 1.26e-10  = 34.6 ulps of a px scale 4.25e-5

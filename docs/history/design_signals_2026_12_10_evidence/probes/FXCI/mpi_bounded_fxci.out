@@ -1,0 +1,6 @@
+Precompiling packages...
+   7534.7 ms  ✓ OctopusMPIExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+tree before the bound: launcher 745852 + [745853, 745854, 745855, 745856, 745857]
+bounded wait: (ok = false, killed = true, ended = true, seconds = 20.09, stopped = 6) killed by the watchdog after 20.0 s (SIGKILL to the launcher and 5 descendant(s))
+left after 2 s: Int64[]

@@ -1,0 +1,32 @@
+sbend_dk_nst4_o2        Float64 CPUThreadsBackend base: x 645.0 px 1620.0 y 4.12 py 2.27 z 9.46 pz 0.0
+                                                  new:  x 19.8 px 11.4 y 4.12 py 2.27 z 5.11 pz 0.0
+sbend_dk_nst4_o2        Float64 CUDABackend       base: x 627.0 px 1640.0 y 4.12 py 2.27 z 8.58 pz 0.0
+                                                  new:  x 17.8 px 11.3 y 4.12 py 2.27 z 5.11 pz 0.0
+sbend_dk_nst1_o4        Float64 CPUThreadsBackend base: x 1630.0 px 3380.0 y 4.28 py 2.66 z 20.9 pz 0.0
+                                                  new:  x 9.93 px 18.0 y 4.28 py 2.32 z 4.5 pz 0.0
+sbend_dk_nst1_o4        Float64 CUDABackend       base: x 1310.0 px 3480.0 y 4.28 py 2.85 z 16.9 pz 0.0
+                                                  new:  x 9.3 px 18.3 y 4.28 py 2.32 z 3.97 pz 0.0
+sbend_dk_fringe_faces   Float64 CPUThreadsBackend base: x 611.0 px 1680.0 y 5.61 py 2.31 z 12.3 pz 0.0
+                                                  new:  x 23.1 px 12.0 y 5.61 py 2.31 z 7.62 pz 0.0
+sbend_dk_fringe_faces   Float64 CUDABackend       base: x 587.0 px 1680.0 y 5.61 py 2.31 z 11.3 pz 0.0
+                                                  new:  x 19.7 px 11.2 y 5.61 py 2.31 z 7.62 pz 0.0
+whole_line              Float64 CPUThreadsBackend base: x 13.3 px 20.1 y 11.3 py 9.19 z 373.0 pz 0.0
+                                                  new:  x 13.2 px 16.7 y 11.1 py 9.63 z 345.0 pz 0.0
+whole_line              Float64 CUDABackend       base: x 12.1 px 16.6 y 10.2 py 8.39 z 343.0 pz 0.0
+                                                  new:  x 12.0 px 15.4 y 10.2 py 8.97 z 347.0 pz 0.0
+sbend_dk_nst4_o2        Float32 CPUThreadsBackend base: x 590.0 px 1560.0 y 5.88 py 1.27 z 9.6 pz 0.0
+                                                  new:  x 21.6 px 11.3 y 5.88 py 0.976 z 5.77 pz 0.0
+sbend_dk_nst4_o2        Float32 CUDABackend       base: x 527.0 px 1370.0 y 5.88 py 1.27 z 9.6 pz 0.0
+                                                  new:  x 14.4 px 10.5 y 5.88 py 0.989 z 5.09 pz 0.0
+sbend_dk_nst1_o4        Float32 CPUThreadsBackend base: x 1370.0 px 3380.0 y 2.46 py 1.78 z 17.4 pz 0.0
+                                                  new:  x 9.86 px 18.0 y 2.46 py 1.1 z 4.54 pz 0.0
+sbend_dk_nst1_o4        Float32 CUDABackend       base: x 1710.0 px 3130.0 y 2.46 py 1.69 z 20.7 pz 0.0
+                                                  new:  x 7.9 px 16.0 y 2.46 py 0.972 z 4.99 pz 0.0
+sbend_dk_fringe_faces   Float32 CPUThreadsBackend base: x 513.0 px 1400.0 y 5.44 py 2.34 z 12.2 pz 0.0
+                                                  new:  x 22.6 px 12.7 y 5.44 py 2.34 z 8.73 pz 0.0
+sbend_dk_fringe_faces   Float32 CUDABackend       base: x 488.0 px 1420.0 y 5.44 py 2.34 z 10.2 pz 0.0
+                                                  new:  x 17.3 px 10.8 y 5.44 py 2.34 z 8.73 pz 0.0
+whole_line              Float32 CPUThreadsBackend base: x 14.0 px 15.1 y 10.5 py 8.0 z 454.0 pz 0.0
+                                                  new:  x 12.0 px 13.9 y 9.47 py 8.38 z 440.0 pz 0.0
+whole_line              Float32 CUDABackend       base: x 12.5 px 17.6 y 11.1 py 9.96 z 442.0 pz 0.0
+                                                  new:  x 11.0 px 15.2 y 9.98 py 7.3 z 439.0 pz 0.0

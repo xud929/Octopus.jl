@@ -1,0 +1,21 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) (core.jl) ===
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522): Test Failed at core.jl[No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522)]:47
+  Expression: [string(s.file, ":", s.line) for s = sites if s.kills] == String[]
+   Evaluated: ["test/suite/turn_modulation.jl:3967"] == String[]
+
+Stacktrace:
+ [1] top-level scope
+   @ core.jl[No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522)]:15
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ core.jl[No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522)]:47 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                       | Pass  Fail  Total  Time
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   10     1     11  4.3s
+RNG of the outermost testset: Xoshiro(0x992c69f990819e31, 0x95b901676b14f235, 0x281589b47cef903d, 0x00bbf319ae71c239, 0x27e6c46a078a9590)
+!!! block failed: No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) -- Some tests did not pass: 10 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522)

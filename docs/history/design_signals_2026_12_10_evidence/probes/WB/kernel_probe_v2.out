@@ -1,0 +1,54 @@
+== Float64  (z from 256 bits, ulps of z's scale: base, new; other coordinates bitwise?; z scale; max |E|)
+sector 1e-3 L0.5           base       2.56  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 1.05e-07
+sector 1e-5 L0.5           base        238  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 1.2e-09
+sector 1e-7 L0.5           base   2.08e+04  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 1.65e-10
+sector 1e-9 L0.5           base   1.61e+06  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 1.55e-10
+sector 1e-12 L0.5          base   4.87e+08  new    0.498  new(dxn)    0.498 xpxypy bitwise  zscale 0.01  E 1.55e-10
+sector 0.1 L0.5            base      0.528  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.00999  E 1.09e-05
+sector 1e-5 L2             base        907  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 1.81e-09
+sector 1e-9 L2             base   6.26e+06  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 6.2e-10
+sector 0.1 L2              base      0.877  new    0.501  new(dxn)    0.501 xpxypy bitwise  zscale 0.00999  E 1.36e-05
+sector 0.6 L2 (h=0.3)      base      0.795  new    0.528  new(dxn)    0.528 xpxypy bitwise  zscale 0.01  E 0.000126
+sector 1.2 L1              base      0.579  new    0.572  new(dxn)    0.572 xpxypy bitwise  zscale 0.01  E 0.000213
+straight b0 1e-5           base        246  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 2.13e-10
+straight b0 1e-9           base   1.73e+06  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 1.55e-10
+straight b0 0.1            base       1.13  new     2.69  new(dxn)     1.27 xpxypy bitwise  zscale 0.0236  E 0.0136
+straight b0 0.3 L2         base       2.53  new      6.4  new(dxn)     2.82 xpxypy bitwise  zscale 0.155  E 0.145
+h 2e-5 b0 1.1e-5 (dep)     base        493  new    0.498  new(dxn)    0.498 xpxypy bitwise  zscale 0.01  E 1.23e-09
+h 2e-5 b0 0.9e-5 (cd)      base        166  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 1.24e-09
+h 2e-5 b0 1e-12 (cd)       base        171  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 1.27e-09
+h 2e-5 b0 4e-5 (2h)        base        161  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 1.15e-09
+h 0.3 b0 0.16 (dep)        base       1.53  new     6.95  new(dxn)     1.76 xpxypy bitwise  zscale 0.0935  E 0.0836
+h 0.3 b0 0.14 (cd)         base        112  new       13  new(dxn)       13 xpxypy bitwise  zscale 0.111  E 0.101
+h 0.3 b0 1e-12 (cd)        base       29.4  new     9.11  new(dxn)     9.11 xpxypy bitwise  zscale 0.29  E 0.281
+h 0.3 b0 0.6 (2h) L2       base      0.762  new    0.583  new(dxn)    0.576 xpxypy bitwise  zscale 0.0101  E 0.000205
+h 0.3 b0 0.6 (2h) L0.5     base       0.55  new    0.502  new(dxn)    0.502 xpxypy bitwise  zscale 0.00999  E 1.69e-05
+h 0.3 b0 -0.3 L1           base       6.42  new     11.7  new(dxn)     6.64 xpxypy bitwise  zscale 0.118  E 0.108
+h 1e-9 b0 3e-9 (dep)       base   1.31e+06  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 1.55e-10
+== Float32  (z from 256 bits, ulps of z's scale: base, new; other coordinates bitwise?; z scale; max |E|)
+sector 1e-3 L0.5           base       1.78  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 1.05e-07
+sector 1e-5 L0.5           base       49.5  new    0.498  new(dxn)    0.498 xpxypy bitwise  zscale 0.01  E 1.2e-09
+sector 1e-7 L0.5           base   4.86e+03  new    0.177  new(dxn)    0.177 xpxypy bitwise  zscale 0.01  E 1.65e-10
+sector 1e-9 L0.5           base   2.69e+05  new    0.166  new(dxn)    0.166 xpxypy bitwise  zscale 0.01  E 1.55e-10
+sector 1e-12 L0.5          base   2.69e+05  new    0.166  new(dxn)    0.166 xpxypy bitwise  zscale 0.01  E 1.55e-10
+sector 0.1 L0.5            base      0.563  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.00999  E 1.09e-05
+sector 1e-5 L2             base        196  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 1.81e-09
+sector 1e-9 L2             base   1.07e+06  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 6.2e-10
+sector 0.1 L2              base      0.744  new      0.5  new(dxn)    0.502 xpxypy bitwise  zscale 0.00999  E 1.36e-05
+sector 0.6 L2 (h=0.3)      base      0.699  new    0.515  new(dxn)    0.515 xpxypy bitwise  zscale 0.01  E 0.000126
+sector 1.2 L1              base      0.582  new    0.541  new(dxn)    0.544 xpxypy bitwise  zscale 0.01  E 0.000213
+straight b0 1e-5           base       48.9  new    0.229  new(dxn)    0.229 xpxypy bitwise  zscale 0.01  E 2.13e-10
+straight b0 1e-9           base   2.69e+05  new    0.166  new(dxn)    0.166 xpxypy bitwise  zscale 0.01  E 1.55e-10
+straight b0 0.1            base       1.51  new     3.29  new(dxn)      1.5 xpxypy bitwise  zscale 0.0236  E 0.0136
+straight b0 0.3 L2         base       7.16  new     10.4  new(dxn)     7.11 xpxypy bitwise  zscale 0.155  E 0.145
+h 2e-5 b0 1.1e-5 (dep)     base        172  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 1.23e-09
+h 2e-5 b0 0.9e-5 (cd)      base       64.9  new      0.5  new(dxn)      0.5 xpxypy bitwise  zscale 0.01  E 1.24e-09
+h 2e-5 b0 1e-12 (cd)       base       64.9  new    0.499  new(dxn)    0.499 xpxypy bitwise  zscale 0.01  E 1.27e-09
+h 2e-5 b0 4e-5 (2h)        base       49.4  new    0.498  new(dxn)    0.498 xpxypy bitwise  zscale 0.01  E 1.15e-09
+h 0.3 b0 0.16 (dep)        base       1.69  new      6.6  new(dxn)      1.8 xpxypy bitwise  zscale 0.0935  E 0.0836
+h 0.3 b0 0.14 (cd)         base        104  new     7.71  new(dxn)     7.71 xpxypy bitwise  zscale 0.111  E 0.101
+h 0.3 b0 1e-12 (cd)        base       25.1  new     5.76  new(dxn)     5.76 xpxypy bitwise  zscale 0.29  E 0.281
+h 0.3 b0 0.6 (2h) L2       base      0.783  new    0.599  new(dxn)    0.584 xpxypy bitwise  zscale 0.0101  E 0.000205
+h 0.3 b0 0.6 (2h) L0.5     base      0.561  new    0.501  new(dxn)    0.503 xpxypy bitwise  zscale 0.00999  E 1.69e-05
+h 0.3 b0 -0.3 L1           base       3.08  new     8.76  new(dxn)     3.02 xpxypy bitwise  zscale 0.118  E 0.108
+h 1e-9 b0 3e-9 (dep)       base   2.69e+05  new    0.166  new(dxn)    0.166 xpxypy bitwise  zscale 0.01  E 1.55e-10

@@ -1,0 +1,79 @@
+=== 01:58:59
+721615 ppid=716718 etime=   1732 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+721617 ppid=721615 etime=   1732 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+721615 ppid=716718 etime=   1732 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+721620 ppid=721617 etime=   1732 wchan=0 State:R Threads:9 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000004206 SigCgt:0000000140000eea  /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native
+721621 ppid=721617 etime=   1732 wchan=0 State:R Threads:9 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000004206 SigCgt:0000000140000eea  /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native
+721622 ppid=721617 etime=   1732 wchan=0 State:R Threads:9 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000004206 SigCgt:0000000140000eea  /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native
+721623 ppid=721617 etime=   1732 wchan=0 State:R Threads:9 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000004206 SigCgt:0000000140000eea  /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native
+=== 01:59:10
+721615 ppid=716718 etime=   1742 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+721617 ppid=721615 etime=   1742 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+721615 ppid=716718 etime=   1742 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+721620 ppid=721617 etime=   1742 wchan=0 State:R Threads:9 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000004206 SigCgt:0000000140000eea  /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native
+721621 ppid=721617 etime=   1743 wchan=0 State:R Threads:9 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000004206 SigCgt:0000000140000eea  /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native
+721622 ppid=721617 etime=   1743 wchan=0 State:R Threads:9 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000004206 SigCgt:0000000140000eea  /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native
+721623 ppid=721617 etime=   1743 wchan=0 State:R Threads:9 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000004206 SigCgt:0000000140000eea  /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia -C native
+=== 01:59:21
+=== 01:59:31
+=== 01:59:41
+=== 01:59:51
+=== 02:00:01
+=== 02:00:11
+=== 02:00:21
+741431 ppid=716718 etime=      8 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=      9 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:00:31
+741431 ppid=716718 etime=     19 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=     19 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:00:42
+741431 ppid=716718 etime=     29 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=     29 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:00:52
+741431 ppid=716718 etime=     39 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=     39 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:01:02
+741431 ppid=716718 etime=     49 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=     49 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:01:12
+741431 ppid=716718 etime=     60 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=     60 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:01:23
+741431 ppid=716718 etime=     70 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=     70 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:01:33
+741431 ppid=716718 etime=     80 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=     80 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:01:43
+741431 ppid=716718 etime=     90 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+741432 ppid=741431 etime=     90 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:01:53
+742152 ppid=716718 etime=      8 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=      8 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:02:03
+742152 ppid=716718 etime=     18 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=     18 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:02:14
+742152 ppid=716718 etime=     28 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=     28 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:02:24
+742152 ppid=716718 etime=     38 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=     38 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:02:34
+742152 ppid=716718 etime=     48 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=     49 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:02:44
+742152 ppid=716718 etime=     59 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=     59 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:02:55
+742152 ppid=716718 etime=     69 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=     69 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:03:05
+742152 ppid=716718 etime=     79 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=     79 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:03:15
+742152 ppid=716718 etime=     89 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+742153 ppid=742152 etime=     89 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+=== 02:03:25
+743209 ppid=716718 etime=      5 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000016206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda
+743210 ppid=743209 etime=      5 wchan=do_poll.constprop.0 State:S Threads:1 SigPnd:0000000000000000 ShdPnd:0000000000000000 SigBlk:0000000000000000 SigCgt:0000000000087206  /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda

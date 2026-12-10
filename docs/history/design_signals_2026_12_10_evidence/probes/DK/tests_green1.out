@@ -1,0 +1,38 @@
+Precompiling packages...
+  11532.2 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 12 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) (elements_tracking.jl) ===
+DK-MEASURE the triage's instance: angle 0.1, nst 4, faces 0.05, fint Float64 CPU 5.49
+DK-MEASURE the triage's instance: angle 0.1, nst 4, faces 0.05, fint Float64 CUDA 4.49
+DK-MEASURE the triage's instance: angle 0.1, nst 4, faces 0.05, fint Float32 CPU 5.65
+DK-MEASURE the triage's instance: angle 0.1, nst 4, faces 0.05, fint Float32 CUDA 3.91
+DK-MEASURE nst 1, no fringe Float64 CPU 3.3
+DK-MEASURE nst 1, no fringe Float64 CUDA 2.56
+DK-MEASURE nst 1, no fringe Float32 CPU 3.09
+DK-MEASURE nst 1, no fringe Float32 CUDA 2.89
+DK-MEASURE integrator order 4, nst 3 Float64 CPU 4.99
+DK-MEASURE integrator order 4, nst 3 Float64 CUDA 5.99
+DK-MEASURE integrator order 4, nst 3 Float32 CPU 5.55
+DK-MEASURE integrator order 4, nst 3 Float32 CUDA 5.2
+DK-MEASURE angle 1.0 in one step Float64 CPU 7.82
+DK-MEASURE angle 1.0 in one step Float64 CUDA 7.13
+DK-MEASURE angle 1.0 in one step Float32 CPU 6.05
+DK-MEASURE angle 1.0 in one step Float32 CUDA 6.51
+DK-MEASURE combined function, k1 0.3 (the curved potential) Float64 CPU 4.52
+DK-MEASURE combined function, k1 0.3 (the curved potential) Float64 CUDA 4.54
+DK-MEASURE combined function, k1 0.3 (the curved potential) Float32 CPU 6.19
+DK-MEASURE combined function, k1 0.3 (the curved potential) Float32 CUDA 4.93
+DK-MEASURE a curved multipole's K0 at the route's edge h/2 Float64 CPU 4.41
+DK-MEASURE a curved multipole's K0 at the route's edge h/2 Float64 CUDA 4.51
+DK-MEASURE a curved multipole's K0 at the route's edge h/2 Float32 CPU 3.82
+DK-MEASURE a curved multipole's K0 at the route's edge h/2 Float32 CUDA 3.46
+Test Summary:                                                                           | Pass  Total   Time
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) |   24     24  47.8s
+=== extracted: The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK) (elements_tracking.jl) ===
+Test Summary:                                                                                                      | Pass  Total   Time
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK) |   22     22  14.4s
+=== extracted: The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) (elements_tracking.jl) ===
+Test Summary:                                                                   | Pass  Total  Time
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) |   16     16  2.8s
+=== extracted run finished; failed blocks: 0 ===

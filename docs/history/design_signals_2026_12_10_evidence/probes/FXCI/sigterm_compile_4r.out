@@ -1,0 +1,45 @@
+mpiexec pid 727905, sid 727653, mode sigterm, bound 20.0 s
+descendants of mpiexec before the bound: [727907, 727909, 727910, 727911, 727912]
+  727907 state=S (sleeping) ppid=727905 pgid=727907 sid=727907 wchan=do_poll.constprop.0 SigPnd=0000000000000000 ShdPnd=0000000000000000 SigBlk=0000000000000000 SigIgn=0000000000100000 SigCgt=0000000000087206 threads=1 cmd=ries 10 --usize -2 --pmi-port 0 --gpus-per-proc -2 --gpu-subdevs-per-proc -2 --proxy-id 0
+  727909 state=R (running) ppid=727907 pgid=727909 sid=727909 wchan=0 SigPnd=0000000000000000 ShdPnd=0000000000000000 SigBlk=0000000000004206 SigIgn=0000000000101010 SigCgt=0000000140000eea threads=8 cmd=/claude-octopus-s9b/FXCI/probe/stall_child2.jl /tmp/claude-octopus-s9b/FXCI/tmp/jl_BU8yNb
+  727910 state=R (running) ppid=727907 pgid=727910 sid=727910 wchan=0 SigPnd=0000000000000000 ShdPnd=0000000000000000 SigBlk=0000000000004206 SigIgn=0000000000101010 SigCgt=0000000140000eea threads=8 cmd=/claude-octopus-s9b/FXCI/probe/stall_child2.jl /tmp/claude-octopus-s9b/FXCI/tmp/jl_BU8yNb
+  727911 state=R (running) ppid=727907 pgid=727911 sid=727911 wchan=0 SigPnd=0000000000000000 ShdPnd=0000000000000000 SigBlk=0000000000004206 SigIgn=0000000000101010 SigCgt=0000000140000eea threads=8 cmd=/claude-octopus-s9b/FXCI/probe/stall_child2.jl /tmp/claude-octopus-s9b/FXCI/tmp/jl_BU8yNb
+  727912 state=R (running) ppid=727907 pgid=727912 sid=727912 wchan=0 SigPnd=0000000000000000 ShdPnd=0000000000000000 SigBlk=0000000000004206 SigIgn=0000000000101010 SigCgt=0000000140000eea threads=8 cmd=/claude-octopus-s9b/FXCI/probe/stall_child2.jl /tmp/claude-octopus-s9b/FXCI/tmp/jl_BU8yNb
+RESULT mode=sigterm bound=20.0 fired=20.8 mpiexec_exit_seen=21.6 s wait_returned=21.6 s mpiexec_running=false exitcode=15 termsignal=0
+left after the outer bound:
+after SIGKILL to every one left: wait returned = true after 1.11 s; still present: String[]
+--- captured output (last 3000) ---
+o (unknown line)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+MPIR_Wait_state at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIR_Wait at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIC_Wait at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIC_Sendrecv at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIR_Barrier_intra_dissemination at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIR_Barrier_allcomm_auto at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIR_Barrier_impl at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIDI_POSIX_mpi_barrier_release_gather at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIDI_POSIX_mpi_barrier at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPIR_Barrier at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPI_Barrier at /home/cfsd/dxu/.julia/artifacts/8bd6881e43b97a8d20af0db9dbda166281c02323/lib/libmpi.so (unknown line)
+MPI_Barrier at /home/cfsd/dxu/.julia/packages/MPI/pvbg6/src/api/generated_api.jl:360 [inlined]
+Barrier at /home/cfsd/dxu/.julia/packages/MPI/pvbg6/src/collective.jl:15
+unknown function (ip: 0x7f297ec5a892) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+do_call at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:123
+eval_value at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:243
+eval_stmt_value at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:194 [inlined]
+eval_body at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:707
+jl_interpret_toplevel_thunk at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:898
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1035
+
+===================================================================================
+=   BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES
+=   PID 727911 RUNNING AT acnlinj4.pbn.bnl.gov
+=   EXIT CODE: 15
+=   CLEANING UP REMAINING PROCESSES
+=   YOU CAN IGNORE THE BELOW CLEANUP MESSAGES
+===================================================================================
+YOUR APPLICATION TERMINATED WITH THE EXIT STRING: Terminated (signal 15)
+This typically refers to a problem with your application.
+Please see the FAQ page for debugging suggestions

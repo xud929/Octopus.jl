@@ -1,0 +1,12 @@
+tree           Float64  sbend_exact_nst1_o2    moved x  691 px 1469 y    6 py    2 z 1787
+tree           Float64  combined_nst2_o4       moved x 3025 px 3242 y   28 py   51 z 3309
+tree           Float32  sbend_exact_nst1_o2    moved x  708 px 1522 y    8 py    0 z 1736
+tree           Float32  combined_nst2_o4       moved x 3057 px 3277 y   17 py   39 z 3186
+v7_mdpsn.jl    Float64  sbend_exact_nst1_o2    moved x    0 px    0 y    0 py    0 z    0
+v7_mdpsn.jl    Float64  combined_nst2_o4       moved x    0 px    0 y    0 py    0 z    0
+v7_mdpsn.jl    Float32  sbend_exact_nst1_o2    moved x    0 px    0 y    0 py    0 z    0
+v7_mdpsn.jl    Float32  combined_nst2_o4       moved x    0 px    0 y    0 py    0 z    0
+v8_cfree.jl    Float64  sbend_exact_nst1_o2    moved x  691 px 1469 y    6 py    2 z  836
+v8_cfree.jl    Float64  combined_nst2_o4       moved x 3025 px 3242 y   28 py   51 z 2875
+v8_cfree.jl    Float32  sbend_exact_nst1_o2    moved x  709 px 1522 y    8 py    0 z  814
+v8_cfree.jl    Float32  combined_nst2_o4       moved x 3057 px 3277 y   17 py   39 z 2894

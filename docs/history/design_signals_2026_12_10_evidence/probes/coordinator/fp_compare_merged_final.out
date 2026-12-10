@@ -1,0 +1,5 @@
+NOT COMPARED CPUThreadsBackend Float32 new_sbend_fringe_model_sad: A 9df2f1f05adc3ae7, B 9df2f1f05adc3ae7
+NOT COMPARED CPUThreadsBackend Float64 new_sbend_fringe_model_sad: A c1528215cd059f72, B c1528215cd059f72
+NOT COMPARED CUDABackend Float32 new_sbend_fringe_model_sad: A 2d931e2b7051f11f, B 2d931e2b7051f11f
+NOT COMPARED CUDABackend Float64 new_sbend_fringe_model_sad: A 847d0edd6cc193c7, B 847d0edd6cc193c7
+FINGERPRINT: 344 bitwise, 0 differ, 4 new-only or unsupported

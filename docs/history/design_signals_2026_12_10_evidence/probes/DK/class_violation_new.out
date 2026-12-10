@@ -1,0 +1,12 @@
+drift-kick body, faces 0.05, fint        Float64 judged=true regime=a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+    summary: x=9.0/u px=6.0/u y=3.0/u py=1.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+    violations: String[]
+drift-kick body, faces 0.05, fint        Float32 judged=true regime=a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+    summary: x=10.0/u px=6.0/u y=4.0/u py=1.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component]
+    violations: String[]
+drift-kick body, no faces                Float64 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=6.0/u px=5.0/u y=1.5/u py=1.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: String[]
+sbend angle 1e-5                         Float32 judged=true regime=a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+    summary: x=0.5/u px=1.5/u y=3.0/u py=B/u z=146.62/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step]
+    violations: ["the line: z is declared :ulp within 128 ulps of its scale (Float32) at 3 turn(s) (a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step) but measured 146.625 (max |a - b| = 1.3655517250299454e-7, scale = 0.010000061243772507)"]

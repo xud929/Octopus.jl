@@ -1,0 +1,9 @@
+base REGS dba dk f32 cuda_track_kernel!_1.asm registers -1 spill stores/loads  stack -1
+new REGS dba dk f32 cuda_track_kernel!_1.asm registers -1 spill stores/loads  stack -1
+base REGS dba dk f64 cuda_track_kernel!_1.asm registers -1 spill stores/loads  stack -1
+new REGS dba dk f64 cuda_track_kernel!_1.asm registers -1 spill stores/loads  stack -1
+base REGS dba exact f32 cuda_track_kernel!_1.asm registers -1 spill stores/loads  stack -1
+new REGS dba exact f32 cuda_track_kernel!_1.asm registers -1 spill stores/loads  stack -1
+base REGS dba exact f64 cuda_track_kernel!_1.asm registers -1 spill stores/loads  stack -1
+new REGS dba exact f64 cuda_track_kernel!_1.asm registers -1 spill stores/loads  stack -1
+REGS DONE
