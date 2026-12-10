@@ -101,11 +101,30 @@ a digit, no exact map amplified a one-ulp input beyond 1024 ulps of scale within
    2.69e6 / 8.06e5, with and without pole faces. CPU and CUDA are EQUALLY far, so CPU against CUDA reads 1 to 3
    ulps: no backend comparison can see it. Its Float32 class is violated at its point at 1e-5 rad (CPU-CUDA z 147
    against 128). B, not D: both precisions lose the same bits (T1 0.42).
+   *As landed (plan step 9b, unit WB, 2026-12-10; [record](../history/design_signals_2026_12_10.md)):* the excess is
+   formed from the in-plane chord (the arc is the chord times (theta/2)/sin(theta/2), theta = b0 Delta), so b0 enters
+   only through theta; 2.1 / 1.4 / 1.5 (Float64) and 1.5 / 0.54 / 0.50 (Float32) ulps of z's scale from exact at 1e-5 /
+   1e-7 / 1e-9 rad, CPU-CUDA z bitwise: A. The same 1/b0 loss sat in every straight magnet with a dipole component
+   (500 to 1400 ulps, a class violation at b0 = 0.01, CPU-CUDA z 687 against 128), which no row of this triage ran;
+   fixed by the same rewrite.
 2. **The drift-kick body** (`bend_model = :drift_kick`): px 2997 / 3131 from exact (the same bend under `:exact`
    2.3): the curved drift turns px by `sin(hL/nst)`, about 0.025, and the kick takes it back to order 1e-4, so px
    is rounded at eps(0.025). Its class is violated at its point: CPU-CUDA px 607 / 788 against the faces regime's
    128, 530 / 630 without faces against the curved body's 128 (no regime row ever ran the drift-kick model:
    "a bound measured where a feature is inactive bounds nothing about the feature").
+   *As landed (plan step 9b, unit DK and fix unit FXR, 2026-12-10; [record](../history/design_signals_2026_12_10.md)):*
+   the body carries x and px as departures from the step's design, whose end is formed analytically (`BEND =
+   :drift_kick`, `_dk_design`; theory note Section 5.4); the triage's instance is A, 11.9 / 11.3 ulps of scale from
+   exact, CPU-CUDA 9 / 10 (envX 1.34); x had been a cancellation of its own (556 / 514), not px's error propagated;
+   eight regime rows hold the body inside the existing 128 at order 2 and at order 4 without a gradient. Under the
+   order-4 (Forest-Ruth) integrator with a gradient or a large turn per step the design takes only the kicks'
+   constant, so the kicks' x-linear terms at the design's stations stay in the departure: still B, 10 to 25 times
+   closer than the plain body, CPU-CUDA up to 4980 / 5411 over a grid of 118 instances, a regime of its own for the
+   dipole and a normal gradient (bound 32768, three edges, UNMEASURED beyond; a pure dipole up to 0.07 rad per body
+   step keeps 128; skew, sextupole and higher content NOT JUDGED). Composing those terms in the kernel only moves
+   the rounding (their net is the integrator's own quadrature error, 5570 times smaller than the terms, with no
+   closed form); the cure is the design formed at compile in extended precision, the owner's question
+   (`../todo.md`, "The designs formed at compile").
 3. **A bend turning a quarter or half turn per pass**: x 5619 to 13670 (its class 65536 says so already).
 4. **Pitched frames** (1 and 10 mrad, pitched sextupoles): 150 to 8566 (classes 2048 and 32768).
 5. **1 cm translations**: 170 to 761: `x + dx - dx` rounds x at eps(1 cm).

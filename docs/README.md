@@ -989,6 +989,13 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   artifact's mesh cells, Float32 judged in the rounding classes, the
   dispersion's a-posteriori error, the PTC cavities' voltage route); the
   review's three passes and five fix units, the gate, the owner's questions.
+- [`design_signals_2026_12_10.md`](history/design_signals_2026_12_10.md) —
+  plan step 9b, the design-signal batch (2026-12-09/10): the weak bend's z (the path-length excess from the in-plane
+  chord, 2.69e6 -> 1.5 ulps of scale at 1e-9 rad, the same loss fixed in every straight magnet with a dipole) and the
+  drift-kick body (carried as departures from the step's design, px 2440 -> 5) rewritten from small quantities, the
+  drift-kick body's order-4 remainder a measured regime; CI run 522's hang (the MPI seam's six launches against their
+  watchdog on a 4-vCPU runner) fixed by one bounded wait that SIGKILLs the launched tree; the per-turn GPU cost of the
+  rewrites; the review's two passes, the gate, the owner's questions.
 - [`machine_description_items_2026_12_09.md`](history/machine_description_items_2026_12_09.md) —
   plan step 9's part (c) (2026-12-09): the beam's recipe (`BeamRecipe`, a bitwise rebuild, `/beam_recipes`), the
   class form's `template` label, overlay files, three closures of owner decision 13; beside it the strong-strong

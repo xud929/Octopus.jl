@@ -4133,6 +4133,115 @@ reading the script.
 - Do not commit in a worktree while an `only=` run of it is in flight: the parallel gate's accounting holds the
   workers' HEAD to the parent's and fails on the commit, every testset green (unit TL).
 
+## A cancellation between two maps is cured by a design they share, not by reordering their sums
+
+Plan step 9b (2026-12-09/10, record [`history/design_signals_2026_12_10.md`](history/design_signals_2026_12_10.md))
+rewrote the drift-kick body, where the curved drift turns px by sin(h d) and the dipole kick takes it back. No
+reordering of the sums could fix it: any form that still multiplies the rounded `sin(fl(h d))` against an O(1)
+momentum carries eps(sin(h d)) into px. What fixed it (unit DK) was carrying the particle as its departure from an
+exactly defined design (the on-momentum particle entering the step on the axis) and forming the design's end from its
+identities, so the rounded rotation only ever multiplies small quantities: px 2440 -> 5 ulps of scale from the 256-bit
+result. Two things followed. x, which the brief and the triage had read as px's error propagated, was a cancellation of
+its own (the design's excursion h d^2/2 against a beam of 1e-4: 70 to 450 ulps with px alone fixed). And where a
+design is only the constant part of a kick, the kick's linear part at the design's stations stays in the departure:
+under the order-4 integrator with a gradient the remainder is 400 to 5000 ulps (review lead R1-2; fix unit FXR measured
+that composing it in the kernel only moves the rounding, the substep terms' net being the integrator's own quadrature
+error with no closed form). **How to apply:** when one map takes back what another gave, write both as departures from
+the trajectory the large terms describe and form that trajectory analytically; after each rewrite re-run the exact
+reference on EVERY coordinate before calling the rest propagation; and say which part of the field the design carries.
+
+## A 256-bit reference is as exact as the series inside the kernel
+
+Unit DK's "the same map in 256 bits" check read 2.4e-18 of scale where it expected 1e-40; the review's read 4e-19 on
+the weak bend (lead R1-4). Both were `_curv_vers`'s Float64-grade series (u^10 truncation below |hL| = 0.125), which
+the old and the new kernels evaluate at different places; with it in closed form for BigFloat the trees agree to
+1e-27, with every such series exact to 1e-65. **How to apply:** when two kernels compared in 256 bits differ far above
+2^-256 yet far below a Float64 ulp, look for a Float64-grade series or constant they evaluate differently before
+suspecting the identity; state the floor with its cause.
+
+## A kernel identity derived for a forward step is probed at a backward one
+
+Unit WB's chord form (the arc is its chord times (theta/2)/sin(theta/2)) assumed a positive step; the order-4
+integrator's Forest-Ruth substeps are negative, and the first fingerprint moved z by 2e5 to 3e12 ulps of scale on every
+order-4 body with a dipole. Every probe the unit had run used L > 0. **How to apply:** a body-step rewrite is probed at
+L < 0 and at every integrator order before its first fingerprint; the fingerprint, which runs order 4, is the net that
+caught it, not the plan.
+
+## A triage judges only the instances it runs
+
+The rounding triage's B list named the weak sector bend's `dphi / b0`; the same 1/b0 loss sat at 500 to 1400 ulps of
+z's scale in every STRAIGHT magnet with a dipole component (quadrupole, sextupole, multipole with b0 0.01 to 0.02),
+where the base even violated its class (CPU-CUDA z 687 against 128), because no regime row or backlog instance had one.
+Unit WB's rewrite fixed it in passing; the fingerprint, which has such cases, showed it; review lead R1-3 added the
+rows. **How to apply:** when a B signal is a formula's, list every route through the formula (every kind that reaches
+it with the term active) and measure each against the exact result, not only the instance that found it.
+
+## A compile decision read in a dual type reads the partials at a tie
+
+Unit DK's route decision called `Float64(real(x))`, which has no method for a ForwardDiff dual: every curved magnet
+with b0 = 0 stopped compiling under a parameter derivative (review lead R1-1, a regression no suite test covered).
+Deciding "in the element's own real type" would not have been right either: ForwardDiff 1.x orders `<=` and `==` by
+the partials where the values tie, and the route window has binary-exact ends, so a dual of partial +1 would take
+another kernel than its primal. Fix unit FXR reads the primal (`_primal`, one method in the ForwardDiff extension).
+**How to apply:** a compile decision that must follow the primal reads the primal; its test differentiates through
+every route, AT a tie, with both signs of the partial, against a central difference and a complex step.
+
+## A regime's bound is read from a grid of the regime, below the first dead instance
+
+The review measured the order-4 drift-kick body at 355 ulps CPU against CUDA at its instance; fix unit FXR's grid over
+the turn per step and the gradient found 4980 elsewhere, non-monotonic in both (the point's scale moves with the
+optics), and found that beyond a design term of 0.25 rad per step the point's beam dies within three turns on the old
+and the new body alike, which a rounding class then reads as every coordinate violated. **How to apply:** before a
+bound is set for a new regime, scan its parameters on a grid, check survival first, put the edge below the first dead
+instance, and read the bound from the surviving grid's worst at every count.
+
+## `wait(proc)` waits for the output too, and a watchdog's margin is measured on the runner's shape
+
+CI run 522 (plan step 9b's start) went silent in the MPI seam for two hours. The seam's six launches ran side by side
+(15 ranks of two threads busy-polling MPICH's collectives) and each was bounded by `Timer(1800) do _; kill(proc) end`.
+Pinned to two physical cores and their SMT siblings (a 4-vCPU runner's shape) the coordinator measured every launch at
+1662 to 1750 s, within 50 s of the bound; on four physical cores 1076 to 1137 s; unpinned 482 s. On the runner a launch
+most likely crossed the bound (inferred from the timing: the job log needs a token) and the SIGTERM did not
+end the wait: `wait(proc)` on a process run into an IOBuffer waits for every
+holder of the pipe's write end, so ending the launcher does not bound it while a descendant lives (the exact
+post-SIGTERM mechanism on the runner was not reproduced here; three MPICH probes exited within 1.4 s). Unit FXCI routed
+all seven watchdogs through one bounded wait (`Octopus._wait_or_kill`: SIGKILL to the launcher's whole tree read from
+/proc, a bounded wait for the output copy) with a parser tripwire, and sized the side-by-side launches from the CPUs the
+process may use: `Sys.CPU_THREADS` read 128 under `taskset -c 0-3`, libuv's `uv_available_parallelism` read 4.
+**How to apply:** bound a launched process with `_wait_or_kill` and read its verdict, never `success(proc)` after a
+kill; derive any side-by-side count from the affinity mask (`_available_cpus()`); and before trusting a bound measured
+on the development host, re-measure the slowest launch pinned to the runner's shape (two cores and their SMT siblings
+for a 4-vCPU runner): a 3.7x margin on 128 cores was a 3 % margin there.
+
+## A fused kernel's registers are its heaviest member's, so a per-element cost is a per-segment cost
+
+Units DK and WB measured their rewrites per body step on the CPU (x1.5 to x2). The review measured whole lattices per
+turn: on CUDA a fused line is one kernel whose register count is the maximum over its members, and both rewrites raised
+it past an occupancy step (the drift-kick DBA ring Float64 162 -> 255 registers, the hardware's maximum, with spills;
+Float32 111 -> 133), slowing every element of the segment: the `:exact` DBA ring x1.14 / x1.71 (Float64 / Float32), the
+drift-kick ring x1.50 / x3.11, the MAD-X-translated cell x1.26 / x2.33, against x1.06 to x1.34 on the CPU (review lead
+R1-7). **How to apply:** the cost of a kernel change is measured per turn on a whole lattice on both backends, both
+precisions, with the fused kernel's `ptxas -v` registers and stack frame before and after; a per-element micro-benchmark
+does not bound it.
+
+## Small lessons of plan step 9b
+
+- **A run reads the checkout it was started in.** The coordinator cherry-picked a unit's commit into the main checkout
+  while a suite run launched from it was starting; the run's MPI children would have compiled the new tree into the
+  same depot. It was stopped within seconds and restarted from a detached worktree of its own. A reproduction or a gate
+  runs from a tree nothing else will change (a worktree, a depot of its own); integration waits for it.
+- **A `pgrep -f` wait loop matches its own command line.** Five of a unit's `until ! pgrep -f "<pattern>"; do sleep 5;
+  done` loops ran for two hours after the unit finished, each matching the shell that ran it. Wait on a pid, or on the
+  run's notification.
+- **Naming a condition is not arithmetic-neutral on the device either** (beside "Removing an untaken branch ..."): unit
+  WB's `cfree = <the branch condition>; if cfree`, tested again after the branches, moved CUDA's x and px by up to 11
+  ulps of scale with the CPU bitwise, and a second use of `h * x` turned off the device's fma for `q = 1 + h x`. New
+  work goes inside the branch that needs it; a reused operand product is spelled (`_mul_rn`) and A/B'd in the real
+  kernel.
+- **A silent testset is bounded by the sum of its bounds.** The seam testset waited on six launches and four contract
+  legs of 1800 s each, more than the parallel driver's two-hour idle limit with no hang at all; it now prints a line as
+  each launch and each contract check ends.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

@@ -266,6 +266,14 @@ its measurements is [`../history/parallel_gate_stage1_2026_12_05.md`](../history
   receipt directory and artifact directory, F-223), and the example scripts and harnesses
   (`_subprocess_slots()` at a time, the CUDA arm's rule, now one function in `common.jl`; an
   1800 s watchdog per script, which the examples lacked).
+  *As landed (plan step 9b, 2026-12-10, CI run 522's fix; [record](../history/design_signals_2026_12_10.md),
+  section 2.3):* the MPI seam's launches run side by side only as far as their ranks' threads fit the CPUs
+  the worker may use (`_available_cpus()`, libuv's count of the affinity mask; `Sys.CPU_THREADS` ignores the
+  mask): all six at once on the gate host, one at a time on a four-CPU runner; the example scripts and
+  harnesses take `_subprocess_slots()` from the same count; every watchdog bounds its launch with
+  `Octopus._wait_or_kill` (SIGKILL to the launched process and its descendants past the bound, a bounded
+  wait for the output copy), never SIGTERM, held by a parser tripwire in `core.jl`; each launch prints a
+  line as it ends.
 - **Equivalence, repeats and time.** On `ac447de`, CUDA active: the sequential full gate in
   92.7 min and three parallel full gates in 52.1 to 55.5 (`legacy.jl` the critical path), each
   parallel log equivalent to the sequential one, 693 rows against 693 with 167,763 passes and 3
