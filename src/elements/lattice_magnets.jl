@@ -2112,12 +2112,32 @@ const _ROUNDING_EDGE_SAD_SOFT_MAX = 1.2
 #   extended precision would remove the remainder (the owner's question; fix unit FXR's report).
 const _ROUNDING_EDGE_DK_DESIGN_TERM = 0.25
 const _ROUNDING_EDGE_DK_STEP_FOCUSING = 1.0
+# Two more edges since the second review pass (fix unit FXR's second task, the review's leads R2-1 and
+# R2-5), each read on the kick's content (`_dk_kick_extra_content`):
+# - what the regime was measured on: the dipole and a NORMAL gradient. A skew gradient, a skew dipole or
+#   a sextupole and beyond put their own design terms into y, py and the feed-down at the design's
+#   stations, which the two edges above do not read: at large steps the point's beam dies (k2 10 at 0.3
+#   rad in one step, k2 100 at 0.4 rad per step, k1s 3 at 0.1 rad in one step, an octupole of 2000) or
+#   the drift-kick map turns sensitive (k1s 6, 0.033 rad per step: envX 109 where its `:exact` twin reads
+#   1.0; k1s 10: x 62990 ulps of scale from exact). So the content beyond the normal quadrupole, the largest
+#   `|kn[n]|` (n >= 3) or `|ks[n]|`, is measured up to 0 only: anything else is UNMEASURED;
+# - the dipole alone keeps the curved body's class while its frame turns up to 0.07 rad per body step
+#   (|h| times `_max_body_step`): there the kicks' design term is `h^3 hstep^3`, inert, and the grid of
+#   c9d57f8 read every such pure dipole within 18 ulps of scale CPU against CUDA (0.0034 to 0.068 rad
+#   per body step, nst 1 to 6, 2000 particles, 3 turns; the edge's own row 23 / 22 in Float64 / Float32
+#   at 10000 particles), four times which is within 128; above it the
+#   pure dipoles read 50 (0.1 rad), 100 (0.135) and 176 (0.405), so they take the regime's bound with the
+#   gradients. A normal gradient takes the regime's bound at any strength: the grid has no lower
+#   gradient edge under which every instance stays within 32 (k1 0.3 at 0.15 rad per step 54.5, k1 1 at
+#   |g| hstep^2 0.028 already 144).
+const _ROUNDING_EDGE_DK_EXTRA_CONTENT = 0.0
+const _ROUNDING_EDGE_DK_DIPOLE_TURN = 0.07
 # The drift-kick body's bound under the Forest-Ruth integrator, in its range (above): four times the
 # worst CPU-CUDA measurement over the grid and the table's rows, rounded up to a power of two (4980.5 in
 # Float64, 5411.5 in Float32, both at angle 1.2, nst 6, k1 3 on 10000 particles: 32768 in both).
 const _DK_ORDER4_BOUND = 32768
 const _DK_ORDER4_BOUND_FLOAT32 = 32768
-const _DK_ORDER4_WHY = "a drift-kick body (`BEND = :drift_kick`) under the Forest-Ruth integrator: its design takes only the kicks' constant -k K0, so the kicks' x-linear terms at the design's stations (the gradient's k1 X_k, the dipole's h X_k K0) stay in the departure u, of order |g| |h| hstep^3 each with a net thousands of times smaller (Forest-Ruth's quadrature of the integrator's own design excursion: 1.15e-3, -2.31e-3, 1.15e-3, net -4.1e-7 at angle 0.1, k1 1, nst 3), and u rounds at their eps on each backend's libm and the device's fused products (plan step 9b fix unit FXR, the review's lead R1-2); measured over a grid of 118 instances inside the range (angle 0.03 to 1.2 per pass, nst 1 to 6, k1 -3 to 3, k2 up to 20; 2000 particles, 3 turns) and on the regime table's rows (the review's instance, k1 0.3, the grid's worst at the 1.2 rad per pass edge, a pure dipole at 0.6 rad per step, each edge's inside row) at 400, 1024, 2000 and 10000 particles, at most 4980.5 ulps of px's scale in Float64 and 5411.5 in Float32 (angle 1.2, nst 6, k1 3, 10000 particles; the grid read 4808 and 5160 there), 390 / 452 on the review's instance (angle 0.1, k1 1, nst 3), z 184 / 160 on the pure dipole; each backend is as far from its 256-bit result (category B: 3760 / 3590 there over 3 turns, envX 1.22), 10 to 25 times closer than the plain body before plan step 9b (85400 / 67400), and the :exact twins read 29 to 110; a design formed at compile in extended precision would remove the remainder; pz is never written"
+const _DK_ORDER4_WHY = "a drift-kick body (`BEND = :drift_kick`) under the Forest-Ruth integrator whose kick is the dipole and a normal gradient (the dipole alone above 0.07 rad per body step keeps this bound, below it the curved body's 128: the review's lead R2-5): its design takes only the kicks' constant -k K0, so the kicks' x-linear terms at the design's stations (the gradient's k1 X_k, the dipole's h X_k K0) stay in the departure u, of order |g| |h| hstep^3 each with a net thousands of times smaller (Forest-Ruth's quadrature of the integrator's own design excursion: 1.15e-3, -2.31e-3, 1.15e-3, net -4.1e-7 at angle 0.1, k1 1, nst 3), and u rounds at their eps on each backend's libm and the device's fused products (plan step 9b fix unit FXR, the review's lead R1-2); measured over a grid of 118 instances inside the range (angle 0.03 to 1.2 per pass, nst 1 to 6, k1 -3 to 3, k2 up to 20; 2000 particles, 3 turns) and on the regime table's rows (the review's instance, k1 0.3, the grid's worst at the 1.2 rad per pass edge, a pure dipole at 0.6 rad per step, each edge's inside row) at 400, 1024, 2000 and 10000 particles, at most 4980.5 ulps of px's scale in Float64 and 5411.5 in Float32 (angle 1.2, nst 6, k1 3, 10000 particles; the grid read 4808 and 5160 there), 390 / 452 on the review's instance (angle 0.1, k1 1, nst 3), z 184 / 160 on the pure dipole; each backend is as far from its 256-bit result (category B: 3760 / 3590 there over 3 turns, envX 1.22), 10 to 25 times closer than the plain body before plan step 9b (85400 / 67400), and the :exact twins read 29 to 110; a design formed at compile in extended precision would remove the remainder; pz is never written"
 
 """
     _sad_soft_edge_unmeasured(op::LatticeMagnet) -> Bool
@@ -2180,6 +2200,18 @@ its class's range (`_ROUNDING_EDGE_DK_DESIGN_TERM`, plan step 9b fix unit FXR).
 function _dk_design_term(op::LatticeMagnet)
     hstep = abs(real(op.L)) / op.nst
     return abs(_dk_kick_design_gradient(op)) * abs(real(op.h)) * hstep^3
+end
+
+# The drift-kick body's kick content beyond the dipole and the normal quadrupole: the largest `|kn[n]|`
+# for n >= 3 and `|ks[n]|` for every n (`_ROUNDING_EDGE_DK_EXTRA_CONTENT`; plan step 9b fix unit FXR, the
+# review's lead R2-1). Zero for a dipole with a normal gradient, the content its class was measured on.
+function _dk_kick_extra_content(op::LatticeMagnet{M,T,N}) where {M,T,N}
+    c = zero(real(T))
+    for n in 1:N
+        n >= 3 && (c = max(c, abs(real(op.kn[n]))))
+        c = max(c, abs(real(op.ks[n])))
+    end
+    return c
 end
 
 # The kick's x-gradient on the drift-kick body's design: `k1 + h K0` (`-2 psi[3]`) through the curved
@@ -2258,16 +2290,21 @@ end
 # and as the floor of the pole-face classes (plan step 8).
 function _lattice_body_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, curved::Bool, turn) where {M,T,N,ORDER,F,MC,NC,C,BEND}
     if BEND === :drift_kick && ORDER == 4
-        abs(real(op.h)) * abs(real(op.L)) <= _ROUNDING_EDGE_BEND_PASS && _dk_design_term(op) <= _ROUNDING_EDGE_DK_DESIGN_TERM &&
-        _dk_step_focusing(op) <= _ROUNDING_EDGE_DK_STEP_FOCUSING &&
-            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=_DK_ORDER4_BOUND,
-                ulp_bound_float32=_DK_ORDER4_BOUND_FLOAT32, turns=3,
-                regime="a drift-kick body under the Forest-Ruth integrator, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass",
-                why=_DK_ORDER4_WHY)
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
-            turns=3, regime="a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime",
-            measured=false,
-            why="a drift-kick body under the Forest-Ruth integrator whose kicks' design term, kick's x-gradient times the step squared or frame's turn per pass lies beyond the measured range (`_ROUNDING_EDGE_DK_DESIGN_TERM`, `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`): not claimed; the departure carries the kicks' design terms, which grow with each, and above the design term's range the point's beam dies within three turns (plan step 9b fix unit FXR); pz is never written")
+        extra = _dk_kick_extra_content(op)
+        dipole = extra <= _ROUNDING_EDGE_DK_EXTRA_CONTENT && (N < 2 || iszero(op.kn[2]))
+        # the dipole alone at small turns per body step: the curved body's classes below
+        if !(dipole && turn <= _ROUNDING_EDGE_DK_DIPOLE_TURN)
+            extra <= _ROUNDING_EDGE_DK_EXTRA_CONTENT && abs(real(op.h)) * abs(real(op.L)) <= _ROUNDING_EDGE_BEND_PASS &&
+            _dk_design_term(op) <= _ROUNDING_EDGE_DK_DESIGN_TERM && _dk_step_focusing(op) <= _ROUNDING_EDGE_DK_STEP_FOCUSING &&
+                return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=_DK_ORDER4_BOUND,
+                    ulp_bound_float32=_DK_ORDER4_BOUND_FLOAT32, turns=3,
+                    regime="a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass",
+                    why=_DK_ORDER4_WHY)
+            return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=65536,
+                turns=3, regime="a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime",
+                measured=false,
+                why="a drift-kick body under the Forest-Ruth integrator whose kick carries more than the dipole and a normal gradient (a skew component, a sextupole or beyond), or whose kicks' design term, kick's x-gradient times the step squared or frame's turn per pass lies beyond the measured range (`_ROUNDING_EDGE_DK_EXTRA_CONTENT`, `_ROUNDING_EDGE_DK_DESIGN_TERM`, `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`): not claimed; the departure carries the kicks' design terms in every plane they act in, and beyond the range the point's beam dies within three turns or the drift-kick map turns sensitive where the `:exact` model does not (plan step 9b fix unit FXR, the review's leads R1-2 and R2-1); pz is never written")
+        end
     end
     if !curved
         return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=64, ulp_bound_float32=64,

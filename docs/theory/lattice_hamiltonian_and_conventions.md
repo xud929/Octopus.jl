@@ -901,8 +901,8 @@ kick's term does not cancel. At order 4 the three kicks ($1.35$, $-1.70$, $1.35$
 of the step) make them of order $q=|g|\,|h|\,\mathrm{hstep}^3$ each
 ($g=k_1+hK_0$ the kick's $x$-gradient on the design) while their net is
 Forest-Ruth's quadrature of the integrator's own design excursion, thousands of
-times smaller: $1.15	imes10^{-3}$, $-2.31	imes10^{-3}$, $1.15	imes10^{-3}$,
-net $-4.1	imes10^{-7}$ at angle 0.1, $k_1=1$, `nst = 3`. So $u$ rounds at their
+times smaller: $1.15\times10^{-3}$, $-2.31\times10^{-3}$, $1.15\times10^{-3}$,
+net $-4.1\times10^{-7}$ at angle 0.1, $k_1=1$, `nst = 3`. So $u$ rounds at their
 $\epsilon$: three turns on the point's 400 particles, 474 / 413 ulps of $p_x$'s
 scale from the 256-bit result there (Float64 / Float32, envX 1.26), 3760 / 3590
 at angle 1.2, `nst = 6`, $k_1=3$, a pure dipole at 0.6 rad per step 120 / 342 in
@@ -911,17 +911,28 @@ and the second's `:exact` twin 223 / 334 (CPU against CUDA, the `:exact` twins o
 the worst instances read 29 to 110 ulps, the drift-kick bodies up to 5412). It is not removed in the kernel: the net has no
 closed form from small quantities, and evaluated in the precision from the
 design's stations (the most a design that absorbed the terms could do) it is
-itself 89 / 160 ulps of a $p_x$ of $4.25	imes10^{-5}$ per step from its exact
-value, so the rounding would move from $u$ into $	heta_{
-m end}$; a design
+itself 89 / 160 ulps of a $p_x$ of $4.25\times10^{-5}$ per step from its exact
+value, so the rounding would move from $u$ into $\theta_{\rm end}$; a design
 formed at compile in extended precision, with the departure's kick as a divided
 difference, would remove it, and is the owner's question (Section 8). Its
 cross-backend class is a regime of its own (`_DK_ORDER4_BOUND`), measured where
-$q\le0.25$ rad per step, $|g|\,\mathrm{hstep}^2\le1$ and the frame turns at
-most 1.2 rad per pass, UNMEASURED beyond; above $qpprox0.25$ the point's beam
-dies within three turns on the plain body as on the composed one (at 0.8 rad
-in one step, a pure dipole, on the first pass), where the `:exact` model keeps
-it.
+the kick is the dipole and a normal gradient, $q\le0.25$ rad per step,
+$|g|\,\mathrm{hstep}^2\le1$ and the frame turns at most 1.2 rad per pass,
+UNMEASURED beyond; above $q\approx0.25$ the point's beam dies within three turns
+on the plain body as on the composed one (at 0.8 rad in one step, a pure dipole,
+on the first pass), where the `:exact` model keeps it. Two edges since the
+second review pass (fix unit FXR, leads R2-1 and R2-5). A skew gradient, a skew
+dipole or a sextupole and beyond put their own design terms into $y$, $p_y$ and
+the feed-down at the stations, which $g$ does not read; there the beam dies at
+large steps ($k_2=100$ at 0.4 rad per step, an octupole) or the drift-kick map
+turns sensitive where the `:exact` one is not ($k_{1s}=6$ at 0.033 rad per step:
+envX 109 against 1.0), so any such content is UNMEASURED. And the dipole alone
+keeps the curved body's 128 up to 0.07 rad per body step ($|h|$ times
+$D_1\,\mathrm{hstep}$), where its design term $h^3\mathrm{hstep}^3$ is inert
+(every such pure dipole within 18 ulps of scale CPU against CUDA on the grid,
+23 at the edge on 10000 particles); a normal
+gradient takes the regime's bound at any strength, no lower gradient edge
+keeping the grid within 32 (four times which is 128).
 
 ## 6. Fringe fields, as PTC implements them
 
@@ -1707,7 +1718,9 @@ Two practical points for the contract:
   kicks' design terms in its departure, category B (474 ulps of $p_x$'s scale
   from exact at angle 0.1, $k_1=1$, `nst = 3`; 3760 at angle 1.2, $k_1=3$,
   `nst = 6`), 10 to 25 times closer than before plan step 9b. Its class is a
-  regime of its own with a measured bound. The cure is a design formed at
+  regime of its own with a measured bound, on the dipole and a normal gradient
+  (skew and higher-order content UNMEASURED); the dipole alone up to 0.07 rad
+  per body step keeps the curved body's class. The cure is a design formed at
   compile in extended precision (the owner's question on forming the design at
   compile, which also answers its cost per particle on the GPU).
 - Resolved (plan step 9b, unit WB, 2026-12-09; Section 5.2, "Resolved, the

@@ -1167,6 +1167,29 @@ end
     isempty(foreign) || foreach(f -> @info("docstring bound outside Octopus: " * f), foreign)
     @test isempty(foreign)
 end
+@testset "No tracked source or document holds a control character other than newline and tab" begin
+    # Plan step 9b's second review pass (lead R2-6, fix unit FXR): a theory-note paragraph written through a tool
+    # that read backslash escapes committed `\times` as TAB + "imes", `\theta_{\rm end}` as TAB + "heta_{" + a
+    # line break + "m end}" and `\approx` as BEL + "pprox"; nothing read the file's bytes. The sweep reads every
+    # .jl, .md and .toml under the package's source, test, documentation, validation, example, profiling and
+    # extension directories (the history's raw evidence logs are not among these extensions) and names each file
+    # holding a byte below 0x20 other than LF and TAB, or DEL. Red on f362710 (the theory note's BEL); shown able to
+    # fail on synthetic strings below.
+    bad(bytes) = any(b -> (b < 0x20 && b != 0x0a && b != 0x09) || b == 0x7f, bytes)
+    root = pkgdir(Octopus)
+    offenders = String[]
+    nfiles = 0
+    for dir in ("src", "test", "docs", "validation", "examples", "profiling", "ext"), (d, _, fs) in walkdir(joinpath(root, dir)), f in fs
+        any(e -> endswith(f, e), (".jl", ".md", ".toml")) || continue
+        nfiles += 1
+        bad(read(joinpath(d, f))) && push!(offenders, relpath(joinpath(d, f), root))
+    end
+    @test nfiles > 300
+    @testset let files_with_a_control_character = sort!(offenders)
+        @test isempty(files_with_a_control_character)
+    end
+    @test bad(Vector{UInt8}("q\approx0.25")) && bad(Vector{UInt8}("x\r\ny")) && !bad(Vector{UInt8}("a\tb\nc"))
+end
 @testset "The documented configuration-status vocabulary is the real one" begin
     # 2026-08-05_b audit, U12-12. The public `configuration_report` docstring
     # listed six statuses in prose and two were wrong: `:library_managed` exists

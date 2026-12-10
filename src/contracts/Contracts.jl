@@ -2233,7 +2233,25 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         # against 128 in Float64), and each side of the three edges of its range (`_ROUNDING_EDGE_DK_DESIGN_TERM`,
         # `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`), built from the constants with a relative margin
         # of 1e-6 inside and 1e-5 outside (the guard reads a product of the precision's fields).
-        ("drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :inside)),
+        # the second review pass (R2-1): content beyond the dipole and a normal gradient is UNMEASURED: a skew
+        # gradient (its design terms in y and py; k1s 6 to 10 turn the map sensitive) and a sextupole. A row whose
+        # point's beam dies (k2 100 at 0.4 rad per step) cannot stand here: every row's contract status is read,
+        # and a dead beam fails it even CPU against CPU (validation/tracking_backend_consistency.jl, fix unit FXR's
+        # second task); the suite holds that instance UNMEASURED by name instead.
+        ("drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step",
+         SBendSpec(L=1.0, angle=0.3, k1s=1.0, nst=3, integrator_order=4, bend_model=:drift_kick), (:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :outside)),
+        ("drift-kick body under Forest-Ruth with a sextupole k2 5", SBendSpec(L=1.0, angle=0.1, k2=5.0, nst=3, integrator_order=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :outside)),
+        # (R2-5) the dipole alone keeps the curved body's class up to 0.07 rad per body step (|h| times the
+        # Forest-Ruth drift _FR_D1 hstep, at nst 3: angle = 3 turn / _FR_D1), the regime's bound above it
+        ("drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge",
+         SBendSpec(L=1.0, angle=_ROUNDING_EDGE_DK_DIPOLE_TURN * (1 - 1.0e-6) * 3 / max(abs(_FR_D1), abs(_FR_D2)), nst=3, integrator_order=4,
+                   bend_model=:drift_kick), (:_ROUNDING_EDGE_DK_DIPOLE_TURN, :inside)),
+        ("drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge",
+         SBendSpec(L=1.0, angle=_ROUNDING_EDGE_DK_DIPOLE_TURN * (1 + 1.0e-5) * 3 / max(abs(_FR_D1), abs(_FR_D2)), nst=3, integrator_order=4,
+                   bend_model=:drift_kick), (:_ROUNDING_EDGE_DK_DIPOLE_TURN, :outside)),
         ("drift-kick body under Forest-Ruth, k1 0.3, nst 3", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4, bend_model=:drift_kick)),
         ("drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)",
          SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_BEND_PASS), b0=edge_in(_ROUNDING_EDGE_BEND_PASS), k1=3.0, nst=6, integrator_order=4, bend_model=:drift_kick)),

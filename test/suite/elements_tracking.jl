@@ -6449,6 +6449,69 @@ end
     end
     gpu || @test_skip "CUDA device not available: the order-4 drift-kick body's device arm against its 256-bit result is not checked"
 end
+@testset "The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5)" begin
+    # The second review pass on fix unit FXR's regime (`_DK_ORDER4_BOUND`): (R2-1) its edges read the NORMAL
+    # gradient only, so a skew gradient, a skew dipole or a sextupole and beyond passed every edge and the class
+    # claimed "measured, 32768" where the point's beam dies (k2 100 at 0.4 rad per step, an octupole of 2000) or
+    # the drift-kick map turns sensitive (k1s 10 at 0.033 rad per step: 62990 / 170400 ulps of scale from exact);
+    # such content is now UNMEASURED (`_ROUNDING_EDGE_DK_EXTRA_CONTENT`). (R2-5) it had upper edges only, so every
+    # order-4 drift-kick body went from the curved body's 128 to 32768, the pure dipoles that measure within 18
+    # (CPU against CUDA, c9d57f8's grid) included: the dipole alone keeps the curved body's class up to 0.07 rad
+    # per body step (`_ROUNDING_EDGE_DK_DIPOLE_TURN`). Red on f362710: the pure dipoles read 32768 and the skew,
+    # sextupole and octupole instances read measured.
+    O = Octopus
+    cls(spec) = O._cross_backend_rounding(compile_runtime(spec))
+    dk(; kw...) = SBendSpec(; L=1.0, integrator_order=4, bend_model=:drift_kick, kw...)
+    curved_body = cls(SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4)).regime
+    @test O._ROUNDING_EDGE_DK_EXTRA_CONTENT == 0 && O._ROUNDING_EDGE_DK_DIPOLE_TURN == 0.07
+    # the dipole alone at small turns per body step: the curved body's class, 128 in both precisions
+    for (label, spec) in (("unit DK's order-4 row, 0.0225 rad per body step", dk(angle=0.1, nst=3)),
+                          ("an ESR-like bend, 0.0011 rad per body step", SBendSpec(L=5.6, angle=0.0131, nst=8, integrator_order=4,
+                                                                                  bend_model=:drift_kick)),
+                          ("0.1 rad in one step (0.068 per body step)", dk(angle=0.1, nst=1)),
+                          ("with pole faces", dk(angle=0.1, nst=3, e1=0.05, e2=0.05)))
+        c = cls(spec)
+        @testset let case = label, regime = c.regime
+            @test typeof(compile_runtime(spec)).parameters[9] === :drift_kick
+            @test c.measured && c.ulp_bound == 128 && c.ulp_bound_float32 == 128
+            @test label == "with pole faces" || c.regime == curved_body
+        end
+    end
+    # the dipole above the turn edge, and a normal gradient at any strength: the regime's measured bound
+    for (label, spec) in (("a pure dipole at 0.135 rad per body step", dk(angle=0.6, nst=3)),
+                          ("a pure dipole at 0.405 rad per body step", dk(angle=1.2, nst=2)),
+                          ("k1 0.03", dk(angle=0.1, k1=0.03, nst=3)), ("k1 1.0 (R1-2)", dk(angle=0.1, k1=1.0, nst=3)))
+        c = cls(spec)
+        @testset let case = label
+            @test c.measured && c.ulp_bound == O._DK_ORDER4_BOUND && occursin("Forest-Ruth", c.regime)
+        end
+    end
+    # content beyond the dipole and a normal gradient: UNMEASURED, wherever the other edges stand
+    for (label, spec) in (("a skew gradient k1s 1", dk(angle=0.3, k1s=1.0, nst=3)),
+                          ("a skew gradient k1s 10 (sensitive)", dk(angle=0.1, k1s=10.0, nst=3)),
+                          ("a skew dipole", dk(angle=0.1, nst=3, ks=(1.0e-3,))),
+                          ("a sextupole k2 5", dk(angle=0.1, k2=5.0, nst=3)),
+                          ("a sextupole k2 100 (the beam dies)", dk(angle=1.2, k2=100.0, nst=3)),
+                          ("an octupole (the beam dies)", dk(angle=1.2, nst=2, kn=(0.0, 0.0, 0.0, 2000.0))),
+                          ("a pure dipole with a sextupole at 0.0225 rad per body step", dk(angle=0.1, k2=0.5, nst=3)))
+        c = cls(spec)
+        @testset let case = label
+            @test typeof(compile_runtime(spec)).parameters[9] === :drift_kick
+            @test !c.measured
+        end
+    end
+    # the turn edge from its constant, both sides (the table's rows), in both precisions
+    for T in (Float64, Float32)
+        rows = [r for r in O._cross_backend_regime_instances(T) if r.edge !== nothing && r.edge[1] === :_ROUNDING_EDGE_DK_DIPOLE_TURN]
+        inside = only(r for r in rows if r.edge[2] === :inside)
+        outside = only(r for r in rows if r.edge[2] === :outside)
+        ci, co = O._tracked_rounding_class(inside.element), O._tracked_rounding_class(outside.element)
+        @testset let T = T
+            @test ci.measured && ci.ulp_bound == 128 && ci.regime == curved_body
+            @test co.measured && co.ulp_bound == O._DK_ORDER4_BOUND
+        end
+    end
+end
 @testset "A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1)" begin
     # The review's lead R1-1: `_dk_route` and `_dk_design_exists` read `Float64(real(x))`, which has no method
     # for a ForwardDiff dual, so from unit DK (c36f783) a parameter derivative through every curved magnet with
