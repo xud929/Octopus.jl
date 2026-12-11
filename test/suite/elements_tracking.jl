@@ -6738,6 +6738,11 @@ end
         @test isempty(dkwarnings(SBendSpec(L = 1.0, angle = 1.2, k1 = 1.0, kn = (err,), nst = 1, integrator_order = 4,
                                            bend_fringe = false)))
     end
+    # a dipole split between the exact map and the kick warns by the part of the curvature the exact map does not
+    # carry, q = |g| |h - b0| (L/nst)^3 (lead R2-11: b0 = 0.55 h, K0 = 0.45 h at 1.2 rad in one step reads 0.35, the
+    # class point's beam lost at 3 passes where the `:exact` twin lives; 19e564e's |K0| >= |h|/2 had silenced it)
+    w = dkwarnings(MultipoleSpec(L = 1.0, h = 1.2, b0 = 0.55 * 1.2, kn = (0.45 * 1.2,), nst = 1, integrator_order = 4))
+    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2 && isapprox(w[1].kwargs[:q], 0.35; rtol = 1.0e-2)
 end
 @testset "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)" begin
     # Plan step 9d (unit SD; the owner's decision of 2026-12-10, `docs/todo.md` "The designs formed at compile"):

@@ -2242,6 +2242,19 @@ order 4. Measured (fix unit FX2's probe memosize.jl, `Base.summarysize` of the t
 ring): 262 bytes an entry filled with the largest designs, 1.41 MB at the bound after a knob scan
 of 6000 values of a drift-kick bend's k1 (4096 entries, 1904 evicted); the suite holds it under 1
 KiB an entry, so the bound holds the memo under 4 MiB however long a scan runs.
+
+The working-set cliff (plan step 9d's review lead R2-12): first in, first out, a lattice whose
+distinct design keys exceed the capacity gets NO hit on a repeated compile (2100 order-4 exact
+bends each with its own b0 error, 4200 keys: 0 of 4200 hits, 0.24 s a pass; 1000 such bends, 2000
+keys: 2000 of 2000, 0.023 s). Such a lattice pays the formation on every recompile, as before the
+memo; its designs are the same bits.
+
+A key names the formation by its function, not by its methods (lead R2-10): a formation or one of
+its helpers REDEFINED in a live session (an `@eval` A/B of a variant, docs/experiences.md, "The
+device flips that coin for you"; a Revise edit) leaves the designs already memoized formed by the
+old definition, silently. Call `_design_memo_reset!()` after such a redefinition. Keying on the
+world age would not do: a recompile of a line advances the world counter (plan step 9d's probe
+`world.jl`: by 1 per `compile_runtime(line)`), so such a memo would empty on every recompile.
 """
 mutable struct _DesignMemo
     const lock::ReentrantLock
@@ -2900,13 +2913,12 @@ The compile-time warning for a drift-kick body taken in steps beyond the range
 its Forest-Ruth integration was measured in (the owner's answer 2 at plan step
 9d's interview, 2026-12-10; `docs/todo.md` row "An order-4 drift-kick body of
 large steps kills the beam where the `:exact` model keeps it"). A curved magnet
-whose kick carries the frame's turn, a dipole of at least half its curvature
-(`|K0| >= _DK_ROUTE_KAPPA |h|`; `bend_model = :drift_kick`, or a curved magnet given
+whose kick carries a dipole (`bend_model = :drift_kick`, or a curved magnet given
 K0 directly; the composed body `BEND = :drift_kick`, the plain one outside
 `_dk_route`'s window, and a magnet with a `b0` in its exact map beside the kick's
 dipole alike: plan step 9d's review lead R1-2 found `b0 = 1e-12 h` silent and its
 beam lost on the first pass) at `integrator_order = 4` whose design term
-`q = |g| |h| (L/nst)^3` (`_dk_design_term`) exceeds
+`q = |g| |h - b0| (L/nst)^3` exceeds
 `_ROUNDING_EDGE_DK_DESIGN_TERM` (0.25 per body step) is outside the range of the
 drift-kick body's rounding class, the edge where plan step 9b's fix unit FXR saw
 the class point's beam lost within three turns (from q = 0.26; on the first pass
@@ -2932,12 +2944,16 @@ criterion is an owner question (`docs/todo.md`).
 """
 function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,ORDER,F,MC,NC,C}
     (ORDER == 4 && C && (N > 0 || NC > 0)) || return nothing
-    # The kick carries the frame's turn: its dipole at least `_DK_ROUTE_KAPPA |h|` (the route window's lower edge),
-    # whatever `b0` (review lead R1-2); a dipole field ERROR on an `:exact` bend (`b0 = h`, `kn[1]` 1e-6) is not a
-    # drift-kick body and stays silent (review lead R2-3).
-    K0, hp = Float64(_primal(real(_dk_dipole(op.kn, op.psi)))), Float64(_primal(real(op.h)))
-    abs(K0) >= _DK_ROUTE_KAPPA * abs(hp) && !iszero(K0) || return nothing
-    q = Float64(_primal(real(_dk_design_term(op))))
+    iszero(_primal(real(_dk_dipole(op.kn, op.psi)))) && return nothing
+    # The design term with the design's excursion taken from the part of the frame's curvature the exact map does
+    # not carry, `|h - b0| hstep^2` (review leads R2-3 and R2-11): `_dk_design_term` (`b0 = 0`, the drift-kick body,
+    # the rounding class's measure) where the kick carries the whole dipole; zero for an `:exact` bend (`b0 = h`)
+    # whatever dipole field error its kick has (R2-3: 6922bcf warned on kn[1] = 1e-6); a dipole split between the
+    # exact map and the kick by its uncarried part (R2-11: b0 = 0.55 h, K0 = 0.45 h at 1.2 rad in one step, q 0.35,
+    # lost at 3 passes where the `:exact` twin lives; 19e564e's |K0| >= |h|/2 had silenced it).
+    hp, b0p = Float64(_primal(real(op.h))), Float64(_primal(real(op.b0)))
+    hstep = Float64(_primal(real(abs(op.L)))) / op.nst
+    q = abs(Float64(_primal(real(_dk_kick_design_gradient(op))))) * abs(hp - b0p) * hstep^3
     edge = _ROUNDING_EDGE_DK_DESIGN_TERM
     q > edge || return nothing
     nst = op.nst
@@ -2947,13 +2963,13 @@ function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,
     end
     L, h = Float64(_primal(real(op.L))), Float64(_primal(real(op.h)))
     g = Float64(_primal(real(_dk_kick_design_gradient(op))))
-    @warn "ElementSpec{$(repr(kind(spec)))} (L = $L, h = $h, kick gradient on the design g = $g, nst = $nst, " *
-          "integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = " *
+    @warn "ElementSpec{$(repr(kind(spec)))} (L = $L, h = $h, b0 = $b0p, kick gradient on the design g = $g, " *
+          "nst = $nst, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = " *
           "$(round(q; sigdigits = 3)) per body step exceeds $edge, the edge of the range its Forest-Ruth " *
           "integration was measured in: beyond it the integrator can leave its design and the beam be lost " *
           "where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= $need " *
           "(q = $(round(q * (nst / need)^3; sigdigits = 3)), inside the measured range; survival at many " *
-          "passes is not judged), or bend_model = :exact." kind = kind(spec) L = L h = h nst = nst q = q nst_needed = need maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash((L, h, g, nst)))
+          "passes is not judged), or bend_model = :exact." kind = kind(spec) L = L h = h nst = nst q = q nst_needed = need maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash((L, h, b0p, g, nst)))
     return nothing
 end
 
