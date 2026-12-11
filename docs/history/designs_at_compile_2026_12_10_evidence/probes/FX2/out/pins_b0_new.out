@@ -1,0 +1,10 @@
+(4) b0 -> 0 linear law: worst |dev - slope b0| beyond the rtol 1e-8 part, in ulps of the drift's exit px (the floor is 8)
+   on the fly slope 1.093082e+00, worst residual 2.756 ulps
+   compiled   slope 1.093082e+00, worst residual 1.756 ulps
+(5) complex-step symplecticity max |J' S J - S|: on the fly ; compiled
+   (0.18, 0.18, 1.1)      1.110e-16 ; 1.110e-16
+   (0.18, 1.0e-6, 1.1)    2.220e-16 ; 2.220e-16
+   (0.0, 0.35, 0.8)       4.163e-17 ; 6.939e-17
+   (2.5, 2.5, 1.0)        3.331e-16 ; 3.331e-16
+   (-2.5, -2.5, 1.0)      3.331e-16 ; 2.220e-16
+   (0.5, 0.1, 2.0)        4.441e-16 ; 8.882e-16

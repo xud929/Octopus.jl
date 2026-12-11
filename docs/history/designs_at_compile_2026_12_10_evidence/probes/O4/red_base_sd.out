@@ -1,0 +1,168 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) (elements_tracking.jl) ===
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.012500325518290212, exact -0.012502278770454867", "station 1[2] stored 0.9999218678786542, exact 0.9999218434585504", "P_end stored -6.510874486165732e-7, exact -2.6044922607818234e-6", "X_end stored -8.139017019261074e-8, exact -3.255784899884926e-7"])
+     Context: case = drift-kick, order 2
+              T = Float64
+              bad = ["no Z_end stored", "station 1[1] stored -0.012500325518290212, exact -0.012502278770454867", "station 1[2] stored 0.9999218678786542, exact 0.9999218434585504", "P_end stored -6.510874486165732e-7, exact -2.6044922607818234e-6", "X_end stored -8.139017019261074e-8, exact -3.255784899884926e-7"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.012500326, exact -0.012502278956821255", "P_end stored -6.510875e-7, exact -2.604492377221407e-6", "X_end stored -8.1390176e-8, exact -3.2557850454470413e-7"])
+     Context: case = drift-kick, order 2
+              T = Float32
+              bad = ["no Z_end stored", "station 1[1] stored -0.012500326, exact -0.012502278956821255", "P_end stored -6.510875e-7, exact -2.604492377221407e-6", "X_end stored -8.1390176e-8, exact -3.2557850454470413e-7"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.02252202335262198, exact -0.02253344697597098", "station 1[2] stored 0.9997463470621455, exact 0.9997460896484572", "station 2[1] stored 0.028373573575796906, exact 0.028385006804180428", "station 2[2] stored 0.9995973891135065, exact 0.9995970645158612", "station 2[3] stored 0.004026872067628405, exact 0.004027541618881439", "station 2[4] stored 1.0004026872067628, exact 1.000402754161888", "station 3[1] stored -0.022518215358264513, exact -0.022518204045836484", "station 3[2] stored 0.9997464328403872, exact 0.9997464330951874", "station 3[3] stored 0.0025363148925180647, exact 0.0025363142297732994", "station 3[4] stored 1.0002536314892518, exact 1.0002536314229773", "P_end stored 1.021361083536748e-9, exact 1.2336658298919122e-8", "X_end stored 1.7022682125129955e-10, exact 2.056299470488291e-9"])
+     Context: case = drift-kick, order 4, nst 3
+              T = Float64
+              bad = ["no Z_end stored", "station 1[1] stored -0.02252202335262198, exact -0.02253344697597098", "station 1[2] stored 0.9997463470621455, exact 0.9997460896484572", "station 2[1] stored 0.028373573575796906, exact 0.028385006804180428", "station 2[2] stored 0.9995973891135065, exact 0.9995970645158612", "station 2[3] stored 0.004026872067628405, exact 0.004027541618881439", "station 2[4] stored 1.0004026872067628, exact 1.000402754161888", "station 3[1] stored -0.022518215358264513, exact -0.022518204045836484", "station 3[2] stored 0.9997464328403872, exact 0.9997464330951874", "station 3[3] stored 0.0025363148925180647, exact 0.0025363142297732994", "station 3[4] stored 1.0002536314892518, exact 1.0002536314229773", "P_end stored 1.021361083536748e-9, exact 1.2336658298919122e-8", "X_end stored 1.7022682125129955e-10, exact 2.056299470488291e-9"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.022522025, exact -0.022533447984486314", "station 1[2] stored 0.9997463, exact 0.9997460896257262", "station 2[1] stored 0.028373575, exact 0.0283850080741125", "station 2[2] stored 0.9995974, exact 0.9995970644797996", "station 2[3] stored 0.0040268726, exact 0.004027541919157411", "station 2[4] stored 1.0004027, exact 1.0004027541979172", "station 3[1] stored -0.022518216, exact -0.02251820505230627", "station 3[3] stored 0.002536315, exact 0.0025363144187912387", "P_end stored 1.0213613e-9, exact 1.2336661058152727e-8", "X_end stored 1.7022686e-10, exact 2.056299991702422e-9"])
+     Context: case = drift-kick, order 4, nst 3
+              T = Float32
+              bad = ["no Z_end stored", "station 1[1] stored -0.022522025, exact -0.022533447984486314", "station 1[2] stored 0.9997463, exact 0.9997460896257262", "station 2[1] stored 0.028373575, exact 0.0283850080741125", "station 2[2] stored 0.9995974, exact 0.9995970644797996", "station 2[3] stored 0.0040268726, exact 0.004027541919157411", "station 2[4] stored 1.0004027, exact 1.0004027541979172", "station 3[1] stored -0.022518216, exact -0.02251820505230627", "station 3[3] stored 0.002536315, exact 0.0025363144187912387", "P_end stored 1.0213613e-9, exact 1.2336661058152727e-8", "X_end stored 1.7022686e-10, exact 2.056299991702422e-9"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.01750032551829021, exact -0.017502669420887795", "station 1[2] stored 0.9998468575770761, exact 0.9998468165489868", "P_end stored -0.005001198071887352, exact -0.005003542304207694", "X_end stored -0.0006251901395755183, exact -0.000625483194878371"])
+     Context: case = drift-kick, h 0.1, b0 0.12
+              T = Float64
+              bad = ["no Z_end stored", "station 1[1] stored -0.01750032551829021, exact -0.017502669420887795", "station 1[2] stored 0.9998468575770761, exact 0.9998468165489868", "P_end stored -0.005001198071887352, exact -0.005003542304207694", "X_end stored -0.0006251901395755183, exact -0.000625483194878371"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.017500324, exact -0.017502668564103048", "station 1[2] stored 0.9998469, exact 0.999846816563985", "P_end stored -0.005001197, exact -0.005003541261040226", "X_end stored -0.00062519003, exact -0.0006254830644717192"])
+     Context: case = drift-kick, h 0.1, b0 0.12
+              T = Float32
+              bad = ["no Z_end stored", "station 1[1] stored -0.017500324, exact -0.017502668564103048", "station 1[2] stored 0.9998469, exact 0.999846816563985", "P_end stored -0.005001197, exact -0.005003541261040226", "X_end stored -0.00062519003, exact -0.0006254830644717192"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.02252202335262198, exact -0.02287914072370162", "station 1[2] stored 0.9997463470621455, exact 0.9997382382002526", "station 2[1] stored 0.028373573575796906, exact 0.028738164345728883", "station 2[2] stored 0.9995973891135065, exact 0.99958697365964", "station 2[3] stored 0.004026872067628405, exact 0.004047803401707808", "station 2[4] stored 1.0004026872067628, exact 1.0004047803401708", "station 3[1] stored -0.022518215358264513, exact -0.022510624593085962", "station 3[2] stored 0.9997464328403872, exact 0.9997466037853938", "station 3[3] stored 0.0025363148925180647, exact 0.002535873715274117", "station 3[4] stored 1.0002536314892518, exact 1.0002535873715275", "P_end stored 1.021361083536748e-9, exact 7.593711147340342e-6", "X_end stored 1.7022682125129955e-10, exact 1.2692767341122488e-6"])
+     Context: case = drift-kick, the curved potential at order 4
+              T = Float64
+              bad = ["no Z_end stored", "station 1[1] stored -0.02252202335262198, exact -0.02287914072370162", "station 1[2] stored 0.9997463470621455, exact 0.9997382382002526", "station 2[1] stored 0.028373573575796906, exact 0.028738164345728883", "station 2[2] stored 0.9995973891135065, exact 0.99958697365964", "station 2[3] stored 0.004026872067628405, exact 0.004047803401707808", "station 2[4] stored 1.0004026872067628, exact 1.0004047803401708", "station 3[1] stored -0.022518215358264513, exact -0.022510624593085962", "station 3[2] stored 0.9997464328403872, exact 0.9997466037853938", "station 3[3] stored 0.0025363148925180647, exact 0.002535873715274117", "station 3[4] stored 1.0002536314892518, exact 1.0002535873715275", "P_end stored 1.021361083536748e-9, exact 7.593711147340342e-6", "X_end stored 1.7022682125129955e-10, exact 1.2692767341122488e-6"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.022522025, exact -0.022879141782127452", "station 1[2] stored 0.9997463, exact 0.9997382381760304", "station 2[1] stored 0.028373575, exact 0.02873816566716883", "station 2[2] stored 0.9995974, exact 0.9995869736216486", "station 2[3] stored 0.0040268726, exact 0.004047803705515403", "station 2[4] stored 1.0004027, exact 1.0004047803765832", "station 3[1] stored -0.022518216, exact -0.022510625597926198", "station 3[2] stored 0.99974644, exact 0.9997466037627685", "station 3[3] stored 0.002536315, exact 0.0025358739041845347", "station 3[4] stored 1.0002537, exact 1.0002535873941971", "P_end stored 1.0213613e-9, exact 7.593712780236225e-6", "X_end stored 1.7022686e-10, exact 1.269277045236566e-6"])
+     Context: case = drift-kick, the curved potential at order 4
+              T = Float32
+              bad = ["no Z_end stored", "station 1[1] stored -0.022522025, exact -0.022879141782127452", "station 1[2] stored 0.9997463, exact 0.9997382381760304", "station 2[1] stored 0.028373575, exact 0.02873816566716883", "station 2[2] stored 0.9995974, exact 0.9995869736216486", "station 2[3] stored 0.0040268726, exact 0.004047803705515403", "station 2[4] stored 1.0004027, exact 1.0004047803765832", "station 3[1] stored -0.022518216, exact -0.022510625597926198", "station 3[2] stored 0.99974644, exact 0.9997466037627685", "station 3[3] stored 0.002536315, exact 0.0025358739041845347", "station 3[4] stored 1.0002537, exact 1.0002535873941971", "P_end stored 1.0213613e-9, exact 7.593712780236225e-6", "X_end stored 1.7022686e-10, exact 1.269277045236566e-6"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.0018750050862605372, exact -0.001878691642580138", "station 1[2] stored 0.9999982421764183, exact 0.9999982352572989", "P_end stored 0.0012499934895799957, exact 0.0012463069296389307", "X_end stored 7.812490844604242e-5, exact 7.789449716126086e-5"])
+     Context: case = a curved multipole with K0
+              T = Float64
+              bad = ["no Z_end stored", "station 1[1] stored -0.0018750050862605372, exact -0.001878691642580138", "station 1[2] stored 0.9999982421764183, exact 0.9999982352572989", "P_end stored 0.0012499934895799957, exact 0.0012463069296389307", "X_end stored 7.812490844604242e-5, exact 7.789449716126086e-5"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Test Failed at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126
+  Expression: isempty(bad)
+   Evaluated: isempty(["no Z_end stored", "station 1[1] stored -0.001875005, exact -0.0018786914844558013", "station 1[2] stored 0.9999983, exact 0.999998235257596", "P_end stored 0.0012499937, exact 0.001246307134329516", "X_end stored 7.812492e-5, exact 7.789450995450146e-5"])
+     Context: case = a curved multipole with K0
+              T = Float32
+              bad = ["no Z_end stored", "station 1[1] stored -0.001875005, exact -0.0018786914844558013", "station 1[2] stored 0.9999983, exact 0.999998235257596", "P_end stored 0.0012499937, exact 0.001246307134329516", "X_end stored 7.812492e-5, exact 7.789450995450146e-5"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:126 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#139#140"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+   @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:124
+Test Summary:                                                                                                              | Pass  Fail  Total   Time
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) |   65    10     75  30.9s
+RNG of the outermost testset: Xoshiro(0x4df718622d3ff4b2, 0x79cfc30d160e4761, 0x92b8fbf77ba275ff, 0xcbfbedeee08ad8c9, 0x2ce6cee6fd63064f)
+!!! block failed: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) -- Some tests did not pass: 65 passed, 10 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)

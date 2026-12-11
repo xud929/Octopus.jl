@@ -1,0 +1,98 @@
+quantity (min of 2 ABAB reps, pinned 20-23)                   53aa7dc    2f4c92c        FX2
+bend Float64 exact o2 k1,k2 same (us)                            36.1        156       40.4
+bend Float64 exact o2 k1,k2 fresh (us)                           39.4        148        103
+bend Float64 exact o2 pure same (us)                             28.4        120       28.9
+bend Float64 exact o2 pure fresh (us)                            28.4        133       97.9
+bend Float64 exact o4 k1,k2 same (us)                            36.6        225       43.3
+bend Float64 exact o4 k1,k2 fresh (us)                             36        244        160
+bend Float64 exact o4 pure same (us)                             28.1        133         30
+bend Float64 exact o4 pure fresh (us)                            26.1        133         99
+bend Float64 drift_kick o2 k1,k2 same (us)                       36.5        308       41.6
+bend Float64 drift_kick o2 k1,k2 fresh (us)                        36        330        277
+bend Float64 drift_kick o2 pure same (us)                        26.3        162       31.2
+bend Float64 drift_kick o2 pure fresh (us)                       27.5        168        101
+bend Float64 drift_kick o4 k1,k2 same (us)                         41        515       43.7
+bend Float64 drift_kick o4 k1,k2 fresh (us)                      39.7        535        416
+bend Float64 drift_kick o4 pure same (us)                        29.2        298       31.6
+bend Float64 drift_kick o4 pure fresh (us)                       29.2        302        155
+bend Float32 exact o2 k1,k2 same (us)                            41.1        160       43.4
+bend Float32 exact o2 k1,k2 fresh (us)                           42.1        150        104
+bend Float32 exact o2 pure same (us)                             31.6        124       32.7
+bend Float32 exact o2 pure fresh (us)                            31.6        125       94.6
+bend Float32 exact o4 k1,k2 same (us)                            40.9        245         43
+bend Float32 exact o4 k1,k2 fresh (us)                           41.2        227        161
+bend Float32 exact o4 pure same (us)                             29.1        135       32.8
+bend Float32 exact o4 pure fresh (us)                              29        136        103
+bend Float32 drift_kick o2 k1,k2 same (us)                       41.8        322       40.7
+bend Float32 drift_kick o2 k1,k2 fresh (us)                      41.8        322        243
+bend Float32 drift_kick o2 pure same (us)                        29.1        148       34.8
+bend Float32 drift_kick o2 pure fresh (us)                       31.3        153        105
+bend Float32 drift_kick o4 k1,k2 same (us)                       38.3        550       45.1
+bend Float32 drift_kick o4 k1,k2 fresh (us)                      39.5        511        421
+bend Float32 drift_kick o4 pure same (us)                        29.8        279         36
+bend Float32 drift_kick o4 pure fresh (us)                       32.4        278        177
+dual bend exact o2 fresh (us)                                    45.4        295        112
+nested dual bend exact o2 fresh (us)                             50.9        668        113
+dual bend drift_kick o2 fresh (us)                               43.3        772        821
+nested dual bend drift_kick o2 fresh (us)                        45.7   2.16e+03   1.82e+03
+dual bend exact o4 fresh (us)                                    41.3        535        160
+nested dual bend exact o4 fresh (us)                             47.5   1.36e+03        172
+dual bend drift_kick o4 fresh (us)                               45.8   1.33e+03   1.23e+03
+nested dual bend drift_kick o4 fresh (us)                        44.2   3.56e+03   2.73e+03
+recompile exact (ms)                                             4.83         12       5.15
+recompile exact alloc MB                                         12.9       21.5       14.8
+recompile drift_kick (ms)                                         4.8       26.2        5.3
+recompile drift_kick alloc MB                                    12.9       30.6       13.8
+warm arc compile exact Float64 (ms)                              3.17       10.5       3.44
+warm arc compile exact Float32 (ms)                              2.98       9.88       2.93
+warm arc compile drift_kick Float64 (ms)                         3.13       19.8       3.18
+warm arc compile drift_kick Float32 (ms)                         3.02       19.7       2.92
+R1 cell, repeated point: plain (ms)                             0.108      0.382      0.117
+R1 cell, repeated point: gradient (ms)                          0.127      0.973      0.133
+R1 cell, repeated point: hessian (ms)                           0.203       3.53       0.19
+recompile, bends' knob moved exact (ms)                          4.99       12.6       5.33
+recompile, bends' knob moved drift_kick (ms)                     4.94       26.1       5.61
+cell exact fresh point: plain (ms)                              0.116      0.342      0.248
+cell exact fresh point: gradient (ms)                           0.142      0.985      0.287
+cell exact fresh point: hessian (ms)                            0.177       3.48      0.361
+cell exact fresh point: gradient repeated (ms)                  0.133       1.03      0.135
+cell drift_kick fresh point: plain (ms)                         0.119      0.683      0.544
+cell drift_kick fresh point: gradient (ms)                       0.13       2.49       1.91
+cell drift_kick fresh point: hessian (ms)                       0.177       8.96       6.22
+cell drift_kick fresh point: gradient repeated (ms)             0.123       2.33       1.55
+dk pure dipole o4 nst3 Float64 same (us)                           14        278         16
+dk pure dipole o4 nst3 Float64 fresh (us)                        15.2        280        141
+dk pure dipole o4 nst3 Dual same (us)                            13.4        659        215
+dk pure dipole o4 nst3 Dual fresh (us)                           15.6        700        350
+dk pure dipole o4 nst3 Complex same (us)                           15        904       16.5
+dk pure dipole o4 nst3 Complex fresh (us)                        14.5        926        980
+dk k1 o4 nst3 (potential M 8) Float64 same (us)                  22.1        474       24.3
+dk k1 o4 nst3 (potential M 8) Float64 fresh (us)                 21.1        487        357
+dk k1 o4 nst3 (potential M 8) Dual same (us)                     21.9    1.3e+03        769
+dk k1 o4 nst3 (potential M 8) Dual fresh (us)                    22.2   1.39e+03   1.16e+03
+dk k1 o4 nst3 (potential M 8) Complex same (us)                  22.6   1.65e+03       24.2
+dk k1 o4 nst3 (potential M 8) Complex fresh (us)                 24.9   1.74e+03   2.05e+03
+dk k1 k2 o4 curved_order 12 Float64 same (us)                    26.7        815       28.6
+dk k1 k2 o4 curved_order 12 Float64 fresh (us)                   27.1        880        646
+dk k1 k2 o4 curved_order 12 Dual same (us)                       31.7   2.19e+03    1.5e+03
+dk k1 k2 o4 curved_order 12 Dual fresh (us)                      32.2   2.09e+03    2.2e+03
+dk k1 k2 o4 curved_order 12 Complex same (us)                      30   2.87e+03       32.9
+dk k1 k2 o4 curved_order 12 Complex fresh (us)                   33.2   2.77e+03   3.35e+03
+dk k1 o2 nst3 Float64 same (us)                                  19.4        300       21.4
+dk k1 o2 nst3 Float64 fresh (us)                                 20.3        309        229
+dk k1 o2 nst3 Dual same (us)                                     23.2        715        469
+dk k1 o2 nst3 Dual fresh (us)                                    23.9        748        694
+dk k1 o2 nst3 Complex same (us)                                  21.8   1.03e+03       26.2
+dk k1 o2 nst3 Complex fresh (us)                                 25.2   1.03e+03    1.2e+03
+exact k1 o4 nst3 Float64 same (us)                               19.4        209       22.4
+exact k1 o4 nst3 Float64 fresh (us)                              20.1        226        129
+exact k1 o4 nst3 Dual same (us)                                  22.5        508       23.4
+exact k1 o4 nst3 Dual fresh (us)                                 23.4        559        145
+exact k1 o4 nst3 Complex same (us)                               20.7        684       22.6
+exact k1 o4 nst3 Complex fresh (us)                              23.3        694        655
+quadrupole (no design) Float64 same (us)                         13.5       15.9         14
+quadrupole (no design) Float64 fresh (us)                        15.7         16       16.1
+quadrupole (no design) Dual same (us)                              17       16.6       15.7
+quadrupole (no design) Dual fresh (us)                           17.8         18         18
+quadrupole (no design) Complex same (us)                         15.4       17.5       15.8
+quadrupole (no design) Complex fresh (us)                        17.9       16.3       17.9

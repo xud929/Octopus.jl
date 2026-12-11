@@ -1,0 +1,15 @@
+scan_rows_t3.out: 40 instance-precisions measured, 0 DEAD
+old  envX rule A 22 B 18 | envI rule a 27 b 13 | worst 4625.0 (drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 F32) | local worst 4400.0 | over 64: 18 | over 128: 10
+fk   envX rule A 32 B 8 | envI rule a 38 b 2 | worst 1148.0 (drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 F32) | local worst 391.0 | over 64: 10 | over 128: 4
+zd   envX rule A 32 B 8 | envI rule a 38 b 2 | worst 1148.0 (drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 F32) | local worst 391.0 | over 64: 10 | over 128: 3
+instances fk leaves above 64 (label | fk worst | local | envX envI | cats):
+  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 | old 176.2 fk 112.3 zd 112.3 | local fk 217.0 | envX 1 envI 1 | Bb Bb Bb
+  drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per | old 4473.0 fk 947.0 zd 947.0 | local fk 349.0 | envX 1.22 envI 58.5 | Bb Ba Ba
+  drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the | old 114.5 fk 84.72 zd 66.67 | local fk 69.7 | envX 1 envI 3.23 | Ba Ba Ba
+  drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per p | old 195.7 fk 102.8 zd 82.33 | local fk 67.9 | envX 1 envI 3.23 | Ba Ba Ba
+  drift-kick body under Forest-Ruth, its step focusing at the edge 1 | old 114.3 fk 65.6 zd 65.6 | local fk 63.5 | envX 1.06 envI 2.94 | Ba Aa Aa
+  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 | old 294.3 fk 187.1 zd 187.1 | local fk 287.0 | envX 1 envI 1 | Bb Bb Bb
+  drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per | old 4625.0 fk 1148.0 zd 1148.0 | local fk 391.0 | envX 1.22 envI 58.5 | Bb Ba Ba
+  drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the | old 190.5 fk 101.3 zd 76.48 | local fk 61.1 | envX 1 envI 3.23 | Ba Ba Ba
+  drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per p | old 268.0 fk 148.4 zd 112.9 | local fk 94.9 | envX 1 envI 3.23 | Bb Ba Ba
+  drift-kick body under Forest-Ruth, its step focusing at the edge 1 | old 111.8 fk 65.13 zd 65.13 | local fk 64.3 | envX 1.06 envI 2.94 | Ba Aa Aa

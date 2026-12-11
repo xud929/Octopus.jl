@@ -1,0 +1,24 @@
+dk a0.3 nst6 k1 1.0                      Float64  route drift_kick class true/128 CPU-CUDA worst px 680.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 1040.3 CUDA 855.8
+plain a0.3 nst6 k1 1.0                   Float64  route false class true/128 CPU-CUDA worst px 13727.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 18783.3 CUDA 15868.4
+exact a0.3 nst6 k1 1.0                   Float64  route true class true/128 CPU-CUDA worst px 39.0  from 256-bit (3 turns, dk's reference) CPU 4.938216311591308e15 CUDA 4.938216311591308e15
+dk a0.3 nst6 k1 1.0                      Float32  route drift_kick class true/128 CPU-CUDA worst px 944.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 1311.8 CUDA 1099.6
+plain a0.3 nst6 k1 1.0                   Float32  route false class true/128 CPU-CUDA worst px 13397.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 13932.7 CUDA 10735.3
+exact a0.3 nst6 k1 1.0                   Float32  route true class true/128 CPU-CUDA worst px 37.0  from 256-bit (3 turns, dk's reference) CPU 9.1981449e6 CUDA 9.1981448e6
+dk a0.3 nst3 k1 1.0                      Float64  route drift_kick class true/128 CPU-CUDA worst px 512.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 525.2 CUDA 512.0
+plain a0.3 nst3 k1 1.0                   Float64  route false class true/128 CPU-CUDA worst px 4846.8 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 6685.0 CUDA 5740.2
+exact a0.3 nst3 k1 1.0                   Float64  route true class true/128 CPU-CUDA worst px 44.0  from 256-bit (3 turns, dk's reference) CPU 4.938825621158618e15 CUDA 4.938825621158618e15
+dk a0.3 nst3 k1 1.0                      Float32  route drift_kick class true/128 CPU-CUDA worst px 544.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 555.2 CUDA 523.2
+plain a0.3 nst3 k1 1.0                   Float32  route false class true/128 CPU-CUDA worst px 4734.2 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 6114.7 CUDA 4790.4
+exact a0.3 nst3 k1 1.0                   Float32  route true class true/128 CPU-CUDA worst px 39.0  from 256-bit (3 turns, dk's reference) CPU 9.1992796e6 CUDA 9.1992796e6
+dk a1.2 nst6 k1 3.0                      Float64  route drift_kick class true/128 CPU-CUDA worst x 848.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 1005.0 CUDA 886.2
+plain a1.2 nst6 k1 3.0                   Float64  route false class true/128 CPU-CUDA worst x 6151.5 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 9514.7 CUDA 7854.1
+exact a1.2 nst6 k1 3.0                   Float64  route true class true/128 CPU-CUDA worst px 70.0  from 256-bit (3 turns, dk's reference) CPU 4.422963200594155e15 CUDA 4.422963200594155e15
+dk a1.2 nst6 k1 3.0                      Float32  route drift_kick class true/1024 CPU-CUDA worst x 778.0  from 256-bit (3 turns, dk's reference) CPU 905.5 CUDA 772.3
+plain a1.2 nst6 k1 3.0                   Float32  route false class true/1024 CPU-CUDA worst x 6978.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 7176.0 CUDA 6187.5
+exact a1.2 nst6 k1 3.0                   Float32  route true class true/1024 CPU-CUDA worst px 49.0  from 256-bit (3 turns, dk's reference) CPU 8.2384095e6 CUDA 8.2384093e6
+dk a0.1 nst3 k1 1.0                      Float64  route drift_kick class true/128 CPU-CUDA worst px 76.0  from 256-bit (3 turns, dk's reference) CPU 77.9 CUDA 75.6
+plain a0.1 nst3 k1 1.0                   Float64  route false class true/128 CPU-CUDA worst px 926.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 1172.8 CUDA 1046.1
+exact a0.1 nst3 k1 1.0                   Float64  route true class true/128 CPU-CUDA worst px 19.0  from 256-bit (3 turns, dk's reference) CPU 6.40971739083177e15 CUDA 6.40971739083177e15
+dk a0.1 nst3 k1 1.0                      Float32  route drift_kick class true/128 CPU-CUDA worst px 112.0  from 256-bit (3 turns, dk's reference) CPU 107.9 CUDA 78.4
+plain a0.1 nst3 k1 1.0                   Float32  route false class true/128 CPU-CUDA worst px 827.0 VIOLATION  from 256-bit (3 turns, dk's reference) CPU 973.2 CUDA 1019.5
+exact a0.1 nst3 k1 1.0                   Float32  route true class true/128 CPU-CUDA worst px 26.5  from 256-bit (3 turns, dk's reference) CPU 1.19390289e7 CUDA 1.19390289e7

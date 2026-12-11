@@ -1,0 +1,2 @@
+new ESR task route Float64: physics ops 5446 (first Marker), segments 24, total bytes 752688, max segment 32544
+new ERROR: LoadError: ArgumentError: operation 1 of the line (CompositeLine) needs 440464 bytes of kernel arguments alone, over the 32548 bytes a fused CUDA segment may hold here: it cannot be launched by itself (docs/design/gpu_line_segments.md, D2). A kept-whole line of that size must be split by its author, its members placed in the parent line

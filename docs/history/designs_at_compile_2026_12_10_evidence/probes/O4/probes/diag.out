@@ -1,0 +1,25 @@
+== o2 a 1.2 nst 6 k1 3  P_end -0.003457775017780811 X_end -0.00028911399715397015 Z_end -0.0005582866561566399
+  turns 1  scale x 0.00727 px 0.00873 z 0.00994 | old x 7.779 | fk px 6.773 | plain x 107 | exact twin px 5.664
+  turns 2  scale x 0.00687 px 0.0092 z 0.0168 | old px 12.51 | fk px 15.15 | plain x 126.7 | exact twin x 7.826
+  turns 3  scale x 0.000121 px 0.000982 z 0.0162 | old x 941 | fk x 938.2 | plain x 9515 | exact twin px 65.16
+  one pass: max |xi| 0.00698 max |u| 0.0102  stations X 0.00418 P -0.103
+== o4 a 1.2 nst 6 k1 3  P_end 0.0005834793937646284 X_end 4.907474484550987e-5 Z_end 0.00010788899530787608
+  turns 1  scale x 0.0014 px 0.00167 z 0.01 | old px 97.01 | fk px 11.71 | plain px 1531 | exact twin px 6.606
+  turns 2  scale x 0.00138 px 0.0017 z 0.0107 | old px 123.3 | fk px 21.37 | plain px 2067 | exact twin x 12.14
+  turns 3  scale x 0.0001 px 4.43e-05 z 0.0105 | old px 3763 | fk px 834.2 | plain px 8.539e+04 | exact twin px 222.7
+  one pass: max |xi| 0.00135 max |u| 0.00228  stations X 0.00767 0.0125 0.00765 P -0.143 0.178 -0.134
+== o4 a 0.1 nst 3 k1 1  P_end 4.099068822321796e-5 X_end 6.893950154431407e-6 Z_end 4.0554435056118965e-6
+  turns 1  scale x 0.000121 px 0.000164 z 0.01 | old x 123.2 | fk x 5.939 | plain x 2574 | exact twin px 4.371
+  turns 2  scale x 0.000255 px 0.000189 z 0.01 | old px 97.2 | fk px 6.977 | plain px 2458 | exact twin x 7.464
+  turns 3  scale x 0.000334 px 4.25e-05 z 0.01 | old px 474.5 | fk px 60.41 | plain px 7576 | exact twin px 32.9
+  one pass: max |xi| 0.000116 max |u| 0.000129  stations X 0.00254 0.00409 0.00253 P -0.0237 0.0296 -0.0225
+== o4 a 0.3 nst 3 k1 1  P_end 0.00017601192211137663 X_end 2.961990051242502e-5 Z_end 4.2571113600334085e-5
+  turns 1  scale x 0.000337 px 0.000563 z 0.0101 | old x 92.8 | fk py 4.422 | plain x 1529 | exact twin py 4.245
+  turns 2  scale x 0.000934 px 0.000548 z 0.0101 | old x 119.8 | fk x 7.874 | plain x 1611 | exact twin px 6.793
+  turns 3  scale x 0.00123 px 2.67e-05 z 0.00994 | old px 2541 | fk px 317.2 | plain px 5.56e+04 | exact twin px 52.78
+  one pass: max |xi| 0.000307 max |u| 0.000458  stations X 0.00762 0.0123 0.00761 P -0.0714 0.089 -0.0673
+== o4 a 1.2 nst 2 k1 0  P_end 0.04537133701994966 X_end 0.010811613461144435 Z_end 0.02316562259411174
+  turns 1  scale x 0.0415 px 0.0817 z 0.0475 | old z 17.04 | fk z 15.07 | plain x 68.83 | exact twin px 3.111
+  turns 2  scale x 0.139 px 0.114 z 0.0376 | old z 34.09 | fk z 36.94 | plain px 85.75 | exact twin x 3.353
+  turns 3  scale x 0.242 px 0.151 z 0.034 | old z 119.7 | fk z 88.57 | plain z 360.2 | exact twin px 14.88
+  one pass: max |xi| 0.0307 max |u| 0.0523  stations X 0.0735 0.136 0.0677 P -0.488 0.611 -0.352

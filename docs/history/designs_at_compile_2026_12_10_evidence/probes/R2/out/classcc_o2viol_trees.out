@@ -1,0 +1,32 @@
+== BASE
+o2 a0.1 nst1 k1 3.0                          Float64 n 2000  route drift_kick q 0.301 sf 3.01 measured true bound 128 alive 2000/2000 worst x 1024.0 lost1 0  VIOLATION
+o2 a0.1 nst1 k1 3.0                          Float32 n 2000  route drift_kick q 0.301 sf 3.01 measured true bound 128 alive 2000/2000 worst x 1020.0 lost1 0  VIOLATION
+o2 a0.3 nst6 k1 1.0                          Float64 n 2000  route drift_kick q 0.00151 sf 0.0303 measured true bound 128 alive 2000/2000 worst px 705.8 lost1 0  VIOLATION
+o2 a0.3 nst6 k1 1.0                          Float32 n 2000  route drift_kick q 0.00151 sf 0.0303 measured true bound 128 alive 2000/2000 worst px 934.0 lost1 0  VIOLATION
+o2 a1.2 nst6 k1 3.0                          Float64 n 2000  route drift_kick q 0.0247 sf 0.123 measured true bound 128 alive 2000/2000 worst x 1166.0 lost1 0  VIOLATION
+o2 a1.2 nst6 k1 3.0                          Float32 n 2000  route drift_kick q 0.0247 sf 0.123 measured true bound 1024 alive 2000/2000 worst x 882.0 lost1 0
+o2 a0.3 nst3 k1 1.0                          Float64 n 2000  route drift_kick q 0.0121 sf 0.121 measured true bound 128 alive 2000/2000 worst px 478.0 lost1 0  VIOLATION
+o2 a0.3 nst3 k1 1.0                          Float32 n 2000  route drift_kick q 0.0121 sf 0.121 measured true bound 128 alive 2000/2000 worst px 487.0 lost1 0  VIOLATION
+o2 a1.2 nst3 k1 3.0                          Float64 n 2000  route drift_kick q 0.197 sf 0.493 measured true bound 128 alive 2000/2000 worst x 318.0 lost1 0  VIOLATION
+o2 a1.2 nst3 k1 3.0                          Float32 n 2000  route drift_kick q 0.197 sf 0.493 measured true bound 1024 alive 2000/2000 worst x 298.0 lost1 0
+o2 a0.1 nst1 k1 1.0                          Float64 n 2000  route drift_kick q 0.101 sf 1.01 measured true bound 128 alive 2000/2000 worst px 225.0 lost1 0  VIOLATION
+o2 a0.1 nst1 k1 1.0                          Float32 n 2000  route drift_kick q 0.101 sf 1.01 measured true bound 128 alive 2000/2000 worst px 225.0 lost1 0  VIOLATION
+o2 a0.3 nst1 k1 3.0                          Float64 n 2000  route drift_kick q 0.927 sf 3.09 measured true bound 128 alive 2000/2000 worst x 116.0 lost1 0
+o2 a0.3 nst1 k1 3.0                          Float32 n 2000  route drift_kick q 0.927 sf 3.09 measured true bound 128 alive 2000/2000 worst px 122.0 lost1 0
+JUDGED 14 violations 10 measured-but-dead 0 not judged 0
+== PREO4
+o2 a0.1 nst1 k1 3.0                          Float64 n 2000  route drift_kick q 0.301 sf 3.01 measured true bound 128 alive 2000/2000 worst x 1024.0 lost1 0  VIOLATION
+o2 a0.1 nst1 k1 3.0                          Float32 n 2000  route drift_kick q 0.301 sf 3.01 measured true bound 128 alive 2000/2000 worst x 1020.0 lost1 0  VIOLATION
+o2 a0.3 nst6 k1 1.0                          Float64 n 2000  route drift_kick q 0.00151 sf 0.0303 measured true bound 128 alive 2000/2000 worst px 727.0 lost1 0  VIOLATION
+o2 a0.3 nst6 k1 1.0                          Float32 n 2000  route drift_kick q 0.00151 sf 0.0303 measured true bound 128 alive 2000/2000 worst px 886.0 lost1 0  VIOLATION
+o2 a1.2 nst6 k1 3.0                          Float64 n 2000  route drift_kick q 0.0247 sf 0.123 measured true bound 128 alive 2000/2000 worst x 992.0 lost1 0  VIOLATION
+o2 a1.2 nst6 k1 3.0                          Float32 n 2000  route drift_kick q 0.0247 sf 0.123 measured true bound 1024 alive 2000/2000 worst x 857.0 lost1 0
+o2 a0.3 nst3 k1 1.0                          Float64 n 2000  route drift_kick q 0.0121 sf 0.121 measured true bound 128 alive 2000/2000 worst px 446.0 lost1 0  VIOLATION
+o2 a0.3 nst3 k1 1.0                          Float32 n 2000  route drift_kick q 0.0121 sf 0.121 measured true bound 128 alive 2000/2000 worst px 471.0 lost1 0  VIOLATION
+o2 a1.2 nst3 k1 3.0                          Float64 n 2000  route drift_kick q 0.197 sf 0.493 measured true bound 128 alive 2000/2000 worst x 308.0 lost1 0  VIOLATION
+o2 a1.2 nst3 k1 3.0                          Float32 n 2000  route drift_kick q 0.197 sf 0.493 measured true bound 1024 alive 2000/2000 worst x 342.0 lost1 0
+o2 a0.1 nst1 k1 1.0                          Float64 n 2000  route drift_kick q 0.101 sf 1.01 measured true bound 128 alive 2000/2000 worst px 225.0 lost1 0  VIOLATION
+o2 a0.1 nst1 k1 1.0                          Float32 n 2000  route drift_kick q 0.101 sf 1.01 measured true bound 128 alive 2000/2000 worst px 225.0 lost1 0  VIOLATION
+o2 a0.3 nst1 k1 3.0                          Float64 n 2000  route drift_kick q 0.927 sf 3.09 measured true bound 128 alive 2000/2000 worst x 116.0 lost1 0
+o2 a0.3 nst1 k1 3.0                          Float32 n 2000  route drift_kick q 0.927 sf 3.09 measured true bound 128 alive 2000/2000 worst px 114.0 lost1 0
+JUDGED 14 violations 10 measured-but-dead 0 not judged 0

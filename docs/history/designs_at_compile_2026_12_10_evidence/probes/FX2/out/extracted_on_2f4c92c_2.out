@@ -1,0 +1,158 @@
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) (elements_tracking.jl) ===
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:53
+  Expression: !(op isa Exception)
+   Evaluated: !(MethodError(convert, (Float64, nothing), 0x0000000000009a02) isa Exception)
+     Context: T = Float64
+              order = 4
+              nst = 3
+              angle = 2.3385353737873706
+              compiled = false
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:52 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:53 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:53
+  Expression: !(op isa Exception)
+   Evaluated: !(MethodError(convert, (Float32, nothing), 0x0000000000009a02) isa Exception)
+     Context: T = Float32
+              order = 2
+              nst = 3
+              angle = 3.842865228652954
+              compiled = false
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:52 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:53 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:53
+  Expression: !(op isa Exception)
+   Evaluated: !(MethodError(convert, (Float32, nothing), 0x0000000000009a02) isa Exception)
+     Context: T = Float32
+              order = 4
+              nst = 3
+              angle = 2.3385353088378906
+              compiled = false
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:52 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:53 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:53
+  Expression: !(op isa Exception)
+   Evaluated: !(MethodError(convert, (Float32, nothing), 0x0000000000009a02) isa Exception)
+     Context: T = Float32
+              order = 4
+              nst = 5
+              angle = 3.8975589275360107
+              compiled = false
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:52 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:53 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Error During Test at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:64
+  Test threw exception
+  Expression: O._design_round(Float64, nothing) === nothing
+  MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+  The function `convert` exists, but no method is defined for this combination of argument types.
+
+  Closest candidates are:
+    convert(::Type{T}, !Matched::T) where T<:Number
+     @ Base number.jl:6
+    convert(::Type{T}, !Matched::Number) where T<:Number
+     @ Base number.jl:7
+    convert(::Type{T}, !Matched::T) where T
+     @ Base Base_compiler.jl:133
+    ...
+
+  Stacktrace:
+   [1] _design_round(::Type{Float64}, x::Nothing)
+     @ Octopus /tmp/claude-octopus-s9d/FX2/wt-2f4c92c/src/elements/lattice_magnets.jl:2126
+   [2] top-level scope
+     @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:64 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK): Test Failed at elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:65
+  Expression: O._dk_body_design(Float64, 2.4, (2.4,), (0.0,), (), 1.0, 1, 2)
+    Expected: "that `_dk_route` admitted died"
+     Message: "MethodError: Cannot `convert` an object of type Nothing to an object of type Float64\nThe function `convert` exists, but no method is defined for this combination of argument types.\n\nClosest candidates are:\n  convert(::Type{T}, !Matched::T) where T<:Number\n   @ Base number.jl:6\n  convert(::Type{T}, !Matched::Number) where T<:Number\n   @ Base number.jl:7\n  convert(::Type{T}, !Matched::T) where T\n   @ Base Base_compiler.jl:133\n  ...\n"
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)]:65 [inlined]
+Test Summary:                                                                   | Pass  Fail  Error  Total  Time
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) |   18     5      1     24  9.2s
+RNG of the outermost testset: Xoshiro(0xdedb91f7dfda3994, 0x96228b61f65e8c20, 0xf464c00b2e331c68, 0x5f653f9b181e7439, 0x02ffb19352ca998b)
+!!! block failed: The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) -- Some tests did not pass: 18 passed, 5 failed, 1 errored, 0 broken.
+=== extracted: A straight lattice magnet compiles with no bend map (plan step 7 (a)) (elements_tracking.jl) ===
+A straight lattice magnet compiles with no bend map (plan step 7 (a)): Test Failed at elements_tracking.jl[A straight lattice magnet compiles with no bend map (plan step 7 (a))]:72
+  Expression: length(design_formers) >= 18 && all((n->begin
+                #= elements_tracking.jl[A straight lattice magnet compiles with no bend map (plan step 7 (a))]:72 =#
+                isdefined(O, n)
+            end), design_formers)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[A straight lattice magnet compiles with no bend map (plan step 7 (a))]:18
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[A straight lattice magnet compiles with no bend map (plan step 7 (a))]:72 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                         | Pass  Fail  Total   Time
+A straight lattice magnet compiles with no bend map (plan step 7 (a)) |  426     1    427  48.4s
+RNG of the outermost testset: Xoshiro(0xdedb91f7dfda3994, 0x96228b61f65e8c20, 0xf464c00b2e331c68, 0x5f653f9b181e7439, 0x02ffb19352ca998b)
+!!! block failed: A straight lattice magnet compiles with no bend map (plan step 7 (a)) -- Some tests did not pass: 426 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)
+  FAILED: A straight lattice magnet compiles with no bend map (plan step 7 (a))

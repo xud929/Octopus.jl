@@ -1,0 +1,144 @@
+DIFFERS CPUThreadsBackend Float32 combined_nst1_o4: x 6.0 ulps of scale on 876 particles; px 3.0 ulps of scale on 596 particles; y 1.0 ulps of scale on 3 particles; py 1.0 ulps of scale on 7 particles; z 1.0 ulps of scale on 66 particles
+DIFFERS CPUThreadsBackend Float32 combined_nst2_o2: x 4.0 ulps of scale on 2651 particles; px 4.0 ulps of scale on 1441 particles; y 4.0 ulps of scale on 1351 particles; py 3.0 ulps of scale on 826 particles; z 1.0 ulps of scale on 168 particles
+DIFFERS CPUThreadsBackend Float32 combined_nst2_o4: x 11.0 ulps of scale on 3546 particles; px 5.0 ulps of scale on 3143 particles; y 5.0 ulps of scale on 2781 particles; py 5.0 ulps of scale on 1976 particles; z 2.0 ulps of scale on 429 particles
+DIFFERS CPUThreadsBackend Float32 combined_nst4_o2: x 4.0 ulps of scale on 2026 particles; px 3.0 ulps of scale on 844 particles; y 0.5 ulps of scale on 3 particles; py 1.0 ulps of scale on 8 particles; z 1.0 ulps of scale on 97 particles
+DIFFERS CPUThreadsBackend Float32 combined_nst4_o4: x 11.0 ulps of scale on 3107 particles; px 7.0 ulps of scale on 2704 particles; y 6.0 ulps of scale on 2632 particles; py 5.0 ulps of scale on 2135 particles; z 1.0 ulps of scale on 338 particles
+DIFFERS CPUThreadsBackend Float32 knob_b0_2: z 1.0 ulps of scale on 2427 particles
+DIFFERS CPUThreadsBackend Float32 knob_b0_4: z 2.0 ulps of scale on 2618 particles
+DIFFERS CPUThreadsBackend Float32 multipole_b0_o4: z 1.0 ulps of scale on 19 particles
+NOT COMPARED CPUThreadsBackend Float32 new_sbend_fringe_model_sad: A 9df2f1f05adc3ae7, B 47b3c9e3af40f0b1
+DIFFERS CPUThreadsBackend Float32 quad_b0_misaligned_o4: z 0.25 ulps of scale on 2 particles
+DIFFERS CPUThreadsBackend Float32 quad_b0_nst1_o4: z 1.0 ulps of scale on 79 particles
+DIFFERS CPUThreadsBackend Float32 quad_b0_nst2_o4: z 1.0 ulps of scale on 5 particles
+DIFFERS CPUThreadsBackend Float32 quad_b0_nst3_o2: z 1.0 ulps of scale on 50 particles
+DIFFERS CPUThreadsBackend Float32 quad_b0_nst3_o4: z 0.5 ulps of scale on 21 particles
+DIFFERS CPUThreadsBackend Float32 quad_b0_nst4_o4: z 1.0 ulps of scale on 20 particles
+DIFFERS CPUThreadsBackend Float32 rbend: x 3.0 ulps of scale on 1780 particles; px 2.0 ulps of scale on 436 particles; y 2.0 ulps of scale on 1296 particles; py 1.0 ulps of scale on 137 particles; z 1.0 ulps of scale on 253 particles
+DIFFERS CPUThreadsBackend Float32 sbend_curved_true_h0_b0: z 2.0 ulps of scale on 927 particles
+DIFFERS CPUThreadsBackend Float32 sbend_dk_fringe_faces: x 12.0 ulps of scale on 3603 particles; px 10.0 ulps of scale on 3527 particles; y 2.5 ulps of scale on 1068 particles; py 1.5 ulps of scale on 122 particles; z 6.0 ulps of scale on 3437 particles
+DIFFERS CPUThreadsBackend Float32 sbend_dk_nst1_o2: x 3.0 ulps of scale on 2514 particles; px 3.0 ulps of scale on 2629 particles; y 2.0 ulps of scale on 1141 particles; py 1.0 ulps of scale on 4 particles; z 3.0 ulps of scale on 2890 particles
+DIFFERS CPUThreadsBackend Float32 sbend_dk_nst1_o4: x 8.5 ulps of scale on 3889 particles; px 18.0 ulps of scale on 4087 particles; y 2.0 ulps of scale on 1589 particles; py 1.0 ulps of scale on 34 particles; z 5.0 ulps of scale on 3483 particles
+DIFFERS CPUThreadsBackend Float32 sbend_dk_nst2_o2: x 5.0 ulps of scale on 3367 particles; px 3.0 ulps of scale on 3138 particles; y 2.0 ulps of scale on 1090 particles; py 1.0 ulps of scale on 4 particles; z 5.0 ulps of scale on 2952 particles
+DIFFERS CPUThreadsBackend Float32 sbend_dk_nst2_o4: x 8.0 ulps of scale on 3548 particles; px 12.0 ulps of scale on 3935 particles; y 3.0 ulps of scale on 1772 particles; py 1.0 ulps of scale on 11 particles; z 8.0 ulps of scale on 3655 particles
+DIFFERS CPUThreadsBackend Float32 sbend_dk_nst4_o2: x 11.0 ulps of scale on 3571 particles; px 10.0 ulps of scale on 3513 particles; y 2.0 ulps of scale on 1057 particles; z 7.0 ulps of scale on 3469 particles
+DIFFERS CPUThreadsBackend Float32 sbend_dk_nst4_o4: x 11.0 ulps of scale on 3858 particles; px 12.0 ulps of scale on 3738 particles; y 2.0 ulps of scale on 1730 particles; py 1.0 ulps of scale on 9 particles; z 17.0 ulps of scale on 3784 particles
+DIFFERS CPUThreadsBackend Float32 sbend_exact_nst1_o2: x 2.0 ulps of scale on 1755 particles; px 2.0 ulps of scale on 374 particles; y 2.0 ulps of scale on 1279 particles; z 1.0 ulps of scale on 217 particles
+DIFFERS CPUThreadsBackend Float32 sbend_exact_nst1_o4: x 2.0 ulps of scale on 1755 particles; px 2.0 ulps of scale on 374 particles; y 2.0 ulps of scale on 1279 particles; z 1.0 ulps of scale on 217 particles
+DIFFERS CPUThreadsBackend Float32 sbend_exact_nst2_o2: x 2.0 ulps of scale on 1755 particles; px 2.0 ulps of scale on 374 particles; y 2.0 ulps of scale on 1279 particles; z 1.0 ulps of scale on 217 particles
+DIFFERS CPUThreadsBackend Float32 sbend_exact_nst2_o4: x 2.0 ulps of scale on 1755 particles; px 2.0 ulps of scale on 374 particles; y 2.0 ulps of scale on 1279 particles; z 1.0 ulps of scale on 217 particles
+DIFFERS CPUThreadsBackend Float32 sbend_exact_nst4_o2: x 2.0 ulps of scale on 1755 particles; px 2.0 ulps of scale on 374 particles; y 2.0 ulps of scale on 1279 particles; z 1.0 ulps of scale on 217 particles
+DIFFERS CPUThreadsBackend Float32 sbend_exact_nst4_o4: x 2.0 ulps of scale on 1755 particles; px 2.0 ulps of scale on 374 particles; y 2.0 ulps of scale on 1279 particles; z 1.0 ulps of scale on 217 particles
+DIFFERS CPUThreadsBackend Float32 sbend_fringe_all_faces: x 3.0 ulps of scale on 1774 particles; px 2.0 ulps of scale on 390 particles; y 2.0 ulps of scale on 1268 particles; py 1.0 ulps of scale on 88 particles; z 1.0 ulps of scale on 260 particles
+DIFFERS CPUThreadsBackend Float32 sbend_fringe_model_exact: z 1.0 ulps of scale on 83 particles
+DIFFERS CPUThreadsBackend Float32 sbend_fringe_model_exact_faces: x 2.0 ulps of scale on 1793 particles; px 2.0 ulps of scale on 427 particles; y 2.0 ulps of scale on 1260 particles; py 1.0 ulps of scale on 66 particles; z 1.0 ulps of scale on 230 particles
+DIFFERS CPUThreadsBackend Float32 sbend_h_ne_b0: x 4.0 ulps of scale on 3779 particles; px 4.0 ulps of scale on 3570 particles; y 2.0 ulps of scale on 1353 particles; py 1.0 ulps of scale on 694 particles; z 2.5 ulps of scale on 3204 particles
+DIFFERS CPUThreadsBackend Float32 sbend_kill_ent: x 3.0 ulps of scale on 1749 particles; px 2.0 ulps of scale on 412 particles; y 2.0 ulps of scale on 1258 particles; py 0.125 ulps of scale on 1 particles; z 1.0 ulps of scale on 197 particles
+DIFFERS CPUThreadsBackend Float32 sbend_knob_k1: x 5.0 ulps of scale on 2645 particles; px 4.0 ulps of scale on 1485 particles; y 3.0 ulps of scale on 1359 particles; py 3.0 ulps of scale on 806 particles; z 2.0 ulps of scale on 156 particles
+DIFFERS CPUThreadsBackend Float32 sbend_misaligned: x 3.0 ulps of scale on 1845 particles; px 3.0 ulps of scale on 296 particles; y 2.0 ulps of scale on 2197 particles; py 2.0 ulps of scale on 3 particles; z 1.0 ulps of scale on 212 particles
+DIFFERS CPUThreadsBackend Float32 sbend_nofringe: x 2.0 ulps of scale on 1805 particles; px 2.0 ulps of scale on 416 particles; y 1.5 ulps of scale on 1254 particles; z 1.0 ulps of scale on 204 particles
+DIFFERS CPUThreadsBackend Float32 sbend_straight_frame: z 2.0 ulps of scale on 927 particles
+DIFFERS CPUThreadsBackend Float32 sext_b0_o4: z 0.003906 ulps of scale on 1 particles
+DIFFERS CPUThreadsBackend Float32 whole_line: x 13.0 ulps of scale on 3190 particles; px 12.0 ulps of scale on 3204 particles; y 8.0 ulps of scale on 3387 particles; py 6.0 ulps of scale on 3315 particles; z 32.0 ulps of scale on 3839 particles
+DIFFERS CPUThreadsBackend Float64 combined_nst1_o4: x 6.5 ulps of scale on 1968 particles; px 4.0 ulps of scale on 1119 particles; y 2.0 ulps of scale on 9 particles; py 2.0 ulps of scale on 16 particles; z 1.0 ulps of scale on 200 particles
+DIFFERS CPUThreadsBackend Float64 combined_nst2_o2: z 1.0 ulps of scale on 73 particles
+DIFFERS CPUThreadsBackend Float64 combined_nst2_o4: x 8.0 ulps of scale on 3463 particles; px 5.0 ulps of scale on 3050 particles; y 4.0 ulps of scale on 2682 particles; py 4.0 ulps of scale on 2025 particles; z 2.0 ulps of scale on 433 particles
+DIFFERS CPUThreadsBackend Float64 combined_nst4_o4: x 6.5 ulps of scale on 1681 particles; px 6.0 ulps of scale on 1119 particles; y 4.5 ulps of scale on 932 particles; py 4.0 ulps of scale on 730 particles; z 2.0 ulps of scale on 190 particles
+DIFFERS CPUThreadsBackend Float64 knob_b0_quad_2: z 0.01562 ulps of scale on 1 particles
+DIFFERS CPUThreadsBackend Float64 multipole_b0_o4: z 1.0 ulps of scale on 16 particles
+NOT COMPARED CPUThreadsBackend Float64 new_sbend_fringe_model_sad: A c1528215cd059f72, B e4c9c499a79ea555
+DIFFERS CPUThreadsBackend Float64 quad_b0_misaligned_o4: z 1.0 ulps of scale on 92 particles
+DIFFERS CPUThreadsBackend Float64 quad_b0_nst1_o4: z 1.0 ulps of scale on 119 particles
+DIFFERS CPUThreadsBackend Float64 quad_b0_nst2_o4: z 1.0 ulps of scale on 113 particles
+DIFFERS CPUThreadsBackend Float64 quad_b0_nst3_o4: z 1.0 ulps of scale on 71 particles
+DIFFERS CPUThreadsBackend Float64 sbend_curved_true_h0_b0: z 2.5 ulps of scale on 2266 particles
+DIFFERS CPUThreadsBackend Float64 sbend_dk_fringe_faces: x 6.0 ulps of scale on 2873 particles; px 6.0 ulps of scale on 3285 particles; y 2.0 ulps of scale on 1343 particles; py 1.0 ulps of scale on 143 particles; z 8.0 ulps of scale on 3387 particles
+DIFFERS CPUThreadsBackend Float64 sbend_dk_nst1_o2: x 3.0 ulps of scale on 3154 particles; px 4.0 ulps of scale on 3196 particles; y 2.0 ulps of scale on 1414 particles; py 1.0 ulps of scale on 13 particles; z 3.5 ulps of scale on 3103 particles
+DIFFERS CPUThreadsBackend Float64 sbend_dk_nst1_o4: x 9.0 ulps of scale on 3898 particles; px 19.0 ulps of scale on 4079 particles; y 2.0 ulps of scale on 1618 particles; py 1.0 ulps of scale on 41 particles; z 6.0 ulps of scale on 3298 particles
+DIFFERS CPUThreadsBackend Float64 sbend_dk_nst2_o2: x 5.0 ulps of scale on 2540 particles; px 3.0 ulps of scale on 3257 particles; y 2.0 ulps of scale on 1300 particles; py 1.0 ulps of scale on 11 particles; z 6.0 ulps of scale on 3239 particles
+DIFFERS CPUThreadsBackend Float64 sbend_dk_nst2_o4: x 13.0 ulps of scale on 3729 particles; px 11.0 ulps of scale on 3776 particles; y 3.0 ulps of scale on 1618 particles; py 1.0 ulps of scale on 11 particles; z 8.0 ulps of scale on 3615 particles
+DIFFERS CPUThreadsBackend Float64 sbend_dk_nst4_o2: x 5.0 ulps of scale on 2927 particles; px 6.0 ulps of scale on 3260 particles; y 2.0 ulps of scale on 1367 particles; py 1.0 ulps of scale on 8 particles; z 8.0 ulps of scale on 3361 particles
+DIFFERS CPUThreadsBackend Float64 sbend_dk_nst4_o4: x 13.0 ulps of scale on 3880 particles; px 16.0 ulps of scale on 3776 particles; y 2.5 ulps of scale on 1804 particles; py 1.0 ulps of scale on 9 particles; z 11.0 ulps of scale on 3790 particles
+DIFFERS CPUThreadsBackend Float64 sbend_fringe_model_exact: x 2.0 ulps of scale on 2896 particles; px 2.0 ulps of scale on 1168 particles; y 2.0 ulps of scale on 2017 particles; py 1.0 ulps of scale on 4 particles; z 2.0 ulps of scale on 625 particles
+DIFFERS CPUThreadsBackend Float64 sbend_knob_k1: z 1.0 ulps of scale on 73 particles
+DIFFERS CPUThreadsBackend Float64 sbend_straight_frame: z 2.5 ulps of scale on 2266 particles
+DIFFERS CPUThreadsBackend Float64 whole_line: x 7.0 ulps of scale on 2666 particles; px 13.0 ulps of scale on 2821 particles; y 6.0 ulps of scale on 2904 particles; py 5.5 ulps of scale on 3018 particles; z 38.0 ulps of scale on 3666 particles
+DIFFERS CUDABackend Float32 combined_nst1_o2: z 1.0 ulps of scale on 46 particles
+DIFFERS CUDABackend Float32 combined_nst1_o4: x 4.5 ulps of scale on 903 particles; px 3.5 ulps of scale on 616 particles; y 2.0 ulps of scale on 3 particles; py 1.0 ulps of scale on 7 particles; z 2.0 ulps of scale on 110 particles
+DIFFERS CUDABackend Float32 combined_nst2_o2: x 6.0 ulps of scale on 2678 particles; px 4.0 ulps of scale on 1494 particles; y 4.0 ulps of scale on 1404 particles; py 4.0 ulps of scale on 812 particles; z 1.0 ulps of scale on 149 particles
+DIFFERS CUDABackend Float32 combined_nst2_o4: x 9.0 ulps of scale on 3512 particles; px 4.0 ulps of scale on 3176 particles; y 5.0 ulps of scale on 2802 particles; py 5.0 ulps of scale on 2130 particles; z 2.0 ulps of scale on 408 particles
+DIFFERS CUDABackend Float32 combined_nst4_o2: x 3.5 ulps of scale on 2039 particles; px 3.0 ulps of scale on 902 particles; y 1.0 ulps of scale on 1 particles; py 1.0 ulps of scale on 7 particles; z 1.0 ulps of scale on 121 particles
+DIFFERS CUDABackend Float32 combined_nst4_o4: x 9.0 ulps of scale on 3156 particles; px 6.0 ulps of scale on 2849 particles; y 5.0 ulps of scale on 2715 particles; py 6.0 ulps of scale on 2319 particles; z 1.0 ulps of scale on 350 particles
+DIFFERS CUDABackend Float32 knob_b0_2: x 1.0 ulps of scale on 6 particles; y 0.25 ulps of scale on 4 particles; z 1.25 ulps of scale on 2400 particles
+DIFFERS CUDABackend Float32 knob_b0_4: x 1.0 ulps of scale on 11 particles; y 1.0 ulps of scale on 8 particles; z 3.0 ulps of scale on 2634 particles
+DIFFERS CUDABackend Float32 multipole_b0_o4: z 1.0 ulps of scale on 17 particles
+NOT COMPARED CUDABackend Float32 new_sbend_fringe_model_sad: A 2d931e2b7051f11f, B b327331b86b870b5
+DIFFERS CUDABackend Float32 quad_b0_nst1_o4: z 1.0 ulps of scale on 67 particles
+DIFFERS CUDABackend Float32 quad_b0_nst2_o4: z 0.5 ulps of scale on 4 particles
+DIFFERS CUDABackend Float32 quad_b0_nst3_o2: z 1.0 ulps of scale on 57 particles
+DIFFERS CUDABackend Float32 quad_b0_nst3_o4: z 0.5 ulps of scale on 20 particles
+DIFFERS CUDABackend Float32 quad_b0_nst4_o4: z 0.5 ulps of scale on 10 particles
+DIFFERS CUDABackend Float32 rbend: x 2.0 ulps of scale on 1797 particles; px 2.0 ulps of scale on 468 particles; y 1.0 ulps of scale on 1359 particles; py 1.0 ulps of scale on 133 particles; z 2.0 ulps of scale on 275 particles
+DIFFERS CUDABackend Float32 sbend_curved_true_h0_b0: x 2.0 ulps of scale on 3 particles; y 0.125 ulps of scale on 2 particles; z 2.0 ulps of scale on 935 particles
+DIFFERS CUDABackend Float32 sbend_dk_fringe_faces: x 13.0 ulps of scale on 3634 particles; px 8.0 ulps of scale on 3553 particles; y 3.0 ulps of scale on 1180 particles; py 1.0 ulps of scale on 138 particles; z 6.0 ulps of scale on 3441 particles
+DIFFERS CUDABackend Float32 sbend_dk_nst1_o2: x 2.0 ulps of scale on 2747 particles; px 3.0 ulps of scale on 2395 particles; y 2.0 ulps of scale on 1122 particles; py 1.0 ulps of scale on 1 particles; z 3.0 ulps of scale on 2907 particles
+DIFFERS CUDABackend Float32 sbend_dk_nst1_o4: x 8.5 ulps of scale on 3906 particles; px 17.0 ulps of scale on 4094 particles; y 2.0 ulps of scale on 1602 particles; py 1.0 ulps of scale on 27 particles; z 6.0 ulps of scale on 3467 particles
+DIFFERS CUDABackend Float32 sbend_dk_nst2_o2: x 6.0 ulps of scale on 3326 particles; px 2.0 ulps of scale on 2927 particles; y 2.0 ulps of scale on 1021 particles; py 1.0 ulps of scale on 3 particles; z 4.5 ulps of scale on 2938 particles
+DIFFERS CUDABackend Float32 sbend_dk_nst2_o4: x 9.0 ulps of scale on 3577 particles; px 11.0 ulps of scale on 3957 particles; y 2.0 ulps of scale on 1727 particles; py 1.0 ulps of scale on 12 particles; z 9.0 ulps of scale on 3632 particles
+DIFFERS CUDABackend Float32 sbend_dk_nst4_o2: x 12.0 ulps of scale on 3575 particles; px 8.0 ulps of scale on 3506 particles; y 3.0 ulps of scale on 1153 particles; py 1.0 ulps of scale on 3 particles; z 6.5 ulps of scale on 3450 particles
+DIFFERS CUDABackend Float32 sbend_dk_nst4_o4: x 11.0 ulps of scale on 3829 particles; px 11.0 ulps of scale on 3711 particles; y 2.0 ulps of scale on 1591 particles; py 1.0 ulps of scale on 7 particles; z 17.0 ulps of scale on 3767 particles
+DIFFERS CUDABackend Float32 sbend_exact_nst1_o2: x 2.0 ulps of scale on 1776 particles; px 2.0 ulps of scale on 449 particles; y 2.0 ulps of scale on 1325 particles; py 0.5 ulps of scale on 1 particles; z 1.0 ulps of scale on 199 particles
+DIFFERS CUDABackend Float32 sbend_exact_nst1_o4: x 2.0 ulps of scale on 1776 particles; px 2.0 ulps of scale on 449 particles; y 2.0 ulps of scale on 1325 particles; py 0.5 ulps of scale on 1 particles; z 1.0 ulps of scale on 199 particles
+DIFFERS CUDABackend Float32 sbend_exact_nst2_o2: x 2.0 ulps of scale on 1776 particles; px 2.0 ulps of scale on 449 particles; y 2.0 ulps of scale on 1325 particles; py 0.5 ulps of scale on 1 particles; z 1.0 ulps of scale on 199 particles
+DIFFERS CUDABackend Float32 sbend_exact_nst2_o4: x 2.0 ulps of scale on 1776 particles; px 2.0 ulps of scale on 449 particles; y 2.0 ulps of scale on 1325 particles; py 0.5 ulps of scale on 1 particles; z 1.0 ulps of scale on 199 particles
+DIFFERS CUDABackend Float32 sbend_exact_nst4_o2: x 2.0 ulps of scale on 1776 particles; px 2.0 ulps of scale on 449 particles; y 2.0 ulps of scale on 1325 particles; py 0.5 ulps of scale on 1 particles; z 1.0 ulps of scale on 199 particles
+DIFFERS CUDABackend Float32 sbend_exact_nst4_o4: x 2.0 ulps of scale on 1776 particles; px 2.0 ulps of scale on 449 particles; y 2.0 ulps of scale on 1325 particles; py 0.5 ulps of scale on 1 particles; z 1.0 ulps of scale on 199 particles
+DIFFERS CUDABackend Float32 sbend_fringe_all_faces: x 3.0 ulps of scale on 1778 particles; px 2.0 ulps of scale on 440 particles; y 1.5 ulps of scale on 1331 particles; py 1.0 ulps of scale on 77 particles; z 1.0 ulps of scale on 263 particles
+DIFFERS CUDABackend Float32 sbend_fringe_model_exact: z 1.0 ulps of scale on 151 particles
+DIFFERS CUDABackend Float32 sbend_fringe_model_exact_faces: x 2.0 ulps of scale on 1778 particles; px 2.0 ulps of scale on 479 particles; y 2.0 ulps of scale on 1358 particles; py 1.0 ulps of scale on 78 particles; z 2.0 ulps of scale on 234 particles
+DIFFERS CUDABackend Float32 sbend_h_ne_b0: x 4.0 ulps of scale on 3783 particles; px 4.0 ulps of scale on 3564 particles; y 2.0 ulps of scale on 1339 particles; py 0.5 ulps of scale on 538 particles; z 2.0 ulps of scale on 3228 particles
+DIFFERS CUDABackend Float32 sbend_kill_ent: x 2.0 ulps of scale on 1787 particles; px 1.0 ulps of scale on 436 particles; y 2.0 ulps of scale on 1320 particles; py 1.0 ulps of scale on 1 particles; z 1.0 ulps of scale on 200 particles
+DIFFERS CUDABackend Float32 sbend_knob_k1: x 4.0 ulps of scale on 2635 particles; px 4.0 ulps of scale on 1490 particles; y 4.0 ulps of scale on 1445 particles; py 3.0 ulps of scale on 821 particles; z 2.0 ulps of scale on 170 particles
+DIFFERS CUDABackend Float32 sbend_misaligned: x 3.0 ulps of scale on 1842 particles; px 2.0 ulps of scale on 377 particles; y 2.0 ulps of scale on 2459 particles; py 1.0 ulps of scale on 2 particles; z 1.0 ulps of scale on 213 particles
+DIFFERS CUDABackend Float32 sbend_nofringe: x 2.0 ulps of scale on 1825 particles; px 1.0 ulps of scale on 453 particles; y 2.0 ulps of scale on 1327 particles; z 1.0 ulps of scale on 192 particles
+DIFFERS CUDABackend Float32 sbend_straight_frame: z 2.0 ulps of scale on 931 particles
+DIFFERS CUDABackend Float32 whole_line: x 8.0 ulps of scale on 3204 particles; px 11.0 ulps of scale on 3401 particles; y 7.0 ulps of scale on 3474 particles; py 5.5 ulps of scale on 3373 particles; z 37.88 ulps of scale on 3823 particles
+DIFFERS CUDABackend Float64 combined_nst1_o2: z 1.0 ulps of scale on 42 particles
+DIFFERS CUDABackend Float64 combined_nst1_o4: x 4.5 ulps of scale on 1985 particles; px 4.0 ulps of scale on 1214 particles; y 2.0 ulps of scale on 8 particles; py 2.0 ulps of scale on 15 particles; z 1.0 ulps of scale on 229 particles
+DIFFERS CUDABackend Float64 combined_nst2_o2: z 1.0 ulps of scale on 80 particles
+DIFFERS CUDABackend Float64 combined_nst2_o4: x 8.0 ulps of scale on 3430 particles; px 5.0 ulps of scale on 3189 particles; y 5.0 ulps of scale on 2742 particles; py 5.0 ulps of scale on 2184 particles; z 2.0 ulps of scale on 442 particles
+DIFFERS CUDABackend Float64 combined_nst4_o2: z 1.0 ulps of scale on 40 particles
+DIFFERS CUDABackend Float64 combined_nst4_o4: x 6.0 ulps of scale on 1673 particles; px 4.0 ulps of scale on 1147 particles; y 5.0 ulps of scale on 915 particles; py 4.0 ulps of scale on 740 particles; z 1.0 ulps of scale on 200 particles
+DIFFERS CUDABackend Float64 knob_b0_2: x 1.0 ulps of scale on 3 particles; z 1.0 ulps of scale on 3 particles
+DIFFERS CUDABackend Float64 knob_b0_4: x 1.0 ulps of scale on 6 particles; y 0.125 ulps of scale on 3 particles; z 2.0 ulps of scale on 6 particles
+DIFFERS CUDABackend Float64 multipole_b0_o4: z 1.0 ulps of scale on 14 particles
+NOT COMPARED CUDABackend Float64 new_sbend_fringe_model_sad: A 847d0edd6cc193c7, B 64bed5727cd7bc7a
+DIFFERS CUDABackend Float64 quad_b0_misaligned_o4: z 1.0 ulps of scale on 91 particles
+DIFFERS CUDABackend Float64 quad_b0_nst1_o4: z 1.0 ulps of scale on 100 particles
+DIFFERS CUDABackend Float64 quad_b0_nst2_o4: z 1.0 ulps of scale on 85 particles
+DIFFERS CUDABackend Float64 quad_b0_nst3_o4: z 1.0 ulps of scale on 58 particles
+DIFFERS CUDABackend Float64 quad_b0_nst4_o4: z 0.0625 ulps of scale on 1 particles
+DIFFERS CUDABackend Float64 rbend: z 1.0 ulps of scale on 61 particles
+DIFFERS CUDABackend Float64 sbend_curved_true_h0_b0: x 2.0 ulps of scale on 5 particles; y 0.125 ulps of scale on 1 particles; z 2.5 ulps of scale on 2265 particles
+DIFFERS CUDABackend Float64 sbend_dk_fringe_faces: x 6.0 ulps of scale on 3131 particles; px 5.0 ulps of scale on 3272 particles; y 2.0 ulps of scale on 1321 particles; py 1.0 ulps of scale on 129 particles; z 9.0 ulps of scale on 3376 particles
+DIFFERS CUDABackend Float64 sbend_dk_nst1_o2: x 3.0 ulps of scale on 3199 particles; px 4.0 ulps of scale on 3141 particles; y 2.0 ulps of scale on 1420 particles; py 1.0 ulps of scale on 14 particles; z 3.5 ulps of scale on 3089 particles
+DIFFERS CUDABackend Float64 sbend_dk_nst1_o4: x 8.0 ulps of scale on 3925 particles; px 17.0 ulps of scale on 4091 particles; y 2.0 ulps of scale on 1670 particles; py 1.0 ulps of scale on 46 particles; z 6.0 ulps of scale on 3265 particles
+DIFFERS CUDABackend Float64 sbend_dk_nst2_o2: x 5.0 ulps of scale on 2712 particles; px 3.0 ulps of scale on 3144 particles; y 2.0 ulps of scale on 1235 particles; py 1.0 ulps of scale on 4 particles; z 6.0 ulps of scale on 3236 particles
+DIFFERS CUDABackend Float64 sbend_dk_nst2_o4: x 14.0 ulps of scale on 3709 particles; px 8.0 ulps of scale on 3546 particles; y 2.0 ulps of scale on 1581 particles; py 1.0 ulps of scale on 10 particles; z 8.0 ulps of scale on 3606 particles
+DIFFERS CUDABackend Float64 sbend_dk_nst4_o2: x 7.0 ulps of scale on 3153 particles; px 7.0 ulps of scale on 3268 particles; y 2.0 ulps of scale on 1335 particles; py 1.0 ulps of scale on 11 particles; z 8.0 ulps of scale on 3330 particles
+DIFFERS CUDABackend Float64 sbend_dk_nst4_o4: x 13.0 ulps of scale on 3839 particles; px 12.0 ulps of scale on 3795 particles; y 2.5 ulps of scale on 1736 particles; py 1.0 ulps of scale on 4 particles; z 13.0 ulps of scale on 3813 particles
+DIFFERS CUDABackend Float64 sbend_exact_nst1_o2: z 1.0 ulps of scale on 75 particles
+DIFFERS CUDABackend Float64 sbend_exact_nst1_o4: z 1.0 ulps of scale on 75 particles
+DIFFERS CUDABackend Float64 sbend_exact_nst2_o2: z 1.0 ulps of scale on 75 particles
+DIFFERS CUDABackend Float64 sbend_exact_nst2_o4: z 1.0 ulps of scale on 75 particles
+DIFFERS CUDABackend Float64 sbend_exact_nst4_o2: z 1.0 ulps of scale on 75 particles
+DIFFERS CUDABackend Float64 sbend_exact_nst4_o4: z 1.0 ulps of scale on 75 particles
+DIFFERS CUDABackend Float64 sbend_fringe_all_faces: z 1.0 ulps of scale on 82 particles
+DIFFERS CUDABackend Float64 sbend_fringe_model_exact: x 2.0 ulps of scale on 2891 particles; px 2.0 ulps of scale on 1250 particles; y 2.0 ulps of scale on 2048 particles; py 0.25 ulps of scale on 2 particles; z 2.0 ulps of scale on 626 particles
+DIFFERS CUDABackend Float64 sbend_fringe_model_exact_faces: z 2.0 ulps of scale on 70 particles
+DIFFERS CUDABackend Float64 sbend_h_ne_b0: z 1.0 ulps of scale on 1434 particles
+DIFFERS CUDABackend Float64 sbend_kill_ent: z 1.0 ulps of scale on 74 particles
+DIFFERS CUDABackend Float64 sbend_knob_k1: z 1.0 ulps of scale on 94 particles
+DIFFERS CUDABackend Float64 sbend_misaligned: z 1.0 ulps of scale on 58 particles
+DIFFERS CUDABackend Float64 sbend_straight_frame: z 2.5 ulps of scale on 2263 particles
+DIFFERS CUDABackend Float64 whole_line: x 8.0 ulps of scale on 2644 particles; px 11.0 ulps of scale on 2999 particles; y 6.0 ulps of scale on 3048 particles; py 5.5 ulps of scale on 3074 particles; z 36.0 ulps of scale on 3781 particles
+FINGERPRINT: 205 bitwise, 139 differ, 4 new-only or unsupported

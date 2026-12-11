@@ -1,0 +1,73 @@
+BigFloat outputs differing (should be none): 0
+NaN (loss) pattern differing: 0
+max ulp distance new vs base per instance (3 passes, raw coordinate ulps):
+  sbend single step                             Float64  0
+  sbend single step                             Float32  3
+  sbend o2 nst3 k1                              Float64  0
+  sbend o2 nst3 k1                              Float32  33
+  sbend o4 nst3 k1                              Float64  72
+  sbend o4 nst3 k1                              Float32  4
+  sbend o4 nst1 k1 large                        Float64  2
+  sbend o4 nst1 k1 large                        Float32  0
+  negative L o4                                 Float64  5
+  negative L o4                                 Float32  16
+  negative L single                             Float64  1
+  negative L single                             Float32  2
+  straight frame b0 o4                          Float64  1
+  straight frame b0 o4                          Float32  1
+  straight frame b0 single                      Float64  1
+  straight frame b0 single                      Float32  0
+  quad with b0                                  Float64  1
+  quad with b0                                  Float32  2
+  quad with b0 o4                               Float64  2
+  quad with b0 o4                               Float32  0
+  direct branch single 2rad                     Float64  0
+  direct branch single 2rad                     Float32  32
+  direct branch o4 3rad nst1                    Float64  56
+  direct branch o4 3rad nst1                    Float32  32
+  quarter turn edge single 1.5707               Float64  64
+  quarter turn edge single 1.5707               Float32  4
+  weak field b0=h/3                             Float64  0
+  weak field b0=h/3                             Float32  72
+  tie b0=h/2                                    Float64  0
+  tie b0=h/2                                    Float32  16
+  tie 2h-b0=h/16                                Float64  128
+  tie 2h-b0=h/16                                Float32  344
+  b0=2h F-161                                   Float64  19
+  b0=2h F-161                                   Float32  1
+  b0=-h                                         Float64  12
+  b0=-h                                         Float32  21
+  faces fringe                                  Float64  100
+  faces fringe                                  Float32  2
+  faces sad                                     Float64  0
+  faces sad                                     Float32  64
+  misaligned tilted                             Float64  49
+  misaligned tilted                             Float32  20
+  ref_tilt                                      Float64  1
+  ref_tilt                                      Float32  1408
+  dk o2                                         Float64  1
+  dk o2                                         Float32  4
+  dk o4 nst3                                    Float64  1536
+  dk o4 nst3                                    Float32  4640
+  dk o4 k1 k2 curved potential                  Float64  3071
+  dk o4 k1 k2 curved potential                  Float32  1289
+  dk h0.1 b0 0.12                               Float64  4
+  dk h0.1 b0 0.12                               Float32  11
+  dk window edge K0=h/2                         Float64  1
+  dk window edge K0=h/2                         Float32  4
+  dk window edge K0=3h/2                        Float64  108
+  dk window edge K0=3h/2                        Float32  0
+  dk outside window K0=0.16                     Float64  0
+  dk outside window K0=0.16                     Float32  0
+  dk design does not exist (big kick)           Float64  0
+  dk design does not exist (big kick)           Float32  0
+  dk faces misaligned                           Float64  56
+  dk faces misaligned                           Float32  33
+  tiny h b0                                     Float64  0
+  tiny h b0                                     Float32  0
+  tiny h b0 o4                                  Float64  0
+  tiny h b0 o4                                  Float32  0
+  h tiny b0 normal                              Float64  0
+  h tiny b0 normal                              Float32  2
+  subnormal f32 h                               Float64  0
+  subnormal f32 h                               Float32  0

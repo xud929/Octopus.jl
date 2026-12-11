@@ -1,0 +1,97 @@
+PAIR 1 base dba exact cpu 50000 20 3
+LATTICE dba model exact compiled CompositeLine exact-bend bodies 2 drift-kick bodies 0
+CHECK alive 50000 of 50000 sum|x| 10.325211402534041
+RESULT dba exact cpu Float64 npart 50000 turns 20 per-turn min 0.03200010245 median 0.03203617625 all 0.032,0.03204,0.03204
+PAIR 1 new dba exact cpu 50000 20 3
+LATTICE dba model exact compiled CompositeLine exact-bend bodies 2 drift-kick bodies 0
+CHECK alive 50000 of 50000 sum|x| 10.325211402534043
+RESULT dba exact cpu Float64 npart 50000 turns 20 per-turn min 0.03064210135 median 0.03066276 all 0.03064,0.03066,0.03081
+PAIR 1 base dba dk cpu 50000 20 3
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 50000 of 50000 sum|x| 10.32396560786385
+RESULT dba drift_kick cpu Float64 npart 50000 turns 20 per-turn min 0.0553266901 median 0.05547710769999999 all 0.05533,0.05548,0.05694
+PAIR 1 new dba dk cpu 50000 20 3
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 50000 of 50000 sum|x| 10.323965607863851
+RESULT dba drift_kick cpu Float64 npart 50000 turns 20 per-turn min 0.046480582549999996 median 0.046690708600000005 all 0.04648,0.04669,0.04703
+PAIR 1 base esr dk cpu 2000 2 3
+LATTICE esr model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 747
+CHECK alive 2000 of 2000 sum|x| 0.007394309598518134
+RESULT esr drift_kick cpu Float64 npart 2000 turns 2 per-turn min 1.911151129 median 2.0330756545 all 1.911,2.033,2.063
+PAIR 1 new esr dk cpu 2000 2 3
+LATTICE esr model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 747
+CHECK alive 2000 of 2000 sum|x| 0.007394309598518159
+RESULT esr drift_kick cpu Float64 npart 2000 turns 2 per-turn min 1.8571668195 median 1.8890640005 all 1.857,1.889,1.946
+PAIR 1 base esr exact cpu 2000 2 3
+LATTICE esr model exact compiled CompositeLine exact-bend bodies 747 drift-kick bodies 0
+CHECK alive 2000 of 2000 sum|x| 0.0073943095919637835
+RESULT esr exact cpu Float64 npart 2000 turns 2 per-turn min 1.4412530095 median 1.4748221985 all 1.441,1.475,1.498
+PAIR 1 new esr exact cpu 2000 2 3
+LATTICE esr model exact compiled CompositeLine exact-bend bodies 747 drift-kick bodies 0
+CHECK alive 2000 of 2000 sum|x| 0.0073943095919637245
+RESULT esr exact cpu Float64 npart 2000 turns 2 per-turn min 1.4040160335 median 1.463507922 all 1.404,1.464,1.474
+PAIR 2 base dba exact cpu 50000 20 3
+LATTICE dba model exact compiled CompositeLine exact-bend bodies 2 drift-kick bodies 0
+CHECK alive 50000 of 50000 sum|x| 10.325211402534041
+RESULT dba exact cpu Float64 npart 50000 turns 20 per-turn min 0.03187401235 median 0.03187923755 all 0.03187,0.03188,0.03205
+PAIR 2 new dba exact cpu 50000 20 3
+LATTICE dba model exact compiled CompositeLine exact-bend bodies 2 drift-kick bodies 0
+CHECK alive 50000 of 50000 sum|x| 10.325211402534043
+RESULT dba exact cpu Float64 npart 50000 turns 20 per-turn min 0.03038153615 median 0.03041517875 all 0.03038,0.03042,0.03056
+PAIR 2 base dba dk cpu 50000 20 3
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 50000 of 50000 sum|x| 10.32396560786385
+RESULT dba drift_kick cpu Float64 npart 50000 turns 20 per-turn min 0.0549333561 median 0.05497819115 all 0.05493,0.05498,0.06125
+PAIR 2 new dba dk cpu 50000 20 3
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 50000 of 50000 sum|x| 10.323965607863851
+RESULT dba drift_kick cpu Float64 npart 50000 turns 20 per-turn min 0.0466639555 median 0.0466909171 all 0.04666,0.04669,0.04675
+PAIR 2 base esr dk cpu 2000 2 3
+LATTICE esr model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 747
+CHECK alive 2000 of 2000 sum|x| 0.007394309598518134
+RESULT esr drift_kick cpu Float64 npart 2000 turns 2 per-turn min 1.93386784 median 1.96799795 all 1.934,1.968,2.046
+PAIR 2 new esr dk cpu 2000 2 3
+LATTICE esr model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 747
+CHECK alive 2000 of 2000 sum|x| 0.007394309598518159
+RESULT esr drift_kick cpu Float64 npart 2000 turns 2 per-turn min 1.874252863 median 1.9585297565 all 1.874,1.959,1.978
+PAIR 2 base esr exact cpu 2000 2 3
+LATTICE esr model exact compiled CompositeLine exact-bend bodies 747 drift-kick bodies 0
+CHECK alive 2000 of 2000 sum|x| 0.0073943095919637835
+RESULT esr exact cpu Float64 npart 2000 turns 2 per-turn min 1.447158104 median 1.4869951545 all 1.447,1.487,1.502
+PAIR 2 new esr exact cpu 2000 2 3
+LATTICE esr model exact compiled CompositeLine exact-bend bodies 747 drift-kick bodies 0
+CHECK alive 2000 of 2000 sum|x| 0.0073943095919637245
+RESULT esr exact cpu Float64 npart 2000 turns 2 per-turn min 1.4483322895 median 1.455530316 all 1.448,1.456,1.456
+PAIR 3 base dba exact cpu 50000 20 3
+LATTICE dba model exact compiled CompositeLine exact-bend bodies 2 drift-kick bodies 0
+CHECK alive 50000 of 50000 sum|x| 10.325211402534041
+RESULT dba exact cpu Float64 npart 50000 turns 20 per-turn min 0.03157852975 median 0.0317065936 all 0.03158,0.03171,0.03173
+PAIR 3 new dba exact cpu 50000 20 3
+LATTICE dba model exact compiled CompositeLine exact-bend bodies 2 drift-kick bodies 0
+CHECK alive 50000 of 50000 sum|x| 10.325211402534043
+RESULT dba exact cpu Float64 npart 50000 turns 20 per-turn min 0.030344892699999997 median 0.030345331800000003 all 0.03034,0.03035,0.03048
+PAIR 3 base dba dk cpu 50000 20 3
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 50000 of 50000 sum|x| 10.32396560786385
+RESULT dba drift_kick cpu Float64 npart 50000 turns 20 per-turn min 0.054751092749999994 median 0.0549645265 all 0.05475,0.05496,0.05563
+PAIR 3 new dba dk cpu 50000 20 3
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 50000 of 50000 sum|x| 10.323965607863851
+RESULT dba drift_kick cpu Float64 npart 50000 turns 20 per-turn min 0.04667655595 median 0.04680587115 all 0.04668,0.04681,0.04716
+PAIR 3 base esr dk cpu 2000 2 3
+LATTICE esr model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 747
+CHECK alive 2000 of 2000 sum|x| 0.007394309598518134
+RESULT esr drift_kick cpu Float64 npart 2000 turns 2 per-turn min 1.9102565635 median 1.99488656 all 1.91,1.995,2.069
+PAIR 3 new esr dk cpu 2000 2 3
+LATTICE esr model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 747
+CHECK alive 2000 of 2000 sum|x| 0.007394309598518159
+RESULT esr drift_kick cpu Float64 npart 2000 turns 2 per-turn min 1.8292772185 median 1.916717026 all 1.829,1.917,1.944
+PAIR 3 base esr exact cpu 2000 2 3
+LATTICE esr model exact compiled CompositeLine exact-bend bodies 747 drift-kick bodies 0
+CHECK alive 2000 of 2000 sum|x| 0.0073943095919637835
+RESULT esr exact cpu Float64 npart 2000 turns 2 per-turn min 1.4023345435 median 1.476271408 all 1.402,1.476,1.476
+PAIR 3 new esr exact cpu 2000 2 3
+LATTICE esr model exact compiled CompositeLine exact-bend bodies 747 drift-kick bodies 0
+CHECK alive 2000 of 2000 sum|x| 0.0073943095919637245
+RESULT esr exact cpu Float64 npart 2000 turns 2 per-turn min 1.398274694 median 1.463008518 all 1.398,1.463,1.464
+COST CPU DONE

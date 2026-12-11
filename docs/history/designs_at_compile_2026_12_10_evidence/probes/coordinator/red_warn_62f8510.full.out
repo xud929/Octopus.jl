@@ -1,0 +1,251 @@
+Precompiling packages...
+  37798.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+Precompiling packages...
+   7443.2 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d) (elements_tracking.jl) ===
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Test Failed at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:22
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:22 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23
+  Test threw exception
+  Expression: (w[1]).kwargs[:nst_needed] == need && isapprox((w[1]).kwargs[:q], q; rtol = 0.01)
+  BoundsError: attempt to access 0-element Vector{LogRecord} at index [1]
+  Stacktrace:
+   [1] throw_boundserror(A::Vector{LogRecord}, I::Tuple{Int64})
+     @ Base ./essentials.jl:15
+   [2] getindex(A::Vector{LogRecord}, i::Int64)
+     @ Base ./essentials.jl:919
+   [3] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24
+  Test threw exception
+  Expression: occursin("nst >= $(need)", string((w[1]).message)) && occursin("bend_model = :exact", string((w[1]).message))
+  BoundsError: attempt to access 0-element Vector{LogRecord} at index [1]
+  Stacktrace:
+   [1] throw_boundserror(A::Vector{LogRecord}, I::Tuple{Int64})
+     @ Base ./essentials.jl:15
+   [2] getindex(A::Vector{LogRecord}, i::Int64)
+     @ Base ./essentials.jl:919
+   [3] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Test Failed at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:22
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:22 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23
+  Test threw exception
+  Expression: (w[1]).kwargs[:nst_needed] == need && isapprox((w[1]).kwargs[:q], q; rtol = 0.01)
+  BoundsError: attempt to access 0-element Vector{LogRecord} at index [1]
+  Stacktrace:
+   [1] throw_boundserror(A::Vector{LogRecord}, I::Tuple{Int64})
+     @ Base ./essentials.jl:15
+   [2] getindex(A::Vector{LogRecord}, i::Int64)
+     @ Base ./essentials.jl:919
+   [3] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24
+  Test threw exception
+  Expression: occursin("nst >= $(need)", string((w[1]).message)) && occursin("bend_model = :exact", string((w[1]).message))
+  BoundsError: attempt to access 0-element Vector{LogRecord} at index [1]
+  Stacktrace:
+   [1] throw_boundserror(A::Vector{LogRecord}, I::Tuple{Int64})
+     @ Base ./essentials.jl:15
+   [2] getindex(A::Vector{LogRecord}, i::Int64)
+     @ Base ./essentials.jl:919
+   [3] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Test Failed at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:22
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:22 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23
+  Test threw exception
+  Expression: (w[1]).kwargs[:nst_needed] == need && isapprox((w[1]).kwargs[:q], q; rtol = 0.01)
+  BoundsError: attempt to access 0-element Vector{LogRecord} at index [1]
+  Stacktrace:
+   [1] throw_boundserror(A::Vector{LogRecord}, I::Tuple{Int64})
+     @ Base ./essentials.jl:15
+   [2] getindex(A::Vector{LogRecord}, i::Int64)
+     @ Base ./essentials.jl:919
+   [3] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24
+  Test threw exception
+  Expression: occursin("nst >= $(need)", string((w[1]).message)) && occursin("bend_model = :exact", string((w[1]).message))
+  BoundsError: attempt to access 0-element Vector{LogRecord} at index [1]
+  Stacktrace:
+   [1] throw_boundserror(A::Vector{LogRecord}, I::Tuple{Int64})
+     @ Base ./essentials.jl:15
+   [2] getindex(A::Vector{LogRecord}, i::Int64)
+     @ Base ./essentials.jl:919
+   [3] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Test Failed at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:22
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:22 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23
+  Test threw exception
+  Expression: (w[1]).kwargs[:nst_needed] == need && isapprox((w[1]).kwargs[:q], q; rtol = 0.01)
+  BoundsError: attempt to access 0-element Vector{LogRecord} at index [1]
+  Stacktrace:
+   [1] throw_boundserror(A::Vector{LogRecord}, I::Tuple{Int64})
+     @ Base ./essentials.jl:15
+   [2] getindex(A::Vector{LogRecord}, i::Int64)
+     @ Base ./essentials.jl:919
+   [3] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:23 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24
+  Test threw exception
+  Expression: occursin("nst >= $(need)", string((w[1]).message)) && occursin("bend_model = :exact", string((w[1]).message))
+  BoundsError: attempt to access 0-element Vector{LogRecord} at index [1]
+  Stacktrace:
+   [1] throw_boundserror(A::Vector{LogRecord}, I::Tuple{Int64})
+     @ Base ./essentials.jl:15
+   [2] getindex(A::Vector{LogRecord}, i::Int64)
+     @ Base ./essentials.jl:919
+   [3] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:24 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Test Failed at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:39
+  Expression: length(w) == 1 && (w[1]).kwargs[:nst_needed] == 2
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:39 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:1
+  Got exception outside of a @test
+  UndefVarError: `ForwardDiff` not defined in `Main`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [2] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [3] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:41 [inlined]
+   [4] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [5] top-level scope
+     @ /tmp/claude-octopus-s9d/CO/red/test/run_extracted_testsets.jl:125
+   [6] include(mod::Module, _path::String)
+     @ Base ./Base.jl:306
+   [7] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:317
+   [8] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                                                                                  | Pass  Fail  Error  Total  Time
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d) |   21     5      9     35  7.1s
+RNG of the outermost testset: Xoshiro(0x9bef16f114875811, 0x9ff32ea680da9ee5, 0xbe3bf29a6e1c1b3c, 0xbdc99f2a0386df8d, 0x6377ba0ed653d9c7)
+!!! block failed: An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d) -- Some tests did not pass: 21 passed, 5 failed, 9 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)

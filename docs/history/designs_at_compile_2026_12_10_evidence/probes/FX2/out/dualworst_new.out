@@ -1,0 +1,12 @@
+h -0.004726 b0 -0.009424 L 0.3: second derivatives' distance from the 256-bit element, of the largest: kernel forms 1.490e-12, wide 1.940e-16, exact forms in Float64 1.940e-16, 128-bit 1.940e-16
+   new       compile: dual 41.8 us, nested 94.6 us (fresh values)
+   exactf64  compile: dual 37.5 us, nested 42.9 us (fresh values)
+   big128    compile: dual 120.5 us, nested 243.8 us (fresh values)
+h 0.1 b0 0.1 L 1: second derivatives' distance from the 256-bit element, of the largest: kernel forms 4.220e-15, wide 6.921e-16, exact forms in Float64 6.921e-16, 128-bit 6.921e-16
+   new       compile: dual 40.5 us, nested 135.7 us (fresh values)
+   exactf64  compile: dual 41.9 us, nested 45.5 us (fresh values)
+   big128    compile: dual 183.7 us, nested 389.5 us (fresh values)
+h 0.18 b0 0.18 L 1.1: second derivatives' distance from the 256-bit element, of the largest: kernel forms 6.775e-16, wide 2.628e-16, exact forms in Float64 2.628e-16, 128-bit 2.628e-16
+   new       compile: dual 40.9 us, nested 140.8 us (fresh values)
+   exactf64  compile: dual 41.2 us, nested 47.2 us (fresh values)
+   big128    compile: dual 177.3 us, nested 409.8 us (fresh values)

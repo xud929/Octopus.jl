@@ -1,0 +1,55 @@
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, kick gradient on the design g = 0.6400000000000001, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.512 per body step exceeds 0.25, where the Forest-Ruth integrator leaves its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= 2 (q = 0.064), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.8
+│   nst = 1
+│   q = 0.5120000000000001
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aee1cf8740151e1cf/src/elements/lattice_magnets.jl:2724
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, kick gradient on the design g = 1.0, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 1.0 per body step exceeds 0.25, where the Forest-Ruth integrator leaves its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= 2 (q = 0.125), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.0
+│   nst = 1
+│   q = 1.0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aee1cf8740151e1cf/src/elements/lattice_magnets.jl:2724
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, kick gradient on the design g = 1.74, nst = 2, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.261 per body step exceeds 0.25, where the Forest-Ruth integrator leaves its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= 3 (q = 0.0773), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   nst = 2
+│   q = 0.261
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aee1cf8740151e1cf/src/elements/lattice_magnets.jl:2724
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, kick gradient on the design g = 0.6599999999999999, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.396 per body step exceeds 0.25, where the Forest-Ruth integrator leaves its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= 2 (q = 0.0495), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.6
+│   nst = 1
+│   q = 0.39599999999999996
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aee1cf8740151e1cf/src/elements/lattice_magnets.jl:2724
+┌ Warning: ElementSpec{:multipole} (L = 1.0, h = 1.0, kick gradient on the design g = 2.0, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 2.0 per body step exceeds 0.25, where the Forest-Ruth integrator leaves its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= 2 (q = 0.25), or bend_model = :exact.
+│   kind = :multipole
+│   L = 1.0
+│   h = 1.0
+│   nst = 1
+│   q = 2.0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aee1cf8740151e1cf/src/elements/lattice_magnets.jl:2724
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: ForwardDiff differentiates the lattice (lattice_machine.jl) ===
+Test Summary:                          | Pass  Total   Time
+ForwardDiff differentiates the lattice |   15     15  35.8s
+=== extracted: An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d) (elements_tracking.jl) ===
+Test Summary:                                                                                                                  | Pass  Total  Time
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d) |   35     35  3.9s
+=== extracted: A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                            | Pass  Total   Time
+A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) |  270    270  16.4s
+=== extracted run finished; failed blocks: 0 ===
+exit 0

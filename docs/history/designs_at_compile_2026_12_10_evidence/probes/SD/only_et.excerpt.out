@@ -1,0 +1,433 @@
+     Testing Octopus
+      Status `/tmp/claude-octopus-s9d/SD/tmp/jl_uW9s5b/Project.toml`
+⌃ [79e6a3ab] Adapt v4.7.0
+⌃ [052768ef] CUDA v6.3.1
+  [7a1cc6ca] FFTW v1.10.0
+  [f6369f11] ForwardDiff v1.5.0
+⌃ [f67ccb44] HDF5 v0.17.3
+⌃ [033835bb] JLD2 v0.6.6
+  [da04e1cc] MPI v0.20.29
+  [5da4648a] NVTX v1.0.3
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9`
+⌃ [276daf66] SpecialFunctions v2.9.0
+  [0c5d862f] Symbolics v7.52.0
+⌃ [7cb0a576] MPICH_jll v5.0.1+0
+  [b77e0a4c] InteractiveUtils v1.11.0
+  [37e2e46d] LinearAlgebra v1.12.0
+  [56ddb016] Logging v1.11.0
+  [de0858da] Printf v1.11.0
+  [9a3f8284] Random v1.11.0
+  [ea8e919c] SHA v0.7.0
+  [fa267f1f] TOML v1.0.3
+  [8dfed614] Test v1.11.0
+      Status `/tmp/claude-octopus-s9d/SD/tmp/jl_uW9s5b/Manifest.toml`
+  [47edcb42] ADTypes v1.25.0
+  [621f4979] AbstractFFTs v1.5.0
+  [6e696c72] AbstractPlutoDingetjes v1.4.1
+  [1520ce14] AbstractTrees v0.4.5
+  [7d9f7c33] Accessors v0.1.46
+⌃ [79e6a3ab] Adapt v4.7.0
+  [ec485272] ArnoldiMethod v0.4.0
+  [4fba245c] ArrayInterface v7.31.0
+⌃ [a9b6321e] Atomix v1.1.3
+⌃ [ab4f0b2a] BFloat16s v0.6.1
+  [e2ed5e7c] Bijections v0.2.2
+⌅ [fa961155] CEnum v0.5.0
+⌃ [052768ef] CUDA v6.3.1
+⌅ [bd0ed864] CUDACore v6.3.1
+⌅ [9ec180c6] CUDATools v6.3.1
+⌃ [1af6417a] CUDA_Runtime_Discovery v2.1.1
+⌅ [9e67e8f6] CUPTI v6.3.1
+  [0b6fb165] ChunkCodecCore v1.0.2
+  [4c0bbee4] ChunkCodecLibZlib v1.1.0
+  [55437552] ChunkCodecLibZstd v1.0.0
+⌅ [861a8166] Combinatorics v1.0.2
+  [bbf7d656] CommonSubexpressions v0.3.1
+  [f70d9fcc] CommonWorldInvalidations v1.2.2
+  [34da2185] Compat v4.18.1
+⌅ [9db33cc3] CompilerCaching v0.5.0
+  [b152e2b5] CompositeTypes v0.1.4
+  [a33af91c] CompositionsBase v0.1.2
+  [187b0558] ConstructionBase v1.6.1
+  [a8cc5b0e] Crayons v4.2.0
+  [9a962f9c] DataAPI v1.16.0
+  [864edb3b] DataStructures v0.19.7
+  [e2d170a0] DataValueInterfaces v1.0.0
+  [163ba53b] DiffResults v1.1.0
+  [b552c78f] DiffRules v1.18.1
+⌅ [ffbed154] DocStringExtensions v0.9.5
+  [5b8099bc] DomainSets v0.8.3
+⌅ [7c1d4256] DynamicPolynomials v0.6.8
+  [4e289a0a] EnumX v1.0.7
+  [e2ba6199] ExprTools v0.1.11
+  [55351af7] ExproniconLite v0.10.16
+  [7a1cc6ca] FFTW v1.10.0
+  [5789e2e9] FileIO v1.20.0
+  [f6369f11] ForwardDiff v1.5.0
+  [a85aefff] FunctionMaps v0.1.2
+⌅ [0c68f7d7] GPUArrays v11.5.14
+⌅ [46192b85] GPUArraysCore v0.2.0
+⌃ [61eb1bfa] GPUCompiler v2.5.3
+⌃ [096a3bc2] GPUToolbox v3.0.0
+  [86223c79] Graphs v1.15.0
+⌃ [f67ccb44] HDF5 v0.17.3
+  [076d061b] HashArrayMappedTries v0.2.0
+  [d25df0c9] Inflate v0.1.5
+  [18e54dd8] IntegerMathUtils v0.1.4
+  [8197267c] IntervalSets v0.7.15
+  [3587e190] InverseFunctions v0.1.18
+⌃ [92d709cd] IrrationalConstants v0.2.6
+  [82899510] IteratorInterfaceExtensions v1.0.0
+⌃ [033835bb] JLD2 v0.6.6
+  [692b3bcd] JLLWrappers v1.8.0
+  [ae98c720] Jieko v0.2.1
+⌅ [63c18a36] KernelAbstractions v0.9.42
+⌅ [929cbde3] LLVM v9.13.1
+  [8b046642] LLVMLoopInfo v1.0.0
+  [11f193de] LMDB v3.0.1
+  [b964fa9f] LaTeXStrings v1.4.1
+⌃ [2ab3a3ac] LogExpFunctions v1.0.1
+  [da04e1cc] MPI v0.20.29
+  [3da0fdf6] MPIPreferences v0.1.12
+⌃ [1914dd2f] MacroTools v0.5.16
+  [2e0e35c7] Moshi v0.3.13
+⌅ [102ac46a] MultivariatePolynomials v0.5.20
+  [d8a4904e] MutableArithmetics v1.9.5
+⌅ [611af6d1] NVML v6.3.1
+  [5da4648a] NVTX v1.0.3
+  [77ba4419] NaNMath v1.1.5
+  [badbaa64] Octopus v0.1.0 `/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9`
+⌃ [bac558e1] OrderedCollections v2.0.1
+  [eebad327] PkgVersion v0.3.4
+⌃ [aea7be01] PrecompileTools v1.3.4
+⌃ [21216c6a] Preferences v1.5.2
+⌃ [08abe8d2] PrettyTables v3.4.8
+  [27ebfcd6] Primes v0.5.7
+  [74087812] Random123 v1.7.1
+  [e6cf234a] RandomNumbers v1.6.0
+  [988b38a3] ReadOnlyArrays v0.2.0
+  [3cdcf5f2] RecipesBase v1.4.0
+  [189a3867] Reexport v1.2.2
+  [ae029012] Requires v1.3.1
+  [7e49a35a] RuntimeGeneratedFunctions v0.5.27
+  [431bcebd] SciMLPublic v1.3.0
+  [7e506255] ScopedValues v1.6.2
+  [6c6a2e73] Scratch v1.3.0
+  [efcf1570] Setfield v1.2.0
+  [699a6c99] SimpleTraits v0.9.6
+⌃ [276daf66] SpecialFunctions v2.9.0
+⌅ [0c0c59c1] StarAlgebras v0.3.1
+⌃ [90137ffa] StaticArrays v1.9.20
+... (excerpt: lines naming a failure or a verdict) ...
+Test Summary:                                                                                                                 | Pass  Total  Time
+=== PARALLEL GATE: 2 suite files, at most 8 workers at a time, lane=full ===
+  order (slowest first, measured cuda minutes): elements_tracking.jl 15.3, core.jl 4.3
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 1153885)
+PARALLEL GATE [0.0 min]: started core.jl (pid 1153888)
+PARALLEL GATE [5.7 min]: core.jl ended: ok (exit 0) after 5.7 min
+PARALLEL GATE [10.0 min]: running elements_tracking.jl for 10.0 min, in "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form"
+PARALLEL GATE [20.0 min]: running elements_tracking.jl for 20.0 min, in "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule"
+PARALLEL GATE [27.1 min]: elements_tracking.jl ended: failed (exit 1) after 27.1 min
+Test Summary:        | Pass  Total  Time
+Test Summary:          | Pass  Total     Time
+Test Summary:                                 | Pass  Total  Time
+Test Summary:                                           | Pass  Total  Time
+Test Summary:              | Pass  Total  Time
+Test Summary:                                | Pass  Total  Time
+Test Summary:                                              | Pass  Total   Time
+Test Summary:                                                         | Pass  Total  Time
+Test Summary:                                                | Pass  Total  Time
+Test Summary:                                                                                                       | Pass  Total  Time
+Test Summary:                                                                                 | Pass  Total  Time
+Test Summary:                                                                       | Pass  Total  Time
+Test Summary:                                                                                      | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total  Time
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                 | Pass  Total   Time
+Test Summary:                             | Pass  Total  Time
+Test Summary:                                                                      | Pass  Total  Time
+Test Summary:                                                  | Pass  Total  Time
+Test Summary:                                            | Pass  Total  Time
+Test Summary:                        | Pass  Total  Time
+Test Summary:                                                                                                                | Pass  Total   Time
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  14.0s
+Test Summary:                                                                                                | Pass  Total  Time
+Test Summary:                                                                              | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+Test Summary:                                | Pass  Total  Time
+Test Summary:                            | Pass  Total  Time
+Test Summary:           | Pass  Total   Time
+Test Summary:                                            | Pass  Total   Time
+Test Summary:                                                       | Pass  Total  Time
+Test Summary:                                             | Pass  Total  Time
+Test Summary:                                                   | Pass  Total  Time
+Test Summary:                                         | Pass  Total  Time
+Test Summary:                              | Pass  Total  Time
+Test Summary:                                       | Pass  Total   Time
+Test Summary:                                  | Pass  Total  Time
+Test Summary:                      | Pass  Total  Time
+Test Summary:                  | Pass  Total  Time
+Test Summary:                                       | Pass  Total  Time
+Test Summary:                                          | Pass  Total  Time
+Test Summary:                                                          | Pass  Total  Time
+Test Summary:                                                                                                     | Pass  Total   Time
+Test Summary:                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                             | Pass  Total  Time
+Test Summary:                               | Pass  Total  Time
+Test Summary:                                                                                                     | Pass  Total  Time
+Test Summary:                                                                                                                                                                                     | Pass  Total   Time
+Test Summary:                                                                                                                                                                                                     | Pass  Total     Time
+The :thin_strong_beam kind is the Gaussian strong beam's stored kernel only: a standalone one is refused by name on every route into a line or a task, and it round-trips as the kernel (owner ruling 2026-12-05) |   34     34  2m30.8s
+Test Summary:                                                                                                                                          | Pass  Total  Time
+┌ Warning: ElementSpec{:thin_strong_beam}: unknown parameter(s) stored as descriptive metadata only — if one is a typo of a physics parameter, it is NOT being tracked. Deliberate metadata can use set_param! to stay silent.
+Test Summary:                                                                                                                  | Pass  Total  Time
+Test Summary:                                                                                                                       | Pass  Total   Time
+Test Summary:                       | Pass  Total  Time
+Test Summary:   | Pass  Total   Time
+Test Summary:                  | Pass  Total  Time
+Test Summary:                    | Pass  Total  Time
+Test Summary:     | Pass  Total  Time
+Test Summary:                                                                                        | Pass  Total  Time
+An invalid misalign_convention is refused by name on every route, with or without an alignment error |  111    111  8.5s
+Test Summary:                                                                                                            | Pass  Total   Time
+Test Summary:                                                       | Pass  Total   Time
+Test Summary:                                                         | Pass  Total   Time
+Test Summary:                                        | Pass  Total  Time
+Test Summary:                                                                          | Pass  Total  Time
+Test Summary:                                              | Pass  Total  Time
+Test Summary:                   | Pass  Total  Time
+Test Summary:                                                          | Pass  Total  Time
+Test Summary:                                                                                                                                         | Pass  Total     Time
+Test Summary:                                                           | Pass  Total   Time
+cross-backend rounding classes of the registry examples (u ulp, b bitwise, - untouched):
+cross-backend measurement in Float64, the first n of 10000 particles for n in [400, 1024, 2000, 10000], CPU against CUDA at each class's turns (the worst count and turn: measured B or ulps of scale / declared):
+    sbend, SAD soft edge at its smallest measured extentx=2.0/u px=2.0/u y=2.31/u py=8.0/u z=1.0/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step] at t=3 n=10000
+    sbend, SAD soft edge below its smallest measured extentx=2.0/u px=2.0/u y=2.06/u py=6.0/u z=1.0/u pz=B/-  bound=65536 turns=3 UNMEASURED [a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    sbend, SAD soft edge at its largest measured extentx=1.0/u px=2.0/u y=1.0/u py=0.5/u z=0.06/u pz=B/-  bound=128 turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step] at t=1 n=400
+    sbend, SAD soft edge beyond its largest measured extentx=2.0/u px=1.0/u y=1.0/u py=0.5/u z=0.25/u pz=B/-  bound=65536 turns=3 UNMEASURED [a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime] at t=1 n=400  NOT JUDGED
+    sbend quarter turn with pole faces              x=16973.0/u px=4605.0/u y=2.5/u py=11.5/u z=123.0/u pz=B/-  bound=65536 turns=3 UNMEASURED [a curved body turning a quarter turn or more per body step, with pole faces: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    sbend beyond the half-turn edge                 x=15990.0/u px=66.5/u y=1.0/u py=1.0/u z=1.0/u pz=B/-  bound=65536 turns=3 UNMEASURED [a curved body turning more than 3.14 rad per body step: outside every measured regime] at t=2 n=1024  NOT JUDGED
+    sbend fringes, faces beyond the 0.5 rad edge    x=3.0/u px=3.0/u y=3.0/u py=5.0/u z=1.0/u pz=B/-  bound=1048576 turns=3 UNMEASURED [a magnet with pole-face angles beyond 0.5 rad: outside every measured regime] at t=1 n=10000  NOT JUDGED
+    bend of angle 1e-9, a pole face beyond the 0.5 rad edgex=4.0/u px=B/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=1048576 turns=3 UNMEASURED [a magnet with pole-face angles beyond 0.5 rad: outside every measured regime] at t=2 n=10000  NOT JUDGED
+    drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)x=66.0/u px=390.31/u y=9.0/u py=8.0/u z=3.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its fr
+    drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per stepx=8.5/u px=8.0/u y=68.62/u py=118.0/u z=4.0/u pz=B/-  bound=65536 turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=1 n=10000  NOT JUDGED
+    drift-kick body under Forest-Ruth with a sextupole k2 5x=13.0/u px=5.0/u y=2.0/u py=4.0/u z=3.0/u pz=B/-  bound=65536 turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edgex=13.0/u px=21.0/u y=2.0/u py=1.0/u z=3.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squa
+    drift-kick body under Forest-Ruth, k1 0.3, nst 3x=31.5/u px=56.5/u y=3.0/u py=4.0/u z=2.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turni
+    drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)x=572.75/u px=4816.0/u y=7.0/u py=12.0/u z=19.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradie
+    drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edgex=25.0/u px=57.0/u y=2.5/u py=29.0/u z=168.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times t
+    drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edgex=24.0/u px=53.0/u y=2.5/u py=27.0/u z=184.0/u pz=B/-  bound=65536 turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edgex=13.0/u px=55.0/u y=5.0/u py=5.0/u z=35.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step sq
+    drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edgex=16.0/u px=57.0/u y=5.0/u py=4.0/u z=46.0/u pz=B/-  bound=65536 turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    drift-kick body under Forest-Ruth, its step focusing at the edge 1x=17.0/u px=131.0/u y=6.0/u py=5.0/u z=3.0/u pz=B/-  bound=32768 turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1
+    drift-kick body under Forest-Ruth, its step focusing beyond the edge 1x=19.0/u px=130.0/u y=6.0/u py=5.0/u z=3.0/u pz=B/-  bound=65536 turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    solenoid beyond the 3.14 rad per step edge      x=13.5/u px=86.5/u y=13.0/u py=165.0/u z=B/u pz=B/-  bound=1024 turns=3 UNMEASURED [a solenoid turning more than 3.14 rad per body step: outside every measured regime] at t=3 n=400  NOT JUDGED
+    thin crab beyond the harmonic edge              x=B/- px=2.0/u y=B/- py=B/u z=B/- pz=1.0/u  bound=16 turns=3 UNMEASURED [a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime] at t=1 n=2000  NOT JUDGED
+    thin crab beyond the strength edge              x=B/- px=2.0/u y=B/- py=B/u z=B/- pz=B/u  bound=16 turns=3 UNMEASURED [a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime] at t=1 n=1024  NOT JUDGED
+    patch beyond the angle edge                     x=1.0/u px=3.0/u y=B/u py=B/u z=B/u pz=B/-  bound=32 turns=3 UNMEASURED [a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime] at t=1 n=10000  NOT JUDGED
+    patch beyond the offset edge                    x=2.0/u px=B/u y=3.0/u py=B/u z=B/u pz=B/-  bound=32 turns=3 UNMEASURED [a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime] at t=3 n=400  NOT JUDGED
+    xy coupling beyond the edge                     x=B/u px=2.0/u y=B/u py=B/u z=B/- pz=B/-  bound=16 turns=3 UNMEASURED [an x-y coupling map with a coefficient beyond 0.5: outside every measured regime] at t=3 n=400  NOT JUDGED
+    lorentz boost beyond the 0.05 rad edge          x=2.0/u px=B/u y=B/u py=B/b z=B/u pz=0.5/u  bound=65536 turns=3 UNMEASURED [a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime] at t=3 n=400  NOT JUDGED
+    inverse lorentz boost beyond the 0.05 rad edge  x=1.0/u px=B/u y=B/u py=B/b z=B/u pz=B/u  bound=65536 turns=3 UNMEASURED [an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime] at t=1 n=400  NOT JUDGED
+    marker y_pitch beyond the 10 mrad edge          x=B/u px=B/u y=B/u py=3583.0/u z=B/u pz=B/-  bound=32768 turns=3 UNMEASURED [a marker: the identity | a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime] at t=3 n=400  NOT JUDGED
+    line misaligned                                 x=2.0/u px=2.0/u y=5.0/u py=3.0/u z=B/u pz=B/-  bound=32 turns=3 [a straight drift: no field and no pole face | a straight magnet without a pole face | the measured line "line misaligned" | a transverse translation up to 0.0001 m] at t=2 n=1024
+    lattice cell FODO                               x=15.0/u px=14.5/u y=20.0/u py=13.0/u z=B/u pz=B/-  bound=128 turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | the measured line "lattice cell FODO"] at t=3 n=10000
+    lattice cell FODO+sext                          x=9.0/u px=22.0/u y=44.0/u py=14.0/u z=B/u pz=B/-  bound=256 turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | the measured line "lattice cell FODO+sext"] at t=3 n=10000
+    lattice cell DBA                                x=13.0/u px=235.0/u y=25.0/u py=11.0/u z=2.0/u pz=B/-  bound=1024 turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell DBA"] at t=2 n=10000
+    lattice cell DBA+sext                           x=16.0/u px=141.0/u y=27.5/u py=10.5/u z=2.0/u pz=B/-  bound=1024 turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell DBA+sext"] at t=2 n=10000
+    lattice cell TBA                                x=13.0/u px=115.0/u y=48.62/u py=11.0/u z=2.0/u pz=B/-  bound=512 turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell TBA"] at t=2 n=2000
+    lattice cell TBA+sext                           x=20.0/u px=38.0/u y=15.0/u py=55.0/u z=2.0/u pz=B/-  bound=256 turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell TBA+sext"] at t=3 n=1024
+    a round strong beam between drifts (cuda.jl sub-line)x=2.0/u px=2.0/u y=4.0/u py=2.0/u z=B/u pz=0.0/u  bound=16 turns=3 [a straight drift: no field and no pole face | a beam round at every point the kernel evaluates, one slice | the measured line "a round strong beam between drifts (cuda.jl sub-line)"] at t=2 n=10000
+    an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)x=155.0/u px=133.0/u y=306.81/u py=914.78/u z=B/u pz=B/u  bound=4096 turns=3 [a straight drift: no field and no pole face | a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | the measured line "an elliptic strong beam between drifts,
+    two strong beams in one misaligned line (cuda.jl attribution)x=186.0/u px=234.0/u y=1133.2/u py=1427.23/u z=0.25/u pz=1.0/u  bound=8192 turns=3 [a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a straight drift: no field and no pole face | the measured line "two strong beams in one misaligned line (
+    the backend-consistency script's composed line  x=537.0/u px=427.0/u y=263.0/u py=139.0/u z=440.0/u pz=28.0/u  bound=4096 turns=3 [a matrix with a row other than its coordinate's unit row | a Linear6D with particle tunes | crab dispersion with a zeta set | momentum dispersion with an eta set | an x-y coupling map with coefficients up to 0.5 | a Lorentz boost at a half crossing angle up to 0.03
+    thin lens k1l 100 then a 1 cm drift (R1-1)      x=2.0/u px=768.0/u y=2.0/u py=2.0/u z=0.5/u pz=B/-  bound=16 turns=3 UNMEASURED [thin content from the sextupole order up, or normal and skew at one order | a straight drift: no field and no pole face | a line of 2 members, 2 of the ulp class, that no table row measures: outside every measured regime] at t=3 n=400  NOT JUDGED
+    thin lens -100 with skew, then an exact +100 lens (R1-7)x=B/- px=768.0/u y=B/- py=768.0/u z=B/- pz=B/-  bound=16 turns=3 UNMEASURED [thin content from the sextupole order up, or normal and skew at one order | thin dipole or quadrupole content, normal or skew at each order, and steering | a line of 2 members, 1 of the ulp class, that no table row measures: outside every measured regime] at t=3
+    sextupole translated beyond the 0.01 m edge     x=256.0/u px=2.0/u y=B/u py=B/u z=B/u pz=B/-  bound=64 turns=3 UNMEASURED [a straight magnet without a pole face | a transverse translation beyond 0.01 m: outside every measured regime] at t=1 n=10000  NOT JUDGED
+    pitched sextupole at x_offset 1 cm              x=256.0/u px=40.0/u y=B/u py=B/u z=0.06/u pz=B/-  bound=2048 turns=3 UNMEASURED [a straight magnet without a pole face | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad | a transverse translation beyond 0.01 m: outside every measured regime] at t=1 n=400  NOT JUDGED
+cross-backend measurement in Float32, the first n of 10000 particles for n in [400, 1024, 2000, 10000], CPU against CUDA at each class's turns (the worst count and turn: measured B or ulps of scale / declared):
+    sbend, SAD soft edge at its smallest measured extentx=2.0/u px=1.0/u y=1.69/u py=6.0/u z=1.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step] at t=3 n=1024
+    sbend, SAD soft edge below its smallest measured extentx=2.0/u px=2.0/u y=3.75/u py=6.0/u z=1.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    sbend, SAD soft edge at its largest measured extentx=2.0/u px=1.0/u y=1.0/u py=0.5/u z=0.0/u pz=B/-  bound=128 (Float32) turns=3 [a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step] at t=1 n=1024
+    sbend, SAD soft edge beyond its largest measured extentx=1.0/u px=2.0/u y=1.0/u py=0.5/u z=0.03/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime] at t=1 n=1024  NOT JUDGED
+    sbend quarter turn with pole faces              x=14612.49/u px=4605.0/u y=2.5/u py=8.75/u z=124.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a curved body turning a quarter turn or more per body step, with pole faces: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    sbend beyond the half-turn edge                 x=13083.0/u px=108.0/u y=2.0/u py=1.0/u z=1.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a curved body turning more than 3.14 rad per body step: outside every measured regime] at t=2 n=10000  NOT JUDGED
+    sbend fringes, faces beyond the 0.5 rad edge    x=5.0/u px=3.0/u y=6.0/u py=3.0/u z=2.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a magnet with pole-face angles beyond 0.5 rad: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    bend of angle 1e-9, a pole face beyond the 0.5 rad edgex=4.0/u px=B/u y=2.0/u py=B/u z=1.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a magnet with pole-face angles beyond 0.5 rad: outside every measured regime] at t=2 n=400  NOT JUDGED
+    drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)x=57.0/u px=413.0/u y=10.0/u py=9.0/u z=2.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1
+    drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per stepx=8.0/u px=7.5/u y=79.44/u py=120.0/u z=3.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=1 n=10000  NOT JUDGED
+    drift-kick body under Forest-Ruth with a sextupole k2 5x=20.0/u px=5.5/u y=2.0/u py=2.5/u z=3.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edgex=10.0/u px=22.0/u y=2.0/u py=1.0/u z=2.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the
+    drift-kick body under Forest-Ruth, k1 0.3, nst 3x=38.0/u px=55.0/u y=2.5/u py=4.0/u z=1.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its f
+    drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)x=583.0/u px=5053.0/u y=6.0/u py=11.0/u z=14.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's
+    drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edgex=22.0/u px=52.0/u y=2.0/u py=30.0/u z=160.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradie
+    drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edgex=22.0/u px=50.0/u y=3.0/u py=28.0/u z=148.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edgex=16.0/u px=61.0/u y=4.0/u py=3.0/u z=38.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times t
+    drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edgex=14.0/u px=55.0/u y=4.0/u py=3.5/u z=47.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    drift-kick body under Forest-Ruth, its step focusing at the edge 1x=17.0/u px=120.0/u y=5.0/u py=5.0/u z=4.0/u pz=B/-  bound=32768 (Float32) turns=3 [a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step square
+    drift-kick body under Forest-Ruth, its step focusing beyond the edge 1x=21.0/u px=130.0/u y=6.0/u py=5.0/u z=4.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    solenoid beyond the 3.14 rad per step edge      x=1.0/u px=35.12/u y=1.0/u py=12.0/u z=B/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a solenoid turning more than 3.14 rad per body step: outside every measured regime] at t=3 n=2000  NOT JUDGED
+    thin crab beyond the harmonic edge              x=B/- px=2.0/u y=B/- py=B/u z=B/- pz=1.0/u  bound=none (Float32) turns=3 UNMEASURED [a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime] at t=1 n=1024  NOT JUDGED
+    thin crab beyond the strength edge              x=B/- px=B/u y=B/- py=B/u z=B/- pz=0.06/u  bound=none (Float32) turns=3 UNMEASURED [a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    patch beyond the angle edge                     x=1.0/u px=2.0/u y=B/u py=B/u z=B/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime] at t=2 n=400  NOT JUDGED
+    patch beyond the offset edge                    x=2.0/u px=B/u y=3.0/u py=B/u z=B/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime] at t=3 n=400  NOT JUDGED
+    xy coupling beyond the edge                     x=B/u px=2.0/u y=B/u py=B/u z=B/- pz=B/-  bound=none (Float32) turns=3 UNMEASURED [an x-y coupling map with a coefficient beyond 0.5: outside every measured regime] at t=3 n=400  NOT JUDGED
+    lorentz boost beyond the 0.05 rad edge          x=2.0/u px=B/u y=B/u py=B/b z=B/u pz=0.5/u  bound=none (Float32) turns=3 UNMEASURED [a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime] at t=3 n=400  NOT JUDGED
+    inverse lorentz boost beyond the 0.05 rad edge  x=1.0/u px=B/u y=B/u py=B/b z=B/u pz=0.0/u  bound=none (Float32) turns=3 UNMEASURED [an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime] at t=1 n=400  NOT JUDGED
+    marker y_pitch beyond the 10 mrad edge          x=B/u px=B/u y=0.5/u py=3584.0/u z=3.0/u pz=B/-  bound=none (Float32) turns=3 UNMEASURED [a marker: the identity | a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime] at t=3 n=10000  NOT JUDGED
+    line misaligned                                 x=4.0/u px=3.0/u y=6.0/u py=4.0/u z=B/u pz=B/-  bound=32 (Float32) turns=3 [a straight drift: no field and no pole face | a straight magnet without a pole face | the measured line "line misaligned" | a transverse translation up to 0.0001 m] at t=3 n=10000
+    lattice cell FODO                               x=9.0/u px=12.5/u y=22.0/u py=14.0/u z=B/u pz=B/-  bound=128 (Float32) turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | the measured line "lattice cell FODO"] at t=3 n=10000
+    lattice cell FODO+sext                          x=11.0/u px=22.0/u y=48.0/u py=12.0/u z=B/u pz=B/-  bound=256 (Float32) turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | the measured line "lattice cell FODO+sext"] at t=3 n=10000
+    lattice cell DBA                                x=12.0/u px=259.0/u y=25.5/u py=9.0/u z=1.5/u pz=B/-  bound=2048 (Float32) turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell DBA"] at t=2 n=10000
+    lattice cell DBA+sext                           x=15.0/u px=139.0/u y=26.0/u py=9.5/u z=2.0/u pz=B/-  bound=1024 (Float32) turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell DBA+sext"] at t=2 n=10000
+    lattice cell TBA                                x=14.0/u px=97.0/u y=48.0/u py=11.0/u z=2.0/u pz=B/-  bound=512 (Float32) turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell TBA"] at t=2 n=10000
+    lattice cell TBA+sext                           x=22.5/u px=34.0/u y=15.0/u py=55.0/u z=2.0/u pz=B/-  bound=256 (Float32) turns=3 [a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell TBA+sext"] at t=3 n=1024
+    a round strong beam between drifts (cuda.jl sub-line)x=1.0/u px=3.0/u y=2.0/u py=2.5/u z=B/u pz=B/u  bound=16 (Float32) turns=3 [a straight drift: no field and no pole face | a beam round at every point the kernel evaluates, one slice | the measured line "a round strong beam between drifts (cuda.jl sub-line)"] at t=1 n=400
+    an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)x=4.0/u px=5.0/u y=14.0/u py=18.62/u z=B/u pz=0.02/u  bound=128 (Float32) turns=3 [a straight drift: no field and no pole face | a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | the measured line "an elliptic strong beam between dr
+    two strong beams in one misaligned line (cuda.jl attribution)x=8.0/u px=8.0/u y=29.62/u py=34.12/u z=B/u pz=0.5/u  bound=256 (Float32) turns=3 [a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a straight drift: no field and no pole face | the measured line "two strong beams in one misaligned line (c
+    the backend-consistency script's composed line  x=44.0/u px=35.0/u y=23.0/u py=15.0/u z=39.0/u pz=20.25/u  bound=256 (Float32) turns=3 [a matrix with a row other than its coordinate's unit row | a Linear6D with particle tunes | crab dispersion with a zeta set | momentum dispersion with an eta set | an x-y coupling map with coefficients up to 0.5 | a Lorentz boost at a half crossing angle up to
+    thin lens k1l 100 then a 1 cm drift (R1-1)      x=768.0/u px=1.0/u y=2.0/u py=1.0/u z=1.0/u pz=B/-  bound=16 (Float32) turns=3 UNMEASURED [thin content from the sextupole order up, or normal and skew at one order | a straight drift: no field and no pole face | a line of 2 members, 2 of the ulp class, that no table row measures: outside every measured regime] at t=1 n=10000  NOT JUDGED
+    thin lens -100 with skew, then an exact +100 lens (R1-7)x=B/- px=768.0/u y=B/- py=768.0/u z=B/- pz=B/-  bound=16 (Float32) turns=3 UNMEASURED [thin content from the sextupole order up, or normal and skew at one order | thin dipole or quadrupole content, normal or skew at each order, and steering | a line of 2 members, 1 of the ulp class, that no table row measures: outside every measured regim
+    sextupole translated beyond the 0.01 m edge     x=128.0/u px=2.0/u y=B/u py=B/u z=B/u pz=B/-  bound=64 (Float32) turns=3 UNMEASURED [a straight magnet without a pole face | a transverse translation beyond 0.01 m: outside every measured regime] at t=1 n=10000  NOT JUDGED
+    pitched sextupole at x_offset 1 cm              x=256.0/u px=40.0/u y=B/u py=0.03/u z=0.03/u pz=B/-  bound=32768 (Float32) turns=3 UNMEASURED [a straight magnet without a pole face | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad | a transverse translation beyond 0.01 m: outside every measured regime] at t=1 n=1024  NOT JUDGED
+Test Summary:                                                                                                                | Pass  Total      Time
+Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule | 1536   1536  11m49.0s
+Test Summary:                                                                                         | Pass  Total   Time
+Test Summary:                                                                                                               | Pass  Total  Time
+A measured line's key holds no concrete tuple of more than 32 members, so the keys of two precisions compare in linear time |    9      9  5.8s
+Test Summary:                                                                              | Pass  Total  Time
+A raw spec with only its required keys compiles with the schema's declared defaults (F-93) |   17     17  4.1s
+Test Summary:                                                                                | Pass  Total  Time
+Test Summary:                                                                                                                                                                   | Pass  Total  Time
+Test Summary:                                                                         | Pass  Total  Time
+The thin kinds refuse a key their shared runtime reads but they do not declare (F-92) |   56     56  1.1s
+Test Summary:                                                                                                          | Pass  Total  Time
+Test Summary:                                                                                                                         | Pass  Total  Time
+Linear6DSpec refuses the matrix and the optics form together, and the raw optics form reads its declared and partner defaults (F-165) |   13     13  0.7s
+Test Summary:                                                                           | Pass  Total  Time
+Test Summary:                                                                                                              | Pass  Total  Time
+Test Summary:                                                                                                        | Pass  Total   Time
+Test Summary:                                                                                                  | Pass  Total  Time
+Test Summary:                                                                                             | Pass  Total   Time
+... (the last 120 lines) ...
+Pole faces, the boosts' h and the chromatic drift are near their 256-bit results (plan step 8's rewrites) |   20     20  22.8s
+Test Summary:                                                                           | Pass  Total   Time
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) |   36     36  13.2s
+Test Summary:                                                                                                      | Pass  Total   Time
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK) |   33     33  13.3s
+Test Summary:                                                                   | Pass  Total  Time
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) |   16     16  0.7s
+Test Summary:                                                                                                                                   | Pass  Total   Time
+The drift-kick body under the Forest-Ruth integrator is held at its measured distance from its 256-bit result (plan step 9b fix unit FXR, R1-2) |   32     32  10.0s
+Test Summary:                                                                                                                                          | Pass  Total  Time
+The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5) |   35     35  2.5s
+Test Summary:                                                                                                      | Pass  Total   Time
+A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1) |  122    122  36.9s
+ERROR: LoadError: UndefVarError: `O` not defined in local scope
+Suggestion: check for an assignment to a local variable that shadows a global of the same name.
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/suite/elements_tracking.jl:6578
+ [2] include(mapexpr::Function, mod::Module, _path::String)
+   @ Base ./Base.jl:307
+ [3] pw_include(path::String, rep::PWReport; into::Module, keep_going::Bool, bracket::@NamedTuple{save::typeof(_suite_rng_save), restore::typeof(_suite_rng_restore)})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/parallel_driver.jl:382
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:431
+ [5] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [7] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/suite/elements_tracking.jl:6578
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:428
+┌ Info: PARALLEL GATE: a worker did not end cleanly
+│   file = "elements_tracking.jl"
+│   verdict = :failed
+│   exitcode = 1
+│   termsignal = 0
+│   stopped = false
+│   stop_reason = ""
+│   left_processes = false
+│   failed_in = "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)"
+│   ended_inside = ""
+│   log = "/tmp/claude-octopus-s9d/SD/tmp/octopus_parallel_gate_z4K0JM/01_elements_tracking/log.txt"
+└   run_dir = "/tmp/claude-octopus-s9d/SD/tmp/octopus_parallel_gate_z4K0JM"
+┌ Info: PARALLEL GATE: testset units not reported exactly once
+│   n = 54
+│   first_fifty =
+│    50-element Vector{String}:
+│     "not run: elements_tracking.j" ⋯ 54 bytes ⋯ "s not drifted from its twin\""
+│     "not run: elements_tracking.jl" ⋯ 30 bytes ⋯ "ng-beam kick differentiates\""
+│     ⋮
+└     "not run: elements_tracking.jl unit 95 \"Loss accounting reports itself\""
+ERROR: LoadError: Some tests did not pass: 8 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:449
+===== end of worker log: elements_tracking.jl =====
+
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 27.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.7 min    25     0     0      398       0        0       0
+  elements_tracking.jl        failed     27.1 min    63     0     1     6612       0        0       0
+      failed in: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)
+  testset units expected: 143; exactly-once violations: 54
+  run directory KEPT for diagnosis: /tmp/claude-octopus-s9d/SD/tmp/octopus_parallel_gate_z4K0JM
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:455
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+     Context: file = elements_tracking.jl
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:451
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:452 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:455 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:467
+  Expression: isempty(_PW.violations)
+   Evaluated: isempty(["not run: elements_tracking.jl unit 100 \"The near-round Gauss-Legendre reference has not drifted from its twin\"", "not run: elements_tracking.jl unit 101 \"The elliptical strong-beam kick differentiates\"", "not run: elements_tracking.jl unit 102 \"Wrapped stochastic elements keep their context, shared streams warn, unbound apertures cannot corrupt\"", "not run: elements_t
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:451
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/test/runtests.jl:467 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                         | Pass  Fail  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |    8     2     10  3.8s
+RNG of the outermost testset: Xoshiro(0xf96761226f517ede, 0xe2d6924f23c4856a, 0x4f78218d83ace696, 0xb5c6a27f982d26e7, 0x27b23150963ba05b)
+ERROR: Package Octopus errored during testing
+Stacktrace:
+  [1] pkgerror(msg::String)
+    @ Pkg.Types /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/Types.jl:68
+  [2] test(ctx::Pkg.Types.Context, pkgs::Vector{PackageSpec}; coverage::Bool, julia_args::Cmd, test_args::Cmd, test_fn::Nothing, force_latest_compatible_version::Bool, allow_earlier_backwards_compatible_versions::Bool, allow_reresolve::Bool)
+    @ Pkg.Operations /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/Operations.jl:2535
+  [3] test
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/Operations.jl:2384 [inlined]
+  [4] test(ctx::Pkg.Types.Context, pkgs::Vector{PackageSpec}; coverage::Bool, test_fn::Nothing, julia_args::Vector{String}, test_args::Vector{String}, force_latest_compatible_version::Bool, allow_earlier_backwards_compatible_versions::Bool, allow_reresolve::Bool, kwargs::@Kwargs{io::IOContext{IO}})
+    @ Pkg.API /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/API.jl:538
+  [5] test(pkgs::Vector{PackageSpec}; io::IOContext{IO}, kwargs::@Kwargs{test_args::Vector{String}, julia_args::Vector{String}})
+    @ Pkg.API /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/API.jl:169
+  [6] test(; name::Nothing, uuid::Nothing, version::Nothing, url::Nothing, rev::Nothing, path::Nothing, mode::PackageMode, subdir::Nothing, kwargs::@Kwargs{test_args::Vector{String}, julia_args::Vector{String}})
+    @ Pkg.API /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Pkg/src/API.jl:186
+  [7] top-level scope
+    @ none:1
+  [8] eval(m::Module, e::Any)
+    @ Core ./boot.jl:489
+  [9] exec_options(opts::Base.JLOptions)
+    @ Base ./client.jl:283
+ [10] _start()
+    @ Base ./client.jl:550

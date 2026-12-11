@@ -1,0 +1,283 @@
+angle 0.1 k1 -3.0 nst 1 BEND drift_kick q 0.299 |g|hstep^2 2.99 warn 1 dk dies 8 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 0.1 k1 -3.0 nst 2 BEND drift_kick q 0.0374 |g|hstep^2 0.748 warn 0 dk dies 4 exact dies 6
+angle 0.1 k1 -3.0 nst 3 BEND drift_kick q 0.0111 |g|hstep^2 0.332 warn 0 dk dies 5 exact dies 6
+angle 0.1 k1 -3.0 nst 4 BEND drift_kick q 0.00467 |g|hstep^2 0.187 warn 0 dk dies 5 exact dies 6
+angle 0.1 k1 -3.0 nst 6 BEND drift_kick q 0.00138 |g|hstep^2 0.0831 warn 0 dk dies 6 exact dies 6
+angle 0.1 k1 -1.0 nst 1 BEND drift_kick q 0.099 |g|hstep^2 0.99 warn 0 dk dies 6 exact dies 11
+angle 0.1 k1 -1.0 nst 2 BEND drift_kick q 0.0124 |g|hstep^2 0.248 warn 0 dk dies 8 exact dies 10
+angle 0.1 k1 -1.0 nst 3 BEND drift_kick q 0.00367 |g|hstep^2 0.11 warn 0 dk dies 10 exact dies 10
+angle 0.1 k1 -1.0 nst 4 BEND drift_kick q 0.00155 |g|hstep^2 0.0619 warn 0 dk dies 10 exact dies 10
+angle 0.1 k1 -1.0 nst 6 BEND drift_kick q 0.000458 |g|hstep^2 0.0275 warn 0 dk dies 10 exact dies 10
+angle 0.1 k1 -0.3 nst 1 BEND drift_kick q 0.029 |g|hstep^2 0.29 warn 0 dk dies 13 exact dies 19
+angle 0.1 k1 -0.3 nst 2 BEND drift_kick q 0.00362 |g|hstep^2 0.0725 warn 0 dk dies 17 exact dies 19
+angle 0.1 k1 -0.3 nst 3 BEND drift_kick q 0.00107 |g|hstep^2 0.0322 warn 0 dk dies 18 exact dies 19
+angle 0.1 k1 -0.3 nst 4 BEND drift_kick q 0.000453 |g|hstep^2 0.0181 warn 0 dk dies 18 exact dies 19
+angle 0.1 k1 -0.3 nst 6 BEND drift_kick q 0.000134 |g|hstep^2 0.00806 warn 0 dk dies 19 exact dies 19
+angle 0.1 k1 0.0 nst 1 BEND drift_kick q 0.001 |g|hstep^2 0.01 warn 0 dk dies 0 exact dies 0
+angle 0.1 k1 0.0 nst 2 BEND drift_kick q 0.000125 |g|hstep^2 0.0025 warn 0 dk dies 0 exact dies 0
+angle 0.1 k1 0.0 nst 3 BEND drift_kick q 3.7e-5 |g|hstep^2 0.00111 warn 0 dk dies 0 exact dies 0
+angle 0.1 k1 0.0 nst 4 BEND drift_kick q 1.56e-5 |g|hstep^2 0.000625 warn 0 dk dies 0 exact dies 0
+angle 0.1 k1 0.0 nst 6 BEND drift_kick q 4.63e-6 |g|hstep^2 0.000278 warn 0 dk dies 0 exact dies 0
+angle 0.1 k1 0.3 nst 1 BEND drift_kick q 0.031 |g|hstep^2 0.31 warn 0 dk dies 19 exact dies 19
+angle 0.1 k1 0.3 nst 2 BEND drift_kick q 0.00388 |g|hstep^2 0.0775 warn 0 dk dies 19 exact dies 19
+angle 0.1 k1 0.3 nst 3 BEND drift_kick q 0.00115 |g|hstep^2 0.0344 warn 0 dk dies 19 exact dies 19
+angle 0.1 k1 0.3 nst 4 BEND drift_kick q 0.000484 |g|hstep^2 0.0194 warn 0 dk dies 19 exact dies 19
+angle 0.1 k1 0.3 nst 6 BEND drift_kick q 0.000144 |g|hstep^2 0.00861 warn 0 dk dies 19 exact dies 19
+angle 0.1 k1 1.0 nst 1 BEND drift_kick q 0.101 |g|hstep^2 1.01 warn 0 dk dies 11 exact dies 11
+angle 0.1 k1 1.0 nst 2 BEND drift_kick q 0.0126 |g|hstep^2 0.252 warn 0 dk dies 10 exact dies 10
+angle 0.1 k1 1.0 nst 3 BEND drift_kick q 0.00374 |g|hstep^2 0.112 warn 0 dk dies 10 exact dies 10
+angle 0.1 k1 1.0 nst 4 BEND drift_kick q 0.00158 |g|hstep^2 0.0631 warn 0 dk dies 10 exact dies 10
+angle 0.1 k1 1.0 nst 6 BEND drift_kick q 0.000468 |g|hstep^2 0.0281 warn 0 dk dies 10 exact dies 10
+angle 0.1 k1 3.0 nst 1 BEND drift_kick q 0.301 |g|hstep^2 3.01 warn 1 dk dies 2 exact dies 8 WARNED-EXACT-ALSO-DEAD
+angle 0.1 k1 3.0 nst 2 BEND drift_kick q 0.0376 |g|hstep^2 0.752 warn 0 dk dies 6 exact dies 6
+angle 0.1 k1 3.0 nst 3 BEND drift_kick q 0.0111 |g|hstep^2 0.334 warn 0 dk dies 6 exact dies 6
+angle 0.1 k1 3.0 nst 4 BEND drift_kick q 0.0047 |g|hstep^2 0.188 warn 0 dk dies 6 exact dies 6
+angle 0.1 k1 3.0 nst 6 BEND drift_kick q 0.00139 |g|hstep^2 0.0836 warn 0 dk dies 6 exact dies 6
+angle 0.2 k1 -3.0 nst 1 BEND drift_kick q 0.592 |g|hstep^2 2.96 warn 1 dk dies 8 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 0.2 k1 -3.0 nst 2 BEND drift_kick q 0.074 |g|hstep^2 0.74 warn 0 dk dies 4 exact dies 6
+angle 0.2 k1 -3.0 nst 3 BEND drift_kick q 0.0219 |g|hstep^2 0.329 warn 0 dk dies 5 exact dies 6
+angle 0.2 k1 -3.0 nst 4 BEND drift_kick q 0.00925 |g|hstep^2 0.185 warn 0 dk dies 5 exact dies 6
+angle 0.2 k1 -3.0 nst 6 BEND drift_kick q 0.00274 |g|hstep^2 0.0822 warn 0 dk dies 6 exact dies 6
+angle 0.2 k1 -1.0 nst 1 BEND drift_kick q 0.192 |g|hstep^2 0.96 warn 0 dk dies 6 exact dies 11
+angle 0.2 k1 -1.0 nst 2 BEND drift_kick q 0.024 |g|hstep^2 0.24 warn 0 dk dies 8 exact dies 10
+angle 0.2 k1 -1.0 nst 3 BEND drift_kick q 0.00711 |g|hstep^2 0.107 warn 0 dk dies 9 exact dies 10
+angle 0.2 k1 -1.0 nst 4 BEND drift_kick q 0.003 |g|hstep^2 0.06 warn 0 dk dies 10 exact dies 10
+angle 0.2 k1 -1.0 nst 6 BEND drift_kick q 0.000889 |g|hstep^2 0.0267 warn 0 dk dies 10 exact dies 10
+angle 0.2 k1 -0.3 nst 1 BEND drift_kick q 0.052 |g|hstep^2 0.26 warn 0 dk dies 13 exact dies 20
+angle 0.2 k1 -0.3 nst 2 BEND drift_kick q 0.0065 |g|hstep^2 0.065 warn 0 dk dies 18 exact dies 20
+angle 0.2 k1 -0.3 nst 3 BEND drift_kick q 0.00193 |g|hstep^2 0.0289 warn 0 dk dies 19 exact dies 20
+angle 0.2 k1 -0.3 nst 4 BEND drift_kick q 0.000813 |g|hstep^2 0.0162 warn 0 dk dies 19 exact dies 20
+angle 0.2 k1 -0.3 nst 6 BEND drift_kick q 0.000241 |g|hstep^2 0.00722 warn 0 dk dies 19 exact dies 20
+angle 0.2 k1 0.0 nst 1 BEND drift_kick q 0.008 |g|hstep^2 0.04 warn 0 dk dies 0 exact dies 0
+angle 0.2 k1 0.0 nst 2 BEND drift_kick q 0.001 |g|hstep^2 0.01 warn 0 dk dies 0 exact dies 0
+angle 0.2 k1 0.0 nst 3 BEND drift_kick q 0.000296 |g|hstep^2 0.00444 warn 0 dk dies 0 exact dies 0
+angle 0.2 k1 0.0 nst 4 BEND drift_kick q 0.000125 |g|hstep^2 0.0025 warn 0 dk dies 0 exact dies 0
+angle 0.2 k1 0.0 nst 6 BEND drift_kick q 3.7e-5 |g|hstep^2 0.00111 warn 0 dk dies 0 exact dies 0
+angle 0.2 k1 0.3 nst 1 BEND drift_kick q 0.068 |g|hstep^2 0.34 warn 0 dk dies 19 exact dies 19
+angle 0.2 k1 0.3 nst 2 BEND drift_kick q 0.0085 |g|hstep^2 0.085 warn 0 dk dies 19 exact dies 19
+angle 0.2 k1 0.3 nst 3 BEND drift_kick q 0.00252 |g|hstep^2 0.0378 warn 0 dk dies 19 exact dies 19
+angle 0.2 k1 0.3 nst 4 BEND drift_kick q 0.00106 |g|hstep^2 0.0212 warn 0 dk dies 19 exact dies 19
+angle 0.2 k1 0.3 nst 6 BEND drift_kick q 0.000315 |g|hstep^2 0.00944 warn 0 dk dies 19 exact dies 19
+angle 0.2 k1 1.0 nst 1 BEND drift_kick q 0.208 |g|hstep^2 1.04 warn 0 dk dies 11 exact dies 11
+angle 0.2 k1 1.0 nst 2 BEND drift_kick q 0.026 |g|hstep^2 0.26 warn 0 dk dies 10 exact dies 10
+angle 0.2 k1 1.0 nst 3 BEND drift_kick q 0.0077 |g|hstep^2 0.116 warn 0 dk dies 10 exact dies 10
+angle 0.2 k1 1.0 nst 4 BEND drift_kick q 0.00325 |g|hstep^2 0.065 warn 0 dk dies 10 exact dies 10
+angle 0.2 k1 1.0 nst 6 BEND drift_kick q 0.000963 |g|hstep^2 0.0289 warn 0 dk dies 10 exact dies 10
+angle 0.2 k1 3.0 nst 1 BEND drift_kick q 0.608 |g|hstep^2 3.04 warn 1 dk dies 2 exact dies 8 WARNED-EXACT-ALSO-DEAD
+angle 0.2 k1 3.0 nst 2 BEND drift_kick q 0.076 |g|hstep^2 0.76 warn 0 dk dies 6 exact dies 6
+angle 0.2 k1 3.0 nst 3 BEND drift_kick q 0.0225 |g|hstep^2 0.338 warn 0 dk dies 6 exact dies 6
+angle 0.2 k1 3.0 nst 4 BEND drift_kick q 0.0095 |g|hstep^2 0.19 warn 0 dk dies 6 exact dies 6
+angle 0.2 k1 3.0 nst 6 BEND drift_kick q 0.00281 |g|hstep^2 0.0844 warn 0 dk dies 6 exact dies 6
+angle 0.3 k1 -3.0 nst 1 BEND drift_kick q 0.873 |g|hstep^2 2.91 warn 1 dk dies 7 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 0.3 k1 -3.0 nst 2 BEND drift_kick q 0.109 |g|hstep^2 0.728 warn 0 dk dies 4 exact dies 6
+angle 0.3 k1 -3.0 nst 3 BEND drift_kick q 0.0323 |g|hstep^2 0.323 warn 0 dk dies 5 exact dies 6
+angle 0.3 k1 -3.0 nst 4 BEND drift_kick q 0.0136 |g|hstep^2 0.182 warn 0 dk dies 5 exact dies 6
+angle 0.3 k1 -3.0 nst 6 BEND drift_kick q 0.00404 |g|hstep^2 0.0808 warn 0 dk dies 6 exact dies 6
+angle 0.3 k1 -1.0 nst 1 BEND drift_kick q 0.273 |g|hstep^2 0.91 warn 1 dk dies 5 exact dies 11 WARNED-EXACT-ALSO-DEAD
+angle 0.3 k1 -1.0 nst 2 BEND drift_kick q 0.0341 |g|hstep^2 0.228 warn 0 dk dies 8 exact dies 11
+angle 0.3 k1 -1.0 nst 3 BEND drift_kick q 0.0101 |g|hstep^2 0.101 warn 0 dk dies 9 exact dies 11
+angle 0.3 k1 -1.0 nst 4 BEND drift_kick q 0.00427 |g|hstep^2 0.0569 warn 0 dk dies 10 exact dies 11
+angle 0.3 k1 -1.0 nst 6 BEND drift_kick q 0.00126 |g|hstep^2 0.0253 warn 0 dk dies 10 exact dies 10
+angle 0.3 k1 -0.3 nst 1 BEND drift_kick q 0.063 |g|hstep^2 0.21 warn 0 dk dies 18 exact dies 22
+angle 0.3 k1 -0.3 nst 2 BEND drift_kick q 0.00788 |g|hstep^2 0.0525 warn 0 dk dies 28 exact dies 21
+angle 0.3 k1 -0.3 nst 3 BEND drift_kick q 0.00233 |g|hstep^2 0.0233 warn 0 dk dies 22 exact dies 21
+angle 0.3 k1 -0.3 nst 4 BEND drift_kick q 0.000984 |g|hstep^2 0.0131 warn 0 dk dies 22 exact dies 21
+angle 0.3 k1 -0.3 nst 6 BEND drift_kick q 0.000292 |g|hstep^2 0.00583 warn 0 dk dies 22 exact dies 21
+angle 0.3 k1 0.0 nst 1 BEND drift_kick q 0.027 |g|hstep^2 0.09 warn 0 dk dies 0 exact dies 0
+angle 0.3 k1 0.0 nst 2 BEND drift_kick q 0.00338 |g|hstep^2 0.0225 warn 0 dk dies 0 exact dies 0
+angle 0.3 k1 0.0 nst 3 BEND drift_kick q 0.001 |g|hstep^2 0.01 warn 0 dk dies 0 exact dies 0
+angle 0.3 k1 0.0 nst 4 BEND drift_kick q 0.000422 |g|hstep^2 0.00562 warn 0 dk dies 0 exact dies 0
+angle 0.3 k1 0.0 nst 6 BEND drift_kick q 0.000125 |g|hstep^2 0.0025 warn 0 dk dies 0 exact dies 0
+angle 0.3 k1 0.3 nst 1 BEND drift_kick q 0.117 |g|hstep^2 0.39 warn 0 dk dies 19 exact dies 19
+angle 0.3 k1 0.3 nst 2 BEND drift_kick q 0.0146 |g|hstep^2 0.0975 warn 0 dk dies 19 exact dies 19
+angle 0.3 k1 0.3 nst 3 BEND drift_kick q 0.00433 |g|hstep^2 0.0433 warn 0 dk dies 19 exact dies 19
+angle 0.3 k1 0.3 nst 4 BEND drift_kick q 0.00183 |g|hstep^2 0.0244 warn 0 dk dies 19 exact dies 19
+angle 0.3 k1 0.3 nst 6 BEND drift_kick q 0.000542 |g|hstep^2 0.0108 warn 0 dk dies 19 exact dies 19
+angle 0.3 k1 1.0 nst 1 BEND drift_kick q 0.327 |g|hstep^2 1.09 warn 1 dk dies 4 exact dies 11 WARNED-EXACT-ALSO-DEAD
+angle 0.3 k1 1.0 nst 2 BEND drift_kick q 0.0409 |g|hstep^2 0.272 warn 0 dk dies 10 exact dies 10
+angle 0.3 k1 1.0 nst 3 BEND drift_kick q 0.0121 |g|hstep^2 0.121 warn 0 dk dies 10 exact dies 10
+angle 0.3 k1 1.0 nst 4 BEND drift_kick q 0.00511 |g|hstep^2 0.0681 warn 0 dk dies 10 exact dies 10
+angle 0.3 k1 1.0 nst 6 BEND drift_kick q 0.00151 |g|hstep^2 0.0303 warn 0 dk dies 10 exact dies 10
+angle 0.3 k1 3.0 nst 1 BEND drift_kick q 0.927 |g|hstep^2 3.09 warn 1 dk dies 1 exact dies 8 WARNED-EXACT-ALSO-DEAD
+angle 0.3 k1 3.0 nst 2 BEND drift_kick q 0.116 |g|hstep^2 0.772 warn 0 dk dies 6 exact dies 6
+angle 0.3 k1 3.0 nst 3 BEND drift_kick q 0.0343 |g|hstep^2 0.343 warn 0 dk dies 6 exact dies 6
+angle 0.3 k1 3.0 nst 4 BEND drift_kick q 0.0145 |g|hstep^2 0.193 warn 0 dk dies 6 exact dies 6
+angle 0.3 k1 3.0 nst 6 BEND drift_kick q 0.00429 |g|hstep^2 0.0858 warn 0 dk dies 6 exact dies 6
+angle 0.45 k1 -3.0 nst 1 BEND drift_kick q 1.26 |g|hstep^2 2.8 warn 1 dk dies 3 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 0.45 k1 -3.0 nst 2 BEND drift_kick q 0.157 |g|hstep^2 0.699 warn 0 dk dies 4 exact dies 6
+angle 0.45 k1 -3.0 nst 3 BEND drift_kick q 0.0466 |g|hstep^2 0.311 warn 0 dk dies 4 exact dies 6
+angle 0.45 k1 -3.0 nst 4 BEND drift_kick q 0.0197 |g|hstep^2 0.175 warn 0 dk dies 5 exact dies 6
+angle 0.45 k1 -3.0 nst 6 BEND drift_kick q 0.00583 |g|hstep^2 0.0777 warn 0 dk dies 6 exact dies 6
+angle 0.45 k1 -1.0 nst 1 BEND drift_kick q 0.359 |g|hstep^2 0.798 warn 1 dk dies 5 exact dies 12 WARNED-EXACT-ALSO-DEAD
+angle 0.45 k1 -1.0 nst 2 BEND drift_kick q 0.0449 |g|hstep^2 0.199 warn 0 dk dies 9 exact dies 11
+angle 0.45 k1 -1.0 nst 3 BEND drift_kick q 0.0133 |g|hstep^2 0.0886 warn 0 dk dies 10 exact dies 11
+angle 0.45 k1 -1.0 nst 4 BEND drift_kick q 0.00561 |g|hstep^2 0.0498 warn 0 dk dies 11 exact dies 11
+angle 0.45 k1 -1.0 nst 6 BEND drift_kick q 0.00166 |g|hstep^2 0.0222 warn 0 dk dies 11 exact dies 11
+angle 0.45 k1 -0.3 nst 1 BEND drift_kick q 0.0439 |g|hstep^2 0.0975 warn 0 dk dies 17 exact dies 31
+angle 0.45 k1 -0.3 nst 2 BEND drift_kick q 0.00548 |g|hstep^2 0.0244 warn 0 dk dies 27 exact dies 31
+angle 0.45 k1 -0.3 nst 3 BEND drift_kick q 0.00162 |g|hstep^2 0.0108 warn 0 dk dies 33 exact dies 31
+angle 0.45 k1 -0.3 nst 4 BEND drift_kick q 0.000686 |g|hstep^2 0.00609 warn 0 dk dies 41 exact dies 31
+angle 0.45 k1 -0.3 nst 6 BEND drift_kick q 0.000203 |g|hstep^2 0.00271 warn 0 dk dies 31 exact dies 31
+angle 0.45 k1 0.0 nst 1 BEND drift_kick q 0.0911 |g|hstep^2 0.202 warn 0 dk dies 0 exact dies 0
+angle 0.45 k1 0.0 nst 2 BEND drift_kick q 0.0114 |g|hstep^2 0.0506 warn 0 dk dies 0 exact dies 0
+angle 0.45 k1 0.0 nst 3 BEND drift_kick q 0.00338 |g|hstep^2 0.0225 warn 0 dk dies 0 exact dies 0
+angle 0.45 k1 0.0 nst 4 BEND drift_kick q 0.00142 |g|hstep^2 0.0127 warn 0 dk dies 0 exact dies 0
+angle 0.45 k1 0.0 nst 6 BEND drift_kick q 0.000422 |g|hstep^2 0.00562 warn 0 dk dies 0 exact dies 0
+angle 0.45 k1 0.3 nst 1 BEND drift_kick q 0.226 |g|hstep^2 0.502 warn 0 dk dies 8 exact dies 19
+angle 0.45 k1 0.3 nst 2 BEND drift_kick q 0.0283 |g|hstep^2 0.126 warn 0 dk dies 19 exact dies 19
+angle 0.45 k1 0.3 nst 3 BEND drift_kick q 0.00837 |g|hstep^2 0.0558 warn 0 dk dies 19 exact dies 19
+angle 0.45 k1 0.3 nst 4 BEND drift_kick q 0.00353 |g|hstep^2 0.0314 warn 0 dk dies 19 exact dies 19
+angle 0.45 k1 0.3 nst 6 BEND drift_kick q 0.00105 |g|hstep^2 0.014 warn 0 dk dies 19 exact dies 19
+angle 0.45 k1 1.0 nst 1 BEND drift_kick q 0.541 |g|hstep^2 1.2 warn 1 dk dies 2 exact dies 11 WARNED-EXACT-ALSO-DEAD
+angle 0.45 k1 1.0 nst 2 BEND drift_kick q 0.0676 |g|hstep^2 0.301 warn 0 dk dies 10 exact dies 10
+angle 0.45 k1 1.0 nst 3 BEND drift_kick q 0.02 |g|hstep^2 0.134 warn 0 dk dies 10 exact dies 10
+angle 0.45 k1 1.0 nst 4 BEND drift_kick q 0.00846 |g|hstep^2 0.0752 warn 0 dk dies 10 exact dies 10
+angle 0.45 k1 1.0 nst 6 BEND drift_kick q 0.00251 |g|hstep^2 0.0334 warn 0 dk dies 10 exact dies 10
+angle 0.45 k1 3.0 nst 1 BEND drift_kick q 1.44 |g|hstep^2 3.2 warn 1 dk dies 1 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 0.45 k1 3.0 nst 2 BEND drift_kick q 0.18 |g|hstep^2 0.801 warn 0 dk dies 6 exact dies 6
+angle 0.45 k1 3.0 nst 3 BEND drift_kick q 0.0534 |g|hstep^2 0.356 warn 0 dk dies 6 exact dies 6
+angle 0.45 k1 3.0 nst 4 BEND drift_kick q 0.0225 |g|hstep^2 0.2 warn 0 dk dies 6 exact dies 6
+angle 0.45 k1 3.0 nst 6 BEND drift_kick q 0.00667 |g|hstep^2 0.089 warn 0 dk dies 6 exact dies 6
+angle 0.6 k1 -3.0 nst 1 BEND drift_kick q 1.58 |g|hstep^2 2.64 warn 1 dk dies 2 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 0.6 k1 -3.0 nst 2 BEND drift_kick q 0.198 |g|hstep^2 0.66 warn 0 dk dies 4 exact dies 6
+angle 0.6 k1 -3.0 nst 3 BEND drift_kick q 0.0587 |g|hstep^2 0.293 warn 0 dk dies 5 exact dies 6
+angle 0.6 k1 -3.0 nst 4 BEND drift_kick q 0.0248 |g|hstep^2 0.165 warn 0 dk dies 5 exact dies 6
+angle 0.6 k1 -3.0 nst 6 BEND drift_kick q 0.00733 |g|hstep^2 0.0733 warn 0 dk dies 6 exact dies 6
+angle 0.6 k1 -1.0 nst 1 BEND drift_kick q 0.384 |g|hstep^2 0.64 warn 1 dk dies 12 exact dies 13 WARNED-EXACT-ALSO-DEAD
+angle 0.6 k1 -1.0 nst 2 BEND drift_kick q 0.048 |g|hstep^2 0.16 warn 0 dk dies 11 exact dies 12
+angle 0.6 k1 -1.0 nst 3 BEND drift_kick q 0.0142 |g|hstep^2 0.0711 warn 0 dk dies 13 exact dies 12
+angle 0.6 k1 -1.0 nst 4 BEND drift_kick q 0.006 |g|hstep^2 0.04 warn 0 dk dies 17 exact dies 12
+angle 0.6 k1 -1.0 nst 6 BEND drift_kick q 0.00178 |g|hstep^2 0.0178 warn 0 dk dies 12 exact dies 12
+angle 0.6 k1 -0.3 nst 1 BEND drift_kick q 0.036 |g|hstep^2 0.06 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 -0.3 nst 2 BEND drift_kick q 0.0045 |g|hstep^2 0.015 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 -0.3 nst 3 BEND drift_kick q 0.00133 |g|hstep^2 0.00667 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 -0.3 nst 4 BEND drift_kick q 0.000562 |g|hstep^2 0.00375 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 -0.3 nst 6 BEND drift_kick q 0.000167 |g|hstep^2 0.00167 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 0.0 nst 1 BEND drift_kick q 0.216 |g|hstep^2 0.36 warn 0 dk dies 8 exact dies 0 SILENT-DEAD(exact alive)
+angle 0.6 k1 0.0 nst 2 BEND drift_kick q 0.027 |g|hstep^2 0.09 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 0.0 nst 3 BEND drift_kick q 0.008 |g|hstep^2 0.04 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 0.0 nst 4 BEND drift_kick q 0.00338 |g|hstep^2 0.0225 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 0.0 nst 6 BEND drift_kick q 0.001 |g|hstep^2 0.01 warn 0 dk dies 0 exact dies 0
+angle 0.6 k1 0.3 nst 1 BEND drift_kick q 0.396 |g|hstep^2 0.66 warn 1 dk dies 2 exact dies 19 WARNED-EXACT-ALSO-DEAD
+angle 0.6 k1 0.3 nst 2 BEND drift_kick q 0.0495 |g|hstep^2 0.165 warn 0 dk dies 19 exact dies 19
+angle 0.6 k1 0.3 nst 3 BEND drift_kick q 0.0147 |g|hstep^2 0.0733 warn 0 dk dies 19 exact dies 19
+angle 0.6 k1 0.3 nst 4 BEND drift_kick q 0.00619 |g|hstep^2 0.0412 warn 0 dk dies 19 exact dies 19
+angle 0.6 k1 0.3 nst 6 BEND drift_kick q 0.00183 |g|hstep^2 0.0183 warn 0 dk dies 19 exact dies 19
+angle 0.6 k1 1.0 nst 1 BEND drift_kick q 0.816 |g|hstep^2 1.36 warn 1 dk dies 1 exact dies 11 WARNED-EXACT-ALSO-DEAD
+angle 0.6 k1 1.0 nst 2 BEND drift_kick q 0.102 |g|hstep^2 0.34 warn 0 dk dies 10 exact dies 10
+angle 0.6 k1 1.0 nst 3 BEND drift_kick q 0.0302 |g|hstep^2 0.151 warn 0 dk dies 10 exact dies 10
+angle 0.6 k1 1.0 nst 4 BEND drift_kick q 0.0127 |g|hstep^2 0.085 warn 0 dk dies 10 exact dies 10
+angle 0.6 k1 1.0 nst 6 BEND drift_kick q 0.00378 |g|hstep^2 0.0378 warn 0 dk dies 10 exact dies 10
+angle 0.6 k1 3.0 nst 1 BEND drift_kick q 2.02 |g|hstep^2 3.36 warn 1 dk dies 1 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 0.6 k1 3.0 nst 2 BEND drift_kick q 0.252 |g|hstep^2 0.84 warn 1 dk dies 5 exact dies 6 WARNED-EXACT-ALSO-DEAD
+angle 0.6 k1 3.0 nst 3 BEND drift_kick q 0.0747 |g|hstep^2 0.373 warn 0 dk dies 6 exact dies 6
+angle 0.6 k1 3.0 nst 4 BEND drift_kick q 0.0315 |g|hstep^2 0.21 warn 0 dk dies 6 exact dies 6
+angle 0.6 k1 3.0 nst 6 BEND drift_kick q 0.00933 |g|hstep^2 0.0933 warn 0 dk dies 6 exact dies 6
+angle 0.8 k1 -3.0 nst 1 BEND drift_kick q 1.89 |g|hstep^2 2.36 warn 1 dk dies 4 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 0.8 k1 -3.0 nst 2 BEND drift_kick q 0.236 |g|hstep^2 0.59 warn 0 dk dies 4 exact dies 6
+angle 0.8 k1 -3.0 nst 3 BEND drift_kick q 0.0699 |g|hstep^2 0.262 warn 0 dk dies 5 exact dies 6
+angle 0.8 k1 -3.0 nst 4 BEND drift_kick q 0.0295 |g|hstep^2 0.148 warn 0 dk dies 6 exact dies 6
+angle 0.8 k1 -3.0 nst 6 BEND drift_kick q 0.00874 |g|hstep^2 0.0656 warn 0 dk dies 6 exact dies 6
+angle 0.8 k1 -1.0 nst 1 BEND drift_kick q 0.288 |g|hstep^2 0.36 warn 1 dk dies 0 exact dies 17 WARNED-ALIVE
+angle 0.8 k1 -1.0 nst 2 BEND drift_kick q 0.036 |g|hstep^2 0.09 warn 0 dk dies 0 exact dies 16
+angle 0.8 k1 -1.0 nst 3 BEND drift_kick q 0.0107 |g|hstep^2 0.04 warn 0 dk dies 0 exact dies 16
+angle 0.8 k1 -1.0 nst 4 BEND drift_kick q 0.0045 |g|hstep^2 0.0225 warn 0 dk dies 0 exact dies 16
+angle 0.8 k1 -1.0 nst 6 BEND drift_kick q 0.00133 |g|hstep^2 0.01 warn 0 dk dies 0 exact dies 16
+angle 0.8 k1 -0.3 nst 1 BEND drift_kick q 0.272 |g|hstep^2 0.34 warn 1 dk dies 0 exact dies 0 WARNED-ALIVE
+angle 0.8 k1 -0.3 nst 2 BEND drift_kick q 0.034 |g|hstep^2 0.085 warn 0 dk dies 0 exact dies 0
+angle 0.8 k1 -0.3 nst 3 BEND drift_kick q 0.0101 |g|hstep^2 0.0378 warn 0 dk dies 0 exact dies 0
+angle 0.8 k1 -0.3 nst 4 BEND drift_kick q 0.00425 |g|hstep^2 0.0213 warn 0 dk dies 0 exact dies 0
+angle 0.8 k1 -0.3 nst 6 BEND drift_kick q 0.00126 |g|hstep^2 0.00944 warn 0 dk dies 0 exact dies 0
+angle 0.8 k1 0.0 nst 1 BEND drift_kick q 0.512 |g|hstep^2 0.64 warn 1 dk dies 1 exact dies 0
+angle 0.8 k1 0.0 nst 2 BEND drift_kick q 0.064 |g|hstep^2 0.16 warn 0 dk dies 0 exact dies 0
+angle 0.8 k1 0.0 nst 3 BEND drift_kick q 0.019 |g|hstep^2 0.0711 warn 0 dk dies 0 exact dies 0
+angle 0.8 k1 0.0 nst 4 BEND drift_kick q 0.008 |g|hstep^2 0.04 warn 0 dk dies 0 exact dies 0
+angle 0.8 k1 0.0 nst 6 BEND drift_kick q 0.00237 |g|hstep^2 0.0178 warn 0 dk dies 0 exact dies 0
+angle 0.8 k1 0.3 nst 1 BEND drift_kick q 0.752 |g|hstep^2 0.94 warn 1 dk dies 1 exact dies 19 WARNED-EXACT-ALSO-DEAD
+angle 0.8 k1 0.3 nst 2 BEND drift_kick q 0.094 |g|hstep^2 0.235 warn 0 dk dies 19 exact dies 19
+angle 0.8 k1 0.3 nst 3 BEND drift_kick q 0.0279 |g|hstep^2 0.104 warn 0 dk dies 19 exact dies 19
+angle 0.8 k1 0.3 nst 4 BEND drift_kick q 0.0118 |g|hstep^2 0.0588 warn 0 dk dies 19 exact dies 19
+angle 0.8 k1 0.3 nst 6 BEND drift_kick q 0.00348 |g|hstep^2 0.0261 warn 0 dk dies 19 exact dies 19
+angle 0.8 k1 1.0 nst 1 BEND drift_kick q 1.31 |g|hstep^2 1.64 warn 1 dk dies 1 exact dies 11 WARNED-EXACT-ALSO-DEAD
+angle 0.8 k1 1.0 nst 2 BEND drift_kick q 0.164 |g|hstep^2 0.41 warn 0 dk dies 10 exact dies 10
+angle 0.8 k1 1.0 nst 3 BEND drift_kick q 0.0486 |g|hstep^2 0.182 warn 0 dk dies 10 exact dies 10
+angle 0.8 k1 1.0 nst 4 BEND drift_kick q 0.0205 |g|hstep^2 0.103 warn 0 dk dies 10 exact dies 10
+angle 0.8 k1 1.0 nst 6 BEND drift_kick q 0.00607 |g|hstep^2 0.0456 warn 0 dk dies 10 exact dies 10
+angle 0.8 k1 3.0 nst 1 BEND drift_kick q 2.91 |g|hstep^2 3.64 warn 1 dk dies 1 exact dies 10 WARNED-EXACT-ALSO-DEAD
+angle 0.8 k1 3.0 nst 2 BEND drift_kick q 0.364 |g|hstep^2 0.91 warn 1 dk dies 2 exact dies 6 WARNED-EXACT-ALSO-DEAD
+angle 0.8 k1 3.0 nst 3 BEND drift_kick q 0.108 |g|hstep^2 0.404 warn 0 dk dies 6 exact dies 6
+angle 0.8 k1 3.0 nst 4 BEND drift_kick q 0.0455 |g|hstep^2 0.228 warn 0 dk dies 6 exact dies 6
+angle 0.8 k1 3.0 nst 6 BEND drift_kick q 0.0135 |g|hstep^2 0.101 warn 0 dk dies 6 exact dies 6
+angle 1.0 k1 -3.0 nst 1 BEND drift_kick q 2.0 |g|hstep^2 2.0 warn 1 dk dies 2 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 1.0 k1 -3.0 nst 2 BEND drift_kick q 0.25 |g|hstep^2 0.5 warn 0 dk dies 6 exact dies 7
+angle 1.0 k1 -3.0 nst 3 BEND drift_kick q 0.0741 |g|hstep^2 0.222 warn 0 dk dies 6 exact dies 7
+angle 1.0 k1 -3.0 nst 4 BEND drift_kick q 0.0312 |g|hstep^2 0.125 warn 0 dk dies 7 exact dies 7
+angle 1.0 k1 -3.0 nst 6 BEND drift_kick q 0.00926 |g|hstep^2 0.0556 warn 0 dk dies 8 exact dies 7
+angle 1.0 k1 -1.0 nst 1 BEND drift_kick q 0.0 |g|hstep^2 0.0 warn 0 dk dies 3 exact dies 0 SILENT-DEAD(exact alive)
+angle 1.0 k1 -1.0 nst 2 BEND drift_kick q 0.0 |g|hstep^2 0.0 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 -1.0 nst 3 BEND drift_kick q 0.0 |g|hstep^2 0.0 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 -1.0 nst 4 BEND drift_kick q 0.0 |g|hstep^2 0.0 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 -1.0 nst 6 BEND drift_kick q 0.0 |g|hstep^2 0.0 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 -0.3 nst 1 BEND drift_kick q 0.7 |g|hstep^2 0.7 warn 1 dk dies 1 exact dies 0
+angle 1.0 k1 -0.3 nst 2 BEND drift_kick q 0.0875 |g|hstep^2 0.175 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 -0.3 nst 3 BEND drift_kick q 0.0259 |g|hstep^2 0.0778 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 -0.3 nst 4 BEND drift_kick q 0.0109 |g|hstep^2 0.0438 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 -0.3 nst 6 BEND drift_kick q 0.00324 |g|hstep^2 0.0194 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 0.0 nst 1 BEND drift_kick q 1.0 |g|hstep^2 1.0 warn 1 dk dies 1 exact dies 0
+angle 1.0 k1 0.0 nst 2 BEND drift_kick q 0.125 |g|hstep^2 0.25 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 0.0 nst 3 BEND drift_kick q 0.037 |g|hstep^2 0.111 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 0.0 nst 4 BEND drift_kick q 0.0156 |g|hstep^2 0.0625 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 0.0 nst 6 BEND drift_kick q 0.00463 |g|hstep^2 0.0278 warn 0 dk dies 0 exact dies 0
+angle 1.0 k1 0.3 nst 1 BEND drift_kick q 1.3 |g|hstep^2 1.3 warn 1 dk dies 1 exact dies 19 WARNED-EXACT-ALSO-DEAD
+angle 1.0 k1 0.3 nst 2 BEND drift_kick q 0.162 |g|hstep^2 0.325 warn 0 dk dies 19 exact dies 19
+angle 1.0 k1 0.3 nst 3 BEND drift_kick q 0.0481 |g|hstep^2 0.144 warn 0 dk dies 19 exact dies 19
+angle 1.0 k1 0.3 nst 4 BEND drift_kick q 0.0203 |g|hstep^2 0.0812 warn 0 dk dies 19 exact dies 19
+angle 1.0 k1 0.3 nst 6 BEND drift_kick q 0.00602 |g|hstep^2 0.0361 warn 0 dk dies 19 exact dies 19
+angle 1.0 k1 1.0 nst 1 BEND drift_kick q 2.0 |g|hstep^2 2.0 warn 1 dk dies 1 exact dies 11 WARNED-EXACT-ALSO-DEAD
+angle 1.0 k1 1.0 nst 2 BEND drift_kick q 0.25 |g|hstep^2 0.5 warn 0 dk dies 3 exact dies 10
+angle 1.0 k1 1.0 nst 3 BEND drift_kick q 0.0741 |g|hstep^2 0.222 warn 0 dk dies 10 exact dies 10
+angle 1.0 k1 1.0 nst 4 BEND drift_kick q 0.0312 |g|hstep^2 0.125 warn 0 dk dies 10 exact dies 10
+angle 1.0 k1 1.0 nst 6 BEND drift_kick q 0.00926 |g|hstep^2 0.0556 warn 0 dk dies 10 exact dies 10
+angle 1.0 k1 3.0 nst 1 BEND drift_kick q 4.0 |g|hstep^2 4.0 warn 1 dk dies 1 exact dies 14 WARNED-EXACT-ALSO-DEAD
+angle 1.0 k1 3.0 nst 2 BEND drift_kick q 0.5 |g|hstep^2 1.0 warn 1 dk dies 1 exact dies 6 WARNED-EXACT-ALSO-DEAD
+angle 1.0 k1 3.0 nst 3 BEND drift_kick q 0.148 |g|hstep^2 0.444 warn 0 dk dies 6 exact dies 6
+angle 1.0 k1 3.0 nst 4 BEND drift_kick q 0.0625 |g|hstep^2 0.25 warn 0 dk dies 6 exact dies 6
+angle 1.0 k1 3.0 nst 6 BEND drift_kick q 0.0185 |g|hstep^2 0.111 warn 0 dk dies 6 exact dies 6
+angle 1.2 k1 -3.0 nst 1 BEND false q 1.87 |g|hstep^2 1.56 warn 1 dk dies 1 exact dies 9 WARNED-EXACT-ALSO-DEAD
+angle 1.2 k1 -3.0 nst 2 BEND drift_kick q 0.234 |g|hstep^2 0.39 warn 0 dk dies 0 exact dies 8
+angle 1.2 k1 -3.0 nst 3 BEND drift_kick q 0.0693 |g|hstep^2 0.173 warn 0 dk dies 0 exact dies 8
+angle 1.2 k1 -3.0 nst 4 BEND drift_kick q 0.0292 |g|hstep^2 0.0975 warn 0 dk dies 0 exact dies 7
+angle 1.2 k1 -3.0 nst 6 BEND drift_kick q 0.00867 |g|hstep^2 0.0433 warn 0 dk dies 0 exact dies 7
+angle 1.2 k1 -1.0 nst 1 BEND false q 0.528 |g|hstep^2 0.44 warn 1 dk dies 1 exact dies 0
+angle 1.2 k1 -1.0 nst 2 BEND drift_kick q 0.066 |g|hstep^2 0.11 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 -1.0 nst 3 BEND drift_kick q 0.0196 |g|hstep^2 0.0489 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 -1.0 nst 4 BEND drift_kick q 0.00825 |g|hstep^2 0.0275 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 -1.0 nst 6 BEND drift_kick q 0.00244 |g|hstep^2 0.0122 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 -0.3 nst 1 BEND false q 1.37 |g|hstep^2 1.14 warn 1 dk dies 1 exact dies 0
+angle 1.2 k1 -0.3 nst 2 BEND drift_kick q 0.171 |g|hstep^2 0.285 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 -0.3 nst 3 BEND drift_kick q 0.0507 |g|hstep^2 0.127 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 -0.3 nst 4 BEND drift_kick q 0.0214 |g|hstep^2 0.0712 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 -0.3 nst 6 BEND drift_kick q 0.00633 |g|hstep^2 0.0317 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 0.0 nst 1 BEND false q 1.73 |g|hstep^2 1.44 warn 1 dk dies 1 exact dies 0
+angle 1.2 k1 0.0 nst 2 BEND drift_kick q 0.216 |g|hstep^2 0.36 warn 0 dk dies 4 exact dies 0 SILENT-DEAD(exact alive)
+angle 1.2 k1 0.0 nst 3 BEND drift_kick q 0.064 |g|hstep^2 0.16 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 0.0 nst 4 BEND drift_kick q 0.027 |g|hstep^2 0.09 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 0.0 nst 6 BEND drift_kick q 0.008 |g|hstep^2 0.04 warn 0 dk dies 0 exact dies 0
+angle 1.2 k1 0.3 nst 1 BEND false q 2.09 |g|hstep^2 1.74 warn 1 dk dies 1 exact dies 19 WARNED-EXACT-ALSO-DEAD
+angle 1.2 k1 0.3 nst 2 BEND drift_kick q 0.261 |g|hstep^2 0.435 warn 1 dk dies 2 exact dies 19 WARNED-EXACT-ALSO-DEAD
+angle 1.2 k1 0.3 nst 3 BEND drift_kick q 0.0773 |g|hstep^2 0.193 warn 0 dk dies 19 exact dies 19
+angle 1.2 k1 0.3 nst 4 BEND drift_kick q 0.0326 |g|hstep^2 0.109 warn 0 dk dies 19 exact dies 19
+angle 1.2 k1 0.3 nst 6 BEND drift_kick q 0.00967 |g|hstep^2 0.0483 warn 0 dk dies 19 exact dies 19
+angle 1.2 k1 1.0 nst 1 BEND false q 2.93 |g|hstep^2 2.44 warn 1 dk dies 1 exact dies 11 WARNED-EXACT-ALSO-DEAD
+angle 1.2 k1 1.0 nst 2 BEND drift_kick q 0.366 |g|hstep^2 0.61 warn 1 dk dies 2 exact dies 10 WARNED-EXACT-ALSO-DEAD
+angle 1.2 k1 1.0 nst 3 BEND drift_kick q 0.108 |g|hstep^2 0.271 warn 0 dk dies 10 exact dies 10
+angle 1.2 k1 1.0 nst 4 BEND drift_kick q 0.0458 |g|hstep^2 0.152 warn 0 dk dies 10 exact dies 10
+angle 1.2 k1 1.0 nst 6 BEND drift_kick q 0.0136 |g|hstep^2 0.0678 warn 0 dk dies 10 exact dies 10
+angle 1.2 k1 3.0 nst 1 BEND false q 5.33 |g|hstep^2 4.44 warn 1 dk dies 1 exact dies 14 WARNED-EXACT-ALSO-DEAD
+angle 1.2 k1 3.0 nst 2 BEND drift_kick q 0.666 |g|hstep^2 1.11 warn 1 dk dies 1 exact dies 6 WARNED-EXACT-ALSO-DEAD
+angle 1.2 k1 3.0 nst 3 BEND drift_kick q 0.197 |g|hstep^2 0.493 warn 0 dk dies 6 exact dies 6
+angle 1.2 k1 3.0 nst 4 BEND drift_kick q 0.0832 |g|hstep^2 0.277 warn 0 dk dies 6 exact dies 6
+angle 1.2 k1 3.0 nst 6 BEND drift_kick q 0.0247 |g|hstep^2 0.123 warn 0 dk dies 6 exact dies 6
+TOTAL 280 warned 43 warned-but-alive (100 passes) 2 silent-but-dead-where-exact-lives 3
+regime row inside: q 0.24999975 warn 0 dies at 12 (amp 1e-3: 9) exact dies 12
+regime row outside: q 0.2500025 warn 1 dies at 12 (amp 1e-3: 9) exact dies 12

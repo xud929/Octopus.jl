@@ -1,0 +1,137 @@
+== ramp tree wt-53aa7dc rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.05313947965 s
+RAMP rep 1 ramp true per-turn 0.0611109404 s
+RAMP rep 2 ramp false per-turn 0.034129758875 s
+RAMP rep 2 ramp true per-turn 0.05982743165 s
+RAMP rep 3 ramp false per-turn 0.037613063825 s
+RAMP rep 3 ramp true per-turn 0.06062801397499999 s
+RAMP rep 4 ramp false per-turn 0.02882782095 s
+RAMP rep 4 ramp true per-turn 0.052533991599999996 s
+RAMP rep 5 ramp false per-turn 0.0352562616 s
+RAMP rep 5 ramp true per-turn 0.056817486699999996 s
+== ramp tree wt-2f4c92c rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.02690057365 s
+RAMP rep 1 ramp true per-turn 0.069310673925 s
+RAMP rep 2 ramp false per-turn 0.020377600500000002 s
+RAMP rep 2 ramp true per-turn 0.0664470615 s
+RAMP rep 3 ramp false per-turn 0.024339651975 s
+RAMP rep 3 ramp true per-turn 0.0743846915 s
+RAMP rep 4 ramp false per-turn 0.03377584845 s
+RAMP rep 4 ramp true per-turn 0.07186304255 s
+RAMP rep 5 ramp false per-turn 0.036169238050000004 s
+RAMP rep 5 ramp true per-turn 0.0732381922 s
+== ramp tree wt-fx2a rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.027010396425 s
+RAMP rep 1 ramp true per-turn 0.059246755425 s
+RAMP rep 2 ramp false per-turn 0.01590346595 s
+RAMP rep 2 ramp true per-turn 0.0590293279 s
+RAMP rep 3 ramp false per-turn 0.0304014486 s
+RAMP rep 3 ramp true per-turn 0.058715681275 s
+RAMP rep 4 ramp false per-turn 0.030649432324999996 s
+RAMP rep 4 ramp true per-turn 0.063756405425 s
+RAMP rep 5 ramp false per-turn 0.031713538575 s
+RAMP rep 5 ramp true per-turn 0.061287872175 s
+== ramp tree wt-53aa7dc rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.049794168124999996 s
+RAMP rep 1 ramp true per-turn 0.062556103175 s
+RAMP rep 2 ramp false per-turn 0.032349462 s
+RAMP rep 2 ramp true per-turn 0.0532071359 s
+RAMP rep 3 ramp false per-turn 0.035699061324999996 s
+RAMP rep 3 ramp true per-turn 0.05511827825 s
+RAMP rep 4 ramp false per-turn 0.038507763725 s
+RAMP rep 4 ramp true per-turn 0.05755040609999999 s
+RAMP rep 5 ramp false per-turn 0.03818490095 s
+RAMP rep 5 ramp true per-turn 0.063859186 s
+== ramp tree wt-2f4c92c rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.0276399856 s
+RAMP rep 1 ramp true per-turn 0.06344867235 s
+RAMP rep 2 ramp false per-turn 0.00964355905 s
+RAMP rep 2 ramp true per-turn 0.068223625575 s
+RAMP rep 3 ramp false per-turn 0.0134226922 s
+RAMP rep 3 ramp true per-turn 0.0685826249 s
+RAMP rep 4 ramp false per-turn 0.031769814425 s
+RAMP rep 4 ramp true per-turn 0.068529226525 s
+RAMP rep 5 ramp false per-turn 0.038653739325000006 s
+RAMP rep 5 ramp true per-turn 0.07393984335 s
+== ramp tree wt-fx2a rep 2
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  43757.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 46 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+│  [Output was shown above]
+└
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.04067366165 s
+RAMP rep 1 ramp true per-turn 0.0592024107 s
+RAMP rep 2 ramp false per-turn 0.03829395345 s
+RAMP rep 2 ramp true per-turn 0.06459734019999999 s
+RAMP rep 3 ramp false per-turn 0.03875894385 s
+RAMP rep 3 ramp true per-turn 0.06287624779999999 s
+RAMP rep 4 ramp false per-turn 0.0414597579 s
+RAMP rep 4 ramp true per-turn 0.064820389525 s
+RAMP rep 5 ramp false per-turn 0.03423097975 s
+RAMP rep 5 ramp true per-turn 0.063827263775 s
+== ramp tree wt-53aa7dc rep 3
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.033326862 s
+RAMP rep 1 ramp true per-turn 0.053142956975 s
+RAMP rep 2 ramp false per-turn 0.030143924649999997 s
+RAMP rep 2 ramp true per-turn 0.052514638775 s
+RAMP rep 3 ramp false per-turn 0.037167304 s
+RAMP rep 3 ramp true per-turn 0.061426506575 s
+RAMP rep 4 ramp false per-turn 0.041936087175 s
+RAMP rep 4 ramp true per-turn 0.0575317288 s
+RAMP rep 5 ramp false per-turn 0.04180615605 s
+RAMP rep 5 ramp true per-turn 0.063814773075 s
+== ramp tree wt-2f4c92c rep 3
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.039522833699999996 s
+RAMP rep 1 ramp true per-turn 0.0744278331 s
+RAMP rep 2 ramp false per-turn 0.0330407767 s
+RAMP rep 2 ramp true per-turn 0.07166510255 s
+RAMP rep 3 ramp false per-turn 0.034071192525 s
+RAMP rep 3 ramp true per-turn 0.06871768195 s
+RAMP rep 4 ramp false per-turn 0.026623122500000002 s
+RAMP rep 4 ramp true per-turn 0.068506221125 s
+RAMP rep 5 ramp false per-turn 0.03768503835 s
+RAMP rep 5 ramp true per-turn 0.06891970005 s
+== ramp tree wt-fx2a rep 3
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RAMP rep 1 ramp false per-turn 0.0365528735 s
+RAMP rep 1 ramp true per-turn 0.059894978450000004 s
+RAMP rep 2 ramp false per-turn 0.027750353825 s
+RAMP rep 2 ramp true per-turn 0.05822850665 s
+RAMP rep 3 ramp false per-turn 0.037221635225 s
+RAMP rep 3 ramp true per-turn 0.055019741450000006 s
+RAMP rep 4 ramp false per-turn 0.034522204550000005 s
+RAMP rep 4 ramp true per-turn 0.053796429624999996 s
+RAMP rep 5 ramp false per-turn 0.027567717250000002 s
+RAMP rep 5 ramp true per-turn 0.05551829565000001 s

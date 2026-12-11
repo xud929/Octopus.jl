@@ -1,0 +1,35 @@
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+ERROR: LoadError: BoundsError: attempt to access Tuple{} at index [1]
+Stacktrace:
+ [1] getindex(t::Tuple, i::Int64)
+   @ Base ./tuple.jl:33
+ [2] getindex(partials::ForwardDiff.Partials{0, Float64}, i::Int64)
+   @ ForwardDiff ~/.julia/packages/ForwardDiff/RcQAr/src/partials.jl:23
+ [3] top-level scope
+   @ /tmp/claude-octopus-s9d/SD/probes/b0_dual.jl:31
+ [4] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [5] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [6] _start()
+   @ Base ./client.jl:550
+in expression starting at /tmp/claude-octopus-s9d/SD/probes/b0_dual.jl:23
+quadrupole with b0             k=1 routes=Bool[0, 1, 1, 1] dual+ -0.12382705805046572 dual- -0.12382705805046572 fd -0.12382705804952696 cs -0.12382705805046575 value diff 0.0
+quadrupole with b0             k=2 routes=Bool[0, 1, 1, 1] dual+ -0.49388582931912994 dual- -0.49388582931912994 fd -0.4938858293186265 cs -0.49388582931912994 value diff 0.0
+quadrupole with b0             k=5 routes=Bool[0, 1, 1, 1] dual+ 1.1883981343670108e-5 dual- 1.1883981343670108e-5 fd 1.1883983380700514e-5 cs 1.188398134367011e-5 value diff 0.0
+curved frame h 0.1 with b0     k=1 routes=Bool[0, 1, 1, 1] dual+ -0.5044977601431182 dual- -0.5044977601431182 fd -0.5044977600260347 cs -0.5044977601431183 value diff 6.938893903907228e-18
+curved frame h 0.1 with b0     k=2 routes=Bool[0, 1, 1, 1] dual+ -0.998433999883936 dual- -0.998433999883936 fd -0.9984339998519998 cs -0.9984339998839361 value diff 0.0
+curved frame h 0.1 with b0     k=5 routes=Bool[0, 1, 1, 1] dual+ 0.0504658295347018 dual- 0.0504658295347018 fd 0.05046582952743239 cs 0.050465829534701794 value diff -8.673617379884035e-19
+straight drift with b0         k=1 routes=Bool[0, 1, 1, 1] dual+ -0.12462612968740679 dual- -0.12462612968740679 fd -0.1246261296862939 cs -0.12462612968740677 value diff 0.0
+straight drift with b0         k=2 routes=Bool[0, 1, 1, 1] dual+ -0.5 dual- -0.5 fd -0.5000000000000122 cs -0.5 value diff 0.0
+straight drift with b0         k=5 routes=Bool[0, 1, 1, 1] dual+ 2.4850674162756542e-5 dual- 2.4850674162756542e-5 fd 2.485067707169719e-5 cs 2.4850674162756542e-5 value diff 0.0
+--- the drift arm for the dual (the primal's route):
+quadrupole with b0             k=1 derivative through the drift arm 0.0
+quadrupole with b0             k=2 derivative through the drift arm -0.0
+quadrupole with b0             k=5 derivative through the drift arm -0.0
+curved frame h 0.1 with b0     k=1 derivative through the drift arm -5.696325808858743e-8
+curved frame h 0.1 with b0     k=2 derivative through the drift arm 9.923710485324919e-13
+curved frame h 0.1 with b0     k=5 derivative through the drift arm 5.708082961026129e-9
+straight drift with b0         k=1 derivative through the drift arm 0.0

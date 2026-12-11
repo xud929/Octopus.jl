@@ -1,0 +1,12 @@
+angle 1.2 k1 1.0 nst 1           kn[1] 0.0      BEND true warns 0  exact-model beam alive after 3 passes 400/400
+angle 1.2 k1 1.0 nst 1           kn[1] 1.0e-6   BEND true warns 1 (says 'its drift-kick body' true, advises :exact true)  exact-model beam alive after 3 passes 400/400
+angle 1.2 k1 1.0 nst 1           kn[1] -0.0001  BEND true warns 1 (says 'its drift-kick body' true, advises :exact true)  exact-model beam alive after 3 passes 400/400
+angle 0.5 k1 2.0 nst 1           kn[1] 0.0      BEND true warns 0  exact-model beam alive after 3 passes 400/400
+angle 0.5 k1 2.0 nst 1           kn[1] 1.0e-6   BEND true warns 1 (says 'its drift-kick body' true, advises :exact true)  exact-model beam alive after 3 passes 400/400
+angle 0.5 k1 2.0 nst 1           kn[1] -0.0001  BEND true warns 1 (says 'its drift-kick body' true, advises :exact true)  exact-model beam alive after 3 passes 400/400
+angle 0.3 L 3 k1 0.5 nst 2       kn[1] 0.0      BEND true warns 0  exact-model beam alive after 3 passes 400/400
+angle 0.3 L 3 k1 0.5 nst 2       kn[1] 1.0e-6   BEND true warns 0  exact-model beam alive after 3 passes 400/400
+angle 0.3 L 3 k1 0.5 nst 2       kn[1] -0.0001  BEND true warns 0  exact-model beam alive after 3 passes 400/400
+angle 1.0 nst 1 (pure dipole)    kn[1] 0.0      BEND true warns 0  exact-model beam alive after 3 passes 400/400
+angle 1.0 nst 1 (pure dipole)    kn[1] 1.0e-6   BEND true warns 0  exact-model beam alive after 3 passes 400/400
+angle 1.0 nst 1 (pure dipole)    kn[1] -0.0001  BEND true warns 0  exact-model beam alive after 3 passes 400/400

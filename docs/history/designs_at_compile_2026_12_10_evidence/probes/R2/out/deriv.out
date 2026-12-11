@@ -1,0 +1,21 @@
+dk o4 d/dk1 at 1.0                         routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (81, 81) |fd-dual| 1.7e-9 |cs-dual| 2.95e-16 value-vs-f64 0.0 |d2 nested - fd(d1)| 2.69e-10
+dk o4 d/dk2 at 5 (curved potential)        routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (81, 81) |fd-dual| 1.18e-8 |cs-dual| 7.18e-17 value-vs-f64 0.0 |d2 nested - fd(d1)| 1.21e-8
+dk o4 d/dk1 at 0 (pure dipole primal)      routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (0, 81) |fd-dual| 9.09e-9 |cs-dual| 4.06e-16 value-vs-f64 0.0 |d2 nested - fd(d1)| 2.45e-9
+dk o4 d/dks1 at 0 (pure dipole primal)     routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (0, 81) |fd-dual| 5.8e-12 |cs-dual| 5.55e-17 value-vs-f64 0.0 |d2 nested - fd(d1)| 6.29e-9
+dk o4 d/dks2 at 0.2                        routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (81, 81) |fd-dual| 2.66e-9 |cs-dual| 2.18e-15 value-vs-f64 0.0 |d2 nested - fd(d1)| 6.51e-9
+dk o4 d/dK0 (kn[1]) at 0.25, h 0.3         routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (81, 81) |fd-dual| 4.06e-11 |cs-dual| 2.41e-16 value-vs-f64 0.0 |d2 nested - fd(d1)| 1.8e-9
+dk o4 d/dK0 at the window tie h/2          routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (81, 81) |fd-dual| 1.52e-10 |cs-dual| 2.45e-16 value-vs-f64 0.0 |d2 nested - fd(d1)| 9.01e-10
+dk o2 d/dL at -0.8                         routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (81, 81) |fd-dual| 1.92e-10 |cs-dual| 6.62e-17 value-vs-f64 0.0 |d2 nested - fd(d1)| 2.25e-11
+dk o4 d/dh at 0.3 (K0 fixed)               routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (81, 81) |fd-dual| 2.97e-11 |cs-dual| 1.27e-16 value-vs-f64 0.0 |d2 nested - fd(d1)| 5.15e-10
+dk o4 large step d/dangle at 1.0 nst1      routes (:drift_kick, :drift_kick, :drift_kick) NC (primal, dual) (81, 81) |fd-dual| 3.54e-11 |cs-dual| 4.56e-17 value-vs-f64 0.0 |d2 nested - fd(d1)| 5.34e-11
+Float32 h 1.0e-20 pure dipole o4 route drift_kick design (1.8503717f-37, 3.083953f-38, 0.0f0) max|dk - plain| 3.4924597e-10 finite true
+Float32 h 1.0e-20 k1 o4 route drift_kick design (9.60939f-25, 1.6088832f-25, 2.0f-44) max|dk - plain| 9.313226e-10 finite true
+Float32 h 1.0e-30 pure dipole o4 route drift_kick design (0.0f0, 0.0f0, 0.0f0) max|dk - plain| 3.4924597e-10 finite true
+Float32 h 1.0e-30 k1 o4 route drift_kick design (9.60939f-35, 1.6088833f-35, 0.0f0) max|dk - plain| 9.313226e-10 finite true
+Float32 h 1.0e-38 pure dipole o4 route drift_kick design (0.0f0, 0.0f0, 0.0f0) max|dk - plain| 3.4924597e-10 finite true
+Float32 h 1.0e-38 k1 o4 route drift_kick design (9.61f-43, 1.61f-43, 0.0f0) max|dk - plain| 9.313226e-10 finite true
+Float32 h 1.0e-40 pure dipole o4 route drift_kick design (0.0f0, 0.0f0, 0.0f0) max|dk - plain| 3.4924597e-10 finite true
+Float32 h 1.0e-40 k1 o4 route drift_kick design (1.0f-44, 1.0f-45, 0.0f0) max|dk - plain| 9.313226e-10 finite true
+Float32 h 1.0e-44 pure dipole o4 route drift_kick design (0.0f0, 0.0f0, 0.0f0) max|dk - plain| 3.4924597e-10 finite true
+Float32 h 1.0e-44 k1 o4 route drift_kick design (0.0f0, 0.0f0, 0.0f0) max|dk - plain| 9.313226e-10 finite true
+ForwardDiff: Dual(0.0,1.0) != 0 -> true; iszero(Dual(0.0,1.0)) -> false

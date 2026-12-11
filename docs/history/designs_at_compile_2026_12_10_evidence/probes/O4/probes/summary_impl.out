@@ -1,0 +1,62 @@
+impl_rows_t1.out: 40 measured, 0 DEAD; envX rule A 38 B 2; envI rule a 38 b 2; worst 351.2 (drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1)
+   >64 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 | 250.8 | envX 1 envI 1 Bb
+   >64 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 | 351.2 | envX 1 envI 1 Bb
+impl_grid_t1.out: 236 measured, 0 DEAD; envX rule A 236 B 0; envI rule a 236 b 0; worst 66.98 (a 1.2 nst 2 k1 -1.0 q 0.066                               Float32)
+   >64 a 1.2 nst 2 k1 -1.0 q 0.066                               Float32 | 66.98 | envX 1.15 envI 1.15 Aa
+   >64 a 1.2 nst 3 k1 -3.0 q 0.0693                              Float32 | 64.09 | envX 1.06 envI 1.06 Aa
+impl_extra_t1.out: 31 measured, 0 DEAD; envX rule A 27 B 4; envI rule a 27 b 4; worst 339.0 (o4 skew k1s 1 a 0.3 nst 3                                 Float32)
+   >64 o4 skew k1s 1 a 0.3 nst 3                                 Float64 | 280.4 | envX 1 envI 1 Bb
+   >64 o4 skew k1s 0.3 a 0.1 nst 3                               Float64 | 104.8 | envX 1 envI 1 Bb
+   >64 o4 skew k1s 1 a 0.3 nst 3                                 Float32 | 339.0 | envX 1 envI 1 Bb
+   >64 o4 skew k1s 0.3 a 0.1 nst 3                               Float32 | 98.68 | envX 1 envI 1 Bb
+impl_rows_t3.out: 40 measured, 0 DEAD; envX rule A 32 B 8; envI rule a 38 b 2; worst 1135.0 (drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per)
+   >64 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 | 155.8 | envX 1 envI 1 Bb
+   >64 drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per | 1091.0 | envX 1.22 envI 58.5 Ba
+   >64 drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the | 66.67 | envX 1 envI 3.23 Ba
+   >64 drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per p | 82.33 | envX 1 envI 3.23 Ba
+   >64 drift-kick body under Forest-Ruth, its step focusing at the edge 1 | 65.6 | envX 1.06 envI 2.94 Aa
+   >64 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 | 210.3 | envX 1 envI 1 Bb
+   >64 drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per | 1135.0 | envX 1.22 envI 58.5 Ba
+   >64 drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the | 76.48 | envX 1 envI 3.23 Ba
+   >64 drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per p | 144.0 | envX 1 envI 3.23 Ba
+   >64 drift-kick body under Forest-Ruth, its step focusing at the edge 1 | 65.13 | envX 1.06 envI 2.94 Aa
+impl_grid_t3.out: 236 measured, 0 DEAD; envX rule A 217 B 19; envI rule a 236 b 0; worst 1161.0 (a 1.2 nst 6 k1 3.0 q 0.0247                               Float32)
+   >64 a 0.1 nst 2 k1 1.0 q 0.0126                               Float64 | 99.37 | envX 1.24 envI 13.5 Ba
+   >64 a 0.3 nst 2 k1 1.0 q 0.0409                               Float64 | 181.9 | envX 1.25 envI 28.5 Ba
+   >64 a 0.3 nst 3 k1 1.0 q 0.0121                               Float64 | 388.0 | envX 1.26 envI 28.8 Ba
+   >64 a 0.3 nst 6 k1 1.0 q 0.00151                              Float64 | 108.5 | envX 1.26 envI 7.99 Ba
+   >64 a 0.6 nst 2 k1 1.0 q 0.102                                Float64 | 92.88 | envX 1.26 envI 8.11 Ba
+   >64 a 0.6 nst 3 k1 3.0 q 0.0747                               Float64 | 67.04 | envX 1.37 envI 3.62 Aa
+   >64 a 1.2 nst 2 k1 0.0 q 0.216                                Float64 | 92.07 | envX 1 envI 3.23 Ba
+   >64 a 1.2 nst 3 k1 -0.3 q 0.0507                              Float64 | 538.1 | envX 1.09 envI 58.4 Ba
+   >64 a 1.2 nst 3 k1 3.0 q 0.197                                Float64 | 80.48 | envX 1.29 envI 1.9 Aa
+   >64 a 1.2 nst 6 k1 -0.3 q 0.00633                             Float64 | 168.9 | envX 1.09 envI 14.9 Ba
+   >64 a 1.2 nst 6 k1 3.0 q 0.0247                               Float64 | 770.2 | envX 1.22 envI 58.5 Ba
+   >64 a 0.1 nst 2 k1 1.0 q 0.0126                               Float32 | 99.67 | envX 1.24 envI 13.5 Ba
+   >64 a 0.3 nst 2 k1 1.0 q 0.0409                               Float32 | 188.3 | envX 1.25 envI 28.5 Ba
+   >64 a 0.3 nst 3 k1 1.0 q 0.0121                               Float32 | 437.0 | envX 1.26 envI 28.8 Ba
+   >64 a 0.3 nst 3 k1 3.0 q 0.0343                               Float32 | 68.7 | envX 1.36 envI 1.89 Aa
+   >64 a 0.3 nst 6 k1 1.0 q 0.00151                              Float32 | 108.4 | envX 1.26 envI 7.99 Ba
+   >64 a 0.6 nst 2 k1 1.0 q 0.102                                Float32 | 77.38 | envX 1.26 envI 8.11 Aa
+   >64 a 0.6 nst 3 k1 3.0 q 0.0747                               Float32 | 90.76 | envX 1.37 envI 3.62 Ba
+   >64 a 1.2 nst 2 k1 0.0 q 0.216                                Float32 | 139.6 | envX 1 envI 3.23 Ba
+   >64 a 1.2 nst 3 k1 -3.0 q 0.0693                              Float32 | 73.71 | envX 1.17 envI 1.18 Aa
+   >64 a 1.2 nst 3 k1 -0.3 q 0.0507                              Float32 | 883.8 | envX 1.09 envI 58.4 Ba
+   >64 a 1.2 nst 3 k1 3.0 q 0.197                                Float32 | 90.33 | envX 1.29 envI 1.9 Ba
+   >64 a 1.2 nst 6 k1 -0.3 q 0.00633                             Float32 | 160.9 | envX 1.09 envI 14.9 Ba
+   >64 a 1.2 nst 6 k1 3.0 q 0.0247                               Float32 | 1161.0 | envX 1.22 envI 58.5 Ba
+impl_extra_t3.out: 31 measured, 0 DEAD; envX rule A 19 B 12; envI rule a 28 b 3; worst 1316.0 (o4 L -1 a 1.2 nst 6 k1 3                                  Float32)
+   >64 o2 a 0.1 nst 3 k1 1                                       Float64 | 69.61 | envX 1.24 envI 13.8 Aa
+   >64 o2 a 1.2 nst 6 k1 3                                       Float64 | 902.2 | envX 1.38 envI 53 Ba
+   >64 o4 L -1 a 0.1 nst 3 k1 1                                  Float64 | 111.9 | envX 1.26 envI 13.6 Ba
+   >64 o2 L -1 a 0.1 nst 3 k1 1                                  Float64 | 67.86 | envX 1.24 envI 13.8 Aa
+   >64 o4 L -1 a 1.2 nst 6 k1 3                                  Float64 | 753.3 | envX 1.41 envI 58.5 Ba
+   >64 o4 skew k1s 1 a 0.3 nst 3                                 Float64 | 140.8 | envX 1 envI 1 Bb
+   >64 o2 a 0.1 nst 3 k1 1                                       Float32 | 108.2 | envX 1.24 envI 13.8 Ba
+   >64 o2 a 1.2 nst 6 k1 3                                       Float32 | 791.2 | envX 1.38 envI 53 Ba
+   >64 o4 L -1 a 0.1 nst 3 k1 1                                  Float32 | 135.2 | envX 1.26 envI 13.6 Ba
+   >64 o2 L -1 a 0.1 nst 3 k1 1                                  Float32 | 82.28 | envX 1.24 envI 13.8 Ba
+   >64 o4 L -1 a 1.2 nst 6 k1 3                                  Float32 | 1316.0 | envX 1.41 envI 58.5 Ba
+   >64 o4 curved mpole h 0.1 kn (0.1,1,5)                        Float32 | 87.74 | envX 1.26 envI 6.78 Ba
+   >64 o4 skew k1s 1 a 0.3 nst 3                                 Float32 | 210.6 | envX 1 envI 1 Bb
+   >64 o4 skew k1s 0.3 a 0.1 nst 3                               Float32 | 64.69 | envX 1 envI 1 Bb

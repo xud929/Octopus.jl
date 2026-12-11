@@ -1,0 +1,6 @@
+silent (q = 0)                             angle 1.0 k1 -1.0 nst 1: dk dies at [3, 3, 3, 3]  exact [0, 0, 0, 0] (amp 1e-6, 1e-5, 1e-4, 1e-3; 0 = alive 1000 passes)
+silent q 0.216                             angle 0.6 k1 0.0 nst 1: dk dies at [8, 8, 8, 8]  exact [0, 0, 0, 0] (amp 1e-6, 1e-5, 1e-4, 1e-3; 0 = alive 1000 passes)
+silent q 0.216                             angle 1.2 k1 0.0 nst 2: dk dies at [4, 4, 4, 4]  exact [0, 0, 0, 0] (amp 1e-6, 1e-5, 1e-4, 1e-3; 0 = alive 1000 passes)
+warned q 0.288                             angle 0.8 k1 -1.0 nst 1: dk dies at [848, 0, 0, 250]  exact [26, 21, 17, 13] (amp 1e-6, 1e-5, 1e-4, 1e-3; 0 = alive 1000 passes)
+warned q 0.272                             angle 0.8 k1 -0.3 nst 1: dk dies at [0, 0, 0, 0]  exact [0, 0, 0, 0] (amp 1e-6, 1e-5, 1e-4, 1e-3; 0 = alive 1000 passes)
+warned q 0.512 (the message's instance)    angle 0.8 k1 0.0 nst 1: dk dies at [1, 1, 1, 1]  exact [0, 0, 0, 0] (amp 1e-6, 1e-5, 1e-4, 1e-3; 0 = alive 1000 passes)

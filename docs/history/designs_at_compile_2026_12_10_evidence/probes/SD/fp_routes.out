@@ -1,0 +1,87 @@
+ROUTE	drift	false
+ROUTE	drift_L035	false
+ROUTE	drift_L100	false
+ROUTE	drift_misaligned	false
+ROUTE	drift_curved_true_h0	false
+ROUTE	drift_curved_h	false
+ROUTE	drift_faces_e1e2	false
+ROUTE	quad_nst1_o2	false
+ROUTE	sext_nst1_o2	false
+ROUTE	sbend_exact_nst1_o2	true
+ROUTE	sbend_dk_nst1_o2	drift_kick
+ROUTE	combined_nst1_o2	true
+ROUTE	quad_nst1_o4	false
+ROUTE	sext_nst1_o4	false
+ROUTE	sbend_exact_nst1_o4	true
+ROUTE	sbend_dk_nst1_o4	drift_kick
+ROUTE	combined_nst1_o4	true
+ROUTE	quad_nst2_o2	false
+ROUTE	sext_nst2_o2	false
+ROUTE	sbend_exact_nst2_o2	true
+ROUTE	sbend_dk_nst2_o2	drift_kick
+ROUTE	combined_nst2_o2	true
+ROUTE	quad_nst2_o4	false
+ROUTE	sext_nst2_o4	false
+ROUTE	sbend_exact_nst2_o4	true
+ROUTE	sbend_dk_nst2_o4	drift_kick
+ROUTE	combined_nst2_o4	true
+ROUTE	quad_nst4_o2	false
+ROUTE	sext_nst4_o2	false
+ROUTE	sbend_exact_nst4_o2	true
+ROUTE	sbend_dk_nst4_o2	drift_kick
+ROUTE	combined_nst4_o2	true
+ROUTE	quad_nst4_o4	false
+ROUTE	sext_nst4_o4	false
+ROUTE	sbend_exact_nst4_o4	true
+ROUTE	sbend_dk_nst4_o4	drift_kick
+ROUTE	combined_nst4_o4	true
+ROUTE	quad_curved_true_h0	false
+ROUTE	quad_curved_h	false
+ROUTE	quad_dipole_kn	false
+ROUTE	oct	false
+ROUTE	multipole	false
+ROUTE	sbend_straight_frame	true
+ROUTE	sbend_h_ne_b0	true
+ROUTE	sbend_curved_true_h0_b0	true
+ROUTE	rbend	true
+ROUTE	quad_fringe_all	false
+ROUTE	quad_fringe_multipole_hf	false
+ROUTE	quad_fringe_soft	false
+ROUTE	quad_bend_fringe_on	false
+ROUTE	sbend_fringe_all_faces	true
+ROUTE	sbend_nofringe	true
+ROUTE	sbend_kill_ent	true
+ROUTE	sbend_dk_fringe_faces	drift_kick
+ROUTE	quad_misaligned	false
+ROUTE	sbend_misaligned	true
+ROUTE	sext_ref_tilt	false
+ROUTE	sbend_knob_k1	true
+ROUTE	quad_b0_nst1_o4	true
+ROUTE	quad_b0_nst2_o4	true
+ROUTE	quad_b0_nst3_o4	true
+ROUTE	quad_b0_nst4_o4	true
+ROUTE	quad_b0_nst3_o2	true
+ROUTE	multipole_b0_o4	true
+ROUTE	sext_b0_o4	true
+ROUTE	quad_b0_misaligned_o4	true
+ROUTE	sbend_fringe_model_exact	true
+ROUTE	sbend_fringe_model_exact_faces	true
+ROUTE	new_sbend_fringe_model_sad	true
+ROUTE	ctl_rf_cavity_ptc
+ROUTE	ctl_rf_cavity_ptc_o4
+ROUTE	ctl_crab_cavity_ptc
+ROUTE	ctl_corrector_ptc
+ROUTE	ctl_thin_rf_cavity_L
+ROUTE	ctl_solenoid
+ROUTE	ctl_solenoid_nst
+ROUTE	knob_b0_1	false
+ROUTE	knob_b0_quad_1	false
+ROUTE	knob_b0_2	true
+ROUTE	knob_b0_quad_2	true
+ROUTE	knob_b0_3	false
+ROUTE	knob_b0_quad_3	false
+ROUTE	knob_b0_4	true
+ROUTE	knob_b0_quad_4	true
+ROUTE	knob_b0_5	false
+ROUTE	knob_b0_quad_5	false
+ROUTE	whole_line	drift,drift_curved_h,quad_nst4_o4,drift_curved_true_h0,sext_nst1_o2,sbend_exact_nst2_o2,sbend_dk_nst4_o4,combined_nst4_o4,oct,multipole,rbend,quad_fringe_all,sbend_fringe_all_faces,quad_misaligned,sbend_misaligned,sext_ref_tilt,sbend_straight_frame,sbend_h_ne_b0,quad_curved_h,sbend_kill_ent

@@ -1,0 +1,338 @@
+Float64 | drift L=0.35 | route false | measured true | bound 8
+Float64 | drift L=100 | route false | measured true | bound 8
+Float64 | drift curved | route false | measured true | bound 128
+Float64 | quad fringe+offset | route false | measured true | bound 64
+Float64 | sext tilt | route false | measured true | bound 2048
+Float64 | sbend fringe ref_tilt | route true | measured true | bound 128
+Float64 | sbend pole faces 0.1 | route true | measured true | bound 128
+Float64 | sbend quarter turn (F-162) | route true | measured true | bound 65536
+Float64 | quad pole face, no dipole (F-162) | route false | measured true | bound 64
+Float64 | quad pole face with dipole | route false | measured true | bound 64
+Float64 | quad pole face, dipole 1e-9 (R1-4) | route false | measured true | bound 64
+Float64 | quad pole faces 0.5, every fringe | route false | measured true | bound 64
+Float64 | quad pole faces at the 0.1 rad edge, every fringe, soft edge | route false | measured true | bound 64
+Float64 | quad pole faces 0.49/0.45, every fringe, soft edge | route false | measured true | bound 64
+Float64 | skew quad pole faces 0.3, every fringe, soft edge | route false | measured true | bound 64
+Float64 | quad pole faces at the 0.5 rad edge, every fringe, soft edge | route false | measured true | bound 64
+Float64 | sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge | route true | measured true | bound 128
+Float64 | sbend k1 pole faces 0.1, every fringe, soft edge | route true | measured true | bound 128
+Float64 | sbend stepped, 0.75 rad per body step (R1-3) | route true | measured true | bound 1024
+Float64 | sbend, SAD fringe | route true | measured true | bound 128
+Float64 | sbend, SAD fringe, pole faces 0.1, every fringe | route true | measured true | bound 128
+Float64 | quad with a dipole, SAD fringe | route false | measured true | bound 64
+Float64 | sbend, SAD fringe with a soft edge | route true | measured true | bound 128
+Float64 | sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe | route true | measured true | bound 128
+Float64 | quad with a dipole, SAD fringe with a soft edge | route false | measured true | bound 64
+Float64 | sbend, SAD soft edge at its smallest measured extent | route true | measured true | bound 128
+Float64 | sbend, SAD soft edge below its smallest measured extent | route true | measured false | bound 65536
+Float64 | sbend, SAD soft edge at its largest measured extent | route true | measured true | bound 128
+Float64 | sbend, SAD soft edge beyond its largest measured extent | route true | measured false | bound 65536
+Float64 | sbend quarter turn with pole faces | route true | measured false | bound 65536
+Float64 | curved drift, 0.5 rad per pass | route false | measured true | bound 128
+Float64 | sbend at the 1.2 rad per pass edge | route true | measured true | bound 128
+Float64 | sbend beyond the 1.2 rad per pass edge | route true | measured true | bound 1024
+Float64 | sbend just under the quarter-turn edge | route true | measured true | bound 1024
+Float64 | sbend at the quarter-turn edge | route true | measured true | bound 65536
+Float64 | sbend at the half-turn edge | route true | measured true | bound 65536
+Float64 | sbend beyond the half-turn edge | route true | measured false | bound 65536
+Float64 | sbend fringes, faces at the 0.1 rad edge | route true | measured true | bound 128
+Float64 | sbend fringes, faces beyond the 0.1 rad edge | route true | measured true | bound 128
+Float64 | sbend fringes, faces at the 0.5 rad edge | route true | measured true | bound 128
+Float64 | sbend fringes, faces beyond the 0.5 rad edge | route true | measured false | bound 1048576
+Float64 | drift, both pole faces at 0.1 rad (the pair left out) | route false | measured true | bound 8
+Float64 | bend of angle 1e-9, pole faces at the 0.1 rad edge | route true | measured true | bound 128
+Float64 | drift, an entry pole face at 0.5 rad (the pair left out) | route false | measured true | bound 8
+Float64 | bend of angle 1e-9, pole faces at the 0.5 rad edge | route true | measured true | bound 128
+Float64 | bend of angle 1e-9, a pole face beyond the 0.5 rad edge | route true | measured false | bound 1048576
+Float64 | drift-kick body, faces 0.05 and fint (the triage's instance) | route drift_kick | measured true | bound 128
+Float64 | drift-kick body | route drift_kick | measured true | bound 128
+Float64 | drift-kick body, 0.00125 rad per body step | route drift_kick | measured true | bound 128
+Float64 | drift-kick body, 0.5 rad per body step | route drift_kick | measured true | bound 128
+Float64 | drift-kick body, integrator order 4 | route drift_kick | measured true | bound 128
+Float64 | drift-kick combined-function body | route drift_kick | measured true | bound 128
+Float64 | curved multipole, K0 at h/2 (the drift-kick body) | route drift_kick | measured true | bound 128
+Float64 | curved multipole, K0 under h/2 (the plain body) | route false | measured true | bound 128
+Float64 | sbend angle 1e-5, no pole faces | route true | measured true | bound 128
+Float64 | sbend angle 1e-7, no pole faces | route true | measured true | bound 128
+Float64 | sbend angle 1e-9, no pole faces | route true | measured true | bound 128
+Float64 | straight-frame bend b0 2e-9 | route true | measured true | bound 128
+Float64 | weak curved frame h 2e-5, b0 1.1e-5 (departure form) | route true | measured true | bound 128
+Float64 | weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form) | route true | measured true | bound 128
+Float64 | straight quadrupole with b0 0.01, order 4 (the chord form) | route true | measured true | bound 128
+Float64 | straight sextupole with b0 -0.02, order 4 (the chord form) | route true | measured true | bound 128
+Float64 | drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) | route drift_kick | measured true | bound 8192
+Float64 | drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | route drift_kick | measured false | bound 65536
+Float64 | drift-kick body under Forest-Ruth with a sextupole k2 5 | route drift_kick | measured false | bound 65536
+Float64 | drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge | route drift_kick | measured true | bound 128
+Float64 | drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge | route drift_kick | measured true | bound 8192
+Float64 | drift-kick body under Forest-Ruth, k1 0.3, nst 3 | route drift_kick | measured true | bound 8192
+Float64 | drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) | route drift_kick | measured true | bound 8192
+Float64 | drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge | route drift_kick | measured true | bound 8192
+Float64 | drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge | route drift_kick | measured false | bound 65536
+Float64 | drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge | route drift_kick | measured true | bound 8192
+Float64 | drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge | route drift_kick | measured false | bound 65536
+Float64 | drift-kick body under Forest-Ruth, its step focusing at the edge 1 | route drift_kick | measured true | bound 8192
+Float64 | drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 | route drift_kick | measured false | bound 65536
+Float64 | solenoid kn | route na | measured true | bound 1024
+Float64 | solenoid kn, 1.1 rad per body step | route na | measured true | bound 1024
+Float64 | solenoid at the 3.14 rad per step edge | route na | measured true | bound 1024
+Float64 | solenoid beyond the 3.14 rad per step edge | route na | measured false | bound 1024
+Float64 | thin skew+normal quad | route na | measured true | bound 16
+Float64 | rf thick | route na | measured true | bound 8
+Float64 | rf zero voltage, thin | route na | measured true | bound 0
+Float64 | rf zero voltage, thick | route na | measured true | bound 8
+Float64 | rf modulated | route na | measured true | bound 16
+Float64 | crab modulated | route na | measured true | bound 16
+Float64 | thin crab at the harmonic edge | route na | measured true | bound 16
+Float64 | thin crab beyond the harmonic edge | route na | measured false | bound 16
+Float64 | thin crab at the strength edge | route na | measured true | bound 16
+Float64 | thin crab beyond the strength edge | route na | measured false | bound 16
+Float64 | accelerating cavity thick | route na | measured true | bound 128
+Float64 | accelerating cavity zero voltage, thin | route na | measured true | bound 0
+Float64 | accelerating cavity zero voltage, thick | route na | measured true | bound 8
+Float64 | corrector zero length | route na | measured true | bound 0
+Float64 | ptc cavity zero length | route na | measured true | bound 8
+Float64 | ptc crab cavity zero length | route na | measured true | bound 16
+Float64 | radiation exciting | route na | measured true | bound 16
+Float64 | radiation exciting in maps | route na | measured true | bound 16
+Float64 | radiation damping in maps | route na | measured true | bound 512
+Float64 | radiation neither | route na | measured true | bound 0
+Float64 | strong beam chromatic | route na | measured true | bound 32
+Float64 | strong beam chromatic, 3 slices | route na | measured true | bound 64
+Float64 | strong beam elliptic chromatic | route na | measured true | bound 4096
+Float64 | strong beam exact | route na | measured true | bound 32
+Float64 | strong beam elliptic | route na | measured true | bound 4096
+Float64 | strong beam elliptic exact | route na | measured true | bound 4096
+Float64 | strong beam round at IP, alpha (F-118) | route na | measured true | bound 8192
+Float64 | strong beam round at IP, beta (F-118) | route na | measured true | bound 8192
+Float64 | strong beam round at IP, x-py (F-118) | route na | measured true | bound 8192
+Float64 | strong beam near round, eta 0.002 | route na | measured true | bound 8192
+Float64 | strong beam near round at the 0.01 eta edge | route na | measured true | bound 8192
+Float64 | strong beam near round beyond the 0.01 eta edge | route na | measured true | bound 4096
+Float64 | strong beam near round, eta 0.001 | route na | measured true | bound 8192
+Float64 | strong beam near round, eta 5e-4 | route na | measured true | bound 8192
+Float64 | strong beam near round, eta 3e-4 (the series blend) | route na | measured true | bound 8192
+Float64 | strong beam near round, eta 0.002, exact drift | route na | measured true | bound 8192
+Float64 | strong beam near round, eta 0.002, chromatic drift | route na | measured true | bound 8192
+Float64 | strong beam round at IP, 3 slices (F-118) | route na | measured true | bound 8192
+Float64 | chromaticity kick with zeta | route na | measured true | bound 32
+Float64 | linear6d z-pz row | route na | measured true | bound 8
+Float64 | linear6d particle tunes | route na | measured true | bound 0
+Float64 | crab dispersion zero | route na | measured true | bound 0
+Float64 | momentum dispersion zero | route na | measured true | bound 0
+Float64 | patch | route na | measured true | bound 32
+Float64 | patch at the angle edge | route na | measured true | bound 32
+Float64 | patch beyond the angle edge | route na | measured false | bound 32
+Float64 | patch at the offset edge | route na | measured true | bound 32
+Float64 | patch beyond the offset edge | route na | measured false | bound 32
+Float64 | xy coupling at the edge | route na | measured true | bound 16
+Float64 | xy coupling beyond the edge | route na | measured false | bound 16
+Float64 | lorentz boost at the 0.03 rad edge | route na | measured true | bound 4
+Float64 | lorentz boost beyond the 0.03 rad edge | route na | measured true | bound 8
+Float64 | lorentz boost at 41.5 mrad (SuperKEKB) | route na | measured true | bound 8
+Float64 | lorentz boost at the 0.05 rad edge | route na | measured true | bound 8
+Float64 | lorentz boost beyond the 0.05 rad edge | route na | measured false | bound 65536
+Float64 | inverse lorentz boost at the 0.03 rad edge | route na | measured true | bound 8
+Float64 | inverse lorentz boost beyond the 0.03 rad edge | route na | measured true | bound 8
+Float64 | inverse lorentz boost at 41.5 mrad (SuperKEKB) | route na | measured true | bound 8
+Float64 | inverse lorentz boost at the 0.05 rad edge | route na | measured true | bound 8
+Float64 | inverse lorentz boost beyond the 0.05 rad edge | route na | measured false | bound 65536
+Float64 | marker x_offset | route na | measured true | bound 0
+Float64 | marker z_offset | route na | measured true | bound 8
+Float64 | marker x_pitch | route na | measured true | bound 2048
+Float64 | marker y_pitch at the 1 mrad edge | route na | measured true | bound 2048
+Float64 | marker y_pitch beyond the 1 mrad edge | route na | measured true | bound 32768
+Float64 | marker y_pitch at the 10 mrad edge | route na | measured true | bound 32768
+Float64 | marker y_pitch beyond the 10 mrad edge | route na | measured false | bound 32768
+Float64 | marker roll | route na | measured true | bound 2048
+Float64 | marker ref_tilt | route na | measured true | bound 64
+Float64 | marker ref_tilt 3.0 | route na | measured true | bound 64
+Float64 | marker ref_tilt -2.0 | route na | measured true | bound 64
+Float64 | line misaligned | route na | measured true | bound 32
+Float64 | line markers | route na | measured true | bound 0
+Float64 | a round strong beam between drifts (cuda.jl sub-line) | route na | measured true | bound 16
+Float64 | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) | route na | measured true | bound 4096
+Float64 | two strong beams in one misaligned line (cuda.jl attribution) | route na | measured true | bound 8192
+Float64 | sextupole translated at the 0.0001 m edge | route false | measured true | bound 64
+Float64 | octupole translated at the 0.0001 m edge | route false | measured true | bound 64
+Float64 | sextupole translated beyond the 0.0001 m edge | route false | measured true | bound 1024
+Float64 | sextupole at x_offset 1 cm (R1-8) | route false | measured true | bound 1024
+Float64 | octupole at x and y offsets 1 cm (R1-8) | route false | measured true | bound 1024
+Float64 | quadrupole with fringes at x and y offsets 1 cm | route false | measured true | bound 1024
+Float64 | multipole at y_offset 1 cm | route false | measured true | bound 1024
+Float64 | marker at x_offset 1 cm | route na | measured true | bound 0
+Float64 | elliptic strong beam at x_offset 1 cm | route na | measured true | bound 4096
+Float64 | sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | route false | measured true | bound 32768
+Float64 | sextupole translated beyond the 0.01 m edge | route false | measured false | bound 64
+Float64 | pitched sextupole inside the 0.0001 m offset edge | route false | measured true | bound 2048
+Float64 | pitched sextupole at x_offset 1 cm | route false | measured false | bound 2048
+Float64 | aperture killing | route na | measured true | bound 0
+Float32 | drift L=0.35 | route false | measured true | bound 4
+Float32 | drift L=100 | route false | measured true | bound 4
+Float32 | drift curved | route false | measured true | bound 128
+Float32 | quad fringe+offset | route false | measured true | bound 64
+Float32 | sext tilt | route false | measured true | bound 2048
+Float32 | sbend fringe ref_tilt | route true | measured true | bound 128
+Float32 | sbend pole faces 0.1 | route true | measured true | bound 128
+Float32 | sbend quarter turn (F-162) | route true | measured true | bound 65536
+Float32 | quad pole face, no dipole (F-162) | route false | measured true | bound 128
+Float32 | quad pole face with dipole | route false | measured true | bound 128
+Float32 | quad pole face, dipole 1e-9 (R1-4) | route false | measured true | bound 128
+Float32 | quad pole faces 0.5, every fringe | route false | measured true | bound 128
+Float32 | quad pole faces at the 0.1 rad edge, every fringe, soft edge | route false | measured true | bound 128
+Float32 | quad pole faces 0.49/0.45, every fringe, soft edge | route false | measured true | bound 128
+Float32 | skew quad pole faces 0.3, every fringe, soft edge | route false | measured true | bound 128
+Float32 | quad pole faces at the 0.5 rad edge, every fringe, soft edge | route false | measured true | bound 128
+Float32 | sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge | route true | measured true | bound 128
+Float32 | sbend k1 pole faces 0.1, every fringe, soft edge | route true | measured true | bound 128
+Float32 | sbend stepped, 0.75 rad per body step (R1-3) | route true | measured true | bound 1024
+Float32 | sbend, SAD fringe | route true | measured true | bound 128
+Float32 | sbend, SAD fringe, pole faces 0.1, every fringe | route true | measured true | bound 128
+Float32 | quad with a dipole, SAD fringe | route false | measured true | bound 64
+Float32 | sbend, SAD fringe with a soft edge | route true | measured true | bound 128
+Float32 | sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe | route true | measured true | bound 128
+Float32 | quad with a dipole, SAD fringe with a soft edge | route false | measured true | bound 64
+Float32 | sbend, SAD soft edge at its smallest measured extent | route true | measured true | bound 128
+Float32 | sbend, SAD soft edge below its smallest measured extent | route true | measured false | bound nothing
+Float32 | sbend, SAD soft edge at its largest measured extent | route true | measured true | bound 128
+Float32 | sbend, SAD soft edge beyond its largest measured extent | route true | measured false | bound nothing
+Float32 | sbend quarter turn with pole faces | route true | measured false | bound nothing
+Float32 | curved drift, 0.5 rad per pass | route false | measured true | bound 128
+Float32 | sbend at the 1.2 rad per pass edge | route true | measured true | bound 128
+Float32 | sbend beyond the 1.2 rad per pass edge | route true | measured true | bound 1024
+Float32 | sbend just under the quarter-turn edge | route true | measured true | bound 1024
+Float32 | sbend at the quarter-turn edge | route true | measured true | bound 1024
+Float32 | sbend at the half-turn edge | route true | measured true | bound 65536
+Float32 | sbend beyond the half-turn edge | route true | measured false | bound nothing
+Float32 | sbend fringes, faces at the 0.1 rad edge | route true | measured true | bound 128
+Float32 | sbend fringes, faces beyond the 0.1 rad edge | route true | measured true | bound 128
+Float32 | sbend fringes, faces at the 0.5 rad edge | route true | measured true | bound 128
+Float32 | sbend fringes, faces beyond the 0.5 rad edge | route true | measured false | bound nothing
+Float32 | drift, both pole faces at 0.1 rad (the pair left out) | route false | measured true | bound 4
+Float32 | bend of angle 1e-9, pole faces at the 0.1 rad edge | route true | measured true | bound 128
+Float32 | drift, an entry pole face at 0.5 rad (the pair left out) | route false | measured true | bound 4
+Float32 | bend of angle 1e-9, pole faces at the 0.5 rad edge | route true | measured true | bound 128
+Float32 | bend of angle 1e-9, a pole face beyond the 0.5 rad edge | route true | measured false | bound nothing
+Float32 | drift-kick body, faces 0.05 and fint (the triage's instance) | route drift_kick | measured true | bound 128
+Float32 | drift-kick body | route drift_kick | measured true | bound 128
+Float32 | drift-kick body, 0.00125 rad per body step | route drift_kick | measured true | bound 128
+Float32 | drift-kick body, 0.5 rad per body step | route drift_kick | measured true | bound 128
+Float32 | drift-kick body, integrator order 4 | route drift_kick | measured true | bound 128
+Float32 | drift-kick combined-function body | route drift_kick | measured true | bound 128
+Float32 | curved multipole, K0 at h/2 (the drift-kick body) | route drift_kick | measured true | bound 128
+Float32 | curved multipole, K0 under h/2 (the plain body) | route false | measured true | bound 128
+Float32 | sbend angle 1e-5, no pole faces | route true | measured true | bound 128
+Float32 | sbend angle 1e-7, no pole faces | route true | measured true | bound 128
+Float32 | sbend angle 1e-9, no pole faces | route true | measured true | bound 128
+Float32 | straight-frame bend b0 2e-9 | route true | measured true | bound 128
+Float32 | weak curved frame h 2e-5, b0 1.1e-5 (departure form) | route true | measured true | bound 128
+Float32 | weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form) | route true | measured true | bound 128
+Float32 | straight quadrupole with b0 0.01, order 4 (the chord form) | route true | measured true | bound 128
+Float32 | straight sextupole with b0 -0.02, order 4 (the chord form) | route true | measured true | bound 128
+Float32 | drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) | route drift_kick | measured true | bound 4096
+Float32 | drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | route drift_kick | measured false | bound nothing
+Float32 | drift-kick body under Forest-Ruth with a sextupole k2 5 | route drift_kick | measured false | bound nothing
+Float32 | drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge | route drift_kick | measured true | bound 128
+Float32 | drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge | route drift_kick | measured true | bound 4096
+Float32 | drift-kick body under Forest-Ruth, k1 0.3, nst 3 | route drift_kick | measured true | bound 4096
+Float32 | drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) | route drift_kick | measured true | bound 4096
+Float32 | drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge | route drift_kick | measured true | bound 4096
+Float32 | drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge | route drift_kick | measured false | bound nothing
+Float32 | drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge | route drift_kick | measured true | bound 4096
+Float32 | drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge | route drift_kick | measured false | bound nothing
+Float32 | drift-kick body under Forest-Ruth, its step focusing at the edge 1 | route drift_kick | measured true | bound 4096
+Float32 | drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 | route drift_kick | measured false | bound nothing
+Float32 | solenoid kn | route na | measured true | bound 1024
+Float32 | solenoid kn, 1.1 rad per body step | route na | measured true | bound 1024
+Float32 | solenoid at the 3.14 rad per step edge | route na | measured true | bound 1024
+Float32 | solenoid beyond the 3.14 rad per step edge | route na | measured false | bound nothing
+Float32 | thin skew+normal quad | route na | measured true | bound 16
+Float32 | rf thick | route na | measured true | bound 8
+Float32 | rf zero voltage, thin | route na | measured true | bound 0
+Float32 | rf zero voltage, thick | route na | measured true | bound 4
+Float32 | rf modulated | route na | measured true | bound 16
+Float32 | crab modulated | route na | measured true | bound 16
+Float32 | thin crab at the harmonic edge | route na | measured true | bound 16
+Float32 | thin crab beyond the harmonic edge | route na | measured false | bound nothing
+Float32 | thin crab at the strength edge | route na | measured true | bound 16
+Float32 | thin crab beyond the strength edge | route na | measured false | bound nothing
+Float32 | accelerating cavity thick | route na | measured true | bound 128
+Float32 | accelerating cavity zero voltage, thin | route na | measured true | bound 0
+Float32 | accelerating cavity zero voltage, thick | route na | measured true | bound 4
+Float32 | corrector zero length | route na | measured true | bound 0
+Float32 | ptc cavity zero length | route na | measured true | bound 8
+Float32 | ptc crab cavity zero length | route na | measured true | bound 8
+Float32 | radiation exciting | route na | measured true | bound 16
+Float32 | radiation exciting in maps | route na | measured true | bound 16
+Float32 | radiation damping in maps | route na | measured true | bound 512
+Float32 | radiation neither | route na | measured true | bound 0
+Float32 | strong beam chromatic | route na | measured true | bound 32
+Float32 | strong beam chromatic, 3 slices | route na | measured true | bound 32
+Float32 | strong beam elliptic chromatic | route na | measured true | bound 64
+Float32 | strong beam exact | route na | measured true | bound 32
+Float32 | strong beam elliptic | route na | measured true | bound 64
+Float32 | strong beam elliptic exact | route na | measured true | bound 64
+Float32 | strong beam round at IP, alpha (F-118) | route na | measured true | bound 64
+Float32 | strong beam round at IP, beta (F-118) | route na | measured true | bound 64
+Float32 | strong beam round at IP, x-py (F-118) | route na | measured true | bound 64
+Float32 | strong beam near round, eta 0.002 | route na | measured true | bound 64
+Float32 | strong beam near round at the 0.01 eta edge | route na | measured true | bound 64
+Float32 | strong beam near round beyond the 0.01 eta edge | route na | measured true | bound 64
+Float32 | strong beam near round, eta 0.001 | route na | measured true | bound 64
+Float32 | strong beam near round, eta 5e-4 | route na | measured true | bound 64
+Float32 | strong beam near round, eta 3e-4 (the series blend) | route na | measured true | bound 64
+Float32 | strong beam near round, eta 0.002, exact drift | route na | measured true | bound 64
+Float32 | strong beam near round, eta 0.002, chromatic drift | route na | measured true | bound 64
+Float32 | strong beam round at IP, 3 slices (F-118) | route na | measured true | bound 64
+Float32 | chromaticity kick with zeta | route na | measured true | bound 32
+Float32 | linear6d z-pz row | route na | measured true | bound 8
+Float32 | linear6d particle tunes | route na | measured true | bound 0
+Float32 | crab dispersion zero | route na | measured true | bound 0
+Float32 | momentum dispersion zero | route na | measured true | bound 0
+Float32 | patch | route na | measured true | bound 16
+Float32 | patch at the angle edge | route na | measured true | bound 16
+Float32 | patch beyond the angle edge | route na | measured false | bound nothing
+Float32 | patch at the offset edge | route na | measured true | bound 16
+Float32 | patch beyond the offset edge | route na | measured false | bound nothing
+Float32 | xy coupling at the edge | route na | measured true | bound 16
+Float32 | xy coupling beyond the edge | route na | measured false | bound nothing
+Float32 | lorentz boost at the 0.03 rad edge | route na | measured true | bound 4
+Float32 | lorentz boost beyond the 0.03 rad edge | route na | measured true | bound 8
+Float32 | lorentz boost at 41.5 mrad (SuperKEKB) | route na | measured true | bound 8
+Float32 | lorentz boost at the 0.05 rad edge | route na | measured true | bound 8
+Float32 | lorentz boost beyond the 0.05 rad edge | route na | measured false | bound nothing
+Float32 | inverse lorentz boost at the 0.03 rad edge | route na | measured true | bound 8
+Float32 | inverse lorentz boost beyond the 0.03 rad edge | route na | measured true | bound 8
+Float32 | inverse lorentz boost at 41.5 mrad (SuperKEKB) | route na | measured true | bound 8
+Float32 | inverse lorentz boost at the 0.05 rad edge | route na | measured true | bound 8
+Float32 | inverse lorentz boost beyond the 0.05 rad edge | route na | measured false | bound nothing
+Float32 | marker x_offset | route na | measured true | bound 0
+Float32 | marker z_offset | route na | measured true | bound 4
+Float32 | marker x_pitch | route na | measured true | bound 32768
+Float32 | marker y_pitch at the 1 mrad edge | route na | measured true | bound 2048
+Float32 | marker y_pitch beyond the 1 mrad edge | route na | measured true | bound 32768
+Float32 | marker y_pitch at the 10 mrad edge | route na | measured true | bound 32768
+Float32 | marker y_pitch beyond the 10 mrad edge | route na | measured false | bound nothing
+Float32 | marker roll | route na | measured true | bound 2048
+Float32 | marker ref_tilt | route na | measured true | bound 32
+Float32 | marker ref_tilt 3.0 | route na | measured true | bound 32
+Float32 | marker ref_tilt -2.0 | route na | measured true | bound 32
+Float32 | line misaligned | route na | measured true | bound 32
+Float32 | line markers | route na | measured true | bound 0
+Float32 | a round strong beam between drifts (cuda.jl sub-line) | route na | measured true | bound 16
+Float32 | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) | route na | measured true | bound 128
+Float32 | two strong beams in one misaligned line (cuda.jl attribution) | route na | measured true | bound 256
+Float32 | sextupole translated at the 0.0001 m edge | route false | measured true | bound 64
+Float32 | octupole translated at the 0.0001 m edge | route false | measured true | bound 64
+Float32 | sextupole translated beyond the 0.0001 m edge | route false | measured true | bound 1024
+Float32 | sextupole at x_offset 1 cm (R1-8) | route false | measured true | bound 1024
+Float32 | octupole at x and y offsets 1 cm (R1-8) | route false | measured true | bound 1024
+Float32 | quadrupole with fringes at x and y offsets 1 cm | route false | measured true | bound 1024
+Float32 | multipole at y_offset 1 cm | route false | measured true | bound 1024
+Float32 | marker at x_offset 1 cm | route na | measured true | bound 0
+Float32 | elliptic strong beam at x_offset 1 cm | route na | measured true | bound 1024
+Float32 | sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | route false | measured true | bound 32768
+Float32 | sextupole translated beyond the 0.01 m edge | route false | measured false | bound 64
+Float32 | pitched sextupole inside the 0.0001 m offset edge | route false | measured true | bound 2048
+Float32 | pitched sextupole at x_offset 1 cm | route false | measured false | bound 32768
+Float32 | aperture killing | route na | measured true | bound 0

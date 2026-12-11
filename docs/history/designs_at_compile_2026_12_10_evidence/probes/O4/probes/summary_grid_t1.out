@@ -1,0 +1,5 @@
+scan_grid_t1.out: 236 instance-precisions measured, 0 DEAD
+old  envX rule A 139 B 97 | envI rule a 139 b 97 | worst 853.4 (a 1.2 nst 2 k1 -1.0 q 0.066 F32) | local worst 853.0 | over 64: 97 | over 128: 34
+fk   envX rule A 236 B 0 | envI rule a 236 b 0 | worst 60.09 (a 1.2 nst 3 k1 -3.0 q 0.0693 F32) | local worst 60.1 | over 64: 0 | over 128: 0
+zd   envX rule A 236 B 0 | envI rule a 236 b 0 | worst 60.09 (a 1.2 nst 3 k1 -3.0 q 0.0693 F32) | local worst 60.1 | over 64: 0 | over 128: 0
+instances fk leaves above 64 (label | fk worst | local | envX envI | cats):

@@ -1,0 +1,3 @@
+wt-53aa7dc no ramp min 28.83 med 36.43 ms; ramp min 52.51 med 57.54 ms; overhead per turn median 22.19 ms (pairs 25.7 23.0 23.7 21.6 20.9 19.4 19.0 25.7 22.4 24.3 15.6 22.0)
+wt-2f4c92c no ramp min 9.64 med 32.41 ms; ramp min 66.45 med 68.82 ms; overhead per turn median 38.36 ms (pairs 46.1 50.0 38.1 37.1 58.6 55.2 36.8 35.3 38.6 34.6 41.9 31.2)
+wt-fx2a no ramp min 15.90 med 32.97 ms; ramp min 53.80 med 60.16 ms; overhead per turn median 28.13 ms (pairs 43.1 28.3 33.1 29.6 26.3 24.1 23.4 29.6 30.5 17.8 19.3 28.0)

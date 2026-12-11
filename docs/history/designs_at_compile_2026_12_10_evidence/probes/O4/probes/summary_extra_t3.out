@@ -1,0 +1,19 @@
+scan_extra.out: 31 instance-precisions measured, 0 DEAD
+old  envX rule A 12 B 19 | envI rule a 17 b 14 | worst 4644.0 (o4 L -1 a 1.2 nst 6 k1 3 F32) | local worst 5000.0 | over 64: 21 | over 128: 13
+fk   envX rule A 20 B 11 | envI rule a 28 b 3 | worst 1116.0 (o4 L -1 a 1.2 nst 6 k1 3 F32) | local worst 370.0 | over 64: 14 | over 128: 6
+zd   envX rule A 20 B 11 | envI rule a 28 b 3 | worst 1116.0 (o4 L -1 a 1.2 nst 6 k1 3 F32) | local worst 370.0 | over 64: 14 | over 128: 6
+instances fk leaves above 64 (label | fk worst | local | envX envI | cats):
+  o2 a 1.2 nst 6 k1 3                                       Float64 | old 941.0 fk 938.2 zd 938.2 | local fk 299.0 | envX 1.38 envI 53 | Ba Ba Ba
+  o4 L -1 a 0.1 nst 3 k1 1                                  Float64 | old 853.3 fk 123.9 zd 123.9 | local fk 124.0 | envX 1.26 envI 13.6 | Ba Ba Ba
+  o2 L -1 a 0.1 nst 3 k1 1                                  Float64 | old 68.86 fk 73.86 zd 73.86 | local fk 45.7 | envX 1.24 envI 13.8 | Aa Aa Aa
+  o4 L -1 a 1.2 nst 6 k1 3                                  Float64 | old 4105.0 fk 714.2 zd 714.2 | local fk 353.0 | envX 1.41 envI 58.5 | Bb Ba Ba
+  o4 skew k1s 1 a 0.3 nst 3                                 Float64 | old 160.4 fk 127.7 zd 127.7 | local fk 299.0 | envX 1 envI 1 | Bb Bb Bb
+  o4 faces+fint a 0.1 k1 1 nst 3                            Float64 | old 417.5 fk 66.98 zd 66.98 | local fk 49.9 | envX 1.24 envI 6.74 | Ba Aa Aa
+  o2 a 0.1 nst 3 k1 1                                       Float32 | old 96.16 fk 104.2 zd 104.2 | local fk 66.1 | envX 1.24 envI 13.8 | Ba Ba Ba
+  o2 a 1.2 nst 6 k1 3                                       Float32 | old 833.4 fk 701.9 zd 701.9 | local fk 327.0 | envX 1.38 envI 53 | Ba Ba Ba
+  o4 L -1 a 0.1 nst 3 k1 1                                  Float32 | old 915.8 fk 143.8 zd 143.8 | local fk 122.0 | envX 1.26 envI 13.6 | Bb Ba Ba
+  o2 L -1 a 0.1 nst 3 k1 1                                  Float32 | old 66.06 fk 79.06 zd 79.06 | local fk 60.0 | envX 1.24 envI 13.8 | Aa Aa Aa
+  o4 L -1 a 1.2 nst 6 k1 3                                  Float32 | old 4644.0 fk 1116.0 zd 1116.0 | local fk 370.0 | envX 1.41 envI 58.5 | Bb Ba Ba
+  o4 curved mpole h 0.1 kn (0.1,1,5)                        Float32 | old 522.4 fk 85.74 zd 85.74 | local fk 63.0 | envX 1.26 envI 6.78 | Bb Ba Ba
+  o4 skew k1s 1 a 0.3 nst 3                                 Float32 | old 260.7 fk 172.7 zd 172.7 | local fk 291.0 | envX 1 envI 1 | Bb Bb Bb
+  o4 skew k1s 0.3 a 0.1 nst 3                               Float32 | old 137.8 fk 85.16 zd 85.16 | local fk 131.0 | envX 1 envI 1 | Bb Bb Bb

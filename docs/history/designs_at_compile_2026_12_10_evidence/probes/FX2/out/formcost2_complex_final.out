@@ -1,0 +1,22 @@
+== wt-fx2a
+dk pure dipole o4 nst3             Float64  same      18.0 us   fresh     153.4 us
+dk pure dipole o4 nst3             Complex  same      19.5 us   fresh     839.4 us
+dk k1 o4 nst3 (potential M 8)      Float64  same      24.4 us   fresh     368.1 us
+dk k1 o4 nst3 (potential M 8)      Complex  same      27.0 us   fresh    1758.5 us
+dk k1 k2 o4 curved_order 12        Float64  same      31.1 us   fresh     706.7 us
+dk k1 k2 o4 curved_order 12        Complex  same      32.2 us   fresh    2850.1 us
+dk k1 o2 nst3                      Float64  same      23.9 us   fresh     227.0 us
+dk k1 o2 nst3                      Complex  same      25.4 us   fresh    1054.6 us
+exact k1 o4 nst3                   Float64  same      20.4 us   fresh     127.6 us
+exact k1 o4 nst3                   Complex  same      22.2 us   fresh     699.0 us
+== wt-2f4c92c
+dk pure dipole o4 nst3             Float64  same     277.4 us   fresh     286.5 us
+dk pure dipole o4 nst3             Complex  same     824.8 us   fresh     847.8 us
+dk k1 o4 nst3 (potential M 8)      Float64  same     507.7 us   fresh     506.2 us
+dk k1 o4 nst3 (potential M 8)      Complex  same    1602.4 us   fresh    1638.6 us
+dk k1 k2 o4 curved_order 12        Float64  same     767.6 us   fresh     769.3 us
+dk k1 k2 o4 curved_order 12        Complex  same    2657.8 us   fresh    2752.0 us
+dk k1 o2 nst3                      Float64  same     278.4 us   fresh     312.7 us
+dk k1 o2 nst3                      Complex  same     919.0 us   fresh     950.8 us
+exact k1 o4 nst3                   Float64  same     204.7 us   fresh     231.3 us
+exact k1 o4 nst3                   Complex  same     636.6 us   fresh     632.4 us

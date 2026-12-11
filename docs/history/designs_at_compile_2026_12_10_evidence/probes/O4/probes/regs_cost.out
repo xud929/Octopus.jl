@@ -1,0 +1,58 @@
+base REGS dba dk f64 kernel 1 of 1 registers 202 stack 1856 frame 1856 spill stores 0 spill loads 0
+new REGS dba dk f64 kernel 1 of 1 registers 170 stack 1872 frame 1872 spill stores 0 spill loads 0
+base REGS dba dk f32 kernel 1 of 1 registers 130 stack 1088 frame 1088 spill stores 0 spill loads 0
+new REGS dba dk f32 kernel 1 of 1 registers 107 stack 1088 frame 1088 spill stores 0 spill loads 0
+base REGS cell dk f64 kernel 1 of 1 registers 198 stack 2112 frame 2112 spill stores 0 spill loads 0
+new REGS cell dk f64 kernel 1 of 1 registers 164 stack 2128 frame 2128 spill stores 0 spill loads 0
+base REGS cell dk f32 kernel 1 of 1 registers 130 stack 1272 frame 1272 spill stores 0 spill loads 0
+new REGS cell dk f32 kernel 1 of 1 registers 108 stack 1272 frame 1272 spill stores 0 spill loads 0
+REGS DONE
+PAIR 1 base dba dk cuda 1000000 20 3 f64
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34289144725787
+RESULT dba drift_kick cuda Float64 npart 1000000 turns 20 per-turn min 0.03428642675 median 0.0342866127 all 0.03429,0.03429,0.03466
+PAIR 1 new dba dk cuda 1000000 20 3 f64
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34289144725798
+RESULT dba drift_kick cuda Float64 npart 1000000 turns 20 per-turn min 0.02904132715 median 0.029049564300000004 all 0.02904,0.02905,0.02938
+PAIR 1 base dba dk cuda 1000000 20 3 f32
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34256
+RESULT dba drift_kick cuda Float32 npart 1000000 turns 20 per-turn min 0.0023330797 median 0.0023332214 all 0.002333,0.002333,0.002334
+PAIR 1 new dba dk cuda 1000000 20 3 f32
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34259
+RESULT dba drift_kick cuda Float32 npart 1000000 turns 20 per-turn min 0.00102003085 median 0.0010226974499999999 all 0.00102,0.001023,0.001457
+PAIR 2 base dba dk cuda 1000000 20 3 f64
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34289144725787
+RESULT dba drift_kick cuda Float64 npart 1000000 turns 20 per-turn min 0.0342813987 median 0.034283730400000004 all 0.03428,0.03428,0.03471
+PAIR 2 new dba dk cuda 1000000 20 3 f64
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34289144725798
+RESULT dba drift_kick cuda Float64 npart 1000000 turns 20 per-turn min 0.02904322345 median 0.029043744049999997 all 0.02904,0.02904,0.02923
+PAIR 2 base dba dk cuda 1000000 20 3 f32
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34256
+RESULT dba drift_kick cuda Float32 npart 1000000 turns 20 per-turn min 0.0023359039 median 0.00233941875 all 0.002336,0.002339,0.002341
+PAIR 2 new dba dk cuda 1000000 20 3 f32
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34259
+RESULT dba drift_kick cuda Float32 npart 1000000 turns 20 per-turn min 0.0010187215 median 0.0010256334 all 0.001019,0.001026,0.001416
+PAIR 3 base dba dk cuda 1000000 20 3 f64
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34289144725787
+RESULT dba drift_kick cuda Float64 npart 1000000 turns 20 per-turn min 0.0342782767 median 0.034283543 all 0.03428,0.03428,0.03473
+PAIR 3 new dba dk cuda 1000000 20 3 f64
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34289144725798
+RESULT dba drift_kick cuda Float64 npart 1000000 turns 20 per-turn min 0.029047381900000002 median 0.02905140505 all 0.02905,0.02905,0.02945
+PAIR 3 base dba dk cuda 1000000 20 3 f32
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34256
+RESULT dba drift_kick cuda Float32 npart 1000000 turns 20 per-turn min 0.00233201785 median 0.0023356669 all 0.002332,0.002336,0.002336
+PAIR 3 new dba dk cuda 1000000 20 3 f32
+LATTICE dba model drift_kick compiled CompositeLine exact-bend bodies 0 drift-kick bodies 2
+CHECK alive 1000000 of 1000000 sum|x| 206.34259
+RESULT dba drift_kick cuda Float32 npart 1000000 turns 20 per-turn min 0.00099897945 median 0.00101759115 all 0.000999,0.001018,0.001512
+COST GPU DONE

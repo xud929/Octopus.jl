@@ -1,0 +1,101 @@
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 1393738, pidfile: /tmp/octopus_depots/s9d-FX1/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  36454.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+Precompiling packages...
+   7569.9 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, kick gradient on the design g = 0.8333416666666668, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   nst = 1
+│   q = 0.2500025
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2838
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, kick gradient on the design g = 0.8333417177200317, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   nst = 1
+│   q = 0.25000253319740295
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2838
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, kick gradient on the design g = 0.6400000000000001, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.512 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.064, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.8
+│   nst = 1
+│   q = 0.5120000000000001
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2838
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, kick gradient on the design g = 1.0, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 1.0 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.125, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.0
+│   nst = 1
+│   q = 1.0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2838
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, kick gradient on the design g = 1.74, nst = 2, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.261 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (q = 0.0773, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   nst = 2
+│   q = 0.261
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2838
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, kick gradient on the design g = 0.6599999999999999, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.396 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0495, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.6
+│   nst = 1
+│   q = 0.39599999999999996
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2838
+┌ Warning: ElementSpec{:multipole} (L = 1.0, h = 1.0, kick gradient on the design g = 2.0, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 2.0 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.25, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :multipole
+│   L = 1.0
+│   h = 1.0
+│   nst = 1
+│   q = 2.0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2838
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Cross-backend rounding classes state their measurement point, and the regime guards read the instance (elements_tracking.jl) ===
+Test Summary:                                                                                         | Pass  Total     Time
+Cross-backend rounding classes state their measurement point, and the regime guards read the instance |  216    216  5m19.3s
+=== extracted: The drift-kick body has a measured regime at integrator order 2, and no drift-kick class covers a beam that dies (plan step 9d fix unit FX1, R2-1 and R2-4) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                               | Pass  Broken  Total  Time
+The drift-kick body has a measured regime at integrator order 2, and no drift-kick class covers a beam that dies (plan step 9d fix unit FX1, R2-1 and R2-4) |   42       1     43  1.6s
+=== extracted: The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                          | Pass  Total  Time
+The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5) |   51     51  2.7s
+=== extracted: An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d) (elements_tracking.jl) ===
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d): Error During Test at elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:1
+  Got exception outside of a @test
+  UndefVarError: `ForwardDiff` not defined in `Main`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] top-level scope
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:10
+   [2] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [3] macro expansion
+     @ elements_tracking.jl[An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)]:41 [inlined]
+   [4] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [5] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/test/run_extracted_testsets.jl:125
+   [6] include(mod::Module, _path::String)
+     @ Base ./Base.jl:306
+   [7] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:317
+   [8] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                                                                                  | Pass  Error  Total  Time
+An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d) |   34      1     35  3.4s
+RNG of the outermost testset: Xoshiro(0x178b3b3769e538ed, 0x2d586f36825ac905, 0x547e937c84066bdb, 0x2bcc0c0a634d7d68, 0x78a1be923c341d1b)
+!!! block failed: An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d) -- Some tests did not pass: 34 passed, 0 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)

@@ -1,0 +1,7 @@
+scan_rows_t1.out: 40 instance-precisions measured, 0 DEAD
+old  envX rule A 32 B 8 | envI rule a 32 b 8 | worst 447.8 (drift-kick body under Forest-Ruth with a skew gradient k1s F32) | local worst 448.0 | over 64: 8 | over 128: 4
+fk   envX rule A 38 B 2 | envI rule a 38 b 2 | worst 287.2 (drift-kick body under Forest-Ruth with a skew gradient k1s F32) | local worst 287.0 | over 64: 2 | over 128: 2
+zd   envX rule A 38 B 2 | envI rule a 38 b 2 | worst 287.2 (drift-kick body under Forest-Ruth with a skew gradient k1s F32) | local worst 287.0 | over 64: 2 | over 128: 2
+instances fk leaves above 64 (label | fk worst | local | envX envI | cats):
+  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 | old 299.6 fk 216.9 zd 216.9 | local fk 217.0 | envX 1 envI 1 | Bb Bb Bb
+  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 | old 447.8 fk 287.2 zd 287.2 | local fk 287.0 | envX 1 envI 1 | Bb Bb Bb

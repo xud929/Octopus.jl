@@ -1,0 +1,14 @@
+== NEW
+regime table Float64: 194 rows, build 0.009 s
+regime table Float32: 194 rows, build 0.011 s
+dk order 2 nst 8 k1                  class lookup 4.028 us
+dk order 4 nst 8 k1                  class lookup 8.048 us
+dk order 4 curved potential nst 8    class lookup 7.346 us
+exact bend order 4                   class lookup 0.431 us
+== FX2T
+regime table Float64: 182 rows, build 0.004 s
+regime table Float32: 182 rows, build 0.005 s
+dk order 2 nst 8 k1                  class lookup 0.382 us
+dk order 4 nst 8 k1                  class lookup 0.392 us
+dk order 4 curved potential nst 8    class lookup 0.388 us
+exact bend order 4                   class lookup 0.403 us

@@ -1,0 +1,13 @@
+route-check (Float64, kernel forms) exists: true
+256-bit full-kick design: nothing (the design particle dies)
+Float64 design P after each kick: [-0.7157385173089198, 0.9999160545318332, 0.864500301782496]
+MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+The function `convert` exists, but
+   _design_round(::Type{Float64}, x::Nothing) at lattice_magnets.jl:2126
+   (::Octopus.var"#_formed_design##2#_formed_design##3"{Float64, Octopus.var"#_dk_body_design##0#_dk_body_design##1"{Int64, Int64}, Tuple{Float64, Tuple{Float64}, Tuple{Float64}, Float64}, Type{BigFloat}})() at lattice_magnets.jl:2138
+   setprecision(f::Octopus.var"#_formed_design##2#_formed_design##3"{Float64, Octopus.var"#_dk_body_design##0#_dk_body_design##1"{Int64, Int64}, Tuple{Float64, Tuple{Float64}, Tuple{Float64}, Float64}, Type{BigFloat}}, ::Type{BigFloat}, prec::Int64; base::Int64) at mpfr.jl:1211
+   setprecision at mpfr.jl:1210 [inlined]
+   _formed_design at lattice_magnets.jl:2137 [inlined]
+   _dk_body_design(::Type{Float64}, h::Float64, kn::Tuple{Float64}, ks::Tuple{Float64}, psi::Tuple{}, L::Float64, nst::Int64, order::Int64) at lattice_magnets.jl:2075
+   _lattice_magnet(spec::ElementSpec{:sbend}, method::Symplectic6DMap, ::Type{Float64}) at lattice_magnets.jl:2921
+   LatticeMagnet(spec::ElementSpec{:sbend}, method::Symplectic6DMap) at lattice_magnets.jl:2934

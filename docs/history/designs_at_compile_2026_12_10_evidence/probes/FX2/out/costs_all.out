@@ -1,0 +1,288 @@
+== formtime tree wt-53aa7dc rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same     39.1 us, fresh     39.7 us
+BEND Float64 exact      order 2 pure   compile same     26.6 us, fresh     25.7 us
+BEND Float64 exact      order 4 k1,k2  compile same     36.6 us, fresh     39.7 us
+BEND Float64 exact      order 4 pure   compile same     27.9 us, fresh     28.1 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     40.1 us, fresh     39.8 us
+BEND Float64 drift_kick order 2 pure   compile same     28.7 us, fresh     28.6 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     44.3 us, fresh     41.4 us
+BEND Float64 drift_kick order 4 pure   compile same     26.6 us, fresh     26.5 us
+BEND Float32 exact      order 2 k1,k2  compile same     45.9 us, fresh     38.5 us
+BEND Float32 exact      order 2 pure   compile same     28.8 us, fresh     28.6 us
+BEND Float32 exact      order 4 k1,k2  compile same     41.6 us, fresh     41.8 us
+BEND Float32 exact      order 4 pure   compile same     32.3 us, fresh     31.6 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     42.6 us, fresh     43.6 us
+BEND Float32 drift_kick order 2 pure   compile same     32.3 us, fresh     31.9 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     43.9 us, fresh     43.8 us
+BEND Float32 drift_kick order 4 pure   compile same     34.4 us, fresh     33.2 us
+QUAD compile     15.1 us
+DUALBEND exact      order 2 compile dual     51.5 us, nested     50.5 us
+DUALBEND drift_kick order 2 compile dual     49.8 us, nested     49.9 us
+DUALBEND exact      order 4 compile dual     45.5 us, nested     52.9 us
+DUALBEND drift_kick order 4 compile dual     46.8 us, nested     50.1 us
+== recompile tree wt-53aa7dc rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.005092591 median 0.005842623 s, allocated 12923224 bytes
+RECOMPILE drift_kick min 0.005415371 median 0.00595781 s, allocated 12930904 bytes
+== compilecost tree wt-53aa7dc rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.004810431 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.003237679 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.003096191 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.00333557 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.00012023 s, gradient 0.000149839 s, hessian 0.000199676 s
+== freshcost tree wt-53aa7dc rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+FRESH RECOMPILE (bends' knob) exact      min 0.00490 median 0.00598 s, allocated 13064792 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.00504 median 0.00781 s, allocated 13072472 bytes
+FRESH DUAL cell exact     : plain 0.000130 s, gradient 0.000144 s, hessian 0.000203 s (gradient at a repeated point 0.000133 s)
+FRESH DUAL cell drift_kick: plain 0.000121 s, gradient 0.000159 s, hessian 0.000174 s (gradient at a repeated point 0.000132 s)
+== formtime tree wt-2f4c92c rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same    147.7 us, fresh    149.8 us
+BEND Float64 exact      order 2 pure   compile same    127.5 us, fresh    131.6 us
+BEND Float64 exact      order 4 k1,k2  compile same    269.1 us, fresh    251.3 us
+BEND Float64 exact      order 4 pure   compile same    120.4 us, fresh    131.8 us
+BEND Float64 drift_kick order 2 k1,k2  compile same    326.3 us, fresh    304.0 us
+BEND Float64 drift_kick order 2 pure   compile same    147.7 us, fresh    161.9 us
+BEND Float64 drift_kick order 4 k1,k2  compile same    499.1 us, fresh    504.3 us
+BEND Float64 drift_kick order 4 pure   compile same    273.6 us, fresh    279.5 us
+BEND Float32 exact      order 2 k1,k2  compile same    143.6 us, fresh    132.2 us
+BEND Float32 exact      order 2 pure   compile same    122.0 us, fresh    123.7 us
+BEND Float32 exact      order 4 k1,k2  compile same    223.5 us, fresh    245.9 us
+BEND Float32 exact      order 4 pure   compile same    121.8 us, fresh    121.7 us
+BEND Float32 drift_kick order 2 k1,k2  compile same    321.9 us, fresh    301.5 us
+BEND Float32 drift_kick order 2 pure   compile same    161.8 us, fresh    165.8 us
+BEND Float32 drift_kick order 4 k1,k2  compile same    500.2 us, fresh    536.1 us
+BEND Float32 drift_kick order 4 pure   compile same    288.1 us, fresh    299.1 us
+QUAD compile     14.8 us
+DUALBEND exact      order 2 compile dual    291.1 us, nested    696.0 us
+DUALBEND drift_kick order 2 compile dual    824.0 us, nested   2192.3 us
+DUALBEND exact      order 4 compile dual    604.5 us, nested   1287.3 us
+DUALBEND drift_kick order 4 compile dual   1397.5 us, nested   3492.6 us
+== recompile tree wt-2f4c92c rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.011678808 median 0.015202397 s, allocated 21547048 bytes
+RECOMPILE drift_kick min 0.025551362 median 0.026509517 s, allocated 30572584 bytes
+== compilecost tree wt-2f4c92c rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.0102998 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.009486507 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.020367919 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.018237639 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.00035417 s, gradient 0.000972646 s, hessian 0.003339152 s
+== freshcost tree wt-2f4c92c rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+FRESH RECOMPILE (bends' knob) exact      min 0.01163 median 0.01573 s, allocated 21688680 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.02413 median 0.02780 s, allocated 30714376 bytes
+FRESH DUAL cell exact     : plain 0.000339 s, gradient 0.000957 s, hessian 0.003541 s (gradient at a repeated point 0.000935 s)
+FRESH DUAL cell drift_kick: plain 0.000686 s, gradient 0.002512 s, hessian 0.008562 s (gradient at a repeated point 0.002302 s)
+== formtime tree wt-fx2a rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same     41.7 us, fresh    103.7 us
+BEND Float64 exact      order 2 pure   compile same     27.2 us, fresh    100.4 us
+BEND Float64 exact      order 4 k1,k2  compile same     41.2 us, fresh    148.9 us
+BEND Float64 exact      order 4 pure   compile same     29.4 us, fresh     27.2 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     41.0 us, fresh    252.4 us
+BEND Float64 drift_kick order 2 pure   compile same     30.8 us, fresh    103.5 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     42.1 us, fresh    390.9 us
+BEND Float64 drift_kick order 4 pure   compile same     32.7 us, fresh    175.3 us
+BEND Float32 exact      order 2 k1,k2  compile same     44.2 us, fresh     45.7 us
+BEND Float32 exact      order 2 pure   compile same     39.5 us, fresh     40.3 us
+BEND Float32 exact      order 4 k1,k2  compile same     44.2 us, fresh     44.1 us
+BEND Float32 exact      order 4 pure   compile same     33.9 us, fresh     33.8 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     48.6 us, fresh     48.2 us
+BEND Float32 drift_kick order 2 pure   compile same     35.9 us, fresh     35.6 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     49.2 us, fresh     48.9 us
+BEND Float32 drift_kick order 4 pure   compile same     33.2 us, fresh     35.8 us
+QUAD compile     15.4 us
+DUALBEND exact      order 2 compile dual     53.0 us, nested     73.4 us
+DUALBEND drift_kick order 2 compile dual    825.5 us, nested   1552.3 us
+DUALBEND exact      order 4 compile dual     52.8 us, nested     52.8 us
+DUALBEND drift_kick order 4 compile dual    997.2 us, nested   2281.5 us
+== recompile tree wt-fx2a rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.005315124 median 0.006056827 s, allocated 14767448 bytes
+RECOMPILE drift_kick min 0.005424053 median 0.006135452 s, allocated 13905240 bytes
+== compilecost tree wt-fx2a rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.003443806 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.002631024 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.003572558 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.003042939 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000115599 s, gradient 0.000135973 s, hessian 0.000168451 s
+== freshcost tree wt-fx2a rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+FRESH RECOMPILE (bends' knob) exact      min 0.00545 median 0.00631 s, allocated 14909016 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.00599 median 0.00719 s, allocated 14046808 bytes
+FRESH DUAL cell exact     : plain 0.000259 s, gradient 0.000284 s, hessian 0.000360 s (gradient at a repeated point 0.000130 s)
+FRESH DUAL cell drift_kick: plain 0.000567 s, gradient 0.002013 s, hessian 0.006357 s (gradient at a repeated point 0.001711 s)
+== formtime tree wt-53aa7dc rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same     40.7 us, fresh     39.9 us
+BEND Float64 exact      order 2 pure   compile same     29.4 us, fresh     29.2 us
+BEND Float64 exact      order 4 k1,k2  compile same     39.0 us, fresh     39.4 us
+BEND Float64 exact      order 4 pure   compile same     29.2 us, fresh     29.2 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     36.7 us, fresh     39.8 us
+BEND Float64 drift_kick order 2 pure   compile same     29.9 us, fresh     30.3 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     44.4 us, fresh     44.6 us
+BEND Float64 drift_kick order 4 pure   compile same     29.1 us, fresh     29.2 us
+BEND Float32 exact      order 2 k1,k2  compile same     41.5 us, fresh     41.8 us
+BEND Float32 exact      order 2 pure   compile same     35.1 us, fresh     32.8 us
+BEND Float32 exact      order 4 k1,k2  compile same     41.2 us, fresh     42.0 us
+BEND Float32 exact      order 4 pure   compile same     33.3 us, fresh     33.0 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     42.2 us, fresh     42.2 us
+BEND Float32 drift_kick order 2 pure   compile same     32.8 us, fresh     32.6 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     42.2 us, fresh     43.6 us
+BEND Float32 drift_kick order 4 pure   compile same     33.0 us, fresh     33.2 us
+QUAD compile     15.0 us
+DUALBEND exact      order 2 compile dual     44.8 us, nested     51.1 us
+DUALBEND drift_kick order 2 compile dual     47.6 us, nested     49.3 us
+DUALBEND exact      order 4 compile dual     46.7 us, nested     53.3 us
+DUALBEND drift_kick order 4 compile dual     46.4 us, nested     51.3 us
+== recompile tree wt-53aa7dc rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.004901546 median 0.005984174 s, allocated 12923224 bytes
+RECOMPILE drift_kick min 0.005256976 median 0.005918503 s, allocated 12930904 bytes
+== compilecost tree wt-53aa7dc rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.003304851 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.002940949 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.003395677 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.003005484 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000140267 s, gradient 0.000130897 s, hessian 0.000204318 s
+== freshcost tree wt-53aa7dc rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+FRESH RECOMPILE (bends' knob) exact      min 0.00527 median 0.00619 s, allocated 13064792 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.00564 median 0.00649 s, allocated 13072472 bytes
+FRESH DUAL cell exact     : plain 0.000119 s, gradient 0.000148 s, hessian 0.000223 s (gradient at a repeated point 0.000130 s)
+FRESH DUAL cell drift_kick: plain 0.000122 s, gradient 0.000144 s, hessian 0.000173 s (gradient at a repeated point 0.000143 s)
+== formtime tree wt-2f4c92c rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same    141.3 us, fresh    144.5 us
+BEND Float64 exact      order 2 pure   compile same    135.8 us, fresh    132.1 us
+BEND Float64 exact      order 4 k1,k2  compile same    223.0 us, fresh    252.7 us
+BEND Float64 exact      order 4 pure   compile same    132.6 us, fresh    134.7 us
+BEND Float64 drift_kick order 2 k1,k2  compile same    328.6 us, fresh    329.9 us
+BEND Float64 drift_kick order 2 pure   compile same    159.3 us, fresh    161.8 us
+BEND Float64 drift_kick order 4 k1,k2  compile same    549.2 us, fresh    555.6 us
+BEND Float64 drift_kick order 4 pure   compile same    273.6 us, fresh    281.3 us
+BEND Float32 exact      order 2 k1,k2  compile same    209.8 us, fresh    214.2 us
+BEND Float32 exact      order 2 pure   compile same    195.7 us, fresh    198.9 us
+BEND Float32 exact      order 4 k1,k2  compile same    355.5 us, fresh    356.9 us
+BEND Float32 exact      order 4 pure   compile same    198.5 us, fresh    196.8 us
+BEND Float32 drift_kick order 2 k1,k2  compile same    475.5 us, fresh    470.1 us
+BEND Float32 drift_kick order 2 pure   compile same    152.6 us, fresh    164.4 us
+BEND Float32 drift_kick order 4 k1,k2  compile same    494.9 us, fresh    495.8 us
+BEND Float32 drift_kick order 4 pure   compile same    304.2 us, fresh    276.8 us
+QUAD compile     13.5 us
+DUALBEND exact      order 2 compile dual    310.3 us, nested    695.3 us
+DUALBEND drift_kick order 2 compile dual    770.1 us, nested   2207.2 us
+DUALBEND exact      order 4 compile dual    587.1 us, nested   1429.9 us
+DUALBEND drift_kick order 4 compile dual   1387.0 us, nested   3847.2 us
+== recompile tree wt-2f4c92c rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.01302834 median 0.015054442 s, allocated 21547176 bytes
+RECOMPILE drift_kick min 0.025088669 median 0.027392373 s, allocated 30573304 bytes
+== compilecost tree wt-2f4c92c rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.010124223 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.009382416 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.018636469 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.019835113 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000359754 s, gradient 0.000908644 s, hessian 0.003318726 s
+== freshcost tree wt-2f4c92c rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+FRESH RECOMPILE (bends' knob) exact      min 0.01258 median 0.01586 s, allocated 21688680 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.02538 median 0.02737 s, allocated 30714472 bytes
+FRESH DUAL cell exact     : plain 0.000340 s, gradient 0.000993 s, hessian 0.003351 s (gradient at a repeated point 0.001053 s)
+FRESH DUAL cell drift_kick: plain 0.000740 s, gradient 0.002099 s, hessian 0.008731 s (gradient at a repeated point 0.002479 s)
+== formtime tree wt-fx2a rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same     41.1 us, fresh    101.9 us
+BEND Float64 exact      order 2 pure   compile same     30.3 us, fresh     99.6 us
+BEND Float64 exact      order 4 k1,k2  compile same     40.9 us, fresh    162.3 us
+BEND Float64 exact      order 4 pure   compile same     30.1 us, fresh     30.3 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     50.7 us, fresh    267.8 us
+BEND Float64 drift_kick order 2 pure   compile same     31.4 us, fresh    101.4 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     46.1 us, fresh    390.0 us
+BEND Float64 drift_kick order 4 pure   compile same     28.6 us, fresh    171.5 us
+BEND Float32 exact      order 2 k1,k2  compile same     44.1 us, fresh     40.5 us
+BEND Float32 exact      order 2 pure   compile same     35.4 us, fresh     36.4 us
+BEND Float32 exact      order 4 k1,k2  compile same     44.4 us, fresh     44.7 us
+BEND Float32 exact      order 4 pure   compile same     34.5 us, fresh     34.7 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     53.7 us, fresh     50.5 us
+BEND Float32 drift_kick order 2 pure   compile same     32.9 us, fresh     33.8 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     49.3 us, fresh     49.1 us
+BEND Float32 drift_kick order 4 pure   compile same     37.3 us, fresh     36.2 us
+QUAD compile     14.8 us
+DUALBEND exact      order 2 compile dual     47.4 us, nested     51.1 us
+DUALBEND drift_kick order 2 compile dual    645.8 us, nested   1612.7 us
+DUALBEND exact      order 4 compile dual     44.0 us, nested     56.1 us
+DUALBEND drift_kick order 4 compile dual    924.7 us, nested   2454.4 us
+== recompile tree wt-fx2a rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.005074852 median 0.005926687 s, allocated 14767480 bytes
+RECOMPILE drift_kick min 0.005469202 median 0.005766891 s, allocated 13905240 bytes
+== compilecost tree wt-fx2a rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.003428154 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.003170825 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.003571045 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.003219747 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000122613 s, gradient 0.000130137 s, hessian 0.000188661 s
+== freshcost tree wt-fx2a rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+FRESH RECOMPILE (bends' knob) exact      min 0.00508 median 0.00608 s, allocated 14909016 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.00566 median 0.00659 s, allocated 14046808 bytes
+FRESH DUAL cell exact     : plain 0.000258 s, gradient 0.000307 s, hessian 0.000363 s (gradient at a repeated point 0.000145 s)
+FRESH DUAL cell drift_kick: plain 0.000763 s, gradient 0.002000 s, hessian 0.006713 s (gradient at a repeated point 0.002154 s)

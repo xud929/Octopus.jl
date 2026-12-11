@@ -1,0 +1,12 @@
+COMPILE exact, one step          Float64 min over 200 compiles 103.2 us
+COMPILE exact, one step          Float32 min over 200 compiles 111.4 us
+COMPILE exact, order 2           Float64 min over 200 compiles 127.3 us
+COMPILE exact, order 2           Float32 min over 200 compiles 119.7 us
+COMPILE exact, order 4           Float64 min over 200 compiles 220.5 us
+COMPILE exact, order 4           Float32 min over 200 compiles 215.5 us
+COMPILE drift-kick, order 2      Float64 min over 200 compiles 83.62 us
+COMPILE drift-kick, order 2      Float32 min over 200 compiles 80.74 us
+COMPILE drift-kick, order 4      Float64 min over 200 compiles 227.6 us
+COMPILE drift-kick, order 4      Float32 min over 200 compiles 243.2 us
+COMPILE quadrupole (no design)   Float64 min over 200 compiles 15.1 us
+COMPILE quadrupole (no design)   Float32 min over 200 compiles 11.29 us

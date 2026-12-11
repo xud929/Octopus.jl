@@ -1,0 +1,30 @@
+== NEW
+exact single step b0=h             route true/true  |cs - dual|/max|d| 2.92e-16  |fd - dual|/max|d| 2.78e-10  |Re cs - f64| ulps 0.0  cs compile 0.841 ms
+exact direct branch 2 rad          route true/true  |cs - dual|/max|d| 2.45e-14  |fd - dual|/max|d| 1.04e-8  |Re cs - f64| ulps 0.0  cs compile 0.237 ms
+exact quarter turn 1.5 rad         route true/true  |cs - dual|/max|d| 2.0e-16  |fd - dual|/max|d| 3.17e-10  |Re cs - f64| ulps 1.0  cs compile 0.269 ms
+exact b0=2h (b0)                   route true/true  |cs - dual|/max|d| 9.99e-21  |fd - dual|/max|d| 6.93e-11  |Re cs - f64| ulps 0.0  cs compile 0.416 ms
+exact tie b0=h/2 (b0)              route true/true  |cs - dual|/max|d| 5.57e-17  |fd - dual|/max|d| 6.93e-11  |Re cs - f64| ulps 1.0  cs compile 0.352 ms
+exact L<0 order 4 (L)              route true/true  |cs - dual|/max|d| 9.05e-17  |fd - dual|/max|d| 1.36e-8  |Re cs - f64| ulps 0.0  cs compile 1.02 ms
+exact order 4 k1 (h)               route true/true  |cs - dual|/max|d| 3.5e-16  |fd - dual|/max|d| 2.88e-11  |Re cs - f64| ulps 0.0  cs compile 0.864 ms
+straight frame b0 order 4 (b0)     route true/true  |cs - dual|/max|d| 2.3e-16  |fd - dual|/max|d| 6.27e-11  |Re cs - f64| ulps 1.0  cs compile 0.659 ms
+exact weak b0 << h (b0)            route true/true  |cs - dual|/max|d| 6.96e-18  |fd - dual|/max|d| 6.93e-11  |Re cs - f64| ulps 1.0  cs compile 0.364 ms
+dk order 4 k1 (angle)              route drift_kick/drift_kick  |cs - dual|/max|d| 1.98e-16  |fd - dual|/max|d| 7.19e-9  |Re cs - f64| ulps 2.0  cs compile 1.89 ms
+dk order 4 k1 (k1)                 route drift_kick/drift_kick  |cs - dual|/max|d| 7.38e-16  |fd - dual|/max|d| 4.7e-10  |Re cs - f64| ulps 2.0  cs compile 1.64 ms
+dk order 4 curved pot (k2)         route drift_kick/drift_kick  |cs - dual|/max|d| 3.31e-16  |fd - dual|/max|d| 7.48e-8  |Re cs - f64| ulps 1.0  cs compile 1.75 ms
+dk order 2 large step (angle)      route drift_kick/drift_kick  |cs - dual|/max|d| 1.09e-16  |fd - dual|/max|d| 7.16e-11  |Re cs - f64| ulps 1.0  cs compile 0.578 ms
+dk order 4 grid worst (angle)      route drift_kick/drift_kick  |cs - dual|/max|d| 4.01e-16  |fd - dual|/max|d| 1.11e-9  |Re cs - f64| ulps 8.0  cs compile 1.88 ms
+== PREO4
+exact single step b0=h             route true/true  |cs - dual|/max|d| 3.9e-16  |fd - dual|/max|d| 2.78e-10  |Re cs - f64| ulps 0.0  cs compile 0.172 ms
+exact direct branch 2 rad          route true/true  |cs - dual|/max|d| 2.46e-14  |fd - dual|/max|d| 1.04e-8  |Re cs - f64| ulps 0.0  cs compile 0.0754 ms
+exact quarter turn 1.5 rad         route true/true  |cs - dual|/max|d| 9.93e-16  |fd - dual|/max|d| 3.17e-10  |Re cs - f64| ulps 1.0  cs compile 0.0593 ms
+exact b0=2h (b0)                   route true/true  |cs - dual|/max|d| 3.48e-18  |fd - dual|/max|d| 6.93e-11  |Re cs - f64| ulps 0.0  cs compile 0.072 ms
+exact tie b0=h/2 (b0)              route true/true  |cs - dual|/max|d| 5.57e-17  |fd - dual|/max|d| 6.93e-11  |Re cs - f64| ulps 1.0  cs compile 0.0571 ms
+exact L<0 order 4 (L)              route true/true  |cs - dual|/max|d| 9.05e-17  |fd - dual|/max|d| 1.36e-8  |Re cs - f64| ulps 0.0  cs compile 0.285 ms
+exact order 4 k1 (h)               route true/true  |cs - dual|/max|d| 3.5e-16  |fd - dual|/max|d| 2.88e-11  |Re cs - f64| ulps 0.0  cs compile 0.121 ms
+straight frame b0 order 4 (b0)     route true/true  |cs - dual|/max|d| 2.3e-16  |fd - dual|/max|d| 6.27e-11  |Re cs - f64| ulps 1.0  cs compile 0.1 ms
+exact weak b0 << h (b0)            route true/true  |cs - dual|/max|d| 6.96e-18  |fd - dual|/max|d| 6.93e-11  |Re cs - f64| ulps 1.0  cs compile 0.0553 ms
+dk order 4 k1 (angle)              route drift_kick/drift_kick  |cs - dual|/max|d| 3.34e-15  |fd - dual|/max|d| 1.19e-9  |Re cs - f64| ulps 24.0  cs compile 0.135 ms
+dk order 4 k1 (k1)                 route drift_kick/drift_kick  |cs - dual|/max|d| 2.21e-15  |fd - dual|/max|d| 1.08e-9  |Re cs - f64| ulps 24.0  cs compile 0.125 ms
+dk order 4 curved pot (k2)         route drift_kick/drift_kick  |cs - dual|/max|d| 4.96e-16  |fd - dual|/max|d| 2.68e-8  |Re cs - f64| ulps 2.0  cs compile 0.145 ms
+dk order 2 large step (angle)      route drift_kick/drift_kick  |cs - dual|/max|d| 1.09e-16  |fd - dual|/max|d| 9.43e-11  |Re cs - f64| ulps 2.0  cs compile 0.116 ms
+dk order 4 grid worst (angle)      route drift_kick/drift_kick  |cs - dual|/max|d| 3.48e-15  |fd - dual|/max|d| 6.72e-10  |Re cs - f64| ulps 32.0  cs compile 0.113 ms

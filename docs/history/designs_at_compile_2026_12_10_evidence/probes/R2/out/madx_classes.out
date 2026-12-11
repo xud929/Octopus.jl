@@ -1,0 +1,24 @@
+== NEW
+ESR order 2: elements 5446, drift-kick bodies 747, class lookups 0.512 s
+   576  measured a curved frame or a bend without pole faces, turning up to 1.2 rad per
+   171  measured a magnet with pole-face angles up to 0.1 rad, straight or curved, any
+   mismatch |h - K0|/|h| max 0.0; departure max 6.250222659242585e-8
+ESR order 4: elements 5446, drift-kick bodies 747, class lookups 0.19 s
+   576  measured a curved frame or a bend without pole faces, turning up to 1.2 rad per
+   171  measured a magnet with pole-face angles up to 0.1 rad, straight or curved, any
+   mismatch |h - K0|/|h| max 0.0; departure max 7.015156908639047e-13
+== FX2T
+ERROR: LoadError: UndefVarError: `_dk_dipole_mismatch` not defined in `Octopus`
+Suggestion: check for spelling errors or missing imports.
+Stacktrace:
+ [1] getproperty(x::Module, f::Symbol)
+   @ Base ./Base_compiler.jl:47
+ [2] top-level scope
+   @ /tmp/claude-octopus-s9d/R2/probes/madx_classes.jl:29
+ [3] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [4] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [5] _start()
+   @ Base ./client.jl:550
+in expression starting at /tmp/claude-octopus-s9d/R2/probes/madx_classes.jl:7

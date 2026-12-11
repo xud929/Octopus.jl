@@ -1,0 +1,206 @@
+Precompiling packages...
+  36488.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+Precompiling packages...
+   7167.9 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, kick gradient on the design g = 0.8333416666666668, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   nst = 1
+│   q = 0.2500025
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2837
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, kick gradient on the design g = 0.8333417177200317, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   nst = 1
+│   q = 0.25000253319740295
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2837
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, kick gradient on the design g = 0.6400000000000001, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.512 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.064, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.8
+│   nst = 1
+│   q = 0.5120000000000001
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acfb32fdf5f578113/src/elements/lattice_magnets.jl:2837
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Cross-backend rounding classes state their measurement point, and the regime guards read the instance (elements_tracking.jl) ===
+every regime edge has a measured row on each side (derived from the source): Test Failed at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:402
+  Expression: all((c->begin
+            #= elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:402 =#
+            c.measured
+        end), inside)
+     Context: edge = _ROUNDING_EDGE_BEND_PASS
+              inside_regimes = ["a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step", "a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime"]
+              outside_regimes = ["a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step", "a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime"]
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:13
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:372 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:401 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [7] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:402 [inlined]
+ [8] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+every regime edge has a measured row on each side (derived from the source): Test Failed at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:403
+  Expression: isempty(intersect(inside_regimes, outside_regimes))
+   Evaluated: isempty(["a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime"])
+     Context: edge = _ROUNDING_EDGE_BEND_PASS
+              inside_regimes = ["a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step", "a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime"]
+              outside_regimes = ["a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step", "a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime"]
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:13
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:372 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:401 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [7] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:403 [inlined]
+ [8] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+only an outside edge row may carry an unmeasured class: Test Failed at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:589
+  Expression: isempty(unmeasured_but_not_an_outside_edge_row)
+   Evaluated: isempty(["drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge"])
+     Context: unmeasured_but_not_an_outside_edge_row = ["drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge"]
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:13
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:582 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:588 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [7] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:589 [inlined]
+ [8] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+only an outside edge row may carry an unmeasured class: Test Failed at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:594
+  Expression: unmeasured_elsewhere(vcat(examples, [("synthetic registry boost", LorentzBoostSpec(0.1))]), rows) == ["synthetic registry boost"]
+   Evaluated: ["drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge", "synthetic registry boost"] == ["synthetic registry boost"]
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:13
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:582 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:594 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+only an outside edge row may carry an unmeasured class: Test Failed at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:597
+  Expression: unmeasured_elsewhere(examples, vcat(rows, [(label = "synthetic in-range row", element = LorentzBoostSpec(0.1), edge = nothing)])) == ["synthetic in-range row"]
+   Evaluated: ["drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge", "synthetic in-range row"] == ["synthetic in-range row"]
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:13
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:582 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:597 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+every Float32 row has a measured class with its own Float32 bound: Test Failed at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:625
+  Expression: isempty(unmeasured_float32_rows_that_are_no_outside_edge)
+   Evaluated: isempty(["drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge"])
+     Context: unmeasured_float32_rows_that_are_no_outside_edge = ["drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge"]
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:13
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:609 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:622 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [7] macro expansion
+   @ elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:625 [inlined]
+ [8] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                  | Pass  Fail  Total     Time
+Cross-backend rounding classes state their measurement point, and the regime guards read the instance          |  210     6    216  5m19.1s
+  the measurement point is required on every construction                                                      |   11           11  2m34.4s
+  composition carries the point, and a written frame follows the line rule                                     |   34           34    23.4s
+  ulps in the representation's own type; NaN payloads do not part                                              |    3            3     0.4s
+  the regime guards read the instance                                                                          |   18           18     0.2s
+  the elliptic kick's algorithm class, measured on the host                                                    |    2            2     0.4s
+  every regime has a measured row (derived from the source)                                                    |    4            4     1.2s
+  every range a regime states is guarded on the kernel's quantity                                              |   19           19     1.3s
+  every regime edge has a measured row on each side (derived from the source)                                  |   58     2     60     2.9s
+  a class is judged at or below its point, read from the line the task tracks                                  |   29           29     3.0s
+  a class is measured at every particle count a reader judges by default (derived from the readers)            |   11           11     0.8s
+  only an outside edge row may carry an unmeasured class                                                       |    2     3      5     2.0s
+  every Float32 row has a measured class with its own Float32 bound                                            |   13     1     14  2m06.6s
+  every number a regime literal states is an edge its guard reads (derived from the source)                    |    3            3     1.6s
+  every CPU/device caller of the element contract reads the class verdict or says it checks the tolerance only |    3            3     0.8s
+RNG of the outermost testset: Xoshiro(0x7288f45476842580, 0x7df996e5c6b74e77, 0xc175fd1cef1f5cec, 0x726a3ef6f2c4193f, 0xd4ab635719a3923a)
+!!! block failed: Cross-backend rounding classes state their measurement point, and the regime guards read the instance -- Some tests did not pass: 210 passed, 6 failed, 0 errored, 0 broken.
+=== extracted: The drift-kick body has a measured regime at integrator order 2, and no drift-kick class covers a beam that dies (plan step 9d fix unit FX1, R2-1 and R2-4) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                               | Pass  Broken  Total  Time
+The drift-kick body has a measured regime at integrator order 2, and no drift-kick class covers a beam that dies (plan step 9d fix unit FX1, R2-1 and R2-4) |   42       1     43  1.7s
+=== extracted: The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5) (elements_tracking.jl) ===
+The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5): Test Failed at elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5)]:35
+  Expression: c.measured && (c.ulp_bound == O._DK_ORDER4_BOUND && occursin("Forest-Ruth", c.regime))
+     Context: case = a pure dipole at 0.405 rad per body step
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5)]:11
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5)]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5)]:35 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                          | Pass  Fail  Total  Time
+The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5) |   50     1     51  2.7s
+RNG of the outermost testset: Xoshiro(0x7288f45476842580, 0x7df996e5c6b74e77, 0xc175fd1cef1f5cec, 0x726a3ef6f2c4193f, 0xd4ab635719a3923a)
+!!! block failed: The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5) -- Some tests did not pass: 50 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: Cross-backend rounding classes state their measurement point, and the regime guards read the instance
+  FAILED: The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5)

@@ -1,0 +1,30 @@
+== NEW
+a1.0 k1 -1.0 nst1 (g = 0)          route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 2000/2000
+a1.19 k1 -1.4161 nst1 (g = 0)      route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 2000/2000
+a0.9 k1 -0.81 nst1 (g = 0)         route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+a1.2 k1 -1.44 nst1 (g = 0)         route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 2000/2000
+q edge in: a1.2 nst2 k1 0.22663    route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 2000/2000
+q 0.2: a1.2 nst2 k1 -0.107         route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+K0 1.45h h0.5 k1 -0.8 nst3         route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 0/2000
+K0 1.5h h0.4 nst2 (window edge)    route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+K0 0.5h h1.0 nst3 (window edge)    route drift_kick measured true bound 8192 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+== PREO4
+a1.0 k1 -1.0 nst1 (g = 0)          route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 2000/2000
+a1.19 k1 -1.4161 nst1 (g = 0)      route false measured true bound 128 regime a curved frame or a bend without pole faces, turning up to 1...  dk alive 0/2000  exact alive 2000/2000
+a0.9 k1 -0.81 nst1 (g = 0)         route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+a1.2 k1 -1.44 nst1 (g = 0)         route false measured true bound 128 regime a curved frame or a bend without pole faces, turning up to 1...  dk alive 0/2000  exact alive 2000/2000
+q edge in: a1.2 nst2 k1 0.22663    route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 2000/2000
+q 0.2: a1.2 nst2 k1 -0.107         route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+K0 1.45h h0.5 k1 -0.8 nst3         route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 0/2000
+K0 1.5h h0.4 nst2 (window edge)    route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+K0 0.5h h1.0 nst3 (window edge)    route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+== BASE
+a1.0 k1 -1.0 nst1 (g = 0)          route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 2000/2000
+a1.19 k1 -1.4161 nst1 (g = 0)      route false measured true bound 128 regime a curved frame or a bend without pole faces, turning up to 1...  dk alive 0/2000  exact alive 2000/2000
+a0.9 k1 -0.81 nst1 (g = 0)         route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+a1.2 k1 -1.44 nst1 (g = 0)         route false measured true bound 128 regime a curved frame or a bend without pole faces, turning up to 1...  dk alive 0/2000  exact alive 2000/2000
+q edge in: a1.2 nst2 k1 0.22663    route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 2000/2000
+q 0.2: a1.2 nst2 k1 -0.107         route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+K0 1.45h h0.5 k1 -0.8 nst3         route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 0/2000  exact alive 0/2000
+K0 1.5h h0.4 nst2 (window edge)    route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000
+K0 0.5h h1.0 nst3 (window edge)    route drift_kick measured true bound 32768 regime a drift-kick body under the Forest-Ruth integrator, its kick...  dk alive 2000/2000  exact alive 2000/2000

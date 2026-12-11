@@ -1,0 +1,15 @@
+o2 a0.3 k1 1.0 nst3                          Float64 n 2000  route drift_kick q 0.0121 sf 0.121 measured true bound 128 alive 2000/2000 worst px 512.0 lost1 0  VIOLATION
+o2 a0.3 k1 1.0 nst3                          Float32 n 2000  route drift_kick q 0.0121 sf 0.121 measured true bound 128 alive 2000/2000 worst px 544.0 lost1 0  VIOLATION
+o2 a1.0 k1 -2.0 nst4                         Float64 n 2000  route drift_kick q 0.0156 sf 0.0625 measured true bound 128 alive 2000/2000 worst x 11.0 lost1 0
+o2 a1.0 k1 -2.0 nst4                         Float32 n 2000  route drift_kick q 0.0156 sf 0.0625 measured true bound 128 alive 2000/2000 worst x 10.0 lost1 0
+o2 a0.6 k1 0.5 k2 3 nst2 (potential)         Float64 n 2000  route drift_kick q 0.0645 sf 0.215 measured true bound 128 alive 2000/2000 worst px 27.0 lost1 0
+o2 a0.6 k1 0.5 k2 3 nst2 (potential)         Float32 n 2000  route drift_kick q 0.0645 sf 0.215 measured true bound 128 alive 2000/2000 worst px 25.0 lost1 0
+o2 L<0 h0.3 K0 h k1 1.5 nst3                 Float64 n 2000  route drift_kick q 0.0177 sf 0.177 measured true bound 128 alive 2000/2000 worst px 26.0 lost1 0
+o2 L<0 h0.3 K0 h k1 1.5 nst3                 Float32 n 2000  route drift_kick q 0.0177 sf 0.177 measured true bound 128 alive 2000/2000 worst px 32.0 lost1 0
+o2 K0 0.6h h0.5 k1 0.8 nst3                  Float64 n 2000  route drift_kick q 0.0176 sf 0.106 measured true bound 128 alive 2000/2000 worst px 44.0 lost1 0
+o2 K0 0.6h h0.5 k1 0.8 nst3                  Float32 n 2000  route drift_kick q 0.0176 sf 0.106 measured true bound 128 alive 2000/2000 worst px 42.0 lost1 0
+o2 pure dipole a1.0 nst1                     Float64 n 2000  route drift_kick q 1.0 sf 1.0 measured true bound 128 alive 2000/2000 worst px 16.0 lost1 0
+o2 pure dipole a1.0 nst1                     Float32 n 2000  route drift_kick q 1.0 sf 1.0 measured true bound 128 alive 2000/2000 worst px 20.0 lost1 0
+o2 faces fint k1 a0.2 nst5                   Float64 n 2000  route drift_kick q 0.00118 sf 0.0296 measured true bound 128 alive 2000/2000 worst px 11.0 lost1 0
+o2 faces fint k1 a0.2 nst5                   Float32 n 2000  route drift_kick q 0.00118 sf 0.0296 measured true bound 128 alive 2000/2000 worst px 17.0 lost1 0
+JUDGED 14 violations 2 measured-but-dead 0 not judged 0

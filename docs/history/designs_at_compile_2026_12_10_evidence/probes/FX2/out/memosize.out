@@ -1,0 +1,4 @@
+private memo: 256 entries, 67144 bytes, 262 bytes an entry
+scan step 1000: (entries = 1000, capacity = 4096, hits = 0, misses = 1000, evictions = 0), 344728 bytes
+scan step 4096: (entries = 4096, capacity = 4096, hits = 0, misses = 4096, evictions = 0), 1412272 bytes
+scan step 6000: (entries = 4096, capacity = 4096, hits = 0, misses = 6000, evictions = 1904), 1412272 bytes

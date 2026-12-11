@@ -1,0 +1,4 @@
+b0 = h/2 tie, d/db0                      values bitwise Float64 true, +1 / -1 derivatives agree true, worst rel diff from central FD 1.4533301982386047e-7
+2h - b0 = h/16 tie, d/db0                values bitwise Float64 true, +1 / -1 derivatives agree true, worst rel diff from central FD 1.0379835621618563e-7
+2h - b0 = h/16 tie, o4 k1, d/db0         values bitwise Float64 true, +1 / -1 derivatives agree true, worst rel diff from central FD 1.227740112989596e-8
+dk window edge K0 = h/2, d/dK0           values bitwise Float64 true, +1 / -1 derivatives agree true, worst rel diff from central FD 6.140104754825804e-7

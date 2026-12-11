@@ -1,0 +1,8 @@
+pair 1 base RESULT cf exact cpu Float64 npart 4000 turns 3 per-turn min 0.40604301966666667 median 0.42650271300000003 all 0.406,0.4265,0.438
+pair 1 new RESULT cf exact cpu Float64 npart 4000 turns 3 per-turn min 0.3389764393333334 median 0.34049854900000004 all 0.339,0.3405,0.357
+pair 1 base RESULT cf drift_kick cpu Float64 npart 4000 turns 3 per-turn min 0.280642365 median 0.2954608856666667 all 0.2806,0.2955,0.3066
+pair 1 new RESULT cf drift_kick cpu Float64 npart 4000 turns 3 per-turn min 0.19246776733333334 median 0.269177083 all 0.1925,0.2692,0.2764
+pair 2 base RESULT cf exact cpu Float64 npart 4000 turns 3 per-turn min 0.3745475266666667 median 0.3817293206666667 all 0.3745,0.3817,0.4056
+pair 2 new RESULT cf exact cpu Float64 npart 4000 turns 3 per-turn min 0.3190415703333333 median 0.34010057066666666 all 0.319,0.3401,0.3721
+pair 2 base RESULT cf drift_kick cpu Float64 npart 4000 turns 3 per-turn min 0.2569775266666667 median 0.2705640953333333 all 0.257,0.2706,0.2913
+pair 2 new RESULT cf drift_kick cpu Float64 npart 4000 turns 3 per-turn min 0.21912126366666665 median 0.23313247666666667 all 0.2191,0.2331,0.2438

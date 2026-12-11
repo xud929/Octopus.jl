@@ -1,0 +1,6 @@
+with_overrides: design equals twin's true; differs from source true
+with_overrides nst 3 -> 5: design equals twin's true
+knob through a Lattice: designs equal twins' at each value Bool[1, 1, 1]
+Float32 line: design eltype Float32; equals the Float32 element's own true
+TOML round trip: designs equal true
+tracks equal after round trip true; derived vs twin true

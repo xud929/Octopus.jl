@@ -1,0 +1,91 @@
+ERROR: LoadError: ArgumentError: operation 1 of the line (CompositeLine) needs 657072 bytes of kernel arguments alone, over the 32516 bytes a fused CUDA segment may hold here: it cannot be launched by itself (docs/design/gpu_line_segments.md, D2). A kept-whole line of that size must be split by its author, its members placed in the parent line
+Stacktrace:
+ [1] _greedy_segment_starts(sizes::Vector{Int64}, aligns::Vector{Int64}, budget::Int64, max_elements::Int64; what::Octopus.var"#_cuda_build_segment_plan##0#_cuda_build_segment_plan##1"{Int64, Tuple{Octopus.CompositeLine{Tuple{Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false}, LatticeMagnet{Symplectic6DMap, Float64, 2, 4, 0, 0, 0, false, false},
+   @ Octopus /tmp/claude-octopus-s9d/SD/base/src/track/phase6d_track.jl:660
+ [2] _cuda_build_segment_plan(policy::Octopus.ResolvedCUDAExecutionPolicy, rep::Phase6DRep{CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}}, elems::Any, ctx::TrackingContext)
+   @ Octopus /tmp/claude-octopus-s9d/SD/base/src/track/phase6d_track.jl:1024
+ [3] _cuda_segment_plan(policy::Octopus.ResolvedCUDAExecutionPolicy, rep::Phase6DRep{CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}}, elems::Octopus.CompositeLine{Tuple{Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false}, LatticeMagnet{Symplectic6DMap, Float64, 2, 4, 0, 0, 0, false, false}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0,
+   @ Octopus /tmp/claude-octopus-s9d/SD/base/src/track/phase6d_track.jl:976
+ [4] top-level scope
+   @ /tmp/claude-octopus-s9d/SD/probes/bytes.jl:78
+ [5] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [7] _start()
+   @ Base ./client.jl:550
+in expression starting at /tmp/claude-octopus-s9d/SD/probes/bytes.jl:56
+tree /tmp/claude-octopus-s9d/SD/base/src/Octopus.jl
+BENDRT dba exact Float64 BEND=true N=0 ORDER=4 NC=0 count 2 sizeof 144 design 0
+BENDBYTES dba exact Float64 bends 2 bytes over bends 288 magnets 9 bytes over magnets 1392
+SEGMENTS dba exact Float64 whole 1448 B, segments 1 bytes [1448] fixed 248 limit 32764
+BENDRT dba exact Float32 BEND=true N=0 ORDER=4 NC=0 count 2 sizeof 88 design 0
+BENDBYTES dba exact Float32 bends 2 bytes over bends 176 magnets 9 bytes over magnets 840
+SEGMENTS dba exact Float32 whole 872 B, segments 1 bytes [872] fixed 248 limit 32764
+BENDRT dba dk Float64 BEND=drift_kick N=1 ORDER=4 NC=0 count 2 sizeof 160 design 0
+BENDBYTES dba dk Float64 bends 2 bytes over bends 320 magnets 9 bytes over magnets 1424
+SEGMENTS dba dk Float64 whole 1480 B, segments 1 bytes [1480] fixed 248 limit 32764
+BENDRT dba dk Float32 BEND=drift_kick N=1 ORDER=4 NC=0 count 2 sizeof 96 design 0
+BENDBYTES dba dk Float32 bends 2 bytes over bends 192 magnets 9 bytes over magnets 856
+SEGMENTS dba dk Float32 whole 888 B, segments 1 bytes [888] fixed 248 limit 32764
+BENDRT cell exact Float64 BEND=true N=0 ORDER=4 NC=0 count 2 sizeof 144 design 0
+BENDBYTES cell exact Float64 bends 2 bytes over bends 288 magnets 10 bytes over magnets 1536
+SEGMENTS cell exact Float64 whole 1768 B, segments 1 bytes [1768] fixed 248 limit 32764
+BENDRT cell exact Float32 BEND=true N=0 ORDER=4 NC=0 count 2 sizeof 88 design 0
+BENDBYTES cell exact Float32 bends 2 bytes over bends 176 magnets 10 bytes over magnets 928
+SEGMENTS cell exact Float32 whole 1088 B, segments 1 bytes [1088] fixed 248 limit 32764
+BENDRT cell dk Float64 BEND=drift_kick N=1 ORDER=4 NC=0 count 2 sizeof 160 design 0
+BENDBYTES cell dk Float64 bends 2 bytes over bends 320 magnets 10 bytes over magnets 1568
+SEGMENTS cell dk Float64 whole 1800 B, segments 1 bytes [1800] fixed 248 limit 32764
+BENDRT cell dk Float32 BEND=drift_kick N=1 ORDER=4 NC=0 count 2 sizeof 96 design 0
+BENDBYTES cell dk Float32 bends 2 bytes over bends 192 magnets 10 bytes over magnets 944
+SEGMENTS cell dk Float32 whole 1104 B, segments 1 bytes [1104] fixed 248 limit 32764
+BENDRT esr exact Float64 BEND=true N=0 ORDER=4 NC=0 count 747 sizeof 144 design 0
+BENDBYTES esr exact Float64 bends 747 bytes over bends 107568 magnets 3829 bytes over magnets 591488
+
+... (excerpt: lines naming a failure or a verdict) ...
+... (the last 120 lines) ...
+ERROR: LoadError: ArgumentError: operation 1 of the line (CompositeLine) needs 657072 bytes of kernel arguments alone, over the 32516 bytes a fused CUDA segment may hold here: it cannot be launched by itself (docs/design/gpu_line_segments.md, D2). A kept-whole line of that size must be split by its author, its members placed in the parent line
+Stacktrace:
+ [1] _greedy_segment_starts(sizes::Vector{Int64}, aligns::Vector{Int64}, budget::Int64, max_elements::Int64; what::Octopus.var"#_cuda_build_segment_plan##0#_cuda_build_segment_plan##1"{Int64, Tuple{Octopus.CompositeLine{Tuple{Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false}, LatticeMagnet{Symplectic6DMap, Float64, 2, 4, 0, 0, 0, false, false},
+   @ Octopus /tmp/claude-octopus-s9d/SD/base/src/track/phase6d_track.jl:660
+ [2] _cuda_build_segment_plan(policy::Octopus.ResolvedCUDAExecutionPolicy, rep::Phase6DRep{CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}}, elems::Any, ctx::TrackingContext)
+   @ Octopus /tmp/claude-octopus-s9d/SD/base/src/track/phase6d_track.jl:1024
+ [3] _cuda_segment_plan(policy::Octopus.ResolvedCUDAExecutionPolicy, rep::Phase6DRep{CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}}, elems::Octopus.CompositeLine{Tuple{Marker{Symplectic6DMap, Float64}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0, 0, false, false}, LatticeMagnet{Symplectic6DMap, Float64, 2, 4, 0, 0, 0, false, false}, LatticeMagnet{Symplectic6DMap, Float64, 0, 2, 0, 0,
+   @ Octopus /tmp/claude-octopus-s9d/SD/base/src/track/phase6d_track.jl:976
+ [4] top-level scope
+   @ /tmp/claude-octopus-s9d/SD/probes/bytes.jl:78
+ [5] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [6] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [7] _start()
+   @ Base ./client.jl:550
+in expression starting at /tmp/claude-octopus-s9d/SD/probes/bytes.jl:56
+tree /tmp/claude-octopus-s9d/SD/base/src/Octopus.jl
+BENDRT dba exact Float64 BEND=true N=0 ORDER=4 NC=0 count 2 sizeof 144 design 0
+BENDBYTES dba exact Float64 bends 2 bytes over bends 288 magnets 9 bytes over magnets 1392
+SEGMENTS dba exact Float64 whole 1448 B, segments 1 bytes [1448] fixed 248 limit 32764
+BENDRT dba exact Float32 BEND=true N=0 ORDER=4 NC=0 count 2 sizeof 88 design 0
+BENDBYTES dba exact Float32 bends 2 bytes over bends 176 magnets 9 bytes over magnets 840
+SEGMENTS dba exact Float32 whole 872 B, segments 1 bytes [872] fixed 248 limit 32764
+BENDRT dba dk Float64 BEND=drift_kick N=1 ORDER=4 NC=0 count 2 sizeof 160 design 0
+BENDBYTES dba dk Float64 bends 2 bytes over bends 320 magnets 9 bytes over magnets 1424
+SEGMENTS dba dk Float64 whole 1480 B, segments 1 bytes [1480] fixed 248 limit 32764
+BENDRT dba dk Float32 BEND=drift_kick N=1 ORDER=4 NC=0 count 2 sizeof 96 design 0
+BENDBYTES dba dk Float32 bends 2 bytes over bends 192 magnets 9 bytes over magnets 856
+SEGMENTS dba dk Float32 whole 888 B, segments 1 bytes [888] fixed 248 limit 32764
+BENDRT cell exact Float64 BEND=true N=0 ORDER=4 NC=0 count 2 sizeof 144 design 0
+BENDBYTES cell exact Float64 bends 2 bytes over bends 288 magnets 10 bytes over magnets 1536
+SEGMENTS cell exact Float64 whole 1768 B, segments 1 bytes [1768] fixed 248 limit 32764
+BENDRT cell exact Float32 BEND=true N=0 ORDER=4 NC=0 count 2 sizeof 88 design 0
+BENDBYTES cell exact Float32 bends 2 bytes over bends 176 magnets 10 bytes over magnets 928
+SEGMENTS cell exact Float32 whole 1088 B, segments 1 bytes [1088] fixed 248 limit 32764
+BENDRT cell dk Float64 BEND=drift_kick N=1 ORDER=4 NC=0 count 2 sizeof 160 design 0
+BENDBYTES cell dk Float64 bends 2 bytes over bends 320 magnets 10 bytes over magnets 1568
+SEGMENTS cell dk Float64 whole 1800 B, segments 1 bytes [1800] fixed 248 limit 32764
+BENDRT cell dk Float32 BEND=drift_kick N=1 ORDER=4 NC=0 count 2 sizeof 96 design 0
+BENDBYTES cell dk Float32 bends 2 bytes over bends 192 magnets 10 bytes over magnets 944
+SEGMENTS cell dk Float32 whole 1104 B, segments 1 bytes [1104] fixed 248 limit 32764
+BENDRT esr exact Float64 BEND=true N=0 ORDER=4 NC=0 count 747 sizeof 144 design 0
+BENDBYTES esr exact Float64 bends 747 bytes over bends 107568 magnets 3829 bytes over magnets 591488

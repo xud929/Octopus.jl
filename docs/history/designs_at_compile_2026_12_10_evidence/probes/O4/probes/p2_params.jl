@@ -1,0 +1,6 @@
+include(joinpath(@__DIR__, "fk_lib.jl"))
+spec = SBendSpec(L = 1.0, angle = 1.2, nst = 2, integrator_order = 4, bend_model = :drift_kick, bend_fringe = false)
+e, eB = instance(spec, Float32)
+println(e.h, " ", e.kn, " ", e.L, " | ", eB.h, " ", eB.kn, " ", eB.L)
+println(BigFloat(e.h) == eB.h, " ", BigFloat(e.kn[1]) == eB.kn[1])
+println(eB.design[2], " ", Float32(eB.design[2]))

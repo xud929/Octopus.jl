@@ -1,0 +1,12 @@
+Precompiling packages...
+  37537.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+o2 a 0.1 nst 4                       new vs plain in 256 bits (3 turns) 2.9999999999999995e-32 | from exact: F64 t1 4.551, F64 t3 8.473, F32 t1 4.394, F32 t3 10.47
+o4 a 0.1 nst 3 k1 1                  new vs plain in 256 bits (3 turns) 1.9e-27 | from exact: F64 t1 6.277, F64 t3 56.41, F32 t1 7.248, F32 t3 54.65
+o4 L -1 a 0.1 k1 1                   new vs plain in 256 bits (3 turns) 8.7e-28 | from exact: F64 t1 7.942, F64 t3 111.9, F32 t1 6.219, F32 t3 135.2
+o4 a 1.2 nst 6 k1 3                  new vs plain in 256 bits (3 turns) 3.6999999999999996e-25 | from exact: F64 t1 13.59, F64 t3 770.2, F32 t1 14.81, F32 t3 1161.0
+o4 pure dipole 0.6 rad/step          new vs plain in 256 bits (3 turns) 3.7e-20 | from exact: F64 t1 3.055, F64 t3 92.07, F32 t1 6.092, F32 t3 139.6
+o4 curved mpole h 0.1 kn (0.1,1,5)   new vs plain in 256 bits (3 turns) 2.0e-27 | from exact: F64 t1 4.532, F64 t3 46.38, F32 t1 8.168, F32 t3 87.74
+o4 K0 = 3h/2                         new vs plain in 256 bits (3 turns) 2.1e-25 | from exact: F64 t1 4.762, F64 t3 20.58, F32 t1 19.56, F32 t3 13.66
+o4 skew k1s 1                        new vs plain in 256 bits (3 turns) 5.3e-23 | from exact: F64 t1 280.4, F64 t3 140.8, F32 t1 339.0, F32 t3 210.6
+o4 faces k1 1                        new vs plain in 256 bits (3 turns) 2.0e-27 | from exact: F64 t1 6.67, F64 t3 51.73, F32 t1 7.218, F32 t3 59.52

@@ -1,0 +1,107 @@
+== cc_rows.out: 18 instance-precisions, dead 0
+  Float64: 9 instances, measured 8; worst measured 67.0 px (n 1024) at drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2); worst of all 67.0 at drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (measured true)
+    >32 drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)            67.0 px  n 1024   bound 32768    measured true alive true
+  Float32: 9 instances, measured 8; worst measured 88.5 px (n 10000) at drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2); worst of all 88.5 at drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (measured true)
+    >32 drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)            88.5 px  n 10000  bound 32768    measured true alive true
+== cc_grid.out: 236 instance-precisions, dead 0
+  Float64: 118 instances, measured 114; worst measured 1216.0 px (n 10000) at a 1.2 nst 6 k1 3.0 q 0.0247; worst of all 1216.0 at a 1.2 nst 6 k1 3.0 q 0.0247 (measured true)
+    >32 a 1.2 nst 6 k1 3.0 q 0.0247                                      1216.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 3 k1 -0.3 q 0.0507                                      784.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.3 nst 3 k1 1.0 q 0.0121                                       472.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 6 k1 -0.3 q 0.00633                                     246.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.3 nst 2 k1 1.0 q 0.0409                                       240.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.3 nst 6 k1 1.0 q 0.00151                                      180.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.1 nst 2 k1 1.0 q 0.0126                                       110.0 px  n 400    bound 32768    measured true alive true
+    >32 a 0.6 nst 2 k1 1.0 q 0.102                                         96.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 2 k1 0.0 q 0.216                                         86.0 z   n 1024   bound 32768    measured true alive true
+    >32 a 0.1 nst 6 k1 1.0 q 0.000468                                      84.5 px  n 2000   bound 32768    measured true alive true
+    >32 a 0.1 nst 3 k1 1.0 q 0.00374                                       78.0 px  n 2000   bound 32768    measured true alive true
+    >32 a 0.03 nst 2 k1 1.0 q 0.00375                                      74.0 px  n 2000   bound 32768    measured true alive true
+    >32 a 0.6 nst 3 k1 3.0 q 0.0747                                        70.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 3 k1 3.0 q 0.197                                         70.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.6 nst 3 k1 1.0 q 0.0302                                        60.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 6 k1 0.0 q 0.008                                         58.0 px  n 1024   bound 32768    measured true alive true
+    >32 a 0.3 nst 3 k1 3.0 q 0.0343                                        51.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.3 nst 6 k1 3.0 q 0.00429                                       48.5 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.1 nst 2 k1 3.0 q 0.0376                                        48.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 2 k1 -0.3 q 0.171                                        46.0 px  n 1024   bound 32768    measured true alive true
+    >32 a 0.6 nst 6 k1 1.0 q 0.00378                                       45.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.03 nst 2 k1 -3.0 q 0.0112                                      44.0 y   n 10000  bound 32768    measured true alive true
+    >32 a 0.1 nst 2 k1 -3.0 q 0.0374                                       42.5 y   n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 6 k1 0.3 q 0.00967                                       42.0 px  n 2000   bound 32768    measured true alive true
+    >32 a 0.6 nst 6 k1 3.0 q 0.00933                                       41.5 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.03 nst 3 k1 3.0 q 0.00333                                      41.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 3 k1 0.0 q 0.064                                         40.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.03 nst 6 k1 3.0 q 0.000417                                     40.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.03 nst 3 k1 1.0 q 0.00111                                      39.2 px  n 1024   bound 32768    measured true alive true
+    >32 a 0.6 nst 2 k1 -3.0 q 0.198                                        37.5 y   n 10000  bound 32768    measured true alive true
+    >32 a 0.03 nst 2 k1 3.0 q 0.0113                                       33.0 x   n 10000  bound 32768    measured true alive true
+    pure dipole angle 0.1   nst 6: 0.0113 rad per body step, worst 14.0 x
+    pure dipole angle 0.3   nst 2: 0.1013 rad per body step, worst 7.0 x
+    pure dipole angle 1.2   nst 3: 0.2702 rad per body step, worst 40.0 px
+    pure dipole angle 0.03  nst 2: 0.0101 rad per body step, worst 11.0 x
+    pure dipole angle 1.2   nst 2: 0.4054 rad per body step, worst 86.0 z
+    pure dipole angle 0.1   nst 2: 0.0338 rad per body step, worst 7.0 x
+    pure dipole angle 0.03  nst 3: 0.0068 rad per body step, worst 12.0 x
+    pure dipole angle 1.2   nst 6: 0.1351 rad per body step, worst 58.0 px
+    pure dipole angle 0.6   nst 3: 0.1351 rad per body step, worst 8.0 px
+    pure dipole angle 0.3   nst 6: 0.0338 rad per body step, worst 12.0 px
+    pure dipole angle 0.03  nst 1: 0.0203 rad per body step, worst 9.0 x
+    pure dipole angle 0.1   nst 1: 0.0676 rad per body step, worst 6.0 x
+    pure dipole angle 0.3   nst 3: 0.0676 rad per body step, worst 10.0 x
+    pure dipole angle 0.03  nst 6: 0.0034 rad per body step, worst 20.0 x
+    pure dipole angle 0.6   nst 2: 0.2027 rad per body step, worst 11.0 x
+    pure dipole angle 0.1   nst 3: 0.0225 rad per body step, worst 10.0 x
+    pure dipole angle 0.6   nst 1: 0.4054 rad per body step, worst 8.0 px
+    pure dipole angle 0.3   nst 1: 0.2027 rad per body step, worst 4.0 x
+    pure dipole angle 0.6   nst 6: 0.0676 rad per body step, worst 11.0 px
+  Float32: 118 instances, measured 96; worst measured 504.0 px (n 10000) at a 0.3 nst 3 k1 1.0 q 0.0121; worst of all 1152.0 at a 1.2 nst 6 k1 3.0 q 0.0247 (measured false)
+    >32 a 1.2 nst 6 k1 3.0 q 0.0247                                      1152.0 px  n 10000  bound nothing  measured false alive true
+    >32 a 1.2 nst 3 k1 -0.3 q 0.0507                                      816.0 px  n 10000  bound nothing  measured false alive true
+    >32 a 0.3 nst 3 k1 1.0 q 0.0121                                       504.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 6 k1 -0.3 q 0.00633                                     226.0 px  n 1024   bound nothing  measured false alive true
+    >32 a 0.3 nst 2 k1 1.0 q 0.0409                                       224.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.3 nst 6 k1 1.0 q 0.00151                                      198.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.1 nst 6 k1 1.0 q 0.000468                                     112.2 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.6 nst 2 k1 1.0 q 0.102                                        108.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 2 k1 0.0 q 0.216                                        106.0 z   n 10000  bound nothing  measured false alive true
+    >32 a 0.1 nst 2 k1 1.0 q 0.0126                                        92.0 px  n 2000   bound 32768    measured true alive true
+    >32 a 0.1 nst 3 k1 1.0 q 0.00374                                       81.0 px  n 2000   bound 32768    measured true alive true
+    >32 a 0.6 nst 3 k1 3.0 q 0.0747                                        74.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.03 nst 2 k1 1.0 q 0.00375                                      70.0 px  n 2000   bound 32768    measured true alive true
+    >32 a 1.2 nst 3 k1 3.0 q 0.197                                         68.0 x   n 10000  bound nothing  measured false alive true
+    >32 a 0.6 nst 3 k1 1.0 q 0.0302                                        64.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 0.6 nst 6 k1 1.0 q 0.00378                                       58.0 px  n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 2 k1 -0.3 q 0.171                                        56.0 px  n 10000  bound nothing  measured false alive true
+    >32 a 1.2 nst 6 k1 0.0 q 0.008                                         54.0 px  n 1024   bound nothing  measured false alive true
+    >32 a 0.1 nst 2 k1 3.0 q 0.0376                                        52.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.03 nst 3 k1 3.0 q 0.00333                                      48.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.3 nst 3 k1 3.0 q 0.0343                                        44.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.6 nst 6 k1 3.0 q 0.00933                                       44.0 x   n 10000  bound 32768    measured true alive true
+    >32 a 0.1 nst 2 k1 -3.0 q 0.0374                                       42.5 y   n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 6 k1 0.3 q 0.00967                                       42.0 px  n 10000  bound nothing  measured false alive true
+    >32 a 0.3 nst 6 k1 3.0 q 0.00429                                       40.5 x   n 10000  bound 32768    measured true alive true
+    >32 a 1.2 nst 3 k1 0.0 q 0.064                                         40.0 px  n 10000  bound nothing  measured false alive true
+    >32 a 0.03 nst 2 k1 -3.0 q 0.0112                                      39.0 y   n 10000  bound 32768    measured true alive true
+    >32 a 0.3 nst 2 k1 -3.0 q 0.109                                        38.0 y   n 400    bound 32768    measured true alive true
+    >32 a 1.2 nst 3 k1 -3.0 q 0.0693                                       36.0 y   n 1024   bound nothing  measured false alive true
+    >32 a 0.03 nst 3 k1 1.0 q 0.00111                                      35.0 px  n 2000   bound 32768    measured true alive true
+    pure dipole angle 0.3   nst 3: 0.0676 rad per body step, worst 10.0 x
+    pure dipole angle 0.3   nst 2: 0.1013 rad per body step, worst 8.0 x
+    pure dipole angle 0.6   nst 6: 0.0676 rad per body step, worst 12.0 px
+    pure dipole angle 0.03  nst 6: 0.0034 rad per body step, worst 10.0 x
+    pure dipole angle 0.1   nst 3: 0.0225 rad per body step, worst 14.0 x
+    pure dipole angle 0.3   nst 1: 0.2027 rad per body step, worst 4.0 x
+    pure dipole angle 0.1   nst 1: 0.0676 rad per body step, worst 6.0 x
+    pure dipole angle 0.03  nst 3: 0.0068 rad per body step, worst 18.0 x
+    pure dipole angle 1.2   nst 2: 0.4054 rad per body step, worst 106.0 z
+    pure dipole angle 0.6   nst 2: 0.2027 rad per body step, worst 10.0 x
+    pure dipole angle 0.03  nst 1: 0.0203 rad per body step, worst 10.0 x
+    pure dipole angle 1.2   nst 3: 0.2702 rad per body step, worst 40.0 px
+    pure dipole angle 0.6   nst 1: 0.4054 rad per body step, worst 8.0 px
+    pure dipole angle 0.6   nst 3: 0.1351 rad per body step, worst 12.0 px
+    pure dipole angle 0.1   nst 2: 0.0338 rad per body step, worst 7.0 x
+    pure dipole angle 0.03  nst 2: 0.0101 rad per body step, worst 11.0 x
+    pure dipole angle 1.2   nst 6: 0.1351 rad per body step, worst 54.0 px
+    pure dipole angle 0.3   nst 6: 0.0338 rad per body step, worst 13.0 x
+    pure dipole angle 0.1   nst 6: 0.0113 rad per body step, worst 16.0 x

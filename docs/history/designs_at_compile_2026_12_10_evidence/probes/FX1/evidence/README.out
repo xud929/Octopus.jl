@@ -1,0 +1,23 @@
+FX1 evidence (plan step 9d fix unit FX1, 2026-12-10), tree 2f4c92c + FX1's diff, scratch only (the coordinator
+decides what lands under docs/history/).
+
+Probes: /tmp/claude-octopus-s9d/FX1/probes/
+  lib.jl          instance builders (MultipoleSpec with K0 = kfac h), survival, CPU-vs-CUDA with the official readers
+                  (_cross_backend_agreement / _cross_backend_violations at every turn count 1..3)
+  survgrid.jl     CPU survival grid: angle 0.01..1.4, nst 1,2,3,4,6,8, k1 -3..3, kfac (ENV KFACS), both orders;
+                  2000 particles, both precisions, 3 turns; :exact twin survival; on-axis departure (max |x|, |px|)
+  ccgrid.jl       CPU against CUDA, 400/1024/2000/10000 particles, both precisions, worst over turns 1..3
+  ccgrid2.jl      the same with TWIN=exact (b0 = K0 in the exact map)
+  newclass.jl     the tree's class of every grid instance (host)
+  verify.py       joins classes with the measurements: measured-but-dead, measured-but-unmeasured, violations, x4
+  rows.jl         every drift-kick table row: class, departure, survival, CPU-vs-CUDA (GPU=1)
+  deadcheck.jl    the testset's dead instances on this tree; deadcheck_base.jl the same on 2f4c92c (red)
+Outputs: /tmp/claude-octopus-s9d/FX1/out/
+  surv_o2.tsv, surv_o4.tsv        survival grid, kfac 0.5 0.6 0.8 1.0 1.2 1.4 1.5 (classes of 2f4c92c)
+  survm_o2.tsv, survm_o4.tsv      survival grid, kfac 0.95 0.99 0.999 1.001 1.01 1.05 (classes of 2f4c92c)
+  cc_o2.tsv, cc_o4.tsv, cc_m.tsv  CPU against CUDA on every living drift-kick instance of the grids
+  twin_exact.tsv, twin2_*.tsv     :exact twins and tiny-angle pure dipoles
+  newclass.tsv                    this tree's classes
+  rows_final.txt                  the table's drift-kick rows on this tree (CPU against CUDA, 4 counts, 3 turn counts)
+  red_base_classes.txt            the testset's instances on 2f4c92c: measured classes over dead beams
+Checks: /tmp/claude-octopus-s9d/FX1/checks/ (only_suite.log, backend_consistency.log)

@@ -1,0 +1,48 @@
+== NEW
+dk pure dipole o4 nst3             Float64  compile min 257.7 us
+dk pure dipole o4 nst3             Dual     compile min 605.2 us
+dk pure dipole o4 nst3             Complex  compile min 801.5 us
+dk k1 o4 nst3 (potential M 8)      Float64  compile min 467.6 us
+dk k1 o4 nst3 (potential M 8)      Dual     compile min 1187.0 us
+dk k1 o4 nst3 (potential M 8)      Complex  compile min 1574.0 us
+dk k1 k2 o4 curved_order 12        Float64  compile min 750.3 us
+dk k1 k2 o4 curved_order 12        Dual     compile min 1994.0 us
+dk k1 k2 o4 curved_order 12        Complex  compile min 2653.0 us
+dk k1 o2 nst3                      Float64  compile min 274.9 us
+dk k1 o2 nst3                      Dual     compile min 678.4 us
+dk k1 o2 nst3                      Complex  compile min 910.2 us
+quadrupole (no design)             Float64  compile min 13.8 us
+quadrupole (no design)             Dual     compile min 16.86 us
+quadrupole (no design)             Complex  compile min 15.62 us
+== PREO4
+dk pure dipole o4 nst3             Float64  compile min 221.3 us
+dk pure dipole o4 nst3             Dual     compile min 428.8 us
+dk pure dipole o4 nst3             Complex  compile min 15.79 us
+dk k1 o4 nst3 (potential M 8)      Float64  compile min 229.3 us
+dk k1 o4 nst3 (potential M 8)      Dual     compile min 439.9 us
+dk k1 o4 nst3 (potential M 8)      Complex  compile min 25.23 us
+dk k1 k2 o4 curved_order 12        Float64  compile min 235.1 us
+dk k1 k2 o4 curved_order 12        Dual     compile min 444.9 us
+dk k1 k2 o4 curved_order 12        Complex  compile min 32.56 us
+dk k1 o2 nst3                      Float64  compile min 85.26 us
+dk k1 o2 nst3                      Dual     compile min 151.3 us
+dk k1 o2 nst3                      Complex  compile min 22.77 us
+quadrupole (no design)             Float64  compile min 13.78 us
+quadrupole (no design)             Dual     compile min 15.2 us
+quadrupole (no design)             Complex  compile min 15.48 us
+== BASE
+dk pure dipole o4 nst3             Float64  compile min 13.2 us
+dk pure dipole o4 nst3             Dual     compile min 13.7 us
+dk pure dipole o4 nst3             Complex  compile min 13.76 us
+dk k1 o4 nst3 (potential M 8)      Float64  compile min 20.71 us
+dk k1 o4 nst3 (potential M 8)      Dual     compile min 22.54 us
+dk k1 o4 nst3 (potential M 8)      Complex  compile min 23.0 us
+dk k1 k2 o4 curved_order 12        Float64  compile min 26.66 us
+dk k1 k2 o4 curved_order 12        Dual     compile min 29.56 us
+dk k1 k2 o4 curved_order 12        Complex  compile min 30.53 us
+dk k1 o2 nst3                      Float64  compile min 20.33 us
+dk k1 o2 nst3                      Dual     compile min 21.42 us
+dk k1 o2 nst3                      Complex  compile min 21.81 us
+quadrupole (no design)             Float64  compile min 13.48 us
+quadrupole (no design)             Dual     compile min 15.18 us
+quadrupole (no design)             Complex  compile min 15.5 us

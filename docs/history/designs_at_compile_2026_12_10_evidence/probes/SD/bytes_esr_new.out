@@ -1,0 +1,17 @@
+Precompiling packages...
+  39358.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 41 seconds. 156 already precompiled.
+tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac45492dca930cfb9/src/Octopus.jl
+BENDRT esr exact Float64 BEND=true N=0 ORDER=4 NC=0 count 747 sizeof 272 design 128
+BENDBYTES esr exact Float64 bends 747 bytes over bends 203184 magnets 3829 bytes over magnets 687104
+SEGMENTS esr exact Float64 whole 752688 B, no plan: ArgumentError: operation 1 of the line (CompositeLine) needs 752688 bytes of kernel arguments alone, over the 32516 bytes a fused CUDA segment may hold here: it
+BENDRT esr exact Float32 BEND=true N=0 ORDER=4 NC=0 count 747 sizeof 152 design 64
+BENDBYTES esr exact Float32 bends 747 bytes over bends 113544 magnets 3829 bytes over magnets 404816
+SEGMENTS esr exact Float32 whole 440464 B, no plan: ArgumentError: operation 1 of the line (CompositeLine) needs 440464 bytes of kernel arguments alone, over the 32516 bytes a fused CUDA segment may hold here: it
+BENDRT esr dk Float64 BEND=drift_kick N=1 ORDER=4 NC=0 count 747 sizeof 272 design 112
+BENDBYTES esr dk Float64 bends 747 bytes over bends 203184 magnets 3829 bytes over magnets 687104
+SEGMENTS esr dk Float64 whole 752688 B, no plan: ArgumentError: operation 1 of the line (CompositeLine) needs 752688 bytes of kernel arguments alone, over the 32516 bytes a fused CUDA segment may hold here: it
+BENDRT esr dk Float32 BEND=drift_kick N=1 ORDER=4 NC=0 count 747 sizeof 152 design 56
+BENDBYTES esr dk Float32 bends 747 bytes over bends 113544 magnets 3829 bytes over magnets 404816
+SEGMENTS esr dk Float32 whole 440464 B, no plan: ArgumentError: operation 1 of the line (CompositeLine) needs 440464 bytes of kernel arguments alone, over the 32516 bytes a fused CUDA segment may hold here: it
+BYTES DONE

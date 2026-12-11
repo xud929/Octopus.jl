@@ -1,0 +1,12 @@
+case                          value   d1 diff/sc   nested inner     nested 2nd
+exact o2 k1, angle             true    2.144e-15      2.144e-15      2.572e-13
+exact o4 k1, angle             true    1.419e-15      1.419e-15      1.261e-13
+exact single step, b0          true    5.572e-17      5.572e-17      7.714e-16
+exact b0 = 2h band, b0         true    3.104e-16      3.104e-16      4.229e-16
+exact straight frame, b0       true    2.054e-17      2.054e-17      1.214e-16
+exact o4, h with b0 = h        true    3.733e-15      3.733e-15      2.232e-13
+dk o2, angle                   true    0.000e+00      0.000e+00      0.000e+00
+dk o4, angle                   true    0.000e+00      0.000e+00      0.000e+00
+dk o4 potential, k2            true    0.000e+00      0.000e+00      0.000e+00
+dk o4 potential, angle         true    0.000e+00      0.000e+00      0.000e+00
+curved multipole K0            true    0.000e+00      0.000e+00      0.000e+00

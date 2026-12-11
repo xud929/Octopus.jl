@@ -1,0 +1,3 @@
+regime rows Float64: 182 rows, large-step warnings 1 [(0.2500025, 2)]
+regime rows Float32: 182 rows, large-step warnings 1 [(0.25000253319740295, 2)]
+registry examples: large-step warnings 0

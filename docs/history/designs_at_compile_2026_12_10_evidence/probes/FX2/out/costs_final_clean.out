@@ -1,0 +1,330 @@
+== formtime tree wt-53aa7dc rep 1
+BEND Float64 exact      order 2 k1,k2  compile same     36.1 us, fresh     39.4 us
+BEND Float64 exact      order 2 pure   compile same     28.4 us, fresh     28.4 us
+BEND Float64 exact      order 4 k1,k2  compile same     36.6 us, fresh     36.0 us
+BEND Float64 exact      order 4 pure   compile same     29.3 us, fresh     29.4 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     36.5 us, fresh     36.0 us
+BEND Float64 drift_kick order 2 pure   compile same     26.3 us, fresh     27.5 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     41.0 us, fresh     44.4 us
+BEND Float64 drift_kick order 4 pure   compile same     29.2 us, fresh     29.2 us
+BEND Float32 exact      order 2 k1,k2  compile same     41.1 us, fresh     42.8 us
+BEND Float32 exact      order 2 pure   compile same     31.6 us, fresh     31.6 us
+BEND Float32 exact      order 4 k1,k2  compile same     44.0 us, fresh     46.0 us
+BEND Float32 exact      order 4 pure   compile same     35.0 us, fresh     34.4 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     43.4 us, fresh     42.4 us
+BEND Float32 drift_kick order 2 pure   compile same     29.1 us, fresh     31.3 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     38.3 us, fresh     39.5 us
+BEND Float32 drift_kick order 4 pure   compile same     35.6 us, fresh     35.6 us
+QUAD compile     14.6 us
+DUALBEND exact      order 2 compile dual     46.5 us, nested     50.9 us
+DUALBEND drift_kick order 2 compile dual     48.0 us, nested     49.3 us
+DUALBEND exact      order 4 compile dual     48.8 us, nested     47.5 us
+DUALBEND drift_kick order 4 compile dual     48.9 us, nested     50.4 us
+== recompile tree wt-53aa7dc rep 1
+RECOMPILE exact min 0.00499924 median 0.005695555 s, allocated 12923224 bytes
+RECOMPILE drift_kick min 0.005159272 median 0.005946336 s, allocated 12930904 bytes
+== compilecost tree wt-53aa7dc rep 1
+COMPILE arc exact Float64 warm min 0.003694587 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.003017295 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.00341794 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.003020619 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000129273 s, gradient 0.000146462 s, hessian 0.000215156 s
+== freshcost tree wt-53aa7dc rep 1
+FRESH RECOMPILE (bends' knob) exact      min 0.00499 median 0.00587 s, allocated 13064792 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.00494 median 0.00566 s, allocated 13072472 bytes
+FRESH DUAL cell exact     : plain 0.000116 s, gradient 0.000142 s, hessian 0.000211 s (gradient at a repeated point 0.000133 s)
+FRESH DUAL cell drift_kick: plain 0.000133 s, gradient 0.000130 s, hessian 0.000177 s (gradient at a repeated point 0.000140 s)
+== formcost2 tree wt-53aa7dc rep 1
+dk pure dipole o4 nst3             Float64  same      14.2 us   fresh      15.4 us
+dk pure dipole o4 nst3             Dual     same      16.4 us   fresh      16.2 us
+dk pure dipole o4 nst3             Complex  same      15.0 us   fresh      17.8 us
+dk k1 o4 nst3 (potential M 8)      Float64  same      22.3 us   fresh      22.8 us
+dk k1 o4 nst3 (potential M 8)      Dual     same      23.9 us   fresh      24.4 us
+dk k1 o4 nst3 (potential M 8)      Complex  same      27.3 us   fresh      28.3 us
+dk k1 k2 o4 curved_order 12        Float64  same      31.9 us   fresh      32.9 us
+dk k1 k2 o4 curved_order 12        Dual     same      33.0 us   fresh      32.2 us
+dk k1 k2 o4 curved_order 12        Complex  same      33.5 us   fresh      33.2 us
+dk k1 o2 nst3                      Float64  same      21.5 us   fresh      23.0 us
+dk k1 o2 nst3                      Dual     same      23.9 us   fresh      23.9 us
+dk k1 o2 nst3                      Complex  same      24.0 us   fresh      25.7 us
+exact k1 o4 nst3                   Float64  same      21.8 us   fresh      22.1 us
+exact k1 o4 nst3                   Dual     same      22.5 us   fresh      23.4 us
+exact k1 o4 nst3                   Complex  same      25.8 us   fresh      23.3 us
+quadrupole (no design)             Float64  same      15.0 us   fresh      17.3 us
+quadrupole (no design)             Dual     same      17.0 us   fresh      18.3 us
+quadrupole (no design)             Complex  same      19.0 us   fresh      19.5 us
+== formtime tree wt-2f4c92c rep 1
+BEND Float64 exact      order 2 k1,k2  compile same    156.4 us, fresh    148.2 us
+BEND Float64 exact      order 2 pure   compile same    143.8 us, fresh    147.1 us
+BEND Float64 exact      order 4 k1,k2  compile same    249.4 us, fresh    244.4 us
+BEND Float64 exact      order 4 pure   compile same    146.5 us, fresh    146.4 us
+BEND Float64 drift_kick order 2 k1,k2  compile same    362.5 us, fresh    362.4 us
+BEND Float64 drift_kick order 2 pure   compile same    166.6 us, fresh    179.0 us
+BEND Float64 drift_kick order 4 k1,k2  compile same    554.3 us, fresh    556.3 us
+BEND Float64 drift_kick order 4 pure   compile same    297.8 us, fresh    303.3 us
+BEND Float32 exact      order 2 k1,k2  compile same    161.7 us, fresh    152.6 us
+BEND Float32 exact      order 2 pure   compile same    148.9 us, fresh    160.2 us
+BEND Float32 exact      order 4 k1,k2  compile same    247.3 us, fresh    244.5 us
+BEND Float32 exact      order 4 pure   compile same    139.6 us, fresh    140.4 us
+BEND Float32 drift_kick order 2 k1,k2  compile same    332.7 us, fresh    343.9 us
+BEND Float32 drift_kick order 2 pure   compile same    170.1 us, fresh    171.9 us
+BEND Float32 drift_kick order 4 k1,k2  compile same    553.5 us, fresh    577.1 us
+BEND Float32 drift_kick order 4 pure   compile same    312.5 us, fresh    309.5 us
+QUAD compile     17.2 us
+DUALBEND exact      order 2 compile dual    339.3 us, nested    788.6 us
+DUALBEND drift_kick order 2 compile dual    951.9 us, nested   2318.7 us
+DUALBEND exact      order 4 compile dual    589.0 us, nested   1448.3 us
+DUALBEND drift_kick order 4 compile dual   1427.1 us, nested   3887.0 us
+== recompile tree wt-2f4c92c rep 1
+RECOMPILE exact min 0.013096091 median 0.016822128 s, allocated 21547128 bytes
+RECOMPILE drift_kick min 0.026166096 median 0.029599666 s, allocated 30573112 bytes
+== compilecost tree wt-2f4c92c rep 1
+COMPILE arc exact Float64 warm min 0.011224498 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.00987821 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.021229056 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.020598226 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.00038154 s, gradient 0.000972816 s, hessian 0.003699158 s
+== freshcost tree wt-2f4c92c rep 1
+FRESH RECOMPILE (bends' knob) exact      min 0.01263 median 0.01642 s, allocated 21688600 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.02640 median 0.02887 s, allocated 30714216 bytes
+FRESH DUAL cell exact     : plain 0.000425 s, gradient 0.001162 s, hessian 0.003605 s (gradient at a repeated point 0.001029 s)
+FRESH DUAL cell drift_kick: plain 0.000718 s, gradient 0.002486 s, hessian 0.008965 s (gradient at a repeated point 0.002330 s)
+== formcost2 tree wt-2f4c92c rep 1
+dk pure dipole o4 nst3             Float64  same     281.8 us   fresh     279.6 us
+dk pure dipole o4 nst3             Dual     same     659.4 us   fresh     700.5 us
+dk pure dipole o4 nst3             Complex  same     909.9 us   fresh     926.3 us
+dk k1 o4 nst3 (potential M 8)      Float64  same     474.0 us   fresh     487.4 us
+dk k1 o4 nst3 (potential M 8)      Dual     same    1357.7 us   fresh    1392.1 us
+dk k1 o4 nst3 (potential M 8)      Complex  same    1741.5 us   fresh    1744.9 us
+dk k1 k2 o4 curved_order 12        Float64  same     846.6 us   fresh     880.0 us
+dk k1 k2 o4 curved_order 12        Dual     same    2192.1 us   fresh    2092.3 us
+dk k1 k2 o4 curved_order 12        Complex  same    2913.2 us   fresh    2766.6 us
+dk k1 o2 nst3                      Float64  same     300.7 us   fresh     309.9 us
+dk k1 o2 nst3                      Dual     same     770.5 us   fresh     781.9 us
+dk k1 o2 nst3                      Complex  same    1032.2 us   fresh    1061.8 us
+exact k1 o4 nst3                   Float64  same     224.2 us   fresh     229.8 us
+exact k1 o4 nst3                   Dual     same     540.2 us   fresh     559.3 us
+exact k1 o4 nst3                   Complex  same     683.9 us   fresh     693.5 us
+quadrupole (no design)             Float64  same      15.9 us   fresh      16.5 us
+quadrupole (no design)             Dual     same      18.8 us   fresh      18.2 us
+quadrupole (no design)             Complex  same      17.5 us   fresh      16.3 us
+== formtime tree wt-fx2a rep 1
+BEND Float64 exact      order 2 k1,k2  compile same     42.0 us, fresh    102.7 us
+BEND Float64 exact      order 2 pure   compile same     29.3 us, fresh     98.9 us
+BEND Float64 exact      order 4 k1,k2  compile same     44.6 us, fresh    159.6 us
+BEND Float64 exact      order 4 pure   compile same     30.0 us, fresh     99.0 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     41.6 us, fresh    276.6 us
+BEND Float64 drift_kick order 2 pure   compile same     31.2 us, fresh    100.6 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     43.7 us, fresh    416.5 us
+BEND Float64 drift_kick order 4 pure   compile same     31.6 us, fresh    155.2 us
+BEND Float32 exact      order 2 k1,k2  compile same     43.4 us, fresh    104.6 us
+BEND Float32 exact      order 2 pure   compile same     32.8 us, fresh     94.6 us
+BEND Float32 exact      order 4 k1,k2  compile same     43.2 us, fresh    164.3 us
+BEND Float32 exact      order 4 pure   compile same     32.8 us, fresh    105.0 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     40.7 us, fresh    242.8 us
+BEND Float32 drift_kick order 2 pure   compile same     36.1 us, fresh    105.2 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     45.1 us, fresh    427.7 us
+BEND Float32 drift_kick order 4 pure   compile same     36.0 us, fresh    177.1 us
+QUAD compile     14.7 us
+DUALBEND exact      order 2 compile dual    111.5 us, nested    113.2 us
+DUALBEND drift_kick order 2 compile dual    838.6 us, nested   1836.3 us
+DUALBEND exact      order 4 compile dual    160.0 us, nested    172.4 us
+DUALBEND drift_kick order 4 compile dual   1227.4 us, nested   2726.1 us
+== recompile tree wt-fx2a rep 1
+RECOMPILE exact min 0.005148165 median 0.005887627 s, allocated 14767448 bytes
+RECOMPILE drift_kick min 0.005468857 median 0.006042236 s, allocated 13827416 bytes
+== compilecost tree wt-fx2a rep 1
+COMPILE arc exact Float64 warm min 0.003467382 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.002946019 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.003184955 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.002960433 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000119012 s, gradient 0.000159705 s, hessian 0.000197004 s
+== freshcost tree wt-fx2a rep 1
+FRESH RECOMPILE (bends' knob) exact      min 0.00533 median 0.00607 s, allocated 14909016 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.00561 median 0.00654 s, allocated 13968984 bytes
+FRESH DUAL cell exact     : plain 0.000248 s, gradient 0.000317 s, hessian 0.000361 s (gradient at a repeated point 0.000135 s)
+FRESH DUAL cell drift_kick: plain 0.000544 s, gradient 0.001913 s, hessian 0.006435 s (gradient at a repeated point 0.001615 s)
+== formcost2 tree wt-fx2a rep 1
+dk pure dipole o4 nst3             Float64  same      17.8 us   fresh     141.4 us
+dk pure dipole o4 nst3             Dual     same     215.2 us   fresh     350.2 us
+dk pure dipole o4 nst3             Complex  same      16.5 us   fresh     992.1 us
+dk k1 o4 nst3 (potential M 8)      Float64  same      25.4 us   fresh     359.7 us
+dk k1 o4 nst3 (potential M 8)      Dual     same     769.0 us   fresh    1227.4 us
+dk k1 o4 nst3 (potential M 8)      Complex  same      27.2 us   fresh    2049.3 us
+dk k1 k2 o4 curved_order 12        Float64  same      28.8 us   fresh     660.0 us
+dk k1 k2 o4 curved_order 12        Dual     same    1502.3 us   fresh    2205.0 us
+dk k1 k2 o4 curved_order 12        Complex  same      32.9 us   fresh    3351.0 us
+dk k1 o2 nst3                      Float64  same      23.2 us   fresh     247.6 us
+dk k1 o2 nst3                      Dual     same     468.7 us   fresh     693.5 us
+dk k1 o2 nst3                      Complex  same      26.4 us   fresh    1196.8 us
+exact k1 o4 nst3                   Float64  same      22.4 us   fresh     136.1 us
+exact k1 o4 nst3                   Dual     same      23.4 us   fresh     152.0 us
+exact k1 o4 nst3                   Complex  same      24.9 us   fresh     704.8 us
+quadrupole (no design)             Float64  same      16.0 us   fresh      16.6 us
+quadrupole (no design)             Dual     same      15.7 us   fresh      18.0 us
+quadrupole (no design)             Complex  same      17.9 us   fresh      17.9 us
+== formtime tree wt-53aa7dc rep 2
+BEND Float64 exact      order 2 k1,k2  compile same     36.2 us, fresh     39.6 us
+BEND Float64 exact      order 2 pure   compile same     31.5 us, fresh     31.4 us
+BEND Float64 exact      order 4 k1,k2  compile same     39.8 us, fresh     40.3 us
+BEND Float64 exact      order 4 pure   compile same     28.1 us, fresh     26.1 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     36.8 us, fresh     36.2 us
+BEND Float64 drift_kick order 2 pure   compile same     30.1 us, fresh     29.0 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     41.3 us, fresh     39.7 us
+BEND Float64 drift_kick order 4 pure   compile same     29.7 us, fresh     29.8 us
+BEND Float32 exact      order 2 k1,k2  compile same     41.6 us, fresh     42.1 us
+BEND Float32 exact      order 2 pure   compile same     32.9 us, fresh     32.5 us
+BEND Float32 exact      order 4 k1,k2  compile same     40.9 us, fresh     41.2 us
+BEND Float32 exact      order 4 pure   compile same     29.1 us, fresh     29.0 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     41.8 us, fresh     41.8 us
+BEND Float32 drift_kick order 2 pure   compile same     32.0 us, fresh     32.3 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     38.9 us, fresh     40.2 us
+BEND Float32 drift_kick order 4 pure   compile same     29.8 us, fresh     32.4 us
+QUAD compile     14.6 us
+DUALBEND exact      order 2 compile dual     45.4 us, nested     52.8 us
+DUALBEND drift_kick order 2 compile dual     43.3 us, nested     45.7 us
+DUALBEND exact      order 4 compile dual     41.3 us, nested     48.6 us
+DUALBEND drift_kick order 4 compile dual     45.8 us, nested     44.2 us
+== recompile tree wt-53aa7dc rep 2
+RECOMPILE exact min 0.004832368 median 0.005824046 s, allocated 12923256 bytes
+RECOMPILE drift_kick min 0.004802359 median 0.005366905 s, allocated 12930904 bytes
+== compilecost tree wt-53aa7dc rep 2
+COMPILE arc exact Float64 warm min 0.00316832 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.002978846 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.00313205 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.003299416 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000108169 s, gradient 0.000127043 s, hessian 0.000202822 s
+== freshcost tree wt-53aa7dc rep 2
+FRESH RECOMPILE (bends' knob) exact      min 0.00509 median 0.00569 s, allocated 13064792 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.00524 median 0.00579 s, allocated 13072472 bytes
+FRESH DUAL cell exact     : plain 0.000121 s, gradient 0.000150 s, hessian 0.000177 s (gradient at a repeated point 0.000136 s)
+FRESH DUAL cell drift_kick: plain 0.000119 s, gradient 0.000144 s, hessian 0.000180 s (gradient at a repeated point 0.000123 s)
+== formcost2 tree wt-53aa7dc rep 2
+dk pure dipole o4 nst3             Float64  same      14.0 us   fresh      15.2 us
+dk pure dipole o4 nst3             Dual     same      13.4 us   fresh      15.6 us
+dk pure dipole o4 nst3             Complex  same      15.1 us   fresh      14.5 us
+dk k1 o4 nst3 (potential M 8)      Float64  same      22.1 us   fresh      21.1 us
+dk k1 o4 nst3 (potential M 8)      Dual     same      21.9 us   fresh      22.2 us
+dk k1 o4 nst3 (potential M 8)      Complex  same      22.6 us   fresh      24.9 us
+dk k1 k2 o4 curved_order 12        Float64  same      26.7 us   fresh      27.1 us
+dk k1 k2 o4 curved_order 12        Dual     same      31.7 us   fresh      33.2 us
+dk k1 k2 o4 curved_order 12        Complex  same      30.0 us   fresh      33.5 us
+dk k1 o2 nst3                      Float64  same      19.4 us   fresh      20.3 us
+dk k1 o2 nst3                      Dual     same      23.2 us   fresh      23.9 us
+dk k1 o2 nst3                      Complex  same      21.8 us   fresh      25.2 us
+exact k1 o4 nst3                   Float64  same      19.4 us   fresh      20.1 us
+exact k1 o4 nst3                   Dual     same      22.7 us   fresh      25.9 us
+exact k1 o4 nst3                   Complex  same      20.7 us   fresh      23.6 us
+quadrupole (no design)             Float64  same      13.5 us   fresh      15.7 us
+quadrupole (no design)             Dual     same      17.5 us   fresh      17.8 us
+quadrupole (no design)             Complex  same      15.4 us   fresh      17.9 us
+== formtime tree wt-2f4c92c rep 2
+BEND Float64 exact      order 2 k1,k2  compile same    157.9 us, fresh    153.9 us
+BEND Float64 exact      order 2 pure   compile same    120.4 us, fresh    132.6 us
+BEND Float64 exact      order 4 k1,k2  compile same    224.9 us, fresh    253.1 us
+BEND Float64 exact      order 4 pure   compile same    133.4 us, fresh    133.4 us
+BEND Float64 drift_kick order 2 k1,k2  compile same    308.0 us, fresh    329.6 us
+BEND Float64 drift_kick order 2 pure   compile same    162.0 us, fresh    168.0 us
+BEND Float64 drift_kick order 4 k1,k2  compile same    514.6 us, fresh    535.1 us
+BEND Float64 drift_kick order 4 pure   compile same    329.0 us, fresh    301.8 us
+BEND Float32 exact      order 2 k1,k2  compile same    159.7 us, fresh    150.4 us
+BEND Float32 exact      order 2 pure   compile same    124.3 us, fresh    125.4 us
+BEND Float32 exact      order 4 k1,k2  compile same    245.3 us, fresh    227.1 us
+BEND Float32 exact      order 4 pure   compile same    134.6 us, fresh    136.0 us
+BEND Float32 drift_kick order 2 k1,k2  compile same    322.0 us, fresh    322.1 us
+BEND Float32 drift_kick order 2 pure   compile same    148.5 us, fresh    153.1 us
+BEND Float32 drift_kick order 4 k1,k2  compile same    549.7 us, fresh    511.2 us
+BEND Float32 drift_kick order 4 pure   compile same    278.8 us, fresh    278.2 us
+QUAD compile     15.1 us
+DUALBEND exact      order 2 compile dual    295.1 us, nested    668.5 us
+DUALBEND drift_kick order 2 compile dual    772.0 us, nested   2163.2 us
+DUALBEND exact      order 4 compile dual    535.3 us, nested   1365.0 us
+DUALBEND drift_kick order 4 compile dual   1328.5 us, nested   3557.4 us
+== recompile tree wt-2f4c92c rep 2
+RECOMPILE exact min 0.012037363 median 0.015361469 s, allocated 21546936 bytes
+RECOMPILE drift_kick min 0.034932144 median 0.037450373 s, allocated 30572792 bytes
+== compilecost tree wt-2f4c92c rep 2
+COMPILE arc exact Float64 warm min 0.010542764 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.010363958 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.019789271 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.019749158 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000389289 s, gradient 0.001057397 s, hessian 0.003526203 s
+== freshcost tree wt-2f4c92c rep 2
+FRESH RECOMPILE (bends' knob) exact      min 0.01311 median 0.01691 s, allocated 21688536 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.02607 median 0.02928 s, allocated 30715032 bytes
+FRESH DUAL cell exact     : plain 0.000342 s, gradient 0.000985 s, hessian 0.003484 s (gradient at a repeated point 0.001030 s)
+FRESH DUAL cell drift_kick: plain 0.000683 s, gradient 0.002628 s, hessian 0.009644 s (gradient at a repeated point 0.002373 s)
+== formcost2 tree wt-2f4c92c rep 2
+dk pure dipole o4 nst3             Float64  same     277.6 us   fresh     292.7 us
+dk pure dipole o4 nst3             Dual     same     679.5 us   fresh     714.5 us
+dk pure dipole o4 nst3             Complex  same     903.5 us   fresh     942.3 us
+dk k1 o4 nst3 (potential M 8)      Float64  same     519.3 us   fresh     538.2 us
+dk k1 o4 nst3 (potential M 8)      Dual     same    1296.4 us   fresh    1388.5 us
+dk k1 o4 nst3 (potential M 8)      Complex  same    1648.5 us   fresh    1826.6 us
+dk k1 k2 o4 curved_order 12        Float64  same     815.3 us   fresh     887.7 us
+dk k1 k2 o4 curved_order 12        Dual     same    2244.3 us   fresh    2309.3 us
+dk k1 k2 o4 curved_order 12        Complex  same    2873.0 us   fresh    2913.0 us
+dk k1 o2 nst3                      Float64  same     300.1 us   fresh     308.8 us
+dk k1 o2 nst3                      Dual     same     715.3 us   fresh     748.2 us
+dk k1 o2 nst3                      Complex  same    1030.4 us   fresh    1027.2 us
+exact k1 o4 nst3                   Float64  same     209.4 us   fresh     226.5 us
+exact k1 o4 nst3                   Dual     same     507.8 us   fresh     561.1 us
+exact k1 o4 nst3                   Complex  same     684.4 us   fresh     694.2 us
+quadrupole (no design)             Float64  same      16.9 us   fresh      16.0 us
+quadrupole (no design)             Dual     same      16.6 us   fresh      18.0 us
+quadrupole (no design)             Complex  same      17.8 us   fresh      18.1 us
+== formtime tree wt-fx2a rep 2
+BEND Float64 exact      order 2 k1,k2  compile same     40.4 us, fresh    105.5 us
+BEND Float64 exact      order 2 pure   compile same     28.9 us, fresh     97.9 us
+BEND Float64 exact      order 4 k1,k2  compile same     43.3 us, fresh    166.3 us
+BEND Float64 exact      order 4 pure   compile same     32.4 us, fresh    103.1 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     48.2 us, fresh    295.6 us
+BEND Float64 drift_kick order 2 pure   compile same     32.1 us, fresh    103.1 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     47.1 us, fresh    422.7 us
+BEND Float64 drift_kick order 4 pure   compile same     33.2 us, fresh    178.8 us
+BEND Float32 exact      order 2 k1,k2  compile same     47.9 us, fresh    104.4 us
+BEND Float32 exact      order 2 pure   compile same     32.7 us, fresh    103.1 us
+BEND Float32 exact      order 4 k1,k2  compile same     43.0 us, fresh    160.6 us
+BEND Float32 exact      order 4 pure   compile same     33.0 us, fresh    102.8 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     49.2 us, fresh    266.1 us
+BEND Float32 drift_kick order 2 pure   compile same     34.8 us, fresh    104.8 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     50.2 us, fresh    421.4 us
+BEND Float32 drift_kick order 4 pure   compile same     39.2 us, fresh    196.3 us
+QUAD compile     15.4 us
+DUALBEND exact      order 2 compile dual    114.1 us, nested    125.6 us
+DUALBEND drift_kick order 2 compile dual    821.0 us, nested   1819.3 us
+DUALBEND exact      order 4 compile dual    177.4 us, nested    196.6 us
+DUALBEND drift_kick order 4 compile dual   1446.8 us, nested   2968.1 us
+== recompile tree wt-fx2a rep 2
+RECOMPILE exact min 0.005565394 median 0.00595579 s, allocated 14767448 bytes
+RECOMPILE drift_kick min 0.005303475 median 0.006262871 s, allocated 13827416 bytes
+== compilecost tree wt-fx2a rep 2
+COMPILE arc exact Float64 warm min 0.00344246 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.002927252 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.003621671 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.002924561 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000116823 s, gradient 0.000133034 s, hessian 0.000190246 s
+== freshcost tree wt-fx2a rep 2
+FRESH RECOMPILE (bends' knob) exact      min 0.00560 median 0.00628 s, allocated 14909016 bytes
+FRESH RECOMPILE (bends' knob) drift_kick min 0.00630 median 0.00676 s, allocated 13968984 bytes
+FRESH DUAL cell exact     : plain 0.000254 s, gradient 0.000287 s, hessian 0.000399 s (gradient at a repeated point 0.000153 s)
+FRESH DUAL cell drift_kick: plain 0.000632 s, gradient 0.001959 s, hessian 0.006224 s (gradient at a repeated point 0.001554 s)
+== formcost2 tree wt-fx2a rep 2
+dk pure dipole o4 nst3             Float64  same      16.0 us   fresh     141.8 us
+dk pure dipole o4 nst3             Dual     same     217.4 us   fresh     378.6 us
+dk pure dipole o4 nst3             Complex  same      16.5 us   fresh     979.9 us
+dk k1 o4 nst3 (potential M 8)      Float64  same      24.3 us   fresh     357.2 us
+dk k1 o4 nst3 (potential M 8)      Dual     same     775.4 us   fresh    1155.4 us
+dk k1 o4 nst3 (potential M 8)      Complex  same      24.2 us   fresh    2054.2 us
+dk k1 k2 o4 curved_order 12        Float64  same      28.6 us   fresh     646.2 us
+dk k1 k2 o4 curved_order 12        Dual     same    1515.5 us   fresh    2244.5 us
+dk k1 k2 o4 curved_order 12        Complex  same      35.6 us   fresh    3446.7 us
+dk k1 o2 nst3                      Float64  same      21.4 us   fresh     229.0 us
+dk k1 o2 nst3                      Dual     same     479.9 us   fresh     710.6 us
+dk k1 o2 nst3                      Complex  same      26.2 us   fresh    1262.7 us
+exact k1 o4 nst3                   Float64  same      22.7 us   fresh     128.7 us
+exact k1 o4 nst3                   Dual     same      23.6 us   fresh     144.9 us
+exact k1 o4 nst3                   Complex  same      22.6 us   fresh     654.9 us
+quadrupole (no design)             Float64  same      14.0 us   fresh      16.1 us
+quadrupole (no design)             Dual     same      19.0 us   fresh      18.4 us
+quadrupole (no design)             Complex  same      15.8 us   fresh      20.3 us

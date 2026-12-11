@@ -1,0 +1,29 @@
+Precompiling packages...
+  58760.0 ms  ✓ Symbolics (serial)
+  1 dependency successfully precompiled in 59 seconds
+Precompiling packages...
+   1760.7 ms  ✓ StaticArraysExt (serial)
+  1 dependency successfully precompiled in 2 seconds
+Precompiling packages...
+   3698.5 ms  ✓ StaticArraysExt (serial)
+  1 dependency successfully precompiled in 4 seconds
+Precompiling packages...
+    706.9 ms  ✓ ForwardDiffStaticArraysExt (serial)
+  1 dependency successfully precompiled in 1 seconds
+Precompiling packages...
+   4876.3 ms  ✓ ArrayInterfaceCUDAExt (serial)
+  1 dependency successfully precompiled in 5 seconds
+Precompiling packages...
+   9459.3 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+Precompiling packages...
+   3109.3 ms  ✓ SymbolicsForwardDiffExt (serial)
+  1 dependency successfully precompiled in 3 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                            | Pass  Total   Time
+A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) |  270    270  29.1s
+=== extracted: A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1) (elements_tracking.jl) ===
+Test Summary:                                                                                                      | Pass  Total   Time
+A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1) |  122    122  31.9s
+=== extracted run finished; failed blocks: 0 ===

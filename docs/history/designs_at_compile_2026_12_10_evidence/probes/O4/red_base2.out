@@ -1,0 +1,127 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) (elements_tracking.jl) ===
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2): Test Failed at elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55
+  Expression: ulps <= bounds[label]
+   Evaluated: 88.34355037882038 <= 64
+     Context: case = k1 0.3, nst 3
+              T = Float32
+              arm = CPU
+              ulps = 88.34355037882038
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#147#148"{Bool, Dict{String, Int64}, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:54
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2): Test Failed at elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55
+  Expression: ulps <= bounds[label]
+   Evaluated: 76.49075539999211 <= 32
+     Context: case = k1 1.0, nst 3
+              T = Float64
+              arm = CPU
+              ulps = 76.49075539999211
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#147#148"{Bool, Dict{String, Int64}, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:54
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2): Test Failed at elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55
+  Expression: ulps <= bounds[label]
+   Evaluated: 166.14900999215638 <= 32
+     Context: case = k1 1.0, nst 3
+              T = Float32
+              arm = CPU
+              ulps = 166.14900999215638
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#147#148"{Bool, Dict{String, Int64}, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:54
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2): Test Failed at elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55
+  Expression: ulps <= bounds[label]
+   Evaluated: 55.371420310155244 <= 32
+     Context: case = k1 1.0, nst 2
+              T = Float64
+              arm = CPU
+              ulps = 55.371420310155244
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#147#148"{Bool, Dict{String, Int64}, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:54
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2): Test Failed at elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55
+  Expression: ulps <= bounds[label]
+   Evaluated: 86.05096622911724 <= 32
+     Context: case = k1 1.0, nst 2
+              T = Float32
+              arm = CPU
+              ulps = 86.05096622911724
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#147#148"{Bool, Dict{String, Int64}, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:54
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2): Test Failed at elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55
+  Expression: ulps <= bounds[label]
+   Evaluated: 65.98540567340805 <= 64
+     Context: case = a curved multipole kn (0.1, 1, 5)
+              T = Float64
+              arm = CPU
+              ulps = 65.98540567340805
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#147#148"{Bool, Dict{String, Int64}, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:54
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2): Test Failed at elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55
+  Expression: ulps <= bounds[label]
+   Evaluated: 139.5696785897085 <= 64
+     Context: case = a curved multipole kn (0.1, 1, 5)
+              T = Float32
+              arm = CPU
+              ulps = 139.5696785897085
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:55 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#147#148"{Bool, Dict{String, Int64}, Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, Module})()
+   @ Main ./elements_tracking.jl[The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)]:54
+Test Summary:                                                                                                                                                            | Pass  Fail  Broken  Total   Time
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) |   29     7       1     37  22.0s
+RNG of the outermost testset: Xoshiro(0xa8e1fbed9942adb8, 0x2407d07e9ea6f2df, 0x49b50a5b561503e2, 0xfa8d52cb5e688618, 0x5f5fe4c1b87c4467)
+!!! block failed: The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) -- Some tests did not pass: 29 passed, 7 failed, 0 errored, 1 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)

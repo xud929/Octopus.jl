@@ -1,0 +1,10 @@
+Precompiling packages...
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live
+   7234.6 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+  1 dependency had output during precompilation:
+│  [Output was shown above]
+└
+precision(BigFloat) default 256
+threads 8: Float64 designs equal to sequential 400/400; dual designs equal (value and partials) 400/400
+precision(BigFloat) after 256

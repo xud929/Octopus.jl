@@ -1,0 +1,4 @@
+same value after the redefinition: memo returns the pre-redefinition design true; equals what the formation forms now false; P_end memo 3.966872298307713e-7 formation now 3.9675982631270166e-7
+new value: formed with the new definition (P_end relative change vs the old definition's neighbour) 0.0001855135925809404
+memo stats (entries = 2, capacity = 4096, hits = 6, misses = 2, evictions = 0)
+after _design_memo_reset!(): same value forms anew true

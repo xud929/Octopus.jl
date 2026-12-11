@@ -1,0 +1,9 @@
+with_overrides k2 2 -> 7     : design equals twin's true; differs from source true
+with_overrides k1 0.3 -> -0.4: design equals twin's true; differs from source true
+with_overrides ks (0, 0.05)  : design equals twin's true; differs from source false
+with_overrides nst 3 -> 5    : design equals twin's true; differs from source true
+knob on k1 through a Lattice: designs equal twins' at each value Bool[1, 1, 1, 1]; P_end per value Any[2.6346320145446115e-5, 0.00012926908249803702, 3.9610601309133476e-5, 1.4244199190294035e-5]
+Float32 line: design eltype Float32; equals the Float32 element's own true
+TOML round trip: designs equal true
+tracks equal after round trip true
+TrackingTask after a knob move tracks as its twin true; moved true

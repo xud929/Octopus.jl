@@ -1,0 +1,163 @@
+== formtime tree wt-53aa7dc rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same     40.9 us, fresh     43.6 us
+BEND Float64 exact      order 2 pure   compile same     31.4 us, fresh     31.8 us
+BEND Float64 exact      order 4 k1,k2  compile same     39.8 us, fresh     39.8 us
+BEND Float64 exact      order 4 pure   compile same     28.5 us, fresh     28.7 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     39.6 us, fresh     39.5 us
+BEND Float64 drift_kick order 2 pure   compile same     29.1 us, fresh     27.0 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     36.8 us, fresh     36.7 us
+BEND Float64 drift_kick order 4 pure   compile same     29.3 us, fresh     29.3 us
+BEND Float32 exact      order 2 k1,k2  compile same     38.8 us, fresh     38.1 us
+BEND Float32 exact      order 2 pure   compile same     31.6 us, fresh     31.5 us
+BEND Float32 exact      order 4 k1,k2  compile same     42.4 us, fresh     42.1 us
+BEND Float32 exact      order 4 pure   compile same     33.7 us, fresh     33.0 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     42.0 us, fresh     38.9 us
+BEND Float32 drift_kick order 2 pure   compile same     29.7 us, fresh     29.3 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     43.8 us, fresh     42.4 us
+BEND Float32 drift_kick order 4 pure   compile same     33.5 us, fresh     33.2 us
+QUAD compile     14.7 us
+DUALBEND exact      order 2 compile dual     53.6 us, nested     45.5 us
+DUALBEND drift_kick order 2 compile dual     46.2 us, nested     50.8 us
+DUALBEND exact      order 4 compile dual     47.1 us, nested     49.2 us
+DUALBEND drift_kick order 4 compile dual     47.1 us, nested     49.8 us
+== recompile tree wt-53aa7dc rep 1
+ERROR: SystemError: opening file "/tmp/claude-octopus-s9d/FX2/probes/recompile.jl": No such file or directory
+Stacktrace:
+ [1] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [2] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [3] _start()
+   @ Base ./client.jl:550
+== compilecost tree wt-53aa7dc rep 1
+ERROR: SystemError: opening file "/tmp/claude-octopus-s9d/FX2/probes/compilecost.jl": No such file or directory
+Stacktrace:
+ [1] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [2] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [3] _start()
+   @ Base ./client.jl:550
+== formtime tree wt-2f4c92c rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same    130.2 us, fresh    133.5 us
+BEND Float64 exact      order 2 pure   compile same    139.6 us, fresh    131.9 us
+BEND Float64 exact      order 4 k1,k2  compile same    247.4 us, fresh    274.5 us
+BEND Float64 exact      order 4 pure   compile same    137.3 us, fresh    133.4 us
+BEND Float64 drift_kick order 2 k1,k2  compile same    305.9 us, fresh    301.5 us
+BEND Float64 drift_kick order 2 pure   compile same    160.7 us, fresh    149.5 us
+BEND Float64 drift_kick order 4 k1,k2  compile same    501.0 us, fresh    531.0 us
+BEND Float64 drift_kick order 4 pure   compile same    300.0 us, fresh    275.6 us
+BEND Float32 exact      order 2 k1,k2  compile same    145.4 us, fresh    132.0 us
+BEND Float32 exact      order 2 pure   compile same    126.3 us, fresh    136.8 us
+BEND Float32 exact      order 4 k1,k2  compile same    226.6 us, fresh    248.5 us
+BEND Float32 exact      order 4 pure   compile same    150.7 us, fresh    139.7 us
+BEND Float32 drift_kick order 2 k1,k2  compile same    347.2 us, fresh    338.3 us
+BEND Float32 drift_kick order 2 pure   compile same    164.7 us, fresh    150.3 us
+BEND Float32 drift_kick order 4 k1,k2  compile same    502.6 us, fresh    497.3 us
+BEND Float32 drift_kick order 4 pure   compile same    276.4 us, fresh    273.9 us
+QUAD compile     14.9 us
+DUALBEND exact      order 2 compile dual    316.9 us, nested    749.1 us
+DUALBEND drift_kick order 2 compile dual    836.1 us, nested   2256.2 us
+DUALBEND exact      order 4 compile dual    529.8 us, nested   1663.8 us
+DUALBEND drift_kick order 4 compile dual   1323.6 us, nested   3448.9 us
+== recompile tree wt-2f4c92c rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.012073994 median 0.015295203 s, allocated 21547192 bytes
+RECOMPILE drift_kick min 0.024555917 median 0.027238922 s, allocated 30572824 bytes
+== compilecost tree wt-2f4c92c rep 1
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.010426173 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.008850171 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.019804556 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.019226324 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.00030724 s, gradient 0.000863981 s, hessian 0.003299183 s
+== formtime tree wt-53aa7dc rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same     36.3 us, fresh     36.1 us
+BEND Float64 exact      order 2 pure   compile same     28.3 us, fresh     28.4 us
+BEND Float64 exact      order 4 k1,k2  compile same     36.0 us, fresh     35.9 us
+BEND Float64 exact      order 4 pure   compile same     28.7 us, fresh     28.5 us
+BEND Float64 drift_kick order 2 k1,k2  compile same     39.5 us, fresh     36.0 us
+BEND Float64 drift_kick order 2 pure   compile same     26.3 us, fresh     26.3 us
+BEND Float64 drift_kick order 4 k1,k2  compile same     39.7 us, fresh     36.5 us
+BEND Float64 drift_kick order 4 pure   compile same     29.2 us, fresh     29.3 us
+BEND Float32 exact      order 2 k1,k2  compile same     43.5 us, fresh     45.6 us
+BEND Float32 exact      order 2 pure   compile same     30.3 us, fresh     29.5 us
+BEND Float32 exact      order 4 k1,k2  compile same     38.4 us, fresh     38.2 us
+BEND Float32 exact      order 4 pure   compile same     32.3 us, fresh     31.9 us
+BEND Float32 drift_kick order 2 k1,k2  compile same     43.0 us, fresh     41.7 us
+BEND Float32 drift_kick order 2 pure   compile same     29.9 us, fresh     32.7 us
+BEND Float32 drift_kick order 4 k1,k2  compile same     41.7 us, fresh     42.1 us
+BEND Float32 drift_kick order 4 pure   compile same     32.5 us, fresh     32.4 us
+QUAD compile     14.6 us
+DUALBEND exact      order 2 compile dual     44.5 us, nested     49.2 us
+DUALBEND drift_kick order 2 compile dual     48.1 us, nested     49.2 us
+DUALBEND exact      order 4 compile dual     42.0 us, nested     48.7 us
+DUALBEND drift_kick order 4 compile dual     41.9 us, nested     54.4 us
+== recompile tree wt-53aa7dc rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.004953749 median 0.005693786 s, allocated 12923224 bytes
+RECOMPILE drift_kick min 0.004863786 median 0.005511503 s, allocated 12930904 bytes
+== compilecost tree wt-53aa7dc rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.003091394 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.002997298 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.003403147 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.003260487 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000121246 s, gradient 0.000131514 s, hessian 0.000211813 s
+== formtime tree wt-2f4c92c rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+BEND Float64 exact      order 2 k1,k2  compile same    135.9 us, fresh    143.7 us
+BEND Float64 exact      order 2 pure   compile same    135.4 us, fresh    132.3 us
+BEND Float64 exact      order 4 k1,k2  compile same    246.2 us, fresh    247.6 us
+BEND Float64 exact      order 4 pure   compile same    132.1 us, fresh    132.5 us
+BEND Float64 drift_kick order 2 k1,k2  compile same    324.4 us, fresh    301.7 us
+BEND Float64 drift_kick order 2 pure   compile same    163.9 us, fresh    167.0 us
+BEND Float64 drift_kick order 4 k1,k2  compile same    525.4 us, fresh    552.9 us
+BEND Float64 drift_kick order 4 pure   compile same    327.5 us, fresh    307.0 us
+BEND Float32 exact      order 2 k1,k2  compile same    130.3 us, fresh    147.5 us
+BEND Float32 exact      order 2 pure   compile same    124.7 us, fresh    123.7 us
+BEND Float32 exact      order 4 k1,k2  compile same    247.4 us, fresh    252.0 us
+BEND Float32 exact      order 4 pure   compile same    136.0 us, fresh    133.8 us
+BEND Float32 drift_kick order 2 k1,k2  compile same    303.1 us, fresh    321.3 us
+BEND Float32 drift_kick order 2 pure   compile same    180.0 us, fresh    190.7 us
+BEND Float32 drift_kick order 4 k1,k2  compile same    546.3 us, fresh    497.6 us
+BEND Float32 drift_kick order 4 pure   compile same    306.1 us, fresh    302.6 us
+QUAD compile     14.9 us
+DUALBEND exact      order 2 compile dual    306.1 us, nested    743.5 us
+DUALBEND drift_kick order 2 compile dual    842.3 us, nested   2216.9 us
+DUALBEND exact      order 4 compile dual    578.2 us, nested   1445.3 us
+DUALBEND drift_kick order 4 compile dual   1334.7 us, nested   3444.3 us
+== recompile tree wt-2f4c92c rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+RECOMPILE exact min 0.012426276 median 0.015577258 s, allocated 21546840 bytes
+RECOMPILE drift_kick min 0.023914577 median 0.029609305 s, allocated 30572616 bytes
+== compilecost tree wt-2f4c92c rep 2
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+COMPILE arc exact Float64 warm min 0.009893521 s (192 elements, 32 bends)
+COMPILE arc exact Float32 warm min 0.010059348 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float64 warm min 0.020399558 s (192 elements, 32 bends)
+COMPILE arc drift_kick Float32 warm min 0.019006215 s (192 elements, 32 bends)
+DUAL cell objective: plain 0.000345804 s, gradient 0.000977319 s, hessian 0.003662817 s

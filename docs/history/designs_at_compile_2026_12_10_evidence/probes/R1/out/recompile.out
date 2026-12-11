@@ -1,0 +1,4 @@
+base RECOMPILE exact min 0.004596152 median 0.007979312 s, allocated 12923224 bytes
+base RECOMPILE drift_kick min 0.004209554 median 0.00485264 s, allocated 12930904 bytes
+new RECOMPILE exact min 0.010579266 median 0.013995167 s, allocated 21547224 bytes
+new RECOMPILE drift_kick min 0.011763063 median 0.015223852 s, allocated 18255080 bytes

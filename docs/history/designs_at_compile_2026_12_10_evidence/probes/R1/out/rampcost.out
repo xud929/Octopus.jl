@@ -1,0 +1,12 @@
+base RAMP rep 1 ramp false per-turn 0.119922994225 s
+base RAMP rep 1 ramp true per-turn 0.14632370452500001 s
+base RAMP rep 2 ramp false per-turn 0.08899585797500001 s
+base RAMP rep 2 ramp true per-turn 0.11928016417500001 s
+base RAMP rep 3 ramp false per-turn 0.08341943604999999 s
+base RAMP rep 3 ramp true per-turn 0.12204473604999999 s
+new RAMP rep 1 ramp false per-turn 0.1051883937 s
+new RAMP rep 1 ramp true per-turn 0.16832081345 s
+new RAMP rep 2 ramp false per-turn 0.10600087714999999 s
+new RAMP rep 2 ramp true per-turn 0.16936124400000002 s
+new RAMP rep 3 ramp false per-turn 0.095712322625 s
+new RAMP rep 3 ramp true per-turn 0.15177906255 s

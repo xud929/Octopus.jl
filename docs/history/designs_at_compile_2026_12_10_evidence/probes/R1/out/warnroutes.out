@@ -1,0 +1,4 @@
+curved potential: NC 81 BEND drift_kick q 0.7520000000000002 warns 1
+madx: BEND drift_kick ORDER 4 q 0.6720000000000002
+madx translation compile warns 1
+madx through a TrackingTask warns 1

@@ -1,0 +1,45 @@
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+sbend o4 nst3 k1                 Float64 measured true bound 128 turns 3 worst ulps of scale 5.0 lost on one backend 0
+sbend o4 nst3 k1                 Float32 measured true bound 128 turns 3 worst ulps of scale 7.0 lost on one backend 0
+sbend o4 nst1 k1 1.2rad          Float64 measured true bound 128 turns 3 worst ulps of scale 11.0 lost on one backend 0
+sbend o4 nst1 k1 1.2rad          Float32 measured true bound 1024 turns 3 worst ulps of scale 13.0 lost on one backend 0
+negative L o4                    Float64 measured true bound 128 turns 3 worst ulps of scale 4.0 lost on one backend 0
+negative L o4                    Float32 measured true bound 128 turns 3 worst ulps of scale 5.0 lost on one backend 0
+negative L single                Float64 measured true bound 128 turns 3 worst ulps of scale 2.0 lost on one backend 0
+negative L single                Float32 measured true bound 128 turns 3 worst ulps of scale 2.0 lost on one backend 0
+straight frame b0 o4             Float64 measured true bound 128 turns 3 worst ulps of scale 5.0 lost on one backend 0
+straight frame b0 o4             Float32 measured true bound 128 turns 3 worst ulps of scale 6.0 lost on one backend 0
+quad with b0 o4                  Float64 measured true bound 128 turns 3 worst ulps of scale 6.0 lost on one backend 0
+quad with b0 o4                  Float32 measured true bound 128 turns 3 worst ulps of scale 10.0 lost on one backend 0
+direct branch single 2rad        Float64 measured true bound 65536 turns 3 worst ulps of scale 16.0 lost on one backend 0
+direct branch single 2rad        Float32 measured true bound 65536 turns 3 worst ulps of scale 12.0 lost on one backend 0
+quarter turn single 1.5          Float64 measured true bound 1024 turns 3 worst ulps of scale 5.0 lost on one backend 0
+quarter turn single 1.5          Float32 measured true bound 1024 turns 3 worst ulps of scale 5.0 lost on one backend 0
+tie b0=h/2                       Float64 measured true bound 128 turns 3 worst ulps of scale 4.0 lost on one backend 0
+tie b0=h/2                       Float32 measured true bound 128 turns 3 worst ulps of scale 2.5 lost on one backend 0
+tie 2h-b0=h/16                   Float64 measured true bound 128 turns 3 worst ulps of scale 23.0 lost on one backend 0
+tie 2h-b0=h/16                   Float32 measured true bound 128 turns 3 worst ulps of scale 22.75 lost on one backend 0
+b0=-h o4                         Float64 measured true bound 128 turns 3 worst ulps of scale 6.0 lost on one backend 0
+b0=-h o4                         Float32 measured true bound 128 turns 3 worst ulps of scale 5.0 lost on one backend 0
+faces fringe o4                  Float64 measured true bound 128 turns 3 worst ulps of scale 7.0 lost on one backend 0
+faces fringe o4                  Float32 measured true bound 128 turns 3 worst ulps of scale 5.0 lost on one backend 0
+misaligned tilted o4             Float64 measured true bound 2048 turns 3 worst ulps of scale 7.0 lost on one backend 0
+misaligned tilted o4             Float32 measured true bound 2048 turns 3 worst ulps of scale 7.0 lost on one backend 0
+ref_tilt                         Float64 measured true bound 128 turns 3 worst ulps of scale 6.0 lost on one backend 0
+ref_tilt                         Float32 measured true bound 128 turns 3 worst ulps of scale 5.5 lost on one backend 0
+dk o4 k1 k2 curved potential     Float64 measured false bound 65536 turns 3 worst ulps of scale 29.0 lost on one backend 0
+dk o4 k1 k2 curved potential     Float32 measured false bound nothing turns 3 worst ulps of scale 35.0 lost on one backend 0
+dk window edge K0=h/2            Float64 measured true bound 128 turns 3 worst ulps of scale 6.0 lost on one backend 0
+dk window edge K0=h/2            Float32 measured true bound 128 turns 3 worst ulps of scale 8.0 lost on one backend 0
+dk window edge K0=3h/2 o4        Float64 measured true bound 32768 turns 3 worst ulps of scale 10.0 lost on one backend 0
+dk window edge K0=3h/2 o4        Float32 measured true bound 128 turns 3 worst ulps of scale 13.0 lost on one backend 0
+dk faces misaligned o4           Float64 measured true bound 32768 turns 3 worst ulps of scale 20.0 lost on one backend 0
+dk faces misaligned o4           Float32 measured true bound 32768 turns 3 worst ulps of scale 25.0 lost on one backend 0
+cf arc bend                      Float64 measured true bound 128 turns 3 worst ulps of scale 7.0 lost on one backend 0
+cf arc bend                      Float32 measured true bound 128 turns 3 worst ulps of scale 8.0 lost on one backend 0
+cf arc bend dk                   Float64 measured false bound 65536 turns 3 worst ulps of scale 12.0 lost on one backend 0
+cf arc bend dk                   Float32 measured false bound nothing turns 3 worst ulps of scale 14.0 lost on one backend 0
+JUDGED 36 violations 0 not judged (UNMEASURED) 4
+exit 0

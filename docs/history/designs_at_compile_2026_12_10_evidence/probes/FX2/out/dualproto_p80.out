@@ -1,0 +1,20 @@
+case                         new-old/sc    cs-new/sc    cs-old/sc   fd-new rel    2nd rel
+partials precision 80
+dk bend angle                 0.000e+00    1.766e-16    1.766e-16    1.213e-02  0.000e+00
+dk bend order 4 k1            0.000e+00    3.345e-16    3.345e-16    2.411e-03  0.000e+00
+dk bend h off K0              0.000e+00    1.111e-16    1.111e-16    1.342e-03  0.000e+00
+curved mult K0 h/2            0.000e+00    1.112e-16    1.112e-16    4.105e-04  0.000e+00
+curved mult K0 tie            0.000e+00    1.017e-19    1.017e-19    1.571e-03  0.000e+00
+curved quad K0 k1             0.000e+00    7.549e-17    7.549e-17    8.087e-03  0.000e+00
+curved mult order 4 k2        0.000e+00    9.110e-16    9.110e-16    1.778e-03  0.000e+00
+exact bend order 4 angle      0.000e+00    1.643e-16    1.643e-16    1.626e-03  0.000e+00
+exact bend b0                 0.000e+00    3.448e-16    3.448e-16    2.529e-04  0.000e+00
+weak field b0                 0.000e+00    6.963e-18    6.963e-18    2.081e-04  0.000e+00
+straight-frame b0             0.000e+00    2.296e-16    2.296e-16    4.540e-04  0.000e+00
+dk order 4 angle              0.000e+00    2.351e-16    2.351e-16    1.458e-02  0.000e+00
+dk order 2 h                  0.000e+00    1.111e-16    1.111e-16    1.342e-03  0.000e+00
+b0 through 0 quad             0.000e+00    5.620e-17    5.620e-17    2.013e-03  0.000e+00
+b0 through 0 curved           0.000e+00    1.112e-16    1.112e-16    2.316e-04  0.000e+00
+R1 cell bend h=b0             0.000e+00    7.811e-16    7.811e-16    5.073e-03  0.000e+00
+arc bend dk o4 angle          0.000e+00    7.400e-16    7.400e-16    4.465e-03  0.000e+00
+arc bend exact o4 angle       0.000e+00    1.552e-16    1.552e-16    1.428e-03  0.000e+00

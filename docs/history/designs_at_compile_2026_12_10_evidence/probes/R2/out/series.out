@@ -1,0 +1,3 @@
+precision 128: 21046 inputs x 5 series, differing from the full count: 0
+precision 256: 21118 inputs x 5 series, differing from the full count: 0
+precision 512: 21118 inputs x 5 series, differing from the full count: 0

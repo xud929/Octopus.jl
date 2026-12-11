@@ -1,0 +1,59 @@
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, kick gradient on the design g = 0.8333416666666668, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.25 per body step exceeds 0.25, where the Forest-Ruth integrator leaves its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= 2 (q = 0.0313), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   nst = 1
+│   q = 0.2500025
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac726e4659fb7aac9/src/elements/lattice_magnets.jl:2684
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, kick gradient on the design g = 0.8333417177200317, nst = 1, integrator_order = 4): its drift-kick body's design term q = |g| |h| (L/nst)^3 = 0.25 per body step exceeds 0.25, where the Forest-Ruth integrator leaves its design: such a beam is lost within a few passes (from the first at 0.8 rad in one step) where bend_model = :exact keeps it, and the run names no aperture for the loss. Set nst >= 2 (q = 0.0313), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   nst = 1
+│   q = 0.25000253319740295
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ac726e4659fb7aac9/src/elements/lattice_magnets.jl:2684
+SET rows  N 400  TURNS 3  threads 8  EXACT_SERIES 0
+CASES Float64 20
+drift-kick body, faces 0.05 and fint (the triage's instance)Float64  new px 8.214    | envX - envI - cat Aa  | new [7.27 8.21 7.67 2.56 6.37 0]
+drift-kick body                                           Float64  new px 7.976    | envX - envI - cat Aa  | new [6.5 7.98 4.83 1.52 4.52 0]
+drift-kick body, 0.00125 rad per body step                Float64  new x 11.81    | envX - envI - cat Aa  | new [11.8 9.27 7.66 0.972 6.38 0]
+drift-kick body, 0.5 rad per body step                    Float64  new px 14.41    | envX - envI - cat Aa  | new [3.24 14.4 4.63 5.63 3.36 0]
+drift-kick body, integrator order 4                       Float64  new px 8.837    | envX - envI - cat Aa  | new [5.53 8.84 5.3 0.958 8.78 0]
+drift-kick combined-function body                         Float64  new px 7.74     | envX - envI - cat Aa  | new [3.36 7.74 3.03 2.99 5.2 0]
+curved multipole, K0 at h/2 (the drift-kick body)         Float64  new x 10.61    | envX - envI - cat Aa  | new [10.6 5.65 4.38 0 4.6 0]
+drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)   Float64  new px 52.11    | envX - envI - cat Aa  | new [7.01 52.1 5.85 7.86 5.28 0]
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per stepFloat64  new y 155.8    | envX 1 envI 1 cat Bb  | new [45.1 65.7 156 66.2 6 0]
+drift-kick body under Forest-Ruth with a sextupole k2 5   Float64  new px 9.664    | envX - envI - cat Aa  | new [9.6 9.66 6.54 5.48 7.31 0]
+drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edgeFloat64  new px 10.99    | envX - envI - cat Aa  | new [10.4 11 6.7 1.75 5.62 0]
+drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edgeFloat64  new z 6.904    | envX - envI - cat Aa  | new [6.38 6.29 6.16 2.1 6.9 0]
+drift-kick body under Forest-Ruth, k1 0.3, nst 3          Float64  new x 11.25    | envX - envI - cat Aa  | new [11.2 10.8 3.86 3.33 4.55 0]
+drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)Float64  new px 1091     | envX 1.22 envI 58.5 cat Ba  | new [81.7 1.09e+03 4.47 7.55 10.6 0]
+drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edgeFloat64  new z 66.67    | envX 1 envI 3.23 cat Ba  | new [10.4 18.9 6.31 9.76 66.7 0]
+drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edgeFloat64  new z 82.33    | envX 1 envI 3.23 cat Ba  | new [8.68 27.1 8.49 13.1 82.3 0]
+drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edgeFloat64  new px 25.93    | envX - envI - cat Aa  | new [4.86 25.9 3.67 3.07 7.67 0]
+drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edgeFloat64  new px 19.49    | envX - envI - cat Aa  | new [4.39 19.5 4.67 4.19 10.2 0]
+drift-kick body under Forest-Ruth, its step focusing at the edge 1Float64  new px 65.6     | envX 1.06 envI 2.94 cat Aa  | new [5.65 65.6 6.42 6.18 3.71 0]
+drift-kick body under Forest-Ruth, its step focusing beyond the edge 1Float64  new px 54.28    | envX - envI - cat Aa  | new [6.89 54.3 5.64 6.91 3.65 0]
+CASES Float32 20
+drift-kick body, faces 0.05 and fint (the triage's instance)Float32  new x 9.546    | envX - envI - cat Aa  | new [9.55 8.38 9.03 2.25 6.65 0]
+drift-kick body                                           Float32  new y 9.791    | envX - envI - cat Aa  | new [8.41 7.92 9.79 0.924 5.7 0]
+drift-kick body, 0.00125 rad per body step                Float32  new x 12.07    | envX - envI - cat Aa  | new [12.1 7.52 11.8 0.939 7.05 0]
+drift-kick body, 0.5 rad per body step                    Float32  new px 15.11    | envX - envI - cat Aa  | new [2.93 15.1 1.82 5.28 4.25 0]
+drift-kick body, integrator order 4                       Float32  new y 16.95    | envX - envI - cat Aa  | new [7.53 6.57 17 0.963 5.15 0]
+drift-kick combined-function body                         Float32  new z 5.907    | envX - envI - cat Aa  | new [4.64 5.2 2.45 2.17 5.91 0]
+curved multipole, K0 at h/2 (the drift-kick body)         Float32  new x 7.133    | envX - envI - cat Aa  | new [7.13 4.39 4.65 0 4.66 0]
+drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)   Float32  new px 57.43    | envX - envI - cat Aa  | new [8.16 57.4 10.3 12.5 6.01 0]
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per stepFloat32  new y 210.3    | envX 1 envI 1 cat Bb  | new [69.7 91.8 210 97.2 8.65 0]
+drift-kick body under Forest-Ruth with a sextupole k2 5   Float32  new x 13.91    | envX - envI - cat Aa  | new [13.9 11.4 5.7 6.5 4.74 0]
+drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edgeFloat32  new y 11.13    | envX - envI - cat Aa  | new [7.5 7.3 11.1 0.961 9.65 0]
+drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edgeFloat32  new y 11.12    | envX - envI - cat Aa  | new [7.85 5.92 11.1 0.934 6.41 0]
+drift-kick body under Forest-Ruth, k1 0.3, nst 3          Float32  new x 11.78    | envX - envI - cat Aa  | new [11.8 11.7 4.84 5.31 7.57 0]
+drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)Float32  new px 1135     | envX 1.22 envI 58.5 cat Ba  | new [107 1.14e+03 13.4 24.8 7.13 0]
+drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edgeFloat32  new z 76.48    | envX 1 envI 3.23 cat Ba  | new [9.57 29.4 3.93 14.8 76.5 0]
+drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edgeFloat32  new z 144      | envX 1 envI 3.23 cat Ba  | new [15.4 47.8 5.09 27.1 144 0]
+drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edgeFloat32  new px 31.27    | envX - envI - cat Aa  | new [6.34 31.3 4.35 4 10.1 0]
+drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edgeFloat32  new px 25.08    | envX - envI - cat Aa  | new [5.68 25.1 3.1 3.18 12.6 0]
+drift-kick body under Forest-Ruth, its step focusing at the edge 1Float32  new px 65.13    | envX 1.06 envI 2.94 cat Aa  | new [7.23 65.1 5.14 4.84 3.39 0]
+drift-kick body under Forest-Ruth, its step focusing beyond the edge 1Float32  new px 57.82    | envX - envI - cat Aa  | new [5.91 57.8 4.99 4.08 2.66 0]

@@ -1,0 +1,18 @@
+== cc_rows.out: 40 instance-precisions, dead 0
+  Float64: 20 instances, measured 15; worst measured 1136.0 px (n 1024) at drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst); worst of all 1136.0 at drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) (measured true)
+    >32 drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)   1136.0 px  n 1024   bound 32768    measured true alive true
+    >32 drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge     88.0 z   n 10000  bound 32768    measured true alive true
+    >32 drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge     86.0 z   n 10000  bound 65536    measured false alive true
+    >32 drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)            67.0 px  n 1024   bound 32768    measured true alive true
+    >32 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step     52.0 y   n 400    bound 65536    measured false alive true
+    >32 drift-kick body under Forest-Ruth, its step focusing at the edge 1     51.0 px  n 10000  bound 32768    measured true alive true
+    >32 drift-kick body under Forest-Ruth, its step focusing beyond the edge 1     51.0 px  n 10000  bound 65536    measured false alive true
+  Float32: 20 instances, measured 15; worst measured 960.0 px (n 10000) at drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst); worst of all 960.0 at drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) (measured true)
+    >32 drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)    960.0 px  n 10000  bound 32768    measured true alive true
+    >32 drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge    100.0 z   n 10000  bound 32768    measured true alive true
+    >32 drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)            88.5 px  n 10000  bound 32768    measured true alive true
+    >32 drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge     88.0 z   n 2000   bound nothing  measured false alive true
+    >32 drift-kick body under Forest-Ruth, its step focusing at the edge 1     59.0 px  n 10000  bound 32768    measured true alive true
+    >32 drift-kick body under Forest-Ruth, its step focusing beyond the edge 1     51.0 px  n 10000  bound nothing  measured false alive true
+    >32 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step     48.0 y   n 400    bound nothing  measured false alive true
+    >32 drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge     33.0 px  n 1024   bound nothing  measured false alive true

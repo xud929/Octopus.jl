@@ -1,0 +1,12 @@
+Precompiling packages...
+  43238.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 45 seconds. 156 already precompiled.
+angle 0.8 k1 0.0 nst 1 BEND drift_kick q 0.512 dk 1/3 passes px (NaN, NaN) exact (-5.74e-5, -5.4e-5) | nst' 2 q' 0.064 dk px (0.00724, 0.00728)
+angle 0.9 k1 0.0 nst 1 BEND drift_kick q 0.729 dk 1/3 passes px (NaN, NaN) exact (-7.05e-5, -3.85e-5) | nst' 2 q' 0.0911 dk px (0.0139, 0.0094)
+angle 1.0 k1 0.0 nst 1 BEND drift_kick q 1.0 dk 1/3 passes px (NaN, NaN) exact (-8.41e-5, -1.41e-5) | nst' 2 q' 0.125 dk px (0.0254, 0.011)
+angle 0.6 k1 0.0 nst 1 BEND drift_kick q 0.216 dk 1/3 passes px (0.0453, 0.103) exact (-3.39e-5, -5.84e-5) | nst' 1 q' 0.216 dk px (0.0453, 0.103)
+angle 0.6 k1 0.3 nst 1 BEND drift_kick q 0.396 dk 1/3 passes px (0.168, NaN) exact (-5.86e-5, -5.31e-5) | nst' 2 q' 0.0495 dk px (0.00396, 0.00369)
+angle 1.2 k1 0.3 nst 2 BEND drift_kick q 0.261 dk 1/3 passes px (0.126, NaN) exact (-0.000128, 9.6e-5) | nst' 3 q' 0.0773 dk px (0.0124, -0.00841)
+angle 1.2 k1 1.0 nst 2 BEND drift_kick q 0.366 dk 1/3 passes px (0.508, NaN) exact (-0.000156, 0.000156) | nst' 3 q' 0.108 dk px (0.0199, -0.0193)
+angle 0.5 k1 0.3 nst 1 BEND drift_kick q 0.275 dk 1/3 passes px (0.0616, 0.173) exact (-4.98e-5, -5.91e-5) | nst' 2 q' 0.0344 dk px (0.002, 0.00239)
+angle 0.3 k1 1.0 nst 1 BEND drift_kick q 0.327 dk 1/3 passes px (0.0708, 0.332) exact (-7.99e-5, -2.39e-5) | nst' 2 q' 0.0409 dk px (0.0024, 0.000111)

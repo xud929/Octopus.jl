@@ -1,0 +1,43 @@
+T Float64 nst 1 order 2 route edge angle 1.2809551071324814
+   angle 1.2809551071324807 route-exists true -> compile: drift_kick
+   angle 1.280955107132481 route-exists true -> compile: drift_kick
+   angle 1.2809551071324812 route-exists true -> compile: drift_kick
+   angle 1.2809551071324814 route-exists true -> compile: drift_kick
+T Float64 nst 1 order 4 route edge angle 0.7795117912624567
+   angle 0.7795117912624564 route-exists true -> compile: drift_kick
+   angle 0.7795117912624565 route-exists true -> compile: drift_kick
+   angle 0.7795117912624566 route-exists true -> compile: drift_kick
+   angle 0.7795117912624567 route-exists true -> compile: drift_kick
+T Float64 nst 3 order 4 route edge angle 2.3385353737873706
+   angle 2.3385353737873693 route-exists true -> compile: drift_kick
+   angle 2.3385353737873698 route-exists true -> compile: drift_kick
+   angle 2.33853537378737 route-exists true -> compile: drift_kick
+   angle 2.3385353737873706 route-exists true -> compile: ERROR: MethodError: Cannot `convert` an object of type Nothing to an object of type Float64
+The function `convert` exists, but no method is defined for this combinatio
+T Float32 nst 1 order 2 route edge angle 1.2809551358222961
+   angle 1.2809547185897827 route-exists true -> compile: drift_kick
+   angle 1.2809548377990723 route-exists true -> compile: drift_kick
+   angle 1.2809549570083618 route-exists true -> compile: drift_kick
+   angle 1.2809550762176514 route-exists true -> compile: drift_kick
+T Float32 nst 3 order 2 route edge angle 3.842865347862243
+   angle 3.842864513397217 route-exists true -> compile: drift_kick
+   angle 3.842864751815796 route-exists true -> compile: drift_kick
+   angle 3.842864990234375 route-exists true -> compile: drift_kick
+   angle 3.842865228652954 route-exists true -> compile: ERROR: MethodError: Cannot `convert` an object of type Nothing to an object of type Float32
+The function `convert` exists, but no method is defined for this combinatio
+T Float32 nst 3 order 4 route edge angle 2.33853542804718
+   angle 2.3385345935821533 route-exists true -> compile: drift_kick
+   angle 2.3385348320007324 route-exists true -> compile: drift_kick
+   angle 2.3385350704193115 route-exists true -> compile: drift_kick
+   angle 2.3385353088378906 route-exists true -> compile: ERROR: MethodError: Cannot `convert` an object of type Nothing to an object of type Float32
+The function `convert` exists, but no method is defined for this combinatio
+T Float32 nst 5 order 4 route edge angle 3.8975590467453
+   angle 3.8975582122802734 route-exists true -> compile: drift_kick
+   angle 3.8975584506988525 route-exists true -> compile: drift_kick
+   angle 3.8975586891174316 route-exists true -> compile: drift_kick
+   angle 3.8975589275360107 route-exists true -> compile: ERROR: MethodError: Cannot `convert` an object of type Nothing to an object of type Float32
+The function `convert` exists, but no method is defined for this combinatio
+Float32 nst 3 order 4: of the 401 Float32 angles below the route's edge 2.33853542804718 the route admits, 1 fail to compile, 400 compile; first: (2.3385353088378906, "ERROR: MethodError: Cannot `convert` an object of type Nothing to an object of type Float32\nThe function `convert` exists, but no method is defined for this combinatio")
+Float32 nst 3 order 2: of the 401 Float32 angles below the route's edge 3.842865347862243 the route admits, 1 fail to compile, 400 compile; first: (3.842865228652954, "ERROR: MethodError: Cannot `convert` an object of type Nothing to an object of type Float32\nThe function `convert` exists, but no method is defined for this combinatio")
+Float32 nst 5 order 4: of the 401 Float32 angles below the route's edge 3.8975590467453 the route admits, 1 fail to compile, 400 compile; first: (3.8975589275360107, "ERROR: MethodError: Cannot `convert` an object of type Nothing to an object of type Float32\nThe function `convert` exists, but no method is defined for this combinatio")
+Float32 nst 7 order 2: of the 401 Float32 angles below the route's edge 7.999999999999999 the route admits, 0 fail to compile, 401 compile; first: nothing

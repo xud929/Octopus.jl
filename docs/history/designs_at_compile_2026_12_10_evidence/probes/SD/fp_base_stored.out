@@ -1,0 +1,4 @@
+Precompiling packages...
+  35606.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+FINGERPRINT (stored): 344 equal, 0 differ, 4 new-only or unsupported

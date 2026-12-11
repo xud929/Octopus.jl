@@ -1,0 +1,62 @@
+Precompiling packages...
+  57625.6 ms  ✓ Symbolics (serial)
+  1 dependency successfully precompiled in 58 seconds
+Precompiling packages...
+   1810.2 ms  ✓ StaticArraysExt (serial)
+  1 dependency successfully precompiled in 2 seconds
+Precompiling packages...
+   3915.3 ms  ✓ StaticArraysExt (serial)
+  1 dependency successfully precompiled in 4 seconds
+Precompiling packages...
+   4369.9 ms  ✓ ArrayInterfaceCUDAExt (serial)
+  1 dependency successfully precompiled in 4 seconds
+Precompiling packages...
+   4336.0 ms  ✓ SymbolicsForwardDiffExt (serial)
+  1 dependency successfully precompiled in 4 seconds
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a629e477fdc880dfe/src/elements/radiation.jl:469
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The bend map is cancellation-free as b0 goes to zero (elements_tracking.jl) ===
+Test Summary:                                        | Pass  Total  Time
+The bend map is cancellation-free as b0 goes to zero |   38     38  4.2s
+=== extracted: Cancellation-free longitudinal updates for the curved drift, the bend and the solenoid (elements_tracking.jl) ===
+Test Summary:                                                                          | Pass  Total  Time
+Cancellation-free longitudinal updates for the curved drift, the bend and the solenoid | 1470   1470  1.6s
+=== extracted: The bend's design excess is cancellation-free at b0 = 2h as well (F-161) (elements_tracking.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+The bend's design excess is cancellation-free at b0 = 2h as well (F-161) |  112    112  0.9s
+=== extracted: A weak bend's z is near its 256-bit result: the path-length excess from the in-plane chord (plan step 9b unit WB) (elements_tracking.jl) ===
+Test Summary:                                                                                                     | Pass  Total   Time
+A weak bend's z is near its 256-bit result: the path-length excess from the in-plane chord (plan step 9b unit WB) |  196    196  54.7s
+=== extracted: A straight lattice magnet compiles with no bend map (plan step 7 (a)) (elements_tracking.jl) ===
+Test Summary:                                                         | Pass  Total   Time
+A straight lattice magnet compiles with no bend map (plan step 7 (a)) |  427    427  39.5s
+=== extracted: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                              | Pass  Total   Time
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) |   75     75  21.9s
+=== extracted: A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                            | Pass  Total   Time
+A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) |  270    270  18.4s
+=== extracted: A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1) (elements_tracking.jl) ===
+Test Summary:                                                                                                      | Pass  Total   Time
+A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1) |  122    122  30.8s
+=== extracted: A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                | Pass  Total   Time
+A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) |   33     33  12.1s
+=== extracted: A bend with a stored design tracks on the device within its cross-backend rounding class (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                   | Pass  Total   Time
+A bend with a stored design tracks on the device within its cross-backend rounding class (plan step 9d unit SD) |   20     20  19.7s
+=== extracted: ForwardDiff differentiates the lattice (lattice_machine.jl) ===
+Test Summary:                          | Pass  Total   Time
+ForwardDiff differentiates the lattice |   15     15  29.8s
+=== extracted: script mode picks up the ForwardDiff rules (lattice_machine.jl) ===
+Test Summary:                              | Pass  Total     Time
+script mode picks up the ForwardDiff rules |    2      2  7m36.7s
+=== extracted run finished; failed blocks: 0 ===

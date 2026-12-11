@@ -1,0 +1,926 @@
+instances x precision x arm compared: 564  only in base: 0  only in new: 0
+coordinates WORSE by more than max(1 ulp, 25%): 303
+  WORSE (('DBA bend dk', 'Float32', 'CPU'), 'x', 10.67, 1238.0)
+  WORSE (('DBA bend dk', 'Float32', 'CPU'), 'px', 9.171, 1597.0)
+  WORSE (('DBA bend dk', 'Float32', 'CPU'), 'py', 0.9685, 2.194)
+  WORSE (('DBA bend dk', 'Float32', 'CPU'), 'z', 5.413, 20.01)
+  WORSE (('DBA bend dk', 'Float32', 'CUDA'), 'x', 6.672, 1237.0)
+  WORSE (('DBA bend dk', 'Float32', 'CUDA'), 'px', 10.1, 1597.0)
+  WORSE (('DBA bend dk', 'Float32', 'CUDA'), 'py', 0.9685, 2.194)
+  WORSE (('DBA bend dk', 'Float32', 'CUDA'), 'z', 5.413, 20.01)
+  WORSE (('DBA bend dk', 'Float64', 'CPU'), 'x', 8.005, 1011.0)
+  WORSE (('DBA bend dk', 'Float64', 'CPU'), 'px', 11.46, 1309.0)
+  WORSE (('DBA bend dk', 'Float64', 'CPU'), 'z', 6.654, 18.03)
+  WORSE (('DBA bend dk', 'Float64', 'CUDA'), 'x', 6.632, 1010.0)
+  WORSE (('DBA bend dk', 'Float64', 'CUDA'), 'px', 7.796, 1306.0)
+  WORSE (('DBA bend dk', 'Float64', 'CUDA'), 'z', 5.654, 18.03)
+  WORSE (('DK PTC sbend_m4_n2', 'Float32', 'CPU'), 'x', 22.99, 696.2)
+  WORSE (('DK PTC sbend_m4_n2', 'Float32', 'CPU'), 'px', 25.03, 818.9)
+  WORSE (('DK PTC sbend_m4_n2', 'Float32', 'CPU'), 'z', 4.271, 11.1)
+  WORSE (('DK PTC sbend_m4_n2', 'Float32', 'CUDA'), 'x', 20.84, 697.0)
+  WORSE (('DK PTC sbend_m4_n2', 'Float32', 'CUDA'), 'px', 24.59, 817.5)
+  WORSE (('DK PTC sbend_m4_n2', 'Float32', 'CUDA'), 'z', 4.354, 10.89)
+  WORSE (('DK PTC sbend_m4_n2', 'Float64', 'CPU'), 'x', 26.82, 102.4)
+  WORSE (('DK PTC sbend_m4_n2', 'Float64', 'CPU'), 'px', 29.57, 120.3)
+  WORSE (('DK PTC sbend_m4_n2', 'Float64', 'CUDA'), 'x', 24.37, 101.7)
+  WORSE (('DK PTC sbend_m4_n2', 'Float64', 'CUDA'), 'px', 28.2, 118.1)
+  WORSE (('DK h 0.1 b0 0.12', 'Float64', 'CPU'), 'px', 6.107, 11.66)
+  WORSE (('DK h 0.1 b0 0.12', 'Float64', 'CUDA'), 'px', 5.315, 9.566)
+  WORSE (('DK nst 3', 'Float32', 'CPU'), 'x', 8.154, 117.9)
+  WORSE (('DK nst 3', 'Float32', 'CPU'), 'px', 6.477, 153.5)
+  WORSE (('DK nst 3', 'Float32', 'CUDA'), 'x', 5.714, 115.9)
+  WORSE (('DK nst 3', 'Float32', 'CUDA'), 'px', 6.526, 152.8)
+  WORSE (('DK nst 3', 'Float64', 'CPU'), 'x', 5.157, 117.6)
+  WORSE (('DK nst 3', 'Float64', 'CPU'), 'px', 6.861, 157.4)
+  WORSE (('DK nst 3', 'Float64', 'CUDA'), 'x', 4.403, 117.2)
+  WORSE (('DK nst 3', 'Float64', 'CUDA'), 'px', 6.817, 156.4)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CPU'), 'x', 82.55, 2420.0)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CPU'), 'px', 86.81, 2449.0)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CPU'), 'y', 18.75, 106.2)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CPU'), 'py', 26.05, 290.7)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CPU'), 'z', 5.614, 12.68)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CUDA'), 'x', 84.71, 2420.0)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CUDA'), 'px', 84.67, 2447.0)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CUDA'), 'y', 18.1, 105.3)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CUDA'), 'py', 25.75, 290.4)
+  WORSE (('DK order 4 k1 k2 skew', 'Float32', 'CUDA'), 'z', 5.997, 12.68)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CPU'), 'x', 46.44, 1586.0)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CPU'), 'px', 47.27, 1609.0)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CPU'), 'y', 14.46, 76.2)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CPU'), 'py', 18.64, 199.5)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CPU'), 'z', 4.783, 10.15)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CUDA'), 'x', 50.6, 1583.0)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CUDA'), 'px', 44.78, 1608.0)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CUDA'), 'y', 12.54, 76.35)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CUDA'), 'py', 16.1, 200.4)
+  WORSE (('DK order 4 k1 k2 skew', 'Float64', 'CUDA'), 'z', 4.783, 10.2)
+  WORSE (('DK order 4 nst 3', 'Float32', 'CPU'), 'x', 10.29, 2954.0)
+  WORSE (('DK order 4 nst 3', 'Float32', 'CPU'), 'px', 11.28, 3907.0)
+  WORSE (('DK order 4 nst 3', 'Float32', 'CPU'), 'z', 5.389, 14.05)
+  WORSE (('DK order 4 nst 3', 'Float32', 'CUDA'), 'x', 9.568, 2954.0)
+  WORSE (('DK order 4 nst 3', 'Float32', 'CUDA'), 'px', 10.33, 3908.0)
+  WORSE (('DK order 4 nst 3', 'Float32', 'CUDA'), 'z', 5.389, 14.05)
+  WORSE (('DK order 4 nst 3', 'Float64', 'CPU'), 'x', 6.663, 1949.0)
+  WORSE (('DK order 4 nst 3', 'Float64', 'CPU'), 'px', 8.235, 2582.0)
+  WORSE (('DK order 4 nst 3', 'Float64', 'CPU'), 'z', 4.599, 9.976)
+  WORSE (('DK order 4 nst 3', 'Float64', 'CUDA'), 'x', 6.268, 1949.0)
+  WORSE (('DK order 4 nst 3', 'Float64', 'CUDA'), 'px', 6.583, 2579.0)
+  WORSE (('DK order 4 nst 3', 'Float64', 'CUDA'), 'z', 5.001, 9.976)
+  WORSE (('DK order 4 nst 4', 'Float32', 'CPU'), 'x', 7.606, 1266.0)
+  WORSE (('DK order 4 nst 4', 'Float32', 'CPU'), 'px', 11.34, 1672.0)
+  WORSE (('DK order 4 nst 4', 'Float32', 'CPU'), 'z', 6.402, 9.648)
+  WORSE (('DK order 4 nst 4', 'Float32', 'CUDA'), 'x', 6.984, 1265.0)
+  WORSE (('DK order 4 nst 4', 'Float32', 'CUDA'), 'px', 8.066, 1671.0)
+  WORSE (('DK order 4 nst 4', 'Float32', 'CUDA'), 'z', 6.402, 9.648)
+  WORSE (('DK order 4 nst 4', 'Float64', 'CPU'), 'x', 8.35, 1036.0)
+  WORSE (('DK order 4 nst 4', 'Float64', 'CPU'), 'px', 6.173, 1368.0)
+  WORSE (('DK order 4 nst 4', 'Float64', 'CPU'), 'z', 4.995, 7.56)
+  WORSE (('DK order 4 nst 4', 'Float64', 'CUDA'), 'x', 9.242, 1035.0)
+  WORSE (('DK order 4 nst 4', 'Float64', 'CUDA'), 'px', 6.259, 1368.0)
+  WORSE (('DK order 4 nst 4', 'Float64', 'CUDA'), 'z', 4.995, 7.56)
+  WORSE (('FXR dipole 0.6 rad per step', 'Float64', 'CPU'), 'x', 13.49, 23.34)
+  WORSE (('FXR dipole 0.6 rad per step', 'Float64', 'CPU'), 'px', 41.64, 54.73)
+  WORSE (('FXR dipole 0.6 rad per step', 'Float64', 'CPU'), 'py', 18.32, 27.55)
+  WORSE (('FXR dipole 0.6 rad per step', 'Float64', 'CPU'), 'z', 114.5, 169.1)
+  WORSE (('FXR dipole 0.6 rad per step', 'Float64', 'CUDA'), 'x', 14.68, 23.18)
+  WORSE (('FXR dipole 0.6 rad per step', 'Float64', 'CUDA'), 'px', 27.76, 56.31)
+  WORSE (('FXR dipole 0.6 rad per step', 'Float64', 'CUDA'), 'py', 12.62, 27.08)
+  WORSE (('FXR dipole 0.6 rad per step', 'Float64', 'CUDA'), 'z', 106.7, 154.8)
+  WORSE (('FXR k1 0.3 nst 3', 'Float32', 'CPU'), 'x', 176.9, 4839.0)
+  WORSE (('FXR k1 0.3 nst 3', 'Float32', 'CPU'), 'px', 170.2, 4875.0)
+  WORSE (('FXR k1 0.3 nst 3', 'Float32', 'CPU'), 'z', 5.021, 13.72)
+  WORSE (('FXR k1 0.3 nst 3', 'Float32', 'CUDA'), 'x', 168.1, 4834.0)
+  WORSE (('FXR k1 0.3 nst 3', 'Float32', 'CUDA'), 'px', 163.8, 4869.0)
+  WORSE (('FXR k1 0.3 nst 3', 'Float32', 'CUDA'), 'z', 5.021, 13.72)
+  WORSE (('FXR k1 0.3 nst 3', 'Float64', 'CPU'), 'x', 89.47, 3165.0)
+  WORSE (('FXR k1 0.3 nst 3', 'Float64', 'CPU'), 'px', 101.6, 3195.0)
+  WORSE (('FXR k1 0.3 nst 3', 'Float64', 'CPU'), 'z', 4.549, 10.87)
+  WORSE (('FXR k1 0.3 nst 3', 'Float64', 'CUDA'), 'x', 86.47, 3170.0)
+  WORSE (('FXR k1 0.3 nst 3', 'Float64', 'CUDA'), 'px', 92.61, 3204.0)
+  WORSE (('FXR k1 0.3 nst 3', 'Float64', 'CUDA'), 'z', 5.573, 10.87)
+  WORSE (('FXR k1 1.0 nst 2', 'Float32', 'CPU'), 'x', 72.75, 204.3)
+  WORSE (('FXR k1 1.0 nst 2', 'Float32', 'CPU'), 'z', 4.061, 6.073)
+  WORSE (('FXR k1 1.0 nst 2', 'Float32', 'CUDA'), 'x', 68.03, 203.5)
+  WORSE (('FXR k1 1.0 nst 2', 'Float32', 'CUDA'), 'px', 517.6, 649.4)
+  WORSE (('FXR k1 1.0 nst 2', 'Float32', 'CUDA'), 'z', 4.364, 6.073)
+  WORSE (('FXR k1 1.0 nst 2', 'Float64', 'CPU'), 'x', 34.03, 148.6)
+  WORSE (('FXR k1 1.0 nst 2', 'Float64', 'CPU'), 'z', 3.943, 5.259)
+  WORSE (('FXR k1 1.0 nst 2', 'Float64', 'CUDA'), 'x', 29.74, 142.6)
+  WORSE (('FXR k1 1.0 nst 2', 'Float64', 'CUDA'), 'px', 495.7, 638.1)
+  WORSE (('FXR k1 1.0 nst 2', 'Float64', 'CUDA'), 'z', 3.943, 5.418)
+  WORSE (('FXR k1 1.0 nst 3', 'Float32', 'CPU'), 'x', 162.0, 1447.0)
+  WORSE (('FXR k1 1.0 nst 3', 'Float32', 'CPU'), 'px', 505.7, 1198.0)
+  WORSE (('FXR k1 1.0 nst 3', 'Float32', 'CPU'), 'z', 4.585, 11.54)
+  WORSE (('FXR k1 1.0 nst 3', 'Float32', 'CUDA'), 'x', 158.5, 1453.0)
+  WORSE (('FXR k1 1.0 nst 3', 'Float32', 'CUDA'), 'px', 485.8, 1091.0)
+  WORSE (('FXR k1 1.0 nst 3', 'Float32', 'CUDA'), 'z', 4.585, 11.54)
+  WORSE (('FXR k1 1.0 nst 3', 'Float64', 'CPU'), 'x', 93.03, 950.5)
+  WORSE (('FXR k1 1.0 nst 3', 'Float64', 'CPU'), 'px', 419.0, 873.8)
+  WORSE (('FXR k1 1.0 nst 3', 'Float64', 'CPU'), 'z', 5.168, 9.259)
+  WORSE (('FXR k1 1.0 nst 3', 'Float64', 'CUDA'), 'x', 86.47, 949.5)
+  WORSE (('FXR k1 1.0 nst 3', 'Float64', 'CUDA'), 'px', 375.3, 855.0)
+  WORSE (('FXR k1 1.0 nst 3', 'Float64', 'CUDA'), 'z', 4.856, 9.259)
+  WORSE (('WB combined 0.1 order 4', 'Float32', 'CPU'), 'x', 5.019, 6.375)
+  WORSE (('WB combined 0.1 order 4', 'Float32', 'CUDA'), 'x', 5.391, 7.375)
+  WORSE (('WB combined 0.1 order 4', 'Float32', 'CUDA'), 'y', 2.968, 4.457)
+  WORSE (('fp: combined_nst2_o4', 'Float32', 'CPU'), 'x', 5.019, 6.375)
+  WORSE (('fp: combined_nst2_o4', 'Float32', 'CUDA'), 'x', 5.391, 7.375)
+  WORSE (('fp: combined_nst2_o4', 'Float32', 'CUDA'), 'y', 2.968, 4.457)
+  WORSE (('fp: combined_nst4_o4', 'Float32', 'CPU'), 'y', 3.306, 5.13)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float32', 'CPU'), 'x', 23.97, 1284.0)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float32', 'CPU'), 'px', 31.34, 1695.0)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float32', 'CPU'), 'z', 3.673, 5.637)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float32', 'CUDA'), 'x', 24.04, 1281.0)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float32', 'CUDA'), 'px', 27.23, 1694.0)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float32', 'CUDA'), 'z', 3.87, 6.478)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float64', 'CPU'), 'x', 22.6, 1045.0)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float64', 'CPU'), 'px', 28.6, 1377.0)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float64', 'CPU'), 'z', 4.057, 5.929)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float64', 'CUDA'), 'x', 20.58, 1041.0)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float64', 'CUDA'), 'px', 26.43, 1375.0)
+  WORSE (('fp: sbend_dk_nst1_o4', 'Float64', 'CUDA'), 'z', 3.21, 5.929)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float32', 'CPU'), 'x', 10.25, 1268.0)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float32', 'CPU'), 'px', 8.504, 1672.0)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float32', 'CPU'), 'z', 4.454, 6.868)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float32', 'CUDA'), 'x', 8.568, 1268.0)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float32', 'CUDA'), 'px', 8.389, 1671.0)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float32', 'CUDA'), 'z', 4.454, 8.002)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float64', 'CPU'), 'x', 6.713, 1033.0)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float64', 'CPU'), 'px', 10.18, 1365.0)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float64', 'CPU'), 'z', 4.431, 6.902)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float64', 'CUDA'), 'x', 6.442, 1033.0)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float64', 'CUDA'), 'px', 7.692, 1366.0)
+  WORSE (('fp: sbend_dk_nst2_o4', 'Float64', 'CUDA'), 'z', 3.506, 6.626)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float32', 'CPU'), 'x', 8.37, 1266.0)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float32', 'CPU'), 'px', 12.52, 1671.0)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float32', 'CPU'), 'z', 6.503, 9.596)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float32', 'CUDA'), 'x', 7.047, 1264.0)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float32', 'CUDA'), 'px', 8.116, 1671.0)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float32', 'CUDA'), 'z', 6.503, 9.596)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float64', 'CPU'), 'x', 8.015, 1038.0)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float64', 'CPU'), 'px', 9.699, 1367.0)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float64', 'CPU'), 'z', 6.592, 9.446)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float64', 'CUDA'), 'x', 7.796, 1036.0)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float64', 'CUDA'), 'px', 4.997, 1367.0)
+  WORSE (('fp: sbend_dk_nst4_o4', 'Float64', 'CUDA'), 'z', 6.592, 9.446)
+  WORSE (('fp: sbend_h_ne_b0', 'Float32', 'CPU'), 'x', 3.078, 5.132)
+  WORSE (('fp: sbend_h_ne_b0', 'Float32', 'CPU'), 'px', 3.812, 5.768)
+  WORSE (('fp: sbend_h_ne_b0', 'Float32', 'CUDA'), 'x', 3.32, 5.132)
+  WORSE (('fp: sbend_h_ne_b0', 'Float32', 'CUDA'), 'px', 3.812, 5.768)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CPU'), 'x', 18.63, 2959.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CPU'), 'px', 16.27, 3908.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CPU'), 'y', 6.014, 8.57)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CPU'), 'py', 6.277, 52.62)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CPU'), 'z', 4.921, 13.26)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CUDA'), 'x', 12.7, 2959.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CUDA'), 'px', 16.03, 3907.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CUDA'), 'y', 6.014, 8.57)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CUDA'), 'py', 6.323, 51.62)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float32', 'CUDA'), 'z', 4.921, 13.26)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CPU'), 'x', 10.0, 1953.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CPU'), 'px', 10.82, 2584.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CPU'), 'y', 6.539, 8.893)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CPU'), 'py', 5.477, 37.37)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CPU'), 'z', 5.904, 9.481)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CUDA'), 'x', 9.647, 1951.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CUDA'), 'px', 10.96, 2580.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CUDA'), 'py', 5.477, 36.77)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a sextupole k2 5', 'Float64', 'CUDA'), 'z', 5.904, 9.93)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CPU'), 'x', 82.37, 1156.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CPU'), 'px', 122.5, 994.5)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CPU'), 'y', 294.4, 1403.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CPU'), 'py', 124.0, 1005.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CPU'), 'z', 8.319, 81.3)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CUDA'), 'x', 79.24, 1149.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CUDA'), 'px', 118.8, 985.1)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CUDA'), 'y', 283.0, 1394.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CUDA'), 'py', 122.6, 1008.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float32', 'CUDA'), 'z', 9.033, 80.09)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CPU'), 'x', 56.06, 266.7)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CPU'), 'px', 78.53, 223.5)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CPU'), 'y', 176.2, 309.4)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CPU'), 'py', 72.19, 224.8)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CPU'), 'z', 7.293, 21.99)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CUDA'), 'x', 59.06, 262.6)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CUDA'), 'px', 76.53, 225.6)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CUDA'), 'y', 170.2, 314.4)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CUDA'), 'py', 75.19, 224.3)
+  WORSE (('regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step', 'Float64', 'CUDA'), 'z', 6.683, 21.04)
+  WORSE (('regime: drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge', 'Float32', 'CUDA'), 'x', 16.01, 20.3)
+  WORSE (('regime: drift-kick body under Forest-Ruth, its step focusing at the edge 1', 'Float32', 'CPU'), 'x', 16.67, 26.45)
+  WORSE (('regime: drift-kick body under Forest-Ruth, its step focusing beyond the edge 1', 'Float32', 'CPU'), 'x', 17.81, 27.61)
+  WORSE (('regime: drift-kick body under Forest-Ruth, its step focusing beyond the edge 1', 'Float32', 'CUDA'), 'x', 16.55, 23.22)
+  WORSE (('regime: drift-kick body under Forest-Ruth, its step focusing beyond the edge 1', 'Float64', 'CUDA'), 'x', 14.54, 19.93)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float32', 'CPU'), 'x', 176.9, 4839.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float32', 'CPU'), 'px', 170.2, 4875.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float32', 'CPU'), 'z', 5.021, 13.72)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float32', 'CUDA'), 'x', 168.1, 4834.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float32', 'CUDA'), 'px', 163.8, 4869.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float32', 'CUDA'), 'z', 5.021, 13.72)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float64', 'CPU'), 'x', 89.47, 3165.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float64', 'CPU'), 'px', 101.6, 3195.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float64', 'CPU'), 'z', 4.549, 10.87)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float64', 'CUDA'), 'x', 86.47, 3170.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float64', 'CUDA'), 'px', 92.61, 3204.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3', 'Float64', 'CUDA'), 'z', 5.573, 10.87)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float32', 'CPU'), 'x', 162.0, 1447.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float32', 'CPU'), 'px', 505.7, 1198.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float32', 'CPU'), 'z', 4.585, 11.54)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float32', 'CUDA'), 'x', 158.5, 1453.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float32', 'CUDA'), 'px', 485.8, 1091.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float32', 'CUDA'), 'z', 4.585, 11.54)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float64', 'CPU'), 'x', 93.03, 950.5)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float64', 'CPU'), 'px', 419.0, 873.8)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float64', 'CPU'), 'z', 5.168, 9.259)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float64', 'CUDA'), 'x', 86.47, 949.5)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float64', 'CUDA'), 'px', 375.3, 855.0)
+  WORSE (('regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)', 'Float64', 'CUDA'), 'z', 4.856, 9.259)
+  WORSE (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float32', 'CPU'), 'z', 23.26, 206.0)
+  WORSE (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float32', 'CUDA'), 'x', 344.3, 430.8)
+  WORSE (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float32', 'CUDA'), 'z', 22.56, 205.1)
+  WORSE (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float64', 'CPU'), 'z', 11.73, 52.64)
+  WORSE (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float64', 'CUDA'), 'z', 9.412, 54.64)
+  WORSE (('regime: drift-kick body, 0.5 rad per body step', 'Float64', 'CPU'), 'x', 2.857, 3.956)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float32', 'CPU'), 'x', 10.28, 2954.0)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float32', 'CPU'), 'px', 11.01, 3907.0)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float32', 'CPU'), 'z', 5.293, 13.95)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float32', 'CUDA'), 'x', 9.828, 2954.0)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float32', 'CUDA'), 'px', 10.88, 3908.0)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float32', 'CUDA'), 'z', 5.293, 13.95)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float64', 'CPU'), 'x', 6.589, 1950.0)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float64', 'CPU'), 'px', 9.423, 2580.0)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float64', 'CPU'), 'z', 5.49, 9.643)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float64', 'CUDA'), 'x', 6.076, 1951.0)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float64', 'CUDA'), 'px', 6.535, 2580.0)
+  WORSE (('regime: drift-kick body, integrator order 4', 'Float64', 'CUDA'), 'z', 5.49, 9.643)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float32', 'CPU'), 'x', 63.3, 2715.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float32', 'CPU'), 'px', 71.82, 3355.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float32', 'CPU'), 'py', 0.9264, 4.635)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float32', 'CPU'), 'z', 5.804, 55.94)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float32', 'CUDA'), 'x', 59.17, 2716.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float32', 'CUDA'), 'px', 69.18, 3349.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float32', 'CUDA'), 'py', 0.9264, 4.635)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float32', 'CUDA'), 'z', 5.565, 56.15)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float64', 'CPU'), 'x', 29.28, 1758.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float64', 'CPU'), 'px', 42.01, 2172.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float64', 'CPU'), 'py', 1.746, 3.65)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float64', 'CPU'), 'z', 5.513, 38.83)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float64', 'CUDA'), 'x', 33.26, 1757.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float64', 'CUDA'), 'px', 42.01, 2172.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float64', 'CUDA'), 'py', 1.746, 3.65)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge', 'Float64', 'CUDA'), 'z', 5.513, 37.81)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float32', 'CPU'), 'x', 82.27, 3520.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float32', 'CPU'), 'px', 104.7, 4347.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float32', 'CPU'), 'py', 0.9978, 6.023)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float32', 'CPU'), 'z', 7.465, 71.52)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float32', 'CUDA'), 'x', 81.26, 3520.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float32', 'CUDA'), 'px', 97.77, 4342.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float32', 'CUDA'), 'py', 0.9978, 6.023)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float32', 'CUDA'), 'z', 8.379, 72.52)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float64', 'CPU'), 'x', 18.06, 2566.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float64', 'CPU'), 'px', 17.32, 3168.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float64', 'CPU'), 'py', 2.096, 5.023)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float64', 'CPU'), 'z', 5.278, 53.55)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float64', 'CUDA'), 'x', 13.67, 2567.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float64', 'CUDA'), 'px', 16.87, 3166.0)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float64', 'CUDA'), 'py', 2.096, 5.023)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge', 'Float64', 'CUDA'), 'z', 6.278, 53.77)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float64', 'CPU'), 'x', 13.49, 23.34)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float64', 'CPU'), 'px', 41.64, 54.73)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float64', 'CPU'), 'py', 18.32, 27.55)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float64', 'CPU'), 'z', 114.5, 169.1)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float64', 'CUDA'), 'x', 14.68, 23.18)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float64', 'CUDA'), 'px', 27.76, 56.31)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float64', 'CUDA'), 'py', 12.62, 27.08)
+  WORSE (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float64', 'CUDA'), 'z', 106.7, 154.8)
+  WORSE (('regime: sbend at the 1.2 rad per pass edge', 'Float32', 'CPU'), 'x', 2.3, 4.19)
+  WORSE (('regime: sbend at the 1.2 rad per pass edge', 'Float32', 'CPU'), 'px', 12.09, 15.9)
+  WORSE (('regime: sbend beyond the 1.2 rad per pass edge', 'Float32', 'CPU'), 'px', 13.65, 19.71)
+  WORSE (('regime: sbend fringe ref_tilt', 'Float32', 'CPU'), 'x', 3.648, 4.853)
+  WORSE (('regime: sbend fringe ref_tilt', 'Float32', 'CUDA'), 'x', 3.404, 4.853)
+  WORSE (('regime: sbend fringe ref_tilt', 'Float32', 'CUDA'), 'y', 3.715, 5.442)
+  WORSE (('regime: sbend fringes, faces at the 0.5 rad edge', 'Float32', 'CUDA'), 'py', 2.725, 3.854)
+  WORSE (('regime: sbend fringes, faces beyond the 0.5 rad edge', 'Float32', 'CPU'), 'y', 3.768, 5.138)
+  WORSE (('regime: sbend fringes, faces beyond the 0.5 rad edge', 'Float32', 'CUDA'), 'y', 3.768, 5.036)
+  WORSE (('regime: sbend fringes, faces beyond the 0.5 rad edge', 'Float64', 'CPU'), 'x', 3.168, 4.305)
+coordinates BETTER by more than max(1 ulp, 25%): 54
+  BETTER (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float32', 'CUDA'), 'px', 3975.0, 3099.0)
+  BETTER (('WB h 0.3 b0 0.6 (2h)', 'Float64', 'CUDA'), 'z', 661.1, 504.3)
+  BETTER (('FXR dipole 0.6 rad per step', 'Float32', 'CPU'), 'z', 343.2, 269.2)
+  BETTER (('regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge', 'Float32', 'CPU'), 'z', 343.2, 269.2)
+  BETTER (('regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge', 'Float64', 'CUDA'), 'z', 180.2, 115.5)
+  BETTER (('regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge', 'Float64', 'CPU'), 'px', 57.97, 41.02)
+  BETTER (('regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge', 'Float64', 'CUDA'), 'px', 53.06, 37.0)
+  BETTER (('regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge', 'Float64', 'CPU'), 'py', 29.93, 18.07)
+  BETTER (('WB h 0.3 b0 0.6 (2h)', 'Float64', 'CUDA'), 'py', 22.74, 12.07)
+  BETTER (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float32', 'CPU'), 'py', 21.98, 14.77)
+  BETTER (('regime: sbend stepped, 0.75 rad per body step (R1-3)', 'Float32', 'CUDA'), 'px', 25.92, 19.89)
+  BETTER (('order 4 h 0.3 b0 -0.14 nst 3 k1', 'Float64', 'CUDA'), 'px', 21.77, 15.77)
+  BETTER (('regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge', 'Float64', 'CUDA'), 'x', 18.89, 12.96)
+  BETTER (('regime: drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge', 'Float64', 'CUDA'), 'x', 12.56, 7.517)
+  BETTER (('regime: sbend stepped, 0.75 rad per body step (R1-3)', 'Float64', 'CPU'), 'px', 24.86, 19.82)
+  BETTER (('regime: drift-kick body, 0.5 rad per body step', 'Float64', 'CUDA'), 'px', 22.0, 17.0)
+  BETTER (('WB h 0.3 b0 0.6 (2h)', 'Float32', 'CUDA'), 'py', 16.63, 11.66)
+  BETTER (('regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge', 'Float64', 'CPU'), 'x', 20.45, 15.52)
+  BETTER (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float32', 'CPU'), 'y', 12.87, 8.2)
+  BETTER (('DK angle 1.0 one step', 'Float64', 'CUDA'), 'px', 20.46, 15.89)
+  BETTER (('WB h 0.3 b0 0.6 (2h)', 'Float32', 'CPU'), 'py', 17.63, 13.39)
+  BETTER (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float32', 'CUDA'), 'py', 20.31, 16.23)
+  BETTER (('order 2 h 0.3 b0 -0.14 nst 3 k1', 'Float64', 'CPU'), 'px', 17.53, 13.84)
+  BETTER (('order 4 h 0.3 b0 -0.14 nst 3 k1', 'Float64', 'CUDA'), 'py', 15.98, 12.49)
+  BETTER (('regime: drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge', 'Float64', 'CUDA'), 'x', 14.88, 11.68)
+  BETTER (('regime: drift-kick body, 0.5 rad per body step', 'Float64', 'CPU'), 'py', 11.45, 8.45)
+  BETTER (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float32', 'CUDA'), 'y', 11.53, 8.668)
+  BETTER (('order 4 h 0.3 b0 -0.14 nst 3 k1', 'Float64', 'CPU'), 'z', 9.259, 6.618)
+  BETTER (('order 4 h 0.3 b0 -0.14 nst 3 k1', 'Float32', 'CUDA'), 'py', 9.53, 7.198)
+  BETTER (('regime: sbend fringes, faces at the 0.5 rad edge', 'Float32', 'CUDA'), 'x', 5.978, 3.676)
+  BETTER (('order 2 h 0.3 b0 -0.14 nst 3 k1', 'Float32', 'CUDA'), 'py', 7.906, 5.671)
+  BETTER (('WB combined 0.1 order 4', 'Float32', 'CPU'), 'px', 7.178, 5.01)
+  BETTER (('fp: combined_nst2_o4', 'Float32', 'CPU'), 'px', 7.178, 5.01)
+  BETTER (('regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge', 'Float32', 'CUDA'), 'y', 5.688, 3.715)
+  BETTER (('WB combined 0.1 order 4', 'Float64', 'CPU'), 'x', 6.265, 4.322)
+  BETTER (('fp: combined_nst2_o4', 'Float64', 'CPU'), 'x', 6.265, 4.322)
+  BETTER (('fp: combined_nst1_o4', 'Float32', 'CUDA'), 'px', 6.27, 4.486)
+  BETTER (('order 2 h 0.3 b0 -0.14 nst 3 k1', 'Float32', 'CPU'), 'py', 7.656, 5.906)
+  BETTER (("regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)", 'Float64', 'CPU'), 'y', 6.805, 5.094)
+  BETTER (('WB h 0.3 b0 0.6 (2h)', 'Float64', 'CUDA'), 'px', 4.118, 2.412)
+  BETTER (('regime: sbend fringes, faces beyond the 0.1 rad edge', 'Float32', 'CPU'), 'x', 5.258, 3.663)
+  BETTER (('WB combined 0.1 order 4', 'Float64', 'CUDA'), 'px', 7.652, 6.096)
+  BETTER (('fp: combined_nst2_o4', 'Float64', 'CUDA'), 'px', 7.652, 6.096)
+  BETTER (('order 4 h 0.3 b0 -0.14 nst 3 k1', 'Float32', 'CPU'), 'y', 6.203, 4.696)
+  BETTER (('regime: sbend, SAD soft edge at its smallest measured extent', 'Float64', 'CPU'), 'x', 3.345, 1.852)
+  BETTER (('regime: sbend k1 pole faces 0.1, every fringe, soft edge', 'Float32', 'CUDA'), 'x', 5.227, 3.801)
+  BETTER (('regime: sbend fringes, faces at the 0.1 rad edge', 'Float32', 'CPU'), 'x', 5.131, 3.841)
+  BETTER (('regime: sbend, SAD fringe, pole faces 0.1, every fringe', 'Float32', 'CPU'), 'x', 5.131, 3.841)
+  BETTER (('regime: drift-kick body, 0.5 rad per body step', 'Float64', 'CPU'), 'z', 5.848, 4.614)
+  BETTER (('fp: sbend_misaligned', 'Float32', 'CPU'), 'y', 4.781, 3.553)
+  BETTER (('regime: sbend fringes, faces at the 0.1 rad edge', 'Float32', 'CUDA'), 'x', 5.131, 4.059)
+  BETTER (('regime: sbend, SAD fringe, pole faces 0.1, every fringe', 'Float32', 'CUDA'), 'x', 5.131, 4.059)
+  BETTER (('regime: sbend stepped, 0.75 rad per body step (R1-3)', 'Float64', 'CUDA'), 'x', 4.245, 3.216)
+  BETTER (('WB h 0.3 b0 0.6 (2h)', 'Float32', 'CPU'), 'px', 3.276, 2.264)
+
+worst coordinate per row (base -> new):
+  DBA bend dk                                                            Float32  CPU   drift_kick        18.15 -> 1597
+  DBA bend dk                                                            Float32  CUDA  drift_kick        18.15 -> 1597
+  DBA bend dk                                                            Float64  CPU   drift_kick        11.46 -> 1309
+  DBA bend dk                                                            Float64  CUDA  drift_kick        8.231 -> 1306
+  DBA bend exact                                                         Float32  CPU   true              2.009 -> 2.009
+  DBA bend exact                                                         Float32  CUDA  true              2.015 -> 2.015
+  DBA bend exact                                                         Float64  CPU   true              5.394 -> 5.394
+  DBA bend exact                                                         Float64  CUDA  true              5.482 -> 5.482
+  DK PTC sbend_m4_n2                                                     Float32  CPU   drift_kick        25.03 -> 818.9
+  DK PTC sbend_m4_n2                                                     Float32  CUDA  drift_kick        24.59 -> 817.5
+  DK PTC sbend_m4_n2                                                     Float64  CPU   drift_kick        29.57 -> 120.3
+  DK PTC sbend_m4_n2                                                     Float64  CUDA  drift_kick         28.2 -> 118.1
+  DK angle 0.5                                                           Float32  CPU   drift_kick        9.174 -> 9.174
+  DK angle 0.5                                                           Float32  CUDA  drift_kick        10.11 -> 10.11
+  DK angle 0.5                                                           Float64  CPU   drift_kick        6.017 -> 7.061
+  DK angle 0.5                                                           Float64  CUDA  drift_kick        6.411 -> 6.67
+  DK angle 1.0 one step                                                  Float32  CPU   drift_kick        16.91 -> 15.2
+  DK angle 1.0 one step                                                  Float32  CUDA  drift_kick        17.44 -> 14.6
+  DK angle 1.0 one step                                                  Float64  CPU   drift_kick         21.2 -> 19.49
+  DK angle 1.0 one step                                                  Float64  CUDA  drift_kick        20.46 -> 15.89
+  DK curved multipole K0                                                 Float32  CPU   drift_kick         6.85 -> 6.85
+  DK curved multipole K0                                                 Float32  CUDA  drift_kick        6.849 -> 6.849
+  DK curved multipole K0                                                 Float64  CPU   drift_kick        6.597 -> 6.226
+  DK curved multipole K0                                                 Float64  CUDA  drift_kick        6.226 -> 5.676
+  DK curved multipole K0 h/2                                             Float32  CPU   drift_kick        7.715 -> 6.715
+  DK curved multipole K0 h/2                                             Float32  CUDA  drift_kick        7.473 -> 7.473
+  DK curved multipole K0 h/2                                             Float64  CPU   drift_kick        9.816 -> 9.816
+  DK curved multipole K0 h/2                                             Float64  CUDA  drift_kick        8.052 -> 8.052
+  DK h 0.1 b0 0.12                                                       Float32  CPU   drift_kick        7.709 -> 7.709
+  DK h 0.1 b0 0.12                                                       Float32  CUDA  drift_kick        8.298 -> 8.298
+  DK h 0.1 b0 0.12                                                       Float64  CPU   drift_kick        7.972 -> 11.66
+  DK h 0.1 b0 0.12                                                       Float64  CUDA  drift_kick        7.013 -> 9.566
+  DK k1 0.3                                                              Float32  CPU   drift_kick        5.486 -> 5.986
+  DK k1 0.3                                                              Float32  CUDA  drift_kick        4.576 -> 4.587
+  DK k1 0.3                                                              Float64  CPU   drift_kick        6.334 -> 6.334
+  DK k1 0.3                                                              Float64  CUDA  drift_kick        5.565 -> 5.565
+  DK nst 1                                                               Float32  CPU   drift_kick        2.813 -> 2.563
+  DK nst 1                                                               Float32  CUDA  drift_kick        2.397 -> 2.368
+  DK nst 1                                                               Float64  CPU   drift_kick        3.081 -> 2.801
+  DK nst 1                                                               Float64  CUDA  drift_kick        3.081 -> 2.801
+  DK nst 3                                                               Float32  CPU   drift_kick        8.154 -> 153.5
+  DK nst 3                                                               Float32  CUDA  drift_kick         8.06 -> 152.8
+  DK nst 3                                                               Float64  CPU   drift_kick        6.861 -> 157.4
+  DK nst 3                                                               Float64  CUDA  drift_kick        6.817 -> 156.4
+  DK order 4 k1 k2 skew                                                  Float32  CPU   drift_kick        86.81 -> 2449
+  DK order 4 k1 k2 skew                                                  Float32  CUDA  drift_kick        84.71 -> 2447
+  DK order 4 k1 k2 skew                                                  Float64  CPU   drift_kick        47.27 -> 1609
+  DK order 4 k1 k2 skew                                                  Float64  CUDA  drift_kick         50.6 -> 1608
+  DK order 4 nst 3                                                       Float32  CPU   drift_kick        15.37 -> 3907
+  DK order 4 nst 3                                                       Float32  CUDA  drift_kick        15.37 -> 3908
+  DK order 4 nst 3                                                       Float64  CPU   drift_kick        8.235 -> 2582
+  DK order 4 nst 3                                                       Float64  CUDA  drift_kick        6.583 -> 2579
+  DK order 4 nst 4                                                       Float32  CPU   drift_kick        18.57 -> 1672
+  DK order 4 nst 4                                                       Float32  CUDA  drift_kick        18.57 -> 1671
+  DK order 4 nst 4                                                       Float64  CPU   drift_kick         8.35 -> 1368
+  DK order 4 nst 4                                                       Float64  CUDA  drift_kick        9.242 -> 1368
+  DK triage instance                                                     Float32  CPU   drift_kick        9.541 -> 9.541
+  DK triage instance                                                     Float32  CUDA  drift_kick        8.656 -> 8.656
+  DK triage instance                                                     Float64  CPU   drift_kick        9.227 -> 9.227
+  DK triage instance                                                     Float64  CUDA  drift_kick        11.23 -> 11.23
+  FXR dipole 0.6 rad per step                                            Float32  CPU   drift_kick        343.2 -> 269.2
+  FXR dipole 0.6 rad per step                                            Float32  CUDA  drift_kick        303.1 -> 270
+  FXR dipole 0.6 rad per step                                            Float64  CPU   drift_kick        114.5 -> 169.1
+  FXR dipole 0.6 rad per step                                            Float64  CUDA  drift_kick        106.7 -> 154.8
+  FXR k1 0.3 nst 3                                                       Float32  CPU   drift_kick        176.9 -> 4875
+  FXR k1 0.3 nst 3                                                       Float32  CUDA  drift_kick        168.1 -> 4869
+  FXR k1 0.3 nst 3                                                       Float64  CPU   drift_kick        101.6 -> 3195
+  FXR k1 0.3 nst 3                                                       Float64  CUDA  drift_kick        92.61 -> 3204
+  FXR k1 1.0 nst 2                                                       Float32  CPU   drift_kick          654 -> 704.9
+  FXR k1 1.0 nst 2                                                       Float32  CUDA  drift_kick        517.6 -> 649.4
+  FXR k1 1.0 nst 2                                                       Float64  CPU   drift_kick        627.5 -> 658
+  FXR k1 1.0 nst 2                                                       Float64  CUDA  drift_kick        495.7 -> 638.1
+  FXR k1 1.0 nst 3                                                       Float32  CPU   drift_kick        505.7 -> 1447
+  FXR k1 1.0 nst 3                                                       Float32  CUDA  drift_kick        485.8 -> 1453
+  FXR k1 1.0 nst 3                                                       Float64  CPU   drift_kick          419 -> 950.5
+  FXR k1 1.0 nst 3                                                       Float64  CUDA  drift_kick        375.3 -> 949.5
+  WB 0.1 L 0.5                                                           Float32  CPU   true              3.464 -> 2.496
+  WB 0.1 L 0.5                                                           Float32  CUDA  true              3.464 -> 2.464
+  WB 0.1 L 0.5                                                           Float64  CPU   true              3.583 -> 3.583
+  WB 0.1 L 0.5                                                           Float64  CUDA  true              3.932 -> 3.932
+  WB 0.1 L 2                                                             Float32  CPU   true              2.758 -> 2.625
+  WB 0.1 L 2                                                             Float32  CUDA  true              2.758 -> 2.578
+  WB 0.1 L 2                                                             Float64  CPU   true              3.497 -> 3.497
+  WB 0.1 L 2                                                             Float64  CUDA  true              3.743 -> 3.743
+  WB 1e-3 L 0.5                                                          Float32  CPU   true              4.081 -> 4.081
+  WB 1e-3 L 0.5                                                          Float32  CUDA  true              4.081 -> 4.081
+  WB 1e-3 L 0.5                                                          Float64  CPU   true              2.468 -> 2.468
+  WB 1e-3 L 0.5                                                          Float64  CUDA  true              2.468 -> 2.468
+  WB 1e-5 L 0.5                                                          Float32  CPU   true               1.65 -> 1.65
+  WB 1e-5 L 0.5                                                          Float32  CUDA  true               1.65 -> 1.65
+  WB 1e-5 L 0.5                                                          Float64  CPU   true              2.371 -> 2.371
+  WB 1e-5 L 0.5                                                          Float64  CUDA  true              2.371 -> 2.371
+  WB 1e-7 L 0.5                                                          Float32  CPU   true              1.649 -> 1.649
+  WB 1e-7 L 0.5                                                          Float32  CUDA  true              1.649 -> 1.649
+  WB 1e-7 L 0.5                                                          Float64  CPU   true              3.534 -> 3.534
+  WB 1e-7 L 0.5                                                          Float64  CUDA  true              3.534 -> 3.534
+  WB 1e-7 L 2 nst 4                                                      Float32  CPU   true              1.488 -> 1.488
+  WB 1e-7 L 2 nst 4                                                      Float32  CUDA  true              1.488 -> 1.488
+  WB 1e-7 L 2 nst 4                                                      Float64  CPU   true              3.804 -> 3.804
+  WB 1e-7 L 2 nst 4                                                      Float64  CUDA  true              3.804 -> 3.804
+  WB 1e-7 faces 0.1                                                      Float32  CPU   true              3.686 -> 3.686
+  WB 1e-7 faces 0.1                                                      Float32  CUDA  true              3.686 -> 3.686
+  WB 1e-7 faces 0.1                                                      Float64  CPU   true              4.636 -> 4.636
+  WB 1e-7 faces 0.1                                                      Float64  CUDA  true              4.636 -> 4.636
+  WB 1e-9 L 0.5                                                          Float32  CPU   true              1.649 -> 1.649
+  WB 1e-9 L 0.5                                                          Float32  CUDA  true              1.649 -> 1.649
+  WB 1e-9 L 0.5                                                          Float64  CPU   true              1.662 -> 1.662
+  WB 1e-9 L 0.5                                                          Float64  CUDA  true              1.662 -> 1.662
+  WB combined 0.1 order 4                                                Float32  CPU   true              7.178 -> 6.375
+  WB combined 0.1 order 4                                                Float32  CUDA  true              5.673 -> 7.375
+  WB combined 0.1 order 4                                                Float64  CPU   true              6.393 -> 6.096
+  WB combined 0.1 order 4                                                Float64  CUDA  true              7.652 -> 6.096
+  WB combined 1e-7 order 4                                               Float32  CPU   true              11.95 -> 11.95
+  WB combined 1e-7 order 4                                               Float32  CUDA  true              9.593 -> 9.593
+  WB combined 1e-7 order 4                                               Float64  CPU   true              10.89 -> 10.3
+  WB combined 1e-7 order 4                                               Float64  CUDA  true              11.68 -> 12.13
+  WB h 0.3 b0 0.14                                                       Float32  CPU   true              5.561 -> 5.383
+  WB h 0.3 b0 0.14                                                       Float32  CUDA  true              5.252 -> 5.252
+  WB h 0.3 b0 0.14                                                       Float64  CPU   true              6.158 -> 6.235
+  WB h 0.3 b0 0.14                                                       Float64  CUDA  true               6.43 -> 5.43
+  WB h 0.3 b0 0.16                                                       Float32  CPU   true              5.627 -> 5.627
+  WB h 0.3 b0 0.16                                                       Float32  CUDA  true              5.774 -> 5.774
+  WB h 0.3 b0 0.16                                                       Float64  CPU   true              4.164 -> 3.957
+  WB h 0.3 b0 0.16                                                       Float64  CUDA  true              3.892 -> 3.833
+  WB h 0.3 b0 0.6 (2h)                                                   Float32  CPU   true              520.8 -> 551.5
+  WB h 0.3 b0 0.6 (2h)                                                   Float32  CUDA  true              487.7 -> 519.6
+  WB h 0.3 b0 0.6 (2h)                                                   Float64  CPU   true              500.4 -> 500.4
+  WB h 0.3 b0 0.6 (2h)                                                   Float64  CUDA  true              661.1 -> 504.3
+  WB h 2e-5 b0 0.9e-5                                                    Float32  CPU   true              1.647 -> 1.647
+  WB h 2e-5 b0 0.9e-5                                                    Float32  CUDA  true              1.647 -> 1.647
+  WB h 2e-5 b0 0.9e-5                                                    Float64  CPU   true               1.53 -> 1.53
+  WB h 2e-5 b0 0.9e-5                                                    Float64  CUDA  true               1.53 -> 1.53
+  WB h 2e-5 b0 1.1e-5                                                    Float32  CPU   true              1.648 -> 1.648
+  WB h 2e-5 b0 1.1e-5                                                    Float32  CUDA  true              1.648 -> 1.648
+  WB h 2e-5 b0 1.1e-5                                                    Float64  CPU   true              1.961 -> 1.961
+  WB h 2e-5 b0 1.1e-5                                                    Float64  CUDA  true              1.961 -> 1.961
+  WB h 2e-5 b0 4e-5 (2h)                                                 Float32  CPU   true              1.655 -> 1.655
+  WB h 2e-5 b0 4e-5 (2h)                                                 Float32  CUDA  true              1.655 -> 1.655
+  WB h 2e-5 b0 4e-5 (2h)                                                 Float64  CPU   true              2.583 -> 2.583
+  WB h 2e-5 b0 4e-5 (2h)                                                 Float64  CUDA  true              2.583 -> 2.583
+  WB quadrupole b0 0.01 order 4                                          Float32  CPU   true              5.834 -> 5.834
+  WB quadrupole b0 0.01 order 4                                          Float32  CUDA  true              7.641 -> 7.641
+  WB quadrupole b0 0.01 order 4                                          Float64  CPU   true              8.951 -> 8.951
+  WB quadrupole b0 0.01 order 4                                          Float64  CUDA  true              9.148 -> 9.148
+  WB quadrupole b0 2e-9 order 4                                          Float32  CPU   true              14.16 -> 14.16
+  WB quadrupole b0 2e-9 order 4                                          Float32  CUDA  true              22.88 -> 22.88
+  WB quadrupole b0 2e-9 order 4                                          Float64  CPU   true              21.19 -> 21.19
+  WB quadrupole b0 2e-9 order 4                                          Float64  CUDA  true              20.05 -> 20.05
+  WB sextupole b0 -0.02 order 4                                          Float32  CPU   true              4.693 -> 4.693
+  WB sextupole b0 -0.02 order 4                                          Float32  CUDA  true              4.693 -> 4.693
+  WB sextupole b0 -0.02 order 4                                          Float64  CPU   true              5.099 -> 5.099
+  WB sextupole b0 -0.02 order 4                                          Float64  CUDA  true              5.099 -> 5.099
+  WB straight frame b0 0.1 L 2                                           Float32  CPU   true              8.201 -> 8.201
+  WB straight frame b0 0.1 L 2                                           Float32  CUDA  true              6.419 -> 6.419
+  WB straight frame b0 0.1 L 2                                           Float64  CPU   true              11.85 -> 11.85
+  WB straight frame b0 0.1 L 2                                           Float64  CUDA  true              12.35 -> 12.35
+  WB straight frame b0 2e-9                                              Float32  CPU   true              1.649 -> 1.649
+  WB straight frame b0 2e-9                                              Float32  CUDA  true              1.649 -> 1.649
+  WB straight frame b0 2e-9                                              Float64  CPU   true              1.412 -> 1.412
+  WB straight frame b0 2e-9                                              Float64  CUDA  true              1.412 -> 1.412
+  fp: combined_nst1_o2                                                   Float32  CPU   true              3.058 -> 3.058
+  fp: combined_nst1_o2                                                   Float32  CUDA  true              3.083 -> 3.083
+  fp: combined_nst1_o2                                                   Float64  CPU   true              3.844 -> 3.844
+  fp: combined_nst1_o2                                                   Float64  CUDA  true              3.189 -> 3.189
+  fp: combined_nst1_o4                                                   Float32  CPU   true               4.79 -> 4.597
+  fp: combined_nst1_o4                                                   Float32  CUDA  true               6.27 -> 4.949
+  fp: combined_nst1_o4                                                   Float64  CPU   true              6.002 -> 6.161
+  fp: combined_nst1_o4                                                   Float64  CUDA  true              4.924 -> 4.795
+  fp: combined_nst2_o2                                                   Float32  CPU   true              5.282 -> 5.274
+  fp: combined_nst2_o2                                                   Float32  CUDA  true              6.533 -> 5.533
+  fp: combined_nst2_o2                                                   Float64  CPU   true              5.093 -> 5.093
+  fp: combined_nst2_o2                                                   Float64  CUDA  true              4.967 -> 4.967
+  fp: combined_nst2_o4                                                   Float32  CPU   true              7.178 -> 6.375
+  fp: combined_nst2_o4                                                   Float32  CUDA  true              5.673 -> 7.375
+  fp: combined_nst2_o4                                                   Float64  CPU   true              6.393 -> 6.096
+  fp: combined_nst2_o4                                                   Float64  CUDA  true              7.652 -> 6.096
+  fp: combined_nst4_o2                                                   Float32  CPU   true              7.558 -> 6.841
+  fp: combined_nst4_o2                                                   Float32  CUDA  true              7.558 -> 7.558
+  fp: combined_nst4_o2                                                   Float64  CPU   true              8.692 -> 8.692
+  fp: combined_nst4_o2                                                   Float64  CUDA  true              8.092 -> 8.092
+  fp: combined_nst4_o4                                                   Float32  CPU   true               9.53 -> 8.18
+  fp: combined_nst4_o4                                                   Float32  CUDA  true              8.492 -> 8.53
+  fp: combined_nst4_o4                                                   Float64  CPU   true              7.697 -> 7.491
+  fp: combined_nst4_o4                                                   Float64  CUDA  true              8.491 -> 8.123
+  fp: knob_b0_2 (b0 1e-3)                                                Float32  CPU   true              4.003 -> 4.003
+  fp: knob_b0_2 (b0 1e-3)                                                Float32  CUDA  true              4.003 -> 4.003
+  fp: knob_b0_2 (b0 1e-3)                                                Float64  CPU   true              4.122 -> 4.122
+  fp: knob_b0_2 (b0 1e-3)                                                Float64  CUDA  true              3.793 -> 3.793
+  fp: knob_b0_4 (b0 -2e-2)                                               Float32  CPU   true              4.166 -> 4.306
+  fp: knob_b0_4 (b0 -2e-2)                                               Float32  CUDA  true              4.166 -> 4.306
+  fp: knob_b0_4 (b0 -2e-2)                                               Float64  CPU   true               5.67 -> 5.67
+  fp: knob_b0_4 (b0 -2e-2)                                               Float64  CUDA  true               5.67 -> 5.67
+  fp: knob_b0_quad_2 (b0 1e-3)                                           Float32  CPU   true              4.029 -> 4.029
+  fp: knob_b0_quad_2 (b0 1e-3)                                           Float32  CUDA  true              3.364 -> 3.364
+  fp: knob_b0_quad_2 (b0 1e-3)                                           Float64  CPU   true              3.594 -> 3.594
+  fp: knob_b0_quad_2 (b0 1e-3)                                           Float64  CUDA  true              3.594 -> 3.594
+  fp: multipole_b0_o4                                                    Float32  CPU   true              5.302 -> 5.302
+  fp: multipole_b0_o4                                                    Float32  CUDA  true              6.136 -> 6.136
+  fp: multipole_b0_o4                                                    Float64  CPU   true              5.495 -> 5.495
+  fp: multipole_b0_o4                                                    Float64  CUDA  true              5.495 -> 5.495
+  fp: new_sbend_fringe_model_sad                                         Float32  CPU   true              3.019 -> 3.019
+  fp: new_sbend_fringe_model_sad                                         Float32  CUDA  true              2.464 -> 2.464
+  fp: new_sbend_fringe_model_sad                                         Float64  CPU   true                2.3 -> 2.286
+  fp: new_sbend_fringe_model_sad                                         Float64  CUDA  true              2.406 -> 1.878
+  fp: quad_b0_misaligned_o4                                              Float32  CPU   true              6.991 -> 6.991
+  fp: quad_b0_misaligned_o4                                              Float32  CUDA  true               7.01 -> 7.01
+  fp: quad_b0_misaligned_o4                                              Float64  CPU   true              6.033 -> 6.033
+  fp: quad_b0_misaligned_o4                                              Float64  CUDA  true              6.644 -> 6.644
+  fp: quad_b0_nst1_o4                                                    Float32  CPU   true              7.524 -> 7.524
+  fp: quad_b0_nst1_o4                                                    Float32  CUDA  true              5.885 -> 5.885
+  fp: quad_b0_nst1_o4                                                    Float64  CPU   true              5.737 -> 5.737
+  fp: quad_b0_nst1_o4                                                    Float64  CUDA  true              5.687 -> 5.687
+  fp: quad_b0_nst2_o4                                                    Float32  CPU   true               7.53 -> 7.53
+  fp: quad_b0_nst2_o4                                                    Float32  CUDA  true               7.79 -> 7.79
+  fp: quad_b0_nst2_o4                                                    Float64  CPU   true              6.354 -> 6.354
+  fp: quad_b0_nst2_o4                                                    Float64  CUDA  true              5.597 -> 5.597
+  fp: quad_b0_nst3_o2                                                    Float32  CPU   true              4.877 -> 4.877
+  fp: quad_b0_nst3_o2                                                    Float32  CUDA  true              4.877 -> 4.877
+  fp: quad_b0_nst3_o2                                                    Float64  CPU   true              4.886 -> 4.886
+  fp: quad_b0_nst3_o2                                                    Float64  CUDA  true              4.738 -> 4.738
+  fp: quad_b0_nst3_o4                                                    Float32  CPU   true              7.323 -> 7.323
+  fp: quad_b0_nst3_o4                                                    Float32  CUDA  true              6.323 -> 6.323
+  fp: quad_b0_nst3_o4                                                    Float64  CPU   true              7.608 -> 7.608
+  fp: quad_b0_nst3_o4                                                    Float64  CUDA  true              7.123 -> 7.123
+  fp: quad_b0_nst4_o4                                                    Float32  CPU   true              8.287 -> 8.287
+  fp: quad_b0_nst4_o4                                                    Float32  CUDA  true              9.287 -> 9.287
+  fp: quad_b0_nst4_o4                                                    Float64  CPU   true              9.971 -> 9.971
+  fp: quad_b0_nst4_o4                                                    Float64  CUDA  true               9.47 -> 9.47
+  fp: rbend                                                              Float32  CPU   true              4.611 -> 3.819
+  fp: rbend                                                              Float32  CUDA  true              4.611 -> 3.875
+  fp: rbend                                                              Float64  CPU   true              5.504 -> 5.504
+  fp: rbend                                                              Float64  CUDA  true              5.504 -> 5.504
+  fp: sbend_curved_true_h0_b0                                            Float32  CPU   true              2.378 -> 2.378
+  fp: sbend_curved_true_h0_b0                                            Float32  CUDA  true              2.378 -> 2.378
+  fp: sbend_curved_true_h0_b0                                            Float64  CPU   true              4.949 -> 4.949
+  fp: sbend_curved_true_h0_b0                                            Float64  CUDA  true              5.949 -> 5.949
+  fp: sbend_dk_fringe_faces                                              Float32  CPU   drift_kick        9.541 -> 9.541
+  fp: sbend_dk_fringe_faces                                              Float32  CUDA  drift_kick        8.656 -> 8.656
+  fp: sbend_dk_fringe_faces                                              Float64  CPU   drift_kick        9.227 -> 9.227
+  fp: sbend_dk_fringe_faces                                              Float64  CUDA  drift_kick        11.23 -> 11.23
+  fp: sbend_dk_nst1_o2                                                   Float32  CPU   drift_kick        2.975 -> 2.561
+  fp: sbend_dk_nst1_o2                                                   Float32  CUDA  drift_kick        2.561 -> 2.561
+  fp: sbend_dk_nst1_o2                                                   Float64  CPU   drift_kick        6.106 -> 6.106
+  fp: sbend_dk_nst1_o2                                                   Float64  CUDA  drift_kick        6.106 -> 6.106
+  fp: sbend_dk_nst1_o4                                                   Float32  CPU   drift_kick        31.34 -> 1695
+  fp: sbend_dk_nst1_o4                                                   Float32  CUDA  drift_kick        27.23 -> 1694
+  fp: sbend_dk_nst1_o4                                                   Float64  CPU   drift_kick         28.6 -> 1377
+  fp: sbend_dk_nst1_o4                                                   Float64  CUDA  drift_kick        26.43 -> 1375
+  fp: sbend_dk_nst2_o2                                                   Float32  CPU   drift_kick        4.997 -> 4.997
+  fp: sbend_dk_nst2_o2                                                   Float32  CUDA  drift_kick        4.997 -> 4.997
+  fp: sbend_dk_nst2_o2                                                   Float64  CPU   drift_kick        6.315 -> 6.315
+  fp: sbend_dk_nst2_o2                                                   Float64  CUDA  drift_kick        6.315 -> 6.315
+  fp: sbend_dk_nst2_o4                                                   Float32  CPU   drift_kick        10.28 -> 1672
+  fp: sbend_dk_nst2_o4                                                   Float32  CUDA  drift_kick        10.28 -> 1671
+  fp: sbend_dk_nst2_o4                                                   Float64  CPU   drift_kick        10.18 -> 1365
+  fp: sbend_dk_nst2_o4                                                   Float64  CUDA  drift_kick        7.692 -> 1366
+  fp: sbend_dk_nst4_o2                                                   Float32  CPU   drift_kick        10.52 -> 10.52
+  fp: sbend_dk_nst4_o2                                                   Float32  CUDA  drift_kick        10.52 -> 10.52
+  fp: sbend_dk_nst4_o2                                                   Float64  CPU   drift_kick        9.214 -> 9.214
+  fp: sbend_dk_nst4_o2                                                   Float64  CUDA  drift_kick        8.602 -> 8.602
+  fp: sbend_dk_nst4_o4                                                   Float32  CPU   drift_kick         18.2 -> 1671
+  fp: sbend_dk_nst4_o4                                                   Float32  CUDA  drift_kick         18.2 -> 1671
+  fp: sbend_dk_nst4_o4                                                   Float64  CPU   drift_kick        9.699 -> 1367
+  fp: sbend_dk_nst4_o4                                                   Float64  CUDA  drift_kick        7.796 -> 1367
+  fp: sbend_exact_nst1_o2                                                Float32  CPU   true              3.657 -> 2.657
+  fp: sbend_exact_nst1_o2                                                Float32  CUDA  true              3.577 -> 2.577
+  fp: sbend_exact_nst1_o2                                                Float64  CPU   true              5.391 -> 5.391
+  fp: sbend_exact_nst1_o2                                                Float64  CUDA  true              4.335 -> 4.335
+  fp: sbend_exact_nst1_o4                                                Float32  CPU   true              3.657 -> 2.657
+  fp: sbend_exact_nst1_o4                                                Float32  CUDA  true              3.577 -> 2.577
+  fp: sbend_exact_nst1_o4                                                Float64  CPU   true              5.391 -> 5.391
+  fp: sbend_exact_nst1_o4                                                Float64  CUDA  true              4.335 -> 4.335
+  fp: sbend_exact_nst2_o2                                                Float32  CPU   true              3.657 -> 2.657
+  fp: sbend_exact_nst2_o2                                                Float32  CUDA  true              3.577 -> 2.577
+  fp: sbend_exact_nst2_o2                                                Float64  CPU   true              5.391 -> 5.391
+  fp: sbend_exact_nst2_o2                                                Float64  CUDA  true              4.335 -> 4.335
+  fp: sbend_exact_nst2_o4                                                Float32  CPU   true              3.657 -> 2.657
+  fp: sbend_exact_nst2_o4                                                Float32  CUDA  true              3.577 -> 2.577
+  fp: sbend_exact_nst2_o4                                                Float64  CPU   true              5.391 -> 5.391
+  fp: sbend_exact_nst2_o4                                                Float64  CUDA  true              4.335 -> 4.335
+  fp: sbend_exact_nst4_o2                                                Float32  CPU   true              3.657 -> 2.657
+  fp: sbend_exact_nst4_o2                                                Float32  CUDA  true              3.577 -> 2.577
+  fp: sbend_exact_nst4_o2                                                Float64  CPU   true              5.391 -> 5.391
+  fp: sbend_exact_nst4_o2                                                Float64  CUDA  true              4.335 -> 4.335
+  fp: sbend_exact_nst4_o4                                                Float32  CPU   true              3.657 -> 2.657
+  fp: sbend_exact_nst4_o4                                                Float32  CUDA  true              3.577 -> 2.577
+  fp: sbend_exact_nst4_o4                                                Float64  CPU   true              5.391 -> 5.391
+  fp: sbend_exact_nst4_o4                                                Float64  CUDA  true              4.335 -> 4.335
+  fp: sbend_fringe_all_faces                                             Float32  CPU   true              4.547 -> 3.805
+  fp: sbend_fringe_all_faces                                             Float32  CUDA  true              4.547 -> 3.805
+  fp: sbend_fringe_all_faces                                             Float64  CPU   true              5.678 -> 5.678
+  fp: sbend_fringe_all_faces                                             Float64  CUDA  true              5.678 -> 5.678
+  fp: sbend_fringe_model_exact                                           Float32  CPU   true              3.019 -> 3.019
+  fp: sbend_fringe_model_exact                                           Float32  CUDA  true              2.464 -> 2.464
+  fp: sbend_fringe_model_exact                                           Float64  CPU   true              2.644 -> 2.362
+  fp: sbend_fringe_model_exact                                           Float64  CUDA  true              2.968 -> 2.862
+  fp: sbend_fringe_model_exact_faces                                     Float32  CPU   true              3.768 -> 3.768
+  fp: sbend_fringe_model_exact_faces                                     Float32  CUDA  true              3.768 -> 3.768
+  fp: sbend_fringe_model_exact_faces                                     Float64  CPU   true              5.293 -> 5.293
+  fp: sbend_fringe_model_exact_faces                                     Float64  CUDA  true              4.792 -> 4.792
+  fp: sbend_h_ne_b0                                                      Float32  CPU   true              3.812 -> 5.768
+  fp: sbend_h_ne_b0                                                      Float32  CUDA  true              3.812 -> 5.768
+  fp: sbend_h_ne_b0                                                      Float64  CPU   true              4.122 -> 4.122
+  fp: sbend_h_ne_b0                                                      Float64  CUDA  true              4.863 -> 4.863
+  fp: sbend_kill_ent                                                     Float32  CPU   true              3.516 -> 3.074
+  fp: sbend_kill_ent                                                     Float32  CUDA  true              2.516 -> 2.196
+  fp: sbend_kill_ent                                                     Float64  CPU   true              3.758 -> 3.758
+  fp: sbend_kill_ent                                                     Float64  CUDA  true              3.758 -> 3.758
+  fp: sbend_knob_k1                                                      Float32  CPU   true              5.616 -> 4.616
+  fp: sbend_knob_k1                                                      Float32  CUDA  true              5.974 -> 5.094
+  fp: sbend_knob_k1                                                      Float64  CPU   true              5.849 -> 5.849
+  fp: sbend_knob_k1                                                      Float64  CUDA  true              5.849 -> 5.849
+  fp: sbend_misaligned                                                   Float32  CPU   true              477.1 -> 476.6
+  fp: sbend_misaligned                                                   Float32  CUDA  true              476.7 -> 476.2
+  fp: sbend_misaligned                                                   Float64  CPU   true              757.3 -> 757.3
+  fp: sbend_misaligned                                                   Float64  CUDA  true              756.7 -> 756.7
+  fp: sbend_nofringe                                                     Float32  CPU   true              2.612 -> 2.612
+  fp: sbend_nofringe                                                     Float32  CUDA  true              2.612 -> 2.612
+  fp: sbend_nofringe                                                     Float64  CPU   true               2.15 -> 2.15
+  fp: sbend_nofringe                                                     Float64  CUDA  true              2.223 -> 2.223
+  fp: sbend_straight_frame                                               Float32  CPU   true              2.378 -> 2.378
+  fp: sbend_straight_frame                                               Float32  CUDA  true              2.378 -> 2.378
+  fp: sbend_straight_frame                                               Float64  CPU   true              4.949 -> 4.949
+  fp: sbend_straight_frame                                               Float64  CUDA  true              5.949 -> 5.949
+  fp: sext_b0_o4                                                         Float32  CPU   true              5.348 -> 5.348
+  fp: sext_b0_o4                                                         Float32  CUDA  true              5.348 -> 5.348
+  fp: sext_b0_o4                                                         Float64  CPU   true              5.979 -> 5.979
+  fp: sext_b0_o4                                                         Float64  CUDA  true              5.979 -> 5.979
+  fp: whole_line                                                         Float32  CPU   false,false,        nan -> nan
+  fp: whole_line                                                         Float32  CUDA  false,false,        nan -> nan
+  fp: whole_line                                                         Float64  CPU   false,false,        nan -> nan
+  fp: whole_line                                                         Float64  CUDA  false,false,        nan -> nan
+  order 2 h 0.3 b0 -0.14 nst 3 k1                                        Float32  CPU   true                 15 -> 14
+  order 2 h 0.3 b0 -0.14 nst 3 k1                                        Float32  CUDA  true              17.66 -> 15
+  order 2 h 0.3 b0 -0.14 nst 3 k1                                        Float64  CPU   true              17.53 -> 13.84
+  order 2 h 0.3 b0 -0.14 nst 3 k1                                        Float64  CUDA  true              17.53 -> 14.87
+  order 4 h 0.3 b0 -0.14 nst 3 k1                                        Float32  CPU   true              21.29 -> 21.29
+  order 4 h 0.3 b0 -0.14 nst 3 k1                                        Float32  CUDA  true              17.23 -> 13.96
+  order 4 h 0.3 b0 -0.14 nst 3 k1                                        Float64  CPU   true              22.82 -> 19.21
+  order 4 h 0.3 b0 -0.14 nst 3 k1                                        Float64  CUDA  true              21.77 -> 15.77
+  regime: bend of angle 1e-9, a pole face beyond the 0.5 rad edge        Float32  CPU   true              2.154 -> 2.154
+  regime: bend of angle 1e-9, a pole face beyond the 0.5 rad edge        Float32  CUDA  true              2.676 -> 2.676
+  regime: bend of angle 1e-9, a pole face beyond the 0.5 rad edge        Float64  CPU   true              3.463 -> 3.463
+  regime: bend of angle 1e-9, a pole face beyond the 0.5 rad edge        Float64  CUDA  true              3.463 -> 3.463
+  regime: bend of angle 1e-9, pole faces at the 0.1 rad edge             Float32  CPU   true               3.17 -> 3.17
+  regime: bend of angle 1e-9, pole faces at the 0.1 rad edge             Float32  CUDA  true               3.17 -> 3.17
+  regime: bend of angle 1e-9, pole faces at the 0.1 rad edge             Float64  CPU   true              5.057 -> 5.057
+  regime: bend of angle 1e-9, pole faces at the 0.1 rad edge             Float64  CUDA  true              5.057 -> 5.057
+  regime: bend of angle 1e-9, pole faces at the 0.5 rad edge             Float32  CPU   true              5.135 -> 5.135
+  regime: bend of angle 1e-9, pole faces at the 0.5 rad edge             Float32  CUDA  true              5.135 -> 5.135
+  regime: bend of angle 1e-9, pole faces at the 0.5 rad edge             Float64  CPU   true              4.966 -> 4.966
+  regime: bend of angle 1e-9, pole faces at the 0.5 rad edge             Float64  CUDA  true              4.966 -> 4.966
+  regime: curved multipole, K0 at h/2 (the drift-kick body)              Float32  CPU   drift_kick        7.715 -> 6.715
+  regime: curved multipole, K0 at h/2 (the drift-kick body)              Float32  CUDA  drift_kick        7.473 -> 7.473
+  regime: curved multipole, K0 at h/2 (the drift-kick body)              Float64  CPU   drift_kick        9.816 -> 9.816
+  regime: curved multipole, K0 at h/2 (the drift-kick body)              Float64  CUDA  drift_kick        8.052 -> 8.052
+  regime: drift-kick body                                                Float32  CPU   drift_kick        10.52 -> 10.52
+  regime: drift-kick body                                                Float32  CUDA  drift_kick        10.52 -> 10.52
+  regime: drift-kick body                                                Float64  CPU   drift_kick        9.214 -> 9.214
+  regime: drift-kick body                                                Float64  CUDA  drift_kick        8.602 -> 8.602
+  regime: drift-kick body under Forest-Ruth with a sextupole k2 5        Float32  CPU   drift_kick        18.63 -> 3908
+  regime: drift-kick body under Forest-Ruth with a sextupole k2 5        Float32  CUDA  drift_kick        16.03 -> 3907
+  regime: drift-kick body under Forest-Ruth with a sextupole k2 5        Float64  CPU   drift_kick        10.82 -> 2584
+  regime: drift-kick body under Forest-Ruth with a sextupole k2 5        Float64  CUDA  drift_kick        10.96 -> 2580
+  regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1,  Float32  CPU   drift_kick        294.4 -> 1403
+  regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1,  Float32  CUDA  drift_kick          283 -> 1394
+  regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1,  Float64  CPU   drift_kick        176.2 -> 309.4
+  regime: drift-kick body under Forest-Ruth with a skew gradient k1s 1,  Float64  CUDA  drift_kick        170.2 -> 314.4
+  regime: drift-kick body under Forest-Ruth, its design term at the 0.25 Float32  CPU   drift_kick        55.58 -> 54.73
+  regime: drift-kick body under Forest-Ruth, its design term at the 0.25 Float32  CUDA  drift_kick        46.79 -> 56
+  regime: drift-kick body under Forest-Ruth, its design term at the 0.25 Float64  CPU   drift_kick        39.58 -> 42.65
+  regime: drift-kick body under Forest-Ruth, its design term at the 0.25 Float64  CUDA  drift_kick        35.15 -> 34.03
+  regime: drift-kick body under Forest-Ruth, its design term beyond the  Float32  CPU   drift_kick        49.75 -> 60.58
+  regime: drift-kick body under Forest-Ruth, its design term beyond the  Float32  CUDA  drift_kick         48.6 -> 58.33
+  regime: drift-kick body under Forest-Ruth, its design term beyond the  Float64  CPU   drift_kick        39.27 -> 40.69
+  regime: drift-kick body under Forest-Ruth, its design term beyond the  Float64  CUDA  drift_kick        33.31 -> 35.66
+  regime: drift-kick body under Forest-Ruth, its step focusing at the ed Float32  CPU   drift_kick        111.8 -> 126.5
+  regime: drift-kick body under Forest-Ruth, its step focusing at the ed Float32  CUDA  drift_kick          106 -> 103.8
+  regime: drift-kick body under Forest-Ruth, its step focusing at the ed Float64  CPU   drift_kick        114.3 -> 127.5
+  regime: drift-kick body under Forest-Ruth, its step focusing at the ed Float64  CUDA  drift_kick        114.5 -> 126.2
+  regime: drift-kick body under Forest-Ruth, its step focusing beyond th Float32  CPU   drift_kick        123.7 -> 117.4
+  regime: drift-kick body under Forest-Ruth, its step focusing beyond th Float32  CUDA  drift_kick        94.64 -> 116.6
+  regime: drift-kick body under Forest-Ruth, its step focusing beyond th Float64  CPU   drift_kick        99.14 -> 108.1
+  regime: drift-kick body under Forest-Ruth, its step focusing beyond th Float64  CUDA  drift_kick        110.8 -> 106
+  regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3               Float32  CPU   drift_kick        176.9 -> 4875
+  regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3               Float32  CUDA  drift_kick        168.1 -> 4869
+  regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3               Float64  CPU   drift_kick        101.6 -> 3195
+  regime: drift-kick body under Forest-Ruth, k1 0.3, nst 3               Float64  CUDA  drift_kick        92.61 -> 3204
+  regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)        Float32  CPU   drift_kick        505.7 -> 1447
+  regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)        Float32  CUDA  drift_kick        485.8 -> 1453
+  regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)        Float64  CPU   drift_kick          419 -> 950.5
+  regime: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)        Float64  CUDA  drift_kick        375.3 -> 949.5
+  regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad Float32  CPU   drift_kick         4262 -> 4032
+  regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad Float32  CUDA  drift_kick         3975 -> 3099
+  regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad Float64  CPU   drift_kick         4473 -> 4169
+  regime: drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad Float64  CUDA  drift_kick         3275 -> 3689
+  regime: drift-kick body, 0.00125 rad per body step                     Float32  CPU   drift_kick        11.93 -> 11.93
+  regime: drift-kick body, 0.00125 rad per body step                     Float32  CUDA  drift_kick        11.93 -> 11.93
+  regime: drift-kick body, 0.00125 rad per body step                     Float64  CPU   drift_kick        12.26 -> 12.26
+  regime: drift-kick body, 0.00125 rad per body step                     Float64  CUDA  drift_kick        9.068 -> 9.068
+  regime: drift-kick body, 0.5 rad per body step                         Float32  CPU   drift_kick        16.84 -> 15.19
+  regime: drift-kick body, 0.5 rad per body step                         Float32  CUDA  drift_kick        16.84 -> 14.43
+  regime: drift-kick body, 0.5 rad per body step                         Float64  CPU   drift_kick        21.41 -> 18.76
+  regime: drift-kick body, 0.5 rad per body step                         Float64  CUDA  drift_kick           22 -> 17
+  regime: drift-kick body, faces 0.05 and fint (the triage's instance)   Float32  CPU   drift_kick        9.541 -> 9.541
+  regime: drift-kick body, faces 0.05 and fint (the triage's instance)   Float32  CUDA  drift_kick        8.656 -> 8.656
+  regime: drift-kick body, faces 0.05 and fint (the triage's instance)   Float64  CPU   drift_kick        9.227 -> 9.227
+  regime: drift-kick body, faces 0.05 and fint (the triage's instance)   Float64  CUDA  drift_kick        11.23 -> 11.23
+  regime: drift-kick body, integrator order 4                            Float32  CPU   drift_kick        13.36 -> 3907
+  regime: drift-kick body, integrator order 4                            Float32  CUDA  drift_kick        13.36 -> 3908
+  regime: drift-kick body, integrator order 4                            Float64  CPU   drift_kick        9.423 -> 2580
+  regime: drift-kick body, integrator order 4                            Float64  CUDA  drift_kick        6.535 -> 2580
+  regime: drift-kick combined-function body                              Float32  CPU   drift_kick        5.486 -> 5.986
+  regime: drift-kick combined-function body                              Float32  CUDA  drift_kick        4.576 -> 4.587
+  regime: drift-kick combined-function body                              Float64  CPU   drift_kick        6.334 -> 6.334
+  regime: drift-kick combined-function body                              Float64  CUDA  drift_kick        5.565 -> 5.565
+  regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per b Float32  CPU   drift_kick        71.82 -> 3355
+  regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per b Float32  CUDA  drift_kick        69.18 -> 3349
+  regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per b Float64  CPU   drift_kick        42.01 -> 2172
+  regime: drift-kick pure dipole under Forest-Ruth at the 0.07 rad per b Float64  CUDA  drift_kick        42.01 -> 2172
+  regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad p Float32  CPU   drift_kick        104.7 -> 4347
+  regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad p Float32  CUDA  drift_kick        97.77 -> 4342
+  regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad p Float64  CPU   drift_kick        18.06 -> 3168
+  regime: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad p Float64  CUDA  drift_kick        16.87 -> 3166
+  regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at Float32  CPU   drift_kick        343.2 -> 269.2
+  regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at Float32  CUDA  drift_kick        303.1 -> 270
+  regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at Float64  CPU   drift_kick        114.5 -> 169.1
+  regime: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at Float64  CUDA  drift_kick        106.7 -> 154.8
+  regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad p Float32  CPU   drift_kick        268.6 -> 250.3
+  regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad p Float32  CUDA  drift_kick        282.2 -> 230.2
+  regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad p Float64  CPU   drift_kick        195.7 -> 186.5
+  regime: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad p Float64  CUDA  drift_kick        180.2 -> 115.5
+  regime: sbend angle 1e-5, no pole faces                                Float32  CPU   true               1.65 -> 1.65
+  regime: sbend angle 1e-5, no pole faces                                Float32  CUDA  true               1.65 -> 1.65
+  regime: sbend angle 1e-5, no pole faces                                Float64  CPU   true              2.371 -> 2.371
+  regime: sbend angle 1e-5, no pole faces                                Float64  CUDA  true              2.371 -> 2.371
+  regime: sbend angle 1e-7, no pole faces                                Float32  CPU   true              1.649 -> 1.649
+  regime: sbend angle 1e-7, no pole faces                                Float32  CUDA  true              1.649 -> 1.649
+  regime: sbend angle 1e-7, no pole faces                                Float64  CPU   true              3.534 -> 3.534
+  regime: sbend angle 1e-7, no pole faces                                Float64  CUDA  true              3.534 -> 3.534
+  regime: sbend angle 1e-9, no pole faces                                Float32  CPU   true              1.649 -> 1.649
+  regime: sbend angle 1e-9, no pole faces                                Float32  CUDA  true              1.649 -> 1.649
+  regime: sbend angle 1e-9, no pole faces                                Float64  CPU   true              1.662 -> 1.662
+  regime: sbend angle 1e-9, no pole faces                                Float64  CUDA  true              1.662 -> 1.662
+  regime: sbend at the 1.2 rad per pass edge                             Float32  CPU   true              12.09 -> 15.9
+  regime: sbend at the 1.2 rad per pass edge                             Float32  CUDA  true              14.98 -> 14.9
+  regime: sbend at the 1.2 rad per pass edge                             Float64  CPU   true              10.44 -> 10.44
+  regime: sbend at the 1.2 rad per pass edge                             Float64  CUDA  true              10.55 -> 10.55
+  regime: sbend at the half-turn edge                                    Float32  CPU   true               3692 -> 3692
+  regime: sbend at the half-turn edge                                    Float32  CUDA  true               5455 -> 5455
+  regime: sbend at the half-turn edge                                    Float64  CPU   true               5269 -> 5269
+  regime: sbend at the half-turn edge                                    Float64  CUDA  true               5256 -> 5256
+  regime: sbend at the quarter-turn edge                                 Float32  CPU   true              8.323 -> 8.323
+  regime: sbend at the quarter-turn edge                                 Float32  CUDA  true              8.701 -> 8.701
+  regime: sbend at the quarter-turn edge                                 Float64  CPU   true               6.28 -> 6.28
+  regime: sbend at the quarter-turn edge                                 Float64  CUDA  true              5.426 -> 5.426
+  regime: sbend beyond the 1.2 rad per pass edge                         Float32  CPU   true              13.65 -> 19.71
+  regime: sbend beyond the 1.2 rad per pass edge                         Float32  CUDA  true              13.01 -> 15.33
+  regime: sbend beyond the 1.2 rad per pass edge                         Float64  CPU   true              14.59 -> 14.59
+  regime: sbend beyond the 1.2 rad per pass edge                         Float64  CUDA  true               18.9 -> 18.9
+  regime: sbend beyond the half-turn edge                                Float32  CPU   true               3690 -> 3688
+  regime: sbend beyond the half-turn edge                                Float32  CUDA  true               5438 -> 5437
+  regime: sbend beyond the half-turn edge                                Float64  CPU   true               5595 -> 5593
+  regime: sbend beyond the half-turn edge                                Float64  CUDA  true               5689 -> 5690
+  regime: sbend fringe ref_tilt                                          Float32  CPU   true              5.164 -> 5.875
+  regime: sbend fringe ref_tilt                                          Float32  CUDA  true              4.511 -> 5.442
+  regime: sbend fringe ref_tilt                                          Float64  CPU   true              9.669 -> 9.669
+  regime: sbend fringe ref_tilt                                          Float64  CUDA  true              9.159 -> 9.159
+  regime: sbend fringes, faces at the 0.1 rad edge                       Float32  CPU   true              5.131 -> 5.129
+  regime: sbend fringes, faces at the 0.1 rad edge                       Float32  CUDA  true              5.131 -> 5.606
+  regime: sbend fringes, faces at the 0.1 rad edge                       Float64  CPU   true              8.668 -> 8.668
+  regime: sbend fringes, faces at the 0.1 rad edge                       Float64  CUDA  true              8.668 -> 8.668
+  regime: sbend fringes, faces at the 0.5 rad edge                       Float32  CPU   true              4.618 -> 4.618
+  regime: sbend fringes, faces at the 0.5 rad edge                       Float32  CUDA  true              5.978 -> 4.761
+  regime: sbend fringes, faces at the 0.5 rad edge                       Float64  CPU   true              5.496 -> 5.496
+  regime: sbend fringes, faces at the 0.5 rad edge                       Float64  CUDA  true              6.105 -> 6.105
+  regime: sbend fringes, faces beyond the 0.1 rad edge                   Float32  CPU   true              5.622 -> 5.347
+  regime: sbend fringes, faces beyond the 0.1 rad edge                   Float32  CUDA  true              5.258 -> 5.851
+  regime: sbend fringes, faces beyond the 0.1 rad edge                   Float64  CPU   true               6.81 -> 6.81
+  regime: sbend fringes, faces beyond the 0.1 rad edge                   Float64  CUDA  true              7.663 -> 7.663
+  regime: sbend fringes, faces beyond the 0.5 rad edge                   Float32  CPU   true              4.619 -> 5.138
+  regime: sbend fringes, faces beyond the 0.5 rad edge                   Float32  CUDA  true              4.619 -> 5.036
+  regime: sbend fringes, faces beyond the 0.5 rad edge                   Float64  CPU   true              7.556 -> 7.556
+  regime: sbend fringes, faces beyond the 0.5 rad edge                   Float64  CUDA  true              7.556 -> 7.556
+  regime: sbend just under the quarter-turn edge                         Float32  CPU   true              8.323 -> 8.323
+  regime: sbend just under the quarter-turn edge                         Float32  CUDA  true              8.701 -> 8.701
+  regime: sbend just under the quarter-turn edge                         Float64  CPU   true              5.725 -> 5.725
+  regime: sbend just under the quarter-turn edge                         Float64  CUDA  true              6.088 -> 6.088
+  regime: sbend k1 pole faces 0.1, every fringe, soft edge               Float32  CPU   true               6.38 -> 6.38
+  regime: sbend k1 pole faces 0.1, every fringe, soft edge               Float32  CUDA  true              5.544 -> 5.544
+  regime: sbend k1 pole faces 0.1, every fringe, soft edge               Float64  CPU   true              7.767 -> 7.767
+  regime: sbend k1 pole faces 0.1, every fringe, soft edge               Float64  CUDA  true              7.362 -> 7.362
+  regime: sbend k1 pole faces at the 0.5 rad edge, every fringe, soft ed Float32  CPU   true              4.742 -> 4.93
+  regime: sbend k1 pole faces at the 0.5 rad edge, every fringe, soft ed Float32  CUDA  true              4.715 -> 5.715
+  regime: sbend k1 pole faces at the 0.5 rad edge, every fringe, soft ed Float64  CPU   true              8.466 -> 8.466
+  regime: sbend k1 pole faces at the 0.5 rad edge, every fringe, soft ed Float64  CUDA  true              8.466 -> 8.466
+  regime: sbend pole faces 0.1                                           Float32  CPU   true              4.032 -> 4.032
+  regime: sbend pole faces 0.1                                           Float32  CUDA  true              4.032 -> 4.032
+  regime: sbend pole faces 0.1                                           Float64  CPU   true              5.089 -> 5.304
+  regime: sbend pole faces 0.1                                           Float64  CUDA  true              5.089 -> 5.089
+  regime: sbend quarter turn (F-162)                                     Float32  CPU   true          1.061e+04 -> 1.061e+04
+  regime: sbend quarter turn (F-162)                                     Float32  CUDA  true               9274 -> 9273
+  regime: sbend quarter turn (F-162)                                     Float64  CPU   true               9670 -> 9670
+  regime: sbend quarter turn (F-162)                                     Float64  CUDA  true               8785 -> 8785
+  regime: sbend quarter turn with pole faces                             Float32  CPU   true          1.043e+04 -> 1.043e+04
+  regime: sbend quarter turn with pole faces                             Float32  CUDA  true               7668 -> 7668
+  regime: sbend quarter turn with pole faces                             Float64  CPU   true          1.003e+04 -> 1.003e+04
+  regime: sbend quarter turn with pole faces                             Float64  CUDA  true          1.093e+04 -> 1.093e+04
+  regime: sbend stepped, 0.75 rad per body step (R1-3)                   Float32  CPU   true              18.61 -> 18.61
+  regime: sbend stepped, 0.75 rad per body step (R1-3)                   Float32  CUDA  true              25.92 -> 19.89
+  regime: sbend stepped, 0.75 rad per body step (R1-3)                   Float64  CPU   true              24.86 -> 19.82
+  regime: sbend stepped, 0.75 rad per body step (R1-3)                   Float64  CUDA  true              24.18 -> 19.86
+  regime: sbend, SAD fringe                                              Float32  CPU   true              3.019 -> 3.019
+  regime: sbend, SAD fringe                                              Float32  CUDA  true              2.464 -> 2.464
+  regime: sbend, SAD fringe                                              Float64  CPU   true                2.3 -> 2.286
+  regime: sbend, SAD fringe                                              Float64  CUDA  true              2.406 -> 1.878
+  regime: sbend, SAD fringe with a soft edge                             Float32  CPU   true              2.312 -> 2.312
+  regime: sbend, SAD fringe with a soft edge                             Float32  CUDA  true               3.06 -> 3.06
+  regime: sbend, SAD fringe with a soft edge                             Float64  CPU   true              2.988 -> 2.988
+  regime: sbend, SAD fringe with a soft edge                             Float64  CUDA  true              2.988 -> 2.988
+  regime: sbend, SAD fringe with a soft edge, pole faces 0.1, every frin Float32  CPU   true              6.356 -> 5.974
+  regime: sbend, SAD fringe with a soft edge, pole faces 0.1, every frin Float32  CUDA  true              5.974 -> 5.974
+  regime: sbend, SAD fringe with a soft edge, pole faces 0.1, every frin Float64  CPU   true              6.286 -> 6.286
+  regime: sbend, SAD fringe with a soft edge, pole faces 0.1, every frin Float64  CUDA  true              6.286 -> 6.286
+  regime: sbend, SAD fringe, pole faces 0.1, every fringe                Float32  CPU   true              5.131 -> 5.128
+  regime: sbend, SAD fringe, pole faces 0.1, every fringe                Float32  CUDA  true              5.131 -> 5.605
+  regime: sbend, SAD fringe, pole faces 0.1, every fringe                Float64  CPU   true              4.887 -> 5.748
+  regime: sbend, SAD fringe, pole faces 0.1, every fringe                Float64  CUDA  true              4.748 -> 5.748
+  regime: sbend, SAD soft edge at its largest measured extent            Float32  CPU   true               2.98 -> 2.98
+  regime: sbend, SAD soft edge at its largest measured extent            Float32  CUDA  true               2.98 -> 2.98
+  regime: sbend, SAD soft edge at its largest measured extent            Float64  CPU   true              3.214 -> 3.214
+  regime: sbend, SAD soft edge at its largest measured extent            Float64  CUDA  true              3.214 -> 3.214
+  regime: sbend, SAD soft edge at its smallest measured extent           Float32  CPU   true              4.149 -> 4.149
+  regime: sbend, SAD soft edge at its smallest measured extent           Float32  CUDA  true              2.701 -> 2.701
+  regime: sbend, SAD soft edge at its smallest measured extent           Float64  CPU   true              3.598 -> 4.331
+  regime: sbend, SAD soft edge at its smallest measured extent           Float64  CUDA  true              3.894 -> 4.331
+  regime: sbend, SAD soft edge below its smallest measured extent        Float32  CPU   true              3.754 -> 3.754
+  regime: sbend, SAD soft edge below its smallest measured extent        Float32  CUDA  true              3.978 -> 3.978
+  regime: sbend, SAD soft edge below its smallest measured extent        Float64  CPU   true               3.89 -> 3.277
+  regime: sbend, SAD soft edge below its smallest measured extent        Float64  CUDA  true               3.89 -> 3.89
+  regime: sbend, SAD soft edge beyond its largest measured extent        Float32  CPU   true              2.667 -> 2.667
+  regime: sbend, SAD soft edge beyond its largest measured extent        Float32  CUDA  true              3.029 -> 3.029
+  regime: sbend, SAD soft edge beyond its largest measured extent        Float64  CPU   true              2.622 -> 2.531
+  regime: sbend, SAD soft edge beyond its largest measured extent        Float64  CUDA  true              2.622 -> 2.531
+  regime: straight quadrupole with b0 0.01, order 4 (the chord form)     Float32  CPU   true              5.834 -> 5.834
+  regime: straight quadrupole with b0 0.01, order 4 (the chord form)     Float32  CUDA  true              7.641 -> 7.641
+  regime: straight quadrupole with b0 0.01, order 4 (the chord form)     Float64  CPU   true              8.951 -> 8.951
+  regime: straight quadrupole with b0 0.01, order 4 (the chord form)     Float64  CUDA  true              9.148 -> 9.148
+  regime: straight sextupole with b0 -0.02, order 4 (the chord form)     Float32  CPU   true              4.693 -> 4.693
+  regime: straight sextupole with b0 -0.02, order 4 (the chord form)     Float32  CUDA  true              4.693 -> 4.693
+  regime: straight sextupole with b0 -0.02, order 4 (the chord form)     Float64  CPU   true              5.099 -> 5.099
+  regime: straight sextupole with b0 -0.02, order 4 (the chord form)     Float64  CUDA  true              5.099 -> 5.099
+  regime: straight-frame bend b0 2e-9                                    Float32  CPU   true              1.649 -> 1.649
+  regime: straight-frame bend b0 2e-9                                    Float32  CUDA  true              1.649 -> 1.649
+  regime: straight-frame bend b0 2e-9                                    Float64  CPU   true              1.412 -> 1.412
+  regime: straight-frame bend b0 2e-9                                    Float64  CUDA  true              1.412 -> 1.412
+  regime: weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)           Float32  CPU   true              1.647 -> 1.647
+  regime: weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)           Float32  CUDA  true              1.647 -> 1.647
+  regime: weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)           Float64  CPU   true               1.53 -> 1.53
+  regime: weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)           Float64  CUDA  true               1.53 -> 1.53
+  regime: weak curved frame h 2e-5, b0 1.1e-5 (departure form)           Float32  CPU   true              1.648 -> 1.648
+  regime: weak curved frame h 2e-5, b0 1.1e-5 (departure form)           Float32  CUDA  true              1.648 -> 1.648
+  regime: weak curved frame h 2e-5, b0 1.1e-5 (departure form)           Float64  CPU   true              1.961 -> 1.961
+  regime: weak curved frame h 2e-5, b0 1.1e-5 (departure form)           Float64  CUDA  true              1.961 -> 1.961

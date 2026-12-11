@@ -1,0 +1,10 @@
+base COMPILE arc exact Float64 warm min 0.003060563 s (192 elements, 32 bends)
+base COMPILE arc exact Float32 warm min 0.002576624 s (192 elements, 32 bends)
+base COMPILE arc drift_kick Float64 warm min 0.003065327 s (192 elements, 32 bends)
+base COMPILE arc drift_kick Float32 warm min 0.002604232 s (192 elements, 32 bends)
+base DUAL cell objective: plain 0.000118211 s, gradient 0.000117441 s, hessian 0.00017059 s
+new COMPILE arc exact Float64 warm min 0.009290909 s (192 elements, 32 bends)
+new COMPILE arc exact Float32 warm min 0.008768342 s (192 elements, 32 bends)
+new COMPILE arc drift_kick Float64 warm min 0.01012573 s (192 elements, 32 bends)
+new COMPILE arc drift_kick Float32 warm min 0.009702548 s (192 elements, 32 bends)
+new DUAL cell objective: plain 0.000300214 s, gradient 0.000879774 s, hessian 0.003155298 s

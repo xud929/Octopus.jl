@@ -1,0 +1,5 @@
+  1 dependency successfully precompiled in 33 seconds. 156 already precompiled.
+CPU track: world advanced by 0
+recompile: world advanced by 1
+CUDA track (warm): world advanced by 0
+CUDA track after recompile: world advanced by 0

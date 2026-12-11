@@ -1,0 +1,50 @@
+PAIR 1 base exact cuda f64 1000000 20 3
+LATTICE cf-arc model exact Float64 elements 48 bend bodies 8 compile s 4.097373752 bytes/elem-type [(:LatticeMagnet, 144), (:LatticeMagnet, 176), (:LatticeMagnet, 192), (:LatticeMagnet, 840)]
+REGS cf exact f64 kernel 1 of 1 registers 255 stack 13208 spill stores 0 spill loads 0 cmem[0] 20152
+PLAN segments 1 bytes [13120] fixed 216 limit 32764
+CHECK alive 1000000 of 1000000 sum|x| 158.74010643972588
+RESULT cf exact cuda Float64 npart 1000000 turns 20 per-turn min 0.64882505995 median 0.64914239775 all 0.6488,0.6491,0.6492
+PAIR 1 new exact cuda f64 1000000 20 3
+LATTICE cf-arc model exact Float64 elements 48 bend bodies 8 compile s 4.314273963 bytes/elem-type [(:LatticeMagnet, 144), (:LatticeMagnet, 176), (:LatticeMagnet, 192), (:LatticeMagnet, 1096)]
+REGS cf exact f64 kernel 1 of 1 registers 255 stack 15272 spill stores 24 spill loads 16 cmem[0] 22200
+PLAN segments 1 bytes [15168] fixed 216 limit 32764
+CHECK alive 1000000 of 1000000 sum|x| 158.74010643972053
+RESULT cf exact cuda Float64 npart 1000000 turns 20 per-turn min 0.419235089 median 0.41958416335 all 0.4192,0.4196,0.4197
+PAIR 1 base exact cuda f32 1000000 20 3
+LATTICE cf-arc model exact Float32 elements 48 bend bodies 8 compile s 3.780282336 bytes/elem-type [(:LatticeMagnet, 88), (:LatticeMagnet, 104), (:LatticeMagnet, 112), (:LatticeMagnet, 432)]
+REGS cf exact f32 kernel 1 of 1 registers 165 stack 7352 spill stores 0 spill loads 0 cmem[0] 14328
+PLAN segments 1 bytes [7296] fixed 216 limit 32764
+CHECK alive 1000000 of 1000000 sum|x| 158.74905
+RESULT cf exact cuda Float32 npart 1000000 turns 20 per-turn min 0.07917875895000001 median 0.07934989085000001 all 0.07918,0.07935,0.08659
+PAIR 1 new exact cuda f32 1000000 20 3
+LATTICE cf-arc model exact Float32 elements 48 bend bodies 8 compile s 4.384033093 bytes/elem-type [(:LatticeMagnet, 88), (:LatticeMagnet, 104), (:LatticeMagnet, 112), (:LatticeMagnet, 560)]
+REGS cf exact f32 kernel 1 of 1 registers 169 stack 8376 spill stores 0 spill loads 0 cmem[0] 15352
+PLAN segments 1 bytes [8320] fixed 216 limit 32764
+CHECK alive 1000000 of 1000000 sum|x| 158.74979
+RESULT cf exact cuda Float32 npart 1000000 turns 20 per-turn min 0.04993974175 median 0.04996243215 all 0.04994,0.04996,0.05015
+PAIR 1 base dk cuda f64 1000000 20 3
+LATTICE cf-arc model drift_kick Float64 elements 48 bend bodies 8 compile s 3.812991539 bytes/elem-type [(:LatticeMagnet, 144), (:LatticeMagnet, 176), (:LatticeMagnet, 192), (:LatticeMagnet, 840)]
+REGS cf dk f64 kernel 1 of 1 registers 255 stack 14016 spill stores 5800 spill loads 5792 cmem[0] 20152
+PLAN segments 1 bytes [13120] fixed 216 limit 32764
+CHECK alive 1000000 of 1000000 sum|x| 123.9806854630732
+RESULT cf drift_kick cuda Float64 npart 1000000 turns 20 per-turn min 0.2915532152 median 0.29260883955 all 0.2916,0.2926,0.2928
+PAIR 1 new dk cuda f64 1000000 20 3
+LATTICE cf-arc model drift_kick Float64 elements 48 bend bodies 8 compile s 4.495753447 bytes/elem-type [(:LatticeMagnet, 144), (:LatticeMagnet, 176), (:LatticeMagnet, 192), (:LatticeMagnet, 952)]
+REGS cf dk f64 kernel 1 of 1 registers 254 stack 14104 spill stores 0 spill loads 0 cmem[0] 21048
+PLAN segments 1 bytes [14016] fixed 216 limit 32764
+CHECK alive 1000000 of 1000000 sum|x| 123.98068546307951
+RESULT cf drift_kick cuda Float64 npart 1000000 turns 20 per-turn min 0.25523121935000004 median 0.2552436442 all 0.2552,0.2552,0.2553
+PAIR 1 base dk cuda f32 1000000 20 3
+LATTICE cf-arc model drift_kick Float32 elements 48 bend bodies 8 compile s 3.841190883 bytes/elem-type [(:LatticeMagnet, 88), (:LatticeMagnet, 104), (:LatticeMagnet, 112), (:LatticeMagnet, 432)]
+REGS cf dk f32 kernel 1 of 1 registers 135 stack 7384 spill stores 0 spill loads 0 cmem[0] 14328
+PLAN segments 1 bytes [7296] fixed 216 limit 32764
+CHECK alive 1000000 of 1000000 sum|x| 123.99495
+RESULT cf drift_kick cuda Float32 npart 1000000 turns 20 per-turn min 0.04280162415 median 0.0428064883 all 0.0428,0.04281,0.04308
+PAIR 1 new dk cuda f32 1000000 20 3
+LATTICE cf-arc model drift_kick Float32 elements 48 bend bodies 8 compile s 4.396292094 bytes/elem-type [(:LatticeMagnet, 88), (:LatticeMagnet, 104), (:LatticeMagnet, 112), (:LatticeMagnet, 488)]
+REGS cf dk f32 kernel 1 of 1 registers 132 stack 7800 spill stores 0 spill loads 0 cmem[0] 14776
+PLAN segments 1 bytes [7744] fixed 216 limit 32764
+CHECK alive 1000000 of 1000000 sum|x| 123.9904
+RESULT cf drift_kick cuda Float32 npart 1000000 turns 20 per-turn min 0.03327475585 median 0.03329632885 all 0.03327,0.0333,0.03352
+PAIR 2 base exact cuda f64 1000000 20 3
+PAIR 2 skipped by R1 (GPU spread <= 0.5% in pair 1; the lock handed back)

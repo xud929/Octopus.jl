@@ -1,0 +1,3 @@
+pool 175
+threads 8 compiles 8000 designs checked 8000 differing from a fresh formation 0
+memo (entries = 4096, capacity = 4096, hits = 7134, misses = 6550, evictions = 2447) ring consistent true

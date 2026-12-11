@@ -1,0 +1,2 @@
+bends 1000 (2000 keys): first pass 2.215 s misses 2000; second pass 0.023 s hits 2000 misses 0; third pass 0.023 s hits 2000 evictions so far 0
+bends 2100 (4200 keys): first pass 0.259 s misses 4200; second pass 0.24 s hits 0 misses 4200; third pass 0.243 s hits 0 evictions so far 8504

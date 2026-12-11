@@ -1,0 +1,14 @@
+a 0.1 nst 3 k1 1            Float64  TURNS 3 | old px 474.5 | fk px 60.41 | floor-sub px 17.94 | floor px 7.292
+a 0.3 nst 3 k1 1            Float64  TURNS 3 | old px 2541 | fk px 317.2 | floor-sub px 143.4 | floor px 55.27
+a 1.2 nst 6 k1 3            Float64  TURNS 3 | old px 3763 | fk px 834.2 | floor-sub px 342.1 | floor px 131.5
+a 1.2 nst 3 k1 -0.3         Float64  TURNS 3 | old px 1634 | fk px 583.8 | floor-sub px 268.5 | floor px 96.54
+o2 a 1.2 nst 6 k1 3         Float64  TURNS 3 | old x 941 | fk x 938.2 | floor-sub x 805.1 | floor x 262.6
+pure dipole 0.6 rad/step    Float64  TURNS 3 | old z 119.7 | fk z 88.57 | floor-sub z 24.88 | floor z 5.871
+a 0.3 nst 2 k1 1            Float64  TURNS 3 | old px 1033 | fk px 179.5 | floor-sub px 87.7 | floor px 29.83
+a 0.1 nst 3 k1 1            Float32  TURNS 3 | old px 413.5 | fk px 58.93 | floor-sub px 15.11 | floor px 7.855
+a 0.3 nst 3 k1 1            Float32  TURNS 3 | old px 2309 | fk px 431.4 | floor-sub px 129.4 | floor px 64.06
+a 1.2 nst 6 k1 3            Float32  TURNS 3 | old px 3590 | fk px 1012 | floor-sub px 375.5 | floor px 135.2
+a 1.2 nst 3 k1 -0.3         Float32  TURNS 3 | old px 1990 | fk px 770.5 | floor-sub px 264.5 | floor px 98.93
+o2 a 1.2 nst 6 k1 3         Float32  TURNS 3 | old x 833.4 | fk x 701.9 | floor-sub x 477.1 | floor x 302.3
+pure dipole 0.6 rad/step    Float32  TURNS 3 | old z 341.6 | fk z 110.6 | floor-sub z 28.8 | floor z 6.216
+a 0.3 nst 2 k1 1            Float32  TURNS 3 | old px 1289 | fk px 212.1 | floor-sub px 78.03 | floor px 31.54

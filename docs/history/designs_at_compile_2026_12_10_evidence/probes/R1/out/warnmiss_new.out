@@ -1,0 +1,33 @@
+== h = 0.8, k1 = 0.0, L = 1.0, nst = 1, order 4 (0 = alive after 10 passes, else the pass it died)
+   b0 = 0.0 h, K0 = 1.0 h: BEND = drift_kick, warns 1, dies at pass 1
+   b0 = 1.0e-12 h, K0 = 0.999999999999 h: BEND = true, warns 0, dies at pass 1
+   b0 = 0.1 h, K0 = 0.9 h: BEND = true, warns 0, dies at pass 2
+   b0 = 0.25 h, K0 = 0.75 h: BEND = true, warns 0, dies at pass 4
+   b0 = 0.5 h, K0 = 0.5 h: BEND = true, warns 0, dies at pass 0
+   b0 = 0.75 h, K0 = 0.25 h: BEND = true, warns 0, dies at pass 0
+   b0 = 0.9 h, K0 = 0.09999999999999998 h: BEND = true, warns 0, dies at pass 0
+   b0 = 1.0 h, K0 = 0.0 h: BEND = true, warns 0, dies at pass 0
+   :exact SBend reference dies at pass 0
+== h = 1.2, k1 = 0.3, L = 1.0, nst = 2, order 4 (0 = alive after 10 passes, else the pass it died)
+   b0 = 0.0 h, K0 = 1.0 h: BEND = drift_kick, warns 1, dies at pass 2
+   b0 = 1.0e-12 h, K0 = 0.999999999999 h: BEND = true, warns 0, dies at pass 2
+   b0 = 0.1 h, K0 = 0.9 h: BEND = true, warns 0, dies at pass 4
+   b0 = 0.25 h, K0 = 0.75 h: BEND = true, warns 0, dies at pass 0
+   b0 = 0.5 h, K0 = 0.5 h: BEND = true, warns 0, dies at pass 0
+   b0 = 0.75 h, K0 = 0.25 h: BEND = true, warns 0, dies at pass 0
+   b0 = 0.9 h, K0 = 0.09999999999999998 h: BEND = true, warns 0, dies at pass 0
+   b0 = 1.0 h, K0 = 0.0 h: BEND = true, warns 0, dies at pass 0
+   :exact SBend reference dies at pass 0
+== h = 0.6, k1 = 0.3, L = 1.0, nst = 1, order 4 (0 = alive after 10 passes, else the pass it died)
+   b0 = 0.0 h, K0 = 1.0 h: BEND = drift_kick, warns 1, dies at pass 2
+   b0 = 1.0e-12 h, K0 = 0.999999999999 h: BEND = true, warns 0, dies at pass 2
+   b0 = 0.1 h, K0 = 0.9 h: BEND = true, warns 0, dies at pass 3
+   b0 = 0.25 h, K0 = 0.75 h: BEND = true, warns 0, dies at pass 5
+   b0 = 0.5 h, K0 = 0.5 h: BEND = true, warns 0, dies at pass 0
+   b0 = 0.75 h, K0 = 0.25 h: BEND = true, warns 0, dies at pass 0
+   b0 = 0.9 h, K0 = 0.09999999999999998 h: BEND = true, warns 0, dies at pass 0
+   b0 = 1.0 h, K0 = 0.0 h: BEND = true, warns 0, dies at pass 0
+   :exact SBend reference dies at pass 0
+== faces' field: :exact vs :drift_kick of the same magnet (b0 0.08 + K0 0.02 = h 0.1), nst 64, order 4
+   faces=false: px exact-model -9.983341662394532e-6  dk-model -9.98334148651604e-6  diff -1.7587849206808937e-13 | all dipole in b0: -9.983341664682819e-6 (vs dk-model -1.7816677868015118e-13)
+   faces=true: px exact-model -2.0006681321112343e-6  dk-model 1.7861305069390631e-13  diff -2.000668310724285e-6 | all dipole in b0: -2.541098841762901e-21 (vs dk-model -1.7861305323500516e-13)

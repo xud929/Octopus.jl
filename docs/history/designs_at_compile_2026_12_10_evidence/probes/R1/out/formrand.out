@@ -1,0 +1,9 @@
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+instances: 5830 skipped (|pxd| >= 1): 170
+fields not equal to the 1024-bit oracle rounded once (count): Dict(:xd => 4, :DXd => 4, :cd => 4, :DSd => 4)
+  worst xd: Inf ulps, T=Float32 h=-5.049816283343511 b0=-10.099632452807848 d=0.5191981395465071 exact=0.198027012061681 stored=-Inf
+  worst DXd: Inf ulps, T=Float32 h=-5.049816283343511 b0=-10.099632452807848 d=0.5191981395465071 exact=0.198027012061681 stored=Inf
+  worst cd: Inf ulps, T=Float32 h=-5.049816283343511 b0=-10.099632452807848 d=0.5191981395465071 exact=0.198027012061681 stored=Inf
+  worst DSd: Inf ulps, T=Float32 h=-5.049816283343511 b0=-10.099632452807848 d=0.5191981395465071 exact=-6.953355807835e-310 stored=Inf

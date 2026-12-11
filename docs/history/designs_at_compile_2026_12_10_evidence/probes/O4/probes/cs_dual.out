@@ -1,0 +1,4 @@
+dk order 4, the angle        max |dual - complex step| / max |d| = 2.3505580411532073e-16
+dk order 4, k1               max |dual - complex step| / max |d| = 3.3445070758888294e-16
+dk order 2, h                max |dual - complex step| / max |d| = 1.110636963811214e-16
+exact order 4, the angle     max |dual - complex step| / max |d| = 1.6434199337066448e-16

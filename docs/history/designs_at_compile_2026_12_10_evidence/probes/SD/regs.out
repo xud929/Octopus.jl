@@ -1,0 +1,17 @@
+base REGS dba exact f64 kernel 1 of 1 registers 156 stack 1600 frame 1600 spill stores 0 spill loads 0
+new REGS dba exact f64 kernel 1 of 1 registers 138 stack 1856 frame 1856 spill stores 0 spill loads 0
+base REGS dba exact f32 kernel 1 of 1 registers 89 stack 960 frame 960 spill stores 0 spill loads 0
+new REGS dba exact f32 kernel 1 of 1 registers 77 stack 1088 frame 1088 spill stores 0 spill loads 0
+base REGS dba dk f64 kernel 1 of 1 registers 255 stack 2496 frame 2496 spill stores 1612 spill loads 1604
+new REGS dba dk f64 kernel 1 of 1 registers 202 stack 1856 frame 1856 spill stores 0 spill loads 0
+base REGS dba dk f32 kernel 1 of 1 registers 133 stack 976 frame 976 spill stores 0 spill loads 0
+new REGS dba dk f32 kernel 1 of 1 registers 130 stack 1088 frame 1088 spill stores 0 spill loads 0
+base REGS cell exact f64 kernel 1 of 1 registers 148 stack 1856 frame 1856 spill stores 0 spill loads 0
+new REGS cell exact f64 kernel 1 of 1 registers 124 stack 2112 frame 2112 spill stores 0 spill loads 0
+base REGS cell exact f32 kernel 1 of 1 registers 87 stack 1144 frame 1144 spill stores 0 spill loads 0
+new REGS cell exact f32 kernel 1 of 1 registers 77 stack 1272 frame 1272 spill stores 0 spill loads 0
+base REGS cell dk f64 kernel 1 of 1 registers 255 stack 2720 frame 2720 spill stores 1580 spill loads 1572
+new REGS cell dk f64 kernel 1 of 1 registers 198 stack 2112 frame 2112 spill stores 0 spill loads 0
+base REGS cell dk f32 kernel 1 of 1 registers 133 stack 1192 frame 1192 spill stores 0 spill loads 0
+new REGS cell dk f32 kernel 1 of 1 registers 130 stack 1272 frame 1272 spill stores 0 spill loads 0
+REGS DONE
