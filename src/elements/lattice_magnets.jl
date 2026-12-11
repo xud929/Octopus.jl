@@ -2595,7 +2595,13 @@ const _ROUNDING_EDGE_DK_DIPOLE_TURN = 0.07
 #   kept it finite (the beam is the point's small cloud around it). 0.4 is three quarters of the first dead
 #   value and keeps unit O4's measured pure dipole at 0.6 rad per step (h x 0.29); a beam whose on-axis
 #   particle reaches it lives (the table's outside row). Beyond it a magnet is UNMEASURED at either order,
-#   whatever its other edges;
+#   whatever its other edges. What the edge does NOT read (plan step 9d's review lead R2-13): the on-axis
+#   particle stays at y = 0 and the grids held L = 1, so vertical defocusing and the cloud's own growth are
+#   unseen: at L = 2.5 with k1 1.7 to 3.5, inside every edge, the class point's beam loses 20 to 99.9 % of its
+#   particles in 3 turns while the class reads measured (CPU against CUDA up to x 127784 there); the `:exact`
+#   twin (px 236725) and a straight quadrupole of L 2.5, k1 2.5 (py 185446 in Float32) violate their own classes
+#   at such points too: the class point itself is unstable for strong long magnets, a pre-existing property of
+#   every lattice-magnet class (`docs/todo.md`, an owner question);
 # - the kick's dipole near the frame's curvature, `|h - K0| <= 0.001 |h|` (`_dk_dipole_mismatch`), for the
 #   regimes (the dipole alone below its turn edge keeps the curved body's class at any K0 in the window: pure
 #   dipoles off h read within 35 ulps of scale in Float64 and 60 in Float32 there, the tiny-turn Float32 ones

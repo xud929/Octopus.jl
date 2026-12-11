@@ -6627,7 +6627,7 @@ end
         end
     end
 end
-@testset "The drift-kick body has a measured regime at integrator order 2, and no drift-kick class covers a beam that dies (plan step 9d fix unit FX1, R2-1 and R2-4)" begin
+@testset "The drift-kick body has a measured regime at integrator order 2, and no drift-kick class covers a beam whose on-axis particle is lost or leaves the survival edge (plan step 9d fix unit FX1, R2-1 and R2-4)" begin
     # The second review pass of plan step 9d. (R2-1) At integrator order 2 (the default) the drift-kick body read the
     # curved body's 128, which CPU against CUDA violated on living beams up to 12 times (each backend as far from its
     # 256-bit result: category B, pre-existing since plan step 9b); since fix unit FX1 it has a measured regime of its
