@@ -156,7 +156,7 @@ function _faddeeva_big_dawson(z::Complex{BigFloat}, p::Int, x::Float64, y::Float
             t = t * z2 / n
             term = t / (2n + 1)
             s += term
-            n > 2 * r2 + 2 && abs(term) < tol * abs(s) && break
+            n > 2 * r2 + 2 && abs(term) <= tol * abs(s) && break      # `<=`: at z = 0 the sum and every term are 0
         end
         e = exp(-z2)
         e + e * (2im / sqrt(BigFloat(pi))) * s

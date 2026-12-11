@@ -4456,7 +4456,8 @@ end
         z = Complex{BigFloat}(BigFloat(x), BigFloat(y)); 2 * exp(-z * z) - series1024(-x, -y)
     end
     R = O._faddeeva_big_asymptotic_radius(256)
-    points = [(0.1, 0.05), (3.0, 1.0), (5.0, 0.0), (12.0, 0.1), (13.9, 0.5),                 # Dawson
+    points = [(0.0, 0.0), (0.1, 0.05), (3.0, 1.0), (5.0, 0.0), (12.0, 0.1), (13.9, 0.5),     # Dawson (z = 0: af36b2b's
+              # stopping rule `abs(term) < tol abs(s)` never held there, every term and the sum being 0, and looped)
               (8.0, 8.0), (3.0, 8.0), (1.0, 13.9),                                           # continued fraction
               (R * cos(0.3) + 1.0e-9, R * sin(0.3)), (R * cos(0.3) - 1.0e-9, R * sin(0.3)),  # |z| = R_A, both sides
               (R + 1.0e-9, 0.0), (20.0, 5.0),                                                # asymptotic
