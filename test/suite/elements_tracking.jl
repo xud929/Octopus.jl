@@ -6627,6 +6627,83 @@ end
         end
     end
 end
+@testset "The drift-kick body has a measured regime at integrator order 2, and no drift-kick class covers a beam that dies (plan step 9d fix unit FX1, R2-1 and R2-4)" begin
+    # The second review pass of plan step 9d. (R2-1) At integrator order 2 (the default) the drift-kick body read the
+    # curved body's 128, which CPU against CUDA violated on living beams up to 12 times (each backend as far from its
+    # 256-bit result: category B, pre-existing since plan step 9b); since fix unit FX1 it has a measured regime of its
+    # own (`_DK_ORDER2_BOUND`, read from FX1's grid with survival first). (R2-4) Inside every edge of the order-4
+    # regime, and in the curved body's class at order 2, the class point's beam could die within the class's 3 turns
+    # while the class read measured (a kick dipole off the curvature, g = 0 at a large turn per step, a defocusing
+    # gradient carrying the drift-kick model's own on-axis particle off): every drift-kick class now reads the
+    # on-axis particle's survival first (`_ROUNDING_EDGE_DK_DESIGN_DEPARTURE`) and the regimes the kick dipole's
+    # mismatch (`_ROUNDING_EDGE_DK_DIPOLE_MISMATCH`), and an order-2 magnet in the window whose design dies is
+    # UNMEASURED as at order 4. Red on 2f4c92c: every instance below read a measured class there (order 2: the curved
+    # body's 128; order 4: 8192), the R2-1 instance's CPU-CUDA reading violated it.
+    O = Octopus
+    cls(spec) = O._cross_backend_rounding(compile_runtime(spec))
+    dk(; kw...) = SBendSpec(; L=1.0, bend_model=:drift_kick, kw...)
+    @test O._ROUNDING_EDGE_DK_DESIGN_DEPARTURE == 0.4 && O._ROUNDING_EDGE_DK_DIPOLE_MISMATCH == 0.001
+    @test O._ROUNDING_EDGE_DK_ORDER2_PASS == 1.0 && O._ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN == 0.05
+    @test O._DK_ORDER2_BOUND == 8192 && O._DK_ORDER2_BOUND_FLOAT32 == 8192 && O._DK_ORDER4_BOUND_FLOAT32 == 8192
+    # R2-1's instance: the order-2 regime, measured, its bound in both precisions; CPU against CUDA it violates the
+    # curved body's 128 it read until FX1 (752 / 1192 ulps of px's scale at 10000 particles) within its new bound
+    r21 = dk(angle=0.3, k1=1.0, nst=6)
+    for T in (Float64, Float32)
+        spec = O._cross_backend_in_precision(r21, T)
+        c = cls(spec)
+        @testset let T = T
+            @test c.measured && O._cross_backend_bound(c, T) == 8192 && occursin("second-order integrator", c.regime)
+            if CUDA_TESTS_ACTIVE
+                op = compile_runtime(spec)
+                base = O._contract_default_initial_rep(2000, T)
+                host, dev = deepcopy(base), O._contract_rep_for_backend(base, O.CUDABackend)
+                track!(host, (op,), c.turns; policy=CPUThreadsExecutionPolicy())
+                track!(dev, (op,), c.turns; policy=O.CUDAExecutionPolicy())
+                ag = O._cross_backend_agreement(host, dev)
+                @test ag.px.ulps_of_scale > 128 && isempty(O._cross_backend_violations(c, ag))
+            end
+        end
+    end
+    CUDA_TESTS_ACTIVE || @test_skip "CUDA device not available: R2-1's order-2 instance is not measured CPU against CUDA here (the class testset measures its table row)"
+    # the order-2 regime's edges read their order's values: a pure dipole up to 0.05 rad per body step keeps the
+    # curved body's class, above it the regime; the frame's turn per pass up to 1 rad
+    curved_body = cls(SBendSpec(L=1.0, angle=0.1, nst=4)).regime
+    @test cls(dk(angle=0.1, nst=4)).regime == curved_body                               # 0.0125 rad per body step
+    @test cls(dk(angle=0.6, nst=3)).ulp_bound == O._DK_ORDER2_BOUND                    # 0.1 rad per body step
+    @test cls(dk(angle=1.0, k1=0.3, nst=4)).measured && !cls(dk(angle=1.2, k1=0.3, nst=6)).measured
+    # every instance below loses its beam within the class's 3 turns (CPU, 2000 particles of the point's beam) and
+    # reads a class outside every measured regime, its on-axis particle lost or carried off, or its design dead
+    dead = (("order 2, k1 -3 at 0.1 rad per body step (the point's beam dies at its third turn)", dk(angle=0.6, k1=-3.0, nst=3)),
+            ("order 2, k1 -2 in one step", dk(angle=0.3, k1=-2.0, nst=1)),
+            ("order 2, g near 0 at 0.7 rad per body step", dk(angle=1.4, k1=-2.0, nst=1)),
+            ("order 2, K0 0.6 h with k1 -2", MultipoleSpec(L=1.0, h=0.3, kn=(0.18, -2.0), nst=2)),
+            ("order 2, a dead design in the window (the plain body)", MultipoleSpec(L=1.0, h=1.0, kn=(1.5,), nst=1)),
+            ("order 4, K0 1.45 h (R2-4 a)", MultipoleSpec(L=1.0, h=0.5, kn=(0.725, -0.8), nst=3, integrator_order=4)),
+            ("order 4, g = 0 at 1 rad in one step (R2-4 b)", dk(angle=1.0, k1=-1.0, nst=1, integrator_order=4)),
+            ("order 4, g = 0 at 1.19 rad in one step (R2-4 b)", dk(angle=1.19, k1=-1.4161, nst=1, integrator_order=4)),
+            ("order 4, q 0.2499 at 0.6 rad per step (R2-4 c)", dk(angle=1.2, k1=0.2499 / 0.15 - 1.44, nst=2, integrator_order=4)),
+            ("order 4, K0 0.6 h with k1 -3 at 0.022 rad per body step", MultipoleSpec(L=1.0, h=0.1, kn=(0.06, -3.0), nst=3, integrator_order=4)))
+    for (label, spec) in dead
+        op = compile_runtime(spec)
+        c = O._cross_backend_rounding(op)
+        rep = O._contract_default_initial_rep(2000, Float64)
+        track!(rep, (op,), c.turns; policy=CPUThreadsExecutionPolicy())
+        @testset let case = label
+            @test count(!isfinite, coordinate_arrays(rep)[1]) > 0
+            @test !c.measured && occursin("beyond its measured range", c.regime)
+            @test O._dk_design_dies(op) || O._dk_design_departure(op, 3) > O._ROUNDING_EDGE_DK_DESIGN_DEPARTURE
+        end
+    end
+    # a kick dipole off the curvature with a gradient, on a LIVING beam: under Forest-Ruth at K0 = h/2 (angle 1.2,
+    # nst 8, k1 2) CPU against CUDA read 38432 / 35840 ulps of scale on FX1's grid against the regime's 8192, at the
+    # 0.001 h edge it reads as at K0 = h: UNMEASURED beyond the mismatch edge, measured within it
+    @test !cls(MultipoleSpec(L=1.0, h=1.2, kn=(0.6, 2.0), nst=8, integrator_order=4)).measured
+    @test cls(MultipoleSpec(L=1.0, h=0.1, kn=(0.1 * (1 + 0.999e-3), 1.0), nst=3, integrator_order=4)).measured
+    @test !cls(MultipoleSpec(L=1.0, h=0.1, kn=(0.1 * (1 + 1.001e-3), 1.0), nst=3, integrator_order=4)).measured
+    # the dipole alone below its turn edge keeps the curved body's class at any K0 in the window (pure dipoles off h
+    # read within the curved body's 128 on FX1's grid), its survival read first
+    @test cls(MultipoleSpec(L=1.0, h=0.1, kn=(0.05,), nst=4)).regime == curved_body
+end
 @testset "A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1)" begin
     # The review's lead R1-1: `_dk_route` and `_dk_design_exists` read `Float64(real(x))`, which has no method
     # for a ForwardDiff dual, so from unit DK (c36f783) a parameter derivative through every curved magnet with

@@ -2086,6 +2086,21 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
     # An inside edge row's value as T holds it: the largest T at or below the edge (in Float64 the edge
     # itself), so a Float32 row rounded above its edge does not leave the range it stands for.
     edge_in(e) = (t = T(e); Float64(t) > e ? Float64(prevfloat(t)) : e)
+    # The defocusing gradient of an order-2 drift-kick sector body (angle 0.3, nst 4) whose on-axis particle's largest
+    # |px| or |h x| over the class's three turns is `target` (`_dk_design_departure`, the survival edge's quantity;
+    # plan step 9d fix unit FX1), bisected on the row as built in T: the departure grows with |k1| there (px 0.099 at
+    # k1 -2, 0.325 at -3, 0.9 at -4, lost beyond -5), so the row lands on the side of its edge it is built for in
+    # each precision.
+    function dk_departure_k1(target)
+        dep(k1) = _dk_design_departure(compile_runtime(P(SBendSpec(L=1.0, angle=0.3, k1=k1, nst=4, bend_model=:drift_kick))), 3)
+        lo, hi = -2.0, -4.0
+        (dep(lo) < target < dep(hi)) || error("dk_departure_k1: the bracket (-2, -4) no longer holds the departure $(target)")
+        for _ in 1:60
+            mid = (lo + hi) / 2
+            dep(mid) <= target ? (lo = mid) : (hi = mid)
+        end
+        return target < _ROUNDING_EDGE_DK_DESIGN_DEPARTURE ? lo : hi
+    end
     zpz_map = [1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0; 0 0 0 0 1.0 -20.0; 0 0 0 0 0 1.0]
     coupled = transverse_covariance(; beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))
     coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
@@ -2199,12 +2214,16 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         # body alone, a weaker (0.00125 rad) and a stronger (0.5 rad) turn per body step, integrator order 4, the
         # curved potential, and both sides of the route's K0 switch (`_DK_ROUTE_KAPPA`: a route between two
         # accurate bodies inside one class, not a class edge). Measured after the rewrite in the classes they
-        # read (the faces' and the curved body's 128, Float64 and Float32).
+        # read (the faces' and the curved body's 128, Float64 and Float32). Since plan step 9d fix unit FX1 (the
+        # second review pass's lead R2-1) the order-2 body has a regime of its own (`_DK_ORDER2_BOUND`): the
+        # combined-function row reads it, and the pure dipole at 0.5 rad per body step (its kicks' design term 1
+        # rad per step) is beyond its design-term edge, an outside row there.
         ("drift-kick body, faces 0.05 and fint (the triage's instance)",
          SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick, e1=0.05, e2=0.05, fint1=0.5, hgap1=0.02)),
         ("drift-kick body", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)),
         ("drift-kick body, 0.00125 rad per body step", SBendSpec(L=1.0, angle=0.01, nst=4, bend_model=:drift_kick)),
-        ("drift-kick body, 0.5 rad per body step", SBendSpec(L=1.0, angle=1.0, nst=1, bend_model=:drift_kick)),
+        ("drift-kick body, 0.5 rad per body step", SBendSpec(L=1.0, angle=1.0, nst=1, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_DESIGN_TERM, :outside)),
         ("drift-kick body, integrator order 4", SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4, bend_model=:drift_kick)),
         ("drift-kick combined-function body", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=4, bend_model=:drift_kick)),
         ("curved multipole, K0 at h/2 (the drift-kick body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.05,), nst=4)),
@@ -2237,7 +2256,7 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         # (CPU-CUDA, every count, Float64 / Float32) the review's instance 67 / 88.5, k1 0.3 11 / 11, the grid's worst
         # row 1136 / 960 (the point's third-turn scale collapse, where no kernel holding its state in the precision
         # reaches 128), the pure dipole at 0.6 rad per step z 88 / 100, each edge's inside row at most 59, the regime's
-        # bound now 8192 / 4096 (`_DK_ORDER4_BOUND`, `_DK_ORDER4_WHY`).
+        # bound 8192 / 4096 then, 8192 / 8192 since fix unit FX1's grid (`_DK_ORDER4_BOUND`, `_DK_ORDER4_WHY`).
         ("drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick),
          (:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :inside)),
         # the second review pass (R2-1): content beyond the dipole and a normal gradient is UNMEASURED: a skew
@@ -2280,6 +2299,50 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         ("drift-kick body under Forest-Ruth, its step focusing beyond the edge 1",
          SBendSpec(L=1.0, angle=0.03, k1=_ROUNDING_EDGE_DK_STEP_FOCUSING * (1 + 1.0e-5) - 0.0009, nst=1, integrator_order=4, bend_model=:drift_kick),
          (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :outside)),
+        # Plan step 9d fix unit FX1 (the second review pass's leads R2-1 and R2-4): the order-2 drift-kick body's
+        # regime (`_DK_ORDER2_BOUND`) and the two edges every drift-kick class reads. R2-1's instance (CPU-CUDA px
+        # 680 / 944 against the curved body's 128 it read until FX1), the order-2 grid's worst (angle 0.3, nst 4,
+        # k1 1, K0 at the 0.001 h mismatch edge: 1408 / 1728), each side of the order-2 edges (the turn per pass,
+        # the dipole alone's turn per body step; the design term and the step focusing inside, their outside rows
+        # above), each side of the kick dipole's mismatch edge (under Forest-Ruth, k1 1, h 0.1), and each side of
+        # the survival edge: the defocusing gradient at which the on-axis particle's largest px or h x over the class's
+        # three turns reaches 0.4 (`dk_departure_k1`, bisected in the row's precision; the beam lives on both
+        # sides, it dies near px 0.9 at k1 -4 and beyond).
+        ("drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)", SBendSpec(L=1.0, angle=0.3, k1=1.0, nst=6, bend_model=:drift_kick)),
+        ("drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst)",
+         MultipoleSpec(L=1.0, h=0.3, kn=(0.3 * (1 + _ROUNDING_EDGE_DK_DIPOLE_MISMATCH * (1 - 1.0e-3)), 1.0), nst=4),
+         (:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :inside)),
+        ("drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge",
+         MultipoleSpec(L=1.0, h=0.1, kn=(0.1 * (1 - _ROUNDING_EDGE_DK_DIPOLE_MISMATCH * (1 - 1.0e-3)), 1.0), nst=3, integrator_order=4),
+         (:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :inside)),
+        ("drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge",
+         MultipoleSpec(L=1.0, h=0.1, kn=(0.1 * (1 - _ROUNDING_EDGE_DK_DIPOLE_MISMATCH * (1 + 1.0e-3)), 1.0), nst=3, integrator_order=4),
+         (:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :outside)),
+        ("drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge",
+         SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_DK_ORDER2_PASS), b0=edge_in(_ROUNDING_EDGE_DK_ORDER2_PASS), k1=0.3, nst=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_ORDER2_PASS, :inside)),
+        ("drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge",
+         SBendSpec(L=1.0, h=_ROUNDING_EDGE_DK_ORDER2_PASS * (1 + 1.0e-6), b0=_ROUNDING_EDGE_DK_ORDER2_PASS * (1 + 1.0e-6), k1=0.3, nst=4,
+                   bend_model=:drift_kick), (:_ROUNDING_EDGE_DK_ORDER2_PASS, :outside)),
+        # the dipole alone at order 2 turns |h| hstep / 2 per body step: at nst 3, angle = 6 turn
+        ("drift-kick pure dipole at order 2 at the 0.05 rad per body step edge",
+         SBendSpec(L=1.0, angle=_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN * (1 - 1.0e-6) * 6, nst=3, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN, :inside)),
+        ("drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge",
+         SBendSpec(L=1.0, angle=_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN * (1 + 1.0e-5) * 6, nst=3, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN, :outside)),
+        ("drift-kick body at order 2, its design term at the 0.25 rad per step edge",
+         SBendSpec(L=1.0, angle=0.3, k1=_ROUNDING_EDGE_DK_DESIGN_TERM * (1 - 1.0e-6) / 0.3 - 0.09, nst=1, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_DESIGN_TERM, :inside)),
+        ("drift-kick body at order 2, its step focusing at the edge 1",
+         SBendSpec(L=1.0, angle=0.03, k1=_ROUNDING_EDGE_DK_STEP_FOCUSING * (1 - 1.0e-6) - 0.0009, nst=1, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :inside)),
+        ("drift-kick body at order 2, its on-axis particle at the 0.4 survival edge",
+         SBendSpec(L=1.0, angle=0.3, k1=dk_departure_k1(_ROUNDING_EDGE_DK_DESIGN_DEPARTURE * (1 - 1.0e-4)), nst=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_DESIGN_DEPARTURE, :inside)),
+        ("drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge",
+         SBendSpec(L=1.0, angle=0.3, k1=dk_departure_k1(_ROUNDING_EDGE_DK_DESIGN_DEPARTURE * (1 + 1.0e-4)), nst=4, bend_model=:drift_kick),
+         (:_ROUNDING_EDGE_DK_DESIGN_DEPARTURE, :outside)),
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
         ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(_ROUNDING_EDGE_SOLENOID_STEP)),

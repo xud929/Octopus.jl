@@ -598,7 +598,8 @@ integrator with a gradient or a large turn per step it stays B, 10 to 25 times c
 departure: 474 / 413 from exact at angle 0.1, k1 1, nst 3, 3760 / 3590 at angle 1.2, k1 3, nst 6; a class of its own since fix unit
 FXR, `_DK_ORDER4_BOUND`; since plan step 9d unit O4 the design takes the full kick, formed at compile in 256 bits: 56 / 55 and
 770 / 1161 over three turns, every grid instance within 67 after one pass, what is left the point's third-turn scale collapse, and
-the bound 8192 / 4096 from 32768), a bend turning a quarter or half turn per
+the bound 8192 / 4096 from 32768, 8192 / 8192 since plan step 9d fix unit FX1, which gave the order-2 body a regime of its own,
+`_DK_ORDER2_BOUND` 8192 / 8192, and both orders a survival edge), a bend turning a quarter or half turn per
 pass (5600 to 13700), a pitched frame (150 to 8570), a 1 cm translation (170 to 760), the solenoid near
 pi per step and damping inside a map (77 to 140), a faced bend tilted 0.3 rad in Float32 (z 110; 17 in Float64), the R1-1 and R1-7 lens compositions (430 to 810), and case L at
 3 turns (78 / 154, both backends equally far: CPU-CUDA 41 / 101 ulps against envT 40 / 95 at 1 / 20 turns). The

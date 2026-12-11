@@ -1020,32 +1020,66 @@ without $K_0$ turns $p_x$ by $\sin\alpha$ for real. Those keep their kernels bit
 for bit (`validation/lattice_magnet_fingerprint.jl`: every case but the
 drift-kick bends and the fused line that holds one).
 
-The cross-backend class under the Forest-Ruth integrator is a regime of its own
-(`_DK_ORDER4_BOUND`), measured where the kick is the dipole and a normal
-gradient, $q \le 0.25$ rad per step, $|g|\,\mathrm{hstep}^2 \le 1$ and the frame
-turns at most 1.2 rad per pass, UNMEASURED beyond; above $q \approx 0.25$ the
-point's beam dies within three turns (at 0.8 rad in one step, a pure dipole, on
-the first pass), where the `:exact` model keeps it, and the compile warns
-(`_warn_dk_large_step`); an order-4 magnet in the window whose full-kick
-design does not exist compiles to the plain body, which kills the design's own
-particle, the on-axis one, too, and is UNMEASURED as well (`_dk_design_dies`). With the full-kick design (plan step 9d unit O4) CPU
-against CUDA on fix unit FXR's grid and the regime table's rows, at 400, 1024,
-2000 and 10000 particles, every instance alive, reads at most 1216 ulps of
-scale in Float64 and 960 in Float32 (the grid's worst, the point's third-turn
-collapse above; 4980.5 / 5411.5 under the constant-only design), the review's
-instance 67 / 88.5 (390 / 452), so the bound is 8192 / 4096 (32768 before); the
-curved body's 128 is not reached there, for the floor reason above. A skew
-gradient, a skew dipole or a sextupole and beyond stay UNMEASURED (fix unit FXR,
-lead R2-1): the full-kick design carries a normal sextupole's design terms (the
-grid's $k_2$ 5 and 20 instances read at most 31 CPU against CUDA), but a skew
+The cross-backend class is a regime of its own at each integrator order
+(`_DK_ORDER4_BOUND` under the Forest-Ruth integrator, `_DK_ORDER2_BOUND` at
+order 2 since plan step 9d fix unit FX1), measured where the kick is the dipole
+and a normal gradient, $q \le 0.25$ rad per step, $|g|\,\mathrm{hstep}^2 \le 1$
+and the frame turns at most 1.2 rad per pass under Forest-Ruth and 1 rad at
+order 2, UNMEASURED beyond; above $q \approx 0.25$ the point's beam dies within
+three turns (at 0.8 rad in one step, a pure dipole, on the first pass), where
+the `:exact` model keeps it, and the compile warns under Forest-Ruth
+(`_warn_dk_large_step`); a magnet in the window whose full-kick design does not
+exist compiles to the plain body, which kills the design's own particle, the
+on-axis one, too, and is UNMEASURED as well at either order (`_dk_design_dies`).
+Two edges come first at both orders (fix unit FX1, the second review pass's
+leads R2-1 and R2-4). The drift-kick model's own on-axis particle leaves the axis
+by the design's exit in every step and by $(h - K_0)L$ per pass, and a
+defocusing gradient or a large turn per step carries it off, with the point's
+beam, a small cloud around it: on FX1's grids ($K_0/h$ from 0.5 to 1.5, angle
+0.01 to 1.4 per pass, `nst` 1 to 8, $k_1$ from $-3$ to 3, 7722 instances per
+order) 921 order-2 and 1130 order-4 drift-kick instances lost their beam within
+three turns, 921 and 667 of them under a measured class, and every one had lost
+that particle or carried it to $\max(|p_x|, |hx|) \ge 0.53$, while every living
+instance kept it finite; the classes are UNMEASURED once it passes 0.4
+(`_ROUNDING_EDGE_DK_DESIGN_DEPARTURE`, read by tracking that particle through the
+magnet for the class's turns, `_dk_design_departure`). And a kick dipole off the
+frame's curvature with a gradient moves the beam's centre through the gradient:
+CPU against CUDA up to 38432 / 35840 ulps of scale at $K_0 = h/2$ under
+Forest-Ruth on living beams, 27520 / 29952 at order 2, so the regimes hold
+$|h - K_0| \le 0.001\,|h|$ (`_ROUNDING_EDGE_DK_DIPOLE_MISMATCH`), within which they
+read as at $K_0 = h$. (The `:exact` twins off the curvature read 2048 to 6720 and
+the plain body just outside the window up to 4665 with beams that die: the curved
+body's 128 is no measurement there either, a finding for that class.) With the
+full-kick design (plan step 9d unit O4) CPU against CUDA, at 400, 1024, 2000 and
+10000 particles and every turn count up to 3, every instance alive, reads under
+Forest-Ruth at most 1216 ulps of scale in Float64 and 1280 in Float32 over FX1's
+grid (unit O4's: 1216 / 960; 4980.5 / 5411.5 under the constant-only design),
+the review's instance 67 / 88.5 (390 / 452), so the bound is 8192 in both
+(32768 before O4, 8192 / 4096 from O4 to FX1); at order 2 at most 1472 / 1952
+(angle 0.3, `nst` 4, $k_1 = 1$, $K_0$ at the mismatch edge; 1344 / 1536 at $K_0 =
+h$), 8192 in both, where until FX1 it read the curved body's 128 that the
+backends violated on living beams (lead R2-1: 680 / 944 at angle 0.3, `nst` 6,
+$k_1 = 1$, each backend as far from its 256-bit result). The curved body's 128 is
+not reached there, for the floor reason above (263 / 302 on an order-2 twin).
+Beyond the order-2 regime's edges the grid read up to 2944 / 2816
+($|g|\,\mathrm{hstep}^2 = 3$) and 4864 / 4608 (1.2 rad per pass). A skew
+gradient, a skew dipole or a sextupole and beyond stay UNMEASURED at both orders
+(fix unit FXR, lead R2-1; at order 2 since FX1): the full-kick design carries a
+normal sextupole's design terms (unit O4's grid held 114 instances inside the range
+and 4 with $k_2$ 5 and 20 outside it, those reading at most 31 CPU against CUDA,
+one between them, $k_1 = 1$, $k_2 = -10$, 137 in Float32: lead R2-9), but a skew
 content's $p_y$ kick at the station stays in the departure (the design is planar;
 $y$ 112 / 187 ulps of scale from exact on the skew row over three turns), and no
 $k_2$ grid with its survival has been run. The dipole alone keeps the curved
-body's 128 up to 0.07 rad per body step ($|h|$ times $D_1\,\mathrm{hstep}$; every
-such pure dipole within 20 ulps of scale CPU against CUDA on the grid); above it
-the pure dipoles at 1.2 rad per pass read up to 58 / 54 (0.135 rad per body step)
-and 88 / 106 in $z$ (0.405), so they keep the regime's bound, and a normal
-gradient takes it at any strength.
+body's 128 up to 0.07 rad per body step under Forest-Ruth ($|h|$ times
+$D_1\,\mathrm{hstep}$) and 0.05 at order 2 ($|h|\,\mathrm{hstep}/2$), at any
+$K_0$ in the window: every such pure dipole within 35 / 60 and 22 / 51 ulps of
+scale CPU against CUDA (the tiny-turn Float32 ones highest, where the `:exact`
+sector bend reads 2: within 128, not within its four-fold margin); above it
+the pure dipoles read up to 166 / 178 under Forest-Ruth (angle 1, `nst` 8; at
+1.2 rad per pass 58 / 54 and 88 / 106 in $z$) and 272 at order 2 (angle 1,
+`nst` 2), so they keep the regime's bound, and a normal gradient takes it at any
+strength.
 
 ## 6. Fringe fields, as PTC implements them
 
