@@ -4406,6 +4406,61 @@ it runs on (a fused CUDA line compiles once per shape and precision), and give t
   coordinator extended the unit's brief mid-run when the draft's proposal (lazy envelopes) needed a number the brief
   had not asked for.
 
+## A code constant a kernel converts per precision is a parameter of the T instance
+
+The rounding simplification batch's census (2026-12-11, unit U0, record
+[`history/simplification_batch_s1_2026_12_11.md`](history/simplification_batch_s1_2026_12_11.md)) read the per-pass
+need k on Float32 order-4 lines rising with the turns (case L: 9.05, 14.5, 25.7, 31 at 1, 3, 10, 20 turns, against a
+flat 6.35 in Float64), with every stored parameter already rounded through Float32 in the 256-bit reference. The
+cause was a constant the widening could not see: the order-4 kernels form their steps as `T(_FR_D1) * hstep` from the
+Float64 Forest-Ruth constants, so the Float32 arm integrates with rounded coefficients while the reference widens the
+Float64 ones; with the reference's coefficients rounded through Float32 the need fell to 6.35, 5.7, 5.42. A
+coefficient set rounded one by one is a different integrator, and its difference from the exact one grows with every
+pass, not with the arithmetic. **How to apply:** before an exact reference judges a precision T, list every
+`T(<constant>)` the kernel forms from a wider literal (integrator coefficients, `SQRTPI`, `SQRT2`) and decide for each:
+the kernel forms a set that is consistent in T, or the reference rounds it through T and says so; a residual that grows
+linearly with the passes on one precision only is the first sign.
+
+## A survival verdict at compile keeps its own memo
+
+Unit U6 of the same session put the large-step warning on a survival criterion that tracks a probe through the magnet
+and through twins built only to judge it (the `:exact` twin, the remedy's step counts). Forming those twins' designs
+in the shared design memo moved the hit and miss counts plan step 9d's memo testset pins (four failures in
+`only=elements_tracking`); forming them unmemoized doubled a warned magnet's compile. A private memo for the judging
+magnets (`_DK_SURVIVAL_DESIGNS`, selected by a scoped value) kept both: the public memo still means "the designs of
+compiled elements". **How to apply:** an auxiliary computation at compile that builds objects of the same kind as the
+compile's own gets a memo of its own (same lock, same bound), so a pinned count of the public one keeps its meaning.
+
+## Threaded BigFloat code can deadlock in MPFR's constant cache
+
+Unit U2 of the rounding simplification batch's first session (2026-12-11) ran the triage's 256-bit references on 16
+threads; the process went to sleep at 0 % CPU inside the strong beam's 512-bit check and stayed there for hours. MPFR
+keeps process-wide caches of its constants (pi, log 2, ...) that grow under MPFR's own lock when a higher precision first
+asks for them, and the growth reallocates through Julia's allocator, which can start a garbage collection; a thread
+blocked on MPFR's lock never reaches a safepoint, so the collection waits for it and it waits for the lock. The cure is
+to fill the caches at the largest precision the run will use (max(4096, 4p) bits) on one thread before any worker
+starts (`_with_exact_reference`). **How to apply:** any threaded BigFloat computation raises the precision only after
+warming MPFR's constants at that precision on the main thread; a BigFloat run that sleeps at 0 % CPU is this first.
+
+## Small lessons of the rounding simplification batch's first session
+
+- **A generic interface resolves to one procedure: cite the one that runs.** Unit UF read PTC's face map through the
+  generic `FACE`, which resolves to `NEWFACER` (an exact-form map that also moves x and z), not to `FACER`, which the
+  design note cited; the dipole the faces read was the same, the map was not (a row of its own).
+- **A wait loop whose pattern is in its own command line never ends.** `until ! pgrep -f "probes/lattices.jl"; do
+  sleep 15; done` matches the shell running it, so a unit's watchers outlived the unit (stopped by hand). Use a pattern
+  the loop's own text cannot match (`pgrep -f "[p]robes/lattices.jl"`) or wait on a pid.
+- **A Major read in one metric is closed by the census in the next.** R2-14 (plan step 9d's `:exact` body with a
+  gradient, 66 to 8660 ulps at 3 turns) read 0 of 35 B in the element-boundary scale on both arms, the CUDA arm's
+  distance included for the first time: the earlier lesson's "re-read every witness under a new metric" bought a unit
+  of work (U5's rewrite) back.
+- **A stopping rule relative to the sum never holds when the sum is zero.** The 256-bit w(z)'s Dawson form stopped
+  when a term fell below 2^-(p+20) |sum|; at z = 0 every term and the sum are 0, so `<` never held and the validation
+  script sat in the loop for 21 minutes. A relative test needs an absolute floor or an exact-zero exit.
+- **A probe of 16 particles loses none.** The census verified every reference on 16 particles; the composed line loses
+  895 of 2000 to its aperture, and the first BigFloat w(z) threw on the lost particles' NaN. A check of a route's
+  arithmetic runs at least once on a beam that loses particles.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
