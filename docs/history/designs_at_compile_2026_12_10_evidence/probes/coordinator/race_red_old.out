@@ -1,0 +1,47 @@
+Precompiling packages...
+  33023.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+Precompiling packages...
+   9293.1 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+┌ Info: the run artifact's lock names a writer that is not live (its last writer was cancelled and released the lock as it exited (/tmp/claude-octopus-s9d/CO/tmp/jl_0BoqLq/hook.h5.lock.cancelled)), so as far as the lock can tell the file is not being written: it holds the rows its writer flushed, valid through each group's rows_valid_through_turn cursor
+│   path = "/tmp/claude-octopus-s9d/CO/tmp/jl_0BoqLq/hook.h5"
+│   writer = "host=acnlinj4.pbn.bnl.gov pid=1552116 since=2026-12-10T23:32:11-0500 task=prepare_run_artifact! start=3089054673 boot=c8590222-082a-4187-8273-6413432103b0 job=none heartbeat=60 pidns=pid:[4026531836] ended=2026-12-10T23:32:11-0500 exit_code=3"
+└   verdict = :cancelled
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields (artifact_observers.jl) ===
+no watcher for a save's lock nor under the multi-process policy (FX2, R2-6): Test Failed at artifact_observers.jl[Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields]:450
+  Expression: started() == [pW * ".lock"] && occursin(r" heartbeat=1( |$)", artW.lock_line)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#301#302"{String, var"#dead_pid#218", Tuple{ElementSpec{:drift}}, Phase6DRep{Vector{Float64}}, var"#started#300"{String}, String})()
+   @ Main ./artifact_observers.jl[Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields]:450
+no watcher for a save's lock nor under the multi-process policy (FX2, R2-6): Test Failed at artifact_observers.jl[Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields]:491
+  Expression: started() == [pW * ".lock", pQ * ".lock"]
+   Evaluated: ["/tmp/claude-octopus-s9d/CO/tmp/jl_0BoqLq/spied.h5.lock"] == ["/tmp/claude-octopus-s9d/CO/tmp/jl_0BoqLq/spied.h5.lock", "/tmp/claude-octopus-s9d/CO/tmp/jl_0BoqLq/divided_switch.h5.lock"]
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#301#302"{String, var"#dead_pid#218", Tuple{ElementSpec{:drift}}, Phase6DRep{Vector{Float64}}, var"#started#300"{String}, String})()
+   @ Main ./artifact_observers.jl[Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields]:491
+    lock heartbeat A/B (4096 particles, 1500 turns, arms interleaved ABBA, medians of four): per-turn 1225.6 us with the watcher, 1244.3 us without; each arm 1308.3, 1204.2, 1298.7, 1143.0, 1065.3, 1284.5, 1169.8, 1346.4 us in run order
+Test Summary:                                                                                                                                                                                                           | Pass  Fail  Total     Time
+Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields |  193     2    195  1m30.3s
+  the line carries start, boot, job and heartbeat after the old fields; a live holder is refused as alive                                                                                                               |    9            9    10.0s
+  dead on this host: a gone pid, a reused pid and a reboot are taken over with a warning; a live pid and an older line are refused                                                                                      |   17           17     2.1s
+  dead here only when confirmed (FX2, R2-1): another pid namespace, a line without one, a same-named machine and a hidden pid are refused with their evidence                                                           |   31           31     0.9s
+  another host: a fresh heartbeat is live, an old one probably stale and never removed, no heartbeat not aged                                                                                                           |    7            7     0.1s
+  the readers (F-60): beside a missing or non-HDF5 file the open's own error propagates whatever the verdict; an HDF5 file under a live or unjudged lock keeps the retry                                                |   55           55     1.4s
+  the cancelled release is recorded by the next writer whose prepare succeeds, and by a memory artifact's save as a warning                                                                                             |   18           18     2.4s
+  the exit hook, called in this process: the cancelled release, the watcher stopped, a save's temporary file removed, a stranger's lock left                                                                            |   16           16     0.5s
+  a takeover guard left behind (FX2, R2-5): a dead one is removed with a warning, a live one waited on; while held it is in the exit hook's table                                                                       |   13           13     4.9s
+  no watcher for a save's lock nor under the multi-process policy (FX2, R2-6)                                                                                                                                           |   14     2     16     4.7s
+  the heartbeat: refreshed through a turn that never yields, never on a stranger's lock, gone within a period of its holder                                                                                             |    9            9     6.2s
+  bitwise and timing: the same run with the watcher refreshing every second and with none                                                                                                                               |    3            3    29.6s
+RNG of the outermost testset: Xoshiro(0x3f3b1387d1813469, 0x82288c2a8bde3772, 0x6949f61da57c3e13, 0x37c9ad0cb9b639aa, 0x5aaa41f4c484a4c4)
+!!! block failed: Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields -- Some tests did not pass: 193 passed, 2 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields

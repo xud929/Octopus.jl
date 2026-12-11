@@ -7,8 +7,8 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 ## 1. State, and how to verify it
 
 - **Branch:** `main`, level with `origin/main` at the commit carrying this file, pushed on the owner's word given at the
-  session's interview (after the batch's green full gate on `3de191f` and the fast lane on the commit carrying this
-  file). Check: `git status -sb` shows `## main...origin/main` with nothing ahead or behind (fetch first; the tool
+  session's interview (after the batch's green full gate on the commit carrying this file, the batch's final tree; the
+  fast lane on the record's first commit `2301dd1` was red on a racing test check, fixed in this commit). Check: `git status -sb` shows `## main...origin/main` with nothing ahead or behind (fetch first; the tool
   shell needs an ssh-agent socket, see the session notes).
 - **The last commits:** the commit carrying this file (the record, the evidence, the ledger, the lessons, the policy's
   "as landed" text, this handoff), `3de191f` (the evidence), `005b9ba` (the fingerprint table re-recorded), `6f0b505`, `c7c1ea3`, `32da0ed` (fix
@@ -35,8 +35,10 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
   R2-1); the review's two passes and two addenda.
 - **Gates:** the full gate in its parallel form, CUDA active on a GPU free of other jobs, green on `3de191f` (28 workers `ok`,
   872 testset units each once, 180,423 passes, 0 failed or errored, 0 skipped, 1 standing broken mark, 32.4 min; the
-  record's section 6). The commit carrying this file is markdown-only: the fast lane ran on its own tree before the
-  push (log `result/step9d_2026_12_10/gates/fast_lane_<that commit>.log`).
+  record's section 6); the fast lane on the record's first commit `2301dd1` red on one racing check of the run
+  artifact's heartbeat testset (the spy's log read before the child wrote it), fixed by the commit carrying this file,
+  whose tree is the batch's final one: the full gate ran on it before the push (log
+  `result/step9d_2026_12_10/gates/full_gate_<that commit>.log`), and a red gate would have stopped the push.
 - **Owed:** CI's run of the push, read and recorded; the owner's answers below.
 
 ## 3. The next task

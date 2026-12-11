@@ -1,0 +1,10 @@
+┌ Info: the run artifact's lock names a writer that is not live (its last writer was cancelled and released the lock as it exited (/tmp/claude-octopus-s9d/CO/tmp/jl_AVg8oM/hook.h5.lock.cancelled)), so as far as the lock can tell the file is not being written: it holds the rows its writer flushed, valid through each group's rows_valid_through_turn cursor
+│   path = "/tmp/claude-octopus-s9d/CO/tmp/jl_AVg8oM/hook.h5"
+│   writer = "host=acnlinj4.pbn.bnl.gov pid=1554958 since=2026-12-10T23:37:40-0500 task=prepare_run_artifact! start=3089092320 boot=c8590222-082a-4187-8273-6413432103b0 job=none heartbeat=60 pidns=pid:[4026531836] ended=2026-12-10T23:37:40-0500 exit_code=3"
+└   verdict = :cancelled
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields (artifact_observers.jl) ===
+    lock heartbeat A/B (4096 particles, 1500 turns, arms interleaved ABBA, medians of four): per-turn 1165.4 us with the watcher, 1080.9 us without; each arm 1087.6, 1054.6, 1063.5, 1096.5, 1234.3, 1288.6, 1098.4, 1331.8 us in run order
+Test Summary:                                                                                                                                                                                                           | Pass  Total     Time
+Run artifact lock layers in one process: the line, one verdict for writers and readers, a dead holder taken over, another host reported, the cancelled release recorded, the heartbeat through a turn that never yields |  195    195  1m31.0s
+=== extracted run finished; failed blocks: 0 ===

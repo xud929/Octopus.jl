@@ -264,6 +264,21 @@ markdown-only: the fast lane ran on its own tree before the push, and a red fast
 (log `result/step9d_2026_12_10/gates/fast_lane_<that commit>.log`). The AVX2 arm: the push's CI run stands in for it
 (the reviewer ran the touched testsets under `-C haswell` green on `812b008`).
 
+**The fast lane on `2301dd1` (this record's first commit): red** (30.8 min, 28 workers, one failed): `artifact_observers.jl`
+in "Run artifact lock layers in one process ... the heartbeat through a turn that never yields", at its subtestset "no
+watcher for a save's lock nor under the multi-process policy" (plan step 9's, untouched by this batch): the control
+read the spy `sh`'s log of watcher starts EMPTY right after `prepare_run_artifact!` while the next check's
+`process_running(watcher)` was green; the file's 31 later units were unrun (the exactly-once violations). The full gate
+had passed the same check 33 minutes before on a tree that differs only in markdown. The cause: the spy logs a start
+from the child after the spawn has returned, so under eight workers' load the read can come first; and for the second
+positive read, a one-turn run's watcher is killed at its release, so its spy can be killed before it logs. Fixed in
+the commit after this record (`test/suite/artifact_observers.jl`): a positive read waits, bounded, until as many starts
+are logged as it expects (`started_n`), and the one-turn run is held open during its turn until the spy has logged
+(`_SpyStartsWait`, a test observer); a wrong or an extra start still fails. Forced with a 1 s delay in the spy, the old
+test fails at exactly those two reads (`probes/coordinator/race_red_old.out`), the fixed one passes 195 of 195
+(`race_green_fix2.out`). The full gate ran on that commit, the batch's final tree, before the push (log
+`result/step9d_2026_12_10/gates/full_gate_<that commit>.log`); a red gate would have stopped the push.
+
 ## 7. Questions for the owner (the next handoff asks them)
 
 1. **The large-step warning's trigger** (`todo.md` row "The large-step warning's trigger is the rounding class's design

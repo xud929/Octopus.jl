@@ -4335,6 +4335,11 @@ Hessian and at the regime ties, not only on the gradient.
   them"): unit SD replaced `_dk_dipole(elem)` by `_dk_dipole(kn, psi)` while the coordinator's warning, written on the
   base beside it, called the old method; a grep of the helpers both commits use, at integration, caught it before any
   run.
+- **A log a spawned child writes is read after the child writes it, not after the spawn returns.** The heartbeat
+  testset's spy `sh` logs each watcher start from the child; the fast lane under eight workers read the log empty right
+  after the spawn (a flake the full gate had passed 33 minutes before), and a one-turn run's watcher can be killed at its
+  release before its spy logs. A positive read waits, bounded, for the count it expects, and a short-lived child is held
+  alive until it has written; forcing the race (a delay in the spy) is the red check.
 - **The extracted runner does not load ForwardDiff.** A block that differentiates errors extracted on every tree; load
   it from a scratch environment through `LOAD_PATH` (`push!(LOAD_PATH, <env>); using ForwardDiff`) before including
   `test/run_extracted_testsets.jl`.

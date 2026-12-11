@@ -2717,6 +2717,19 @@ function Octopus.observe!(o::_LockHeartbeatPeek, ctx::Octopus.TrackingContext, r
     push!(o.seen, (running=running, line=line, before=Float64(old), after=mtime(lockfile), spun=time() - t0, s=s))
     return nothing
 end
+# An observer that holds its turn, bounded, until the spy `sh` of the heartbeat
+# testset has logged `n` watcher starts: a watcher started for a one-turn run is
+# killed at its release, and under load its spy can be killed before it logs
+# (plan step 9d's fast lane on 2301dd1 read the log too early once), so the run is
+# held open while the watcher lives, and the check after it reads a settled log.
+struct _SpyStartsWait <: Octopus.AbstractBeamObserver
+    starts::String
+    n::Int
+end
+function Octopus.observe!(o::_SpyStartsWait, ctx::Octopus.TrackingContext, rep)
+    timedwait(() -> (isfile(o.starts) ? length(readlines(o.starts)) : 0) >= o.n, 30.0; pollint = 0.01)
+    return nothing
+end
 # A logger that hands every warning to `on(message, kwargs)` the moment it is
 # logged, inside the code that logs it: the lock's guard test runs the exit
 # hook from there, as a SIGTERM landing at that point would (FX2, R2-5).
@@ -3168,6 +3181,11 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
             write(joinpath(spydir, "sh"), "#!$(realsh)\nprintf '%s\\n' \"\$4\" >> '$(starts)'\nexec '$(realsh)' \"\$@\"\n")
             chmod(joinpath(spydir, "sh"), 0o755)
             started() = isfile(starts) ? readlines(starts) : String[]
+            # The spy logs a start from the child, after the spawn has returned: under load the read can come first
+            # (plan step 9d's fast lane on 2301dd1, eight workers: the control read no start while its watcher ran,
+            # the next check's `process_running` green). A positive read waits, bounded, until as many starts are
+            # logged as it expects, then compares, so a wrong or an extra start still fails it.
+            started_n(n) = (timedwait(() -> length(started()) >= n, 30.0; pollint = 0.01); started())
             period0 = Octopus._RA_HEARTBEAT_PERIOD[]
             try
                 Octopus._RA_HEARTBEAT_PERIOD[] = 1
@@ -3177,7 +3195,7 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
                     pW = joinpath(dir, "spied.h5")
                     artW = RunArtifact(pW)
                     Octopus.prepare_run_artifact!(artW, String[], 0, 1)
-                    @test started() == [pW * ".lock"] && occursin(r" heartbeat=1( |$)", artW.lock_line)
+                    @test started_n(1) == [pW * ".lock"] && occursin(r" heartbeat=1( |$)", artW.lock_line)
                     @test process_running(Octopus._ra_held_entry(pW, artW.lock_line).watcher)
                     Octopus.finalize_run_artifact!(artW)
                     # A save: none.
@@ -3216,9 +3234,9 @@ Base.CoreLogging.handle_message(h::_LockWarnHook, level, message, _module, group
                         pQ = joinpath(dir, "divided_switch.h5")
                         artQ = RunArtifact(pQ)
                         pq = _LockHeartbeatPeek(artQ, 0, 0.0, Any[])
-                        execute!(TrackingTask((drift..., ScheduledObserver(pq)); policy=MultiProcessExecutionPolicy(threads=1),
-                                              artifact=artQ), rep; turns=1)
-                        @test started() == [pW * ".lock", pQ * ".lock"]
+                        execute!(TrackingTask((drift..., ScheduledObserver(pq), ScheduledObserver(_SpyStartsWait(starts, 2)));
+                                              policy=MultiProcessExecutionPolicy(threads=1), artifact=artQ), rep; turns=1)
+                        @test started_n(2) == [pW * ".lock", pQ * ".lock"]
                         @test only(pq.seen).running && occursin(" heartbeat=1 ", only(pq.seen).line)
                         t0 = time()
                         while !isempty(watchers_of(pQ * ".lock")) && time() - t0 < 10
