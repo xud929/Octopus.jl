@@ -966,6 +966,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/design_signals_2026_12_10_evidence -->
 <!-- indexed-wholesale: history/designs_at_compile_2026_12_10_evidence -->
 <!-- indexed-wholesale: history/simplification_note_2026_12_11_evidence -->
+<!-- indexed-wholesale: history/simplification_batch_s1_2026_12_11_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
