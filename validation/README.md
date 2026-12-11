@@ -622,6 +622,27 @@ envX 1: category A for all six (B before). The same rewrite moved z of every str
 component and of every straight-frame or `h != b0` bend toward exact by 50 to 1400 ulps of scale (the fingerprint's
 `quad_b0_nst4_o4`: 999 -> 6.3 in Float64), instances no triage row had run.
 
+## The 256-bit Faddeeva Function
+
+`faddeeva_bigfloat.jl` checks `faddeeva_w(::Complex{BigFloat})` (src/math/SpecialMath.jl), the strong beam's exact
+route since 2026-12-11 (`docs/design/rounding_simplification.md`, section 3; the rounding simplification batch, unit
+U2): (a) at 256 bits on unit M's 2508-point grid (x, y in [0, 14]) against Taylor's series at 1024 bits, per form;
+(b) on both sides of every switch (|z| = sqrt((p + 30) ln 2), y |z| = 30, the real and imaginary axes, the lower half
+plane) at 256 and 512 bits against the series at 1024 and 2048 bits; (c) the cost of one call at 256 bits against
+unit M's probe `w_big` (Taylor's series below the asymptotic radius). It prints "FADDEEVA BIGFLOAT CHECK PASSED" when
+(a) is within 2^-255 and (b) within 2^-(p - 1), and exits 1 otherwise.
+
+    julia --project=. validation/faddeeva_bigfloat.jl
+
+Measured 2026-12-11 (unit U2, tree b6dff43's source, one core of NUMA node 0, 71 s; the output is
+`docs/history/simplification_batch_s1_2026_12_11_evidence/U2/out/faddeeva_bigfloat.out`): (a) the asymptotic form on
+499 points within 2^-256.2, the continued fraction on 1158 within 2^-256.1, the Dawson form on 851 within 2^-256.1;
+(b) 2^-256.4 at 256 bits and 2^-512.4 at 512 over 40 points each; (c) 0.1 to 1.4 ms per call on the Dawson form, 0.4
+to 0.8 ms on the continued fraction, 1.4 to 2.8 times and 2.8 to 11 times faster than `w_big` there, the asymptotic
+series unchanged. On the strong beams' references (`U2/out/wcost.out`, 2000 particles, 3 turns, eight threads):
+round at IP with 3 slices 6.1 s against 16.4 s, the 110 x 12 um elliptic beam 1.1 s against 1.5 s, round at IP with
+alpha 1.6 s against 9.2 s. The first run of this script found the Dawson form looping at z = 0 (fixed in b6dff43).
+
 ## Tracking Backend Consistency
 
 `tracking_backend_consistency.jl` runs `ElementTrackingBackendConsistencyContract`

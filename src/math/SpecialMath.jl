@@ -48,10 +48,10 @@ Four forms, chosen on `z = x + iy`, `r = |z|`:
 The result is rounded to `p` bits. Accuracy: within `2^-256` relative of a
 1024-bit evaluation of Taylor's series on unit M's 2508-point grid
 (`x, y` in `[0, 14]`) and across every switch, at 256 and 512 bits
-(`validation/faddeeva_bigfloat.jl`, the numbers in its header; the suite's
+(`validation/faddeeva_bigfloat.jl`, its numbers in validation/README.md; the suite's
 "The 256-bit Faddeeva function" testset holds a point of each form and each
-switch). Cost at 256 bits: about 0.1 to 1.7 ms near the real axis and 0.4
-to 0.7 ms on the continued fraction, against `w_big`'s 0.14 to 4.0 ms
+switch). Cost at 256 bits: 0.1 to 1.4 ms on the Dawson form and 0.4
+to 0.8 ms on the continued fraction (measured 2026-12-11), against `w_big`'s 0.14 to 4.0 ms
 (the validation script measures both).
 
 What this method does NOT make exact (the floors of the strong beam's

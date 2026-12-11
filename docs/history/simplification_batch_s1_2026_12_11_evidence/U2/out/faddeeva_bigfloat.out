@@ -1,0 +1,42 @@
+# cmd: numactl --physcpubind=28 --membind=0 jl-U2 --project=. validation/faddeeva_bigfloat.jl (af36b2b + the z = 0 stopping-rule fix); start Fri Dec 11 01:11:01 PM EST 2026
+FADDEEVA BIGFLOAT CHECK, Julia 1.12.4, source included
+
+== (a) 256 bits on unit M's 2508-point grid, against Taylor's series at 1024 bits ==
+  asymptotic            499 points  max relative difference 7.651e-78 = 2^-256.2 at z = (12.000, 8.297)
+  continued_fraction   1158 points  max relative difference 8.069e-78 = 2^-256.1 at z = (3.250, 7.585)
+  dawson                851 points  max relative difference 8.254e-78 = 2^-256.1 at z = (8.750, 0.100)
+  points: 2508
+
+== (b) across every switch, at 256 and 512 bits ==
+  p = 256 (reference 1024 bits): 40 points, max relative difference 6.390e-78 = 2^-256.4, |z| = R_A - 1e-9, arg 0.3 [continued_fraction] at (13.45092381907251, 4.160858327976641)
+  p = 512 (reference 2048 bits): 40 points, max relative difference 5.832e-155 = 2^-512.4, lower half plane [lower] at (0.3, -0.2)
+
+== (c) cost of one call at 256 bits, microseconds (median of 5 after a warm-up) ==
+  point                 form                 this method   unit M's w_big   ratio
+  (    0.10,   0.05)   dawson                     95.1            149.0     1.57
+  (    1.00,   0.50)   dawson                    274.1            436.2     1.59
+  (    3.00,   1.00)   dawson                    454.7            837.0     1.84
+  (    5.00,   0.00)   dawson                    317.6            834.0     2.63
+  (    5.00,   2.00)   dawson                    690.5           1312.8     1.90
+  (    4.00,   4.00)   dawson                    743.0           1065.3     1.43
+  (    2.00,   5.00)   dawson                    925.0           1316.8     1.42
+  (    8.00,   0.10)   dawson                    740.5           1722.7     2.33
+  (    8.00,   3.00)   dawson                    827.3           1702.2     2.06
+  (    8.00,   8.00)   continued_fraction        637.3           2678.6     4.20
+  (    3.00,   8.00)   continued_fraction        789.2           2181.8     2.76
+  (   10.00,   0.50)   dawson                    978.3           2714.6     2.77
+  (   10.00,   5.00)   continued_fraction        798.9           3287.7     4.12
+  (   12.00,   0.10)   dawson                   1440.5           4422.2     3.07
+  (   12.00,   3.00)   continued_fraction        652.0           3167.8     4.86
+  (   10.00,   8.00)   continued_fraction        434.7           3236.8     7.45
+  (    6.00,  12.00)   continued_fraction        385.6           3526.6     9.15
+  (   13.90,   0.50)   dawson                   1073.3           4949.1     4.61
+  (   13.00,   5.00)   continued_fraction        557.1           4996.2     8.97
+  (   10.00,   9.90)   continued_fraction        488.8           5055.4    10.34
+  (    1.00,  13.90)   continued_fraction        461.2           5061.8    10.97
+  (   20.00,   5.00)   asymptotic                238.2            235.4     0.99
+  ( 1000.00,  10.00)   asymptotic                 56.1             49.2     0.88
+  (1000000.00,   1.00)   asymptotic                 25.8             24.9     0.96
+
+FADDEEVA BIGFLOAT CHECK PASSED
+# exit 0 end Fri Dec 11 01:12:12 PM EST 2026
