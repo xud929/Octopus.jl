@@ -1,6 +1,7 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-10 by the session that carried out plan step 9d, the designs formed at
+**Status: approved** (2026-12-11, every recommendation taken but the large-step warning's trigger, which becomes a
+survival criterion; section 8). Written 2026-12-10 by the session that carried out plan step 9d, the designs formed at
 compile ([record](history/designs_at_compile_2026_12_10.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -101,5 +102,23 @@ together in one interview (the record's section 7 has the numbers):
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved 2026-12-11** at the interview of the session that writes the simplification batch's design note, in one
+interview. The state of section 1 verified first, with no difference: `main` level with `origin/main` at `634d7d3`
+(fetched), the tree clean, the worktrees the main checkout and `paper-cpc`, no job of the session's, no process on the
+GPU. CI run 524 (id 48718885255, `634d7d3`) was still running at the interview (six shards, 21 min in); it came back
+**green** (six shards and the join, 65 min 21 s; `mpi.jl` 61.3 min against 46.7 in run 523, an observation in
+`todo.md`), recorded in the ledger archive's CI table.
+The setup as recommended in section 4: the coordinator in this session, the note's author a
+subagent at max effort, one measuring unit in an agent worktree (the 256-bit routes, the note's "Needs"), one reviewer
+at xhigh; the measuring probes committed as evidence, so the session owes the full gate, CUDA active. The owner's
+answers to section 6:
+
+1. **The large-step warning's trigger:** a **survival criterion** with its grid (not q): the note designs it, judged
+   against the `:exact` twin, and the simplification batch implements it.
+2. **The faces' dipole when b0 and a kick dipole are both set:** **b0 + kn[1]** (PTC's total `bn(1)`), confirmed
+   against PTC's source before it lands, the `:exact` and `:drift_kick` twins then equal as the docstring says.
+3. **The simplification batch's scope:** **all three in**: the `:exact` body's class off the curvature with a gradient
+   (Major), the class point of strong long magnets, and a survival check in both planes for every lattice-magnet class.
+4. **The formation's residual cost:** **accepted**, documented with its numbers (the row closes).
+5. **The push:** once the session's gate is green on its final tree, push without asking again; a red gate stops it.
+6. **The Perlmutter harness:** not yet run; its row stays open, carried.
