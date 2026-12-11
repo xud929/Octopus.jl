@@ -3056,9 +3056,12 @@ function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,
     # whatever dipole field error its kick has (R2-3: 6922bcf warned on kn[1] = 1e-6); a dipole split between the
     # exact map and the kick by its uncarried part (R2-11: b0 = 0.55 h, K0 = 0.45 h at 1.2 rad in one step, q 0.35,
     # lost at 3 passes where the `:exact` twin lives; 19e564e's |K0| >= |h|/2 had silenced it).
-    hp, b0p = Float64(_primal(real(op.h))), Float64(_primal(real(op.b0)))
-    hstep = Float64(_primal(real(abs(op.L)))) / op.nst
-    q = abs(Float64(_primal(real(_dk_kick_design_gradient(op))))) * abs(hp - b0p) * hstep^3
+    # Formed in the element's own type, in `_dk_design_term`'s order of operations (`b0 = 0`: the same rounding), so
+    # the warning and the class read one q at the edge (fix unit FX1: computed in Float64 from a Float32 row's values,
+    # q read 0.2500025 where the class read the row inside).
+    b0p = Float64(_primal(real(op.b0)))
+    hstep = abs(real(op.L)) / op.nst
+    q = Float64(_primal(abs(_dk_kick_design_gradient(op)) * abs(real(op.h) - real(op.b0)) * hstep^3))
     edge = _ROUNDING_EDGE_DK_DESIGN_TERM
     q > edge || return nothing
     nst = op.nst
