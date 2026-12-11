@@ -3079,9 +3079,43 @@ element in BigFloat draws the arm's numbers widened exactly and the draw
 preflight lets the BigFloat line through. Never set by hand: outside this
 scope a BigFloat draw is refused by name. The CPU route's worker tasks are
 spawned inside the scope and inherit it.
+
+Before `f` runs, MPFR's constant caches are filled on this task at
+`max(4096, 4 precision(BigFloat))` bits (`_warm_mpfr_constant_caches`), so no
+worker grows one inside the reference. MPFR keeps one cache per constant
+(pi, log 2, Euler's, Catalan's) behind a process-wide lock, and growing it
+(a request above the cached precision: the 512-bit check after a 256-bit
+run, the w(z) forms' working precisions) reallocates through Julia's
+allocator while holding that lock; when the allocation triggers a garbage
+collection, the threads blocked on the lock never reach a safepoint and the
+process deadlocks with every thread asleep. Found 2026-12-11 by the rounding
+triage's full run at 16 threads on af36b2b (the strong beam's 512-bit check,
+two workers in `mpfr_cache` under `expm1`, the rest waiting for the GC; the
+backtrace in the unit's report).
 """
-_with_exact_reference(f, ::Type{T}) where {T<:Union{Float32,Float64}} =
-    Base.ScopedValues.with(f, _DRAW_SHADOW => T)
+function _with_exact_reference(f, ::Type{T}) where {T<:Union{Float32,Float64}}
+    _warm_mpfr_constant_caches(max(4096, 4 * precision(BigFloat)))
+    return Base.ScopedValues.with(f, _DRAW_SHADOW => T)
+end
+
+"""
+    _warm_mpfr_constant_caches(bits) -> nothing
+
+Fill MPFR's process-wide constant caches (pi, log 2, Euler's and Catalan's
+constants; `exp`, `log`, `expm1` and the trigonometric functions read them) at
+`bits` bits on the calling task: a later request at or below `bits` only
+reads the caches, so no thread reallocates one under MPFR's lock
+(`_with_exact_reference` says why that deadlocks). Called at every entry
+rather than remembered, since a cache already that wide is only read
+(microseconds) and MPFR may free its caches.
+"""
+function _warm_mpfr_constant_caches(bits::Integer)
+    setprecision(BigFloat, bits) do
+        BigFloat(pi); BigFloat(MathConstants.eulergamma); BigFloat(MathConstants.catalan)
+        exp(BigFloat(1)); log(BigFloat(3)); expm1(BigFloat(1) / 3)
+    end
+    return nothing
+end
 
 """
     _cross_backend_exact_reference(element, T; label=nothing) -> element in BigFloat

@@ -1,0 +1,461 @@
+# the rounding triage's full run on af36b2b (run_triage_full.sh, 16 threads), stuck at its 7th instance (gaussian_strong_beam, Float64, the 512-bit check of verify_reference!) for 14 minutes at 0 % CPU; its backtraces on SIGUSR1 (kill -USR1), 2026-12-11 13:13; the process killed after
+# cmd: OCTOPUS_TRIAGE_OUT=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s1_2026_12_11/U2/triage_full OCTOPUS_REQUIRE_GPU_CONTRACT=1 numactl --cpunodebind=0 --membind=0 jl-U2 --project=. --threads=16 validation/rounding_triage.jl (tree 3962dce + U2's uncommitted diff); start Fri Dec 11 12:57:07 PM EST 2026
+ROUNDING TRIAGE mode=full N=2000 N_LONG=400 members=8 bits=256 threads=16 gpu=NVIDIA RTX 4500 Ada Generation source=included rng=(seed = 0x00000000075bcd15, method = :philox)
+constants: C_A=64.0 X_C=1024.0 REL_D=0.1 T1_WINDOW=16.0 T1_FLOOR=8.0 GROWTH=4.0; classifier self-test passed (A, B, C, D, E, F and a one-sided F)
+instances: 266 (kind 35, new example 15, regime 194, backlog 22)
+  1 aperture                                                       Float64 t=3 bound=0 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x T1=1 -> A  (44.2 s)
+  1 aperture                                                       Float32 t=3 bound=0 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x T1=1 -> A  (10.2 s)
+  2 chromaticity_kick                                              Float64 t=3 bound=16 cpu=2.83 x gpu=2.83 x cc=3 px envT=2 x envX=1.1 px T1=1 -> A  (7.3 s)
+  2 chromaticity_kick                                              Float32 t=3 bound=16 cpu=2.9 y gpu=2.9 y cc=3 px envT=3 px envX=1.1 px T1=1 -> A  (4.3 s)
+  3 corrector                                                      Float64 t=3 bound=64 cpu=4.39 z gpu=4.39 z cc=3 x envT=3 x envX=1 z T1=1 -> A  (6.0 s)
+  3 corrector                                                      Float32 t=3 bound=16 cpu=3.53 z gpu=3.53 z cc=3 x envT=3 y envX=1 z T1=1 -> A  (4.0 s)
+  4 crab_cavity                                                    Float64 t=3 bound=128 cpu=4.79 z gpu=4.79 z cc=6 x envT=4 x envX=1.01 pz T1=1 -> A  (6.9 s)
+  4 crab_cavity                                                    Float32 t=3 bound=32 cpu=3.93 x gpu=3.96 x cc=6 x envT=5 x envX=1.01 pz T1=1 -> A  (5.8 s)
+  5 crab_dispersion                                                Float64 t=3 bound=8 cpu=1.77 x gpu=1.49 pz cc=2 x envT=3 x envX=1.23 x T1=1 -> A  (6.7 s)
+  5 crab_dispersion                                                Float32 t=3 bound=16 cpu=1.93 x gpu=1.5 pz cc=3 pz envT=3 x envX=1.23 x T1=1 -> A  (3.7 s)
+  6 drift                                                          Float64 t=3 bound=8 cpu=1.73 y gpu=1.73 y cc=0 x envT=4 y envX=1.19 y T1=1 -> A  (6.4 s)
+  6 drift                                                          Float32 t=3 bound=4 cpu=1.65 y gpu=1.65 y cc=0 x envT=4 y envX=1.19 y T1=1 -> A  (5.1 s)
+
+======================================================================================
+Information request received. A stacktrace will print followed by a 1.0 second profile
+======================================================================================
+
+cmd: /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 1927797 running 32 of 33
+
+signal (10): User defined signal 1
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268 [inlined]
+jl_set_gc_and_wait at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:247
+segv_handler at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/signals-unix.c:413 [inlined]
+segv_handler at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/signals-unix.c:399
+__GI___sigaction at /lib64/libc.so.6 (unknown line)
+multiq_check_empty at ./partr.jl:230
+jfptr_multiq_check_empty_34428.1 at /cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so (unknown line)
+check_empty at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/scheduler.c:320 [inlined]
+ijl_task_get_next at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/scheduler.c:377
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+#wait#398 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+take! at /home/cfsd/dxu/.julia/packages/CUDACore/9QPrM/lib/cudadrv/synchronization.jl:53
+synchronization_worker at /home/cfsd/dxu/.julia/packages/CUDACore/9QPrM/lib/cudadrv/synchronization.jl:119
+unknown function (ip: 0x7f137c546b1f) at (unknown file)
+unknown function (ip: 0x7f144e7ff63f) at (unknown file)
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+arg_tuple at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/builtins.c:940
+get at ./dict.jl:1004
+get at ./dict.jl:990 [inlined]
+get at ./scopedvalues.jl:0 [inlined]
+_precision_with_base_2 at ./mpfr.jl:1052 [inlined]
+BigFloat at ./mpfr.jl:153
++ at ./mpfr.jl:578
++ at ./operators.jl:642 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1428 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+arg_tuple at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/builtins.c:940
+get at ./dict.jl:1004
+get at ./dict.jl:990 [inlined]
+get at ./scopedvalues.jl:0 [inlined]
+_precision_with_base_2 at ./mpfr.jl:1052 [inlined]
+BigFloat at ./mpfr.jl:153
++ at ./mpfr.jl:578
++ at ./operators.jl:642 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1428 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+ijl_box_int64 at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/datatype.c:1527
+ijl_get_nth_field at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/datatype.c:1838
+ijl_get_nth_field_checked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/datatype.c:1854
+getindex at ./tuple.jl:33 [inlined]
+only at ./iterators.jl:1569 [inlined]
+get at ./dict.jl:992 [inlined]
+get at ./scopedvalues.jl:161 [inlined]
+_precision_with_base_2 at ./mpfr.jl:1052 [inlined]
+BigFloat at ./mpfr.jl:153
++ at ./mpfr.jl:578
++ at ./operators.jl:642 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1428 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_gc_wait_for_the_world at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:155
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3445
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+jl_alloc_genericmemory_unchecked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/genericmemory.c:41
+GenericMemory at ./boot.jl:588 [inlined]
+_ at ./mpfr.jl:157 [inlined]
+BigFloat at ./mpfr.jl:153
++ at ./mpfr.jl:578
++ at ./operators.jl:642 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1428 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+__pthread_rwlock_wrlock at /lib64/libc.so.6 (unknown line)
+mpfr_cache at /workspace/srcdir/mpfr-4.2.2/src/cache.c:76
+mpfr_exp_2 at /workspace/srcdir/mpfr-4.2.2/src/exp_2.c:186
+mpfr_exp at /workspace/srcdir/mpfr-4.2.2/src/exp.c:179
+mpfr_expm1 at /workspace/srcdir/mpfr-4.2.2/src/expm1.c:133
+expm1 at ./mpfr.jl:821
+_round_gaussian_force_scale at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1792 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:2160 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:2213 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1709 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1696 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1495
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1439 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+ijl_box_int64 at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/datatype.c:1527
+ijl_get_nth_field at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/datatype.c:1838
+ijl_get_nth_field_checked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/datatype.c:1854
+getindex at ./tuple.jl:33 [inlined]
+only at ./iterators.jl:1569 [inlined]
+get at ./dict.jl:992 [inlined]
+get at ./scopedvalues.jl:161 [inlined]
+_precision_with_base_2 at ./mpfr.jl:1052 [inlined]
+BigFloat at ./mpfr.jl:153
++ at ./mpfr.jl:578
++ at ./operators.jl:642 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1428 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+__pthread_rwlock_wrlock at /lib64/libc.so.6 (unknown line)
+mpfr_cache at /workspace/srcdir/mpfr-4.2.2/src/cache.c:76
+mpfr_exp_2 at /workspace/srcdir/mpfr-4.2.2/src/exp_2.c:186
+mpfr_exp at /workspace/srcdir/mpfr-4.2.2/src/exp.c:179
+mpfr_expm1 at /workspace/srcdir/mpfr-4.2.2/src/expm1.c:133
+expm1 at ./mpfr.jl:821
+_round_gaussian_force_scale at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1792 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:2160 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:2213 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1709 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1696 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1495
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1439 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+arg_tuple at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/builtins.c:940
+get at ./dict.jl:1004
+get at ./dict.jl:990 [inlined]
+get at ./scopedvalues.jl:0 [inlined]
+_precision_with_base_2 at ./mpfr.jl:1052 [inlined]
+BigFloat at ./mpfr.jl:153
++ at ./mpfr.jl:578
++ at ./operators.jl:642 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1428 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+ijl_gc_counted_realloc_with_old_size at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3789
+mpfr_reallocate_func at /workspace/srcdir/mpfr-4.2.2/src/mpfr-gmp.c:325
+mpfr_set_prec at /workspace/srcdir/mpfr-4.2.2/src/set_prec.c:43
+mpfr_cache at /workspace/srcdir/mpfr-4.2.2/src/cache.c:99
+mpfr_exp_2 at /workspace/srcdir/mpfr-4.2.2/src/exp_2.c:186
+mpfr_exp at /workspace/srcdir/mpfr-4.2.2/src/exp.c:179
+mpfr_expm1 at /workspace/srcdir/mpfr-4.2.2/src/expm1.c:133
+expm1 at ./mpfr.jl:821
+_round_gaussian_force_scale at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1792 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:2160 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:2213 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1709 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1696 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1495
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1439 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+arg_tuple at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/builtins.c:940
+get at ./dict.jl:1004
+get at ./dict.jl:990 [inlined]
+get at ./scopedvalues.jl:0 [inlined]
+_precision_with_base_2 at ./mpfr.jl:1052 [inlined]
+BigFloat at ./mpfr.jl:153
++ at ./mpfr.jl:578
++ at ./operators.jl:642 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1428 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+__pthread_rwlock_wrlock at /lib64/libc.so.6 (unknown line)
+mpfr_cache at /workspace/srcdir/mpfr-4.2.2/src/cache.c:76
+mpfr_exp_2 at /workspace/srcdir/mpfr-4.2.2/src/exp_2.c:186
+mpfr_exp at /workspace/srcdir/mpfr-4.2.2/src/exp.c:179
+mpfr_expm1 at /workspace/srcdir/mpfr-4.2.2/src/expm1.c:133
+expm1 at ./mpfr.jl:821
+_round_gaussian_force_scale at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1792 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:2160 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:2213 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1709 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1696 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1495
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1439 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/strong_beam.jl:1486 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/policies/Policies.jl:1623
+unknown function (ip: 0x7f137c1b2de6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
