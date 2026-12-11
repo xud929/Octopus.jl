@@ -1,124 +1,115 @@
 # Handoff
 
-**Status: approved** (2026-12-11, every recommendation taken but the large-step warning's trigger, which becomes a
-survival criterion; section 8). Written 2026-12-10 by the session that carried out plan step 9d, the designs formed at
-compile ([record](history/designs_at_compile_2026_12_10.md)).
+**Status: awaiting approval.** Written 2026-12-11 by the session that wrote the design note of the rounding policy's
+simplification batch ([record](history/simplification_note_2026_12_11.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## 1. State, and how to verify it
 
 - **Branch:** `main`, level with `origin/main` at the commit carrying this file, pushed on the owner's word given at the
-  session's interview (after the batch's green full gate on the commit carrying this file, the batch's final tree; the
-  fast lane on the record's first commit `2301dd1` was red on a racing test check, fixed in this commit). Check: `git status -sb` shows `## main...origin/main` with nothing ahead or behind (fetch first; the tool
-  shell needs an ssh-agent socket, see the session notes).
-- **The last commits:** the commit carrying this file (the record, the evidence, the ledger, the lessons, the policy's
-  "as landed" text, this handoff), `3de191f` (the evidence), `005b9ba` (the fingerprint table re-recorded), `6f0b505`, `c7c1ea3`, `32da0ed` (fix
-  unit FX1), `bbed88b`, `812b008` (fix unit FX2), `19e564e`, `2f4c92c` (unit O4), `6922bcf`, `11fcb09`, `4fe1b27`
-  (unit SD), `a6b53a4` (the warning) and `62f8510` (the approval, CI run 523). Check: `git log --oneline 53aa7dc..HEAD`.
+  session's interview, after the full gate on that commit (the session's final tree; the parallel form, CUDA active)
+  came back green; a red gate would have stopped the push. Check: `git status -sb` shows `## main...origin/main` with nothing ahead or
+  behind (fetch first; the tool shell needs an ssh-agent socket, see the session notes).
+- **The last commits:** the commit carrying this file (the record, the ledger, the lessons, this handoff), `45832a4`
+  (the note, its evidence, the index) and `dbb3c88` (the approval, CI run 524). Check: `git log --oneline 634d7d3..HEAD`.
 - **Working tree:** clean. Check: `git status --porcelain` prints nothing.
-- **Worktrees:** the main checkout and the owner's paper worktree (`paper-cpc`); the session's agent worktrees and
-  their branches retired. Check: `git worktree list`, `git branch`.
+- **Worktrees:** the main checkout and the owner's paper worktree (`paper-cpc`); the measuring unit's agent worktree and
+  its branch retired. Check: `git worktree list`, `git branch`.
 - **Running jobs:** none of the session's. Check: `pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec'` and
   `nvidia-smi --query-compute-apps=pid,process_name --format=csv`.
 - **CI:** the run of the pushed `main` is the next session's to read first and record in the ledger archive's CI table
   (public API: `curl -s https://api.github.com/repos/xud929/Octopus.jl/actions/runs?per_page=3`, the jobs with
-  `.../actions/runs/<id>/jobs`, annotations with `.../check-runs/<job id>/annotations`). Watch shard timings: the
-  regime table gained 12 rows, and `validation/tracking_backend_consistency.jl` runs in the local CUDA arm only.
+  `.../actions/runs/<id>/jobs`, the join's "Suite minutes per file" notice with `.../check-runs/<job id>/annotations`).
+  Read `mpi.jl`'s minutes against run 524's 61.3 (46.7 in run 523; the row "Small observations of plan step 9d", item
+  (6)).
 
 ## 2. Done in the last session
 
-- **Plan step 9d** ([record](history/designs_at_compile_2026_12_10.md)): the bends' designs formed at compile in 256
-  bits and stored (unit SD; GPU per turn x0.48 to x0.92 against `53aa7dc`, the drift-kick Float64 kernel 255 registers
-  with spills -> 170 without); the drift-kick body's design taking the full kick (unit O4: one pass within 67 ulps of
-  scale of the 256-bit result, the order-4 regime 32768 -> 8192; the drift-kick ring's turn back to its pre-9b time);
-  the large-step warning (the owner's answer 2); the formation memoized (fix unit FX2: recompiles within 7 % of the base
-  where values repeat); an order-2 drift-kick regime, survival and mismatch edges (fix unit FX1, the review's Major
-  R2-1); the review's two passes and two addenda.
-- **Gates:** the full gate in its parallel form, CUDA active on a GPU free of other jobs, green on `3de191f` (28 workers `ok`,
-  872 testset units each once, 180,423 passes, 0 failed or errored, 0 skipped, 1 standing broken mark, 32.4 min; the
-  record's section 6); the fast lane on the record's first commit `2301dd1` red on one racing check of the run
-  artifact's heartbeat testset (the spy's log read before the child wrote it), fixed by the commit carrying this file,
-  whose tree is the batch's final one: the full gate ran on it before the push (log
-  `result/step9d_2026_12_10/gates/full_gate_<that commit>.log`), and a red gate would have stopped the push.
+- **The simplification batch's design note** ([note](design/rounding_simplification.md), proposed;
+  [record](history/simplification_note_2026_12_11.md)): one reader for every instance (G: CPU against CUDA within 32 x
+  max(envT, 1); X: each arm within max(64, 16 sqrt(P)) x max(envX, 1) of a 256-bit run built from the parameters
+  rounded through the precision, in the element-boundary scale; the untouched coordinates bitwise), declared classes
+  only for the measured cancellations and the elliptic beam's Float64 algorithm class, the 256-bit routes of the strong
+  beams, the drawing kinds and the runtime rows measured by a unit (probe-only), the large-step warning's survival
+  criterion (C3o), the faces' b0 + kn[1] confirmed in PTC's source, the blast radius, the gate cost, the staging (units
+  UF, U0, U2, U6, U1, U3, U5 over three sessions); an independent review in two passes, its leads fixed in the note.
+- **Findings, each a `todo.md` row:** the Float64 near-round strong beams' Faddeeva difference (B, eta below about
+  0.1); the `:exact` body's B wider than its row (items (4), (5) of its row: on the curvature at order 4, the straight
+  frames and quadrupoles with b0 and k1, a Float32 drift-kick dipole off h); a Float32 row's 256-bit reference built
+  from the Float64 literals; the turn table's impossible advice; the fingerprint's `whole_line` now 70 ulps.
+- **Gates:** the full gate in its parallel form, CUDA active, with `only=core` before it, on the commit carrying this
+  file (logs under `result/simplification_note_2026_12_11/gates/`); the earlier commits are in its tree. No file under
+  `src/`, `test/`, `validation/`, `profiling/` or `examples/` changed.
 - **Owed:** CI's run of the push, read and recorded; the owner's answers below.
 
 ## 3. The next task
 
-The plan of record's next step: **the rounding policy's simplification batch** (`todo.md` row of that name;
-`design/rounding_policy.md` section 7; a design note first). It now also carries, if the owner agrees (question 3), the
-pre-existing items plan step 9d found: the `:exact` body's class off the curvature with a gradient (Major), the class
-point of strong long magnets and a survival check in both planes for every lattice-magnet class (`todo.md` row "The
-`:exact` curved body's class off the curvature ..."). Routing rows: "Add or modify a contract or analysis" (the
-classes), "Perform scientific validation or a numerical study" (the 256-bit routes), "Change CUDA-reachable or
-concurrent code" if a kernel moves. Gate: full, CUDA active. Estimate: two sessions (the design note, then the batch);
-the note's session is markdown-only (the fast lane).
+The simplification batch's first session, after the owner's answers to the note's questions: units **UF** (the faces'
+b0 + kn[1]; CUDA-reachable), **U0** (the census, measure-only: the triage on UF's tree with the new rows and unit M's
+seams as probes, G, X and the untouched check in today's metric and the new, the survival threshold, k, the costs),
+then **U2** (the 256-bit routes in `src/`) with **U6** (the warning's survival criterion) beside it, as the note's
+section 11 orders them. The second session: U1 (the reader, the removal, the tripwires, the two suite files), U3 (the
+strong beam's Float64 device algorithm), U5 (the pre-existing items) and the review; the third: the fixes and the gate.
+Routing rows: "Add or modify an element" (UF), "Add or modify a contract or analysis" (U1, U2), "Perform scientific
+validation or a numerical study" (U0), "Change CUDA-reachable or concurrent code" (UF, U2's draw seam, U3, U5). Gate:
+full, CUDA active, on each session's final tree before its push (a session that lands UF and U2 owes it). Estimate:
+three sessions.
 
 ## 4. Recommended setup (the owner decides)
 
-- **Model:** Claude Opus 5.5. **Effort:** max for the design note's author (derivation-heavy), xhigh for the
-  coordinator; one reviewer at xhigh for the note.
-- **Fan-out:** the note by the coordinator with one measuring unit (the 256-bit routes for the strong beams and the
-  drawing kinds, the note's "Needs"); the batch in a later session.
-- **Machine:** this host, the GPU quiet for measurements. Every Julia run of the session in a depot of its own
-  (`result/step9d_2026_12_10/bin/jl-*` is the pattern).
+- **Model:** Claude Opus 5.5. **Effort:** xhigh for the coordinator; high for the implementation units (UF, U2, U6);
+  xhigh for the census unit U0 (its rules decide the batch); one reviewer at xhigh, two passes over the batch (the
+  first after U2-U1-U6, in the second session).
+- **Fan-out:** UF first, alone; then U0 (GPU, long: the full triage in both precisions, about an hour of CUDA) and U6
+  (CPU) in parallel; U2 after U0's report. Each in an agent worktree and a depot of its own.
+- **Machine:** this host, the GPU quiet for U0's census and the gate. Every Julia run of the session in a depot of its
+  own (`result/simplification_note_2026_12_11/bin/jl-*` is the pattern).
 
 ## 5. Reading list, in order
 
-1. `docs/todo.md`: the simplification row, "The `:exact` curved body's class off the curvature ...", "The large-step
-   warning's trigger ...", "The faces' dipole when b0 and a kick dipole are both set", "Small observations of plan
-   step 9d".
-2. `docs/design/rounding_policy.md`, sections 5 to 7.
-3. `docs/history/designs_at_compile_2026_12_10.md`, sections 2, 3 and 7.
-4. `docs/experiences.md`: plan step 9d's lessons (from "A design formed at compile is the exact design, not the
-   kernel's rounded one" on).
+1. `docs/design/rounding_simplification.md` whole (848 lines; sections 1, 2, 11 and 12 first).
+2. `docs/todo.md`: the simplification row, "The faces' dipole ...", "The large-step warning's trigger ...", "The
+   `:exact` curved body's class off the curvature ...", "The strong beam's Faddeeva difference loses digits ...",
+   "Small observations of the simplification note's session".
+3. `docs/history/simplification_note_2026_12_11.md`, sections 2, 3 and 7.
+4. `docs/experiences.md`: the simplification note's lessons (from "A 256-bit reference built from the wider literal
+   is the exact answer to another problem" on).
 
 ## 6. Binding decisions and open questions
 
-Binding: the owner's decisions of 2026-12-04/05 and section 4's standing rules; the owner's answers of 2026-12-08/09,
-2026-12-10 (plan step 9b's interview, `git show f08cdd4:docs/HANDOFF.md`, section 8) and 2026-12-10 (plan step 9d's,
-`git show 62f8510:docs/HANDOFF.md`, section 8); the one-interview rule. Questions for the owner at approval, asked
-together in one interview (the record's section 7 has the numbers):
+Binding: the owner's decisions of 2026-12-04/05 and their standing rules; the rounding policy as adopted 2026-12-08
+(`design/rounding_policy.md`) with the answers (3), (5), (8) of that day; the owner's answers of 2026-12-11
+(`git show dbb3c88:docs/HANDOFF.md`, section 8: the warning's trigger a survival criterion, the faces' b0 + kn[1], the
+three pre-existing items in the batch, the formation's cost accepted); the one-interview rule. Questions for the owner
+at approval, asked together in one interview (the note's section 12 has each question's reasons and numbers):
 
-1. **The large-step warning's trigger**: keep q (the rounding class's edge, documented as such), or a survival
-   criterion with its grid?
-2. **The faces' dipole when b0 and a kick dipole are both set** (pre-existing): b0 + kn[1] (PTC's total, unconfirmed),
-   or b0 alone, documented?
-3. **The simplification batch's scope**: take in the `:exact` body's off-curvature class, the class point of strong
-   long magnets and survival in both planes for every lattice-magnet class?
-4. **The formation's residual cost** (a fresh formation 2.5 to 15 times the base's compile, the drift-kick dual's
-   partials 0.2 to 1.5 ms): accept, or a later batch with double-double arithmetic?
-5. **The push:** once the session's gate is green, push without asking again?
-6. **The Perlmutter harness** (carried): has the owner run `profiling/mpi_lock_heartbeat.jl`?
+1. **The note's fifteen questions**, each with its recommended default (the note's section 12): the declared classes'
+   exact bound (1); the CUDA split class untouched, a later row (2); the contract judging G only (3); the rounding
+   files' CPU half on CI (4); the warning at order 4 only (5); the fingerprint's CUDA arrays judged by G per tree (6);
+   bitwise CPU-CUDA pins only for designed spellings and RNG identities (7); one Float64-accurate w(z) on both
+   backends, BBSCL's table not adopted (8); R2-14 and the Float32 dipole off h rewritten where the cause is the
+   design, else declared (9); the contract's metrics renamed without alias (10); the Float32 reference through T (11);
+   the element-boundary scale and C_A(P) = max(64, 16 sqrt(P)), re-read by the census, the policy's item 7 closed
+   (12); the near-round Float64 beams a declared B until a cure (13); the untouched check (14); G NOT JUDGED on a line
+   holding a member declared against CPU-CUDA (15). Approve the defaults together, or name the ones to change.
+2. **R2-14 is probably not a defect** (the note's review, second pass, lead R2P-1): the `:exact` body's Major the owner
+   took into the batch on 2026-12-11 (answer 3) reads A in the note's adopted metric on the six readings re-read (the
+   worst px 6019 -> 11.8 ulps); the census (U0) re-reads all 35 before unit U5 touches it. Agree that U5's R2-14 work is
+   conditional on the census?
+3. **The batch's first session's scope:** UF, U0, U2 and U6 as the note orders them, with the gate and the push at the
+   session's end if UF and U2 land?
+4. **The push:** once the session's gate is green, push without asking again?
+5. **The Perlmutter harness** (carried): has the owner run `profiling/mpi_lock_heartbeat.jl`?
 
 ## 7. Risks: the lessons that apply (`docs/experiences.md`)
 
-- A regime's bound is read from a grid of the regime, below the first dead instance; survival first.
-- A bound below the floor of rounding the state cannot be reached: measure the floor first.
-- A comparison between backends is blind to an error they share; a 256-bit reference is as exact as the series inside
-  the kernel.
-- A warning's trigger borrowed from a rounding class is not a survival criterion; a single element repeated many passes
-  is its own optics.
-- A memo keys a function, not its methods: `_design_memo_reset!()` after redefining a formation in a live session.
+- A 256-bit reference of a precision-T instance is built from the parameters the T instance holds.
+- A metric's scale is the scale the arithmetic passed through; re-read every witness under a new metric.
+- A B lives in a parameter range, not in a branch: the census scans the conditioning's parameters.
+- A test's cost includes its first compile (a fused CUDA line once per shape and precision).
+- A comparison between backends is blind to an error they share; a regime's bound is read from a grid, survival first.
 
 ## 8. Approval
 
-**Approved 2026-12-11** at the interview of the session that writes the simplification batch's design note, in one
-interview. The state of section 1 verified first, with no difference: `main` level with `origin/main` at `634d7d3`
-(fetched), the tree clean, the worktrees the main checkout and `paper-cpc`, no job of the session's, no process on the
-GPU. CI run 524 (id 48718885255, `634d7d3`) was still running at the interview (six shards, 21 min in); it came back
-**green** (six shards and the join, 65 min 21 s; `mpi.jl` 61.3 min against 46.7 in run 523, an observation in
-`todo.md`), recorded in the ledger archive's CI table.
-The setup as recommended in section 4: the coordinator in this session, the note's author a
-subagent at max effort, one measuring unit in an agent worktree (the 256-bit routes, the note's "Needs"), one reviewer
-at xhigh; the measuring probes committed as evidence, so the session owes the full gate, CUDA active. The owner's
-answers to section 6:
-
-1. **The large-step warning's trigger:** a **survival criterion** with its grid (not q): the note designs it, judged
-   against the `:exact` twin, and the simplification batch implements it.
-2. **The faces' dipole when b0 and a kick dipole are both set:** **b0 + kn[1]** (PTC's total `bn(1)`), confirmed
-   against PTC's source before it lands, the `:exact` and `:drift_kick` twins then equal as the docstring says.
-3. **The simplification batch's scope:** **all three in**: the `:exact` body's class off the curvature with a gradient
-   (Major), the class point of strong long magnets, and a survival check in both planes for every lattice-magnet class.
-4. **The formation's residual cost:** **accepted**, documented with its numbers (the row closes).
-5. **The push:** once the session's gate is green on its final tree, push without asking again; a red gate stops it.
-6. **The Perlmutter harness:** not yet run; its row stays open, carried.
+*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
+section 6.)*

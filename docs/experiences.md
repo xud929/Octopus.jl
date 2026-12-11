@@ -4344,6 +4344,68 @@ Hessian and at the regime ties, not only on the gradient.
   it from a scratch environment through `LOAD_PATH` (`push!(LOAD_PATH, <env>); using ForwardDiff`) before including
   `test/run_extracted_testsets.jl`.
 
+## A 256-bit reference built from the wider literal is the exact answer to another problem
+
+The simplification note's measuring unit (2026-12-11, record
+[`history/simplification_note_2026_12_11.md`](history/simplification_note_2026_12_11.md)) found that a Float32 row's
+256-bit reference was built from the Float64 literals of the instance (`DriftSpec(L = 0.35)` is `0.35f0` on the arm and
+`0.35` in the reference), although the triage's header said "every parameter widened exactly". On case L (8 cells, 20
+turns) the Float32 arms read 199 ulps of scale from that reference and 107 from one built from the Float32 parameters:
+the two references are 120 ulps apart, and the difference is the problem's own parameter rounding, which no kernel can
+remove. **How to apply:** an exact reference of a precision-T instance is built from the parameters the T instance
+holds (each rounded through T, then widened exactly), rule parameters, sources and tables included; check it by
+building the reference both ways once and stating what separates them.
+
+## A metric's scale is a decision: re-read every witness under a new one
+
+Case L's distance from exact, in the class's metric (ulps of each coordinate's scale at the turn read), fitted neither
+a linear nor a square-root law in the element passes (scatter x9 to x26): a coordinate's scale dips at some turn
+counts, and every rounding made at the larger scale before reads hundreds of ulps of the small one. In a steady scale
+the square root fitted (3.2 sqrt(P) in Float64), and the note adopted a causal one (the largest |c| over the turns read
+so far). Its reviewer then found that this scale turned the R1-1 lens row, the note's named red witness, into 3.3 ulps
+(its 840 had been the dip), and that a sliced order-4 line needed a per-pass factor of 22.5 in it: roundings made at
+the line's intermediate scale, inside a turn, which a turn-end scale cannot see. The note's fix took the largest |c| at
+every element exit (the sliced line 69 ulps, the factor 6.0 / 8.7) and made the lens rows the metric's witnesses, A in
+it and red in today's. The second pass then re-read plan step 9d's Major R2-14 (the `:exact` body off the curvature
+with a gradient, 66 to 8660 ulps of scale from exact at 3 turns): six of its 35 readings, the worst included, read A
+in the adopted scale (px 6019 -> 11.8), the 3-turn scale dipping up to 512 times below an earlier turn end; a Major the
+owner had taken into a batch was probably the old metric's. **How to apply:** a metric's scale is the scale the
+arithmetic passed through, recorded inside the reference's own run; when a new metric is proposed, re-read every witness
+and every recorded B under it before naming one, and state which disagreements it stops seeing.
+
+## A B lives in a parameter range, not in a branch
+
+The note's first instance rule kept one row per kernel branch an instance activates. Its review found the near-round
+strong beams in Float64 beyond the exact bound from eta 4.4e-4 to about 0.1 (the plain Faddeeva difference's
+cancellation, the host arm 9.05 to 0.92 of the bound, both Faddeeva algorithms alike), inside one branch, where no
+regime row lay between eta 0.01 and 0.98, and the generic CPU-CUDA rule holding there (at most 9.0 x envT): only the
+exact check sees it, and only at parameters a row reaches. **How to apply:** an instance set the exact check judges is
+chosen by the parameters a formula's conditioning depends on (a scan across them, rows kept within a factor of two of
+their bound), not by the branches alone; a branch-based row rule is a coverage floor, not the set.
+
+## A test's cost includes its first compile
+
+The note's gate estimate priced the new instances by their runs. Its reviewer timed the first CUDA call of the case-L
+lines the note added: 50 to 63 s at 8 cells and 270 to 374 s at 32 cells per precision (the second call 0.004 to 0.075
+s), enough to make the new worker the gate's critical path and to bring `validation/tracking_backend_consistency.jl`
+within a few minutes of its 1800 s guard. **How to apply:** price a new instance with its first call on every backend
+it runs on (a fused CUDA line compiles once per shape and precision), and give the estimate as compile plus runs.
+
+## Small lessons of the simplification note's session
+
+- **One algorithm on both backends fixes their agreement, not their accuracy.** The device's Weideman form run on both
+  backends brought CPU against CUDA on the elliptic beams from 228 to 1332 ulps of scale down to 2 to 10, and moved
+  neither arm's distance from exact (229 to 1345): "A comparison between backends is blind to an error they share",
+  seen from the other side.
+- **A "no route" list is a list of untried seams.** The triage's rows with no 256-bit reference (the strong beams, the
+  drawing kinds, the turn-table cavity, the runtime rf rows, the particle tunes) were all routed by probe-only methods
+  in one unit's session: three seams for the strong beam, one for every draw (the arm's own draws widened exactly),
+  two for the turn table.
+- **A design note's measurements and its review run in parallel with the writing, not after it.** The author drafted
+  every section that did not need the measuring unit's numbers with marked placeholders while the unit measured; the
+  coordinator extended the unit's brief mid-run when the draft's proposal (lazy envelopes) needed a number the brief
+  had not asked for.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

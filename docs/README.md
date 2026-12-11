@@ -1001,6 +1001,12 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   artifact's mesh cells, Float32 judged in the rounding classes, the
   dispersion's a-posteriori error, the PTC cavities' voltage route); the
   review's three passes and five fix units, the gate, the owner's questions.
+- [`simplification_note_2026_12_11.md`](history/simplification_note_2026_12_11.md) —
+  the design note of the rounding policy's simplification batch (2026-12-11): the owner's answers at its interview
+  (the warning's trigger a survival criterion, the faces' b0 + kn[1], the three pre-existing items in the batch, the
+  formation's cost accepted), the measuring unit's 256-bit routes (the strong beams' Faddeeva function and eigen
+  check, the drawing kinds' draws in the arm's type, the runtime rows), case L's accumulation per element pass, the
+  gate cost of the generic rule, the note's review, CI run 524, the owner's questions.
 - [`designs_at_compile_2026_12_10.md`](history/designs_at_compile_2026_12_10.md) —
   plan step 9d, the designs formed at compile (2026-12-10): the bends' design orbits formed once at compile in
   256 bits and stored on the bends' runtime (GPU per turn x0.48 to x0.92, the drift-kick kernel's spills gone; every
