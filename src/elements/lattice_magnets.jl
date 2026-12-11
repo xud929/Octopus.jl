@@ -410,7 +410,8 @@ end
 # (`_bend_step_design`, `_dk_design`) depend on the element's parameters alone and
 # are formed once, at compile (`_bend_body_design`, `_dk_body_design`), and stored on
 # the runtime (`LatticeMagnet`'s `design`). For an element of Float32 or Float64
-# (or a dual of one) they are formed in 256-bit BigFloat and rounded once, so the
+# they are formed in 256-bit BigFloat and rounded once (memoized, `_formed_design`;
+# a dual's value from its primal's, `_design_partials` for its partials), so the
 # series the kernel's helpers use below their crossovers -- Float64-grade (the
 # u^10 truncation of `_curv_vers`'s, 4e-18 relative at |u| = 0.125) -- would cap
 # that precision (docs/experiences.md, "A 256-bit reference is as exact as the
@@ -437,6 +438,19 @@ struct _ExactForms end
 const _EXACT_SIN_TERMS = 40
 const _EXACT_ASIN_TERMS = 56
 
+# The series stop at the first term the sum absorbs both ways (fix unit FX2), which returns the
+# fixed-count sum's number to the bit: below the crossovers the terms fall strictly in magnitude
+# (by 1/6 a term at least, 1/64 for the asin series), so a term `t` with `acc + t == acc` and `acc -
+# t == acc` (`acc != 0`) lies within half the spacing of `acc` on either side, every later term
+# strictly inside it, and the additions the fixed count would still make are identities. Only a
+# real BigFloat sum stops early (and the value and partials of a dual of one, the ForwardDiff
+# rules: a dual's partials are not stored bitwise, `_design_partials`); a complex step's runs the
+# fixed count. `nxt` is `acc + t`. At 256 bits (fix unit FX2's probe terms.jl) a sine-type series
+# sums 13, 18, 20 and 28 of its 40 terms at |u| = 0.01, 0.1, 0.2 and 0.9, the asin series 15 to 41
+# of its 56; the suite holds each series equal to its full count's sum over |u| from 2^-40 to 1.
+_series_settled(nxt, acc, t) = false
+_series_settled(nxt::BigFloat, acc::BigFloat, t::BigFloat) = !iszero(acc) && nxt == acc && acc - t == acc
+
 # sin(u)/h = L sum_k (-1)^k u^(2k)/(2k+1)!
 function _form_curv_sin(::_ExactForms, h, L)
     u = h * L
@@ -445,7 +459,10 @@ function _form_curv_sin(::_ExactForms, h, L)
     term = one(u); acc = one(u)
     for k in 1:_EXACT_SIN_TERMS
         term *= -u2 / ((2k) * (2k + 1))
-        acc += term
+        nxt = acc + term
+        settled = _series_settled(nxt, acc, term)
+        acc = nxt
+        settled && break
     end
     return L * acc
 end
@@ -457,7 +474,10 @@ function _form_curv_vers(::_ExactForms, h, L)
     term = one(u) / 2; acc = term
     for k in 1:_EXACT_SIN_TERMS
         term *= -u2 / ((2k + 1) * (2k + 2))
-        acc += term
+        nxt = acc + term
+        settled = _series_settled(nxt, acc, term)
+        acc = nxt
+        settled && break
     end
     return L * u * acc
 end
@@ -469,7 +489,10 @@ function _form_curv_sin_excess(::_ExactForms, h, L)
     term = -u2 / 6; acc = term
     for k in 2:_EXACT_SIN_TERMS
         term *= -u2 / ((2k) * (2k + 1))
-        acc += term
+        nxt = acc + term
+        settled = _series_settled(nxt, acc, term)
+        acc = nxt
+        settled && break
     end
     return L * acc
 end
@@ -481,7 +504,11 @@ function _form_sin_minus_ucos(::_ExactForms, h, L)
     b = u2 / 6; acc = 2 * b
     for k in 2:_EXACT_SIN_TERMS
         b *= -u2 / ((2k) * (2k + 1))
-        acc += (2k) * b
+        term = (2k) * b
+        nxt = acc + term
+        settled = _series_settled(nxt, acc, term)
+        acc = nxt
+        settled && break
     end
     return L * acc
 end
@@ -492,7 +519,10 @@ function _form_asin_excess(::_ExactForms, t)
     term = t * t2 / 6; acc = term
     for k in 2:_EXACT_ASIN_TERMS
         term *= t2 * (2k - 1)^2 / (2k * (2k + 1))
-        acc += term
+        nxt = acc + term
+        settled = _series_settled(nxt, acc, term)
+        acc = nxt
+        settled && break
     end
     return acc
 end
@@ -1688,9 +1718,12 @@ alone and is formed once, here at compile, rather than per particle, element and
 the whole length without multipole content or at integrator order 2, two at order 4,
 `_FR_D1` and `_FR_D2` of the step), `_bend_body_design`; under `BEND === :drift_kick`
 `_dk_design`'s `(stations, P_end, X_end, Z_end)`, the full-kick design (plan step 9d unit
-O4), `_dk_body_design`. For Float32 and Float64
-(and a dual of one) it is formed in 256-bit BigFloat from the element's stored
-parameters and rounded once; for every other number type in that type itself.
+O4), `_dk_body_design`. For Float32 and Float64 it is formed in 256-bit BigFloat from
+the element's stored parameters and rounded once (`_formed_design`, memoized on the exact
+values it reads, `_DESIGN_MEMO`); for a complex step of either in the complex of 256-bit
+BigFloat (unit O4), memoized alike; for a ForwardDiff dual its value is its primal's
+memoized design and its partials those of `_design_partials` (fix unit FX2); for every
+other number type (a BigFloat reference) in that type itself with the kernel's forms.
 
 Derivations: `docs/theory/lattice_hamiltonian_and_conventions.md`.
 """
@@ -2045,19 +2078,30 @@ end
 # the order of the potential `psi` (`(M + 1)^2` coefficients, empty for none)
 _dk_potential_order(psi) = isempty(psi) ? 0 : isqrt(length(psi)) - 1
 
+# The drift-kick design as `_formed_design` forms it: `_dk_design` with the curved potential of
+# order `M` re-formed in the working type from the stored `kn`, `ks` and `h`, at integrator
+# order `ORDER`. A singleton type, so the design memo's key names the formation exactly
+# (`_DESIGN_MEMO`; a closure capturing `M` and the order was one type for every value).
+struct _DKDesignForm{M,ORDER} end
+(::_DKDesignForm{M,ORDER})(F, h, kn, ks, hstep) where {M,ORDER} =
+    _dk_design(F, h, kn, ks, M == 0 ? () : _curved_potential_coeffs(typeof(h), kn, ks, h, M), hstep,
+               Val(M), Val(ORDER))
+
 """
     _dk_body_design(T, h, kn, ks, psi, L, nst, order) -> (stations, P_end, X_end, Z_end)
 
 The drift-kick body's design (`_dk_design`) of a compiled element of number type `T`,
 formed once at compile from its stored parameters (plan step 9d units SD and O4) and
 stored on the runtime (`LatticeMagnet`'s `design`): the step `hstep = L / nst` as the
-kernel forms it in `T`, then for `T` of Float32 or Float64 (or a dual of one,
-`_design_wide`; a complex step of either in the complex of BigFloat) the design in 256-bit
-BigFloat with `_ExactForms`, its curved potential re-formed in that precision from the stored
-`kn`, `ks` and `h` (`_curved_potential_coeffs`: the stored table's own rounding would enter the
-design's kicks first-order), rounded once to `T` (`_design_round`); for every other `T` (a
-BigFloat reference) in `T` with the kernel's forms. Asserts what `_dk_kick` relies on: without a potential the
-kick is a pure normal dipole (`_needs_curved_potential`).
+kernel forms it in `T`, then (`_formed_design`, `_DKDesignForm`) for `T` of Float32 or Float64
+the design in 256-bit BigFloat with `_ExactForms`, its curved potential re-formed in that
+precision from the stored `kn`, `ks` and `h` (`_curved_potential_coeffs`: the stored table's own
+rounding would enter the design's kicks first-order), rounded once to `T` (`_design_round`) and
+memoized (`_DESIGN_MEMO`); for a complex step of either the same in the complex of BigFloat; for
+a ForwardDiff dual the value its primal's memoized design, the partials the dual of 128-bit
+BigFloat's (`_design_partials`); for every other `T` (a BigFloat reference) in `T` with the
+kernel's forms. Asserts what `_dk_kick` relies on: without a potential the kick is a pure normal
+dipole (`_needs_curved_potential`).
 
 The design takes the kick's FULL x-force at its stations (unit O4): measured on fix unit
 FXR's grid (118 order-4 instances, the class point's 400 particles, CPU), one pass, every
@@ -2072,9 +2116,7 @@ function _dk_body_design(::Type{T}, h, kn, ks, psi, L, nst::Int, order::Int) whe
         "(`_needs_curved_potential` routes anything else to the potential)")
     M = _dk_potential_order(psi)
     hstep = L / nst
-    des = _formed_design(T, (F, hw, knw, ksw, hs) -> _dk_design(F, hw, knw, ksw,
-                         M == 0 ? () : _curved_potential_coeffs(typeof(hw), knw, ksw, hw, M), hs, Val(M), Val(order)),
-                         (h, kn, ks, hstep))
+    des = _formed_design(T, _DKDesignForm{M,order}(), (h, kn, ks, hstep))
     des === nothing && error("_dk_body_design: the design of a drift-kick body that `_dk_route` admitted died " *
                              "(h = $(h), kn = $(kn), L = $(L), nst = $(nst), order = $(order))")
     return des
@@ -2109,8 +2151,10 @@ const _DESIGN_PRECISION = 256
 
 The working type a design of an element of number type `T` is formed in (`_formed_design`):
 BigFloat for Float32 and Float64, the dual of the widened value type for a ForwardDiff dual
-(`ext/OctopusForwardDiffRules.jl`; so a parameter derivative's design has the Float64
-element's value to the bit, the value the R1-1 testset holds equal), the complex of BigFloat for
+(`ext/OctopusForwardDiffRules.jl`; since fix unit FX2 a dual's design takes its value from its
+primal's memoized design, so its value is the Float64 element's to the bit, the value the R1-1
+testset holds equal, and only its partials are formed widened, `_design_partials`, at
+`_DESIGN_PARTIALS_PRECISION` bits on the drift-kick body), the complex of BigFloat for
 a complex step of either (plan step 9d unit O4: the drift-kick body's full-kick design is the
 step's own maps run on the design particle, whose end is a small difference of large terms, and
 a complex step's derivative of it formed in Complex{Float64} read 1.1e-13 of the largest
@@ -2124,20 +2168,173 @@ _design_wide(::Type{Float32}) = BigFloat
 _design_wide(::Type{Complex{T}}) where {T<:Union{Float32,Float64}} = Complex{BigFloat}
 _design_round(::Type{T}, x::Union{Tuple,NamedTuple}) where {T} = map(v -> _design_round(T, v), x)
 _design_round(::Type{T}, x) where {T} = convert(T, x)
+# a design whose design particle died (`_dk_design`) stays `nothing`, so the caller's guard names it
+# (plan step 9d's review lead R2-2: `convert(T, nothing)` threw a MethodError first)
+_design_round(::Type{T}, ::Nothing) where {T} = nothing
 # an argument of a design converted to its working type, a tuple (the kick's content) element by element
 _design_convert(::Type{W}, a::Tuple) where {W} = map(v -> _design_convert(W, v), a)
 _design_convert(::Type{W}, a) where {W} = convert(W, a)
 
-# `f(X, args...)` in the working type of `T` (`_design_wide`): with `_ExactForms` at
-# `_DESIGN_PRECISION` bits (a task-scoped precision) and rounded once where it widens,
-# with the kernel's forms in `T` where it does not.
+"""
+    _formed_design(T, f, args) -> design
+
+The design `f(X, args...)` of an element of number type `T` (plan step 9d units SD and O4;
+fix unit FX2): in the working type of `T` (`_design_wide`) with `_ExactForms` at
+`_DESIGN_PRECISION` bits and rounded once to `T` (`_formed_design_wide`) where it widens, with
+the kernel's forms in `T` where it does not (a BigFloat element). `f` is a singleton (the
+formation is its type: `_bend_step_design`, `_DKDesignForm{M,ORDER}()`).
+
+A Float32 or Float64 design (and a complex step's of either) is memoized (`_DESIGN_MEMO`,
+`_memoized_design`, `_design_memoized`): keyed on `T`,
+`f` and the exact argument values, so a ring's identical bends form once per process and a
+recompile that leaves a bend's parameters alone (a knob moving a quadrupole, every turn of a
+`ReferenceRamp`'s recompile route) reads the stored design back, bit for bit the one a
+formation returns. A ForwardDiff dual's design (`ext/OctopusForwardDiffRules.jl`) takes its
+value from the memoized formation of its primal and its partials from a cheaper evaluation
+(`_design_partials`).
+"""
 function _formed_design(::Type{T}, f, args::Tuple) where {T}
     W = _design_wide(T)
     W === T && return f(_KernelForms(), map(a -> _design_convert(T, a), args)...)
+    _design_memoized(T, f, args) && return _memoized_design(_DESIGN_MEMO, T, f, args)
+    return _formed_design_wide(T, f, args)
+end
+
+# the formation itself: in the working type `W` of `T`, `_ExactForms` at `_DESIGN_PRECISION` bits (a
+# task-scoped precision), rounded once to `T`
+function _formed_design_wide(::Type{T}, f, args::Tuple) where {T}
+    W = _design_wide(T)
     return setprecision(BigFloat, _DESIGN_PRECISION) do
         _design_round(T, f(_ExactForms(), map(a -> _design_convert(W, a), args)...))
     end
 end
+
+# Memoized: a Float32 or Float64 design, or a complex step's of either, of a singleton formation
+# from isbits arguments (the key is exact: `isequal` on the numbers, so -0.0 and 0.0 are two keys,
+# and a complex step's imaginary part is part of it). Not a BigFloat element's (its design is
+# formed in its own type, and its numbers are not values a key can hold), not a dual's (its value
+# comes from its primal's memoized design, `_formed_design`'s ForwardDiff method, and its partials
+# differ with every seed).
+_design_memoized(::Type{T}, f, args) where {T} =
+    (T === Float64 || T === Float32 || T === ComplexF64 || T === ComplexF32) &&
+    Base.issingletontype(typeof(f)) && isbits(args)
+
+"""
+    _DesignMemo(capacity)
+    _memoized_design(memo, T, f, args) -> design
+    _design_memo_stats(memo = _DESIGN_MEMO) -> NamedTuple
+
+The process-lifetime memo of formed designs (`_formed_design`): a `Dict` from the key `(T, f,
+args)` to the rounded design, bounded BY CONSTRUCTION at `capacity` entries (docs/experiences.md,
+"A cache keyed by a quantity that changes every turn is a leak with a long fuse"): past it, the
+oldest entry is evicted (first in, first out, a ring of the keys), so a knob scan or a ramp that
+moves a bend's strength every turn costs at most `capacity` entries and forms each new value once.
+Thread-safe: the lookup and the insertion hold the memo's lock, the formation does not (two tasks
+forming one key both form it, and the first insertion stands; the two are the same bits).
+`_memoized_design` returns the stored design on a hit, forms (`_formed_design_wide`) and stores on
+a miss. `hits`, `misses` and `evictions` count since the memo was made or reset
+(`_design_memo_reset!`, also at module load, `__init__`: entries a precompile process formed are
+not carried into a session).
+
+Memory: an entry is its key (`T`, the formation and a few Float64s) and one design: an exact
+bend's step design of 16 numbers (an order-4 body takes two entries) or a drift-kick body's 15 at
+order 4. Measured (fix unit FX2's probe memosize.jl, `Base.summarysize` of the table and the key
+ring): 262 bytes an entry filled with the largest designs, 1.41 MB at the bound after a knob scan
+of 6000 values of a drift-kick bend's k1 (4096 entries, 1904 evicted); the suite holds it under 1
+KiB an entry, so the bound holds the memo under 4 MiB however long a scan runs.
+"""
+mutable struct _DesignMemo
+    const lock::ReentrantLock
+    const table::Dict{Any,Any}
+    const order::Vector{Any}          # the keys in insertion order, a ring once full
+    const capacity::Int
+    next::Int                         # the ring slot the next eviction takes
+    hits::Int
+    misses::Int
+    evictions::Int
+end
+function _DesignMemo(capacity::Int)
+    capacity >= 1 || throw(ArgumentError("_DesignMemo: the capacity must be at least 1, got $(capacity)"))
+    return _DesignMemo(ReentrantLock(), Dict{Any,Any}(), Any[], capacity, 1, 0, 0, 0)
+end
+
+# The bound of the process's memo: 4096 designs (a lattice's distinct bends many times over).
+const _DESIGN_MEMO_CAPACITY = 4096
+const _DESIGN_MEMO = _DesignMemo(_DESIGN_MEMO_CAPACITY)
+
+function _memoized_design(memo::_DesignMemo, ::Type{T}, f, args::Tuple) where {T}
+    key = (T, f, args)
+    hit = lock(memo.lock) do
+        v = get(memo.table, key, memo)            # the memo itself marks a miss (no design is a `_DesignMemo`)
+        v === memo ? (memo.misses += 1) : (memo.hits += 1)
+        v
+    end
+    hit === memo || return hit
+    design = _formed_design_wide(T, f, args)
+    return lock(memo.lock) do
+        haskey(memo.table, key) && return memo.table[key]   # another task stored it first
+        if length(memo.order) < memo.capacity
+            push!(memo.order, key)
+        else
+            delete!(memo.table, memo.order[memo.next])
+            memo.order[memo.next] = key
+            memo.next = memo.next % memo.capacity + 1
+            memo.evictions += 1
+        end
+        memo.table[key] = design
+        design
+    end
+end
+
+_design_memo_stats(memo::_DesignMemo=_DESIGN_MEMO) = lock(memo.lock) do
+    (entries=length(memo.table), capacity=memo.capacity, hits=memo.hits, misses=memo.misses,
+     evictions=memo.evictions)
+end
+function _design_memo_reset!(memo::_DesignMemo=_DESIGN_MEMO)
+    lock(memo.lock) do
+        empty!(memo.table); empty!(memo.order)
+        memo.next = 1; memo.hits = 0; memo.misses = 0; memo.evictions = 0
+    end
+    return memo
+end
+
+"""
+    _design_partials(D, f, args) -> design in D, or nothing
+
+The design of a ForwardDiff dual element of type `D` whose PARTIALS a dual's design takes
+(`_formed_design`'s ForwardDiff method; its value is replaced by the primal's memoized design,
+`_design_with_value`), formed without the 256-bit dual's cost (fix unit FX2; measured against
+the 256-bit dual formation on the 18 derivative cases of its probe `dualproto.jl`, every bend
+route of the suite's two derivative testsets, the review's cell and the combined-function arc,
+and on 293 random exact bends of its probe `dualsweep.jl`, first and second derivatives):
+
+- the exact bend (`_bend_step_design`): `_ExactForms` in `D` itself, whose series run below
+  |u| = 1 where the kernel's forms switch to closed forms that cancel: the tracked first
+  derivatives within 3.1e-16 of the case's largest from the 256-bit dual's, the second within
+  2.4e-16. The kernel's forms in `D` read 1.5e-12 of the largest second derivative at a weak
+  bend near b0 = 2h (h = -4.7e-3, L = 0.3), the exact forms 1.9e-16, as the 256-bit dual;
+- the drift-kick body (`_DKDesignForm`): the dual of BigFloat at `_DESIGN_PARTIALS_PRECISION`
+  bits with `_ExactForms`: in `D` itself an angle's partial reads 1.4e-13 of the largest from
+  the 256-bit dual's, with either forms (the drift's turn and the kick's design term move
+  together and cancel, the reason unit O4 forms a complex step's design in 256 bits); at 128,
+  96 and even 80 bits every tracked derivative of the 18 cases is the 256-bit dual's to the bit.
+"""
+_design_partials(::Type{D}, f, args::Tuple) where {D} =
+    setprecision(BigFloat, _DESIGN_PARTIALS_PRECISION) do
+        _design_round(D, f(_ExactForms(), map(a -> _design_convert(_design_wide(D), a), args)...))
+    end
+_design_partials(::Type{D}, f::typeof(_bend_step_design), args::Tuple) where {D} =
+    f(_ExactForms(), map(a -> _design_convert(D, a), args)...)
+
+# The precision of a dual's partials where they are formed widened (`_design_partials`).
+const _DESIGN_PARTIALS_PRECISION = 128
+
+# A design's arguments without their derivative parts (`_primal`, a tuple element by element), and a
+# design whose innermost values are replaced by another's: the ForwardDiff rules add the dual's method.
+_design_primal(a::Tuple) = map(_design_primal, a)
+_design_primal(a) = _primal(a)
+_design_with_value(x::Union{Tuple,NamedTuple}, v::Union{Tuple,NamedTuple}) = map(_design_with_value, x, v)
+_design_with_value(x, v) = oftype(x, v)
 
 """
     _primal(x) -> Real
@@ -2174,17 +2371,19 @@ const _DK_ROUTE_KAPPA = 0.5
 Whether a magnet compiles to the drift-kick body (`BEND = :drift_kick`): no dipole in
 its exact map (`bend` false), a curved frame of nonzero curvature, a normal dipole
 `K0 = kn[1]` in its kick within `_DK_ROUTE_KAPPA |h|` of `h`, and a design that exists
-(`_dk_design_exists`, the full kick `kn`, `ks` or the potential `psi`). Read in Float64
-on the real parts' primal values (`_primal`), so an element of dual parameters (a
-parameter derivative), a complex step or a BigFloat reference takes the route its
-Float64 evaluation takes.
+(`_dk_design_exists`, the full kick `kn`, `ks` or the potential `psi`). The window is read
+in Float64 on the real parts' primal values (`_primal`), the design's existence on the
+design the element stores (`_dk_design_exists`), so an element of dual parameters (a
+parameter derivative) takes the route its primal takes, a complex step its primal's but at
+the existence edge itself (where its own design decides), and a BigFloat reference the route
+its Float64 evaluation takes.
 """
 function _dk_route(bend, curved::Bool, h, kn, ks, psi, L, nst::Int, order::Int)
     (bend === false && curved && !isempty(kn)) || return false
     hr, k0 = Float64(_primal(real(h))), Float64(_primal(real(kn[1])))
     (iszero(hr) || iszero(k0)) && return false
     abs(hr - k0) <= _DK_ROUTE_KAPPA * abs(hr) || return false
-    return _dk_design_exists(hr, kn, ks, psi, L, nst, order)
+    return _dk_design_exists(h, kn, ks, psi, L, nst, order)
 end
 
 """
@@ -2192,19 +2391,32 @@ end
 
 Whether the drift-kick body's design (`_dk_design`: the step's maps with the full kick
 of content `kn`, `ks`, or the curved potential `psi`, on the design particle) exists for
-these values: every kick leaves `|px| < 1` and every drift's design exit stays forward,
-read in Float64 on the real parts' primal values at compile (`_primal`, as `_dk_route`),
-with the kernel's forms. A magnet kicked past that (a kick of a radian, say) keeps the
-plain body, whose particles die where the design would.
+these values: every kick leaves `|px| < 1` and every drift's design exit stays forward.
+Read on the design that is stored: for an element of Float32 or Float64, a complex step of
+either, or a dual of one (its primal values, `_primal`, whose design is the dual's value), on
+the very design `_dk_body_design` stores (`_formed_design` of `_DKDesignForm` from those
+values, `hstep = L / nst` in that type: 256 bits, memoized, so the body reads it back); for
+any other (a BigFloat reference) on the real parts in Float64 with the kernel's forms, the
+route of its Float64 evaluation. Until fix unit FX2 every type read it in Float64 with the kernel's forms,
+so at the existence edge the route admitted a body whose 256-bit stored design died, and the
+compile of a valid magnet threw (plan step 9d's review lead R2-2: Float64 at order 4, nst 3,
+angle 2.3385353737873706; Float32 at nst 3 and 5, where `hstep` rounds in Float32 too). A
+magnet kicked past that (a kick of a radian, say) keeps the plain body, whose particles die
+where the design would.
 """
 function _dk_design_exists(h, kn, ks, psi, L, nst::Int, order::Int)
-    f(v) = Float64(_primal(real(v)))
-    hstep = f(L) / nst
-    des = _dk_design(_KernelForms(), f(h), map(f, kn), map(f, ks), map(f, psi), hstep,
-                     Val(_dk_potential_order(psi)), Val(order))
+    P = typeof(_primal(h))
+    if P === Float64 || P === Float32 || P === ComplexF64 || P === ComplexF32
+        g(v) = P(_primal(v))
+        des = _formed_design(P, _DKDesignForm{_dk_potential_order(psi),order}(), (g(h), map(g, kn), map(g, ks), g(L) / nst))
+    else
+        f(v) = Float64(_primal(real(v)))
+        des = _dk_design(_KernelForms(), f(h), map(f, kn), map(f, ks), map(f, psi), f(L) / nst,
+                         Val(_dk_potential_order(psi)), Val(order))
+    end
     des === nothing && return false
-    stations, P, X, Z = des
-    return all(isfinite, (P, X, Z)) && all(s -> all(isfinite, s), stations)
+    stations, Pend, X, Z = des
+    return all(isfinite, (Pend, X, Z)) && all(s -> all(isfinite, s), stations)
 end
 
 @inline function track_particle(::Symplectic6DMap, elem::LatticeMagnet{M,T,N,ORDER,F,MC,NC,true,:drift_kick},
@@ -2526,7 +2738,7 @@ function _dk_design_dies(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M
     (BEND === false && C && N > 0) || return false
     hr, k0 = Float64(_primal(real(op.h))), Float64(_primal(real(op.kn[1])))
     (iszero(hr) || iszero(k0) || abs(hr - k0) > _DK_ROUTE_KAPPA * abs(hr)) && return false
-    return !_dk_design_exists(hr, op.kn, op.ks, op.psi, op.L, op.nst, ORDER)
+    return !_dk_design_exists(op.h, op.kn, op.ks, op.psi, op.L, op.nst, ORDER)
 end
 
 # The body's class of a magnet with content (a field, or pole faces) in the

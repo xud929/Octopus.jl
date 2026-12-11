@@ -594,14 +594,26 @@ one for a body taken in one step or at integrator order 2, two at order 4, the
 Forest-Ruth drifts $D_1$ and the backward $D_2$ of the step, each at the length
 the kernel forms in the element's type) and stored on the runtime
 (`LatticeMagnet`'s `design`), where the kernel had formed it per particle,
-element and turn. For a Float32 or Float64 element, or a dual of one, each
-number is formed in 256-bit BigFloat from the element's stored parameters, with
-the helpers' Float64-grade series replaced by series summed to the working
-precision or by closed forms where those do not cancel (`_ExactForms`), and
-rounded once; every other number type (a 256-bit reference, a complex step)
-forms it in its own type with the kernel's helpers, the values its kernel
-formed before, and `_lattice_bend(h, b0, L, x...)` without a design forms it so
-on the fly (bitwise the former map on the CPU). The map is the same map; a
+element and turn. For a Float32 or Float64 element each number is formed in
+256-bit BigFloat from the element's stored parameters, with the helpers'
+Float64-grade series replaced by series summed to the working precision (each
+stopping at the first term the sum absorbs both ways, which returns the full
+count's sum to the bit) or by closed forms where those do not cancel
+(`_ExactForms`), and rounded once (`_formed_design`). The formation is memoized
+on the element's type and the exact values it reads (`_DESIGN_MEMO`, fix unit
+FX2: bounded at 4096 designs, first in, first out, about 300 bytes each), so a
+ring's identical bends form once and a recompile that leaves a bend alone (a
+knob moving a quadrupole, a `ReferenceRamp`'s recompile route) reads the stored
+design back, bit for bit what a formation returns. A ForwardDiff dual's design
+takes its value from its primal's memoized design (so the dual's value is the
+Float64 element's to the bit) and its partials from `_ExactForms` in the dual
+type itself (`_design_partials`: within $10^{-16}$ of the largest partial of the
+256-bit dual's, second derivatives within $10^{-15}$); a complex step of either
+is formed in the complex of BigFloat; every other number type (a 256-bit
+reference) forms it in its own type with the kernel's helpers, the values its
+kernel formed before, and `_lattice_bend(h, b0, L, x...)` without a design forms
+it so on the fly (bitwise the former map on the CPU; the suite's accuracy pins
+of this section hold the COMPILED bend, whose design is the 256-bit one). The map is the same map; a
 bend's coordinates move by the design's former rounding, a few ulps of scale
 (the fingerprint, against 53aa7dc: every magnet without a bend body
 (`BEND = false`) bitwise on both backends, the bends' arrays by at most 20 ulps of scale
@@ -908,17 +920,23 @@ field of type `Nothing` on every magnet without a design): the stations
 $(\sin\theta_k, \cos\theta_k, X_k, 1 + hX_k)$ after each kick, the base points of
 the next maps, and the step's end $(P_{\rm end}, X_{\rm end}, Z_{\rm end})$; the
 kernel ends the step at $p_x = P_{\rm end} + u$, $x = X_{\rm end} + \xi$, $z =
-Z_{\rm end} + \zeta$. For a Float32 or Float64 element (or a dual of one) it is
+Z_{\rm end} + \zeta$. For a Float32 or Float64 element it is
 formed in 256-bit BigFloat from the element's stored parameters (the step
 `hstep` as the kernel forms it in the element's type; the curved potential's table
 re-formed in that precision from the stored `kn`, `ks` and $h$, since the stored
 table's own rounding would enter the design's kicks first-order), the kernel's
 Float64-grade series replaced by series summed to the working precision or by
 closed forms where those do not cancel (`_ExactForms`), and each number rounded
-once (a complex step of either in the complex of BigFloat: the design's end is a
-small difference of large terms, and a complex step formed in its own type read
-$10^{-13}$ of the largest derivative from the dual's); for a 256-bit reference it
-is formed in that type with the kernel's own helpers. It is the exact design of the
+once, memoized as the exact bend's is (section 5.2); a complex step of either in
+the complex of BigFloat (the design's end is a small difference of large terms,
+and a complex step formed in its own type read $10^{-13}$ of the largest
+derivative from the dual's); a ForwardDiff dual's value is its primal's memoized
+design and its partials are formed in the dual of 128-bit BigFloat (fix unit FX2:
+in the dual of Float64 an angle's partial reads $1.4\times10^{-13}$ of the
+largest, the drift's turn and the kick's design term moving together, while at
+128 bits, and even at 80, every tracked derivative the suite checks is the
+256-bit dual's to the bit); for a 256-bit reference it is formed in that type
+with the kernel's own helpers. It is the exact design of the
 step's exact lengths, each drift turning by its exact $hd$: the kernel's drift
 turns the departure by $hd$ rounded in the element's type, an error carried only
 on the departure's small size, and the design restores the exact turn at every

@@ -57,11 +57,46 @@ Octopus._is_method_number(::Octopus.ForwardDiffLinearization, x) =
 Octopus._primal(x::ForwardDiff.Dual) = Octopus._primal(ForwardDiff.value(x))
 
 # The working type of a design formed at compile (`Octopus._design_wide`, plan step 9d unit
-# SD): a dual's design is formed in the dual of its widened value type (256-bit BigFloat
-# for Float32 and Float64, recursively for a nested dual) and rounded once, value and each
-# partial, so a parameter derivative's design has the Float64 element's value to the bit.
+# SD): the dual of its widened value type (256-bit BigFloat for Float32 and Float64,
+# recursively for a nested dual), rounded once, value and each partial. Since fix unit FX2 a
+# dual's design is formed so only where its cheaper partials die (`_formed_design` below).
 Octopus._design_wide(::Type{ForwardDiff.Dual{T,V,N}}) where {T,V,N} =
     ForwardDiff.Dual{T,Octopus._design_wide(V),N}
 Octopus._design_round(::Type{ForwardDiff.Dual{T,V,N}}, x::ForwardDiff.Dual{T}) where {T,V,N} =
     ForwardDiff.Dual{T}(Octopus._design_round(V, ForwardDiff.value(x)),
                         ForwardDiff.Partials(ntuple(k -> Octopus._design_round(V, ForwardDiff.partials(x)[k]), Val(N))))
+
+# A dual element's design (fix unit FX2): its VALUE is the memoized design of its primal
+# (`Octopus._formed_design` in the innermost value type, so a parameter derivative's design
+# has the Float64 element's value to the bit, and a derivative at a point the primal already
+# compiled reads it back), its PARTIALS those of a cheaper formation (`Octopus._design_partials`:
+# `_ExactForms` in the dual type for the exact bend, the dual of 128-bit BigFloat for the
+# drift-kick body), every partial of a nested dual included. A dual of a BigFloat element forms
+# its design in its own type with the kernel's forms, as before; where the cheaper formation's
+# design particle dies and the primal's does not (a step at the edge of `|px| < 1`), the whole
+# design is formed in the widened dual (`Octopus._formed_design_wide`).
+function Octopus._formed_design(::Type{D}, f, args::Tuple) where {D<:ForwardDiff.Dual}
+    P = typeof(Octopus._primal(zero(D)))
+    Octopus._design_wide(P) === P &&
+        return f(Octopus._KernelForms(), map(a -> Octopus._design_convert(D, a), args)...)
+    value = Octopus._formed_design(P, f, Octopus._design_primal(args))
+    value === nothing && return nothing
+    partials = Octopus._design_partials(D, f, args)
+    partials === nothing && return Octopus._formed_design_wide(D, f, args)
+    return Octopus._design_with_value(partials, value)
+end
+Octopus._design_with_value(x::ForwardDiff.Dual{T}, v) where {T} =
+    ForwardDiff.Dual{T}(Octopus._design_with_value(ForwardDiff.value(x), v), ForwardDiff.partials(x))
+
+# A series of `_ExactForms` stops once its terms no longer move the sum (`Octopus._series_settled`):
+# for a dual, once they move neither its value nor any partial (a partial that is zero in both
+# the sum and the term, a direction the series does not depend on, counts as settled), nested
+# duals component by component.
+_fd_all_zero(x::ForwardDiff.Dual) = _fd_all_zero(ForwardDiff.value(x)) && all(_fd_all_zero, ForwardDiff.partials(x).values)
+_fd_all_zero(x) = iszero(x)
+function Octopus._series_settled(nxt::ForwardDiff.Dual{T,V,N}, acc::ForwardDiff.Dual{T,V,N},
+                                 t::ForwardDiff.Dual{T,V,N}) where {T,V,N}
+    Octopus._series_settled(ForwardDiff.value(nxt), ForwardDiff.value(acc), ForwardDiff.value(t)) || return false
+    pn, pa, pt = ForwardDiff.partials(nxt), ForwardDiff.partials(acc), ForwardDiff.partials(t)
+    return all(k -> (_fd_all_zero(pa[k]) && _fd_all_zero(pt[k])) || Octopus._series_settled(pn[k], pa[k], pt[k]), 1:N)
+end

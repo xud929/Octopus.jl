@@ -3266,7 +3266,18 @@ end
     # bend's `_bend_design_excess`, red here).
     design_slot(op) = (bend_param(op) === false) == (typeof(op).parameters[10] === Nothing) &&
                       isbitstype(typeof(op).parameters[10])
-    formed_in_kernel(names) = any(in(names), (:_bend_step_design, :_dk_design, :_bend_design_excess, :_dk_kick_angle))
+    # The functions that form a design: the step designs and the design excess, the drift-kick formation's
+    # callable and the curved potential's table it re-forms, the compile-time entry points (the formation, its
+    # memo, a dual's partials, the route's existence test) and every series form (`_form_*`, read from the
+    # module). Each must exist (a renamed or removed one turns this red rather than leaving a name the walk can
+    # never see: unit O4 removed `_dk_kick_angle`, which the list kept until fix unit FX2 of plan step 9d, the
+    # review's leads R1-4 and R2-8).
+    design_formers = (:_bend_step_design, :_dk_design, :_bend_design_excess, :_DKDesignForm, :_curved_potential_coeffs,
+                      :_formed_design, :_formed_design_wide, :_memoized_design, :_design_partials, :_bend_body_design,
+                      :_dk_body_design, :_dk_design_exists,
+                      filter(n -> startswith(string(n), "_form_"), names(O; all=true))...)
+    @test length(design_formers) >= 18 && all(n -> isdefined(O, n), design_formers)
+    formed_in_kernel(names) = any(in(names), design_formers)
     # Every kind whose declared runtime is `LatticeMagnet`, against an
     # independent enumeration: the kinds whose registered example compiles to one.
     kinds = sort!([k for (k, meta) in O.ELEMENT_META_BY_KIND
@@ -3285,6 +3296,8 @@ end
                     ("curved drift body", (; L=0.6, h=0.05, numeric_type=T)),
                     ("loaded curved body", (; loaded..., h=0.05, kn=(0.0, 0.5, 2.0))),
                     ("drift-kick bend", (; loaded..., h=0.05, b0=0.05, bend_model=:drift_kick)),
+                    # the kick through the curved potential (`_dk_curved_kick`), the review's lead R2-8
+                    ("drift-kick bend with a gradient", (; loaded..., h=0.05, b0=0.05, kn=(0.0, 0.5), bend_model=:drift_kick)),
                     ("curved = true at h = 0", (; loaded..., kn=(0.0, 0.5), curved=true)))
         bent = (("exact bend", (; L=0.6, h=0.05, b0=0.05, numeric_type=T)),
                 ("loaded exact bend", (; loaded..., h=0.05, b0=0.05, kn=(0.0, 0.5, 2.0))),
@@ -3292,11 +3305,14 @@ end
         for (label, kw) in straight
             op = bare(compile_runtime(ElementSpec{k}(; kw...)))
             names = walk(op, T)
-            (bend_param(op) === (label == "drift-kick bend" ? :drift_kick : false) && drifts(names) &&
+            dkb = startswith(label, "drift-kick bend")
+            curved_kick_ok = label != "drift-kick bend with a gradient" || (:_dk_curved_kick in names && !isempty(op.psi))
+            (bend_param(op) === (dkb ? :drift_kick : false) && drifts(names) && curved_kick_ok &&
              !(:_lattice_bend in names) && design_slot(op) && !formed_in_kernel(names)) ||
                 push!(straight_failures, "$(k) $(T) nst=$(nst) order=$(order) $(label): BEND=$(bend_param(op)), " *
                                          "drift $(drifts(names)), bend $(:_lattice_bend in names), " *
-                                         "design slot $(design_slot(op)), design formed in the kernel $(formed_in_kernel(names))")
+                                         "design slot $(design_slot(op)), design formed in the kernel $(formed_in_kernel(names)), " *
+                                         "curved-potential kick walked $(curved_kick_ok)")
         end
         for (label, kw) in bent
             op = bare(compile_runtime(ElementSpec{k}(; kw...)))
@@ -3366,6 +3382,11 @@ end
 @testset "The bend map is cancellation-free as b0 goes to zero" begin
     lb(h, b0, L, v) = collect(Octopus._lattice_bend(h, b0, L, v...))
     ld(h, L, v) = collect(Octopus._lattice_drift(h, L, v...))
+    # The compiled twin (plan step 9d fix unit FX2, the review's lead R1-4): `_lattice_bend(h, b0, L, x...)` forms
+    # the step's design on the fly in T with the kernel's forms, a path no compiled Float32 or Float64 bend takes
+    # since plan step 9d (they read the design formed at compile in 256 bits, `LatticeMagnet`'s `design`), so the
+    # law and the Jacobian below are held on the compiled pure bend (one exact step, no faces) as well.
+    cb(h, b0, L, v) = collect(compile_runtime(SBendSpec(L=L, h=h, b0=b0, bend_fringe=false))(v...))
     u = (1.3e-3, 3.0e-4, -0.9e-3, -2.2e-4, 0.0, 1.1e-3)
     big = (7.0e-3, 2.0e-3, -5.0e-3, -1.5e-3, 1.0e-3, -2.0e-3)
 
@@ -3386,12 +3407,17 @@ end
     # allowed 2 to 4 ulp). The floor is eight ulp of the drift's exit momentum,
     # which still leaves the defect nowhere to hide: the old map was wrong by a
     # factor of 1.5e14 at b0 = 1e-15.
-    let h = 0.18, L = 1.1, ref = ld(h, L, u)
-        slope = maximum(abs, lb(h, 1.0e-3, L, u) .- ref) / 1.0e-3
-        floor8 = 8 * eps(abs(ref[2]))
-        for b0 in (1.0e-5, 1.0e-7, 1.0e-9, 1.0e-11, 1.0e-13, 1.0e-15)
-            @test isapprox(maximum(abs, lb(h, b0, L, u) .- ref), slope * b0;
-                           rtol = 1.0e-8, atol = floor8)
+    # On the compiled route the residual beyond the linear law is 1.76 ulp (2.76 on the fly; fix unit FX2's
+    # probe pins_b0.jl), so the floor of eight holds there by the same rule (four times, rounded up to a power of
+    # two).
+    for f in (lb, cb)
+        let h = 0.18, L = 1.1, ref = ld(h, L, u)
+            slope = maximum(abs, f(h, 1.0e-3, L, u) .- ref) / 1.0e-3
+            floor8 = 8 * eps(abs(ref[2]))
+            for b0 in (1.0e-5, 1.0e-7, 1.0e-9, 1.0e-11, 1.0e-13, 1.0e-15)
+                @test isapprox(maximum(abs, f(h, b0, L, u) .- ref), slope * b0;
+                               rtol = 1.0e-8, atol = floor8)
+            end
         end
     end
 
@@ -3407,17 +3433,23 @@ end
 
     # Beyond a quarter turn in one step the b0 -> 0 state runs backwards through
     # the rotated frame, so the rewrite hands back to the direct form. Those
-    # bends must still track, and stay symplectic.
+    # bends must still track, and stay symplectic: the map on the fly, and the
+    # compiled bend (its stored design, complex coordinates through a Float64
+    # element), whose worst is 8.9e-16 (4 eps; 4.4e-16 on the fly; fix unit FX2's
+    # probe pins_b0.jl): bound 16 eps.
     let S6 = kron(Matrix{Float64}(I, 3, 3), [0.0 1.0; -1.0 0.0])
         for (h, b0, L) in ((0.18, 0.18, 1.1), (0.18, 1.0e-6, 1.1), (0.0, 0.35, 0.8),
                            (2.5, 2.5, 1.0), (-2.5, -2.5, 1.0), (0.5, 0.1, 2.0))
-            J = zeros(6, 6)
-            for j in 1:6
-                v = ComplexF64[u...]
-                v[j] += 1e-30im
-                J[:, j] = imag.(collect(Octopus._lattice_bend(h, b0, L, v...))) ./ 1e-30
+            op = compile_runtime(SBendSpec(L=L, h=h, b0=b0, bend_fringe=false))
+            for (g, bound) in ((v -> Octopus._lattice_bend(h, b0, L, v...), 1.0e-13), (v -> op(v...), 16 * eps()))
+                J = zeros(6, 6)
+                for j in 1:6
+                    v = ComplexF64[u...]
+                    v[j] += 1e-30im
+                    J[:, j] = imag.(collect(g(v))) ./ 1e-30
+                end
+                @test maximum(abs, J' * S6 * J - S6) < bound
             end
-            @test maximum(abs, J' * S6 * J - S6) < 1.0e-13
         end
     end
 
@@ -3513,17 +3545,29 @@ end
     # that change 1.65, 2.83, 0.501, 1.07, 1.85 and 10.8 in the order below
     # (5.04, 15.6, 52.6, 11.8, 4.2 and 611 before; unit WB's probe
     # unitk_probe.log), bounds four times that, rounded up to a power of two.
-    for (h, b0, L, zb) in ((0.3, 0.3, 0.5, 8), (0.3, 0.3, 2.0, 16), (0.05, 0.05, 0.5, 4),
-                           (0.3, 0.25, 0.5, 8), (0.0, 0.3, 0.5, 8), (0.3, 1.0e-4, 0.5, 64))
-        wz, wt = worst(u -> O._lattice_bend(h, b0, L, u...), u -> O._lattice_bend(big(h), big(b0), big(L), u...), (4, 6))
+    # Held on the COMPILED bend since plan step 9d fix unit FX2 (the review's
+    # lead R1-4): `_lattice_bend(h, b0, L, x...)` forms the design on the fly
+    # with the kernel's forms, which no compiled Float32 or Float64 bend does
+    # any more (its design is formed at compile in 256 bits and stored); the
+    # pure bend (one exact step, no faces) against the same 256-bit twin: z
+    # the same six numbers, transverse 3.11, 5.89, 7.17, 6.90, 2.96 and 4.19
+    # (7.89 on the fly at L = 2; fix unit FX2's probe pins_compiled.jl), the
+    # transverse bound by the same rule.
+    for (h, b0, L, zb, tb) in ((0.3, 0.3, 0.5, 8, 16), (0.3, 0.3, 2.0, 16, 32), (0.05, 0.05, 0.5, 4, 32),
+                               (0.3, 0.25, 0.5, 8, 32), (0.0, 0.3, 0.5, 8, 16), (0.3, 1.0e-4, 0.5, 64, 32))
+        op = compile_runtime(SBendSpec(L=L, h=h, b0=b0, bend_fringe=false))
+        wz, wt = worst(u -> op(u...), u -> O._lattice_bend(big(h), big(b0), big(L), u...), (4, 6))
         @testset let kernel = "bend", h = h, b0 = b0, L = L, z_ulps = wz, transverse_ulps = wt
+            @test typeof(op).parameters[9] === true && length(op.design) == 1
             @test z_ulps <= zb
-            @test transverse_ulps <= 32
+            @test transverse_ulps <= tb
         end
     end
     # A sector bend on its design orbit (h = b0, the frame's axis) exits with
-    # px = 0 and z unchanged EXACTLY: the excess is zero by construction.
-    let r = O._lattice_bend(0.3, 0.3, 0.5, 0.0, 0.0, 0.0, 0.0, 2.0e-3, 0.0)
+    # px = 0 and z unchanged EXACTLY: the excess is zero by construction (the
+    # compiled bend's stored design, and the map on the fly).
+    for r in (compile_runtime(SBendSpec(L=0.5, h=0.3, b0=0.3, bend_fringe=false))(0.0, 0.0, 0.0, 0.0, 2.0e-3, 0.0),
+              O._lattice_bend(0.3, 0.3, 0.5, 0.0, 0.0, 0.0, 0.0, 2.0e-3, 0.0))
         @test r[2] === 0.0 && r[5] === 2.0e-3
     end
     # The solenoids' transverse outputs round at the KINETIC momentum, not at the coordinate they land in: the
@@ -6404,6 +6448,36 @@ end
     @test typeof(steep).parameters[9] === false && all(isnan, steep(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
     feasible = compile_runtime(SBendSpec(L=1.0, angle=1.0, nst=1, bend_model=:drift_kick))
     @test typeof(feasible).parameters[9] === :drift_kick && all(isfinite, feasible(0.0, 0.0, 0.0, 0.0, 0.0, 0.0))
+    # At the existence edge the route reads the design that is stored (plan step 9d fix unit FX2, the review's lead
+    # R2-2): the route read existence in Float64 with the kernel's forms and `hstep = Float64(L) / nst`, the stored
+    # design is formed in 256 bits from the element's own `L / nst`, and at one ulp of the edge the two disagreed:
+    # the route admitted the body, its stored design died, and the compile of a valid magnet threw `MethodError:
+    # Cannot convert Nothing to Float64` (the guard naming the case unreachable). The review's last admitted angle
+    # of each edge (its probe edge_error.jl): each compiles, takes the drift-kick body exactly when the stored design
+    # lives, and otherwise the plain body whose design dies (`_dk_design_dies`). Red on 2f4c92c: each a MethodError.
+    for (T, order, nst, angle) in ((Float64, 4, 3, 2.3385353737873706), (Float32, 2, 3, 3.842865228652954),
+                                   (Float32, 4, 3, 2.3385353088378906), (Float32, 4, 5, 3.8975589275360107))
+        spec = O._cross_backend_in_precision(SBendSpec(L=1.0, angle=angle, nst=nst, integrator_order=order,
+                                                       bend_model=:drift_kick, bend_fringe=false), T)
+        op = try
+            compile_runtime(spec)
+        catch e
+            e
+        end
+        @testset let T = T, order = order, nst = nst, angle = angle, compiled = !(op isa Exception)
+            @test !(op isa Exception)
+            if !(op isa Exception)
+                bend = typeof(op).parameters[9]
+                lives = O._dk_design_exists(op.h, op.kn, op.ks, op.psi, op.L, op.nst, order)
+                @test bend === (lives ? :drift_kick : false)
+                @test bend === :drift_kick ? all(isfinite, O._dk_body_design(T, op.h, op.kn, op.ks, op.psi, op.L, nst, order)[2:4]) :
+                                             O._dk_design_dies(op)
+            end
+        end
+    end
+    # a design that dies reaches the guard that names it (`_design_round` keeps `nothing`)
+    @test O._design_round(Float64, nothing) === nothing
+    @test_throws "that `_dk_route` admitted died" O._dk_body_design(Float64, 2.4, (2.4,), (0.0,), (), 1.0, 1, 2)
     # the class reads the body's curvature, the same on both routes
     cls(spec) = O._cross_backend_rounding(compile_runtime(spec))
     @test cls(SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)).regime ==
@@ -6821,14 +6895,16 @@ end
     end
 end
 @testset "A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD)" begin
-    # The designs are formed at compile (`_bend_body_design`, `_dk_body_design`): a ForwardDiff dual's in the
-    # dual of 256-bit BigFloat, rounded once in its value and each partial (`_design_wide`, so its value is the
-    # Float64 element's to the bit), a complex step's in its own type. Each case: the derivative of x, px, y,
-    # py and z against a central difference (step 1e-6 of the parameter's scale; bound 1e-9 + 1e-6 |d|, the
-    # difference's own error, as plan step 9b's R1-1 testset) and a complex step of 1e-20 (bound 1e-13 of the
-    # largest of the five derivatives: the complex step's design is formed in Float64, the dual's in 256 bits,
-    # and y's derivative in the angle, 2e-7 against x's 1e-3, reads their difference at 6.5e-19), for duals of
-    # partial +1 and -1 alike (a coordinate the map leaves alone, the drift's py, has the derivative 0).
+    # The designs are formed at compile (`_bend_body_design`, `_dk_body_design`): a ForwardDiff dual's value is
+    # its primal's memoized 256-bit design (so it is the Float64 element's to the bit), its partials those of a
+    # cheaper formation since fix unit FX2 (`_design_partials`: `_ExactForms` in the dual type for the exact bend,
+    # the dual of 128-bit BigFloat for the drift-kick body; until then the dual of 256-bit BigFloat), a complex
+    # step's in the complex of 256-bit BigFloat (unit O4). Each case: the derivative of x, px, y, py and z
+    # against a central difference (step 1e-6 of the parameter's scale; bound 1e-9 + 1e-6 |d|, the difference's
+    # own error, as plan step 9b's R1-1 testset) and a complex step of 1e-20 (bound 1e-13 of the largest of the
+    # five derivatives, set when the complex step's design was formed in Float64: y's derivative in the angle,
+    # 2e-7 against x's 1e-3, read the two formations' difference at 6.5e-19), for duals of partial +1 and -1
+    # alike (a coordinate the map leaves alone, the drift's py, has the derivative 0).
     #
     # Through b0 = 0 (plan step 9b's small observation (2)): a perturbed b0 of value 0 compiles to the bend,
     # whose map is smooth through b0 = 0, while the primal compiles to the drift, which does not read b0, so
@@ -6879,6 +6955,154 @@ end
             end
         end
     end
+end
+@testset "A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2)" begin
+    # Plan step 9d's review lead R1-5: the designs formed at compile in 256 bits made every route that recompiles
+    # bends pay the formation again (one task-level recompile of a 192-element arc with 32 order-4 bends 4.2 ->
+    # 10.6 ms, a parameter gradient through one bend x7.5, a Hessian x18.5). Fix unit FX2: a Float32 or Float64
+    # design is memoized on the element type, the formation and the exact values it reads (`_DESIGN_MEMO`), bounded
+    # at `_DESIGN_MEMO_CAPACITY` entries (first in, first out); a ForwardDiff dual's design takes its value from its
+    # primal's memoized design and its partials from a cheaper formation (`_design_partials`); the `_ExactForms`
+    # series stop at the first term the sum absorbs both ways. None of it may move a stored bit. Red on 2f4c92c: no
+    # memo (`_design_memo_stats`, `_DesignMemo`, `_memoized_design`, `_formed_design_wide` undefined).
+    O = Octopus
+    stats() = O._design_memo_stats()
+    O._design_memo_reset!()      # a cache: emptying it moves no result, and makes the counts below this block's
+    @test stats() == (entries=0, capacity=O._DESIGN_MEMO_CAPACITY, hits=0, misses=0, evictions=0)
+    exact(a; T=Float64) = O._cross_backend_in_precision(SBendSpec(L=1.0, angle=a, k1=0.3, nst=3, integrator_order=4), T)
+    dk(a) = SBendSpec(L=1.0, angle=a, nst=3, integrator_order=4, bend_model=:drift_kick)
+    # an exact bend at order 4 reads two step designs (`_FR_D1` and `_FR_D2` of the step): two keys, formed once
+    op1 = compile_runtime(exact(0.1234))
+    @test stats().misses == 2 && stats().hits == 0 && stats().entries == 2
+    op2 = compile_runtime(exact(0.1234))
+    @test stats().misses == 2 && stats().hits == 2 && op2.design === op1.design
+    # the memo returns the formation's own bits
+    hstep = op1.L / op1.nst
+    @test op1.design[1] === O._formed_design_wide(Float64, O._bend_step_design, (op1.h, op1.b0, Float64(O._FR_D1) * hstep))
+    @test op1.design[2] === O._formed_design_wide(Float64, O._bend_step_design, (op1.h, op1.b0, Float64(O._FR_D2) * hstep))
+    # a changed value forms again; a ring of eight identical bends forms each step design once
+    @test compile_runtime(exact(0.1235)).design !== op1.design && stats().misses == 4
+    ring = TrackingTask(BeamLine("FX2RING", [exact(0.1236) for _ in 1:8]...))
+    rep = Phase6DRep([1.0e-3], [0.0], [0.0], [0.0], [0.0], [0.0])
+    execute!(ring, rep; turns=1)
+    @test stats().misses == 6 && stats().entries == 6 && stats().hits >= 2 + 14 && isfinite(coordinate_arrays(rep)[1][1])
+    # Float32 is a key of its own; the drift-kick body reads one design (one key)
+    @test compile_runtime(exact(0.1234; T=Float32)).design isa Tuple && stats().misses == 8
+    # (its route reads the design's existence on the design it stores, `_dk_design_exists`: one formation, the
+    # body's read a hit)
+    d1 = compile_runtime(dk(0.1234))
+    s = stats()
+    @test s.misses == 9 && compile_runtime(dk(0.1234)).design === d1.design && stats().misses == 9 && stats().hits > s.hits
+    # not memoized: a BigFloat element (formed in its own type with the kernel's forms)
+    before = stats()
+    compile_runtime(O._cross_backend_in_precision(dk(0.1234), BigFloat))
+    @test stats() == before
+    # a complex step is memoized on its exact value (the route's existence reads its primal's, a hit here)
+    cstep = SBendSpec(L=1.0, angle=complex(0.1234, 1.0e-20), nst=3, integrator_order=4, bend_model=:drift_kick)
+    c1 = compile_runtime(cstep)
+    @test stats().misses == before.misses + 1
+    @test compile_runtime(cstep).design === c1.design && stats().misses == before.misses + 1
+    # A dual's design: its value is its primal's memoized design to the bit (formed on a miss, read back on a hit,
+    # nested duals to the innermost value), its partials the cheaper formation's: for the exact bend `_ExactForms` in
+    # the dual type, measured within 1.1e-16 of the design's largest partial from the 256-bit dual formation and
+    # 7.7e-16 of the largest second derivative (fix unit FX2's probe dualdesign.jl, six exact routes), bound 1e-14;
+    # for the drift-kick body the dual of 128-bit BigFloat, equal to the 256-bit dual's to the bit there.
+    flat(x::Union{Tuple,NamedTuple}) = reduce(vcat, map(flat, Tuple(x)); init=Any[])
+    flat(x) = Any[x]
+    for (label, f, nkeys, exactish) in (("exact bend", a -> SBendSpec(L=1.0, angle=a, k1=0.3, nst=3, integrator_order=4), 2, true),
+                                        ("drift-kick body", dk, 1, false),
+                                        ("drift-kick body, the curved potential",
+                                         a -> SBendSpec(L=2.0, angle=a, k1=-0.05, k2=0.3, nst=4, integrator_order=4, bend_model=:drift_kick), 1, false))
+        a = 0.1237
+        s0 = stats()
+        opd = compile_runtime(f(ForwardDiff.Dual(a, 1.0)))
+        s1 = stats()
+        op = compile_runtime(f(a))
+        s2 = stats()
+        opn = compile_runtime(f(ForwardDiff.Dual(ForwardDiff.Dual(a, 1.0), 1.0)))
+        s3 = stats()
+        D = typeof(opd).parameters[2]
+        P = typeof(opd).parameters
+        wide = if P[9] === true
+            lens = (D(O._FR_D1) * (opd.L / opd.nst), D(O._FR_D2) * (opd.L / opd.nst))
+            map(d -> O._formed_design_wide(D, O._bend_step_design, (opd.h, opd.b0, d)), lens)
+        else
+            O._formed_design_wide(D, O._DKDesignForm{O._dk_potential_order(opd.psi),P[4]}(), (opd.h, opd.kn, opd.ks, opd.L / opd.nst))
+        end
+        got, ref, vals = flat(opd.design), flat(wide), flat(op.design)
+        scale = maximum(d -> abs(ForwardDiff.partials(d)[1]), ref)
+        dev = maximum(i -> abs(ForwardDiff.partials(got[i])[1] - ForwardDiff.partials(ref[i])[1]), eachindex(ref)) / scale
+        @testset let case = label, partial_deviation = dev
+            @test s1.misses == s0.misses + nkeys && s2.misses == s1.misses && s2.hits >= s1.hits + nkeys
+            @test s3.misses == s2.misses && s3.hits >= s2.hits + nkeys
+            @test all(map((d, v) -> ForwardDiff.value(d) === v, got, vals))
+            @test all(map((d, v) -> ForwardDiff.value(ForwardDiff.value(d)) === v, flat(opn.design), vals))
+            @test exactish ? dev <= 1.0e-14 : dev == 0
+        end
+    end
+    # Thread-safe: 32 compiles of one fresh bend from every thread store each key once and agree to the bit
+    O._design_memo_reset!()
+    designs = Vector{Any}(undef, 32)
+    Threads.@threads for i in 1:32
+        designs[i] = compile_runtime(exact(0.1238)).design
+    end
+    @test all(d -> d === designs[1], designs) && stats().entries == 2 && stats().hits + stats().misses == 64
+    # The bound: a memo of capacity 2 evicts its oldest entry; the key is exact (-0.0 and 0.0 are two keys)
+    m = O._DesignMemo(2)
+    keys3 = ((0.1, 0.1, 0.5), (-0.0, 0.1, 0.5), (0.0, 0.1, 0.5))
+    vals3 = [O._memoized_design(m, Float64, O._bend_step_design, k) for k in keys3]
+    st = O._design_memo_stats(m)
+    @test st.entries == 2 && st.misses == 3 && st.evictions == 1
+    @test all(i -> vals3[i] === O._formed_design_wide(Float64, O._bend_step_design, keys3[i]), 1:3)
+    O._memoized_design(m, Float64, O._bend_step_design, keys3[3])           # still held
+    O._memoized_design(m, Float64, O._bend_step_design, keys3[1])           # evicted: formed again
+    st = O._design_memo_stats(m)
+    @test st.hits == 1 && st.misses == 4 && st.evictions == 2
+    @test_throws ArgumentError O._DesignMemo(0)
+    # Its memory: 64 entries of the largest designs (an exact bend's step at order 4, a drift-kick body with the
+    # curved potential at order 4, both precisions) measured 262 bytes an entry (fix unit FX2's probe memosize.jl;
+    # a knob scan of 6000 values held 1.41 MB at the bound): under 1 KiB an entry, so the process's bound holds
+    # under 4 MiB however long a scan runs.
+    big64 = O._DesignMemo(64)
+    for i in 1:16, T in (Float64, Float32)
+        h = T(0.1 + 1.0e-6 * i); hs = T(1.0) / T(3)
+        O._memoized_design(big64, T, O._bend_step_design, (h, h, T(O._FR_D1) * hs))
+        O._memoized_design(big64, T, O._DKDesignForm{3,4}(), (h, (h, T(0.3), T(2.0)), (zero(T), zero(T), zero(T)), hs))
+    end
+    per_entry = (Base.summarysize(big64.table) + Base.summarysize(big64.order)) / O._design_memo_stats(big64).entries
+    @testset let bytes_per_entry = per_entry
+        @test O._design_memo_stats(big64).entries == 64 && per_entry < 1024
+        @test O._DESIGN_MEMO_CAPACITY * per_entry < 4 * 2^20
+    end
+    # The series of `_ExactForms` stop early and return the fixed-count sum's number to the bit: each against the
+    # same recurrence summed to its full count, at 256 bits, over |u| (and the asin series' |t|) from 2^-40 to
+    # just under each crossover, both signs.
+    setprecision(BigFloat, 256) do
+        full_sin(u) = (u2 = u * u; t = one(u); acc = one(u); for k in 1:O._EXACT_SIN_TERMS; t *= -u2 / ((2k) * (2k + 1)); acc += t; end; acc)
+        full_vers(u) = (u2 = u * u; t = one(u) / 2; acc = t; for k in 1:O._EXACT_SIN_TERMS; t *= -u2 / ((2k + 1) * (2k + 2)); acc += t; end; u * acc)
+        full_exc(u) = (u2 = u * u; t = -u2 / 6; acc = t; for k in 2:O._EXACT_SIN_TERMS; t *= -u2 / ((2k) * (2k + 1)); acc += t; end; acc)
+        full_smc(u) = (u2 = u * u; b = u2 / 6; acc = 2 * b; for k in 2:O._EXACT_SIN_TERMS; b *= -u2 / ((2k) * (2k + 1)); acc += (2k) * b; end; acc)
+        full_asin(t) = (t2 = t * t; x = t * t2 / 6; acc = x; for k in 2:O._EXACT_ASIN_TERMS; x *= t2 * (2k - 1)^2 / (2k * (2k + 1)); acc += x; end; acc)
+        X = O._ExactForms()
+        bad = String[]
+        for e in range(-40, 0; length=81), s in (1, -1)
+            u = s * big(2.0)^e * (1 - big(2.0)^-20)
+            one_ = one(u)
+            for (name, got, ref) in (("curv_sin", O._form_curv_sin(X, u, one_), full_sin(u)),
+                                     ("curv_vers", O._form_curv_vers(X, u, one_), full_vers(u)),
+                                     ("curv_sin_excess", O._form_curv_sin_excess(X, u, one_), full_exc(u)),
+                                     ("sin_minus_ucos", O._form_sin_minus_ucos(X, u, one_), full_smc(u)))
+                got == ref && signbit(got) == signbit(ref) || push!(bad, "$(name) at u = $(Float64(u))")
+            end
+            t = u / 8
+            got = O._form_asin_excess(X, t)
+            got == full_asin(t) || push!(bad, "asin_excess at t = $(Float64(t))")
+        end
+        @testset let bad = bad
+            @test isempty(bad)
+        end
+    end
+    O._design_memo_reset!()
 end
 @testset "A bend with a stored design tracks on the device within its cross-backend rounding class (plan step 9d unit SD)" begin
     # The CUDA lane of the stored designs: the device reads the same stored numbers as the host, so a bend's
@@ -7003,12 +7227,23 @@ end
         # h = 0.05 sits at its own class (32-34 here, 42 on its sector orbit).
         # Bounds: the measured worst rounded up to the next power of two, as the
         # unit-K pins are.
-        for (h, L, zb) in ((0.3, 0.5, 16), (0.3, 1.0, 64), (0.3, 1.4, 64), (0.3, 2.0, 64), (0.3, 2.5, 64), (0.05, 2.0, 64)),
+        #
+        # Held on the COMPILED bend since plan step 9d fix unit FX2 (the review's
+        # lead R1-4: the map on the fly forms the design with the kernel's forms,
+        # which no compiled Float32 or Float64 bend does any more): its design is
+        # formed at compile in 256 bits, so the design's own share of z no longer
+        # rounds at the kernel's eps (on the fly up to 37.5 ulp at the band's
+        # edges, h = 0.3, L = 1). The compiled pure bend's worst z over the nine
+        # ratios, by row: 2.29, 2.21, 3.23, 4.98, 4.74 and 1.89 ulp; transverse
+        # 6.62 at worst (fix unit FX2's probe pins_compiled.jl). Bounds: four
+        # times that, rounded up to a power of two (the unit-K rule).
+        for (h, L, zb) in ((0.3, 0.5, 16), (0.3, 1.0, 16), (0.3, 1.4, 16), (0.3, 2.0, 32), (0.3, 2.5, 32), (0.05, 2.0, 8)),
             ratio in (2.0, 1.99, 2.01, 1.95, 2.05, 1.9375, 2.0625, 1.93, 2.07)
             b0 = ratio * h
+            op = compile_runtime(SBendSpec(L=L, h=h, b0=b0, bend_fringe=false))
             wz = 0.0; wt = 0.0
             for u in kparts
-                r64 = O._lattice_bend(h, b0, L, u...)
+                r64 = op(u...)
                 rb = O._lattice_bend(big(h), big(b0), big(L), big.(u)...)
                 wz = max(wz, kulps(r64[5], rb[5], u[5]))
                 for i in (1, 2, 3)
@@ -7022,10 +7257,13 @@ end
         end
     end
     # On the frame's axis at b0 = 2h the excess is zero EXACTLY (the audit's
-    # one-liner returned z - 2e-3 = 5.8e-17 at L = 2 and -4.0e-17 at L = 1.4).
+    # one-liner returned z - 2e-3 = 5.8e-17 at L = 2 and -4.0e-17 at L = 1.4):
+    # the compiled bend's, and the map's on the fly.
     for L in (1.4, 2.0)
-        r = O._lattice_bend(0.3, 0.6, L, 0.0, 0.0, 0.0, 0.0, 2.0e-3, 0.0)
-        @test r[5] === 2.0e-3
+        for r in (compile_runtime(SBendSpec(L=L, h=0.3, b0=0.6, bend_fringe=false))(0.0, 0.0, 0.0, 0.0, 2.0e-3, 0.0),
+                  O._lattice_bend(0.3, 0.6, L, 0.0, 0.0, 0.0, 0.0, 2.0e-3, 0.0))
+            @test r[5] === 2.0e-3
+        end
     end
     # The switch is a rule on the parameters alone (|2h - b0| <= |h|/16), the
     # same on every backend, and both sides are pinned above against the same
@@ -7126,16 +7364,22 @@ end
         # The b0 -> 0 seam: `_body_step` sends b0 = 0 to the drift, so a bend of b0 = 1e-12 and the drift of the
         # same frame must agree up to the exact O(b0) difference. z's jump minus the exact jump, in ulps of z's
         # scale (unit WB's probe, 2000 particles): base 3.3e9 (h = 0), 171 (h = 2e-5), 267 (h = 0.18, L = 1.1)
-        # in Float64; on the tree of the change 0.93 / 0.85 / 7.4 (Float32 0 / 0 / 7.0): bounds 4 and 32.
+        # in Float64; on the tree of the change 0.93 / 0.85 / 7.4 (Float32 0 / 0 / 7.0): bounds 4 and 32. Held
+        # on the COMPILED bend of b0 = 1e-12 since plan step 9d fix unit FX2 (the review's lead R1-4: the map on
+        # the fly forms the design with the kernel's forms, which no compiled bend does any more): 0.93 / 0.85 /
+        # 5.31 (Float32 0 / 0 / 7.0; fix unit FX2's probe pins_compiled.jl), the same bounds by the same rule.
         for T in (Float64, Float32), (h, L, bound) in ((0.0, 0.5, 4), (2.0e-5, 0.5, 4), (0.18, 1.1, 32))
             h, L, b0 = T(h), T(L), T(1.0e-12)
             drift(hh, LL, v) = iszero(hh) ? O._lattice_drift(Val(false), hh, LL, v...) : O._lattice_drift(Val(true), hh, LL, v...)
+            op = compile_runtime(O._cross_backend_in_precision(SBendSpec(L=Float64(L), h=Float64(h), b0=Float64(b0),
+                                                                         bend_fringe=false), T))
+            @test typeof(op).parameters[2] === T && typeof(op).parameters[9] === true
             worst = 0.0; scale = 0.0
             for v in inputs(T)
                 vb = BigFloat.(v)
                 rb = O._lattice_bend(big(h), big(b0), big(L), vb...)
                 exact = rb[5] - drift(big(h), big(L), vb)[5]
-                got = BigFloat(O._lattice_bend(h, b0, L, v...)[5]) - BigFloat(drift(h, L, v)[5])
+                got = BigFloat(op(v...)[5]) - BigFloat(drift(h, L, v)[5])
                 worst = max(worst, Float64(abs(got - exact))); scale = max(scale, Float64(abs(rb[5])))
             end
             @testset let h = h, L = L, precision = T, seam_ulps = worst / eps(T(scale))

@@ -226,9 +226,13 @@ _HAS_FORWARDDIFF_SCRIPT_MODE && include("../ext/OctopusForwardDiffRules.jl")
 # the precompile process; the memory they leave is serialised with the image
 # and would otherwise arrive in every session as holders an explicit claim
 # collides with (every `Beam(...; rng_id = 1)` would warn against an example
-# nobody built). The counter itself is left as the image carries it.
+# nobody built). The counter itself is left as the image carries it. The
+# design memo (`_DESIGN_MEMO`, fix unit FX2 of plan step 9d) starts empty in
+# every session: a design a precompile process formed is not carried in its
+# image (a key's hash need not survive the serialisation).
 function __init__()
     _forget_rng_id_holders!()
+    _design_memo_reset!()
     return nothing
 end
 
