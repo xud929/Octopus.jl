@@ -1854,11 +1854,18 @@ end
 # covariance-response remainder (3/8)eta^3 against C_BE(T)eps(T)/eta.  The
 # calibrated conditioning factor is sixty-four for Float64 and eight for
 # Float32. The inner boundary starts a quintic potential-level blend at eta_*/2.
+# BigFloat, the 256-bit reference's type, takes Float64's sixty-four: the outer
+# edge is then (8/3 64 eps(BigFloat))^(1/4) = 2.3e-19 at 256 bits (eps = 2^-255), so a 256-bit
+# run evaluates the exact Faddeeva difference (`faddeeva_w(::Complex{BigFloat})`)
+# wherever eta > 2.3e-19, and the near-round series (Float64-grade moments) only
+# below (the rounding simplification batch, unit U2, 2026-12-11; until then
+# BigFloat was refused here by name).
 @inline _near_round_conditioning_factor(::Type{Float64}) = 64.0
 @inline _near_round_conditioning_factor(::Type{Float32}) = 8.0f0
+_near_round_conditioning_factor(::Type{BigFloat}) = BigFloat(64)
 function _near_round_conditioning_factor(::Type{T}) where {T<:Real}
     throw(ArgumentError(
-        "near-round Gaussian evaluation supports only Float32 and Float64; got $T"))
+        "near-round Gaussian evaluation supports only Float32, Float64 and BigFloat; got $T"))
 end
 
 @inline function _near_round_eta_bounds(eta::T) where {T<:Real}
@@ -2307,8 +2314,9 @@ of 2026-10-22, the qualification the theory note's section 8.2 carries (until
 audit, F-242/U50-6). `zeta` is the same in both conventions.
 
 The builder is generic in the type `T` its inputs promote to: a ForwardDiff
-dual in a dispersion gives a dual covariance (the PSD check runs `eigvals` on
-the `Symmetric` dual matrix, which ForwardDiff provides). From 2026-10-18 to
+dual in a dispersion gives a dual covariance (the PSD check is a Cholesky of
+the `Symmetric` dual matrix plus its tolerance, generic in the element type;
+until 2026-12-11 it ran ForwardDiff's `eigvals`). From 2026-10-18 to
 2026-10-21 `_dispersion_graph` converted both dispersions to `Vector{Float64}`
 and a parameter derivative through this builder was refused with
 `MethodError: Float64(::Dual)` (2026-10-18 audit, F-121).
@@ -2341,8 +2349,17 @@ function _validated_covariance(covariance, n::Int, ::Type{T}) where {T}
     maximum(abs, cov - transpose(cov)) <= symmetry_tolerance ||
         throw(ArgumentError("covariance must be symmetric"))
     cov = (cov + transpose(cov)) / 2
+    # Positive semidefinite to the rounding floor: the smallest eigenvalue at
+    # least `-tol`, asked as "is `cov + tol I` positive definite" by a Cholesky
+    # (`check = false`, `issuccess`), the same question without an
+    # eigensolver, so it runs in every type the arithmetic does (BigFloat, the
+    # 256-bit reference's; ForwardDiff duals, F-121) where `eigvals` of a
+    # `Symmetric` matrix has no method (BigFloat). Until 2026-12-11 it was
+    # `minimum(eigvals(Symmetric(cov))) >= -tol` (the rounding simplification
+    # batch, unit U2: the same verdicts on the reviewer's edge fixtures, an
+    # eigenvalue at -0.99 and -1.01 tol, `R/r_cholesky_psd.out`).
     psd_tolerance = _covariance_rounding_floor(scale, T)
-    minimum(eigvals(Symmetric(cov))) >= -psd_tolerance ||
+    issuccess(cholesky(Symmetric(cov + psd_tolerance * I); check=false)) ||
         throw(ArgumentError("covariance must be positive semidefinite"))
     return cov
 end

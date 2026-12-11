@@ -561,8 +561,10 @@ and case L at 1 and 20 turns), each in Float64 and Float32, on the first N parti
 `_contract_default_initial_rep` at `_cross_backend_point_rng()`.
 
 Per instance and precision: the exact reference (the instance and the beam widened to `BigFloat` at 256 bits by
-`_cross_backend_in_precision`, the same tracking protocol; verified by its float leaves, a 2^-180 input nudge and a
-512-bit rerun on 16 particles); each backend's distance from it in ulps of the coordinate's scale; CPU against
+`_cross_backend_exact_reference`, every stored parameter rounded through the instance's precision first, the same
+tracking protocol inside `_with_exact_reference(T)`, the draw seam; verified by its float leaves, a 2^-180 input
+nudge and a 512-bit rerun on 16 particles; for a Float32 row, the literal problem's reference distance beside it,
+reported only); each backend's distance from it in ulps of the coordinate's scale; CPU against
 CUDA by `_cross_backend_agreement` beside the class bound; two +-1-ulp input envelopes of 8 members, envT (CPU in
 T, the kernel's own rounding included) and envX (the same inputs tracked exactly: the exact map's conditioning,
 which the classification reads, because a cancellation inflates envT as much as the arms); E (each backend twice,
@@ -570,10 +572,12 @@ bitwise); T1 (the Float32 over the Float64 distance, each in its own ulps); T4 (
 turns on 400 particles). The rule and its constants are the header's: B where an arm is more than C_A = 64 times
 max(envX, 1) from exact while envX <= 1024, C where envX > 1024, F where T1 leaves [1/16, 16] or one backend alone
 is far, D at a relative error of 0.1 or a particle the reference keeps, E where a backend is not bitwise with
-itself. An instance with no 256-bit route (the strong beams: `eigvals(::Symmetric{BigFloat})` and the complex
-Faddeeva have no BigFloat method; the turn-table cavity; the four runtime rows) is judged from E, envT and CPU-CUDA
-(its Float32 rows against the instance widened to Float64), and one that draws random numbers likewise, its
-reference's draws being its own type's.
+itself. Every instance has a 256-bit route since 2026-12-11 (the rounding simplification batch, unit U2: the
+strong beams' PSD check as a Cholesky, `faddeeva_w(::Complex{BigFloat})` and the near-round factor; the draw seam,
+which hands a drawing row's reference the arm's draws widened exactly; the turn-table digest over Float64 values;
+the runtime rows' own builder; `ParticleLinear6D` in BigFloat), and the script has no fallback: a build that fails
+is an error by name unless the kind declares `_no_exact_route` (none does). Before, those rows were judged from E,
+envT and CPU-CUDA (the Float32 ones against the instance widened to Float64), and the drawing rows likewise.
 
     julia --project=. --threads=8 validation/rounding_triage.jl          # the study (OCTOPUS_TRIAGE_OUT=<dir> writes
                                                                           # the table, the TSV and the records)

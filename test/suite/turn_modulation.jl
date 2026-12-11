@@ -3187,6 +3187,56 @@ end
     @test Octopus._required_beam_eltype(rt_rf) === Float64 && Octopus._required_beam_eltype(rt_rad) === Float64
     set_global_rng!(seed=0x5eed, method=:philox)
 end
+@testset "A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2)" begin
+    # The refusal "a Float64 turn table on a BigFloat cavity is refused rather than promoted; convert the table to
+    # BigFloat" (rf_cavity.jl, crab_cavity.jl) could not be followed on 3962dce: `TurnTable(::Vector{BigFloat})` threw
+    # at its digest (`reinterpret(UInt8, ...)` of a non-bits type), and a table built around it was refused by the
+    # compile's re-digest (unit M's repro_turntable_bigfloat.jl). `_turn_table_digest`: a Float16/32/64 table digests
+    # its own bytes (unchanged), any other float type its entries' Float64 values.
+    O = Octopus
+    message(err) = err isa Exception ? sprint(showerror, err) : repr(err)
+    t64 = TurnTable([0.01, -0.02, 0.03]; name="u2-advice")
+    t32 = TurnTable(Float32[0.01, -0.02, 0.03]; name="u2-advice32")
+    # the Float64 and Float32 digests are the bytes' FNV-1a, as they were (no reader of a digest moves)
+    @test t64.digest == O._fnv1a64(reinterpret(UInt8, [0.01, -0.02, 0.03]))
+    @test t32.digest == O._fnv1a64(reinterpret(UInt8, Float32[0.01, -0.02, 0.03]))
+    gamma0 = reference_gamma(51.1e6, 0.511e6)
+    err = try
+        compile_runtime(ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=gamma0, phase_noise=t64)); nothing
+    catch e
+        e
+    end
+    @test occursin("a Float64 turn table on a BigFloat cavity is refused rather than promoted; convert the table to BigFloat",
+                   message(err))
+    setprecision(BigFloat, 256) do
+        # the advice, followed: the table converted to BigFloat builds, digests as its Float64 values, compiles and tracks
+        tB = TurnTable(BigFloat.(t64.offsets); name=t64.name)
+        @test tB isa TurnTable{BigFloat} && tB.digest == t64.digest
+        @test TurnTable(BigFloat.(t32.offsets); name="w").digest == O._fnv1a64(reinterpret(UInt8, Float64.(t32.offsets)))
+        spec = ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=gamma0, phase_noise=tB)
+        @test compile_runtime(spec) isa TurnModulated
+        rep = Phase6DRep((BigFloat.(a) for a in coordinate_arrays(O._contract_default_initial_rep(4, Float64)))...)
+        execute!(TrackingTask((spec,); loss_report=false), rep; turns=3)
+        @test eltype(rep.x) === BigFloat && all(isfinite, rep.pz)
+        # the crab cavity's advice too
+        crab = ThinCrabCavitySpec{1,BigFloat}(394.0e6; strengthX=(2.0e-3,), phase_noise=(TurnTable(BigFloat[0.01, 0.02]),))
+        @test compile_runtime(crab) isa TurnModulated
+        # an entry that is not a Float64 value is refused by name (its digest would name its rounding)
+        @test occursin("is not a Float64 value", message(try
+            TurnTable([big(1) / 3]); nothing
+        catch e
+            e
+        end))
+        # the compile's re-digest still catches an edited BigFloat table
+        tE = TurnTable(BigFloat[0.5, 0.25]; name="edited")
+        tE.offsets[1] = big(0.75)
+        @test occursin("the offsets were changed after construction", message(try
+            compile_runtime(ThinRFCavitySpec{BigFloat}(197.0e6; strength=1.0e-4, gamma0=gamma0, phase_noise=tE)); nothing
+        catch e
+            e
+        end))
+    end
+end
 @testset "Turn modulation at execute!: the global-seed drift warning for resolved spectral tables and the equal-digest check over the resolved line" begin
     # 2026-10-16 crab-cavity noise neighbour audit, fix B (findings U3-2 and
     # U1-6 / S3-2 / U3-3 / U7-2 / S5-3). A `SpectralNoise` resolves to a

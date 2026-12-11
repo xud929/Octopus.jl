@@ -258,7 +258,8 @@ element's `realize`), the absolute-turn indexing, the
 guardrails (length at least one, every entry finite, element type equal to
 the line's numeric type -- a `Float32` table on a `Float64` line is refused
 at compile, no silent promotion) and provenance: `digest` (FNV-1a 64 over
-the raw bytes, stable across sessions and Julia versions) and `name` are
+the raw bytes, stable across sessions and Julia versions; over the entries'
+Float64 values for a `BigFloat` table, `_turn_table_digest`) and `name` are
 recorded in the run's provenance receipt. Before the first turn of every
 `execute!` window the task checks `first_turn + turns <= length(offsets)`
 and throws otherwise, so a run never runs out mid-window and never wraps
@@ -299,7 +300,40 @@ function TurnTable(offsets::AbstractVector{T}; name::AbstractString="") where {T
     bad === nothing || throw(ArgumentError(
         "TurnTable: every entry must be finite; entry $(bad) is $(offsets[bad])"))
     vec = collect(offsets)
-    return TurnTable{T}(vec, _fnv1a64(reinterpret(UInt8, vec)), String(name), nothing)
+    return TurnTable{T}(vec, _turn_table_digest(vec), String(name), nothing)
+end
+
+"""
+    _turn_table_digest(offsets) -> UInt64
+
+A `TurnTable`'s provenance digest (FNV-1a 64, `_fnv1a64`): over the entries'
+own bytes for a `Float16`, `Float32` or `Float64` table (the digest every
+such table has carried since 2026-10-12, unchanged), and over the entries'
+`Float64` values for any other floating-point type -- a `BigFloat` table, the
+256-bit reference's (`docs/design/rounding_simplification.md`, section 3; the
+rounding simplification batch, unit U2), whose values have no fixed byte
+layout and whose `reinterpret` threw, so the refusal's advice "convert the
+table to BigFloat" (`rf_cavity.jl`, `crab_cavity.jl`) could not be followed.
+Exact for a table widened from Float64 or Float32; an entry that is not a
+Float64 value is refused by name rather than sharing a digest with its
+rounding. A `BigFloat` table widened from a `Float64` table digests to that
+table's digest; one widened from a `Float32` table digests to the digest of
+the `Float64` table of the same values, not to the `Float32` table's own.
+Taken at construction and at the compile's re-digest (`_resolve_turn_rule`).
+"""
+_turn_table_digest(offsets::Vector{T}) where {T<:Union{Float16,Float32,Float64}} =
+    _fnv1a64(reinterpret(UInt8, offsets))
+function _turn_table_digest(offsets::AbstractVector{T}) where {T<:AbstractFloat}
+    values = Vector{Float64}(undef, length(offsets))
+    for (i, v) in enumerate(offsets)
+        f = Float64(v)
+        f == v || throw(ArgumentError(
+            "TurnTable: a $(T) table is digested over its entries' Float64 values, and entry $(i) " *
+            "($(v)) is not a Float64 value; build the table from Float64 or Float32 values and widen " *
+            "them exactly (a digest over the rounded value would name two different tables)"))
+        values[i] = f
+    end
+    return _fnv1a64(reinterpret(UInt8, values))
 end
 
 """
@@ -904,7 +938,7 @@ _resolve_turn_rule(rule, slot::Integer, ::Type{T}) where {T} = rule
 # data: `offsets` is the table's own copy, but a `Vector` field can be written
 # to (2026-10-16 neighbour audit, U1-8).
 function _resolve_turn_rule(rule::TurnTable, slot::Integer, ::Type{T}) where {T}
-    digest = _fnv1a64(reinterpret(UInt8, rule.offsets))
+    digest = _turn_table_digest(rule.offsets)
     digest == rule.digest || throw(ArgumentError(
         "TurnTable $(repr(rule.name)) on slot $(slot): the offsets were changed after " *
         "construction (digest $(repr(rule.digest)) was recorded when the table was built, " *
@@ -2153,3 +2187,11 @@ function _push_rule_slot!(slots::Vector{Any}, rule::AbstractTurnRule, label::Str
                   octaves=hasfield(R, :octaves) ? Int(rule.octaves) : 0))
     return slots
 end
+
+# The widening through T of the 256-bit reference (`_widen_through`, src/contracts/Contracts.jl).
+function _widen_through(::Type{S}, t::TurnTable) where {S}
+    offsets = BigFloat[_widen_big(S, v) for v in t.offsets]
+    return TurnTable{BigFloat}(offsets, _turn_table_digest(offsets), t.name, t.resolved_seed)
+end
+_widen_through(::Type{S}, r::WhiteNoise) where {S} = WhiteNoise{BigFloat}(_widen_big(S, r.sigma), r.rng_id)
+_widen_through(::Type{S}, r::PinkNoise) where {S} = PinkNoise{BigFloat}(_widen_big(S, r.sigma), r.rng_id, r.octaves)

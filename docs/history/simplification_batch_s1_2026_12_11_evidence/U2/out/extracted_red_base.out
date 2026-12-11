@@ -1,0 +1,381 @@
+# cmd: numactl --physcpubind=20-23,84-87 --membind=0 jl-U2 --project=/tmp/claude-octopus-sb1/U2/base --threads=4 test/run_extracted_testsets.jl <U2's seven testsets> (suite files of the U2 tree); start Fri Dec 11 01:02:48 PM EST 2026
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) (elements_tracking.jl) ===
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2): Test Failed at elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:28
+  Expression: accepted(with_min_eig(n, lam, T), n, T) == verdict
+   Evaluated: false == true
+     Context: T = Float64
+              n = 4
+              min_eigenvalue_over_tol = -0.99
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:6
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:27 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:28 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2): Error During Test at elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:33
+  Test threw exception
+  Expression: O._validated_covariance(good, 4, BigFloat) isa Matrix{BigFloat}
+  MethodError: no method matching eigvals!(::Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing)
+  The function `eigvals!` exists, but no method is defined for this combination of argument types.
+
+  Closest candidates are:
+    eigvals!(::AbstractMatrix{T}, !Matched::Cholesky{T}; sortby) where T<:Number got unsupported keyword argument "alg"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:345
+    eigvals!(!Matched::Hermitian{T, S}, !Matched::Hermitian{T, S}; sortby) where {T<:Union{ComplexF64, ComplexF32}, S<:(StridedMatrix{T} where T)} got unsupported keyword argument "alg"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:331
+    eigvals!(!Matched::SymTridiagonal{<:Union{Float32, Float64}, <:StridedVector{T} where T}) got unsupported keyword arguments "alg", "sortby"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/tridiag.jl:287
+    ...
+
+  Stacktrace:
+   [1] eigvals(A::Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing)
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:158
+   [2] eigvals(A::Symmetric{BigFloat, Matrix{BigFloat}})
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:156
+   [3] _validated_covariance(covariance::Matrix{BigFloat}, n::Int64, ::Type{BigFloat})
+     @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:2345
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [5] (::var"#139#140"{var"#accepted#accepted##0"{Module}, Module})()
+     @ Main ./elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:33
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2): Error During Test at elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:35
+  Test threw exception
+  Expression: !(accepted(bad, 4, BigFloat))
+  MethodError: no method matching eigvals!(::Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing)
+  The function `eigvals!` exists, but no method is defined for this combination of argument types.
+
+  Closest candidates are:
+    eigvals!(::AbstractMatrix{T}, !Matched::Cholesky{T}; sortby) where T<:Number got unsupported keyword argument "alg"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:345
+    eigvals!(!Matched::Hermitian{T, S}, !Matched::Hermitian{T, S}; sortby) where {T<:Union{ComplexF64, ComplexF32}, S<:(StridedMatrix{T} where T)} got unsupported keyword argument "alg"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:331
+    eigvals!(!Matched::SymTridiagonal{<:Union{Float32, Float64}, <:StridedVector{T} where T}) got unsupported keyword arguments "alg", "sortby"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/tridiag.jl:287
+    ...
+
+  Stacktrace:
+   [1] eigvals(A::Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing)
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:158
+   [2] eigvals(A::Symmetric{BigFloat, Matrix{BigFloat}})
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:156
+   [3] _validated_covariance(covariance::Matrix{BigFloat}, n::Int64, ::Type{BigFloat})
+     @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:2345
+   [4] (::var"#accepted#accepted##0"{Module})(A::Matrix{BigFloat}, n::Int64, T::Type)
+     @ Main ./elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:20
+   [5] macro expansion
+     @ ./elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:35 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] (::var"#139#140"{var"#accepted#accepted##0"{Module}, Module})()
+     @ Main ./elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:35
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2): Error During Test at elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:1
+  Got exception outside of a @test
+  MethodError: no method matching eigvals!(::Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing)
+  The function `eigvals!` exists, but no method is defined for this combination of argument types.
+
+  Closest candidates are:
+    eigvals!(::AbstractMatrix{T}, !Matched::Cholesky{T}; sortby) where T<:Number got unsupported keyword argument "alg"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:345
+    eigvals!(!Matched::Hermitian{T, S}, !Matched::Hermitian{T, S}; sortby) where {T<:Union{ComplexF64, ComplexF32}, S<:(StridedMatrix{T} where T)} got unsupported keyword argument "alg"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:331
+    eigvals!(!Matched::SymTridiagonal{<:Union{Float32, Float64}, <:StridedVector{T} where T}) got unsupported keyword arguments "alg", "sortby"
+     @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/tridiag.jl:287
+    ...
+
+  Stacktrace:
+    [1] eigvals(A::Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing)
+      @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:158
+    [2] eigvals(A::Symmetric{BigFloat, Matrix{BigFloat}})
+      @ LinearAlgebra /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/LinearAlgebra/src/symmetriceigen.jl:156
+    [3] _validated_covariance(covariance::Matrix{Float64}, n::Int64, ::Type{BigFloat})
+      @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:2345
+    [4] _strong_transverse_moments(covariance4::Matrix{Float64}, ::Type{BigFloat})
+      @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:2423
+    [5] ThinStrongBeam(spec::ElementSpec{:thin_strong_beam}, method::WeakStrongBeamBeamMap; scale::Nothing, owner::ElementSpec{:thin_strong_beam})
+      @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:909
+    [6] ThinStrongBeam(spec::ElementSpec{:thin_strong_beam}, method::WeakStrongBeamBeamMap)
+      @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:893
+    [7] (::var"#139#140"{var"#accepted#accepted##0"{Module}, Module})()
+      @ Main ./elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:41
+    [8] setprecision(f::var"#139#140"{var"#accepted#accepted##0"{Module}, Module}, ::Type{BigFloat}, prec::Int64; base::Int64)
+      @ Base.MPFR ./mpfr.jl:1211
+    [9] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+      @ Base.MPFR ./mpfr.jl:1210
+   [10] top-level scope
+      @ elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:6
+   [11] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [12] macro expansion
+      @ elements_tracking.jl[The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)]:31 [inlined]
+   [13] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [14] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/test/run_extracted_testsets.jl:125
+   [15] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [16] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [17] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                                    | Pass  Fail  Error  Total  Time
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) |   41     1      3     45  5.1s
+RNG of the outermost testset: Xoshiro(0x71cf647a2e9442cd, 0xe3520a086f161a2d, 0xe7004264beba9554, 0xb21fa100c3abce14, 0x7da435908f2e1e84)
+!!! block failed: The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) -- Some tests did not pass: 41 passed, 1 failed, 3 errored, 0 broken.
+=== extracted: The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) (elements_tracking.jl) ===
+The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2): Error During Test at elements_tracking.jl[The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2)]:1
+  Got exception outside of a @test
+  UndefVarError: `_faddeeva_big_asymptotic_radius` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] getproperty(x::Module, f::Symbol)
+     @ Base ./Base_compiler.jl:47
+   [2] top-level scope
+     @ elements_tracking.jl[The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2)]:7
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ elements_tracking.jl[The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2)]:26 [inlined]
+   [5] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [6] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/test/run_extracted_testsets.jl:125
+   [7] include(mod::Module, _path::String)
+     @ Base ./Base.jl:306
+   [8] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:317
+   [9] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                                                                                                | Error  Total  Time
+The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) |     1      1  0.4s
+RNG of the outermost testset: Xoshiro(0x71cf647a2e9442cd, 0xe3520a086f161a2d, 0xe7004264beba9554, 0xb21fa100c3abce14, 0x7da435908f2e1e84)
+!!! block failed: The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2) (elements_tracking.jl) ===
+The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2): Test Failed at elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:13
+  Expression: d.L isa BigFloat && d.L == BigFloat(T(0.35))
+     Context: T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ ./elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:13 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] (::var"#152#153"{Module})()
+   @ Main ./elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:12
+The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2): Test Failed at elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:20
+  Expression: getparam(O._cross_backend_in_precision(O._cross_backend_in_precision(s, Float32), BigFloat), :kn) === (0.0, Float64(Float32(1.2)))
+   Evaluated: (0.0, 1.2) === (0.0, 1.2000000476837158)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] (::var"#152#153"{Module})()
+   @ Main ./elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:20
+The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2): Error During Test at elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:1
+  Got exception outside of a @test
+  UndefVarError: `_widen_through` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty
+      @ ./Base_compiler.jl:47 [inlined]
+    [2] (::var"#152#153"{Module})()
+      @ Main ./elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:23
+    [3] setprecision(f::var"#152#153"{Module}, ::Type{BigFloat}, prec::Int64; base::Int64)
+      @ Base.MPFR ./mpfr.jl:1211
+    [4] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+      @ Base.MPFR ./mpfr.jl:1210
+    [5] top-level scope
+      @ elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:8
+    [6] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [7] macro expansion
+      @ elements_tracking.jl[The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)]:9 [inlined]
+    [8] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+    [9] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/test/run_extracted_testsets.jl:125
+   [10] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [11] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [12] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                        | Pass  Fail  Error  Total  Time
+The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2) |    3     2      1      6  2.8s
+RNG of the outermost testset: Xoshiro(0x71cf647a2e9442cd, 0xe3520a086f161a2d, 0xe7004264beba9554, 0xb21fa100c3abce14, 0x7da435908f2e1e84)
+!!! block failed: The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2) -- Some tests did not pass: 3 passed, 2 failed, 1 errored, 0 broken.
+=== extracted: Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2) (elements_tracking.jl) ===
+Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2): Error During Test at elements_tracking.jl[Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2)]:1
+  Got exception outside of a @test
+  UndefVarError: `_no_exact_route` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] getproperty(x::Module, f::Symbol)
+     @ Base ./Base_compiler.jl:47
+   [2] top-level scope
+     @ elements_tracking.jl[Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2)]:11
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ elements_tracking.jl[Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2)]:48 [inlined]
+   [5] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [6] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/test/run_extracted_testsets.jl:125
+   [7] include(mod::Module, _path::String)
+     @ Base ./Base.jl:306
+   [8] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:317
+   [9] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                                                                               | Error  Total   Time
+Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2) |     1      1  24.6s
+RNG of the outermost testset: Xoshiro(0x71cf647a2e9442cd, 0xe3520a086f161a2d, 0xe7004264beba9554, 0xb21fa100c3abce14, 0x7da435908f2e1e84)
+!!! block failed: Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2) -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Near-round precision support and tracking consumers (elements_tracking.jl) ===
+Near-round precision support and tracking consumers: Test Failed at elements_tracking.jl[Near-round precision support and tracking consumers]:10
+  Expression: occursin("supports only Float32, Float64 and BigFloat", sprint(showerror, error))
+   Evaluated: occursin("supports only Float32, Float64 and BigFloat", "ArgumentError: near-round Gaussian evaluation supports only Float32 and Float64; got Float16")
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[Near-round precision support and tracking consumers]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[Near-round precision support and tracking consumers]:10 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Near-round precision support and tracking consumers: Error During Test at elements_tracking.jl[Near-round precision support and tracking consumers]:17
+  Test threw exception
+  Expression: Octopus._near_round_conditioning_factor(BigFloat) == 64
+  ArgumentError: near-round Gaussian evaluation supports only Float32 and Float64; got BigFloat
+  Stacktrace:
+   [1] _near_round_conditioning_factor(::Type{BigFloat})
+     @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:1860
+   [2] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [3] (::var"#190#191")()
+     @ Main ./elements_tracking.jl[Near-round precision support and tracking consumers]:17
+Near-round precision support and tracking consumers: Error During Test at elements_tracking.jl[Near-round precision support and tracking consumers]:1
+  Got exception outside of a @test
+  ArgumentError: near-round Gaussian evaluation supports only Float32 and Float64; got BigFloat
+  Stacktrace:
+    [1] _near_round_conditioning_factor(::Type{BigFloat})
+      @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:1860
+    [2] _near_round_eta_bounds
+      @ /tmp/claude-octopus-sb1/U2/base/src/elements/strong_beam.jl:1865 [inlined]
+    [3] (::var"#190#191")()
+      @ Main ./elements_tracking.jl[Near-round precision support and tracking consumers]:18
+    [4] setprecision(f::var"#190#191", ::Type{BigFloat}, prec::Int64; base::Int64)
+      @ Base.MPFR ./mpfr.jl:1211
+    [5] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+      @ Base.MPFR ./mpfr.jl:1210
+    [6] top-level scope
+      @ elements_tracking.jl[Near-round precision support and tracking consumers]:2
+    [7] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [8] macro expansion
+      @ elements_tracking.jl[Near-round precision support and tracking consumers]:16 [inlined]
+    [9] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [10] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/test/run_extracted_testsets.jl:125
+   [11] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [12] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [13] _start()
+      @ Base ./client.jl:550
+Test Summary:                                       | Pass  Fail  Error  Total  Time
+Near-round precision support and tracking consumers |    1     1      2      4  0.1s
+RNG of the outermost testset: Xoshiro(0x71cf647a2e9442cd, 0xe3520a086f161a2d, 0xe7004264beba9554, 0xb21fa100c3abce14, 0x7da435908f2e1e84)
+!!! block failed: Near-round precision support and tracking consumers -- Some tests did not pass: 1 passed, 1 failed, 2 errored, 0 broken.
+=== extracted: The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2) (beam_core.jl) ===
+The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2): Error During Test at beam_core.jl[The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2)]:1
+  Got exception outside of a @test
+  UndefVarError: `_with_exact_reference` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty(x::Module, f::Symbol)
+      @ Base ./Base_compiler.jl:47
+    [2] top-level scope
+      @ beam_core.jl[The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2)]:5
+    [3] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [4] macro expansion
+      @ beam_core.jl[The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2)]:8 [inlined]
+    [5] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+    [6] macro expansion
+      @ beam_core.jl[The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2)]:9 [inlined]
+    [7] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+    [8] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/test/run_extracted_testsets.jl:125
+    [9] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [10] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [11] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                                                                                                  | Error  Total  Time
+The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2) |     1      1  0.0s
+RNG of the outermost testset: Xoshiro(0x71cf647a2e9442cd, 0xe3520a086f161a2d, 0xe7004264beba9554, 0xb21fa100c3abce14, 0x7da435908f2e1e84)
+!!! block failed: The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2) -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2) (turn_modulation.jl) ===
+A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2): Error During Test at turn_modulation.jl[A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2)]:1
+  Got exception outside of a @test
+  ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type
+  Stacktrace:
+    [1] (::Base.var"#throwbits#throwbits##0")(S::Type, T::Type, U::Type)
+      @ Base ./reinterpretarray.jl:16
+    [2] reinterpret(::Type{UInt8}, a::Vector{BigFloat})
+      @ Base ./reinterpretarray.jl:81
+    [3] TurnTable(offsets::Vector{BigFloat}; name::String)
+      @ Octopus /tmp/claude-octopus-sb1/U2/base/src/elements/turn_modulated.jl:302
+    [4] (::var"#227#228"{Float64, TurnTable{Float32}, TurnTable{Float64}, var"#message#message##0", Module})()
+      @ Main ./turn_modulation.jl[A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2)]:24
+    [5] setprecision(f::var"#227#228"{Float64, TurnTable{Float32}, TurnTable{Float64}, var"#message#message##0", Module}, ::Type{BigFloat}, prec::Int64; base::Int64)
+      @ Base.MPFR ./mpfr.jl:1211
+    [6] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+      @ Base.MPFR ./mpfr.jl:1210
+    [7] top-level scope
+      @ turn_modulation.jl[A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2)]:7
+    [8] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [9] macro expansion
+      @ turn_modulation.jl[A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2)]:22 [inlined]
+   [10] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [11] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/test/run_extracted_testsets.jl:125
+   [12] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [13] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [14] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                                                               | Pass  Error  Total  Time
+A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2) |    3      1      4  0.6s
+RNG of the outermost testset: Xoshiro(0x71cf647a2e9442cd, 0xe3520a086f161a2d, 0xe7004264beba9554, 0xb21fa100c3abce14, 0x7da435908f2e1e84)
+!!! block failed: A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2) -- Some tests did not pass: 3 passed, 0 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 7 ===
+  FAILED: The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)
+  FAILED: The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2)
+  FAILED: The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)
+  FAILED: Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2)
+  FAILED: Near-round precision support and tracking consumers
+  FAILED: The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2)
+  FAILED: A turn table's refusal advice is followed: a BigFloat table digests over its Float64 values, and the Float64 and Float32 digests are unchanged (the rounding simplification batch, unit U2)
+# exit 1 end Fri Dec 11 01:03:33 PM EST 2026

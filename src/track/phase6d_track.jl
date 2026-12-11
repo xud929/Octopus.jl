@@ -440,10 +440,17 @@ element (longer than `_HOST_FUSION_LIMIT` operations, or cut by an in-line hook)
 after the elements before the drawing one had moved the beam and, on a task,
 after the turn's task-level actions had run; on CUDA as a `KernelException`
 without the message. A beam in a type the counter RNG draws returns at once
-(no walk). `route` names the caller in the message.
+(no walk), and so does a BigFloat beam while the 256-bit reference's draw
+seam is set (`_DRAW_SHADOW`, set by `_with_exact_reference` only: the draws
+are the shadowed arm's, widened exactly). `route` names the caller in the
+message.
 """
 function _refuse_undrawable_counter_draws(elems, ::Type{B}, route::AbstractString) where {B}
 	B in _COUNTER_RNG_FLOAT_TYPES && return nothing
+	# The 256-bit reference's draw seam (`_DRAW_SHADOW`, src/math/counter_rng.jl):
+	# while `_with_exact_reference` runs a reference, a BigFloat line draws in the
+	# shadowed arm's type, widened exactly. Outside that scope the refusal stands.
+	B === BigFloat && _DRAW_SHADOW[] !== nothing && return nothing
 	found = _first_undrawable(elems isa Tuple ? elems : (elems,), B)
 	found === nothing && return nothing
 	op, T = found

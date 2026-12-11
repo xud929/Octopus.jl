@@ -51,20 +51,33 @@ built in T, `_cross_backend_in_precision`), on the first N particles of
 `_contract_default_initial_rep(N, T)` drawn at `_cross_backend_point_rng()`:
 
 - T2, the exact reference: the T instance and the T beam widened to BigFloat at
-  256 bits (`_cross_backend_in_precision(el, BigFloat)`, the numeric-type rule:
-  every parameter widened exactly, every derived constant recomputed in 256
-  bits) and tracked on the CPU through the same protocol
-  (`_cross_backend_track!`). Checked three ways that it really ran in 256 bits:
-  every float leaf of the compiled line is a BigFloat; a 2^-180 relative change
-  of the inputs moves the output by an amount below 2^-100 (a narrowed data
-  path moves it by 0 or by >= 2^-53); and on 16 particles a 512-bit run agrees
-  to below 2^-100 of each coordinate's scale. A kind with no 256-bit route (a
-  strong beam: `eigvals(::Symmetric{BigFloat})` and the complex Faddeeva
-  `erfcx(::Complex{BigFloat})` have no methods; a runtime row in Float32, whose
-  BigFloat build would not carry the Float32 instance's inputs) records "no
-  256-bit reference: <the error>"; its Float32 arms are then judged against the
-  Float32 instance widened to Float64 (a proxy exact to 2^-29 of a Float32 ulp
-  unless Float64 itself is far from exact), its Float64 arms against nothing.
+  256 bits (`Octopus._cross_backend_exact_reference(el, T)`, the one builder in
+  src/: every stored parameter rounded through T, then widened exactly, so the
+  reference solves the arm's problem, every derived constant recomputed in 256
+  bits; a runtime row of the regime table by its own builder) and tracked on
+  the CPU through the same protocol (`_cross_backend_track!`), build and run
+  inside `Octopus._with_exact_reference(T)` (the draw seam: a drawing element
+  draws the arm's numbers, widened exactly). Checked three ways that it really
+  ran in 256 bits: every float leaf of the compiled line is a BigFloat; a
+  2^-180 relative change of the inputs moves the output by an amount below
+  2^-100 (a narrowed data path moves it by 0 or by >= 2^-53); and on 16
+  particles a 512-bit run (the reference rebuilt from the T instance at 512
+  bits) agrees to below 2^-100 of each coordinate's scale. Every instance has
+  a route since 2026-12-11 (the rounding simplification batch, unit U2: the
+  strong beams, the drawing kinds, the turn-table cavity, the runtime rows and
+  the particle-tune map, the seams in src/); there is no fallback: a build that
+  fails is an error by name, unless the kind declares why it has none
+  (`Octopus._no_exact_route`; no kind does), when the row records "no 256-bit
+  reference: declared: <the reason>". Until then the strong beams, the drawing
+  rows and the runtime rows had none, and a Float32 row was judged against a
+  Float64 proxy.
+- The parameters' column (Float32 rows of a spec or a line): the distance of
+  the LITERAL problem's reference (the stored Float64 literals widened, the
+  reference until 2026-12-11) from the T problem's, in ulps of scale in T: the
+  rounding of the literals to Float32, the physics of choosing Float32 (the
+  owner's question 11), reported in the note column and the TSV
+  (`literal_reference_from_exact_ulps`), never judged. Absent where the
+  literal problem has no 256-bit build (a turn table or a rule kept in T).
 - The arms: CPU and CUDA (`_contract_policy`), each arm's distance from the
   reference per coordinate in ulps of the coordinate's scale in T (scale = max
   |reference| over the particles finite on both; the class metric of
@@ -121,14 +134,17 @@ distances from exact, X = envX, both in ulps of scale at the class's turns:
        rounding added every turn: a running sum such as z through a drift adds
        its rounding each turn while envT, whose members share that rounding,
        stays flat) and ends above C_A max(envT, 1).
-    No 256-bit reference: classed from E, T3 (envT), the Float64 proxy (Float32
-    rows) and CPU-CUDA (against C_A max(envT, 1)), and marked "no ref".
+    No 256-bit reference (a kind declaring `_no_exact_route` only): classed
+    from E, T3 (envT) and CPU-CUDA (against C_A max(envT, 1)), and marked
+    "no ref".
     An instance that DRAWS random numbers (its CPU output moves when the global
     RNG's seed does: the radiation element's excitation, a white-noise rule) is
-    classed the same way and marked "draws": a reference draws its own numbers in
-    its own type, so its distance from an arm holds the draw's rounding in T, not
-    the kernel's (the Float32 radiation element read 92 ulps of pz from the
-    Float64 proxy with envX 1, a draw, not a cancellation).
+    judged against its reference like any other: the reference consumes the
+    arm's draws (the draw seam), so its distance holds the kernel's arithmetic,
+    not the draw's rounding. Until 2026-12-11 such a row was classed without a
+    reference and marked "draws" (the Float32 radiation element read 92 ulps of
+    pz from a Float64 proxy drawing its own numbers, a draw, not a
+    cancellation); the note column still says "draws random numbers".
 
 The constants (stated with why; the measured distribution that placed them is
 printed in the summary):
@@ -174,7 +190,7 @@ with their CUDA split arms (`SegmentCuts`), and case L (the BBSCL ring at 8 cell
 
 THE GATE'S CUDA ARM: the quick mode (`QUICK_SET`: the drift at its class point,
 the faced bend and the SuperKEKB boost rows (A), the 1e-9 rad bend (B), the
-registry strong beam (no 256-bit route); the
+registry strong beam (its 256-bit route since 2026-12-11); the
 suite's 400 particles; 1 and the class's turns; measured runtime in validation/README.md)
 runs there. Its verdict line is printed when every instance measured, every
 256-bit reference expected of a quick instance ran and verified, and the
@@ -256,20 +272,29 @@ as_line_element(kind::Symbol, spec) = let owner = O.ELEMENT_META_BY_KIND[kind].s
     error("a stored kernel of :$(owner): teach the rounding triage its owner")
 end
 
-"""An instance in BigFloat: a spec or a tuple of specs widened by the numeric-type rule."""
-function widen_big(el)
-    el isa Tuple && return map(widen_big, el)
-    el isa ElementSpec || throw(ArgumentError("a $(nameof(typeof(el))) is built by its row, not widened"))
-    return O._cross_backend_in_precision(el, BigFloat)
+"""The 256-bit reference of an instance built in `T`: `Octopus._cross_backend_exact_reference` (every stored
+parameter rounded through `T`, then widened exactly; a runtime row through its own builder, by its label), the
+one builder in src/. Build it, and track it, inside `exact(T)` (the draw seam)."""
+widen_big(el, ::Type{T}; label=nothing) where {T} = O._cross_backend_exact_reference(el, T; label=label)
+"""`f()` with the 256-bit reference's draw seam set to the arm's type `T` (`Octopus._with_exact_reference`)."""
+exact(f, ::Type{T}) where {T} = O._with_exact_reference(f, T)
+
+"""The LITERAL widening of a spec instance built in `T` (the numeric type BigFloat stored, the stored Float64 literals
+kept: the reference until 2026-12-11), for the parameters' column only: the distance between the literal problem's
+reference and the T problem's is the rounding of the literals to `T`, the physics of choosing `T`, reported and not
+judged (the owner's question 11 of the rounding simplification batch). Throws where the literal problem has no
+256-bit build (a turn table or a rule kept in `T`)."""
+function widen_literal(el)
+    el isa Tuple && return map(widen_literal, el)
+    el isa ElementSpec || throw(ArgumentError("a $(nameof(typeof(el))) has no literal widening"))
+    el isa ElementSpec{:line} || return O._with_numeric_type(el, BigFloat)
+    params = copy(getfield(el, :params))
+    params[:entries] = O.LineEntry[O.LineEntry(widen_literal(getfield(e, :spec)), copy(getfield(e, :path)),
+                                               copy(getfield(e, :tags)), copy(getfield(e, :overrides))) for e in params[:entries]]
+    params[:numeric_type] = BigFloat
+    return ElementSpec{:line}(params)
 end
 
-"""A Float32 instance widened to Float64 (the proxy reference and nothing else)."""
-function widen_f64(el)
-    el isa Tuple && return map(widen_f64, el)
-    (el isa ElementSpec && !(el isa ElementSpec{:line})) ||
-        throw(ArgumentError("a $(nameof(typeof(el))) has no Float64 widening here"))
-    return O._with_numeric_type(el, Float64)
-end
 
 """Every float leaf type of a compiled line (for the 256-bit check), with one path per type."""
 function float_leaves!(acc::Dict{DataType,String}, x, path::String, depth::Int=0)
@@ -383,23 +408,13 @@ struct Instance
     long_turns::Vector{Int}    # extra turn counts of the T4 series beyond 1, the class's, 10, 100
     splits::Vector{Vector{Int}}   # CUDA SegmentCuts arms of a line
 end
-Instance(label, group, kind, build; bigbuild=(el, T) -> widen_big(el), long_turns=Int[], splits=Vector{Int}[]) =
+Instance(label, group, kind, build; bigbuild=(el, T) -> widen_big(el, T), long_turns=Int[], splits=Vector{Int}[]) =
     Instance(label, group, kind, build, bigbuild, long_turns, splits)
 kind_of(el) = el isa ElementSpec ? string(O.kind(el)) : el isa Tuple ? "line ($(length(el)))" : string(nameof(typeof(el)))
 
 const REGIME = Dict{DataType,Any}()
 regime_rows(::Type{T}) where {T} = get!(() -> O._cross_backend_regime_instances(T), REGIME, T)
 regime_row(T, label) = only(r for r in regime_rows(T) if r.label == label)
-const BIG_REGIME = Ref{Any}(nothing)
-function big_regime_row(label)
-    BIG_REGIME[] === nothing && (BIG_REGIME[] = try
-        O._cross_backend_regime_instances(BigFloat)
-    catch err
-        err
-    end)
-    BIG_REGIME[] isa Exception && throw(ArgumentError("the regime table does not build in BigFloat: " * short(BIG_REGIME[])))
-    return only(r for r in BIG_REGIME[] if r.label == label).element
-end
 P(spec) = T -> O._cross_backend_in_precision(spec, T)
 
 function all_instances()
@@ -414,12 +429,8 @@ function all_instances()
     end
     for row in regime_rows(Float64)
         label = row.label
-        big = row.element isa O.AbstractTrackOp ?
-            ((el, T) -> T === Float64 ? big_regime_row(label) :
-                throw(ArgumentError("a runtime row is built in its precision by its row from the Float64 literals; " *
-                                    "its BigFloat build would not carry the Float32 instance's inputs"))) :
-            ((el, T) -> widen_big(el))
-        push!(list, Instance(label, "regime", kind_of(row.element), T -> regime_row(T, label).element; bigbuild=big))
+        push!(list, Instance(label, "regime", kind_of(row.element), T -> regime_row(T, label).element;
+                             bigbuild=(el, T) -> widen_big(el, T; label=label)))
     end
     B(label, spec; kw...) = push!(list, Instance("backlog: " * label, "backlog", kind_of(spec), P(spec); kw...))
     for a in (1.0e-5, 1.0e-7, 1.0e-9)
@@ -460,7 +471,7 @@ function all_instances()
 end
 
 # The quick mode's instances (a few per category) and whether each must carry a 256-bit reference.
-const QUICK_SET = Dict("drift" => true, "gaussian_strong_beam" => false, "sbend pole faces 0.1" => true,
+const QUICK_SET = Dict("drift" => true, "gaussian_strong_beam" => true, "sbend pole faces 0.1" => true,
                        "lorentz boost at 41.5 mrad (SuperKEKB)" => true,
                        "backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)" => true)
 
@@ -530,11 +541,10 @@ function measure(inst::Instance, ::Type{T}, base, base_long) where {T}
         return rec
     end
     rec[:E_cpu] = !bitwise_all(O._cross_backend_agreement(c1, c2))
-    # an instance that draws random numbers (its output moves with the global RNG's seed): a reference
-    # draws its own numbers in its own type, so its distance from an arm holds the draw's rounding in T
+    # an instance that draws random numbers (its output moves with the global RNG's seed): its reference consumes
+    # the arm's draws (the draw seam, `exact(T)`), so it is judged against the reference like any other row
     rec[:draws] = !bitwise_all(O._cross_backend_agreement(c1, tracked(el, CPU, base, ct; seed=RNG_POINT.seed + 1)))
-    rec[:draws] && push!(rec[:notes], "draws random numbers: classed from E, envT and CPU-CUDA (a reference's draws are " *
-                                      "its own type's, so its distance from an arm holds the draw's rounding)")
+    rec[:draws] && push!(rec[:notes], "draws random numbers: the reference consumes the arm's draws (the draw seam)")
     rec[:E_gpu] = gpu === nothing ? missing : !bitwise_all(O._cross_backend_agreement(gpu.g1, gpu.g2))
     rec[:cc] = gpu === nothing ? missing : cc_ulps(O._cross_backend_agreement(c1, gpu.g1))
     # ---- the exact reference
@@ -542,38 +552,42 @@ function measure(inst::Instance, ::Type{T}, base, base_long) where {T}
     ref_series = Dict{Int,Any}()
     big_el = nothing
     rec[:ref] = :none
+    declared = O._no_exact_route(el)
     try
-        big_el = inst.bigbuild(el, T)
-        ref = tracked(big_el, CPU, widen_rep(base, BigFloat), ct)
+        exact(T) do
+            big_el = inst.bigbuild(el, T)
+            ref = tracked(big_el, CPU, widen_rep(base, BigFloat), ct)
+        end
         rec[:ref] = :big256
     catch err
         msg = short(err)
         rec[:ref_reason] = msg
         (err isa OverflowError || err isa DomainError) && push!(rec[:notes], "D? the 256-bit build or run refused for range: " * msg)
+        # no fallback (2026-12-11): a failed build is a failure by name unless the kind declares why it has none
+        declared === nothing && (rec[:error] = "no 256-bit reference and no declared reason (_no_exact_route): " * msg)
+        declared === nothing || (rec[:ref_reason] = "declared: " * declared * "; the build: " * msg)
+        declared === nothing && return rec
     end
     if ref !== nothing
-        verify_reference!(rec, big_el, base, ct)
-        if !isempty(long_list)
-            try
-                ref_series = series(big_el, CPU, widen_rep(base_long, BigFloat), long_list)
-            catch err
-                err isa ArgumentError || rethrow()
+        declared === nothing || push!(rec[:notes], "STALE DECLARATION: _no_exact_route says $(repr(declared)) and the build ran")
+        exact(T) do
+            verify_reference!(rec, big_el, base, ct, () -> inst.bigbuild(el, T))
+            if !isempty(long_list)
+                try
+                    ref_series = series(big_el, CPU, widen_rep(base_long, BigFloat), long_list)
+                catch err
+                    err isa ArgumentError || rethrow()
+                end
             end
-        end
-    elseif T === Float32
-        try
-            f64 = widen_f64(el)
-            ref = tracked(f64, CPU, widen_rep(base, Float64), ct)
-            rec[:ref] = :f64proxy
-            isempty(long_list) || (ref_series = try
-                series(f64, CPU, widen_rep(base_long, Float64), long_list)
-            catch err
-                err isa ArgumentError || rethrow()
-                Dict{Int,Any}()
-            end)
-            big_el = f64
-        catch err
-            rec[:proxy_reason] = short(err)
+            # the parameters' column: the literal problem's reference against this one (T instances; reported, not judged)
+            if T !== Float64 && el isa Union{ElementSpec,Tuple}
+                try
+                    lit = tracked(widen_literal(el), CPU, widen_rep(base, BigFloat), ct)
+                    rec[:d_literal] = distance(lit, ref, base, T)
+                catch err
+                    push!(rec[:notes], "no literal reference: " * short(err))
+                end
+            end
         end
     end
     scale_ref = ref === nothing ? c1 : ref
@@ -591,8 +605,9 @@ function measure(inst::Instance, ::Type{T}, base, base_long) where {T}
     rec[:envT] = maxenv([distance(tracked(el, CPU, pb, ct), c1, base, T; scale_from=scale_ref) for pb in members])
     if ref !== nothing
         rec[:envX] = try
-            W = rec[:ref] === :big256 ? BigFloat : Float64
-            maxenv([distance(tracked(big_el, CPU, widen_rep(pb, W), ct), ref, base, T) for pb in members])
+            exact(T) do
+                maxenv([distance(tracked(big_el, CPU, widen_rep(pb, BigFloat), ct), ref, base, T) for pb in members])
+            end
         catch err
             push!(rec[:notes], "envX failed: " * short(err))
             nothing
@@ -626,8 +641,9 @@ function measure(inst::Instance, ::Type{T}, base, base_long) where {T}
     return rec
 end
 
-"""The three checks that a reference ran in 256 bits (header, T2)."""
-function verify_reference!(rec, big_el, base, ct)
+"""The three checks that a reference ran in 256 bits (header, T2); `build` rebuilds the reference from the T
+instance (called at 512 bits for the third). Run inside `exact(T)`."""
+function verify_reference!(rec, big_el, base, ct, build)
     problems = String[]
     leaves = try
         float_leaves!(Dict{DataType,String}(), compiled_line(big_el), "line")
@@ -651,7 +667,7 @@ function verify_reference!(rec, big_el, base, ct)
     end
     moved < 2.0^-100 || push!(problems, "a 2^-180 input change moved the output by $(fmt(moved)) relative (a narrowed data path)")
     r512 = setprecision(BigFloat, 512) do
-        tracked(rebuild_big(big_el), CPU, widen_rep(b16, BigFloat), ct)
+        tracked(build(), CPU, widen_rep(b16, BigFloat), ct)
     end
     gap = 0.0
     for (a, b) in zip(coordinate_arrays(r0), coordinate_arrays(r512))
@@ -669,10 +685,6 @@ function verify_reference!(rec, big_el, base, ct)
     return rec
 end
 
-"""A BigFloat instance rebuilt under the current precision (its parameters are exact binary
-values, so rebuilding recomputes every derived constant at that precision)."""
-rebuild_big(el) = el isa Tuple ? map(rebuild_big, el) :
-                  el isa ElementSpec ? O._cross_backend_in_precision(el, BigFloat) : el
 
 # ----------------------------------------------------------------------------------------------
 # The classification
@@ -684,7 +696,7 @@ function classify(rec, twin)
     flags = String[]
     reasons = String[]
     T = rec[:T]
-    has_ref = haskey(rec, :d_cpu) && !get(rec, :draws, false)
+    has_ref = haskey(rec, :d_cpu)
     dc = has_ref ? nt_ulps(rec[:d_cpu]) : nothing
     dg = has_ref && haskey(rec, :d_gpu) ? nt_ulps(rec[:d_gpu]) : nothing
     X = rec[:envX] === nothing ? nothing : rec[:envX]
@@ -781,8 +793,7 @@ function classify(rec, twin)
         end
     end
     letter = E ? "E" : D ? "D" : F ? "F" : cat
-    get(rec, :draws, false) ? (letter *= " (draws)") : has_ref || (letter *= " (no ref)")
-    rec[:ref] === :f64proxy && !get(rec, :draws, false) && (letter *= " (f64 proxy)")
+    has_ref || (letter *= " (no ref)")
     return (letter, join(reasons, "; "), flags)
 end
 
@@ -916,9 +927,8 @@ function growth_text(rec)
 end
 function note_text(rec)
     parts = copy(rec[:notes])
-    rec[:ref] === :none && push!(parts, "no 256-bit reference: " * get(rec, :ref_reason, "?") *
-                                        (haskey(rec, :proxy_reason) ? "; no Float64 proxy: " * rec[:proxy_reason] : ""))
-    rec[:ref] === :f64proxy && push!(parts, "no 256-bit reference: " * get(rec, :ref_reason, "?") * "; judged against the Float64 proxy")
+    rec[:ref] === :none && push!(parts, "no 256-bit reference: " * get(rec, :ref_reason, "?"))
+    haskey(rec, :d_literal) && push!(parts, "parameters' rounding (literal reference from this one): " * arm_text(rec, :d_literal))
     haskey(rec, :ref_ok) && !rec[:ref_ok] && push!(parts, "REFERENCE: " * rec[:ref_check])
     haskey(rec, :d_splits) && !isempty(rec[:d_splits]) &&
         push!(parts, "splits " * join(("cut $(c): $(fmt(w.ulps)) $(w.coord)" for (c, w) in rec[:d_splits]), ", "))
@@ -958,7 +968,7 @@ function summary(recs)
         end
         println("  ", T, ": ", join(("$(k) $(counts[k])" for k in sort!(collect(keys(counts)))), ", "))
     end
-    println("  generic-bound data (the A rows with a 256-bit or proxy reference or none, every turn count measured; a point ",
+    println("  generic-bound data (the A rows with a 256-bit reference or none, every turn count measured; a point ",
             "whose envT exceeds X_C is sensitive at that turn count (C there) and left out, counted; per precision and turn ",
             "count: largest envT, largest CPU-CUDA, largest CPU-CUDA / max(envT, 1) and its instance):")
     for T in PRECISIONS
@@ -1016,7 +1026,7 @@ function summary(recs)
     # the distribution C_A is placed from (header): d / max(envX, 1) over every row with a 256-bit reference
     hist = Dict{Int,Int}()
     for r in recs
-        (r[:error] === nothing && r[:ref] === :big256 && haskey(r, :d_cpu) && r[:envX] !== nothing && !get(r, :draws, false)) || continue
+        (r[:error] === nothing && r[:ref] === :big256 && haskey(r, :d_cpu) && r[:envX] !== nothing) || continue
         d = haskey(r, :d_gpu) ? nt_max(nt_ulps(r[:d_cpu]), nt_ulps(r[:d_gpu])) : nt_ulps(r[:d_cpu])
         q = maximum(getfield(d, c) / max(getfield(r[:envX], c), 1.0) for c in COORDS)
         b = q <= 1 ? 0 : ceil(Int, log2(q))
@@ -1024,11 +1034,10 @@ function summary(recs)
     end
     println("  d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): ",
             join(("2^$(k): $(hist[k])" for k in sort!(collect(keys(hist)))), ", "))
-    println("  the A rows closest to C_A (d / max(envX, 1), the eight largest, rows that draw left out):")
+    println("  the A rows closest to C_A (d / max(envX, 1), the eight largest):")
     close = Tuple{Float64,String}[]
     for r in recs
-        (r[:error] === nothing && startswith(r[:category], "A") && haskey(r, :d_cpu) && r[:envX] !== nothing &&
-         !get(r, :draws, false)) || continue
+        (r[:error] === nothing && startswith(r[:category], "A") && haskey(r, :d_cpu) && r[:envX] !== nothing) || continue
         d = haskey(r, :d_gpu) ? nt_max(nt_ulps(r[:d_cpu]), nt_ulps(r[:d_gpu])) : nt_ulps(r[:d_cpu])
         q = maximum(getfield(d, c) / max(getfield(r[:envX], c), 1.0) for c in COORDS)
         push!(close, (q, "$(r[:label]) [$(r[:T])]"))
@@ -1045,7 +1054,7 @@ function summary(recs)
     println("  no 256-bit reference:")
     for r in recs
         (r[:error] === nothing && r[:ref] !== :big256) || continue
-        println("    ", r[:label], " [", r[:T], "]: ", get(r, :ref_reason, "?"), r[:ref] === :f64proxy ? " (Float64 proxy)" : "")
+        println("    ", r[:label], " [", r[:T], "]: ", get(r, :ref_reason, "?"))
     end
 end
 
@@ -1087,6 +1096,7 @@ function write_outputs(recs)
                                                (string(getfield(nt, c)) for c in COORDS)..., r[:category],
                                                string(something(r[:bound], "-")), string(r[:ref])], '\t'))
             haskey(r, :d_cpu) && line(r[:turns], "cpu_from_exact_ulps", nt_ulps(r[:d_cpu]))
+            haskey(r, :d_literal) && line(r[:turns], "literal_reference_from_exact_ulps", nt_ulps(r[:d_literal]))
             haskey(r, :d_gpu) && line(r[:turns], "cuda_from_exact_ulps", nt_ulps(r[:d_gpu]))
             haskey(r, :d_cpu) && line(r[:turns], "cpu_from_exact_rel", (; (c => getfield(r[:d_cpu], c).rel for c in COORDS)...))
             haskey(r, :d_cpu) && line(r[:turns], "cpu_from_exact_ulps_of_max_in_out", (; (c => getfield(r[:d_cpu], c).io for c in COORDS)...))

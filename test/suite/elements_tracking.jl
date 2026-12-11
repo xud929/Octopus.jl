@@ -1002,7 +1002,7 @@ end
     @test norm(residual, Inf) < 2.0e-8
 end
 @testset "Near-round precision support and tracking consumers" begin
-    for T in (Float16, BigFloat)
+    for T in (Float16,)
         error = try
             Octopus._near_round_eta_bounds(zero(T))
             nothing
@@ -1011,7 +1011,15 @@ end
         end
         @test error isa ArgumentError
         @test occursin(
-            "supports only Float32 and Float64", sprint(showerror, error))
+            "supports only Float32, Float64 and BigFloat", sprint(showerror, error))
+    end
+    # BigFloat, the 256-bit reference's type, takes Float64's factor 64 (the rounding
+    # simplification batch, unit U2): the outer edge (8/3 64 eps)^(1/4) is 2.3e-19 at 256
+    # bits, so the reference takes the exact Faddeeva difference on every instance.
+    setprecision(BigFloat, 256) do
+        @test Octopus._near_round_conditioning_factor(BigFloat) == 64
+        inner, outer = Octopus._near_round_eta_bounds(zero(BigFloat))
+        @test inner isa BigFloat && 2.2e-19 < outer < 2.4e-19 && inner == outer / 2   # (the note said 1.3e-19: eps(BigFloat) is 2^-255)
     end
 
     for T in (Float32, Float64)
@@ -4372,6 +4380,236 @@ end
         end
     end
 end
+@testset "The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2)" begin
+    # docs/design/rounding_simplification.md, section 3. Red on 3962dce (U2's base): an elliptic beam's 256-bit build
+    # died of `MethodError: no method matching eigvals!(::Symmetric{BigFloat, Matrix{BigFloat}}; ...)` in the PSD check
+    # (`_validated_covariance`), and past it `erfcx(::Complex{BigFloat})` had no method and the near-round factor
+    # refused BigFloat by name (unit U2's probe u2_routes.jl, red_routes_base.out).
+    O = Octopus
+    # (1) The PSD check is "is cov + tol I positive definite", a Cholesky: the eigenvalue form's verdicts at its edge
+    # (the smallest eigenvalue at -0.99 and -1.01 tol, the reviewer's fixtures, R/r_cholesky_psd.jl), every size.
+    tol(scale, ::Type{T}) where {T} = O._covariance_rounding_floor(scale, T)
+    function with_min_eig(n, lam_rel, ::Type{T}) where {T}
+        Q = Matrix(qr(reshape(sin.(1:(n * n)), n, n)).Q)
+        d = [1.0e-8 * 0.5^(i - 1) for i in 1:n]
+        d[end] = 0.0
+        A = Q * Diagonal(d) * Q'
+        d[end] = lam_rel * Float64(tol(maximum(abs, (A + A') / 2), T))
+        A = Q * Diagonal(d) * Q'
+        return Matrix{T}((A + A') / 2)
+    end
+    accepted(A, n, T) = try
+        O._validated_covariance(A, n, T); true
+    catch err
+        err isa ArgumentError && occursin("positive semidefinite", sprint(showerror, err)) || rethrow()
+        false
+    end
+    for T in (Float64, Float32), n in (2, 4, 6), (lam, verdict) in ((1.0, true), (0.0, true), (-0.5, true), (-0.99, true),
+                                                                   (-1.01, false), (-2.0, false), (-100.0, false))
+        @testset let T = T, n = n, min_eigenvalue_over_tol = lam
+            @test accepted(with_min_eig(n, lam, T), n, T) == verdict
+        end
+    end
+    setprecision(BigFloat, 256) do
+        good = BigFloat[1.0e-8 2.0e-9 0 0; 2.0e-9 1.0e-6 0 0; 0 0 1.0e-8 0; 0 0 0 1.0e-6]
+        @test O._validated_covariance(good, 4, BigFloat) isa Matrix{BigFloat}
+        bad = copy(good); bad[1, 2] = bad[2, 1] = big(1.0e-6)          # |rho| > 1: an eigenvalue far below -tol
+        @test !accepted(bad, 4, BigFloat)
+        # (2) the elliptic beam (the regime table's 110 x 12 um) builds and kicks in 256 bits: the near-round factor
+        # is Float64's, so its eta (0.98) takes the exact Faddeeva difference; within 64 eps(Float64) of the Float64
+        # kick (the host erfcx's 62.6-eps worst case, unit M's m1_faddeeva_check.out (d))
+        thin = O._thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02),
+                                         sigma=(110.0e-6, 12.0e-6))
+        big_op = ThinStrongBeam(O._cross_backend_in_precision(thin, BigFloat))
+        op = ThinStrongBeam(thin)
+        v = (2.0e-4, 1.0e-6, -3.0e-5, 2.0e-7, 1.0e-3, 1.0e-4)
+        kB = big_op(BigFloat.(v)...)
+        k64 = op(v...)
+        @test eltype(kB) === BigFloat
+        @test all(abs(kB[c] - v[c] - (k64[c] - v[c])) <= 64 * eps(Float64) * max(abs(k64[c] - v[c]), eps(Float64)) + 1.0e-30
+                  for c in (2, 4))
+    end
+end
+@testset "The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2)" begin
+    # `faddeeva_w(::Complex{BigFloat})` (src/math/SpecialMath.jl): the asymptotic series at |z| >= R_A(p) =
+    # sqrt((p + 30) ln 2), the Laplace continued fraction at y |z| >= 30, the Dawson integral form elsewhere, the
+    # reflection below the real axis. Each against Taylor's series w = sum (iz)^n / Gamma(n/2 + 1) at 1024 bits (unit
+    # M's reference, an independent series), within 2^-255 relative at 256 bits; the whole grid and the cost are
+    # validation/faddeeva_bigfloat.jl's. Red on 3962dce: `erfcx(::Complex{BigFloat})` had no method.
+    O = Octopus
+    function series1024(x, y)
+        r2 = x * x + y * y
+        wp = 1024 + ceil(Int, 1.4426950408889634 * r2 + 2 * log2(sqrt(r2) + 2)) + 40
+        setprecision(BigFloat, wp) do
+            iz = im * Complex{BigFloat}(BigFloat(x), BigFloat(y))
+            iz2 = iz * iz
+            te = one(Complex{BigFloat}); to = iz * 2 / sqrt(BigFloat(pi)); s = te + to; n = 0
+            tol = BigFloat(2)^-1044
+            while true
+                te *= iz2 / (BigFloat(n) / 2 + 1); to *= iz2 / (BigFloat(n + 1) / 2 + 1); s += te + to; n += 2
+                (n > 4 * r2 + 20 && abs(te) + abs(to) < tol * abs(s)) && break
+            end
+            s
+        end
+    end
+    ref(x, y) = y >= 0 ? series1024(x, y) : setprecision(BigFloat, 1100) do
+        z = Complex{BigFloat}(BigFloat(x), BigFloat(y)); 2 * exp(-z * z) - series1024(-x, -y)
+    end
+    R = O._faddeeva_big_asymptotic_radius(256)
+    points = [(0.1, 0.05), (3.0, 1.0), (5.0, 0.0), (12.0, 0.1), (13.9, 0.5),                 # Dawson
+              (8.0, 8.0), (3.0, 8.0), (1.0, 13.9),                                           # continued fraction
+              (R * cos(0.3) + 1.0e-9, R * sin(0.3)), (R * cos(0.3) - 1.0e-9, R * sin(0.3)),  # |z| = R_A, both sides
+              (R + 1.0e-9, 0.0), (20.0, 5.0),                                                # asymptotic
+              (sqrt(100 - 9.0), 3.0 * (1 + 1.0e-9)), (sqrt(100 - 9.0), 3.0 * (1 - 1.0e-9)),   # y |z| = 30, both sides
+              (0.0, 5.4), (0.0, 5.6), (1.0, -0.5), (5.0, -5.0)]                              # imaginary axis; y < 0
+    setprecision(BigFloat, 256) do
+        for (x, y) in points
+            w = faddeeva_w(Complex{BigFloat}(BigFloat(x), BigFloat(y)))
+            r = ref(x, y)
+            @testset let z = (x, y)
+                @test w isa Complex{BigFloat} && precision(real(w)) == 256
+                @test Float64(abs(w - r) / abs(r)) < 2.0^-255
+            end
+        end
+        @test faddeeva_w(big(0.5)) == faddeeva_w(Complex{BigFloat}(big(0.5)))
+        # the Float64 path is untouched (the host's erfcx; the device's form is faddeeva_w_upper_reim)
+        @test faddeeva_w(complex(0.5, 0.25)) === Octopus.erfcx(-im * complex(0.5, 0.25))
+    end
+end
+@testset "The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)" begin
+    # `_cross_backend_in_precision(element, BigFloat)`: a T instance's parameters rounded through T, then widened
+    # exactly (`BigFloat(T(p))`), rule parameters, sources and table entries included, so the reference solves the
+    # arm's problem. Red on 3962dce: the Float32 instance's reference kept the Float64 literals (a drift's L 0.35 the
+    # literal, 1.7e-8 relative from Float32(0.35)), and the leaf check failed on the rows below (they had no route at
+    # all: the turn table, the draws, ParticleLinear6D's refusal; with unit M's seams, a WhiteNoise sigma and a
+    # particle-tune source stayed Float64 leaves, M/m2_n2000.out, M/m3_particle_tunes.out).
+    O = Octopus
+    setprecision(BigFloat, 256) do
+        for T in (Float64, Float32)
+            d = compile_runtime(O._cross_backend_in_precision(O._cross_backend_in_precision(DriftSpec(L=0.35), T), BigFloat))
+            @testset let T = T
+                @test d.L isa BigFloat && d.L == BigFloat(T(0.35))
+            end
+        end
+        # the Float64 and Float32 conversions are unchanged
+        s = QuadrupoleSpec(L=0.35, k1=1.2)
+        @test O._cross_backend_in_precision(s, Float64) === s
+        @test getfield(O._cross_backend_in_precision(s, Float32), :params) == getfield(O._with_numeric_type(s, Float32), :params)
+        @test getparam(O._cross_backend_in_precision(O._cross_backend_in_precision(s, Float32), BigFloat), :kn) ===
+              (0.0, Float64(Float32(1.2)))
+        # rules, tables and an Irrational, rounded through T and widened; integers kept
+        w = O._widen_through(Float32, WhiteNoise(5.0e-3; rng_id=9_121_101))
+        @test w isa WhiteNoise{BigFloat} && w.sigma == BigFloat(Float32(5.0e-3)) && w.rng_id == UInt64(9_121_101)
+        t = O._widen_through(Float32, TurnTable(Float32[0.1, -0.2]; name="u2"))
+        @test t isa TurnTable{BigFloat} && t.offsets == BigFloat.(Float32[0.1, -0.2]) && t.name == "u2"
+        @test O._widen_through(Float32, pi) === Float64(Float32(pi)) && O._widen_through(Float32, 7) === 7
+        @test O._widen_through(Float64, (0.1, [0.2, 0.3])) == (0.1, [0.2, 0.3])
+    end
+    # The leaf check (every float leaf of the compiled reference a BigFloat), the triage's first verification, on the
+    # rows whose rule parameters or sources are read at use: a parameterized type the widening misses is red here.
+    function narrow_leaves!(acc, x, path, depth=0)
+        depth > 14 && return acc
+        if x isa AbstractFloat
+            x isa BigFloat || push!(acc, "$(typeof(x)) at $(path)")
+        elseif x isa AbstractArray{<:AbstractFloat}
+            eltype(x) === BigFloat || push!(acc, "$(eltype(x)) at $(path)")
+        elseif x isa Union{Tuple,NamedTuple,AbstractArray}
+            for (i, v) in pairs(x)
+                narrow_leaves!(acc, v, path * "[$(i)]", depth + 1)
+            end
+        elseif isstructtype(typeof(x)) && !(x isa Union{Module,Function,DataType,Symbol,AbstractString,Task,IO})
+            for f in fieldnames(typeof(x))
+                isdefined(x, f) && narrow_leaves!(acc, getfield(x, f), path * "." * string(f), depth + 1)
+            end
+        end
+        return acc
+    end
+    labels = ("rf modulated", "crab modulated", "linear6d particle tunes", "the backend-consistency script's composed line")
+    for T in (Float64, Float32)
+        rows = Dict(r.label => r.element for r in O._cross_backend_regime_instances(T))
+        for label in labels
+            narrow = O._with_exact_reference(T) do
+                setprecision(BigFloat, 256) do
+                    big_el = O._cross_backend_exact_reference(rows[label], T)
+                    line = O._physics_line(O._runtime_entries(TrackingTask(big_el isa Tuple ? big_el : (big_el,))))
+                    narrow_leaves!(String[], line, "line")
+                end
+            end
+            @testset let row = label, T = T
+                @test isempty(narrow)
+            end
+        end
+    end
+end
+@testset "Every instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2)" begin
+    # The derived instance list (the registry's kinds at their measurement points, a stored kernel inside its owner;
+    # the frozen registry examples; every row of the regime table, a runtime row by its own builder), both precisions:
+    # the reference built (`_cross_backend_exact_reference`) and tracked one turn (two for a task-managed kind, which
+    # measures by mutate and restore) on two particles inside the draw
+    # seam (`_with_exact_reference`). Both ways: a build that fails with no declared reason (`_no_exact_route`) is red
+    # by name, a declared reason whose build runs is red (stale), and every method declaring one is reached by an
+    # instance. Red on 3962dce: 36 instance-precisions had no route and no declaration (the strong beams, the
+    # drawing rows, the turn-table cavity, the runtime rows, the particle tunes; the note's section 3). The triage and
+    # the census verify the same references further (validation/rounding_triage.jl).
+    O = Octopus
+    policy = O._contract_policy(CPUThreadsBackend)
+    # one turn (an accelerating line is single-pass); two for a task-managed kind (mutate and restore)
+    turns(el) = el isa ElementSpec && O._requires_tracking_task(typeof(el)) ? 2 : 1
+    function route(el, ::Type{T}, label) where {T}
+        try
+            O._with_exact_reference(T) do
+                setprecision(BigFloat, 256) do
+                    big_el = O._cross_backend_exact_reference(el, T; label=label)
+                    rep = Phase6DRep((BigFloat.(a) for a in coordinate_arrays(O._contract_default_initial_rep(2, T)))...)
+                    Logging.with_logger(Logging.NullLogger()) do
+                        O._cross_backend_track!(rep, big_el, policy, turns(el))
+                    end
+                end
+            end
+            return nothing
+        catch err
+            return first(sprint(showerror, err), 300)
+        end
+    end
+    owner_of(k, spec) = (o = O.ELEMENT_META_BY_KIND[k].stored_kernel_of; o === nothing ? spec : GaussianStrongBeamSpec(; thin=spec, ns=1))
+    instances = Tuple{String,Any,Any}[]          # (label, T -> element, runtime label or nothing)
+    for k in sort!(collect(keys(O.ELEMENT_META_BY_KIND)))
+        push!(instances, (string(k), T -> O._cross_backend_in_precision(owner_of(k, O._example_measurement_point(k)), T), nothing))
+    end
+    for k in sort!(collect(keys(O._FROZEN_EXAMPLE_POINTS)))
+        push!(instances, ("example: $(k)", T -> O._cross_backend_in_precision(owner_of(k, O.ELEMENT_META_BY_KIND[k].example), T), nothing))
+    end
+    tables = Dict(T => O._cross_backend_regime_instances(T) for T in (Float64, Float32))
+    for r in tables[Float64]
+        label = r.label
+        push!(instances, (label, T -> only(x for x in tables[T] if x.label == label).element,
+                          r.element isa O.AbstractTrackOp ? label : nothing))
+    end
+    declared_reached = Set{Any}()
+    for (label, build, rlabel) in instances, T in (Float64, Float32)
+        el = build(T)
+        declared = O._no_exact_route(el)
+        failure = route(el, T, rlabel)
+        declared === nothing || push!(declared_reached, typeof(el))
+        @testset let instance = label, T = T, failure = failure, declared = declared
+            @test failure === nothing || declared !== nothing          # no route and no declared reason: red by name
+            @test declared === nothing || failure !== nothing          # a stale declaration
+        end
+    end
+    @test length(instances) >= length(O.ELEMENT_META_BY_KIND) + length(tables[Float64])
+    # every declaring method (beyond the routed default and the tuple and line walks) is reached by an instance
+    structural = (Any, Tuple, ElementSpec{:line})
+    declaring = [m.sig.parameters[2] for m in methods(O._no_exact_route) if !(m.sig.parameters[2] in structural)]
+    for S in declaring
+        @testset let declaring_method = S
+            @test any(t -> t <: S, declared_reached)
+        end
+    end
+    # the witness: an element with no route and no declaration is what the first test reads as red (a runtime op
+    # handed without its row's label is built by its row, not converted)
+    op = compile_runtime(DriftSpec(L=1.0))
+    @test route(op, Float64, nothing) !== nothing && O._no_exact_route(op) === nothing
+end
 @testset "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule" begin
     # Fix I of the 2026-10-16 crab-cavity noise neighbour audit (2026-10-17),
     # two owner-authorised follow-ups of batch 2.
@@ -6311,7 +6549,10 @@ end
     # 400-particle measurement times four rounded up to a power of two (at most 7.8 on the CPU, the angle 1.0 in
     # one step in Float64, and 7.1 on the RTX 4500 Ada: 32). Red on 76e8c4a (the plain body), 16 of the 24 arms
     # beyond the bound: the triage's instance 1778 ulps of scale on the CPU and 1838 on CUDA in Float64, 2257 in
-    # Float32; order 4 at nst 3 5170 on the CPU.
+    # Float32; order 4 at nst 3 5170 on the CPU. Since 2026-12-11 the Float32 instance's reference rounds its
+    # parameters through Float32 before it widens (the rounding simplification batch, unit U2): the Float32 arms
+    # re-read against it moved by -0.41 to +0.14 ulps (CPU / CUDA, the combined-function bend 6.19 / 4.93 -> 5.78 /
+    # 4.53, the largest move; U2/out/pins_base.out, pins_new.out); Float64 unchanged; the bound stands.
     O = Octopus
     cases = (("the triage's instance: angle 0.1, nst 4, faces 0.05, fint",
               SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick, e1=0.05, e2=0.05, fint1=0.5, hgap1=0.02)),
@@ -6500,7 +6741,12 @@ end
     # step 3.6 / 4.0, 6.9 / 5.8 (32), k1 3 at nst 6 and 1.2 rad per pass (the grid's worst before) 11.3 / 12.0,
     # 16.8 / 12.6 (128), a curved multipole kn (0.1, 1, 5) 4.5 / 4.4, 8.2 / 6.8 (64). Red on 11fcb09 (the
     # constant-only design; the CPU arms, 7 of 12 beyond their bounds): k1 1.0 at nst 3 76 / 166, at nst 2 55 /
-    # 86, k1 0.3 88 (Float32), the curved multipole 66 / 140.
+    # 86, k1 0.3 88 (Float32), the curved multipole 66 / 140. Re-read 2026-12-11 against the Float32 instance's
+    # reference with its parameters rounded through Float32 (the rounding simplification batch, unit U2; Float64
+    # unchanged; U2/out/pins_base.out, pins_new.out), Float32 CPU / CUDA: k1 0.3 8.31 / 7.44 (from 8.43 / 7.58), k1
+    # 1.0 at nst 3 7.82 / 6.4 (7.98 / 6.4), at nst 2 unchanged, the pure dipole 4.02 / 2.63 (6.89 / 5.77: most of its
+    # Float32 distance was the angle's rounding), k1 3 at nst 6 15.6 / 11.4 (16.8 / 12.6), its bound by the same rule
+    # 64 (from 128: four times Float64's 12.0), the curved multipole unchanged.
     O = Octopus
     cases = (("k1 0.3, nst 3", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4, bend_model=:drift_kick)),
              ("k1 1.0, nst 3", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick)),
@@ -6509,7 +6755,7 @@ end
              ("k1 3, nst 6, 1.2 rad per pass", SBendSpec(L=1.0, angle=1.2, k1=3.0, nst=6, integrator_order=4, bend_model=:drift_kick)),
              ("a curved multipole kn (0.1, 1, 5)", MultipoleSpec(L=1.0, h=0.1, kn=(0.1, 1.0, 5.0), nst=3, integrator_order=4)))
     bounds = Dict("k1 0.3, nst 3" => 64, "k1 1.0, nst 3" => 32, "k1 1.0, nst 2" => 32, "a pure dipole, 0.6 rad per step" => 32,
-                  "k1 3, nst 6, 1.2 rad per pass" => 128, "a curved multipole kn (0.1, 1, 5)" => 64)
+                  "k1 3, nst 6, 1.2 rad per pass" => 64, "a curved multipole kn (0.1, 1, 5)" => 64)
     gpu = O._HAS_CUDA && O.CUDA.functional()
     setprecision(BigFloat, 256) do
         npart = 400
@@ -7540,6 +7786,11 @@ end
     # combined-function bend, Float32) on every case but the strong frame-arc one (h = 0.3, b0 = 0.14, L = 2:
     # z 10.4, x's own rounding carried into the chord); on the base tree z read 178.6 (1e-5 rad), 14971 (1e-7),
     # and beyond in Float64. Bounds four times the measurement, rounded up to a power of two: (16, 32), (64, 64).
+    # Re-read 2026-12-11 against the Float32 instance's reference with its parameters rounded through Float32 (the
+    # rounding simplification batch, unit U2; U2/out/pins_base.out, pins_new.out; Float64 unchanged), the Float32
+    # arms (CPU and CUDA alike) moved by -2.0 to +1.5 ulps: the departure form at h = 0.3, b0 = 0.16 z 3.8 -> 1.79,
+    # the frame-arc one at b0 = 0.14 z 6.41 / 6.66 -> 7.89 / 8.07 (within its 64), the order-4 combined-function bend
+    # at 1e-7 rad 6.76 / 6.26 -> 7.39 / 6.89; every bound stands.
     O = Octopus
     near = (16, 32)                     # z, every coordinate
     cases = (("sector bend 1e-3 rad, L 0.5", SBendSpec(L=0.5, angle=1.0e-3)),

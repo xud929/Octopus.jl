@@ -1591,3 +1591,8 @@ function _knob_value_sites!(out, site, label, v::ElementSpec)
     end
     return nothing
 end
+
+# The widening through T of the 256-bit reference (`_widen_through`, src/contracts/Contracts.jl).
+_widen_through(::Type{S}, e::LineEntry) where {S} =
+    LineEntry(_widen_through(S, getfield(e, :spec)), copy(getfield(e, :path)), copy(getfield(e, :tags)),
+              Dict{Symbol,Any}(k => _widen_through(S, v) for (k, v) in getfield(e, :overrides)))

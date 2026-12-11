@@ -1,0 +1,11 @@
+# cmd: U2_N=2000 numactl --physcpubind=24-31 --membind=0 jl-U2 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806 --threads=8 u2_wcost.jl /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806 (U2 tree uncommitted; node 0 shared with the triage's full run); start Fri Dec 11 12:57:24 PM EST 2026
+U2 w(z) cost: N = 2000, threads 8, tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806
+U2  | strong beam round at IP, 3 slices (F-118)     | Float64 | t=3 | 256-bit run 6.13 s
+U2  | strong beam elliptic                          | Float64 | t=3 | 256-bit run 1.10 s
+U2  | strong beam round at IP, alpha (F-118)        | Float64 | t=3 | 256-bit run 1.56 s
+installing M's w_big
+M   | strong beam round at IP, 3 slices (F-118)     | Float64 | t=3 | 256-bit run 16.38 s | U2 / M = 0.374
+M   | strong beam elliptic                          | Float64 | t=3 | 256-bit run 1.54 s | U2 / M = 0.712
+M   | strong beam round at IP, alpha (F-118)        | Float64 | t=3 | 256-bit run 9.18 s | U2 / M = 0.170
+DONE
+# exit 0 end Fri Dec 11 12:59:08 PM EST 2026

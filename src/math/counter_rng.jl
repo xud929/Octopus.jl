@@ -538,6 +538,49 @@ end
 @inline octopus_uniform01(seed, method, turn, rng_id, particle_index, component) =
     octopus_uniform01(seed, method, turn, rng_id, particle_index, component, Float64)
 
+"""
+    _DRAW_SHADOW
+
+The draw seam of the 256-bit reference (`docs/design/rounding_simplification.md`,
+section 3; the rounding simplification batch, unit U2): a scoped value holding
+the type a `BigFloat` draw is computed in -- the arm's type `S` (Float32 or
+Float64) the reference shadows -- while a reference runs, `nothing` otherwise.
+Set by one entry only, `_with_exact_reference` (src/contracts/Contracts.jl),
+around the reference's build and run, never by hand.
+
+While it is set, the `BigFloat` methods of `octopus_uniform01`,
+`octopus_normal_pair` and (through the pair) `octopus_normal` return the draw
+computed in `S` -- the same bits the arm draws, Box-Muller in `S` included --
+widened exactly, and the draw preflight (`_refuse_undrawable_counter_draws`)
+lets a `BigFloat` line through: a reference consumes the numbers its arm
+consumes, so its distance from the arm holds the kernel's arithmetic and not
+the draw's rounding (a draw is keyed on seed, turn, stream, particle and
+component, never on coordinates, so a perturbed input draws the same numbers).
+Outside the scope both refusals stand (`_refuse_counter_draw_type`, the
+preflight), and the derived draw property of `test/suite/beam_core.jl` reads
+them unchanged.
+
+A `ScopedValue`, not a global `Ref`: two references in two tasks never see
+each other's shadow, and the CPU route's worker tasks, spawned inside the
+scope by `_run_logical_workers`, inherit it (a task created before the scope
+is entered does not; the suite runs the seam at four threads).
+"""
+const _DRAW_SHADOW = Base.ScopedValues.ScopedValue{Union{Nothing,Type{Float32},Type{Float64}}}(nothing)
+
+function octopus_uniform01(seed, method_code::UInt8, turn, rng_id, particle_index, component,
+                           ::Type{BigFloat})
+    S = _DRAW_SHADOW[]
+    S === nothing && return _refuse_counter_draw_type(BigFloat)
+    return BigFloat(octopus_uniform01(seed, method_code, turn, rng_id, particle_index, component, S))
+end
+
+function octopus_normal_pair(seed, method, turn, rng_id, particle_index, pair_id, ::Type{BigFloat})
+    S = _DRAW_SHADOW[]
+    S === nothing && return _refuse_counter_draw_type(BigFloat)
+    n1, n2 = octopus_normal_pair(seed, method, turn, rng_id, particle_index, pair_id, S)
+    return BigFloat(n1), BigFloat(n2)
+end
+
 """Method-selected version of `counter_normal_pair`."""
 @inline function octopus_normal_pair(seed, method, turn, rng_id, particle_index, pair_id,
                                     ::Type{T}) where {T<:AbstractFloat}

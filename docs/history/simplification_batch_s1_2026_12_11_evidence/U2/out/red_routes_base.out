@@ -1,0 +1,41 @@
+# cmd: jl-U2 --project=/tmp/claude-octopus-sb1/U2/base --threads=4 u2_routes.jl /tmp/claude-octopus-sb1/U2/base (tree 3962dce, base); start Fri Dec 11 12:41:02 PM EST 2026
+tree /tmp/claude-octopus-sb1/U2/base new routes: false threads 4
+== (1) the strong beam, elliptic 110 x 12 um, Float64: the 256-bit build and a run
+  build + 2-particle run: MethodError: no method matching eigvals!(::LinearAlgebra.Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing) The function `eigvals!` exists, but no method is defined for this combination of argument types. Closest candidates are: eigvals!(::AbstractMatri
+== (2) the turn-table refusal's advice (M/repro_turntable_bigfloat.jl)
+  (a) compile_runtime of the spec widened to BigFloat (refused, the advice): ArgumentError: phase_noise: a Float64 turn table on a BigFloat cavity is refused rather than promoted; convert the table to BigFloat
+  (b) TurnTable(BigFloat[...]; name), the advice followed: ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type
+  (c) the advice followed: compile and track: ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type
+== (3) the drawing kinds: a BigFloat line holding a drawing element, outside the reference's scope
+  refused outside the scope (expected on both trees): ArgumentError: the counter RNG draws Float32 or Float64 only, not BigFloat: the excitation of the LumpedRad (lumped_radiation) in this line draws from it every turn, and the beam's coordinates are BigFloat. Refused by track! before any element is tracked; the beam is unchanged. Track the beam and it
+== (4) ParticleLinear6D in BigFloat
+  ParticleLinear6D(Linear6DSpec{BigFloat}-widened): ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains available for other Number types
+== (5) the runtime RF rows' BigFloat build
+  _cross_backend_regime_instances(BigFloat) / the row's builder: ArgumentError: _cross_backend_regime_instances: BigFloat is no precision of the measurement point (Float64, Float32)
+== (6) the reference of each family, verified (the triage's three checks), both precisions, 16 particles
+  gaussian_strong_beam                                 Float64  NO ROUTE: MethodError: no method matching eigvals!(::LinearAlgebra.Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing) The function `eigvals!` exists, but no method is defined for this combination of argument types. Closest
+  gaussian_strong_beam                                 Float32  NO ROUTE: MethodError: no method matching eigvals!(::LinearAlgebra.Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing) The function `eigvals!` exists, but no method is defined for this combination of argument types. Closest
+  new example: gaussian_strong_beam                    Float64  NO ROUTE: MethodError: no method matching eigvals!(::LinearAlgebra.Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing) The function `eigvals!` exists, but no method is defined for this combination of argument types. Closest
+  new example: gaussian_strong_beam                    Float32  NO ROUTE: MethodError: no method matching eigvals!(::LinearAlgebra.Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentations, sortby::Nothing) The function `eigvals!` exists, but no method is defined for this combination of argument types. Closest
+  rf modulated                                         Float64  NO ROUTE: ArgumentError: phase_noise: a Float64 turn table on a BigFloat cavity is refused rather than promoted; convert the table to BigFloat
+  rf modulated                                         Float32  NO ROUTE: ArgumentError: phase_noise: a Float32 turn table on a BigFloat cavity is refused rather than promoted; convert the table to BigFloat
+  crab modulated                                       Float64  NO ROUTE: ArgumentError: the counter RNG draws Float32 or Float64 only, not BigFloat: the turn rule phase_noise[1] (WhiteNoise) of the ThinCrabCavity in this line draws from it every turn, and the beam's coordinates are BigFloat. Refused by the TrackingTask before any e
+  crab modulated                                       Float32  NO ROUTE: ArgumentError: the counter RNG draws Float32 or Float64 only, not BigFloat: the turn rule phase_noise[1] (WhiteNoise) of the ThinCrabCavity in this line draws from it every turn, and the beam's coordinates are BigFloat. Refused by the TrackingTask before any e
+  linear6d particle tunes                              Float64  NO ROUTE: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains available for other Number types
+  linear6d particle tunes                              Float32  NO ROUTE: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains available for other Number types
+  the backend-consistency script's composed line       Float64  NO ROUTE: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains available for other Number types
+  the backend-consistency script's composed line       Float32  NO ROUTE: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains available for other Number types
+  radiation exciting                                   Float64  NO ROUTE: ArgumentError: the counter RNG draws Float32 or Float64 only, not BigFloat: the excitation of the LumpedRad (lumped_radiation) in this line draws from it every turn, and the beam's coordinates are BigFloat. Refused by the TrackingTask before any element is tra
+  radiation exciting                                   Float32  NO ROUTE: ArgumentError: the counter RNG draws Float32 or Float64 only, not BigFloat: the excitation of the LumpedRad (lumped_radiation) in this line draws from it every turn, and the beam's coordinates are BigFloat. Refused by the TrackingTask before any element is tra
+  radiation exciting in maps                           Float64  NO ROUTE: ArgumentError: the counter RNG draws Float32 or Float64 only, not BigFloat: the excitation of the LumpedRad (lumped_radiation) in this line draws from it every turn, and the beam's coordinates are BigFloat. Refused by the TrackingTask before any element is tra
+  radiation exciting in maps                           Float32  NO ROUTE: ArgumentError: the counter RNG draws Float32 or Float64 only, not BigFloat: the excitation of the LumpedRad (lumped_radiation) in this line draws from it every turn, and the beam's coordinates are BigFloat. Refused by the TrackingTask before any element is tra
+  rf bare, zero voltage, thin                          Float64  NO ROUTE: ArgumentError: the regime table does not build in BigFloat: ArgumentError: _cross_backend_regime_instances: BigFloat is no precision of the measurement point (Float64, Float32)
+  rf bare, zero voltage, thin                          Float32  NO ROUTE: ArgumentError: a runtime row is built in its precision by its row from the Float64 literals; its BigFloat build would not carry the Float32 instance's inputs
+  rf surveyed, zero voltage, thick                     Float64  NO ROUTE: ArgumentError: the regime table does not build in BigFloat: ArgumentError: _cross_backend_regime_instances: BigFloat is no precision of the measurement point (Float64, Float32)
+  rf surveyed, zero voltage, thick                     Float32  NO ROUTE: ArgumentError: a runtime row is built in its precision by its row from the Float64 literals; its BigFloat build would not carry the Float32 instance's inputs
+Precompiling packages...
+  31347.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 33 seconds. 156 already precompiled.
+  [no instance strong beam 110 x 12 um, elliptic]
+DONE
+# exit 0 end Fri Dec 11 12:43:48 PM EST 2026

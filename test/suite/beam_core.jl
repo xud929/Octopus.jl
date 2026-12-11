@@ -301,6 +301,72 @@ end
     @test O._first_undrawable((compile_runtime(ThinRFCavitySpec(197.0e6; strength=1.0e-4,
                                   gamma0=reference_gamma(51.1e6, 0.511e6), strength_noise=WhiteNoise(5.0e-3))),), BigFloat) === nothing
 end
+@testset "The 256-bit reference's draw seam: inside _with_exact_reference(T) a BigFloat draw is the arm's, widened exactly, and the CPU route's workers see it; outside both refusals stand (the rounding simplification batch, unit U2)" begin
+    # docs/design/rounding_simplification.md, section 3 (the drawing kinds). `_DRAW_SHADOW` (src/math/counter_rng.jl) is
+    # a ScopedValue set by `_with_exact_reference` only. Red on 3962dce: a BigFloat line holding the radiation element's
+    # excitation was refused by the preflight (and the draw) with no way through, so the drawing rows had no reference.
+    O = Octopus
+    seed, id = UInt64(20261211), UInt64(9_121_201)
+    for S in (Float64, Float32)
+        @testset let shadow = S
+            O._with_exact_reference(S) do
+                @test O._DRAW_SHADOW[] === S
+                for (t, p, c) in ((0, 1, 1), (3, 17, 2), (1 << 40, 5, 6))
+                    @test O.octopus_normal(seed, :philox, t, id, p, c, BigFloat) == BigFloat(O.octopus_normal(seed, :philox, t, id, p, c, S))
+                    @test O.octopus_uniform01(seed, O.RNG_SPLITMIX, t, id, p, c, BigFloat) ==
+                          BigFloat(O.octopus_uniform01(seed, O.RNG_SPLITMIX, t, id, p, c, S))
+                    @test O.octopus_normal_pair(seed, :philox, t, id, p, c, BigFloat) ==
+                          BigFloat.(O.octopus_normal_pair(seed, :philox, t, id, p, c, S))
+                end
+            end
+        end
+    end
+    # outside the scope both refusals stand (the derived draws property above reads them unchanged)
+    refused(f) = try
+        f(); false
+    catch err
+        err isa ArgumentError && occursin("the counter RNG draws", sprint(showerror, err))
+    end
+    @test O._DRAW_SHADOW[] === nothing
+    @test refused(() -> O.octopus_normal(seed, :philox, 0, id, 1, 1, BigFloat))
+    @test refused(() -> O.octopus_uniform01(seed, O.RNG_PHILOX, 0, id, 1, 1, BigFloat))
+    rad = LumpedRadSpec(; damping_turns=(4000.0, 4000.0, 2000.0), beta=(0.8, 0.072, 90.0), alpha=(0.0, 0.0, 0.0),
+                        emit=(1.0e-8, 1.0e-9, 1.0e-5), rng_id=9_121_202)
+    op = compile_runtime(O._with_numeric_type(rad, BigFloat))
+    beam(n) = Phase6DRep((BigFloat.(a) for a in coordinate_arrays(O._contract_default_initial_rep(n, Float64)))...)
+    @test refused(() -> track!(beam(4), (op,), 1))
+    # a task created before the scope is entered does not see it (a ScopedValue is captured at task creation): the
+    # seam's hazard, and why every worker must be spawned inside it
+    early = @task O._DRAW_SHADOW[]
+    @test O._with_exact_reference(Float64) do
+        schedule(early); fetch(early)
+    end === nothing
+    # inside the scope the BigFloat line tracks on the CPU route, whose workers are spawned inside it; the result is
+    # independent of the worker count (thread-count invariance) and each draw is the arm's: the BigFloat run and the
+    # Float64 run of the same beam differ by the kernel's rounding only (the draw is keyed on turn, particle and
+    # component, and drawn in Float64 by both)
+    n = 64
+    runs = Dict{Int,Any}()
+    for threads in unique((1, min(4, Threads.nthreads())))
+        rep = beam(n)
+        setprecision(BigFloat, 256) do
+            O._with_exact_reference(Float64) do
+                set_global_rng!(seed=20261211)
+                track!(rep, (op,), 2; policy=CPUThreadsExecutionPolicy(threads=threads))
+            end
+        end
+        runs[threads] = rep
+    end
+    Threads.nthreads() >= 4 || @test_skip "fewer than four threads: the draw seam's worker-scope check ran on $(Threads.nthreads())"
+    @test all(coordinate_arrays(runs[1]) .== coordinate_arrays(runs[maximum(keys(runs))]))
+    rep64 = O._contract_default_initial_rep(n, Float64)
+    set_global_rng!(seed=20261211)
+    track!(rep64, (compile_runtime(rad),), 2; policy=CPUThreadsExecutionPolicy(threads=1))
+    moved = maximum(abs(Float64(runs[1].px[i]) - rep64.px[i]) for i in 1:n)
+    scale = maximum(abs, rep64.px)
+    @test moved <= 16 * eps(scale)          # a draw of its own would move px by the excitation's size, ~1e-6 of it
+    @test maximum(abs(rep64.px[i] - O._contract_default_initial_rep(n, Float64).px[i]) for i in 1:n) > 1.0e-3 * scale
+end
 @testset "a torn coordinate record is reported, not mis-framed" begin
     # The compact format is `UInt32(n)` then `6n` Float64s, with no framing and
     # no per-record length, so a partial write mis-frames EVERY later record: a

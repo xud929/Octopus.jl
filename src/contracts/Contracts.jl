@@ -2040,6 +2040,43 @@ function _cross_backend_track!(rep, element, policy, turns::Integer)
 end
 
 """
+    _cross_backend_runtime_rows(P, survey) -> NTuple{4,Tuple{String,AbstractTrackOp}}
+
+The regime table's four runtime rows (the bare RF cavity kernels, thin and
+thick, reachable through `track!` on a compiled op, and the same cavities
+surveyed by `survey` metres), `(label, op)` in the table's order, each the
+`compile_runtime` of its spec mapped by `P` (the table's
+`_cross_backend_in_precision(., T)`). The one builder of these rows: the
+table calls it in `T`, and their 256-bit reference
+(`_cross_backend_runtime_reference`) calls it with the widening through `T`.
+"""
+function _cross_backend_runtime_rows(P, survey)
+    rf_off(L) = _attach_survey(compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=2.5e9, mc2=PMASS_EV, L=L))), survey)
+    return (("rf bare, zero voltage, thin", compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV)))),
+            ("rf bare, zero voltage, thick", compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5)))),
+            ("rf surveyed, zero voltage, thin", rf_off(0.0)),
+            ("rf surveyed, zero voltage, thick", rf_off(0.5)))
+end
+
+"""
+    _cross_backend_runtime_reference(label, T) -> AbstractTrackOp
+
+The 256-bit reference of the runtime row `label` built in `T`
+(`_cross_backend_runtime_rows`): the row's own builder with each spec built in
+`T` and widened through `T` (`_cross_backend_in_precision(., BigFloat)`), the
+survey length rounded through `T`. A label that is no runtime row is refused by
+name. Before 2026-12-11 (the rounding simplification batch, unit U2) these
+rows had no 256-bit build.
+"""
+function _cross_backend_runtime_reference(label::AbstractString, ::Type{T}) where {T<:Union{Float32,Float64}}
+    P(spec) = _cross_backend_in_precision(_cross_backend_in_precision(spec, T), BigFloat)
+    for (l, op) in _cross_backend_runtime_rows(P, Float64(T(100.0)))
+        l == label && return op
+    end
+    throw(ArgumentError("_cross_backend_runtime_reference: $(repr(label)) is no runtime row of the regime table"))
+end
+
+"""
     _cross_backend_regime_instances(T=Float64) -> Vector{NamedTuple{(:label, :element, :edge, :line_bound)}}
 
 THE table of measured instances beyond the registry examples, one source for
@@ -2106,7 +2143,6 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
     coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
     maps = (; beta=(0.7, 0.9, 1.1), alpha=(0.2, -0.1, 0.05), zeta=(0.01, -0.02, 0.03, -0.04),
               eta=(0.05, -0.06, 0.07, -0.08), R=(0.01, 0.02, -0.015, 0.005))
-    rf_off(L) = _attach_survey(compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=2.5e9, mc2=PMASS_EV, L=L))), 100.0)
     # a nearly round beam of roundness `eta` (beta (1, 1), alpha 0: eta the same at every S)
     near_round(eta; kw...) = GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0),
         sigma=(100.0e-6 * sqrt((1 + eta) / (1 - eta)), 100.0e-6), kw...))
@@ -2356,10 +2392,7 @@ function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFl
         # kernels, reachable through `track!` on a compiled op, are their own rows
         ("rf zero voltage, thin", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV)),
         ("rf zero voltage, thick", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5)),
-        ("rf bare, zero voltage, thin", compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV)))),
-        ("rf bare, zero voltage, thick", compile_runtime(P(ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5)))),
-        ("rf surveyed, zero voltage, thin", rf_off(0.0)),
-        ("rf surveyed, zero voltage, thick", rf_off(0.5)),
+        _cross_backend_runtime_rows(P, 100.0)...,
         ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
                                           phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:16]; name="regime_rf_phase"),
                                           strength_noise=WhiteNoise(5.0e-3; rng_id=fresh_id()))),
@@ -2945,6 +2978,159 @@ function _cross_backend_in_precision(spec, ::Type{T}) where {T}
                                  for e in params[:entries]]
     params[:numeric_type] = T
     return ElementSpec{:line}(params)
+end
+
+"""
+    _cross_backend_in_precision(element, BigFloat) -> element
+
+The 256-bit reference of an instance built in `T` (`T` the element's stored
+`numeric_type`, else `numeric_type(element)`): the exact problem the arm in
+`T` solves (`docs/design/rounding_simplification.md`, section 3; the owner's
+question 11 of the rounding simplification batch, 2026-12-11). Every stored
+floating-point parameter is rounded through `T` first and then widened
+exactly (`BigFloat(T(p))`; a Float64 instance's values are unchanged), at
+every depth: nested specs, tuples, arrays, a line's members and its
+placements' overrides, a turn table's entries (`TurnTable{BigFloat}`, its
+`resolved_seed` kept), a white- or pink-noise rule's `sigma`
+(`WhiteNoise{BigFloat}`, `PinkNoise{BigFloat}`: converted at use, `T(sigma)`,
+so a stored Float64 would be a narrow leaf of the compiled reference), a
+constant or array particle-tune source (to BigFloat for the same reason), an
+`Irrational` (to its value in `T`). Integers (counts, seeds, stream ids),
+functions and knob expressions are kept. So the reference runs the arm's
+parameters and the distance it measures is the arithmetic of `T` alone; the
+rounding of the literals to `T` is the physics of choosing `T`, which the
+rounding triage reports as a column (the distance between this reference
+and the literal one). Until 2026-12-11 a Float32 instance's widening kept
+its Float64 literals and the reference ran the literal problem (unit M's
+finding: half of case L's Float32 distance at 20 turns was the parameters'
+rounding, `M/m3_f32_params.out`).
+
+What the widening does not reach (code constants, written as Float64
+literals in kernels and rounded to `T` by the arm while the reference
+widens the Float64 value): `SQRTPI` and `SQRT2` in the strong beam's kick
+(`faddeeva_w(::Complex{BigFloat})` names them with the round Gaussian's
+series, the floors of that reference), and the order-4 kernels' Forest-Ruth
+coefficients `_FR_D1`, `_FR_D2`, `_FR_K1`, `_FR_K2`
+(src/elements/lattice_magnets.jl, formed as `T(_FR_D1) * hstep`): the
+Float32 order-4 lines' per-pass growth against this reference is theirs
+(unit U0's census, `U0/out/c3_fr_coeff.out`; a decision for the batch's next
+session).
+
+A parameterized type this does not widen stays narrow in the compiled
+reference and is red by name at the reference's leaf check (every float leaf
+a BigFloat; `validation/rounding_triage.jl`, `verify_reference!`). The build
+runs, and the reference runs, inside `_with_exact_reference`, which sets the
+draw seam.
+"""
+function _cross_backend_in_precision(spec, ::Type{BigFloat})
+    spec isa ElementSpec || throw(ArgumentError(
+        "_cross_backend_in_precision: a $(nameof(typeof(spec))) is built in BigFloat by its row, not converted"))
+    S = _widening_source_type(spec)
+    widened = _widen_through(S, spec)
+    spec isa ElementSpec{:line} || return _with_numeric_type(widened, BigFloat)
+    params = copy(getfield(widened, :params))
+    params[:entries] = LineEntry[LineEntry(_cross_backend_in_precision(getfield(e, :spec), BigFloat), copy(getfield(e, :path)),
+                                           copy(getfield(e, :tags)), copy(getfield(e, :overrides)))
+                                 for e in params[:entries]]
+    params[:numeric_type] = BigFloat
+    return ElementSpec{:line}(params)
+end
+
+# The type an instance was built in, the one its BigFloat widening rounds through.
+function _widening_source_type(spec::ElementSpec)
+    stored = get(getfield(spec, :params), :numeric_type, nothing)
+    return stored isa Type ? stored : numeric_type(spec)
+end
+
+"""
+    _widen_through(S, x) -> x
+
+`x` with every floating-point value rounded through `S` (Float32 or Float64;
+any other `S`, BigFloat when a reference is rebuilt at 512 bits, rounds
+nothing) and every value read at use rather than at compile widened to
+BigFloat: the helper of `_cross_backend_in_precision(element, BigFloat)`,
+which lists what it reaches. A spec's own `numeric_type` is kept (the caller
+sets it); a nested spec is rounded through the outer `S`, as its owner
+compiles it in the owner's type. The methods for types defined after this
+file sit beside their structs: `LineEntry` (src/elements/beam_line.jl), the
+turn rules (src/elements/turn_modulated.jl), the particle-tune sources
+(src/elements/particle_tunes.jl).
+"""
+_widen_through(::Type, x) = x
+_widen_through(::Type{S}, x::AbstractFloat) where {S<:Union{Float32,Float64}} = oftype(x, S(x))
+_widen_through(::Type{S}, x::Irrational) where {S<:Union{Float32,Float64}} = Float64(S(x))
+_widen_through(::Type{S}, x::Tuple) where {S} = map(v -> _widen_through(S, v), x)
+_widen_through(::Type{S}, x::NamedTuple) where {S} = map(v -> _widen_through(S, v), x)
+_widen_through(::Type{S}, x::AbstractArray) where {S} = map(v -> _widen_through(S, v), x)
+function _widen_through(::Type{S}, spec::ElementSpec{K}) where {S,K}
+    params = Dict{Symbol,Any}(k => (k === :numeric_type ? v : _widen_through(S, v)) for (k, v) in getfield(spec, :params))
+    haskey(params, :entries) && (params[:entries] = LineEntry[_widen_through(S, e) for e in params[:entries]])
+    return ElementSpec{K}(params)
+end
+_widen_big(::Type{S}, x::AbstractFloat) where {S} = BigFloat(_widen_through(S, x))
+
+"""
+    _with_exact_reference(f, T) -> f()
+
+The one entry that runs a 256-bit reference of an arm in `T` (Float32 or
+Float64): `f` (the reference's build and its tracking) runs with the draw
+seam set to `T` (`_DRAW_SHADOW`, src/math/counter_rng.jl), so a drawing
+element in BigFloat draws the arm's numbers widened exactly and the draw
+preflight lets the BigFloat line through. Never set by hand: outside this
+scope a BigFloat draw is refused by name. The CPU route's worker tasks are
+spawned inside the scope and inherit it.
+"""
+_with_exact_reference(f, ::Type{T}) where {T<:Union{Float32,Float64}} =
+    Base.ScopedValues.with(f, _DRAW_SHADOW => T)
+
+"""
+    _cross_backend_exact_reference(element, T; label=nothing) -> element in BigFloat
+
+The 256-bit reference's build of an instance built in `T` (Float32 or
+Float64): a spec (a line with its members) or a tuple of specs through
+`_cross_backend_in_precision(., BigFloat)`, the widening through `T`; a
+runtime row of the regime table through its own builder
+(`_cross_backend_runtime_reference(label, T)`, `label` the row's). Any other
+runtime op is refused by name (it is built by its row). Call it, and track
+what it returns, inside `_with_exact_reference(T)` (the draw seam). A kind
+whose build fails here declares why (`_no_exact_route`), or the suite's route
+tripwire is red by name.
+"""
+function _cross_backend_exact_reference(element, ::Type{T}; label=nothing) where {T<:Union{Float32,Float64}}
+    element isa Tuple && return map(e -> _cross_backend_exact_reference(e, T), element)
+    element isa AbstractTrackOp && label !== nothing && return _cross_backend_runtime_reference(label, T)
+    return _cross_backend_in_precision(element, BigFloat)
+end
+
+"""
+    _no_exact_route(element) -> Union{Nothing,String}
+
+Declared, not inferred (`docs/design/rounding_simplification.md`, section 3):
+the reason a kind has no 256-bit reference (`_cross_backend_exact_reference`
+fails on it), or `nothing`, the routed default. A kind without a route adds a
+method beside its struct, on its spec type (`ElementSpec{:kind}`) or its
+runtime op, returning the reason; a tuple or a line has no route when a member
+has none. No kind declares one today (2026-12-11: every instance of the
+rounding triage's and the census's set routes and verifies). The suite's
+tripwire ("Every instance has a 256-bit route or declares why",
+`test/suite/elements_tracking.jl`) runs both ways over the derived instance
+list (the registry's kinds at their measurement points, the frozen
+examples, the regime table, both precisions): a build that fails with no
+declared reason is red by name, and a declared reason whose instance builds
+and tracks is red too (a stale declaration).
+"""
+_no_exact_route(element) = nothing
+_no_exact_route(element::Tuple) = _first_no_exact_route(element)
+function _no_exact_route(spec::ElementSpec{:line})
+    entries = get(getfield(spec, :params), :entries, LineEntry[])
+    return _first_no_exact_route(Tuple(getfield(e, :spec) for e in entries))
+end
+function _first_no_exact_route(members::Tuple)
+    for m in members
+        reason = _no_exact_route(m)
+        reason === nothing || return reason
+    end
+    return nothing
 end
 
 """

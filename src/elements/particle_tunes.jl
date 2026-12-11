@@ -310,7 +310,7 @@ The `Linear6DSpec(particle_tunes=...)` runtime variant. It applies a shared
 exit normalization, a fixed per-particle three-plane rotation, and the inverse
 entrance normalization. A TrackingTask owns its persistent tune and cached
 sine/cosine arrays; compilation alone is an unbound, source-only description.
-The active variant supports Float32 and Float64. It is symplectic for each
+The active variant supports Float32 and Float64 (and BigFloat, the 256-bit reference's type). It is symplectic for each
 fixed tune triple. Contextless scalar maps, bare tracking, Matrix and optics
 analysis refuse because no unique particle map is selected. Use
 `particle_tune_tables(task)` for independent copies of the assigned labels.
@@ -373,8 +373,12 @@ function ParticleLinear6D(spec::ElementSpec{:linear6d}, method::Symplectic6DMap)
     hasparam(spec, :matrix) && throw(ArgumentError(
         "particle_tunes requires the Linear6DSpec optics form; an explicit matrix has no declared normalization"))
     T = numeric_type(spec)
-    T in (Float32, Float64) || throw(ArgumentError(
-        "particle_tunes supports Float32 or Float64; the ordinary Linear6D remains available for other Number types"))
+    # BigFloat is the 256-bit reference's type (`_cross_backend_in_precision`, the rounding
+    # simplification batch, unit U2, 2026-12-11): the sampler draws integers
+    # (`octopus_uint64`), which every type shares, and a constant tune source is widened
+    # with the spec.
+    T in (Float32, Float64, BigFloat) || throw(ArgumentError(
+        "particle_tunes supports Float32, Float64 or BigFloat; the ordinary Linear6D remains available for other Number types"))
     source = _normalize_particle_tunes(getparam(spec, :particle_tunes, nothing))
     source === nothing && throw(ArgumentError("ParticleLinear6D requires active particle_tunes"))
     rng_id = _particle_tune_rng_id(source, getparam(spec, :rng_id, 0))
@@ -567,3 +571,10 @@ function _element_metadata_probe(spec::ElementSpec{:linear6d}, coordinates)
     execute!(task, rep; turns=1)
     return collect(rep[1])
 end
+
+# The widening through T of the 256-bit reference (`_widen_through`, src/contracts/Contracts.jl).
+_widen_through(::Type{S}, s::_ParticleTuneSources) where {S} =
+    _ParticleTuneSources(map(g -> _ParticleTuneGroup(g.planes, _widen_tune_source(S, g.source), g.mode), s.groups))
+_widen_tune_source(::Type{S}, v::Real) where {S} = v isa Bool || v isa Integer ? v : _widen_big(S, float(v))
+_widen_tune_source(::Type{S}, v::AbstractArray{<:Real}) where {S} = map(x -> _widen_tune_source(S, x), v)
+_widen_tune_source(::Type, v) = v

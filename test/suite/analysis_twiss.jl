@@ -8688,8 +8688,9 @@ end
     # canonical-dispersion builder converted zeta and eta to Vector{Float64} inside
     # `_dispersion_graph`, so `gaussian_strong_beam_covariance`, generic in T by its own
     # promotion rule, died with `MethodError: Float64(::Dual)` under a parameter derivative.
-    # The graph is generic now; `_validated_covariance`'s PSD check runs ForwardDiff's
-    # `eigvals` of a Symmetric dual matrix.
+    # The graph is generic now; `_validated_covariance`'s PSD check is a Cholesky of the
+    # Symmetric dual matrix plus its tolerance (until 2026-12-11 ForwardDiff's `eigvals`;
+    # the rounding simplification batch, unit U2, kept every verdict).
     transverse = transverse_covariance(; beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))
     longitudinal = [1.0e-4 3.0e-6; 3.0e-6 1.0e-6]
     # (a) the pure case, h = 1 exactly: cov[1, 6] = eta1 sigma_pz^2, derivative sigma_pz^2

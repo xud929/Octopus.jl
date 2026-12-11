@@ -1,0 +1,38 @@
+# cmd: jl-U2 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806 --threads=4 u2_routes.jl /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806 (U2 tree, uncommitted on 3962dce); start Fri Dec 11 12:42:53 PM EST 2026
+tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806 new routes: true threads 4
+== (1) the strong beam, elliptic 110 x 12 um, Float64: the 256-bit build and a run
+  build + 2-particle run: ok -- 1.695109929749068086111840530530949848192460888021507110636168999279044920326336e-06
+== (2) the turn-table refusal's advice (M/repro_turntable_bigfloat.jl)
+  (a) compile_runtime of the spec widened to BigFloat (refused, the advice): ArgumentError: phase_noise: a Float64 turn table on a BigFloat cavity is refused rather than promoted; convert the table to BigFloat
+  (b) TurnTable(BigFloat[...]; name), the advice followed: ok -- true
+  (c) the advice followed: compile and track: the survey walk found 0 thin_rf_cavity spec(s) but the compiled line contains 1; a cavity reached the compiled line without its spec being walked -- a runtime cavity or container handed to the task directly instead of its spec, or a container type the spec walk does not descend. Hand the task specs,
+== (3) the drawing kinds: a BigFloat line holding a drawing element, outside the reference's scope
+  refused outside the scope (expected on both trees): ArgumentError: the counter RNG draws Float32 or Float64 only, not BigFloat: the excitation of the LumpedRad (lumped_radiation) in this line draws from it every turn, and the beam's coordinates are BigFloat. Refused by track! before any element is tracked; the beam is unchanged. Track the beam and it
+== (4) ParticleLinear6D in BigFloat
+  ParticleLinear6D(Linear6DSpec{BigFloat}-widened): ok -- ParticleLinear6D{Symplectic6DMap, BigFloat, Octopus._ParticleTuneSources{Tuple{Octopus._ParticleTuneGroup{Tuple{Symbol}, BigFloat}, Octopus._ParticleTuneGroup{Tuple{Symbol}, BigFloat}}}, Nothing}
+== (5) the runtime RF rows' BigFloat build
+  _cross_backend_regime_instances(BigFloat) / the row's builder: ok -- ThinRFCavity{Symplectic6DMap, BigFloat}
+== (6) the reference of each family, verified (the triage's three checks), both precisions, 16 particles
+  gaussian_strong_beam                                 Float64  256-bit verified (leaves, 2^-180 nudge 1.6e-54, 512-bit gap 9.6e-77) (run 0.76 s)
+  gaussian_strong_beam                                 Float32  256-bit verified (leaves, 2^-180 nudge 1.6e-54, 512-bit gap 4.6e-77) (run 0.08 s)
+  new example: gaussian_strong_beam                    Float64  256-bit verified (leaves, 2^-180 nudge 8.7e-55, 512-bit gap 2.8e-77) (run 0.17 s)
+  new example: gaussian_strong_beam                    Float32  256-bit verified (leaves, 2^-180 nudge 8.7e-55, 512-bit gap 4.0e-77) (run 0.21 s)
+  rf modulated                                         Float64  256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 4.3e-77) (run 1.87 s)
+  rf modulated                                         Float32  256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 3.6e-77) (run 0.0 s)
+  crab modulated                                       Float64  256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.2e-77) (run 1.93 s)
+  crab modulated                                       Float32  256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 9.2e-78) (run 0.0 s)
+  linear6d particle tunes                              Float64  256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.7e-77) (run 4.59 s)
+  linear6d particle tunes                              Float32  256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.2e-77) (run 0.0 s)
+  the backend-consistency script's composed line       Float64  256-bit verified (leaves, 2^-180 nudge 7.8e-53, 512-bit gap 2.3e-76) (run 31.6 s)
+  the backend-consistency script's composed line       Float32  256-bit verified (leaves, 2^-180 nudge 7.8e-53, 512-bit gap 3.9e-76) (run 0.18 s)
+  radiation exciting                                   Float64  256-bit verified (leaves, 2^-180 nudge 2.8e-53, 512-bit gap 2.4e-77) (run 1.36 s)
+  radiation exciting                                   Float32  256-bit verified (leaves, 2^-180 nudge 5.3e-54, 512-bit gap 2.2e-77) (run 0.0 s)
+  radiation exciting in maps                           Float64  256-bit verified (leaves, 2^-180 nudge 4.4e-54, 512-bit gap 3.5e-77) (run 0.03 s)
+  radiation exciting in maps                           Float32  256-bit verified (leaves, 2^-180 nudge 3.4e-52, 512-bit gap 4.3e-77) (run 0.0 s)
+  rf bare, zero voltage, thin                          Float64  256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) (run 0.18 s)
+  rf bare, zero voltage, thin                          Float32  256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) (run 0.0 s)
+  rf surveyed, zero voltage, thick                     Float64  256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.5e-77) (run 0.0 s)
+  rf surveyed, zero voltage, thick                     Float32  256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.3e-77) (run 0.0 s)
+  [no instance strong beam 110 x 12 um, elliptic]
+DONE
+# exit 0 end Fri Dec 11 12:46:09 PM EST 2026

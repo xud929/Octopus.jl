@@ -13,6 +13,156 @@ This CPU path uses the complex-scaled complementary error function from
 """
 @inline faddeeva_w(z) = erfcx(-im * z)
 
+"""
+    faddeeva_w(z::Complex{BigFloat}) -> Complex{BigFloat}
+
+The Faddeeva function at the current `BigFloat` precision `p`
+(`precision(BigFloat)`: 256 bits in a 256-bit reference run, 512 in its
+check), the strong beam's exact route (`docs/design/rounding_simplification.md`,
+section 3). `SpecialFunctions.erfcx` has no complex `BigFloat` method, and
+Octopus defines none on it (no type piracy): this method owns the evaluation.
+Four forms, chosen on `z = x + iy`, `r = |z|`:
+
+- `r >= R_A(p) = sqrt((p + 30) ln 2)` (14.08 at 256 bits, 19.4 at 512), `y >= 0`:
+  the asymptotic series `w = i/(sqrt(pi) z) sum_m (2m-1)!!/(2 z^2)^m` at `p + 32`
+  bits, summed until a term is below `2^-(p+20)` of the sum; its smallest term,
+  and the Stokes term `2 S e^{-z^2}` it omits, are about `e^{-r^2} <= 2^-(p+30)`
+  there. A term growing first is an error, never a truncation.
+- `y r >= 30`, `y >= 0`: the Laplace continued fraction
+  `w = (i/sqrt(pi)) / (z - (1/2)/(z - 1/(z - (3/2)/(z - ...))))` by the
+  modified Lentz method at `p + 32` bits, stopped when a step changes the value
+  by less than `2^-(p+24)` (69 to 124 steps measured at 256 bits); more than
+  2000 steps fall through to the next form.
+- otherwise, `y >= 0` (near the real axis, and every small `r`): the Dawson
+  integral form `w = e^{-z^2} (1 + (2i/sqrt(pi)) sum_n z^{2n+1}/(n! (2n+1)))`, the
+  sum being `int_0^z e^{t^2} dt`, at a working precision
+  `p + 2 log2(e) y^2 + log2(e) max(0, y^2 - x^2) + 2 log2(r + 2) + 40` (the sum
+  cancels by at most `log2(e) (r^2 - max(x^2 - y^2, 0))` bits and the product by at
+  most `log2(e) max(0, y^2 - x^2)` more), stopped past `n > 2 r^2 + 2`, where the
+  term ratio is below 1/2 and the tail below the last term, once a term is below
+  `2^-wp` of the sum. Its cancellation is `2 log2(e) y^2` bits where Taylor's
+  series in `z` (unit M's `w_big`, the probe this replaces) cancels
+  `log2(e) r^2`, so near the real axis it needs far fewer bits.
+- `y < 0`: `w(z) = 2 e^{-z^2} - w(-z)`, both at `p + 64` bits.
+
+The result is rounded to `p` bits. Accuracy: within `2^-256` relative of a
+1024-bit evaluation of Taylor's series on unit M's 2508-point grid
+(`x, y` in `[0, 14]`) and across every switch, at 256 and 512 bits
+(`validation/faddeeva_bigfloat.jl`, the numbers in its header; the suite's
+"The 256-bit Faddeeva function" testset holds a point of each form and each
+switch). Cost at 256 bits: about 0.1 to 1.7 ms near the real axis and 0.4
+to 0.7 ms on the continued fraction, against `w_big`'s 0.14 to 4.0 ms
+(the validation script measures both).
+
+What this method does NOT make exact (the floors of the strong beam's
+reference, `docs/experiences.md`, "A 256-bit reference is as exact as the
+series inside the kernel"): the kick's `SQRTPI` and `SQRT2`
+(`src/constants/Constants.jl`) are Float64 literals, so the 256-bit kick
+multiplies by the Float64 values (a Float32 arm rounds them to `T`, the
+reference widens the Float64 ones), and the round Gaussian's 7-term series
+below `u = 0.01` (`_round_gaussian_force_scale`) is Float64-grade in BigFloat.
+A 512-bit run shares both, so the reference's check cannot see them.
+
+The device's form is untouched: a kernel calls `faddeeva_w_upper_reim` with
+`Float32` or `Float64` arguments, and this method is reached by a `BigFloat`
+argument only, on the host.
+"""
+function faddeeva_w(z::Complex{BigFloat})
+    p = precision(BigFloat)
+    (isfinite(real(z)) && isfinite(imag(z))) || throw(DomainError(z,
+        "faddeeva_w(::Complex{BigFloat}) is defined here for finite arguments only"))
+    if imag(z) < 0
+        r = setprecision(BigFloat, p + 64) do
+            zz = Complex{BigFloat}(BigFloat(real(z)), BigFloat(imag(z)))
+            2 * exp(-zz * zz) - faddeeva_w(-zz)
+        end
+        return Complex{BigFloat}(BigFloat(real(r)), BigFloat(imag(r)))
+    end
+    x = Float64(real(z))
+    y = Float64(imag(z))
+    r = hypot(x, y)
+    w = if r >= _faddeeva_big_asymptotic_radius(p)
+        _faddeeva_big_asymptotic(z, p)
+    else
+        cf = y * r >= 30 ? _faddeeva_big_continued_fraction(z, p) : nothing
+        cf === nothing ? _faddeeva_big_dawson(z, p, x, y) : cf
+    end
+    return Complex{BigFloat}(BigFloat(real(w)), BigFloat(imag(w)))
+end
+faddeeva_w(x::BigFloat) = faddeeva_w(Complex{BigFloat}(x))
+
+_faddeeva_big_asymptotic_radius(p::Integer) = sqrt((p + 30) * log(2.0))
+
+function _faddeeva_big_asymptotic(z::Complex{BigFloat}, p::Int)
+    return setprecision(BigFloat, p + 32) do
+        zz = Complex{BigFloat}(BigFloat(real(z)), BigFloat(imag(z)))
+        q = 1 / (2 * zz * zz)
+        a = one(Complex{BigFloat})
+        s = a
+        tol = BigFloat(2)^(-(p + 20))
+        m = 0
+        prev = abs(a)
+        while true
+            m += 1
+            a *= (2m - 1) * q
+            s += a
+            aa = abs(a)
+            aa < tol * abs(s) && break
+            aa > prev && throw(ArgumentError(
+                "faddeeva_w(::Complex{BigFloat}): the asymptotic series' terms grow before 2^-(p+20) " *
+                "at |z| = $(Float64(abs(z))) (p = $(p)); the radius sqrt((p + 30) ln 2) should exclude this"))
+            prev = aa
+        end
+        im * s / (sqrt(BigFloat(pi)) * zz)
+    end
+end
+
+function _faddeeva_big_continued_fraction(z::Complex{BigFloat}, p::Int)
+    return setprecision(BigFloat, p + 32) do
+        zz = Complex{BigFloat}(BigFloat(real(z)), BigFloat(imag(z)))
+        tiny = Complex{BigFloat}(BigFloat(2)^(-4 * (p + 32)))
+        tol = BigFloat(2)^(-(p + 24))
+        f = zz
+        C = f
+        D = zero(Complex{BigFloat})
+        for n in 1:2000
+            a = -BigFloat(n) / 2
+            D = zz + a * D
+            iszero(D) && (D = tiny)
+            C = zz + a / C
+            iszero(C) && (C = tiny)
+            D = inv(D)
+            step = C * D
+            f *= step
+            abs(step - 1) < tol && return im / (sqrt(BigFloat(pi)) * f)
+        end
+        return nothing
+    end
+end
+
+function _faddeeva_big_dawson(z::Complex{BigFloat}, p::Int, x::Float64, y::Float64)
+    r2 = x * x + y * y
+    log2e = 1.4426950408889634
+    wp = p + ceil(Int, 2 * log2e * y * y + log2e * max(0.0, y * y - x * x) + 2 * log2(sqrt(r2) + 2) + 40)
+    return setprecision(BigFloat, wp) do
+        zz = Complex{BigFloat}(BigFloat(real(z)), BigFloat(imag(z)))
+        z2 = zz * zz
+        t = zz                   # z^{2n+1} / n!
+        s = t
+        tol = BigFloat(2)^(-wp)
+        n = 0
+        while true
+            n += 1
+            t = t * z2 / n
+            term = t / (2n + 1)
+            s += term
+            n > 2 * r2 + 2 && abs(term) < tol * abs(s) && break
+        end
+        e = exp(-z2)
+        e + e * (2im / sqrt(BigFloat(pi))) * s
+    end
+end
+
 const FADDEEVA_WEIDEMAN_L = 4.756828460010884
 const FADDEEVA_WEIDEMAN_INVSQRTPI = 0.56418958354775628695
 const FADDEEVA_WEIDEMAN_COEFFS = (

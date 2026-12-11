@@ -1,0 +1,430 @@
+# cmd: U2_N=16 U2_SHARD=0/2 numactl --physcpubind=0-7,64-71 --membind=0 jl-U2 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806 --threads=8 u2_census.jl /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806 (U2 tree, uncommitted on 3962dce); start Fri Dec 11 12:49:24 PM EST 2026
+U2 census routes: tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806, 145 instances (shard [0, 2]), N = 16, threads 8, precision 256
+ROUTE | aperture                                                               | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 7.35 s | total 13.4 s
+ROUTE | aperture                                                               | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 1.2 s
+ROUTE | corrector                                                              | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.2e-77) | ref 1.46 s | total 3.0 s
+ROUTE | corrector                                                              | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.4e-77) | ref 0.00 s | total 0.8 s
+ROUTE | crab_dispersion                                                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.25 s | total 2.9 s
+ROUTE | crab_dispersion                                                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.7 s
+ROUTE | gaussian_strong_beam                                                   | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.6e-54, 512-bit gap 9.6e-77) | ref 4.26 s | total 9.0 s
+ROUTE | gaussian_strong_beam                                                   | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.6e-54, 512-bit gap 4.6e-77) | ref 0.08 s | total 2.9 s
+ROUTE | kicker                                                                 | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.46 s | total 2.9 s
+ROUTE | kicker                                                                 | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.9 s
+ROUTE | linear6d                                                               | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.85 s | total 4.0 s
+ROUTE | linear6d                                                               | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.9 s
+ROUTE | lumped_radiation                                                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.1e-77) | ref 2.24 s | total 4.1 s
+ROUTE | lumped_radiation                                                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.5e-77) | ref 0.00 s | total 0.9 s
+ROUTE | momentum_dispersion                                                    | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.26 s | total 2.6 s
+ROUTE | momentum_dispersion                                                    | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.7 s
+ROUTE | octupole                                                               | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.3e-77) | ref 1.59 s | total 3.3 s
+ROUTE | octupole                                                               | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.5e-77) | ref 0.00 s | total 1.0 s
+ROUTE | phase_space_reset                                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.98 s | total 3.3 s
+ROUTE | phase_space_reset                                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.7 s
+ROUTE | rev_lorentz_boost                                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.1e-77) | ref 1.25 s | total 2.6 s
+ROUTE | rev_lorentz_boost                                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.8e-77) | ref 0.00 s | total 0.7 s
+ROUTE | sbend                                                                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.9e-77) | ref 2.10 s | total 3.6 s
+ROUTE | sbend                                                                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.7e-77) | ref 0.00 s | total 1.1 s
+ROUTE | solenoid                                                               | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.1e-76) | ref 1.38 s | total 2.9 s
+ROUTE | solenoid                                                               | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.3e-76) | ref 0.00 s | total 0.8 s
+ROUTE | thin_crab_cavity                                                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.5e-77) | ref 1.39 s | total 3.0 s
+ROUTE | thin_crab_cavity                                                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.9e-77) | ref 0.00 s | total 0.8 s
+ROUTE | thin_multipole                                                         | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.32 s | total 2.8 s
+ROUTE | thin_multipole                                                         | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.7 s
+ROUTE | thin_rf_cavity                                                         | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.2e-77) | ref 1.52 s | total 2.9 s
+ROUTE | thin_rf_cavity                                                         | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.2e-77) | ref 0.00 s | total 0.8 s
+ROUTE | thin_strong_beam                                                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.8e-54, 512-bit gap 1.8e-76) | ref 0.02 s | total 0.1 s
+ROUTE | thin_strong_beam                                                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.8e-54, 512-bit gap 1.1e-76) | ref 0.00 s | total 0.0 s
+ROUTE | xy_coupling                                                            | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.30 s | total 2.7 s
+ROUTE | xy_coupling                                                            | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.7 s
+ROUTE | new example: crab_cavity                                               | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.0e-77) | ref 1.49 s | total 3.3 s
+ROUTE | new example: crab_cavity                                               | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.0e-77) | ref 0.00 s | total 0.9 s
+ROUTE | new example: gaussian_strong_beam                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.7e-55, 512-bit gap 2.8e-77) | ref 0.27 s | total 1.4 s
+ROUTE | new example: gaussian_strong_beam                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.7e-55, 512-bit gap 4.0e-77) | ref 0.19 s | total 1.1 s
+ROUTE | new example: multipole                                                 | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.2e-77) | ref 2.34 s | total 4.8 s
+ROUTE | new example: multipole                                                 | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.1e-77) | ref 0.00 s | total 1.3 s
+ROUTE | new example: quadrupole                                                | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.2e-77) | ref 1.57 s | total 3.2 s
+ROUTE | new example: quadrupole                                                | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.0e-77) | ref 0.00 s | total 1.0 s
+ROUTE | new example: sbend                                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.4e-77) | ref 0.00 s | total 0.0 s
+ROUTE | new example: sbend                                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | new example: solenoid                                                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.4e-77) | ref 0.00 s | total 0.0 s
+ROUTE | new example: solenoid                                                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.4e-77) | ref 0.00 s | total 0.0 s
+ROUTE | new example: thin_crab_cavity                                          | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.2e-77) | ref 0.00 s | total 0.0 s
+ROUTE | new example: thin_crab_cavity                                          | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.2e-77) | ref 0.00 s | total 0.0 s
+ROUTE | drift L=0.35                                                           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.5e-77) | ref 1.63 s | total 4.3 s
+ROUTE | drift L=0.35                                                           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.6e-77) | ref 0.00 s | total 4.3 s
+ROUTE | drift curved                                                           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.8e-55, 512-bit gap 2.1e-77) | ref 1.29 s | total 1.9 s
+ROUTE | drift curved                                                           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.8e-55, 512-bit gap 2.8e-77) | ref 0.00 s | total 0.6 s
+ROUTE | sext tilt                                                              | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.9e-77) | ref 2.10 s | total 4.3 s
+ROUTE | sext tilt                                                              | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.3e-77) | ref 0.00 s | total 1.2 s
+ROUTE | sbend pole faces 0.1                                                   | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.6e-77) | ref 0.01 s | total 0.1 s
+ROUTE | sbend pole faces 0.1                                                   | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.7e-77) | ref 0.01 s | total 0.0 s
+ROUTE | quad pole face, no dipole (F-162)                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.4e-77) | ref 1.46 s | total 2.0 s
+ROUTE | quad pole face, no dipole (F-162)                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.3e-77) | ref 0.00 s | total 0.5 s
+ROUTE | quad pole face, dipole 1e-9 (R1-4)                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.7e-77) | ref 0.00 s | total 0.0 s
+ROUTE | quad pole face, dipole 1e-9 (R1-4)                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.7e-77) | ref 0.00 s | total 0.0 s
+ROUTE | quad pole faces at the 0.1 rad edge, every fringe, soft edge           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.0e-53, 512-bit gap 8.3e-77) | ref 1.92 s | total 2.8 s
+ROUTE | quad pole faces at the 0.1 rad edge, every fringe, soft edge           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.0e-53, 512-bit gap 7.4e-77) | ref 0.01 s | total 0.8 s
+ROUTE | skew quad pole faces 0.3, every fringe, soft edge                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.2e-54, 512-bit gap 8.9e-77) | ref 0.04 s | total 0.1 s
+ROUTE | skew quad pole faces 0.3, every fringe, soft edge                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.2e-54, 512-bit gap 1.6e-76) | ref 0.01 s | total 0.0 s
+ROUTE | sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.8e-77) | ref 3.56 s | total 4.5 s
+ROUTE | sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 7.6e-77) | ref 0.01 s | total 0.6 s
+ROUTE | sbend stepped, 0.75 rad per body step (R1-3)                           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.5e-76) | ref 2.42 s | total 3.0 s
+ROUTE | sbend stepped, 0.75 rad per body step (R1-3)                           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.4e-76) | ref 0.03 s | total 0.6 s
+ROUTE | sbend, SAD fringe, pole faces 0.1, every fringe                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.9e-77) | ref 2.51 s | total 3.1 s
+ROUTE | sbend, SAD fringe, pole faces 0.1, every fringe                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.4e-77) | ref 0.01 s | total 0.6 s
+ROUTE | sbend, SAD fringe with a soft edge                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.6e-77) | ref 2.47 s | total 3.2 s
+ROUTE | sbend, SAD fringe with a soft edge                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.1e-77) | ref 0.00 s | total 0.7 s
+ROUTE | quad with a dipole, SAD fringe with a soft edge                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.6e-55, 512-bit gap 3.3e-77) | ref 1.49 s | total 2.1 s
+ROUTE | quad with a dipole, SAD fringe with a soft edge                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.6e-55, 512-bit gap 2.8e-77) | ref 0.00 s | total 0.5 s
+ROUTE | sbend, SAD soft edge below its smallest measured extent                | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 3.0e-52, 512-bit gap 8.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sbend, SAD soft edge below its smallest measured extent                | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 3.0e-52, 512-bit gap 9.2e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sbend, SAD soft edge beyond its largest measured extent                | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.3e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sbend, SAD soft edge beyond its largest measured extent                | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | curved drift, 0.5 rad per pass                                         | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.9e-76) | ref 0.00 s | total 0.0 s
+ROUTE | curved drift, 0.5 rad per pass                                         | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.4e-76) | ref 0.00 s | total 0.0 s
+ROUTE | sbend beyond the 1.2 rad per pass edge                                 | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.8e-76) | ref 0.00 s | total 0.0 s
+ROUTE | sbend beyond the 1.2 rad per pass edge                                 | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 9.8e-77) | ref 0.01 s | total 0.0 s
+ROUTE | sbend at the quarter-turn edge                                         | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.0e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sbend at the quarter-turn edge                                         | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 9.1e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sbend beyond the half-turn edge                                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.0e-74) | ref 0.00 s | total 0.0 s
+ROUTE | sbend beyond the half-turn edge                                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.9e-74) | ref 0.00 s | total 0.0 s
+ROUTE | sbend fringes, faces beyond the 0.1 rad edge                           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.0e-77) | ref 0.01 s | total 0.1 s
+ROUTE | sbend fringes, faces beyond the 0.1 rad edge                           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.8e-77) | ref 0.01 s | total 0.1 s
+ROUTE | sbend fringes, faces beyond the 0.5 rad edge                           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.0e-77) | ref 0.01 s | total 0.0 s
+ROUTE | sbend fringes, faces beyond the 0.5 rad edge                           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.9e-77) | ref 0.02 s | total 0.1 s
+ROUTE | bend of angle 1e-9, pole faces at the 0.1 rad edge                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.0e-77) | ref 0.00 s | total 0.0 s
+ROUTE | bend of angle 1e-9, pole faces at the 0.1 rad edge                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.0e-77) | ref 0.00 s | total 0.0 s
+ROUTE | bend of angle 1e-9, pole faces at the 0.5 rad edge                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.9e-77) | ref 0.00 s | total 0.0 s
+ROUTE | bend of angle 1e-9, pole faces at the 0.5 rad edge                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.2e-77) | ref 0.00 s | total 0.0 s
+ROUTE | drift-kick body, faces 0.05 and fint (the triage's instance)           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.5e-55, 512-bit gap 1.6e-74) | ref 1.81 s | total 2.9 s
+ROUTE | drift-kick body, faces 0.05 and fint (the triage's instance)           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.5e-55, 512-bit gap 1.1e-74) | ref 0.01 s | total 1.0 s
+ROUTE | drift-kick body, 0.00125 rad per body step                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.8e-75) | ref 0.01 s | total 0.0 s
+ROUTE | drift-kick body, 0.00125 rad per body step                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.5e-75) | ref 0.01 s | total 0.0 s
+ROUTE | drift-kick body, integrator order 4                                    | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.1e-74) | ref 1.84 s | total 2.9 s
+ROUTE | drift-kick body, integrator order 4                                    | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.4e-74) | ref 0.01 s | total 0.9 s
+ROUTE | curved multipole, K0 at h/2 (the drift-kick body)                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 7.3e-77) | ref 1.30 s | total 2.0 s
+ROUTE | curved multipole, K0 at h/2 (the drift-kick body)                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.5e-77) | ref 0.01 s | total 0.6 s
+ROUTE | sbend angle 1e-5, no pole faces                                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.4e-77) | ref 0.03 s | total 0.0 s
+ROUTE | sbend angle 1e-5, no pole faces                                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sbend angle 1e-9, no pole faces                                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sbend angle 1e-9, no pole faces                                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.1e-77) | ref 0.00 s | total 0.0 s
+ROUTE | weak curved frame h 2e-5, b0 1.1e-5 (departure form)                   | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | weak curved frame h 2e-5, b0 1.1e-5 (departure form)                   | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.0e-77) | ref 0.00 s | total 0.0 s
+ROUTE | straight quadrupole with b0 0.01, order 4 (the chord form)             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 5.1e-77) | ref 2.55 s | total 3.3 s
+ROUTE | straight quadrupole with b0 0.01, order 4 (the chord form)             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 5.2e-77) | ref 0.05 s | total 0.8 s
+ROUTE | drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)                | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.3e-52, 512-bit gap 2.5e-73) | ref 2.23 s | total 3.3 s
+ROUTE | drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)                | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.3e-52, 512-bit gap 1.6e-73) | ref 0.02 s | total 1.0 s
+ROUTE | drift-kick body under Forest-Ruth with a sextupole k2 5                | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.9e-74) | ref 2.32 s | total 3.6 s
+ROUTE | drift-kick body under Forest-Ruth with a sextupole k2 5                | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 4.9e-74) | ref 0.02 s | total 1.2 s
+ROUTE | drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.6e-74) | ref 0.02 s | total 0.0 s
+ROUTE | drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.3e-75) | ref 0.01 s | total 0.0 s
+ROUTE | drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pas | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 2.3e-53, 512-bit gap 1.2e-74) | ref 0.03 s | total 0.1 s
+ROUTE | drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pas | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 2.3e-53, 512-bit gap 1.3e-74) | ref 0.02 s | total 0.1 s
+ROUTE | drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.9e-75) | ref 0.00 s | total 0.2 s
+ROUTE | drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.0e-75) | ref 0.01 s | total 0.0 s
+ROUTE | drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.3e-76) | ref 0.01 s | total 0.8 s
+ROUTE | drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.0e-76) | ref 0.01 s | total 0.1 s
+ROUTE | drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 7.0e-76) | ref 0.01 s | total 0.1 s
+ROUTE | drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.8e-76) | ref 0.03 s | total 0.1 s
+ROUTE | drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.5e-55, 512-bit gap 1.8e-74) | ref 1.49 s | total 2.2 s
+ROUTE | drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.5e-55, 512-bit gap 6.9e-74) | ref 0.01 s | total 0.7 s
+ROUTE | drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0. | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 9.8e-55, 512-bit gap 7.2e-75) | ref 1.69 s | total 2.5 s
+ROUTE | drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0. | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 9.8e-55, 512-bit gap 8.9e-75) | ref 0.04 s | total 0.8 s
+ROUTE | drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass e | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.3e-75) | ref 1.69 s | total 2.2 s
+ROUTE | drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass e | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.1e-76) | ref 0.04 s | total 0.5 s
+ROUTE | drift-kick pure dipole at order 2 beyond the 0.05 rad per body step ed | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.3e-54, 512-bit gap 4.9e-75) | ref 0.01 s | total 0.0 s
+ROUTE | drift-kick pure dipole at order 2 beyond the 0.05 rad per body step ed | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.3e-54, 512-bit gap 1.0e-74) | ref 0.01 s | total 0.0 s
+ROUTE | drift-kick body at order 2, its step focusing at the edge 1            | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.0e-55, 512-bit gap 2.9e-74) | ref 0.00 s | total 0.0 s
+ROUTE | drift-kick body at order 2, its step focusing at the edge 1            | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.0e-55, 512-bit gap 1.1e-74) | ref 0.00 s | total 0.0 s
+ROUTE | drift-kick body at order 2, its on-axis particle beyond the 0.4 surviv | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 1.5e-76) | ref 0.01 s | total 0.1 s
+ROUTE | drift-kick body at order 2, its on-axis particle beyond the 0.4 surviv | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 3.3e-76) | ref 0.01 s | total 0.0 s
+ROUTE | solenoid kn, 1.1 rad per body step                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.7e-55, 512-bit gap 2.8e-76) | ref 1.38 s | total 2.0 s
+ROUTE | solenoid kn, 1.1 rad per body step                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.7e-55, 512-bit gap 3.1e-76) | ref 0.00 s | total 0.5 s
+ROUTE | solenoid beyond the 3.14 rad per step edge                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.7e-55, 512-bit gap 6.4e-76) | ref 0.00 s | total 0.0 s
+ROUTE | solenoid beyond the 3.14 rad per step edge                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.7e-55, 512-bit gap 3.2e-76) | ref 0.00 s | total 0.0 s
+ROUTE | rf thick                                                               | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.3e-77) | ref 0.00 s | total 0.0 s
+ROUTE | rf thick                                                               | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.2e-77) | ref 0.00 s | total 0.0 s
+ROUTE | rf zero voltage, thick                                                 | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.6e-77) | ref 0.00 s | total 0.0 s
+ROUTE | rf zero voltage, thick                                                 | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.0e-77) | ref 0.00 s | total 0.0 s
+ROUTE | rf bare, zero voltage, thick                                           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.2e-77) | ref 0.05 s | total 0.3 s
+ROUTE | rf bare, zero voltage, thick                                           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.9e-77) | ref 0.00 s | total 0.3 s
+ROUTE | rf surveyed, zero voltage, thick                                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | rf surveyed, zero voltage, thick                                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.3e-77) | ref 0.00 s | total 0.0 s
+ROUTE | crab modulated                                                         | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.2e-77) | ref 1.89 s | total 2.8 s
+ROUTE | crab modulated                                                         | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.3e-77) | ref 0.00 s | total 0.5 s
+ROUTE | thin crab beyond the harmonic edge                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 1.7e-77) | ref 1.53 s | total 2.3 s
+ROUTE | thin crab beyond the harmonic edge                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 1.6e-77) | ref 0.00 s | total 0.5 s
+ROUTE | thin crab beyond the strength edge                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.1e-77) | ref 0.00 s | total 0.0 s
+ROUTE | thin crab beyond the strength edge                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 9.4e-78) | ref 0.00 s | total 0.0 s
+ROUTE | accelerating cavity zero voltage, thin                                 | Float64 | t=1 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.42 s | total 3.1 s
+ROUTE | accelerating cavity zero voltage, thin                                 | Float32 | t=1 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.7 s
+ROUTE | corrector zero length                                                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.0 s
+ROUTE | corrector zero length                                                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.0 s
+ROUTE | ptc crab cavity zero length                                            | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.7e-77) | ref 0.00 s | total 0.0 s
+ROUTE | ptc crab cavity zero length                                            | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.7e-77) | ref 0.00 s | total 0.0 s
+ROUTE | radiation exciting in maps                                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 4.4e-54, 512-bit gap 3.5e-77) | ref 0.06 s | total 0.1 s
+ROUTE | radiation exciting in maps                                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 2.5e-52, 512-bit gap 3.1e-77) | ref 0.00 s | total 0.1 s
+ROUTE | radiation neither                                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.01 s | total 0.0 s
+ROUTE | radiation neither                                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.0 s
+ROUTE | strong beam chromatic, 3 slices                                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.8e-52, 512-bit gap 1.5e-76) | ref 2.24 s | total 2.8 s
+ROUTE | strong beam chromatic, 3 slices                                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.8e-52, 512-bit gap 1.7e-76) | ref 0.01 s | total 0.5 s
+ROUTE | strong beam exact                                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.8e-54, 512-bit gap 1.9e-76) | ref 2.82 s | total 3.4 s
+ROUTE | strong beam exact                                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.8e-54, 512-bit gap 2.2e-76) | ref 0.00 s | total 0.4 s
+ROUTE | strong beam elliptic exact                                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.4e-77) | ref 0.05 s | total 0.1 s
+ROUTE | strong beam elliptic exact                                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.7e-77) | ref 0.01 s | total 0.1 s
+ROUTE | strong beam round at IP, beta (F-118)                                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.2e-76) | ref 0.05 s | total 0.3 s
+ROUTE | strong beam round at IP, beta (F-118)                                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.2e-76) | ref 0.05 s | total 0.3 s
+ROUTE | strong beam near round, eta 0.002                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.2e-76) | ref 0.03 s | total 0.1 s
+ROUTE | strong beam near round, eta 0.002                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.0e-76) | ref 0.02 s | total 0.1 s
+ROUTE | strong beam near round beyond the 0.01 eta edge                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.0e-76) | ref 0.01 s | total 0.1 s
+ROUTE | strong beam near round beyond the 0.01 eta edge                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.8e-76) | ref 0.01 s | total 0.1 s
+ROUTE | strong beam near round, eta 5e-4                                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.3e-76) | ref 0.04 s | total 0.2 s
+ROUTE | strong beam near round, eta 5e-4                                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.6e-76) | ref 0.04 s | total 0.2 s
+ROUTE | strong beam near round, eta 0.002, exact drift                         | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.9e-76) | ref 0.03 s | total 0.1 s
+ROUTE | strong beam near round, eta 0.002, exact drift                         | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.2e-76) | ref 0.03 s | total 0.1 s
+ROUTE | strong beam round at IP, 3 slices (F-118)                              | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.4e-76) | ref 0.07 s | total 0.4 s
+ROUTE | strong beam round at IP, 3 slices (F-118)                              | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.5e-76) | ref 0.07 s | total 0.3 s
+ROUTE | linear6d z-pz row                                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.1 s
+ROUTE | linear6d z-pz row                                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.0 s
+ROUTE | crab dispersion zero                                                   | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.0 s
+ROUTE | crab dispersion zero                                                   | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.0 s
+ROUTE | patch                                                                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 4.0e-54, 512-bit gap 4.1e-77) | ref 1.34 s | total 2.7 s
+ROUTE | patch                                                                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 4.0e-54, 512-bit gap 2.6e-77) | ref 0.00 s | total 0.7 s
+ROUTE | patch beyond the angle edge                                            | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | patch beyond the angle edge                                            | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.2e-77) | ref 0.00 s | total 0.0 s
+ROUTE | patch beyond the offset edge                                           | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.0e-77) | ref 0.00 s | total 0.0 s
+ROUTE | patch beyond the offset edge                                           | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | xy coupling beyond the edge                                            | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.0 s
+ROUTE | xy coupling beyond the edge                                            | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.0 s
+ROUTE | lorentz boost beyond the 0.03 rad edge                                 | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.8e-77) | ref 1.26 s | total 2.5 s
+ROUTE | lorentz boost beyond the 0.03 rad edge                                 | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.9e-77) | ref 0.00 s | total 0.7 s
+ROUTE | lorentz boost at the 0.05 rad edge                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.1e-77) | ref 0.00 s | total 0.0 s
+ROUTE | lorentz boost at the 0.05 rad edge                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | inverse lorentz boost at the 0.03 rad edge                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.1e-77) | ref 0.00 s | total 0.0 s
+ROUTE | inverse lorentz boost at the 0.03 rad edge                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | inverse lorentz boost at 41.5 mrad (SuperKEKB)                         | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.2e-77) | ref 0.00 s | total 0.0 s
+ROUTE | inverse lorentz boost at 41.5 mrad (SuperKEKB)                         | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | inverse lorentz boost beyond the 0.05 rad edge                         | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | inverse lorentz boost beyond the 0.05 rad edge                         | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | marker z_offset                                                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 1.53 s | total 2.8 s
+ROUTE | marker z_offset                                                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.00 s | total 0.7 s
+ROUTE | marker y_pitch at the 1 mrad edge                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.5e-75) | ref 0.00 s | total 0.0 s
+ROUTE | marker y_pitch at the 1 mrad edge                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 7.1e-75) | ref 0.00 s | total 0.0 s
+ROUTE | marker y_pitch at the 10 mrad edge                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.8e-74) | ref 0.00 s | total 0.0 s
+ROUTE | marker y_pitch at the 10 mrad edge                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.7e-74) | ref 0.00 s | total 0.0 s
+ROUTE | marker roll                                                            | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 8.7e-77) | ref 0.00 s | total 0.0 s
+ROUTE | marker roll                                                            | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.9e-77) | ref 0.00 s | total 0.0 s
+ROUTE | marker ref_tilt 3.0                                                    | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.9e-77) | ref 1.08 s | total 1.7 s
+ROUTE | marker ref_tilt 3.0                                                    | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 8.0e-77) | ref 0.00 s | total 0.6 s
+ROUTE | line misaligned                                                        | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.4e-55, 512-bit gap 4.2e-77) | ref 1.99 s | total 43.7 s
+ROUTE | line misaligned                                                        | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.4e-55, 512-bit gap 4.1e-77) | ref 0.00 s | total 0.3 s
+ROUTE | lattice cell FODO                                                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 1.9e-76) | ref 1.50 s | total 1.8 s
+ROUTE | lattice cell FODO                                                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 1.8e-76) | ref 0.04 s | total 0.3 s
+ROUTE | lattice cell DBA                                                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.3e-55, 512-bit gap 1.3e-75) | ref 3.02 s | total 3.4 s
+ROUTE | lattice cell DBA                                                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.3e-55, 512-bit gap 6.7e-76) | ref 0.01 s | total 0.5 s
+ROUTE | lattice cell TBA                                                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.4e-54, 512-bit gap 1.7e-75) | ref 3.95 s | total 4.6 s
+ROUTE | lattice cell TBA                                                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 1.4e-54, 512-bit gap 2.0e-75) | ref 0.05 s | total 0.6 s
+ROUTE | a round strong beam between drifts (cuda.jl sub-line)                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.3e-77) | ref 1.90 s | total 2.2 s
+ROUTE | a round strong beam between drifts (cuda.jl sub-line)                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.2e-77) | ref 0.00 s | total 0.2 s
+ROUTE | two strong beams in one misaligned line (cuda.jl attribution)          | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.7e-55, 512-bit gap 2.9e-77) | ref 2.58 s | total 3.4 s
+ROUTE | two strong beams in one misaligned line (cuda.jl attribution)          | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.7e-55, 512-bit gap 2.1e-77) | ref 0.07 s | total 0.5 s
+ROUTE | thin lens k1l 100 then a 1 cm drift (R1-1)                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.2e-55, 512-bit gap 2.0e-75) | ref 1.29 s | total 2.3 s
+ROUTE | thin lens k1l 100 then a 1 cm drift (R1-1)                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 8.2e-55, 512-bit gap 2.8e-75) | ref 0.00 s | total 0.7 s
+ROUTE | sextupole translated at the 0.0001 m edge                              | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 7.3e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sextupole translated at the 0.0001 m edge                              | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.0e-76) | ref 0.00 s | total 0.0 s
+ROUTE | sextupole translated beyond the 0.0001 m edge                          | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | sextupole translated beyond the 0.0001 m edge                          | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.9e-77) | ref 0.00 s | total 0.0 s
+ROUTE | octupole at x and y offsets 1 cm (R1-8)                                | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.1e-54, 512-bit gap 1.2e-74) | ref 1.50 s | total 2.0 s
+ROUTE | octupole at x and y offsets 1 cm (R1-8)                                | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 7.1e-54, 512-bit gap 1.3e-74) | ref 0.00 s | total 0.4 s
+ROUTE | multipole at y_offset 1 cm                                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.5e-76) | ref 0.25 s | total 0.5 s
+ROUTE | multipole at y_offset 1 cm                                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.4e-76) | ref 0.00 s | total 0.2 s
+ROUTE | elliptic strong beam at x_offset 1 cm                                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 9.5e-55, 512-bit gap 2.1e-75) | ref 1.62 s | total 2.2 s
+ROUTE | elliptic strong beam at x_offset 1 cm                                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 9.5e-55, 512-bit gap 2.4e-75) | ref 0.05 s | total 0.7 s
+ROUTE | sextupole translated beyond the 0.01 m edge                            | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.1e-75) | ref 0.00 s | total 0.0 s
+ROUTE | sextupole translated beyond the 0.01 m edge                            | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.9e-75) | ref 0.00 s | total 0.0 s
+ROUTE | pitched sextupole at x_offset 1 cm                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 9.6e-75) | ref 0.00 s | total 0.0 s
+ROUTE | pitched sextupole at x_offset 1 cm                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 9.2e-75) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)               | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.4e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)               | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)               | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.5e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)               | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.1e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: lorentz boost 0.06                                            | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.5e-77) | ref 0.00 s | total 0.1 s
+ROUTE | backlog: lorentz boost 0.06                                            | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.7e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: lorentz boost 0.1                                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.0e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: lorentz boost 0.1                                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.2e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: lorentz boost 0.3                                             | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.4e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: lorentz boost 0.3                                             | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.0e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: quad pole faces 0.7, every fringe, soft edge                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 7.6e-77) | ref 0.01 s | total 0.0 s
+ROUTE | backlog: quad pole faces 0.7, every fringe, soft edge                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 7.6e-77) | ref 0.01 s | total 0.0 s
+ROUTE | backlog: drift, an entry pole face at 0.7                              | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.5e-77) | ref 0.00 s | total 0.1 s
+ROUTE | backlog: drift, an entry pole face at 0.7                              | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.7e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: exact fringe, faces 0.05, FINT*HGAP 0.05                      | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.5e-77) | ref 0.01 s | total 0.0 s
+ROUTE | backlog: exact fringe, faces 0.05, FINT*HGAP 0.05                      | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.4e-77) | ref 0.01 s | total 0.0 s
+ROUTE | backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)              | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 2.3e-52, 512-bit gap 6.7e-75) | ref 2.92 s | total 3.6 s
+ROUTE | backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)              | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 2.3e-52, 512-bit gap 7.0e-75) | ref 0.05 s | total 0.7 s
+ROUTE | backlog: patch angles 0.05 with offsets (_patch_map radicand)          | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 5.9e-53, 512-bit gap 1.3e-76) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: patch angles 0.05 with offsets (_patch_map radicand)          | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 5.9e-53, 512-bit gap 7.8e-77) | ref 0.00 s | total 0.0 s
+ROUTE | backlog: misaligned quad | ref-tilted faced bend | patch (the mixed co | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 6.6e-77) | ref 4.26 s | total 6.3 s
+ROUTE | backlog: misaligned quad | ref-tilted faced bend | patch (the mixed co | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 8.5e-77) | ref 0.01 s | total 1.2 s
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+ROUTE | added: strong long magnet dk o4 L2.5 k1 2.5 nst8                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 0, 512-bit gap 0) | ref 0.12 s | total 0.3 s
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+ROUTE | added: strong long magnet dk o4 L2.5 k1 2.5 nst8                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 0, 512-bit gap 0) | ref 0.04 s | total 0.2 s
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+ROUTE | added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8          | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 4.36 s | total 5.5 s
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+loss summary: 16 of 16 particles lost (0 live)
+  (unattributed)          16
+ROUTE | added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8          | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | ref 0.08 s | total 1.2 s
+ROUTE | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.7e-75) | ref 4.52 s | total 6.1 s
+ROUTE | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.3e-75) | ref 0.20 s | total 1.8 s
+ROUTE | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/ | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.9e-75) | ref 5.00 s | total 6.5 s
+ROUTE | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/ | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.8e-75) | ref 0.18 s | total 1.3 s
+ROUTE | added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.7e-55, 512-bit gap 2.8e-75) | ref 1.53 s | total 2.3 s
+ROUTE | added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.7e-55, 512-bit gap 3.8e-75) | ref 0.01 s | total 0.9 s
+ROUTE | added: strong beam near round, eta 0.02                                | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.3e-76) | ref 0.01 s | total 0.1 s
+ROUTE | added: strong beam near round, eta 0.02                                | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.7e-76) | ref 0.01 s | total 0.1 s
+ROUTE | added: strong beam near round, eta 0.1                                 | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.2e-76) | ref 0.01 s | total 0.1 s
+ROUTE | added: strong beam near round, eta 0.1                                 | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.1e-76) | ref 0.01 s | total 0.1 s
+ROUTE | added: strong beam elliptic 60 x 20 um (eta 0.8)                       | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 1.9e-77) | ref 0.01 s | total 0.1 s
+ROUTE | added: strong beam elliptic 60 x 20 um (eta 0.8)                       | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.1e-77) | ref 0.01 s | total 0.1 s
+ROUTE | added: dk pure dipole o2 angle 0.01 nst 8                              | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.4e-74) | ref 0.01 s | total 0.0 s
+ROUTE | added: dk pure dipole o2 angle 0.01 nst 8                              | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.2e-75) | ref 0.01 s | total 0.0 s
+ROUTE | added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h                  | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.4e-75) | ref 0.00 s | total 0.0 s
+ROUTE | added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h                  | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.8e-76) | ref 0.00 s | total 0.0 s
+ROUTE | added: exact sector bend angle 1.0                                     | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.4e-76) | ref 0.00 s | total 0.0 s
+ROUTE | added: exact sector bend angle 1.0                                     | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.7e-76) | ref 0.00 s | total 0.0 s
+ROUTE | added: fingerprint sbend_misaligned                                    | Float64 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.9e-74) | ref 0.00 s | total 0.0 s
+ROUTE | added: fingerprint sbend_misaligned                                    | Float32 | t=3 | VERIFIED | 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 9.8e-75) | ref 0.00 s | total 0.0 s
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick gradient on the design g = 0.8333416666666668, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   nst = 1
+│   q = 0.2500025
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/lattice_magnets.jl:3096
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, b0 = 0.0, kick gradient on the design g = 0.8333417177200317, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   nst = 1
+│   q = 0.25000253319740295
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/lattice_magnets.jl:3096
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, b0 = 0.0, kick gradient on the design g = 0.8333416914939882, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   nst = 1
+│   q = 0.25000251738240353
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/elements/lattice_magnets.jl:3096
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 16
+│   dead = 16
+│   logged = 0
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f88f34bfcc89806/src/tasks/Tasks.jl:2197
+U2 CENSUS ROUTES DONE: 290 verified, 0 not
+# exit 0 end Fri Dec 11 12:55:35 PM EST 2026
