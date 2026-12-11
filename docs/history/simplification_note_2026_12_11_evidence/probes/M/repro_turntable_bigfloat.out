@@ -1,0 +1,7 @@
+# cmd: (cd worktree) numactl --physcpubind=8-9 --membind=0 jl-M --project=. --threads=2 /tmp/claude-octopus-sn/M/probes/repro_turntable_bigfloat.jl
+# env:
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:34:26
+(1) compile_runtime of the spec widened to BigFloat: ArgumentError: phase_noise: a Float64 turn table on a BigFloat cavity is refused rather than promoted; convert the table to BigFloat
+(2) TurnTable(BigFloat[...]; name): ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type
+(3) compile_runtime with an inner-constructed BigFloat table: ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type
+# exit 0 ; end 2026-12-11 01:34:35

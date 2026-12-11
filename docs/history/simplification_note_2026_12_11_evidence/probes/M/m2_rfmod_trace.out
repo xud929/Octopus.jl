@@ -1,0 +1,21 @@
+# cmd: (cd worktree) numactl --physcpubind=24-27 --membind=0 jl-M --project=. --threads=4 /tmp/claude-octopus-sn/M/probes/m2_rfmod_trace.jl
+# env:
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:22:47
+table: TurnTable{Float64} fields (:offsets, :digest, :name, :resolved_seed)
+TurnTable(::Vector{BigFloat}; name) -> ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type
+ERROR: ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type
+   (::Base.var"#throwbits#throwbits##0")(S::Type, T::Type, U::Type) at reinterpretarray.jl:16
+   reinterpret(::Type{UInt8}, a::Vector{BigFloat}) at reinterpretarray.jl:81
+   _resolve_turn_rule(rule::TurnTable{BigFloat}, slot::Int64, ::Type{BigFloat}) at turn_modulated.jl:907
+   _turn_modulation_wrap(spec::ElementSpec{:thin_rf_cavity}, inner::ThinRFCavity{Symplectic6DMap, BigFloat}) at rf_cavity.jl:1402
+   compile_runtime(spec::ElementSpec{:thin_rf_cavity}, method::Symplectic6DMap; reference::Nothing) at Knowledge.jl:3416
+   kwcall(::@NamedTuple{reference::Nothing}, ::typeof(compile_runtime), spec::ElementSpec{:thin_rf_cavity}, method::Symplectic6DMap) at Knowledge.jl:3381
+   compile_runtime(spec::ElementSpec{:thin_rf_cavity}; reference::Nothing) at Knowledge.jl:3357
+   compile_runtime(spec::ElementSpec{:thin_rf_cavity}) at Knowledge.jl:3357
+   top-level scope at m2_rfmod_trace.jl:18
+   eval(m::Module, e::Any) at boot.jl:489
+   include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String) at loading.jl:2870
+   _include(mapexpr::Function, mod::Module, _path::String) at loading.jl:2930
+   include(mod::Module, _path::String) at Base.jl:306
+   exec_options(opts::Base.JLOptions) at client.jl:317
+# exit 0 ; end 2026-12-11 01:23:35

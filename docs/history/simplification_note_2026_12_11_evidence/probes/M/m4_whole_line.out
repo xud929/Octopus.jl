@@ -1,0 +1,49 @@
+# cmd: (cd worktree) numactl --physcpubind=56-63 --membind=1 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m4_whole_line.jl
+# env:
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:03:52
+LINE | Float64 | whole_line (20 members) | cpu x=11.94 px=16.66 y=10.77 py=9.634 z=70.01 pz=0 | gpu x=10.96 px=14.09 y=9.329 py=8.974 z=59.58 pz=0 | cc x=11 px=16 y=8 py=6 z=49 pz=0 | envT x=8 px=8 y=8 py=7 z=40 pz=1 | envX x=0.3443 px=0.2446 y=0.6595 py=0.5438 z=3.653 pz=1 | z scale 0.013 (input 0.01) | z: d 70.01 vs C_A max(envX_z,1) = 233.8
+LINE | Float64 | whole_line without sbend_dk_nst4_o4 (19) | cpu x=10.54 px=14.44 y=7.495 py=6.399 z=25.82 pz=0 | gpu x=12.35 px=16.54 y=7.628 py=6.505 z=21.11 pz=0 | cc x=11 px=12 y=6.5 py=5.25 z=14.5 pz=0 | envT x=5 px=8 y=7 py=5 z=10.5 pz=1 | envX x=0.2058 px=0.1473 y=0.5375 py=0.4515 z=1.351 pz=1 | z scale 0.0182 (input 0.01) | z: d 25.82 vs C_A max(envX_z,1) = 86.48
+MEMBER | Float64 | drift                    | cpu x=0.5272 px=0 y=0.5974 py=0 z=0.4999 pz=0 | envX x=1.031 px=1 y=1.063 py=1 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | drift_curved_h           | cpu x=2.076 px=2.559 y=1.031 py=0 z=0.7608 pz=0 | envX x=0.0665 px=0.003513 y=1.125 py=1 z=1.007 pz=1 | z scale 0.0108
+MEMBER | Float64 | quad_nst4_o4             | cpu x=6.425 px=5.001 y=4.679 py=4.531 z=4.851 pz=0 | envX x=1.782 px=1.408 y=1.192 py=0.8537 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | drift_curved_true_h0     | cpu x=1.259 px=0 y=0.6709 py=0 z=0.4999 pz=0 | envX x=1.031 px=1 y=1.063 py=1 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | sext_nst1_o2             | cpu x=0.966 px=0.5184 y=1.017 py=0.4934 z=0.9801 pz=0 | envX x=1.016 px=1.08 y=1.032 py=0.5372 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | sbend_exact_nst2_o2      | cpu x=1.283 px=2.2 y=2.502 py=0.9707 z=1.372 pz=0 | envX x=1.108 px=1.376 y=1.125 py=1 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float64 | sbend_dk_nst4_o4         | cpu x=11.39 px=6.741 y=5.505 py=0.9934 z=5.428 pz=0 | envX x=1.108 px=1.376 y=1.125 py=1 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float64 | combined_nst4_o4         | cpu x=3.414 px=7.381 y=2.931 py=3.679 z=4.117 pz=0 | envX x=0.9584 px=1.78 y=0.6441 py=0.9309 z=1.012 pz=1 | z scale 0.00992
+MEMBER | Float64 | oct                      | cpu x=1.688 px=0.9885 y=1.863 py=0.9667 z=1.906 pz=0 | envX x=1.019 px=1 y=1.038 py=1 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | multipole                | cpu x=3.011 px=3.61 y=4.044 py=2.834 z=3.818 pz=0 | envX x=0.9986 px=1.812 y=1.07 py=0.684 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | rbend                    | cpu x=3.13 px=2.974 y=4.23 py=0.9111 z=2.417 pz=0 | envX x=1.113 px=1.301 y=1.12 py=0.5375 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float64 | quad_fringe_all          | cpu x=4.059 px=4.24 y=3.699 py=4.069 z=2.876 pz=0 | envX x=1.771 px=1.421 y=1.183 py=0.8448 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | sbend_fringe_all_faces   | cpu x=2.831 px=3.349 y=4.313 py=1.625 z=2.976 pz=0 | envX x=1.112 px=1.323 y=1.122 py=0.5252 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float64 | quad_misaligned          | cpu x=5.393 px=3.782 y=4.326 py=2.645 z=18.06 pz=0 | envX x=1.786 px=1.449 y=1.202 py=0.9 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | sbend_misaligned         | cpu x=22.71 px=258.7 y=3.363 py=2.276 z=2.446 pz=0 | envX x=1.108 px=1.376 y=0.5633 py=0.06262 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float64 | sext_ref_tilt            | cpu x=2.92 px=2.539 y=2.918 py=1.142 z=1.831 pz=0 | envX x=1.016 px=1.08 y=1.032 py=0.5367 z=1 pz=1 | z scale 0.01
+MEMBER | Float64 | sbend_straight_frame     | cpu x=3.728 px=0.5 y=3.275 py=0.9735 z=1.379 pz=0 | envX x=0.06799 px=0.001953 y=1.125 py=1.018 z=1 pz=1 | z scale 0.0104
+MEMBER | Float64 | sbend_h_ne_b0            | cpu x=3.279 px=0.5227 y=3.35 py=0.9836 z=1.343 pz=0 | envX x=0.1394 px=0.01088 y=1.125 py=1.017 z=1.013 pz=1 | z scale 0.0102
+MEMBER | Float64 | quad_curved_h            | cpu x=4.015 px=2.606 y=2.75 py=2.151 z=2.738 pz=0 | envX x=0.4455 px=0.0892 y=1.192 py=0.8517 z=1.001 pz=1 | z scale 0.01
+MEMBER | Float64 | sbend_kill_ent           | cpu x=1.027 px=2.221 y=2.37 py=0.4998 z=0.9721 pz=0 | envX x=1.108 px=1.376 y=1.125 py=1 z=1.013 pz=1 | z scale 0.00991
+LINE | Float32 | whole_line (20 members) | cpu x=11.04 px=14.73 y=10.07 py=8.587 z=134.2 pz=0 | gpu x=9.964 px=13.88 y=10.08 py=8.961 z=137.6 pz=0 | cc x=10 px=16 y=7 py=6 z=40 pz=0 | envT x=6 px=7 y=9 py=6 z=32.5 pz=1 | envX x=0.3443 px=0.2446 y=0.6595 py=0.5438 z=3.653 pz=1 | z scale 0.013 (input 0.01) | z: d 137.6 vs C_A max(envX_z,1) = 233.8
+LINE | Float32 | whole_line without sbend_dk_nst4_o4 (19) | cpu x=9.119 px=12.06 y=10.36 py=8.459 z=63.91 pz=0 | gpu x=9.356 px=12.23 y=9.359 py=7.959 z=60.65 pz=0 | cc x=9 px=11 y=8 py=7 z=16.75 pz=0 | envT x=7 px=8 y=6 py=6 z=11 pz=1 | envX x=0.2058 px=0.1473 y=0.5375 py=0.4515 z=1.351 pz=1 | z scale 0.0182 (input 0.01) | z: d 63.91 vs C_A max(envX_z,1) = 86.48
+MEMBER | Float32 | drift                    | cpu x=0.5288 px=0 y=0.576 py=0 z=0.5 pz=0 | envX x=1.031 px=1 y=1.063 py=1 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | drift_curved_h           | cpu x=2.316 px=1.844 y=1.046 py=0 z=0.8083 pz=0 | envX x=0.0665 px=0.003513 y=1.125 py=1 z=1.007 pz=1 | z scale 0.0108
+MEMBER | Float32 | quad_nst4_o4             | cpu x=5.53 px=4.231 y=5.202 py=3.587 z=4.166 pz=0 | envX x=1.782 px=1.408 y=1.192 py=0.8537 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | drift_curved_true_h0     | cpu x=1.329 px=0 y=0.662 py=0 z=0.5 pz=0 | envX x=1.031 px=1 y=1.063 py=1 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | sext_nst1_o2             | cpu x=0.9534 px=0.5125 y=0.9834 py=0.4769 z=0.9833 pz=0 | envX x=1.016 px=1.08 y=1.032 py=0.5372 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | sbend_exact_nst2_o2      | cpu x=1.37 px=2.342 y=1.042 py=0.9718 z=0.5153 pz=0 | envX x=1.108 px=1.376 y=1.125 py=1 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float32 | sbend_dk_nst4_o4         | cpu x=9.275 px=7.098 y=7.057 py=0.9957 z=5.822 pz=0 | envX x=1.108 px=1.376 y=1.125 py=1 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float32 | combined_nst4_o4         | cpu x=3.404 px=8.539 y=2.585 py=5.248 z=5.272 pz=0 | envX x=0.9584 px=1.78 y=0.6441 py=0.9309 z=1.012 pz=1 | z scale 0.00992
+MEMBER | Float32 | oct                      | cpu x=1.383 px=0.9866 y=1.949 py=0.9765 z=1.999 pz=0 | envX x=1.019 px=1 y=1.038 py=1 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | multipole                | cpu x=3.318 px=4.85 y=4.518 py=2.873 z=3.508 pz=0 | envX x=0.9986 px=1.812 y=1.07 py=0.684 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | rbend                    | cpu x=3.031 px=2.764 y=1.942 py=0.9548 z=2.463 pz=0 | envX x=1.113 px=1.301 y=1.12 py=0.5375 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float32 | quad_fringe_all          | cpu x=5.34 px=3.556 y=4.056 py=3.585 z=2.194 pz=0 | envX x=1.771 px=1.421 y=1.183 py=0.8448 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | sbend_fringe_all_faces   | cpu x=2.51 px=2.959 y=2.305 py=1.427 z=2.616 pz=0 | envX x=1.112 px=1.323 y=1.122 py=0.5252 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float32 | quad_misaligned          | cpu x=5.367 px=4.361 y=4.256 py=2.53 z=4.415 pz=0 | envX x=1.786 px=1.449 y=1.202 py=0.9 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | sbend_misaligned         | cpu x=42.03 px=4.119 y=3.544 py=1.947 z=97.28 pz=0 | envX x=1.108 px=1.376 y=0.5633 py=0.06262 z=1.013 pz=1 | z scale 0.00991
+MEMBER | Float32 | sext_ref_tilt            | cpu x=2.528 px=2.549 y=2.939 py=1.261 z=1.978 pz=0 | envX x=1.016 px=1.08 y=1.032 py=0.5367 z=1 pz=1 | z scale 0.01
+MEMBER | Float32 | sbend_straight_frame     | cpu x=3.111 px=0.5 y=0.8521 py=0.9811 z=0.9859 pz=0 | envX x=0.06799 px=0.001953 y=1.125 py=1.018 z=1 pz=1 | z scale 0.0104
+MEMBER | Float32 | sbend_h_ne_b0            | cpu x=3.395 px=0.7599 y=0.9729 py=0.9636 z=1.002 pz=0 | envX x=0.1394 px=0.01088 y=1.125 py=1.017 z=1.013 pz=1 | z scale 0.0102
+MEMBER | Float32 | quad_curved_h            | cpu x=3.791 px=3.84 y=2.716 py=2.267 z=3.119 pz=0 | envX x=0.4455 px=0.0892 y=1.192 py=0.8517 z=1.001 pz=1 | z scale 0.01
+MEMBER | Float32 | sbend_kill_ent           | cpu x=1.028 px=2.421 y=0.972 py=0.4998 z=0.5227 pz=0 | envX x=1.108 px=1.376 y=1.125 py=1 z=1.013 pz=1 | z scale 0.00991
+M4 whole_line DONE
+# exit 0 ; end 2026-12-11 01:09:41

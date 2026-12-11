@@ -1,0 +1,13 @@
+# cmd: numactl --physcpubind=24-47 jl-R --project=<repo> --threads=24 probes/r2_nearround_steady.jl ; tree 634d7d3 ; start Fri Dec 11 03:58:09 AM EST 2026
+R2 singles: 3 rows, threads 24
+ROW | near round eta 0.005                                 | Float64 | t=1 | today: px 130.9 ulps envX 1.07 ratio 1.91 B | steady: px 130.9 ulps envX 1.07 ratio 1.91 B
+ROW | near round eta 0.005                                 | Float64 | t=2 | today: px 130.7 ulps envX 0.948 ratio 2.04 B | steady: px 130.7 ulps envX 0.948 ratio 2.04 B
+ROW | near round eta 0.005                                 | Float64 | t=3 | today: px 196.4 ulps envX 1.36 ratio 2.26 B | steady: px 196.4 ulps envX 1.36 ratio 2.26 B
+ROW | near round eta 0.02                                  | Float64 | t=1 | today: py 80.23 ulps envX 0.95 ratio 1.25 B | steady: py 80.23 ulps envX 0.95 ratio 1.25 B
+ROW | near round eta 0.02                                  | Float64 | t=2 | today: py 80.23 ulps envX 0.888 ratio 1.25 B | steady: py 80.23 ulps envX 0.888 ratio 1.25 B
+ROW | near round eta 0.02                                  | Float64 | t=3 | today: py 120.3 ulps envX 1.3 ratio 1.45 B | steady: py 120.3 ulps envX 1.3 ratio 1.45 B
+ROW | strong beam near round, eta 5e-4                     | Float64 | t=1 | today: px 527.3 ulps envX 1.08 ratio 7.65 B | steady: px 527.3 ulps envX 1.08 ratio 7.65 B
+ROW | strong beam near round, eta 5e-4                     | Float64 | t=2 | today: px 527.1 ulps envX 0.951 ratio 8.24 B | steady: px 527.1 ulps envX 0.951 ratio 8.24 B
+ROW | strong beam near round, eta 5e-4                     | Float64 | t=3 | today: px 790.7 ulps envX 1.36 ratio 9.05 B | steady: px 790.7 ulps envX 1.36 ratio 9.05 B
+DONE
+# exit 0 ; end Fri Dec 11 04:01:12 AM EST 2026

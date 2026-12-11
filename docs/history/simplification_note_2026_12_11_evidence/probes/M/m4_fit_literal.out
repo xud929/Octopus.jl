@@ -1,0 +1,78 @@
+== Float64: 16 points (cells x turns) ==
+cells turns passes           alive |    max(CPU,CUDA) worst | per pass | /sqrt(P) |   envX | C_A max(envX,1) |    envT | CPU-CUDA
+    4     1     41  2000/2000/2000 |          22.77       y |    0.555 |    3.556 |    1.7 |    109.1 |      18 |     16.5
+    4     3    123  2000/2000/2000 |          199.5      px |    1.622 |   17.988 |   2.65 |    169.6 |     252 |      180
+    4    10    410  2000/2000/2000 |          322.2      px |    0.786 |   15.912 |   2.42 |    155.1 |     396 |      321
+    4    20    820  2000/2000/2000 |          268.6      px |    0.328 |    9.380 |   3.37 |    215.6 |     234 |    293.5
+    8     1     81  2000/2000/2000 |          46.91       y |    0.579 |    5.212 |   1.59 |    101.7 |    33.5 |     22.5
+    8     3    243  2000/2000/2000 |          88.12      px |    0.363 |    5.653 |   1.72 |    109.9 |      70 |     83.5
+    8    10    810  2000/2000/2000 |          359.5      px |    0.444 |   12.632 |   3.22 |    205.8 |   266.5 |    278.5
+    8    20   1620  2000/2000/2000 |          107.1      px |    0.066 |    2.661 |   2.52 |    161.2 |   102.5 |       90
+   16     1    161  2000/2000/2000 |          78.75       x |    0.489 |    6.206 |   1.78 |    114.2 |      57 |       53
+   16     3    483  2000/2000/2000 |          112.9       y |    0.234 |    5.137 |   1.92 |    122.8 |    60.5 |     64.5
+   16    10   1610  2000/2000/2000 |            143      px |    0.089 |    3.564 |    2.3 |    147.1 |     100 |    123.5
+   16    20   3220  2000/2000/2000 |          338.9      py |    0.105 |    5.972 |   3.25 |    208.1 |     181 |    159.1
+   32     1    321  2000/2000/2000 |          98.12      py |    0.306 |    5.477 |   1.87 |    119.7 |      51 |       45
+   32     3    963  2000/2000/2000 |          740.1       x |    0.769 |   23.849 |   4.67 |    298.8 |     713 |      692
+   32    10   3210  2000/2000/2000 |          351.1      py |    0.109 |    6.197 |    3.1 |    198.5 |   193.5 |      172
+   32    20   6420  2000/2000/2000 |            397       y |    0.062 |    4.955 |    2.9 |    185.9 |     275 |    196.5
+  worst coordinate: linear d = 0.2894 P (d/P spread x26.23, log-rms 0.946); sqrt d = 6.889 sqrt(P) (spread x8.96, log-rms 0.603); power d = 8.33 P^0.470 (log-rms 0.601); n = 16
+  cpu  x: linear 0.1639/pass (spread x35.01, log-rms 1.044); sqrt 3.900 (spread x18.79, log-rms 0.837); power P^0.545 (log-rms 0.834)
+  gpu  x: linear 0.1585/pass (spread x25.95, log-rms 1.007); sqrt 3.772 (spread x19.16, log-rms 0.825); power P^0.574 (log-rms 0.818)
+  cpu px: linear 0.2076/pass (spread x28.38, log-rms 0.993); sqrt 4.942 (spread x11.69, log-rms 0.771); power P^0.544 (log-rms 0.769)
+  gpu px: linear 0.2031/pass (spread x26.04, log-rms 0.960); sqrt 4.833 (spread x10.49, log-rms 0.767); power P^0.575 (log-rms 0.760)
+  cpu  y: linear 0.1357/pass (spread x12.63, log-rms 0.820); sqrt 3.229 (spread x3.78, log-rms 0.356); power P^0.463 (log-rms 0.352)
+  gpu  y: linear 0.1402/pass (spread x12.94, log-rms 0.807); sqrt 3.338 (spread x3.46, log-rms 0.324); power P^0.463 (log-rms 0.320)
+  cpu py: linear 0.1125/pass (spread x11.95, log-rms 0.735); sqrt 2.677 (spread x6.01, log-rms 0.478); power P^0.586 (log-rms 0.463)
+  gpu py: linear 0.1178/pass (spread x14.54, log-rms 0.763); sqrt 2.803 (spread x6.31, log-rms 0.517); power P^0.585 (log-rms 0.504)
+  cpu  z: linear 0.0358/pass (spread x19.09, log-rms 0.765); sqrt 0.851 (spread x2.94, log-rms 0.264); power P^0.479 (log-rms 0.263)
+  gpu  z: linear 0.0365/pass (spread x20.86, log-rms 0.786); sqrt 0.869 (spread x2.71, log-rms 0.240); power P^0.455 (log-rms 0.232)
+  cpu pz: linear 0.0129/pass (spread x20.47, log-rms 0.935); sqrt 0.307 (spread x5.76, log-rms 0.540); power P^0.444 (log-rms 0.535)
+  gpu pz: linear 0.0131/pass (spread x18.77, log-rms 0.915); sqrt 0.311 (spread x5.76, log-rms 0.533); power P^0.459 (log-rms 0.530)
+  at  1 turns, over the lengths: power P^0.714, linear spread x1.89, sqrt spread x1.75
+  at  3 turns, over the lengths: power P^0.612, linear spread x6.94, sqrt spread x4.64
+  at 10 turns, over the lengths: power P^-0.096, linear spread x8.85, sqrt spread x4.46
+  at 20 turns, over the lengths: power P^0.340, linear spread x5.30, sqrt spread x3.53
+  at  4 cells, over the turns: power P^0.804, linear spread x4.95, sqrt spread x5.06
+  at  8 cells, over the turns: power P^0.432, linear spread x8.76, sqrt spread x4.75
+  at 16 cells, over the turns: power P^0.434, linear spread x5.51, sqrt spread x1.74
+  at 32 cells, over the turns: power P^0.350, linear spread x12.43, sqrt spread x4.81
+== Float32: 16 points (cells x turns) ==
+cells turns passes           alive |    max(CPU,CUDA) worst | per pass | /sqrt(P) |   envX | C_A max(envX,1) |    envT | CPU-CUDA
+    4     1     41  2000/2000/2000 |          20.42       x |    0.498 |    3.189 |    1.7 |    109.1 |      18 |       24
+    4     3    123  2000/2000/2000 |          206.9      px |    1.682 |   18.656 |   2.65 |    169.6 |     215 |    195.4
+    4    10    410  2000/2000/2000 |          375.1      px |    0.915 |   18.525 |   2.42 |    155.1 |     417 |      362
+    4    20    820  2000/2000/2000 |          425.1      px |    0.518 |   14.845 |   3.37 |    215.6 |     272 |      233
+    8     1     81  2000/2000/2000 |          33.96       y |    0.419 |    3.773 |   1.59 |    101.7 |      27 |       23
+    8     3    243  2000/2000/2000 |            105      px |    0.432 |    6.736 |   1.72 |    109.9 |      80 |       73
+    8    10    810  2000/2000/2000 |          398.9      px |    0.492 |   14.016 |   3.22 |    205.8 |     269 |    249.5
+    8    20   1620  2000/2000/2000 |          214.1      px |    0.132 |    5.319 |   2.52 |    161.2 |    87.5 |      121
+   16     1    161  2000/2000/2000 |          136.2       x |    0.846 |   10.734 |   1.78 |    114.2 |      55 |       50
+   16     3    483  2000/2000/2000 |            127       y |    0.263 |    5.779 |   1.92 |    122.8 |      76 |       79
+   16    10   1610  2000/2000/2000 |          263.1      px |    0.163 |    6.557 |    2.3 |    147.1 |     106 |    104.5
+   16    20   3220  2000/2000/2000 |          528.3      py |    0.164 |    9.310 |   3.25 |    208.1 |     153 |    248.5
+   32     1    321  2000/2000/2000 |          105.5      py |    0.329 |    5.888 |   1.87 |    119.7 |   61.75 |    58.25
+   32     3    963  2000/2000/2000 |           1124      px |    1.167 |   36.220 |   4.67 |    298.8 |     687 |      728
+   32    10   3210  2000/2000/2000 |          504.4       x |    0.157 |    8.903 |    3.1 |    198.5 |   185.5 |      280
+   32    20   6420  2000/2000/2000 |          850.4      px |    0.132 |   10.613 |    2.9 |    185.9 |   293.1 |    224.8
+  worst coordinate: linear d = 0.3840 P (d/P spread x12.73, log-rms 0.780); sqrt d = 9.138 sqrt(P) (spread x11.36, log-rms 0.621); power d = 3.94 P^0.633 (log-rms 0.593); n = 16
+  cpu  x: linear 0.2491/pass (spread x21.52, log-rms 0.900); sqrt 5.929 (spread x17.53, log-rms 0.794); power P^0.656 (log-rms 0.764)
+  gpu  x: linear 0.2449/pass (spread x16.93, log-rms 0.900); sqrt 5.829 (spread x27.78, log-rms 0.849); power P^0.704 (log-rms 0.802)
+  cpu px: linear 0.2921/pass (spread x19.08, log-rms 0.848); sqrt 6.952 (spread x15.46, log-rms 0.758); power P^0.674 (log-rms 0.719)
+  gpu px: linear 0.2977/pass (spread x17.77, log-rms 0.853); sqrt 7.085 (spread x16.59, log-rms 0.781); power P^0.689 (log-rms 0.737)
+  cpu  y: linear 0.1589/pass (spread x9.19, log-rms 0.723); sqrt 3.783 (spread x4.53, log-rms 0.358); power P^0.543 (log-rms 0.354)
+  gpu  y: linear 0.1244/pass (spread x11.66, log-rms 0.845); sqrt 2.960 (spread x4.02, log-rms 0.370); power P^0.446 (log-rms 0.362)
+  cpu py: linear 0.1398/pass (spread x7.14, log-rms 0.586); sqrt 3.328 (spread x9.08, log-rms 0.578); power P^0.745 (log-rms 0.469)
+  gpu py: linear 0.1096/pass (spread x12.50, log-rms 0.733); sqrt 2.608 (spread x7.79, log-rms 0.588); power P^0.649 (log-rms 0.551)
+  cpu  z: linear 0.0574/pass (spread x7.76, log-rms 0.461); sqrt 1.367 (spread x5.85, log-rms 0.500); power P^0.770 (log-rms 0.334)
+  gpu  z: linear 0.0561/pass (spread x7.46, log-rms 0.465); sqrt 1.336 (spread x6.95, log-rms 0.526); power P^0.782 (log-rms 0.354)
+  cpu pz: linear 0.0158/pass (spread x13.13, log-rms 0.676); sqrt 0.377 (spread x7.14, log-rms 0.590); power P^0.693 (log-rms 0.527)
+  gpu pz: linear 0.0157/pass (spread x13.13, log-rms 0.676); sqrt 0.373 (spread x7.19, log-rms 0.585); power P^0.689 (log-rms 0.523)
+  at  1 turns, over the lengths: power P^0.920, linear spread x2.57, sqrt spread x3.37
+  at  3 turns, over the lengths: power P^0.770, linear spread x6.40, sqrt spread x6.27
+  at 10 turns, over the lengths: power P^0.069, linear spread x5.82, sqrt spread x2.83
+  at 20 turns, over the lengths: power P^0.436, linear spread x3.92, sqrt spread x2.79
+  at  4 cells, over the turns: power P^0.976, linear spread x3.38, sqrt spread x5.85
+  at  8 cells, over the turns: power P^0.712, linear spread x3.73, sqrt spread x3.71
+  at 16 cells, over the turns: power P^0.455, linear spread x5.18, sqrt spread x1.86
+  at 32 cells, over the turns: power P^0.539, linear spread x8.81, sqrt spread x6.15

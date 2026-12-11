@@ -1,0 +1,4 @@
+#  threads 1 julia 1.12.4
+SBend L 1, angle 0.6, k1 0.3, nst 4 (kept 30 passes) C3o false     66.8 us | twin compile: memo hit     21.1 us, fresh    143.7 us | the magnet's fresh compile    385.7 us
+SBend L 1, angle 0.1, k1 1, nst 8 (kept 30 passes)   C3o false     69.9 us | twin compile: memo hit     20.8 us, fresh    124.6 us | the magnet's fresh compile    364.6 us
+SBend L 1, angle 1.2, k1 0, nst 1 (R1-1's case)      C3o true       0.7 us | twin compile: memo hit     13.2 us, fresh     64.7 us | the magnet's fresh compile     64.8 us

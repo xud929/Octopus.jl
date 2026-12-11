@@ -1,0 +1,43 @@
+# cmd: (cd worktree) numactl --physcpubind=60-63 --membind=1 jl-M --project=. --threads=2 /tmp/claude-octopus-sn/M/probes/m4_post.jl /tmp/claude-octopus-sn/M/out/m4_n2000_results.jls ; tree 634d7d3 ; partial (Float64 complete, Float32 in progress)
+== Float64 (N = 2000): distances from exact, max(CPU, CUDA), the worst coordinate in each normalization ==
+cells turns passes | ulps of the turn's scale | ulps of max(turn, input) | ulps of the run's max |  io/pass smax/pass smax/sqrtP
+    4     1     41 |      22.77 y       |      22.77 y       |      22.77 y       |    0.555    0.555    3.556
+    4     3    123 |      199.5 px      |      199.5 px      |      38.41 y       |    1.622    0.312    3.464
+    4    10    410 |      322.2 px      |      322.2 px      |      67.05 y       |    0.786    0.164    3.311
+    4    20    820 |      268.6 px      |      268.6 px      |      115.6 y       |    0.328    0.141    4.038
+    8     1     81 |      46.91 y       |      46.91 y       |      23.45 y       |    0.579    0.290    2.606
+    8     3    243 |      88.12 px      |      88.12 px      |      44.06 px      |    0.363    0.181    2.827
+    8    10    810 |      359.5 px      |      359.5 px      |      89.89 px      |    0.444    0.111    3.158
+    8    20   1620 |      107.1 px      |      107.1 px      |      107.1 px      |    0.066    0.066    2.661
+   16     1    161 |      78.75 x       |      78.75 x       |      36.46 px      |    0.489    0.226    2.873
+   16     3    483 |      112.9 y       |      112.9 y       |       56.7 px      |    0.234    0.117    2.580
+   16    10   1610 |        143 px      |        143 px      |        143 px      |    0.089    0.089    3.564
+   16    20   3220 |      338.9 py      |      338.9 py      |        184 px      |    0.105    0.057    3.242
+   32     1    321 |      98.12 py      |      98.12 py      |      49.06 py      |    0.306    0.153    2.738
+   32     3    963 |      740.1 x       |      740.1 x       |      83.37 px      |    0.769    0.087    2.686
+   32    10   3210 |      351.1 py      |      351.1 py      |      230.5 px      |    0.109    0.072    4.068
+   32    20   6420 |        397 y       |        397 y       |        397 y       |    0.062    0.062    4.955
+  fit in ulps of the turn's scale    : linear 0.2895/pass (d/P spread x26.23); sqrt 6.889 sqrt(P) (spread x8.96); power P^0.470
+  fit in ulps of max(turn, input)    : linear 0.2895/pass (d/P spread x26.23); sqrt 6.889 sqrt(P) (spread x8.96); power P^0.470
+  fit in ulps of the run's max scale : linear 0.1350/pass (d/P spread x9.72); sqrt 3.214 sqrt(P) (spread x1.92); power P^0.558
+  at  1 turns over the lengths (ulps of the run's max scale): power P^0.400, d/P 0.555 0.29 0.226 0.153, d/sqrtP 3.56 2.61 2.87 2.74
+  at  3 turns over the lengths (ulps of the run's max scale): power P^0.376, d/P 0.312 0.181 0.117 0.0866, d/sqrtP 3.46 2.83 2.58 2.69
+  at 10 turns over the lengths (ulps of the run's max scale): power P^0.608, d/P 0.164 0.111 0.0888 0.0718, d/sqrtP 3.31 3.16 3.56 4.07
+  at 20 turns over the lengths (ulps of the run's max scale): power P^0.619, d/P 0.141 0.0661 0.0571 0.0618, d/sqrtP 4.04 2.66 3.24 4.96
+== Float32 (N = 2000): distances from exact, max(CPU, CUDA), the worst coordinate in each normalization ==
+cells turns passes | ulps of the turn's scale | ulps of max(turn, input) | ulps of the run's max |  io/pass smax/pass smax/sqrtP
+    4     1     41 |      20.42 x       |      20.42 x       |      20.42 x       |    0.498    0.498    3.189
+    4     3    123 |      206.9 px      |      206.9 px      |       48.6 x       |    1.682    0.395    4.382
+    4    10    410 |      375.1 px      |      375.1 px      |        111 y       |    0.915    0.271    5.481
+    4    20    820 |      425.1 px      |      425.1 px      |      153.1 x       |    0.518    0.187    5.347
+    8     1     81 |      33.96 y       |      33.96 y       |      21.05 px      |    0.419    0.260    2.339
+    8     3    243 |        105 px      |        105 px      |      52.52 px      |    0.432    0.216    3.369
+    8    10    810 |      398.9 px      |      398.9 px      |      99.71 px      |    0.492    0.123    3.504
+    8    20   1620 |      214.1 px      |      214.1 px      |      214.1 px      |    0.132    0.132    5.320
+  fit in ulps of the turn's scale    : linear 0.5115/pass (d/P spread x12.73); sqrt 8.638 sqrt(P) (spread x5.85); power P^0.752
+  fit in ulps of max(turn, input)    : linear 0.5115/pass (d/P spread x12.73); sqrt 8.638 sqrt(P) (spread x5.85); power P^0.752
+  fit in ulps of the run's max scale : linear 0.2343/pass (d/P spread x4.05); sqrt 3.957 sqrt(P) (spread x2.34); power P^0.661
+  at  1 turns over the lengths (ulps of the run's max scale): power P^0.045, d/P 0.498 0.26, d/sqrtP 3.19 2.34
+  at  3 turns over the lengths (ulps of the run's max scale): power P^0.114, d/P 0.395 0.216, d/sqrtP 4.38 3.37
+  at 10 turns over the lengths (ulps of the run's max scale): power P^-0.157, d/P 0.271 0.123, d/sqrtP 5.48 3.5
+  at 20 turns over the lengths (ulps of the run's max scale): power P^0.492, d/P 0.187 0.132, d/sqrtP 5.35 5.32

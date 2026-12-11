@@ -1,0 +1,314 @@
+# cmd: (cd worktree) numactl --physcpubind=24-31 --membind=0 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m3_particle_tunes.jl
+# env: M_N=2000
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:26:31
+re-evaluated ParticleLinear6D(spec, ::Symplectic6DMap) with BigFloat allowed (33 lines)
+ROW | linear6d particle tunes | Float64 | t=3 | bound 0 | cpu 5.71 px (0.0875 x C_A max(envX,1)) | gpu 5.71 px (0.0875 x) | cc 0 x | envT 5 py | envX 1.42 py | ref: float leaves not BigFloat: Float64 at line[1].source.groups[1].source
+ROW | linear6d particle tunes | Float32 | t=3 | bound 0 | cpu 4.89 z (0.0733 x C_A max(envX,1)) | gpu 4.89 z (0.0733 x) | cc 0 x | envT 5 py | envX 1.42 py | ref: float leaves not BigFloat: Float64 at line[1].source.groups[1].source
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+ROW | the backend-consistency script's composed line | Float64 | t=3 | bound 4096 | cpu 53.6 x (0.292 x C_A max(envX,1)) | gpu 152 px (0.753 x) | cc 148 px | envT 33 x | envX 5.46 x | ref: float leaves not BigFloat: Float64 at line[2].source.groups[1].source
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+ROW | the backend-consistency script's composed line | Float32 | t=3 | bound 256 | cpu 50.2 x (0.305 x C_A max(envX,1)) | gpu 55.1 x (0.426 x) | cc 34 x | envT 52 x | envX 5.46 x | ref: float leaves not BigFloat: Float64 at line[2].source.groups[1].source
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+M3 particle tunes DONE
+# exit 0 ; end 2026-12-11 01:34:33

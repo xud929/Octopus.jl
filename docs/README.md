@@ -343,6 +343,16 @@ Procedures, one per task class, routed from the Task Routing table in
   bound (CPU against CUDA within 32 x the in-precision envelope, each backend
   within 64 x the exact envelope of the 256-bit result), the later
   simplification and the declined `AGENTS.md` wording.
+- [`rounding_simplification.md`](design/rounding_simplification.md) — the
+  design note of the rounding policy's simplification batch (proposed
+  2026-12-11): one reader for every instance (CPU against CUDA within 32 x
+  the in-precision envelope; each arm within max(64, 16 sqrt(P)) x the exact
+  envelope of a 256-bit run built from the parameters rounded through the
+  precision; the untouched coordinates bitwise), declared classes only for
+  the measured cancellations and the elliptic beam's Float64 algorithm
+  class, the 256-bit routes for the strong beams, the drawing kinds and the
+  runtime rows, the large-step warning's survival criterion, the faces'
+  b0 + kn[1], the blast radius, the gate cost and the batch's staging.
 - [`machine_description_followups.md`](design/machine_description_followups.md)
   — the owner's rulings of 2026-11-26 on the items the machine-description
   records carried and on the data form's questions, with reasoning,
@@ -955,6 +965,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/plan_step9c_2026_12_09_evidence -->
 <!-- indexed-wholesale: history/design_signals_2026_12_10_evidence -->
 <!-- indexed-wholesale: history/designs_at_compile_2026_12_10_evidence -->
+<!-- indexed-wholesale: history/simplification_note_2026_12_11_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.

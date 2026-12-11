@@ -1,0 +1,31 @@
+# cmd: numactl --physcpubind=24-47 jl-R --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=24 probes/r_caseL_sliced_diag.jl ; tree 634d7d3 ; start Fri Dec 11 03:07:14 AM EST 2026
+R case L sliced diagnosis, Float64, N = 2000, threads 24
+== (a) each distinct element alone, one pass ==
+element  1 thin_rf_cavity worst z 2.836 ulps | x=0 px=0 y=0 py=0 z=2.84 pz=2.6
+element  2 quadrupole   worst py 6.359 ulps | x=6.2 px=2.62 y=6.36 py=6.36 z=5.74 pz=0
+element  3 sextupole    worst z 7.743 ulps | x=6.23 px=4.92 y=7.26 py=6.99 z=7.74 pz=0
+element  4 drift        worst x 0.9007 ulps | x=0.901 px=0 y=0.872 py=0 z=0.5 pz=0
+element  5 sbend        worst x 5.463 ulps | x=5.46 px=4.07 y=1.62 py=0.976 z=1.41 pz=0
+element  6 drift        worst y 1.007 ulps | x=0.806 px=0 y=1.01 py=0 z=0.499 pz=0
+element  7 quadrupole   worst z 6.962 ulps | x=6.6 px=3.49 y=5.7 py=5.44 z=6.96 pz=0
+element  8 sextupole    worst z 6.659 ulps | x=5.87 px=4.07 y=6.5 py=4.2 z=6.66 pz=0
+element  9 drift        worst x 0.9007 ulps | x=0.901 px=0 y=0.872 py=0 z=0.5 pz=0
+element 10 sbend        worst x 5.463 ulps | x=5.46 px=4.07 y=1.62 py=0.976 z=1.41 pz=0
+element 11 drift        worst y 1.007 ulps | x=0.806 px=0 y=1.01 py=0 z=0.499 pz=0
+== (b) prefixes: the cavity and c cells, one pass ==
+cells  1 (elements  11): worst py 17.72 ulps | x=4.26 px=7.4 y=12.5 py=17.7 z=12.6 pz=2.69
+cells  2 (elements  21): worst py 33.92 ulps | x=24.5 px=16.2 y=31.6 py=33.9 z=20.1 pz=2.78
+cells  4 (elements  41): worst y 48.35 ulps | x=27.2 px=24.9 y=48.3 py=45 z=24.1 pz=2.16
+cells  6 (elements  61): worst x 453.4 ulps | x=453 px=345 y=60.2 py=45.8 z=19.9 pz=2.34
+cells  8 (elements  81): worst y 76.58 ulps | x=22.5 px=36.7 y=76.6 py=28.8 z=25.3 pz=2.47
+cells 10 (elements 101): worst x 132.8 ulps | x=133 px=61.9 y=72.9 py=57.8 z=32.4 pz=2.41
+cells 12 (elements 121): worst px 480.2 ulps | x=164 px=480 y=86.6 py=60 z=28 pz=2.48
+cells 14 (elements 141): worst py 55.87 ulps | x=36.2 px=47.1 y=54.5 py=55.9 z=39.7 pz=2.55
+cells 16 (elements 161): worst x 593.5 ulps | x=594 px=138 y=40.8 py=88.5 z=21.7 pz=2.84
+== (c) the 16-cell line, one pass, other slicings ==
+nst 8 order 2: worst x 238.3 ulps | x=238 px=107 y=34.6 py=50.9 z=33 pz=2.84
+nst 1 order 4: worst x 427.3 ulps | x=427 px=183 y=29.6 py=62.5 z=6.98 pz=2.84
+nst 4 order 4: worst x 432 ulps | x=432 px=97.6 y=31.3 py=58.5 z=14.2 pz=2.84
+nst 8 order 4: worst x 593.5 ulps | x=594 px=138 y=40.8 py=88.5 z=21.7 pz=2.84
+DONE
+# exit 0 ; end Fri Dec 11 03:16:21 AM EST 2026

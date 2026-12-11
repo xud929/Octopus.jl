@@ -1,0 +1,96 @@
+# Excerpt of the full gate on 634d7d3 (parallel form, CUDA active), from result/step9d_2026_12_10/gates/full_gate_634d7d3.log
+# (git-ignored; copied by author N of the simplification note, 2026-12-11: the class testset's time, the worker table, the CUDA arm's script times)
+START gate 2026-12-11T04:39:16Z HEAD 634d7d3c39772261a1005844349ad8e8b3137be2 tree b7811897844cd629eac29fabdceaca5a5cc2cf89
+     Testing Octopus
+      Status `/tmp/claude-octopus-s9d/CO/tmp/jl_r6zCNY/Project.toml`
+        Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading.
+     Testing Running tests...
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  4.8s
+
+=== PARALLEL GATE: 28 suite files, at most 8 workers at a time, lane=full ===
+  workers at a time: the default for this machine, clamp(min(128 threads ÷ (2 × 4 per worker) = 16, 503.1 GiB ÷ 6 GiB = 83, 8), 1, 8) = 8; parallel=<N> sets it, parallel=off runs the sequential form
+  order (slowest first, measured cuda minutes): mpi.jl 17.4, elements_tracking.jl 15.3, contracts_metadata.jl 14.8, lattice_machine.jl 14.2, strong_strong.jl 13.4, cuda_validation.jl 11.9, turn_modulation.jl 11.4, examples_validation.jl 6.8, beam_core.jl 6.7, artifact_observers.jl 5.9, analysis_twiss.jl 5.6, cuda.jl 5.4, reference_preparation.jl 4.8, core.jl 4.3, emittance_interface.jl 4.3, lattice_identity.jl 3.5, machine_composition.jl 2.7, task_selection.jl 2.6, beam_reference.jl 1.9, large_lattice_execution.jl 1.8, madx_ptc.jl 1.7, element_constructors.jl 1.6, strong_beam_scales.jl 1.3, madx_translator.jl 0.8, madx_reference.jl 0.7, madx_expressions.jl 0.5, madx_geometry.jl 0.4, ptc_elements.jl 0.4
+  a worker silent for 7200.0 s is stopped, and one running for 21600.0 s
+  run directory: /tmp/claude-octopus-s9d/CO/tmp/octopus_parallel_gate_AtmULB
+PARALLEL GATE [0.0 min]: started mpi.jl (pid 1559379)
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 1559382)
+PARALLEL GATE [0.0 min]: started contracts_metadata.jl (pid 1559383)
+PARALLEL GATE [0.0 min]: started lattice_machine.jl (pid 1559384)
+PARALLEL GATE [0.0 min]: started strong_strong.jl (pid 1559386)
+PARALLEL GATE [0.0 min]: started cuda_validation.jl (pid 1559388)
+270:PARALLEL GATE [20.0 min]: running elements_tracking.jl for 20.0 min, in "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule"
+1737:Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule | 1616   1616  10m39.0s
+1739:Cross-backend rounding classes state their measurement point, and the regime guards read the instance |  216    216  19.8s
+1741:A measured line's key holds no concrete tuple of more than 32 members, so the keys of two precisions compare in linear time |    9      9  4.9s
+1805:Pole faces, the boosts' h and the chromatic drift are near their 256-bit results (plan step 8's rewrites) |   20     20  19.0s
+===== worker log: cuda_validation.jl (ok, 26.7 min) =====
+    profiling/cuda_device_profile.jl: excluded -- a CUDA.@profile fork of the strong-strong harness frozen at the paper's production point (F-201)
+    profiling/profile_strong_strong_cuda.jl: excluded -- a CUDA.@profile wrapper around the strong-strong harness, which the arm runs through its benchmarks
+    validation/lattice_magnet_fingerprint.jl: excluded -- compares two trees (a base checkout and this one), each run in its own process and depot; a single-tree run has no verdict
+    CUDA arm: 27 scripts, 4 at a time
+    profiling/machine_description_parity.jl: exit 0, 82.8 s
+    profiling/crab_cavity_noise_backends.jl: exit 0, 157.6 s
+    profiling/benchmark_strong_strong_pic.jl: exit 0, 170.2 s
+    validation/beam_optics_interface_consistency.jl: exit 0, 20.5 s
+    profiling/gpu_element_survey.jl: exit 0, 205.0 s
+    validation/api_migration_preservation.jl: exit 0, 139.5 s
+    validation/gpu_line_segments_split.jl: exit 0, 80.0 s
+    validation/api_migration_ramp_preservation.jl: exit 0, 131.7 s
+    validation/moment_observer_backend_consistency.jl: exit 0, 14.3 s
+    validation/eic_emittance_benchmark.jl: exit 0, 124.2 s
+    validation/high_energy_weakstrong_limit.jl: exit 0, 123.3 s
+    validation/near_round_gaussian_transition.jl: exit 0, 79.3 s
+    validation/particle_tunes_consistency.jl: exit 0, 87.4 s
+    validation/lattice_cells.jl: exit 0, 210.6 s
+    validation/pic_option_consistency.jl: exit 0, 134.8 s
+    validation/phase_space_reset_consistency.jl: exit 0, 181.5 s
+    validation/soft_gaussian_pic_comparison.jl: exit 0, 76.9 s
+    validation/public_configuration_effectiveness.jl: exit 0, 256.8 s
+    validation/strong_strong_diagnostics_benchmark.jl: exit 0, 132.7 s
+    validation/rounding_triage.jl: exit 0, 170.2 s
+    validation/strong_strong_gaussian_backend_consistency.jl: exit 0, 110.6 s
+    validation/strong_strong_observer_plan_consistency.jl: exit 0, 72.0 s
+    validation/strong_strong_pic_extreme_benchmark.jl: exit 0, 114.3 s
+    validation/strong_strong_pic_cache_backend_consistency.jl: exit 0, 132.0 s
+    validation/strong_strong_spectral_comparison.jl: exit 0, 110.5 s
+    validation/tracking_context_policy_consistency.jl: exit 0, 67.9 s
+    validation/tracking_backend_consistency.jl: exit 0, 853.3 s
+    CUDA arm wall time: 1586.0 s for 27 scripts (4 at a time; their own times sum to 4039.9 s)
+Test Summary:                                                | Pass  Total      Time
+CUDA-requiring validation scripts run in the gate's CUDA arm |  275    275  26m27.2s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+=== PARALLEL GATE SUMMARY: 28 workers, at most 8 at a time, wall 31.9 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.8 min    25     0     0      398       0        0       0
+  analysis_twiss.jl           ok          5.6 min   121     0     0   110992       0        0       0
+  lattice_machine.jl          ok         17.4 min    84     0     0     4568       0        0       1
+  elements_tracking.jl        ok         31.4 min   121     0     0     9210       0        0       0
+  beam_core.jl                ok          8.7 min    48     0     0     2935       0        0       0
+  strong_strong.jl            ok         21.3 min   134     0     0    34481       0        0       0
+  cuda.jl                     ok         13.4 min    25     0     0      928       0        0       0
+  turn_modulation.jl          ok         12.8 min    15     0     0     2124       0        0       0
+  contracts_metadata.jl       ok         20.2 min    21     0     0     1313       0        0       0
+  artifact_observers.jl       ok         12.5 min    45     0     0     4063       0        0       0
+  strong_beam_scales.jl       ok          1.6 min     9     0     0       63       0        0       0
+  machine_composition.jl      ok          2.9 min    21     0     0      199       0        0       0
+  madx_geometry.jl            ok          0.4 min     2     0     0       46       0        0       0
+  madx_expressions.jl         ok          0.6 min     2     0     0       59       0        0       0
+  ptc_elements.jl             ok          1.3 min     9     0     0      233       0        0       0
+  madx_translator.jl          ok          0.8 min    18     0     0      251       0        0       0
+  madx_reference.jl           ok          1.1 min     6     0     0       81       0        0       0
+  madx_ptc.jl                 ok          2.0 min     2     0     0      161       0        0       0
+  large_lattice_execution.jl  ok          1.9 min    16     0     0      111       0        0       0
+  element_constructors.jl     ok          1.7 min     6     0     0      726       0        0       0
+  lattice_identity.jl         ok          3.4 min    15     0     0      282       0        0       0
+  emittance_interface.jl      ok          4.4 min    17     0     0      367       0        0       0
+  beam_reference.jl           ok          2.0 min    19     0     0      573       0        0       0
+  task_selection.jl           ok          5.6 min    36     0     0      570       0        0       0
+  reference_preparation.jl    ok          6.6 min    28     0     0     1147       0        0       0
+  mpi.jl                      ok         27.0 min    22     0     0     4101       0        0       0
+  examples_validation.jl      ok          6.9 min     4     0     0      166       0        0       0
+  cuda_validation.jl          ok         26.7 min     1     0     0      275       0        0       0
+  testset units expected: 872; exactly-once violations: 0
+     Testing Octopus tests passed
+EXIT 0 2026-12-11T05:11:52Z

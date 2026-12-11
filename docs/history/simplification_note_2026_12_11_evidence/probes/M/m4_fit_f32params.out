@@ -1,0 +1,39 @@
+== Float32: 16 points (cells x turns) ==
+cells turns passes           alive |    max(CPU,CUDA) worst | per pass | /sqrt(P) |   envX | C_A max(envX,1) |    envT | CPU-CUDA
+    4     1     41  2000/2000/2000 |          22.99       y |    0.561 |    3.590 |    1.7 |    109.1 |      18 |       24
+    4     3    123  2000/2000/2000 |          216.7      px |    1.762 |   19.539 |   2.65 |    169.6 |     215 |    195.4
+    4    10    410  2000/2000/2000 |          404.1      px |    0.986 |   19.957 |   2.42 |    155.1 |     417 |      362
+    4    20    820  2000/2000/2000 |          252.9      px |    0.308 |    8.832 |   3.37 |    215.6 |     272 |      233
+    8     1     81  2000/2000/2000 |           39.4       y |    0.486 |    4.378 |   1.59 |    101.7 |      27 |       23
+    8     3    243  2000/2000/2000 |          85.84      px |    0.353 |    5.507 |   1.72 |    109.9 |      80 |       73
+    8    10    810  2000/2000/2000 |            382      px |    0.472 |   13.422 |   3.22 |    205.8 |     269 |    249.5
+    8    20   1620  2000/2000/2000 |          134.1      px |    0.083 |    3.332 |   2.52 |    161.2 |    87.5 |      121
+   16     1    161  2000/2000/2000 |          109.8       x |    0.682 |    8.653 |   1.78 |    114.2 |      55 |       50
+   16     3    483  2000/2000/2000 |          139.2       y |    0.288 |    6.334 |   1.92 |    122.8 |      76 |       79
+   16    10   1610  2000/2000/2000 |          172.6      px |    0.107 |    4.302 |    2.3 |    147.1 |     106 |    104.5
+   16    20   3220  2000/2000/2000 |          519.6      py |    0.161 |    9.157 |   3.25 |    208.1 |     153 |    248.5
+   32     1    321  2000/2000/2000 |          111.4      py |    0.347 |    6.218 |   1.87 |    119.7 |   61.75 |    58.25
+   32     3    963  2000/2000/2000 |            940       x |    0.976 |   30.291 |   4.67 |    298.8 |     687 |      728
+   32    10   3210  2000/2000/2000 |          530.3      py |    0.165 |    9.360 |    3.1 |    198.5 |   185.5 |      280
+   32    20   6420  2000/2000/2000 |          705.6      px |    0.110 |    8.806 |    2.9 |    185.9 |   293.1 |    224.8
+  worst coordinate: linear d = 0.3460 P (d/P spread x21.28, log-rms 0.853); sqrt d = 8.234 sqrt(P) (spread x9.09, log-rms 0.620); power d = 5.3 P^0.569 (log-rms 0.612); n = 16
+  cpu  x: linear 0.1968/pass (spread x36.60, log-rms 1.025); sqrt 4.684 (spread x18.44, log-rms 0.866); power P^0.592 (log-rms 0.857)
+  gpu  x: linear 0.1839/pass (spread x24.19, log-rms 0.995); sqrt 4.377 (spread x28.73, log-rms 0.873); power P^0.630 (log-rms 0.854)
+  cpu px: linear 0.2333/pass (spread x26.81, log-rms 0.931); sqrt 5.552 (spread x13.60, log-rms 0.800); power P^0.631 (log-rms 0.779)
+  gpu px: linear 0.2388/pass (spread x25.22, log-rms 0.938); sqrt 5.683 (spread x13.82, log-rms 0.804); power P^0.627 (log-rms 0.785)
+  cpu  y: linear 0.1275/pass (spread x14.75, log-rms 0.808); sqrt 3.034 (spread x4.44, log-rms 0.376); power P^0.481 (log-rms 0.375)
+  gpu  y: linear 0.1725/pass (spread x9.52, log-rms 0.754); sqrt 4.106 (spread x5.25, log-rms 0.405); power P^0.538 (log-rms 0.402)
+  cpu py: linear 0.1097/pass (spread x11.67, log-rms 0.695); sqrt 2.610 (spread x8.30, log-rms 0.561); power P^0.661 (log-rms 0.515)
+  gpu py: linear 0.1451/pass (spread x8.61, log-rms 0.676); sqrt 3.454 (spread x9.70, log-rms 0.609); power P^0.705 (log-rms 0.539)
+  cpu  z: linear 0.0578/pass (spread x7.61, log-rms 0.461); sqrt 1.376 (spread x5.77, log-rms 0.498); power P^0.769 (log-rms 0.333)
+  gpu  z: linear 0.0565/pass (spread x7.30, log-rms 0.464); sqrt 1.344 (spread x6.85, log-rms 0.523); power P^0.781 (log-rms 0.352)
+  cpu pz: linear 0.0158/pass (spread x13.12, log-rms 0.676); sqrt 0.377 (spread x7.13, log-rms 0.590); power P^0.692 (log-rms 0.526)
+  gpu pz: linear 0.0157/pass (spread x13.12, log-rms 0.676); sqrt 0.373 (spread x7.18, log-rms 0.585); power P^0.689 (log-rms 0.523)
+  at  1 turns, over the lengths: power P^0.839, linear spread x1.97, sqrt spread x2.41
+  at  3 turns, over the lengths: power P^0.715, linear spread x6.11, sqrt spread x5.50
+  at 10 turns, over the lengths: power P^0.004, linear spread x9.19, sqrt spread x4.64
+  at 20 turns, over the lengths: power P^0.647, linear spread x3.73, sqrt spread x2.75
+  at  4 cells, over the turns: power P^0.807, linear spread x5.71, sqrt spread x5.56
+  at  8 cells, over the turns: power P^0.556, linear spread x5.88, sqrt spread x4.03
+  at 16 cells, over the turns: power P^0.451, linear spread x6.36, sqrt spread x2.13
+  at 32 cells, over the turns: power P^0.496, linear spread x8.88, sqrt spread x4.87

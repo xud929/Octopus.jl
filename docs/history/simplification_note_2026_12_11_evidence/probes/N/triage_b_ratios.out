@@ -1,0 +1,70 @@
+== category B: per coordinate CPU-CUDA / max(envT,1), by turn count, the largest 6 each
+  turns 1: 58 points, 2 beyond 32x
+      1181.00  sbend quarter turn (F-162) [Float64] x: cc 1181 envT 1
+       944.80  sbend quarter turn (F-162) [Float32] x: cc 1181 envT 1.25
+         5.00  solenoid at the 3.14 rad per step edge [Float64] x: cc 5 envT 1
+         4.00  backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) [Float32] x: cc 8 envT 2
+         3.59  solenoid beyond the 3.14 rad per step edge [Float64] px: cc 57.5 envT 16
+         2.44  pitched sextupole at x_offset 1 cm [Float32] px: cc 39 envT 16
+  turns 3: 58 points, 0 beyond 32x
+         8.50  solenoid at the 3.14 rad per step edge [Float64] x: cc 17 envT 2
+         7.50  solenoid beyond the 3.14 rad per step edge [Float64] x: cc 15 envT 2
+         3.72  sbend beyond the half-turn edge [Float64] x: cc 6193 envT 1663
+         3.50  pitched sextupole inside the 0.0001 m offset edge [Float32] px: cc 112 envT 32
+         3.50  marker y_pitch beyond the 10 mrad edge [Float64] py: cc 3583 envT 1024
+         3.45  sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) [Float64] px: cc 441 envT 128
+  turns 10: 58 points, 1 beyond 32x
+      5225.00  sbend at the half-turn edge [Float64] x: cc 4.18e+04 envT 8
+        10.50  pitched sextupole inside the 0.0001 m offset edge [Float32] px: cc 336 envT 32
+        10.50  marker y_pitch beyond the 10 mrad edge [Float64] py: cc 1.075e+04 envT 1024
+        10.00  thin lens -100 with skew, then an exact +100 lens (R1-7) [Float64] px: cc 1280 envT 128
+        10.00  thin lens -100 with skew, then an exact +100 lens (R1-7) [Float32] px: cc 1280 envT 128
+         8.28  sbend quarter turn (F-162) [Float32] x: cc 4.098e+04 envT 4948
+  turns 20: 2 points, 0 beyond 32x
+         2.15  backlog: case L, BBSCL ring at 8 cells (81 elements) [Float32] px: cc 159 envT 74
+         1.45  backlog: case L, BBSCL ring at 8 cells (81 elements) [Float64] x: cc 68 envT 47
+  turns 100: 47 points, 8 beyond 32x
+       147.97  marker y_pitch beyond the 10 mrad edge [Float64] py: cc 1.515e+05 envT 1024
+        66.67  thin lens -100 with skew, then an exact +100 lens (R1-7) [Float64] px: cc 1600 envT 24
+        66.67  thin lens -100 with skew, then an exact +100 lens (R1-7) [Float32] px: cc 1600 envT 24
+        54.00  marker y_pitch beyond the 10 mrad edge [Float32] y: cc 81 envT 1.5
+        54.00  marker y_pitch at the 10 mrad edge [Float32] y: cc 81 envT 1.5
+        46.01  pitched sextupole inside the 0.0001 m offset edge [Float32] px: cc 4417 envT 96
+== category A: per coordinate CPU-CUDA / max(envT,1), by turn count, the largest 6 each
+  turns 1: 298 points, 5 beyond 32x
+        86.29  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float64] px: cc 302 envT 3.5
+        67.27  strong beam elliptic [Float64] px: cc 403.6 envT 6
+        66.54  strong beam elliptic chromatic [Float64] px: cc 399.2 envT 6
+        57.04  strong beam elliptic exact [Float64] px: cc 399.2 envT 7
+        50.67  new example: thin_strong_beam [Float64] px: cc 152 envT 3
+         5.00  backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) [Float64] y: cc 5 envT 1
+  turns 3: 305 points, 5 beyond 32x
+        57.67  new example: thin_strong_beam [Float64] px: cc 230.7 envT 4
+        55.32  strong beam elliptic exact [Float64] px: cc 608.5 envT 11
+        50.71  strong beam elliptic chromatic [Float64] px: cc 608.5 envT 12
+        50.46  strong beam elliptic [Float64] px: cc 605.5 envT 12
+        39.00  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float64] x: cc 156 envT 4
+         7.18  the backend-consistency script's composed line [Float64] py: cc 70 envT 9.75
+  turns 10: 295 points, 5 beyond 32x
+        63.33  new example: thin_strong_beam [Float64] px: cc 380 envT 6
+        63.06  strong beam elliptic [Float64] px: cc 504.5 envT 8
+        62.44  strong beam elliptic chromatic [Float64] px: cc 499.5 envT 8
+        55.39  strong beam elliptic exact [Float64] px: cc 498.5 envT 9
+        52.04  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float64] y: cc 689.6 envT 13.25
+        19.00  quadrupole with fringes at x and y offsets 1 cm [Float32] y: cc 19 envT 0
+  turns 100: 228 points, 3 beyond 32x
+       385.31  patch beyond the angle edge [Float64] x: cc 2.081e+04 envT 54
+        76.49  patch beyond the angle edge [Float32] z: cc 5813 envT 76
+        57.97  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float64] y: cc 666.7 envT 11.5
+        20.28  new example: thin_strong_beam [Float64] px: cc 476.5 envT 23.5
+        15.07  strong beam elliptic exact [Float64] px: cc 618 envT 41
+        14.81  strong beam elliptic [Float64] px: cc 622 envT 42
+== B families: the largest ratio per turn count
+  quarter/half turn      t1: 1.18e+03  t3: 3.72  t10: 5.22e+03  t100: 10.8
+  pitched                t1: 2.44  t3: 3.5  t10: 10.5  t100: 148
+  translations 1 cm      t1: 2.44  t3: 2  t10: 6  t100: 34.2
+  solenoid pi            t1: 5  t3: 8.5  t10: 7.39  t100: 4.97
+  damping in maps        t1: 0.833  t3: 1  t10: 0.857  t100: 1
+  tilted face            t1: 4  t3: 3  t10: 3.28  t100: 0
+  case L                 t1: 1.14  t3: 1.28  t10: 1.33  t20: 2.15  t100: 4.05
+  lenses                 t1: 2  t3: 2  t10: 10  t100: 66.7

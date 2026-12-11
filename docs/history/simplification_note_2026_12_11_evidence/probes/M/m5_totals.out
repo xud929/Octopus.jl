@@ -1,0 +1,13 @@
+# m5_totals: from m5_lazy.out (m5_gate_cost.tsv joined with m5_counts.tsv); seconds, warm runs, 4 threads pinned 0-3
+N   400 class turns  kind   : minimal (arms + 8 envT + one 256-bit)      2.1 s | eager (+ 8 envX)     11.5 s | lazy      1.7 s
+N   400 class turns  regime : minimal (arms + 8 envT + one 256-bit)     88.1 s | eager (+ 8 envX)    731.7 s | lazy    363.4 s
+N   400 class turns  both   : minimal (arms + 8 envT + one 256-bit)     90.2 s | eager (+ 8 envX)    743.2 s | lazy    365.0 s
+N   400 1 turn       kind   : minimal (arms + 8 envT + one 256-bit)      0.9 s | eager (+ 8 envX)      5.7 s | lazy      0.7 s
+N   400 1 turn       regime : minimal (arms + 8 envT + one 256-bit)     30.2 s | eager (+ 8 envX)    252.9 s | lazy    114.6 s
+N   400 1 turn       both   : minimal (arms + 8 envT + one 256-bit)     31.1 s | eager (+ 8 envX)    258.7 s | lazy    115.3 s
+N  2000 class turns  kind   : minimal (arms + 8 envT + one 256-bit)      5.4 s | eager (+ 8 envX)     39.6 s | lazy      4.8 s
+N  2000 class turns  regime : minimal (arms + 8 envT + one 256-bit)    406.1 s | eager (+ 8 envX)   3586.2 s | lazy   1758.1 s
+N  2000 class turns  both   : minimal (arms + 8 envT + one 256-bit)    411.5 s | eager (+ 8 envX)   3625.8 s | lazy   1762.9 s
+N  2000 1 turn       kind   : minimal (arms + 8 envT + one 256-bit)      3.7 s | eager (+ 8 envX)     17.7 s | lazy      3.3 s
+N  2000 1 turn       regime : minimal (arms + 8 envT + one 256-bit)    135.0 s | eager (+ 8 envX)   1183.9 s | lazy    539.6 s
+N  2000 1 turn       both   : minimal (arms + 8 envT + one 256-bit)    138.7 s | eager (+ 8 envX)   1201.5 s | lazy    543.0 s

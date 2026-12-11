@@ -1,0 +1,417 @@
+# N line scale: N = 2000, threads 8, Float32 reference f32params
+CHECK | thin lens k1l 100 then a 1 cm drift (R1-1) | Float64 | element-by-element reference against the line run: bitwise
+ROW | thin lens k1l 100 then a 1 cm drift (R1-1)   | Float64 | t=1 | specs    2 kicks     2 | turn-end scale: worst   3.282 ulps, k(specs)   2.32 | element scale: x    3.282 ulps (scale 1.000e-04 against 1.000e-04 at turn ends), k(specs)   2.32, k(kicks)   2.32, /C_A(P_specs) 0.0513
+ROW | thin lens k1l 100 then a 1 cm drift (R1-1)   | Float64 | t=2 | specs    4 kicks     4 | turn-end scale: worst   3.334 ulps, k(specs)   1.67 | element scale: y    3.334 ulps (scale 4.009e-04 against 4.009e-04 at turn ends), k(specs)   1.67, k(kicks)   1.67, /C_A(P_specs) 0.0521
+ROW | thin lens k1l 100 then a 1 cm drift (R1-1)   | Float64 | t=3 | specs    6 kicks     6 | turn-end scale: worst   3.563 ulps, k(specs)   1.45 | element scale: px   3.563 ulps (scale 1.001e-02 against 1.001e-02 at turn ends), k(specs)   1.45, k(kicks)   1.45, /C_A(P_specs) 0.0557
+CHECK | thin lens -100 with skew, then an exact +100 lens (R1-7) | Float64 | element-by-element reference against the line run: bitwise
+ROW | thin lens -100 with skew, then an exact +100 lens (R1-7) | Float64 | t=1 | specs    2 kicks     2 | turn-end scale: worst   504.3 ulps, k(specs)    357 | element scale: px   0.985 ulps (scale 1.003e-02 against 2.799e-05 at turn ends), k(specs)  0.697, k(kicks)  0.697, /C_A(P_specs) 0.0154
+ROW | thin lens -100 with skew, then an exact +100 lens (R1-7) | Float64 | t=2 | specs    4 kicks     4 | turn-end scale: worst   376.8 ulps, k(specs)    188 | element scale: px   1.472 ulps (scale 1.004e-02 against 3.599e-05 at turn ends), k(specs)  0.736, k(kicks)  0.736, /C_A(P_specs) 0.023
+ROW | thin lens -100 with skew, then an exact +100 lens (R1-7) | Float64 | t=3 | specs    6 kicks     6 | turn-end scale: worst   501.5 ulps, k(specs)    205 | element scale: px   1.959 ulps (scale 1.004e-02 against 4.399e-05 at turn ends), k(specs)    0.8, k(kicks)    0.8, /C_A(P_specs) 0.0306
+ROW | lattice cell FODO                            | Float64 | t=1 | specs    4 kicks    26 | turn-end scale: worst    18.6 ulps, k(specs)    9.3 | element scale: x    10.76 ulps (scale 1.000e-04 against 1.000e-04 at turn ends), k(specs)   5.38, k(kicks)   2.11, /C_A(P_specs) 0.168
+ROW | lattice cell FODO                            | Float64 | t=2 | specs    8 kicks    52 | turn-end scale: worst   13.98 ulps, k(specs)   4.94 | element scale: py   13.98 ulps (scale 5.531e-05 against 4.912e-05 at turn ends), k(specs)   4.94, k(kicks)   1.94, /C_A(P_specs) 0.218
+ROW | lattice cell FODO                            | Float64 | t=3 | specs   12 kicks    78 | turn-end scale: worst   14.92 ulps, k(specs)   4.31 | element scale: py   14.92 ulps (scale 5.531e-05 against 5.415e-05 at turn ends), k(specs)   4.31, k(kicks)   1.69, /C_A(P_specs) 0.233
+ROW | lattice cell FODO+sext                       | Float64 | t=1 | specs    5 kicks    38 | turn-end scale: worst   18.65 ulps, k(specs)   8.34 | element scale: x    12.76 ulps (scale 1.035e-04 against 1.035e-04 at turn ends), k(specs)   5.71, k(kicks)   2.07, /C_A(P_specs) 0.199
+ROW | lattice cell FODO+sext                       | Float64 | t=2 | specs   10 kicks    76 | turn-end scale: worst   12.07 ulps, k(specs)   3.82 | element scale: py   12.07 ulps (scale 5.531e-05 against 4.770e-05 at turn ends), k(specs)   3.82, k(kicks)   1.38, /C_A(P_specs) 0.189
+ROW | lattice cell FODO+sext                       | Float64 | t=3 | specs   15 kicks   114 | turn-end scale: worst   15.63 ulps, k(specs)   4.04 | element scale: z    15.63 ulps (scale 1.000e-02 against 1.000e-02 at turn ends), k(specs)   4.04, k(kicks)   1.46, /C_A(P_specs) 0.244
+CHECK | lattice cell DBA | Float64 | element-by-element reference against the line run: bitwise
+ROW | lattice cell DBA                             | Float64 | t=1 | specs    9 kicks    64 | turn-end scale: worst   15.52 ulps, k(specs)   5.17 | element scale: z    7.604 ulps (scale 1.001e-02 against 1.001e-02 at turn ends), k(specs)   2.53, k(kicks)   0.95, /C_A(P_specs) 0.119
+ROW | lattice cell DBA                             | Float64 | t=2 | specs   18 kicks   128 | turn-end scale: worst   13.03 ulps, k(specs)   3.07 | element scale: z    13.03 ulps (scale 1.042e-02 against 1.042e-02 at turn ends), k(specs)   3.07, k(kicks)   1.15, /C_A(P_specs) 0.192
+ROW | lattice cell DBA                             | Float64 | t=3 | specs   27 kicks   192 | turn-end scale: worst   16.35 ulps, k(specs)   3.15 | element scale: px   16.35 ulps (scale 4.552e-04 against 2.760e-04 at turn ends), k(specs)   3.15, k(kicks)   1.18, /C_A(P_specs) 0.197
+ROW | lattice cell DBA+sext                        | Float64 | t=1 | specs   10 kicks    76 | turn-end scale: worst   14.78 ulps, k(specs)   4.67 | element scale: x    11.94 ulps (scale 4.395e-04 against 4.395e-04 at turn ends), k(specs)   3.78, k(kicks)   1.37, /C_A(P_specs) 0.187
+ROW | lattice cell DBA+sext                        | Float64 | t=2 | specs   20 kicks   152 | turn-end scale: worst   14.78 ulps, k(specs)    3.3 | element scale: px   14.78 ulps (scale 4.675e-04 against 2.759e-04 at turn ends), k(specs)    3.3, k(kicks)    1.2, /C_A(P_specs) 0.207
+ROW | lattice cell DBA+sext                        | Float64 | t=3 | specs   30 kicks   228 | turn-end scale: worst   20.93 ulps, k(specs)   3.82 | element scale: px   20.93 ulps (scale 4.675e-04 against 2.759e-04 at turn ends), k(specs)   3.82, k(kicks)   1.39, /C_A(P_specs) 0.239
+ROW | lattice cell TBA                             | Float64 | t=1 | specs   13 kicks    90 | turn-end scale: worst   23.01 ulps, k(specs)   6.38 | element scale: y    11.36 ulps (scale 1.912e-04 against 1.912e-04 at turn ends), k(specs)   3.15, k(kicks)    1.2, /C_A(P_specs) 0.177
+ROW | lattice cell TBA                             | Float64 | t=2 | specs   26 kicks   180 | turn-end scale: worst   27.56 ulps, k(specs)   5.41 | element scale: y    27.56 ulps (scale 1.912e-04 against 1.912e-04 at turn ends), k(specs)   5.41, k(kicks)   2.05, /C_A(P_specs) 0.338
+ROW | lattice cell TBA                             | Float64 | t=3 | specs   39 kicks   270 | turn-end scale: worst   17.74 ulps, k(specs)   2.84 | element scale: y     17.5 ulps (scale 1.963e-04 against 1.963e-04 at turn ends), k(specs)    2.8, k(kicks)   1.07, /C_A(P_specs) 0.175
+ROW | lattice cell TBA+sext                        | Float64 | t=1 | specs   14 kicks   102 | turn-end scale: worst   23.07 ulps, k(specs)   6.17 | element scale: y    13.72 ulps (scale 1.912e-04 against 1.901e-04 at turn ends), k(specs)   3.67, k(kicks)   1.36, /C_A(P_specs) 0.214
+ROW | lattice cell TBA+sext                        | Float64 | t=2 | specs   28 kicks   204 | turn-end scale: worst   24.53 ulps, k(specs)   4.64 | element scale: y    24.53 ulps (scale 1.912e-04 against 1.901e-04 at turn ends), k(specs)   4.64, k(kicks)   1.72, /C_A(P_specs) 0.29
+ROW | lattice cell TBA+sext                        | Float64 | t=3 | specs   42 kicks   306 | turn-end scale: worst   22.75 ulps, k(specs)   3.51 | element scale: y    22.75 ulps (scale 1.961e-04 against 1.952e-04 at turn ends), k(specs)   3.51, k(kicks)    1.3, /C_A(P_specs) 0.219
+CHECK | case L 8 cells nst 8 order 4 | Float64 | element-by-element reference against the line run: DIFFERS
+ROW | case L 8 cells nst 8 order 4                 | Float64 | t=1 | specs   81 kicks  1185 | turn-end scale: worst 2.009e+11 ulps, k(specs) 2.23e+10 | element scale: z  2.009e+11 ulps (scale 2.112e-02 against 2.112e-02 at turn ends), k(specs) 2.23e+10, k(kicks) 5.84e+09, /C_A(P_specs) 1.4e+09
+ROW | case L 8 cells nst 8 order 4                 | Float64 | t=2 | specs  162 kicks  2370 | turn-end scale: worst 4.011e+11 ulps, k(specs) 3.15e+10 | element scale: z  4.011e+11 ulps (scale 3.120e-02 against 3.120e-02 at turn ends), k(specs) 3.15e+10, k(kicks) 8.24e+09, /C_A(P_specs) 1.97e+09
+ROW | case L 8 cells nst 8 order 4                 | Float64 | t=3 | specs  243 kicks  3555 | turn-end scale: worst 2.998e+11 ulps, k(specs) 1.92e+10 | element scale: z  2.998e+11 ulps (scale 4.263e-02 against 4.263e-02 at turn ends), k(specs) 1.92e+10, k(kicks) 5.03e+09, /C_A(P_specs) 1.2e+09
+ROW | case L 16 cells nst 1 order 2                | Float64 | t=1 | specs  161 kicks   161 | turn-end scale: worst 4.009e+11 ulps, k(specs) 3.16e+10 | element scale: z  4.009e+11 ulps (scale 3.043e-02 against 3.043e-02 at turn ends), k(specs) 3.16e+10, k(kicks) 3.16e+10, /C_A(P_specs) 1.97e+09
+ROW | case L 16 cells nst 1 order 2                | Float64 | t=2 | specs  322 kicks   322 | turn-end scale: worst 3.993e+11 ulps, k(specs) 2.23e+10 | element scale: z  3.993e+11 ulps (scale 5.119e-02 against 5.119e-02 at turn ends), k(specs) 2.23e+10, k(kicks) 2.23e+10, /C_A(P_specs) 1.39e+09
+ROW | case L 16 cells nst 1 order 2                | Float64 | t=3 | specs  483 kicks   483 | turn-end scale: worst 2.974e+11 ulps, k(specs) 1.35e+10 | element scale: z  2.974e+11 ulps (scale 7.213e-02 against 7.213e-02 at turn ends), k(specs) 1.35e+10, k(kicks) 1.35e+10, /C_A(P_specs) 8.46e+08
+ROW | case L 16 cells nst 1 order 4                | Float64 | t=1 | specs  161 kicks   353 | turn-end scale: worst 2.004e+11 ulps, k(specs) 1.58e+10 | element scale: z  2.004e+11 ulps (scale 3.129e-02 against 3.129e-02 at turn ends), k(specs) 1.58e+10, k(kicks) 1.07e+10, /C_A(P_specs) 9.87e+08
+ROW | case L 16 cells nst 1 order 4                | Float64 | t=2 | specs  322 kicks   706 | turn-end scale: worst 3.991e+11 ulps, k(specs) 2.22e+10 | element scale: z  3.991e+11 ulps (scale 5.251e-02 against 5.251e-02 at turn ends), k(specs) 2.22e+10, k(kicks) 1.5e+10, /C_A(P_specs) 1.39e+09
+ROW | case L 16 cells nst 1 order 4                | Float64 | t=3 | specs  483 kicks  1059 | turn-end scale: worst 2.973e+11 ulps, k(specs) 1.35e+10 | element scale: z  2.973e+11 ulps (scale 7.357e-02 against 7.357e-02 at turn ends), k(specs) 1.35e+10, k(kicks) 9.13e+09, /C_A(P_specs) 8.45e+08
+ROW | case L 16 cells nst 8 order 4                | Float64 | t=1 | specs  161 kicks  2369 | turn-end scale: worst 2.004e+11 ulps, k(specs) 1.58e+10 | element scale: z  2.004e+11 ulps (scale 3.126e-02 against 3.126e-02 at turn ends), k(specs) 1.58e+10, k(kicks) 4.12e+09, /C_A(P_specs) 9.87e+08
+ROW | case L 16 cells nst 8 order 4                | Float64 | t=2 | specs  322 kicks  4738 | turn-end scale: worst 3.991e+11 ulps, k(specs) 2.22e+10 | element scale: z  3.991e+11 ulps (scale 5.245e-02 against 5.245e-02 at turn ends), k(specs) 2.22e+10, k(kicks) 5.8e+09, /C_A(P_specs) 1.39e+09
+ROW | case L 16 cells nst 8 order 4                | Float64 | t=3 | specs  483 kicks  7107 | turn-end scale: worst 2.973e+11 ulps, k(specs) 1.35e+10 | element scale: z  2.973e+11 ulps (scale 7.350e-02 against 7.350e-02 at turn ends), k(specs) 1.35e+10, k(kicks) 3.53e+09, /C_A(P_specs) 8.45e+08
+CHECK | thin lens k1l 100 then a 1 cm drift (R1-1) | Float32 | element-by-element reference against the line run: bitwise
+ROW | thin lens k1l 100 then a 1 cm drift (R1-1)   | Float32 | t=1 | specs    2 kicks     2 | turn-end scale: worst   2.855 ulps, k(specs)   2.02 | element scale: x    2.855 ulps (scale 1.000e-04 against 1.000e-04 at turn ends), k(specs)   2.02, k(kicks)   2.02, /C_A(P_specs) 0.0446
+ROW | thin lens k1l 100 then a 1 cm drift (R1-1)   | Float32 | t=2 | specs    4 kicks     4 | turn-end scale: worst   3.567 ulps, k(specs)   1.78 | element scale: x    3.567 ulps (scale 1.000e-04 against 1.000e-04 at turn ends), k(specs)   1.78, k(kicks)   1.78, /C_A(P_specs) 0.0557
+ROW | thin lens k1l 100 then a 1 cm drift (R1-1)   | Float32 | t=3 | specs    6 kicks     6 | turn-end scale: worst    3.52 ulps, k(specs)   1.44 | element scale: x     3.52 ulps (scale 1.000e-04 against 1.000e-04 at turn ends), k(specs)   1.44, k(kicks)   1.44, /C_A(P_specs) 0.055
+CHECK | thin lens -100 with skew, then an exact +100 lens (R1-7) | Float32 | element-by-element reference against the line run: bitwise
+ROW | thin lens -100 with skew, then an exact +100 lens (R1-7) | Float32 | t=1 | specs    2 kicks     2 | turn-end scale: worst   494.6 ulps, k(specs)    350 | element scale: py  0.9661 ulps (scale 8.005e-03 against 2.500e-05 at turn ends), k(specs)  0.683, k(kicks)  0.683, /C_A(P_specs) 0.0151
+ROW | thin lens -100 with skew, then an exact +100 lens (R1-7) | Float32 | t=2 | specs    4 kicks     4 | turn-end scale: worst   369.6 ulps, k(specs)    185 | element scale: py   1.444 ulps (scale 8.005e-03 against 3.500e-05 at turn ends), k(specs)  0.722, k(kicks)  0.722, /C_A(P_specs) 0.0226
+ROW | thin lens -100 with skew, then an exact +100 lens (R1-7) | Float32 | t=3 | specs    6 kicks     6 | turn-end scale: worst   493.4 ulps, k(specs)    201 | element scale: px   1.927 ulps (scale 1.004e-02 against 4.399e-05 at turn ends), k(specs)  0.787, k(kicks)  0.787, /C_A(P_specs) 0.0301
+ROW | lattice cell FODO                            | Float32 | t=1 | specs    4 kicks    26 | turn-end scale: worst   17.62 ulps, k(specs)   8.81 | element scale: x    12.77 ulps (scale 1.000e-04 against 1.000e-04 at turn ends), k(specs)   6.39, k(kicks)    2.5, /C_A(P_specs) 0.2
+ROW | lattice cell FODO                            | Float32 | t=2 | specs    8 kicks    52 | turn-end scale: worst   13.42 ulps, k(specs)   4.75 | element scale: py   13.42 ulps (scale 5.531e-05 against 4.912e-05 at turn ends), k(specs)   4.75, k(kicks)   1.86, /C_A(P_specs) 0.21
+ROW | lattice cell FODO                            | Float32 | t=3 | specs   12 kicks    78 | turn-end scale: worst   13.88 ulps, k(specs)   4.01 | element scale: py   13.88 ulps (scale 5.531e-05 against 5.415e-05 at turn ends), k(specs)   4.01, k(kicks)   1.57, /C_A(P_specs) 0.217
+ROW | lattice cell FODO+sext                       | Float32 | t=1 | specs    5 kicks    38 | turn-end scale: worst   17.42 ulps, k(specs)   7.79 | element scale: x    13.94 ulps (scale 1.035e-04 against 1.035e-04 at turn ends), k(specs)   6.24, k(kicks)   2.26, /C_A(P_specs) 0.218
+ROW | lattice cell FODO+sext                       | Float32 | t=2 | specs   10 kicks    76 | turn-end scale: worst   14.61 ulps, k(specs)   4.62 | element scale: py   14.61 ulps (scale 5.531e-05 against 4.770e-05 at turn ends), k(specs)   4.62, k(kicks)   1.68, /C_A(P_specs) 0.228
+ROW | lattice cell FODO+sext                       | Float32 | t=3 | specs   15 kicks   114 | turn-end scale: worst   17.84 ulps, k(specs)   4.61 | element scale: py   17.84 ulps (scale 5.531e-05 against 4.889e-05 at turn ends), k(specs)   4.61, k(kicks)   1.67, /C_A(P_specs) 0.279
+CHECK | lattice cell DBA | Float32 | element-by-element reference against the line run: bitwise
+ROW | lattice cell DBA                             | Float32 | t=1 | specs    9 kicks    64 | turn-end scale: worst    21.1 ulps, k(specs)   7.03 | element scale: x    7.088 ulps (scale 3.849e-04 against 3.849e-04 at turn ends), k(specs)   2.36, k(kicks)  0.886, /C_A(P_specs) 0.111
+ROW | lattice cell DBA                             | Float32 | t=2 | specs   18 kicks   128 | turn-end scale: worst   15.83 ulps, k(specs)   3.73 | element scale: y    15.83 ulps (scale 1.306e-04 against 1.306e-04 at turn ends), k(specs)   3.73, k(kicks)    1.4, /C_A(P_specs) 0.233
+ROW | lattice cell DBA                             | Float32 | t=3 | specs   27 kicks   192 | turn-end scale: worst   20.87 ulps, k(specs)   4.02 | element scale: px   16.49 ulps (scale 4.552e-04 against 2.760e-04 at turn ends), k(specs)   3.17, k(kicks)   1.19, /C_A(P_specs) 0.198
+ROW | lattice cell DBA+sext                        | Float32 | t=1 | specs   10 kicks    76 | turn-end scale: worst   21.77 ulps, k(specs)   6.88 | element scale: y    8.331 ulps (scale 1.306e-04 against 1.290e-04 at turn ends), k(specs)   2.63, k(kicks)  0.956, /C_A(P_specs) 0.13
+ROW | lattice cell DBA+sext                        | Float32 | t=2 | specs   20 kicks   152 | turn-end scale: worst   17.95 ulps, k(specs)   4.01 | element scale: y    15.46 ulps (scale 1.306e-04 against 1.290e-04 at turn ends), k(specs)   3.46, k(kicks)   1.25, /C_A(P_specs) 0.216
+ROW | lattice cell DBA+sext                        | Float32 | t=3 | specs   30 kicks   228 | turn-end scale: worst   23.28 ulps, k(specs)   4.25 | element scale: px   23.28 ulps (scale 4.675e-04 against 2.759e-04 at turn ends), k(specs)   4.25, k(kicks)   1.54, /C_A(P_specs) 0.266
+
+[1679828] signal 15: Terminated
+in expression starting at /tmp/claude-octopus-sn/N/probes/line_scale.jl:99
+ws_queue_push at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/work-stealing-queue.h:54 [inlined]
+gc_ptr_queue_push at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:1604 [inlined]
+gc_try_claim_and_push at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:1684 [inlined]
+gc_mark_objarray at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:1835
+gc_mark_outrefs at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2424 [inlined]
+gc_mark_and_steal at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2565
+gc_mark_loop_parallel at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2720 [inlined]
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3630
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+gc_mark_and_steal at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2576
+gc_mark_loop_parallel at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2720 [inlined]
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3630
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__GI___lll_lock_wait at /lib64/libc.so.6 (unknown line)
+pthread_mutex_lock at /lib64/libc.so.6 (unknown line)
+uv_mutex_lock at /workspace/srcdir/libuv/src/unix/thread.c:352
+gc_should_mark at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2669
+gc_mark_loop_parallel at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2716 [inlined]
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3630
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+gc_count_work_in_queue at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2636 [inlined]
+gc_should_mark at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2678
+gc_mark_loop_parallel at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2716 [inlined]
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3630
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+gc_try_claim_and_push at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:1682 [inlined]
+gc_mark_objarray at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:1835
+gc_mark_chunk at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2014 [inlined]
+gc_mark_and_steal at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2559
+gc_mark_loop_parallel at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2720 [inlined]
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3630
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__GI___lll_lock_wait at /lib64/libc.so.6 (unknown line)
+pthread_mutex_lock at /lib64/libc.so.6 (unknown line)
+uv_mutex_lock at /workspace/srcdir/libuv/src/unix/thread.c:352
+gc_should_mark at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2669
+gc_mark_loop_parallel at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2716 [inlined]
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3630
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__GI___lll_lock_wait at /lib64/libc.so.6 (unknown line)
+pthread_mutex_lock at /lib64/libc.so.6 (unknown line)
+uv_mutex_lock at /workspace/srcdir/libuv/src/unix/thread.c:352
+gc_should_mark at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2669
+gc_mark_loop_parallel at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:2716 [inlined]
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3630
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+jl_alloc_genericmemory_unchecked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/genericmemory.c:41
+GenericMemory at ./boot.jl:588 [inlined]
+_ at ./mpfr.jl:157 [inlined]
+BigFloat at ./mpfr.jl:153
+- at ./mpfr.jl:621
+_bend_chord_excess at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:825 [inlined]
+_lattice_bend at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:934 [inlined]
+_body_step at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1935 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1946 [inlined]
+LatticeMagnet at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2478 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fc6d030f196) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+pop_lf_back_nosync at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.h:152 [inlined]
+gc_sweep_prescan at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:1166
+gc_sweep_wake_all_pages at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:1209
+gc_sweep_pool at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:1391 [inlined]
+_jl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3189
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3461
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+jl_alloc_genericmemory_unchecked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/genericmemory.c:41
+GenericMemory at ./boot.jl:588 [inlined]
+_ at ./mpfr.jl:157 [inlined]
+BigFloat at ./mpfr.jl:153
+* at ./mpfr.jl:578
+_lattice_bend at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:932 [inlined]
+_body_step at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1935 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1946 [inlined]
+LatticeMagnet at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2478 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fc6d030f196) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+jl_alloc_genericmemory_unchecked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/genericmemory.c:41
+GenericMemory at ./boot.jl:588 [inlined]
+_ at ./mpfr.jl:157 [inlined]
+BigFloat at ./mpfr.jl:153
+- at ./mpfr.jl:621
+_bend_chord_excess at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:825 [inlined]
+_lattice_bend at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:934 [inlined]
+_body_step at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1935 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1946 [inlined]
+LatticeMagnet at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2478 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fc6d030f196) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+jl_alloc_genericmemory_unchecked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/genericmemory.c:41
+GenericMemory at ./boot.jl:588 [inlined]
+_ at ./mpfr.jl:157 [inlined]
+BigFloat at ./mpfr.jl:153
+* at ./mpfr.jl:578
+_sin_over_divdiff at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:167 [inlined]
+_bend_chord_excess at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:842 [inlined]
+_lattice_bend at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:934 [inlined]
+_body_step at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1935 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1946 [inlined]
+LatticeMagnet at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2478 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fc6d030f196) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+ijl_gc_counted_realloc_with_old_size at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3789
+__gmpz_realloc2 at /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/../lib/julia/libgmp.so.10 (unknown line)
+mpfr_get_z_2exp at /workspace/srcdir/mpfr-4.2.2/src/get_z_2exp.c:71
+mpfr_atan at /workspace/srcdir/mpfr-4.2.2/src/atan.c:468
+mpfr_atan2 at /workspace/srcdir/mpfr-4.2.2/src/atan2.c:231
+atan at ./mpfr.jl:959
+_atan2 at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:292 [inlined]
+_bend_departure_angle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:728 [inlined]
+_bend_chord_excess at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:813 [inlined]
+_lattice_bend at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:934 [inlined]
+_body_step at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1935 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1946 [inlined]
+LatticeMagnet at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2478 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fc6d030f196) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+jl_alloc_genericmemory_unchecked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/genericmemory.c:41
+GenericMemory at ./boot.jl:588 [inlined]
+_ at ./mpfr.jl:157 [inlined]
+BigFloat at ./mpfr.jl:153
+* at ./mpfr.jl:578
+_fringe_dipole_exact at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1517 [inlined]
+_entrance at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1812 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1941 [inlined]
+LatticeMagnet at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2478 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fc6d030f196) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:725 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+jl_alloc_genericmemory_unchecked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/genericmemory.c:41
+GenericMemory at ./boot.jl:588 [inlined]
+_ at ./mpfr.jl:157 [inlined]
+BigFloat at ./mpfr.jl:153
+* at ./mpfr.jl:578
+_fringe_dipole_exact at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1528 [inlined]
+_exit at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1860 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1970 [inlined]
+LatticeMagnet at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2478 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fc6d030f196) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_safepoint_wait_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:268
+jl_safepoint_start_gc at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/safepoint.c:203
+ijl_gc_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3419
+maybe_collect at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:349 [inlined]
+ijl_gc_counted_realloc_with_old_size at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3789
+__gmpz_realloc2 at /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/../lib/julia/libgmp.so.10 (unknown line)
+mpfr_get_z_2exp at /workspace/srcdir/mpfr-4.2.2/src/get_z_2exp.c:71
+mpfr_atan at /workspace/srcdir/mpfr-4.2.2/src/atan.c:468
+atan at ./mpfr.jl:949
+_fringe_dipole_exact at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1525 [inlined]
+_entrance at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1812 [inlined]
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:1941 [inlined]
+LatticeMagnet at /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2478 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:1304 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:126
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fc6d030f196) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/scheduler.c:523
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+#wait#398 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+_wait at ./task.jl:312
+sync_end at ./task.jl:589
+macro expansion at ./task.jl:663 [inlined]
+#_run_logical_workers##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1622
+with at ./scopedvalues.jl:269
+_run_logical_workers at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1620
+_track_cpu_fused_admitted! at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:124 [inlined]
+#_track_admitted!#2096 at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:112 [inlined]
+_track_admitted! at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:107 [inlined]
+track! at /cfs/ad/dxu/Library/Julia/Octopus/src/track/phase6d_track.jl:102 [inlined]
+_execute_fast_tracking_turns! at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:2901
+#_execute_tracking_task!#2458 at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:2416
+_execute_tracking_task! at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:2392 [inlined]
+#2448 at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1986 [inlined]
+with at ./scopedvalues.jl:269
+#2446 at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1985
+with at ./scopedvalues.jl:269
+unknown function (ip: 0x7fc6d02f3c46) at (unknown file)
+_with_shards at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1175
+_with_shard at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:1183 [inlined]
+#2444 at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1978 [inlined]
+#_with_resolved_policy##0 at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:203 [inlined]
+with at ./scopedvalues.jl:269
+_with_resolved_policy at /cfs/ad/dxu/Library/Julia/Octopus/src/policies/Policies.jl:202
+unknown function (ip: 0x7fc6d02ec616) at (unknown file)
+#_execute_tracking_window!#2438 at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1956
+_execute_tracking_window! at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1906 [inlined]
+#_execute_tracking_with_cleanup!#2437 at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1885
+_execute_tracking_with_cleanup! at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1871 [inlined]
+#execute!#2428 at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1802
+execute! at /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/Tasks.jl:1796 [inlined]
+#series##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/validation/rounding_triage.jl:312 [inlined]
+series at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/validation/rounding_triage.jl:315
+unknown function (ip: 0x7fc6d02d56b2) at (unknown file)
+#run_line#112 at /tmp/claude-octopus-sn/N/probes/line_scale.jl:66
+run_line at /tmp/claude-octopus-sn/N/probes/line_scale.jl:54
+unknown function (ip: 0x7fc68c420302) at (unknown file)
+top-level scope at /tmp/claude-octopus-sn/N/probes/line_scale.jl:106
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1024
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:975
+ijl_toplevel_eval at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1047
+ijl_toplevel_eval_in at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1092
+eval at ./boot.jl:489
+include_string at ./loading.jl:2870
+_include at ./loading.jl:2930
+include at ./Base.jl:306
+exec_options at ./client.jl:317
+_start at ./client.jl:550
+jfptr__start_38203.1 at /cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+true_main at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/jlapi.c:971
+jl_repl_entrypoint at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/jlapi.c:1139
+main at julia (unknown line)
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+unknown function (ip: 0x4010b8) at julia
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 2667271142 (Pool: 2667268304; Big: 2838); GC: 500

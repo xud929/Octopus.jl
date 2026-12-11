@@ -1,0 +1,18 @@
+# cmd: (cd worktree) numactl --physcpubind=48-55 --membind=1 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m4_case_l.jl
+# env: M_TAG=m4_smoke M_CELLS=4 M_N=200
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:00:36
+M4: case L at cells [4], turns [1, 3, 10, 20], N = 200, threads 8, precisions (Float64, Float32)
+check: the 8-cell build against _cuda_split_point_lines(Float64) case L, 64 particles, 3 turns: bitwise
+check: the 8-cell build against _cuda_split_point_lines(Float32) case L, 64 particles, 3 turns: bitwise
+ROW | Float64 | cells 4 | elements 41 | turns 1 | passes 41 | alive 200/200/200 | cpu x=9.734 px=8.819 y=35.77 py=12.47 z=8.76 pz=1.454 | gpu x=9.734 px=8.123 y=29.25 py=14.61 z=8.76 pz=1.454 | cc x=7 px=6 y=33 py=10 z=2 pz=0 | envT x=11 px=15 y=22 py=10 z=3 pz=1 | envX x=1.628 px=1.632 y=1.987 py=0.8957 z=1.306 pz=1.001 | C_A max(envX,1) worst-coord 127
+ROW | Float64 | cells 4 | elements 41 | turns 3 | passes 123 | alive 200/200/200 | cpu x=84.56 px=248.5 y=34.92 py=16.56 z=12.04 pz=3.206 | gpu x=103.9 px=297.1 y=34.42 py=17.56 z=10.04 pz=3.206 | cc x=101 px=295 y=18 py=13 z=4 pz=0.25 | envT x=95 px=344 y=23 py=15 z=5.5 pz=1 | envX x=2.444 px=1.944 y=0.6612 py=1.317 z=2.515 pz=0.9992 | C_A max(envX,1) worst-coord 161
+ROW | Float64 | cells 4 | elements 41 | turns 10 | passes 410 | alive 200/200/200 | cpu x=312.7 px=269.3 y=90.05 py=41.65 z=11.84 pz=8.771 | gpu x=367.9 px=282.7 y=101.7 py=44.52 z=13.84 pz=8.771 | cc x=374 px=255 y=72 py=28 z=4 pz=1 | envT x=493 px=396 y=130 py=34 z=5 pz=3 | envX x=4.37 px=1.131 y=2.228 py=0.9566 z=1.737 pz=1.918 | C_A max(envX,1) worst-coord 280
+ROW | Float64 | cells 4 | elements 41 | turns 20 | passes 820 | alive 200/200/200 | cpu x=125.3 px=372.6 y=95.58 py=77.28 z=20.23 pz=15.04 | gpu x=143.2 px=469.3 y=110.6 py=72.17 z=20.23 pz=14.3 | cc x=163 px=587 y=55 py=48 z=7 pz=3 | envT x=120 px=438 y=79 py=61 z=6 pz=3 | envX x=3.123 px=5.418 y=1.117 py=1.252 z=1.604 pz=1.79 | C_A max(envX,1) worst-coord 347
+TIME | Float64 | cells 4 | t_cpu 2.13 t_gpu 20.89 t_ref 16.6 t_envT 0.15 t_envX 7.7 total 50.8 s
+ROW | Float32 | cells 4 | elements 41 | turns 1 | passes 41 | alive 200/200/200 | cpu x=11.1 px=8.249 y=30.58 py=11.66 z=7.406 pz=1.197 | gpu x=13.46 px=7.846 y=26.34 py=12.12 z=7.93 pz=1.197 | cc x=8 px=8 y=17 py=7.5 z=2 pz=1 | envT x=11 px=12 y=25 py=9 z=3 pz=1 | envX x=1.628 px=1.632 y=1.987 py=0.8957 z=1.306 pz=1.001 | C_A max(envX,1) worst-coord 127
+ROW | Float32 | cells 4 | elements 41 | turns 3 | passes 123 | alive 200/200/200 | cpu x=132.3 px=312.3 y=28 py=13.38 z=19.47 pz=2.797 | gpu x=140.3 px=277.2 y=29.5 py=13.46 z=18.47 pz=2.797 | cc x=96 px=319 y=19.5 py=12 z=4 pz=1 | envT x=99 px=318 y=23.5 py=16 z=6 pz=1 | envX x=2.444 px=1.944 y=0.6612 py=1.317 z=2.515 pz=0.9992 | C_A max(envX,1) worst-coord 161
+ROW | Float32 | cells 4 | elements 41 | turns 10 | passes 410 | alive 200/200/200 | cpu x=385.1 px=244.1 y=114 py=48.89 z=15.86 pz=10.3 | gpu x=296.1 px=246.1 y=96.08 py=34.28 z=16.36 pz=10.3 | cc x=331 px=197 y=93 py=42 z=6 pz=2 | envT x=339 px=250 y=77 py=37 z=10 pz=2 | envX x=4.37 px=1.131 y=2.228 py=0.9566 z=1.737 pz=1.918 | C_A max(envX,1) worst-coord 280
+ROW | Float32 | cells 4 | elements 41 | turns 20 | passes 820 | alive 200/200/200 | cpu x=214 px=562.4 y=113.6 py=60.25 z=29.29 pz=10.91 | gpu x=203.9 px=554.4 y=72.37 py=54.17 z=31.29 pz=10.48 | cc x=167 px=456.2 y=90 py=61 z=8 pz=2 | envT x=124 px=394 y=69 py=44 z=10 pz=3 | envX x=3.123 px=5.418 y=1.117 py=1.252 z=1.604 pz=1.79 | C_A max(envX,1) worst-coord 347
+TIME | Float32 | cells 4 | t_cpu 2.48 t_gpu 15.52 t_ref 1.1 t_envT 0.12 t_envX 7.3 total 28.5 s
+M4 DONE
+# exit 0 ; end 2026-12-11 01:03:15

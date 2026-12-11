@@ -1,0 +1,24 @@
+# cmd: (cd worktree) numactl --physcpubind=56-63 --membind=1 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m3_runtime_rows.jl
+# env: M_N=2000
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:14:40
+== (1) what a Float32 row's 256-bit reference carries ==
+drift L = 0.35: stored params of the Float32 instance Dict{Symbol, Any}(:L => 0.35, :numeric_type => Float32); compiled Float32 L = 0.35 (0.3499999940395355224609375); compiled BigFloat-of-Float32 L = 0.34999999999999997779553950749686919152736663818359375; their relative difference -1.7029898443813148e-8
+  rf thick field strength: Float32 4.3636617e-5, BigFloat build of the Float32 instance 4.363661762515765e-5, relative -9.914260203565412e-9
+  rf thick field k: Float32 8.400147, BigFloat build of the Float32 instance 8.400146847982342, relative 7.024484052263452e-8
+  rf thick field phase: Float32 0.3, BigFloat build of the Float32 instance 0.3, relative 3.973642988726785e-8
+  rf thick field L: Float32 0.5, BigFloat build of the Float32 instance 0.5, relative 0.0
+  rf thick field beta0: Float32 0.99999416, BigFloat build of the Float32 instance 0.9999941794573495, relative -2.071265802185075e-8
+  rf thick field gamma0: Float32 293.09195, BigFloat build of the Float32 instance 293.091953920384, relative -1.520851504070979e-8
+  rf thick field ds_turn: Float32 NaN, BigFloat build of the Float32 instance NaN, relative NaN
+
+== (2) the runtime rows with a 256-bit builder ==
+ROW | rf bare, zero voltage, thick | Float64 | t=3 | bound=8 | the builder reproduces the row: bitwise | cpu 3.21 y | gpu 3.21 y | cc 0 x | envT 7 y | envX 1.19 y | C_A max(envX,1) 76 | ref: 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.2e-77) | non-BigFloat leaves of the 256-bit op: none
+ROW | rf bare, zero voltage, thick | Float32 | t=3 | bound=4 | the builder reproduces the row: bitwise | cpu 3.16 y | gpu 3.16 y | cc 0 x | envT 7 y | envX 1.19 y | C_A max(envX,1) 76 | ref: 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.9e-77) | non-BigFloat leaves of the 256-bit op: none
+ROW | rf bare, zero voltage, thin | Float64 | t=3 | bound=0 | the builder reproduces the row: bitwise | cpu 0 x | gpu 0 x | cc 0 x | envT 1 x | envX 1 x | C_A max(envX,1) 64 | ref: 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | non-BigFloat leaves of the 256-bit op: none
+ROW | rf bare, zero voltage, thin | Float32 | t=3 | bound=0 | the builder reproduces the row: bitwise | cpu 0 x | gpu 0 x | cc 0 x | envT 1 x | envX 1 x | C_A max(envX,1) 64 | ref: 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 0) | non-BigFloat leaves of the 256-bit op: none
+ROW | rf surveyed, zero voltage, thick | Float64 | t=3 | bound=16 | the builder reproduces the row: bitwise | cpu 4.94 z | gpu 4.94 z | cc 3 z | envT 7 y | envX 1.82 z | C_A max(envX,1) 117 | ref: 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.5e-77) | non-BigFloat leaves of the 256-bit op: none
+ROW | rf surveyed, zero voltage, thick | Float32 | t=3 | bound=16 | the builder reproduces the row: bitwise | cpu 3.92 z | gpu 3.92 z | cc 3 z | envT 7 y | envX 1.82 z | C_A max(envX,1) 117 | ref: 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.6e-77) | non-BigFloat leaves of the 256-bit op: none
+ROW | rf surveyed, zero voltage, thin | Float64 | t=3 | bound=16 | the builder reproduces the row: bitwise | cpu 3.53 z | gpu 3.46 z | cc 3 z | envT 4 z | envX 1.82 z | C_A max(envX,1) 117 | ref: 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.3e-77) | non-BigFloat leaves of the 256-bit op: none
+ROW | rf surveyed, zero voltage, thin | Float32 | t=3 | bound=16 | the builder reproduces the row: bitwise | cpu 3.83 z | gpu 3.75 z | cc 3 z | envT 4 z | envX 1.82 z | C_A max(envX,1) 117 | ref: 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.9e-77) | non-BigFloat leaves of the 256-bit op: none
+M3 runtime rows DONE
+# exit 0 ; end 2026-12-11 01:18:08

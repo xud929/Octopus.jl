@@ -1,0 +1,9 @@
+# cmd: jl-R --project=<repo> probes/r2_ops_of_specs.jl ; tree 634d7d3
+sextupole at x_offset 1 cm (R1-8): 1 runtime entr(y/ies); physics line 1 op(s): MisalignedElement
+marker y_pitch 1 mrad: 1 runtime entr(y/ies); physics line 1 op(s): MisalignedElement
+sbend quarter turn: 1 runtime entr(y/ies); physics line 1 op(s): LatticeMagnet
+pitched sextupole at x_offset 1 cm: 1 runtime entr(y/ies); physics line 1 op(s): MisalignedElement
+quad tilt: 1 runtime entr(y/ies); physics line 1 op(s): MisalignedElement
+sbend fringe ref_tilt: 1 runtime entr(y/ies); physics line 1 op(s): RefTilted
+strong beam 3 slices: 1 runtime entr(y/ies); physics line 1 op(s): GaussianStrongBeam
+# exit 0

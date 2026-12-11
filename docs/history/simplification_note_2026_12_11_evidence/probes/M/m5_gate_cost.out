@@ -1,0 +1,1020 @@
+# cmd: (cd worktree) numactl --physcpubind=0-3 --membind=0 jl-M --project=. --threads=4 /tmp/claude-octopus-sn/M/probes/m5_gate_cost.jl
+# env: M_TAG=m5_gate_cost
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:18:22
+M5: 229 instances (kind 35, regime 194), threads 4, gpu true
+DONE | aperture                                                               | Float64 | ct 3
+DONE | aperture                                                               | Float32 | ct 3
+DONE | chromaticity_kick                                                      | Float64 | ct 3
+DONE | chromaticity_kick                                                      | Float32 | ct 3
+DONE | corrector                                                              | Float64 | ct 3
+DONE | corrector                                                              | Float32 | ct 3
+DONE | crab_cavity                                                            | Float64 | ct 3
+DONE | crab_cavity                                                            | Float32 | ct 3
+DONE | crab_dispersion                                                        | Float64 | ct 3
+DONE | crab_dispersion                                                        | Float32 | ct 3
+DONE | drift                                                                  | Float64 | ct 3
+DONE | drift                                                                  | Float32 | ct 3
+DONE | gaussian_strong_beam                                                   | Float64 | ct 3
+DONE | gaussian_strong_beam                                                   | Float32 | ct 3
+DONE | hkicker                                                                | Float64 | ct 3
+DONE | hkicker                                                                | Float32 | ct 3
+DONE | kicker                                                                 | Float64 | ct 3
+DONE | kicker                                                                 | Float32 | ct 3
+DONE | line                                                                   | Float64 | ct 3
+DONE | line                                                                   | Float32 | ct 3
+DONE | linear6d                                                               | Float64 | ct 3
+DONE | linear6d                                                               | Float32 | ct 3
+DONE | lorentz_boost                                                          | Float64 | ct 3
+DONE | lorentz_boost                                                          | Float32 | ct 3
+DONE | lumped_radiation                                                       | Float64 | ct 3
+DONE | lumped_radiation                                                       | Float32 | ct 3
+DONE | marker                                                                 | Float64 | ct 3
+DONE | marker                                                                 | Float32 | ct 3
+DONE | momentum_dispersion                                                    | Float64 | ct 3
+DONE | momentum_dispersion                                                    | Float32 | ct 3
+DONE | multipole                                                              | Float64 | ct 3
+DONE | multipole                                                              | Float32 | ct 3
+DONE | octupole                                                               | Float64 | ct 3
+DONE | octupole                                                               | Float32 | ct 3
+DONE | patch                                                                  | Float64 | ct 3
+DONE | patch                                                                  | Float32 | ct 3
+DONE | phase_space_reset                                                      | Float64 | ct 3
+DONE | phase_space_reset                                                      | Float32 | ct 3
+DONE | quadrupole                                                             | Float64 | ct 3
+DONE | quadrupole                                                             | Float32 | ct 3
+DONE | rev_lorentz_boost                                                      | Float64 | ct 3
+DONE | rev_lorentz_boost                                                      | Float32 | ct 3
+DONE | rf_cavity                                                              | Float64 | ct 3
+DONE | rf_cavity                                                              | Float32 | ct 3
+DONE | sbend                                                                  | Float64 | ct 3
+DONE | sbend                                                                  | Float32 | ct 3
+DONE | sextupole                                                              | Float64 | ct 3
+DONE | sextupole                                                              | Float32 | ct 3
+DONE | solenoid                                                               | Float64 | ct 3
+DONE | solenoid                                                               | Float32 | ct 3
+DONE | thin_accelerating_cavity                                               | Float64 | ct 1
+DONE | thin_accelerating_cavity                                               | Float32 | ct 1
+DONE | thin_crab_cavity                                                       | Float64 | ct 3
+DONE | thin_crab_cavity                                                       | Float32 | ct 3
+DONE | thin_dipole                                                            | Float64 | ct 3
+DONE | thin_dipole                                                            | Float32 | ct 3
+DONE | thin_multipole                                                         | Float64 | ct 3
+DONE | thin_multipole                                                         | Float32 | ct 3
+DONE | thin_quadrupole                                                        | Float64 | ct 3
+DONE | thin_quadrupole                                                        | Float32 | ct 3
+DONE | thin_rf_cavity                                                         | Float64 | ct 3
+DONE | thin_rf_cavity                                                         | Float32 | ct 3
+DONE | thin_sextupole                                                         | Float64 | ct 3
+DONE | thin_sextupole                                                         | Float32 | ct 3
+DONE | thin_strong_beam                                                       | Float64 | ct 3
+DONE | thin_strong_beam                                                       | Float32 | ct 3
+DONE | vkicker                                                                | Float64 | ct 3
+DONE | vkicker                                                                | Float32 | ct 3
+DONE | xy_coupling                                                            | Float64 | ct 3
+DONE | xy_coupling                                                            | Float32 | ct 3
+DONE | drift L=0.35                                                           | Float64 | ct 3
+DONE | drift L=0.35                                                           | Float32 | ct 3
+DONE | drift L=100                                                            | Float64 | ct 3
+DONE | drift L=100                                                            | Float32 | ct 3
+DONE | drift curved                                                           | Float64 | ct 3
+DONE | drift curved                                                           | Float32 | ct 3
+DONE | quad fringe+offset                                                     | Float64 | ct 3
+DONE | quad fringe+offset                                                     | Float32 | ct 3
+DONE | sext tilt                                                              | Float64 | ct 3
+DONE | sext tilt                                                              | Float32 | ct 3
+DONE | sbend fringe ref_tilt                                                  | Float64 | ct 3
+DONE | sbend fringe ref_tilt                                                  | Float32 | ct 3
+DONE | sbend pole faces 0.1                                                   | Float64 | ct 3
+DONE | sbend pole faces 0.1                                                   | Float32 | ct 3
+DONE | sbend quarter turn (F-162)                                             | Float64 | ct 3
+DONE | sbend quarter turn (F-162)                                             | Float32 | ct 3
+DONE | quad pole face, no dipole (F-162)                                      | Float64 | ct 3
+DONE | quad pole face, no dipole (F-162)                                      | Float32 | ct 3
+DONE | quad pole face with dipole                                             | Float64 | ct 3
+DONE | quad pole face with dipole                                             | Float32 | ct 3
+DONE | quad pole face, dipole 1e-9 (R1-4)                                     | Float64 | ct 3
+DONE | quad pole face, dipole 1e-9 (R1-4)                                     | Float32 | ct 3
+DONE | quad pole faces 0.5, every fringe                                      | Float64 | ct 3
+DONE | quad pole faces 0.5, every fringe                                      | Float32 | ct 3
+DONE | quad pole faces at the 0.1 rad edge, every fringe, soft edge           | Float64 | ct 3
+DONE | quad pole faces at the 0.1 rad edge, every fringe, soft edge           | Float32 | ct 3
+DONE | quad pole faces 0.49/0.45, every fringe, soft edge                     | Float64 | ct 3
+DONE | quad pole faces 0.49/0.45, every fringe, soft edge                     | Float32 | ct 3
+DONE | skew quad pole faces 0.3, every fringe, soft edge                      | Float64 | ct 3
+DONE | skew quad pole faces 0.3, every fringe, soft edge                      | Float32 | ct 3
+DONE | quad pole faces at the 0.5 rad edge, every fringe, soft edge           | Float64 | ct 3
+DONE | quad pole faces at the 0.5 rad edge, every fringe, soft edge           | Float32 | ct 3
+DONE | sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge       | Float64 | ct 3
+DONE | sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge       | Float32 | ct 3
+DONE | sbend k1 pole faces 0.1, every fringe, soft edge                       | Float64 | ct 3
+DONE | sbend k1 pole faces 0.1, every fringe, soft edge                       | Float32 | ct 3
+DONE | sbend stepped, 0.75 rad per body step (R1-3)                           | Float64 | ct 3
+DONE | sbend stepped, 0.75 rad per body step (R1-3)                           | Float32 | ct 3
+DONE | sbend, SAD fringe                                                      | Float64 | ct 3
+DONE | sbend, SAD fringe                                                      | Float32 | ct 3
+DONE | sbend, SAD fringe, pole faces 0.1, every fringe                        | Float64 | ct 3
+DONE | sbend, SAD fringe, pole faces 0.1, every fringe                        | Float32 | ct 3
+DONE | quad with a dipole, SAD fringe                                         | Float64 | ct 3
+DONE | quad with a dipole, SAD fringe                                         | Float32 | ct 3
+DONE | sbend, SAD fringe with a soft edge                                     | Float64 | ct 3
+DONE | sbend, SAD fringe with a soft edge                                     | Float32 | ct 3
+DONE | sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe       | Float64 | ct 3
+DONE | sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe       | Float32 | ct 3
+DONE | quad with a dipole, SAD fringe with a soft edge                        | Float64 | ct 3
+DONE | quad with a dipole, SAD fringe with a soft edge                        | Float32 | ct 3
+DONE | sbend, SAD soft edge at its smallest measured extent                   | Float64 | ct 3
+DONE | sbend, SAD soft edge at its smallest measured extent                   | Float32 | ct 3
+DONE | sbend, SAD soft edge below its smallest measured extent                | Float64 | ct 3
+DONE | sbend, SAD soft edge below its smallest measured extent                | Float32 | ct 3
+DONE | sbend, SAD soft edge at its largest measured extent                    | Float64 | ct 3
+DONE | sbend, SAD soft edge at its largest measured extent                    | Float32 | ct 3
+DONE | sbend, SAD soft edge beyond its largest measured extent                | Float64 | ct 3
+DONE | sbend, SAD soft edge beyond its largest measured extent                | Float32 | ct 3
+DONE | sbend quarter turn with pole faces                                     | Float64 | ct 3
+DONE | sbend quarter turn with pole faces                                     | Float32 | ct 3
+DONE | curved drift, 0.5 rad per pass                                         | Float64 | ct 3
+DONE | curved drift, 0.5 rad per pass                                         | Float32 | ct 3
+DONE | sbend at the 1.2 rad per pass edge                                     | Float64 | ct 3
+DONE | sbend at the 1.2 rad per pass edge                                     | Float32 | ct 3
+DONE | sbend beyond the 1.2 rad per pass edge                                 | Float64 | ct 3
+DONE | sbend beyond the 1.2 rad per pass edge                                 | Float32 | ct 3
+DONE | sbend just under the quarter-turn edge                                 | Float64 | ct 3
+DONE | sbend just under the quarter-turn edge                                 | Float32 | ct 3
+DONE | sbend at the quarter-turn edge                                         | Float64 | ct 3
+DONE | sbend at the quarter-turn edge                                         | Float32 | ct 3
+DONE | sbend at the half-turn edge                                            | Float64 | ct 3
+DONE | sbend at the half-turn edge                                            | Float32 | ct 3
+DONE | sbend beyond the half-turn edge                                        | Float64 | ct 3
+DONE | sbend beyond the half-turn edge                                        | Float32 | ct 3
+DONE | sbend fringes, faces at the 0.1 rad edge                               | Float64 | ct 3
+DONE | sbend fringes, faces at the 0.1 rad edge                               | Float32 | ct 3
+DONE | sbend fringes, faces beyond the 0.1 rad edge                           | Float64 | ct 3
+DONE | sbend fringes, faces beyond the 0.1 rad edge                           | Float32 | ct 3
+DONE | sbend fringes, faces at the 0.5 rad edge                               | Float64 | ct 3
+DONE | sbend fringes, faces at the 0.5 rad edge                               | Float32 | ct 3
+DONE | sbend fringes, faces beyond the 0.5 rad edge                           | Float64 | ct 3
+DONE | sbend fringes, faces beyond the 0.5 rad edge                           | Float32 | ct 3
+DONE | drift, both pole faces at 0.1 rad (the pair left out)                  | Float64 | ct 3
+DONE | drift, both pole faces at 0.1 rad (the pair left out)                  | Float32 | ct 3
+DONE | bend of angle 1e-9, pole faces at the 0.1 rad edge                     | Float64 | ct 3
+DONE | bend of angle 1e-9, pole faces at the 0.1 rad edge                     | Float32 | ct 3
+DONE | drift, an entry pole face at 0.5 rad (the pair left out)               | Float64 | ct 3
+DONE | drift, an entry pole face at 0.5 rad (the pair left out)               | Float32 | ct 3
+DONE | bend of angle 1e-9, pole faces at the 0.5 rad edge                     | Float64 | ct 3
+DONE | bend of angle 1e-9, pole faces at the 0.5 rad edge                     | Float32 | ct 3
+DONE | bend of angle 1e-9, a pole face beyond the 0.5 rad edge                | Float64 | ct 3
+DONE | bend of angle 1e-9, a pole face beyond the 0.5 rad edge                | Float32 | ct 3
+DONE | drift-kick body, faces 0.05 and fint (the triage's instance)           | Float64 | ct 3
+DONE | drift-kick body, faces 0.05 and fint (the triage's instance)           | Float32 | ct 3
+DONE | drift-kick body                                                        | Float64 | ct 3
+DONE | drift-kick body                                                        | Float32 | ct 3
+DONE | drift-kick body, 0.00125 rad per body step                             | Float64 | ct 3
+DONE | drift-kick body, 0.00125 rad per body step                             | Float32 | ct 3
+DONE | drift-kick body, 0.5 rad per body step                                 | Float64 | ct 3
+DONE | drift-kick body, 0.5 rad per body step                                 | Float32 | ct 3
+DONE | drift-kick body, integrator order 4                                    | Float64 | ct 3
+DONE | drift-kick body, integrator order 4                                    | Float32 | ct 3
+DONE | drift-kick combined-function body                                      | Float64 | ct 3
+DONE | drift-kick combined-function body                                      | Float32 | ct 3
+DONE | curved multipole, K0 at h/2 (the drift-kick body)                      | Float64 | ct 3
+DONE | curved multipole, K0 at h/2 (the drift-kick body)                      | Float32 | ct 3
+DONE | curved multipole, K0 under h/2 (the plain body)                        | Float64 | ct 3
+DONE | curved multipole, K0 under h/2 (the plain body)                        | Float32 | ct 3
+DONE | sbend angle 1e-5, no pole faces                                        | Float64 | ct 3
+DONE | sbend angle 1e-5, no pole faces                                        | Float32 | ct 3
+DONE | sbend angle 1e-7, no pole faces                                        | Float64 | ct 3
+DONE | sbend angle 1e-7, no pole faces                                        | Float32 | ct 3
+DONE | sbend angle 1e-9, no pole faces                                        | Float64 | ct 3
+DONE | sbend angle 1e-9, no pole faces                                        | Float32 | ct 3
+DONE | straight-frame bend b0 2e-9                                            | Float64 | ct 3
+DONE | straight-frame bend b0 2e-9                                            | Float32 | ct 3
+DONE | weak curved frame h 2e-5, b0 1.1e-5 (departure form)                   | Float64 | ct 3
+DONE | weak curved frame h 2e-5, b0 1.1e-5 (departure form)                   | Float32 | ct 3
+DONE | weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)                   | Float64 | ct 3
+DONE | weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)                   | Float32 | ct 3
+DONE | straight quadrupole with b0 0.01, order 4 (the chord form)             | Float64 | ct 3
+DONE | straight quadrupole with b0 0.01, order 4 (the chord form)             | Float32 | ct 3
+DONE | straight sextupole with b0 -0.02, order 4 (the chord form)             | Float64 | ct 3
+DONE | straight sextupole with b0 -0.02, order 4 (the chord form)             | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)                | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)                | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad  | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad  | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth with a sextupole k2 5                | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth with a sextupole k2 5                | Float32 | ct 3
+DONE | drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step | Float64 | ct 3
+DONE | drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step | Float32 | ct 3
+DONE | drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body  | Float64 | ct 3
+DONE | drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body  | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 0.3, nst 3                       | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 0.3, nst 3                       | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pas | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pas | Float32 | ct 3
+DONE | drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 | Float64 | ct 3
+DONE | drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 | Float32 | ct 3
+DONE | drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass  | Float64 | ct 3
+DONE | drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass  | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, its design term at the 0.25 rad per | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, its design term at the 0.25 rad per | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, its step focusing at the edge 1     | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, its step focusing at the edge 1     | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 | Float32 | ct 3
+DONE | drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)     | Float64 | ct 3
+DONE | drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)     | Float32 | ct 3
+DONE | drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001  | Float64 | ct 3
+DONE | drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001  | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001  | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001  | Float32 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0. | Float64 | ct 3
+DONE | drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0. | Float32 | ct 3
+DONE | drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge  | Float64 | ct 3
+DONE | drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge  | Float32 | ct 3
+DONE | drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass e | Float64 | ct 3
+DONE | drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass e | Float32 | ct 3
+DONE | drift-kick pure dipole at order 2 at the 0.05 rad per body step edge   | Float64 | ct 3
+DONE | drift-kick pure dipole at order 2 at the 0.05 rad per body step edge   | Float32 | ct 3
+DONE | drift-kick pure dipole at order 2 beyond the 0.05 rad per body step ed | Float64 | ct 3
+DONE | drift-kick pure dipole at order 2 beyond the 0.05 rad per body step ed | Float32 | ct 3
+DONE | drift-kick body at order 2, its design term at the 0.25 rad per step e | Float64 | ct 3
+DONE | drift-kick body at order 2, its design term at the 0.25 rad per step e | Float32 | ct 3
+DONE | drift-kick body at order 2, its step focusing at the edge 1            | Float64 | ct 3
+DONE | drift-kick body at order 2, its step focusing at the edge 1            | Float32 | ct 3
+DONE | drift-kick body at order 2, its on-axis particle at the 0.4 survival e | Float64 | ct 3
+DONE | drift-kick body at order 2, its on-axis particle at the 0.4 survival e | Float32 | ct 3
+DONE | drift-kick body at order 2, its on-axis particle beyond the 0.4 surviv | Float64 | ct 3
+DONE | drift-kick body at order 2, its on-axis particle beyond the 0.4 surviv | Float32 | ct 3
+DONE | solenoid kn                                                            | Float64 | ct 3
+DONE | solenoid kn                                                            | Float32 | ct 3
+DONE | solenoid kn, 1.1 rad per body step                                     | Float64 | ct 3
+DONE | solenoid kn, 1.1 rad per body step                                     | Float32 | ct 3
+DONE | solenoid at the 3.14 rad per step edge                                 | Float64 | ct 3
+DONE | solenoid at the 3.14 rad per step edge                                 | Float32 | ct 3
+DONE | solenoid beyond the 3.14 rad per step edge                             | Float64 | ct 3
+DONE | solenoid beyond the 3.14 rad per step edge                             | Float32 | ct 3
+DONE | thin skew+normal quad                                                  | Float64 | ct 3
+DONE | thin skew+normal quad                                                  | Float32 | ct 3
+DONE | rf thick                                                               | Float64 | ct 3
+DONE | rf thick                                                               | Float32 | ct 3
+DONE | rf zero voltage, thin                                                  | Float64 | ct 3
+DONE | rf zero voltage, thin                                                  | Float32 | ct 3
+DONE | rf zero voltage, thick                                                 | Float64 | ct 3
+DONE | rf zero voltage, thick                                                 | Float32 | ct 3
+DONE | rf bare, zero voltage, thin                                            | Float64 | ct 3
+DONE | rf bare, zero voltage, thin                                            | Float32 | ct 3
+DONE | rf bare, zero voltage, thick                                           | Float64 | ct 3
+DONE | rf bare, zero voltage, thick                                           | Float32 | ct 3
+DONE | rf surveyed, zero voltage, thin                                        | Float64 | ct 3
+DONE | rf surveyed, zero voltage, thin                                        | Float32 | ct 3
+DONE | rf surveyed, zero voltage, thick                                       | Float64 | ct 3
+DONE | rf surveyed, zero voltage, thick                                       | Float32 | ct 3
+DONE | rf modulated                                                           | Float64 | ct 3
+DONE | rf modulated                                                           | Float32 | ct 3
+DONE | crab modulated                                                         | Float64 | ct 3
+DONE | crab modulated                                                         | Float32 | ct 3
+DONE | thin crab at the harmonic edge                                         | Float64 | ct 3
+DONE | thin crab at the harmonic edge                                         | Float32 | ct 3
+DONE | thin crab beyond the harmonic edge                                     | Float64 | ct 3
+DONE | thin crab beyond the harmonic edge                                     | Float32 | ct 3
+DONE | thin crab at the strength edge                                         | Float64 | ct 3
+DONE | thin crab at the strength edge                                         | Float32 | ct 3
+DONE | thin crab beyond the strength edge                                     | Float64 | ct 3
+DONE | thin crab beyond the strength edge                                     | Float32 | ct 3
+DONE | accelerating cavity thick                                              | Float64 | ct 1
+DONE | accelerating cavity thick                                              | Float32 | ct 1
+DONE | accelerating cavity zero voltage, thin                                 | Float64 | ct 1
+DONE | accelerating cavity zero voltage, thin                                 | Float32 | ct 1
+DONE | accelerating cavity zero voltage, thick                                | Float64 | ct 1
+DONE | accelerating cavity zero voltage, thick                                | Float32 | ct 1
+DONE | corrector zero length                                                  | Float64 | ct 3
+DONE | corrector zero length                                                  | Float32 | ct 3
+DONE | ptc cavity zero length                                                 | Float64 | ct 3
+DONE | ptc cavity zero length                                                 | Float32 | ct 3
+DONE | ptc crab cavity zero length                                            | Float64 | ct 3
+DONE | ptc crab cavity zero length                                            | Float32 | ct 3
+DONE | radiation exciting                                                     | Float64 | ct 3
+DONE | radiation exciting                                                     | Float32 | ct 3
+DONE | radiation exciting in maps                                             | Float64 | ct 3
+DONE | radiation exciting in maps                                             | Float32 | ct 3
+DONE | radiation damping in maps                                              | Float64 | ct 3
+DONE | radiation damping in maps                                              | Float32 | ct 3
+DONE | radiation neither                                                      | Float64 | ct 3
+DONE | radiation neither                                                      | Float32 | ct 3
+DONE | strong beam chromatic                                                  | Float64 | ct 3
+DONE | strong beam chromatic                                                  | Float32 | ct 3
+DONE | strong beam chromatic, 3 slices                                        | Float64 | ct 3
+DONE | strong beam chromatic, 3 slices                                        | Float32 | ct 3
+DONE | strong beam elliptic chromatic                                         | Float64 | ct 3
+DONE | strong beam elliptic chromatic                                         | Float32 | ct 3
+DONE | strong beam exact                                                      | Float64 | ct 3
+DONE | strong beam exact                                                      | Float32 | ct 3
+DONE | strong beam elliptic                                                   | Float64 | ct 3
+DONE | strong beam elliptic                                                   | Float32 | ct 3
+DONE | strong beam elliptic exact                                             | Float64 | ct 3
+DONE | strong beam elliptic exact                                             | Float32 | ct 3
+DONE | strong beam round at IP, alpha (F-118)                                 | Float64 | ct 3
+DONE | strong beam round at IP, alpha (F-118)                                 | Float32 | ct 3
+DONE | strong beam round at IP, beta (F-118)                                  | Float64 | ct 3
+DONE | strong beam round at IP, beta (F-118)                                  | Float32 | ct 3
+DONE | strong beam round at IP, x-py (F-118)                                  | Float64 | ct 3
+DONE | strong beam round at IP, x-py (F-118)                                  | Float32 | ct 3
+DONE | strong beam near round, eta 0.002                                      | Float64 | ct 3
+DONE | strong beam near round, eta 0.002                                      | Float32 | ct 3
+DONE | strong beam near round at the 0.01 eta edge                            | Float64 | ct 3
+DONE | strong beam near round at the 0.01 eta edge                            | Float32 | ct 3
+DONE | strong beam near round beyond the 0.01 eta edge                        | Float64 | ct 3
+DONE | strong beam near round beyond the 0.01 eta edge                        | Float32 | ct 3
+DONE | strong beam near round, eta 0.001                                      | Float64 | ct 3
+DONE | strong beam near round, eta 0.001                                      | Float32 | ct 3
+DONE | strong beam near round, eta 5e-4                                       | Float64 | ct 3
+DONE | strong beam near round, eta 5e-4                                       | Float32 | ct 3
+DONE | strong beam near round, eta 3e-4 (the series blend)                    | Float64 | ct 3
+DONE | strong beam near round, eta 3e-4 (the series blend)                    | Float32 | ct 3
+DONE | strong beam near round, eta 0.002, exact drift                         | Float64 | ct 3
+DONE | strong beam near round, eta 0.002, exact drift                         | Float32 | ct 3
+DONE | strong beam near round, eta 0.002, chromatic drift                     | Float64 | ct 3
+DONE | strong beam near round, eta 0.002, chromatic drift                     | Float32 | ct 3
+DONE | strong beam round at IP, 3 slices (F-118)                              | Float64 | ct 3
+DONE | strong beam round at IP, 3 slices (F-118)                              | Float32 | ct 3
+DONE | chromaticity kick with zeta                                            | Float64 | ct 3
+DONE | chromaticity kick with zeta                                            | Float32 | ct 3
+DONE | linear6d z-pz row                                                      | Float64 | ct 3
+DONE | linear6d z-pz row                                                      | Float32 | ct 3
+DONE | linear6d particle tunes                                                | Float64 | ct 3
+DONE | linear6d particle tunes                                                | Float32 | ct 3
+DONE | crab dispersion zero                                                   | Float64 | ct 3
+DONE | crab dispersion zero                                                   | Float32 | ct 3
+DONE | momentum dispersion zero                                               | Float64 | ct 3
+DONE | momentum dispersion zero                                               | Float32 | ct 3
+DONE | patch                                                                  | Float64 | ct 3
+DONE | patch                                                                  | Float32 | ct 3
+DONE | patch at the angle edge                                                | Float64 | ct 3
+DONE | patch at the angle edge                                                | Float32 | ct 3
+DONE | patch beyond the angle edge                                            | Float64 | ct 3
+DONE | patch beyond the angle edge                                            | Float32 | ct 3
+DONE | patch at the offset edge                                               | Float64 | ct 3
+DONE | patch at the offset edge                                               | Float32 | ct 3
+DONE | patch beyond the offset edge                                           | Float64 | ct 3
+DONE | patch beyond the offset edge                                           | Float32 | ct 3
+DONE | xy coupling at the edge                                                | Float64 | ct 3
+DONE | xy coupling at the edge                                                | Float32 | ct 3
+DONE | xy coupling beyond the edge                                            | Float64 | ct 3
+DONE | xy coupling beyond the edge                                            | Float32 | ct 3
+DONE | lorentz boost at the 0.03 rad edge                                     | Float64 | ct 3
+DONE | lorentz boost at the 0.03 rad edge                                     | Float32 | ct 3
+DONE | lorentz boost beyond the 0.03 rad edge                                 | Float64 | ct 3
+DONE | lorentz boost beyond the 0.03 rad edge                                 | Float32 | ct 3
+DONE | lorentz boost at 41.5 mrad (SuperKEKB)                                 | Float64 | ct 3
+DONE | lorentz boost at 41.5 mrad (SuperKEKB)                                 | Float32 | ct 3
+DONE | lorentz boost at the 0.05 rad edge                                     | Float64 | ct 3
+DONE | lorentz boost at the 0.05 rad edge                                     | Float32 | ct 3
+DONE | lorentz boost beyond the 0.05 rad edge                                 | Float64 | ct 3
+DONE | lorentz boost beyond the 0.05 rad edge                                 | Float32 | ct 3
+DONE | inverse lorentz boost at the 0.03 rad edge                             | Float64 | ct 3
+DONE | inverse lorentz boost at the 0.03 rad edge                             | Float32 | ct 3
+DONE | inverse lorentz boost beyond the 0.03 rad edge                         | Float64 | ct 3
+DONE | inverse lorentz boost beyond the 0.03 rad edge                         | Float32 | ct 3
+DONE | inverse lorentz boost at 41.5 mrad (SuperKEKB)                         | Float64 | ct 3
+DONE | inverse lorentz boost at 41.5 mrad (SuperKEKB)                         | Float32 | ct 3
+DONE | inverse lorentz boost at the 0.05 rad edge                             | Float64 | ct 3
+DONE | inverse lorentz boost at the 0.05 rad edge                             | Float32 | ct 3
+DONE | inverse lorentz boost beyond the 0.05 rad edge                         | Float64 | ct 3
+DONE | inverse lorentz boost beyond the 0.05 rad edge                         | Float32 | ct 3
+DONE | marker x_offset                                                        | Float64 | ct 3
+DONE | marker x_offset                                                        | Float32 | ct 3
+DONE | marker z_offset                                                        | Float64 | ct 3
+DONE | marker z_offset                                                        | Float32 | ct 3
+DONE | marker x_pitch                                                         | Float64 | ct 3
+DONE | marker x_pitch                                                         | Float32 | ct 3
+DONE | marker y_pitch at the 1 mrad edge                                      | Float64 | ct 3
+DONE | marker y_pitch at the 1 mrad edge                                      | Float32 | ct 3
+DONE | marker y_pitch beyond the 1 mrad edge                                  | Float64 | ct 3
+DONE | marker y_pitch beyond the 1 mrad edge                                  | Float32 | ct 3
+DONE | marker y_pitch at the 10 mrad edge                                     | Float64 | ct 3
+DONE | marker y_pitch at the 10 mrad edge                                     | Float32 | ct 3
+DONE | marker y_pitch beyond the 10 mrad edge                                 | Float64 | ct 3
+DONE | marker y_pitch beyond the 10 mrad edge                                 | Float32 | ct 3
+DONE | marker roll                                                            | Float64 | ct 3
+DONE | marker roll                                                            | Float32 | ct 3
+DONE | marker ref_tilt                                                        | Float64 | ct 3
+DONE | marker ref_tilt                                                        | Float32 | ct 3
+DONE | marker ref_tilt 3.0                                                    | Float64 | ct 3
+DONE | marker ref_tilt 3.0                                                    | Float32 | ct 3
+DONE | marker ref_tilt -2.0                                                   | Float64 | ct 3
+DONE | marker ref_tilt -2.0                                                   | Float32 | ct 3
+DONE | line misaligned                                                        | Float64 | ct 3
+DONE | line misaligned                                                        | Float32 | ct 3
+DONE | line markers                                                           | Float64 | ct 3
+DONE | line markers                                                           | Float32 | ct 3
+DONE | lattice cell FODO                                                      | Float64 | ct 3
+DONE | lattice cell FODO                                                      | Float32 | ct 3
+DONE | lattice cell FODO+sext                                                 | Float64 | ct 3
+DONE | lattice cell FODO+sext                                                 | Float32 | ct 3
+DONE | lattice cell DBA                                                       | Float64 | ct 3
+DONE | lattice cell DBA                                                       | Float32 | ct 3
+DONE | lattice cell DBA+sext                                                  | Float64 | ct 3
+DONE | lattice cell DBA+sext                                                  | Float32 | ct 3
+DONE | lattice cell TBA                                                       | Float64 | ct 3
+DONE | lattice cell TBA                                                       | Float32 | ct 3
+DONE | lattice cell TBA+sext                                                  | Float64 | ct 3
+DONE | lattice cell TBA+sext                                                  | Float32 | ct 3
+DONE | a round strong beam between drifts (cuda.jl sub-line)                  | Float64 | ct 3
+DONE | a round strong beam between drifts (cuda.jl sub-line)                  | Float32 | ct 3
+DONE | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)  | Float64 | ct 3
+DONE | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)  | Float32 | ct 3
+DONE | two strong beams in one misaligned line (cuda.jl attribution)          | Float64 | ct 3
+DONE | two strong beams in one misaligned line (cuda.jl attribution)          | Float32 | ct 3
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+DONE | the backend-consistency script's composed line                         | Float64 | ct 3
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 168 of 400 particles lost (232 live)
+  aperture_1              116
+  (unattributed)          52
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+DONE | the backend-consistency script's composed line                         | Float32 | ct 3
+DONE | thin lens k1l 100 then a 1 cm drift (R1-1)                             | Float64 | ct 3
+DONE | thin lens k1l 100 then a 1 cm drift (R1-1)                             | Float32 | ct 3
+DONE | thin lens -100 with skew, then an exact +100 lens (R1-7)               | Float64 | ct 3
+DONE | thin lens -100 with skew, then an exact +100 lens (R1-7)               | Float32 | ct 3
+DONE | sextupole translated at the 0.0001 m edge                              | Float64 | ct 3
+DONE | sextupole translated at the 0.0001 m edge                              | Float32 | ct 3
+DONE | octupole translated at the 0.0001 m edge                               | Float64 | ct 3
+DONE | octupole translated at the 0.0001 m edge                               | Float32 | ct 3
+DONE | sextupole translated beyond the 0.0001 m edge                          | Float64 | ct 3
+DONE | sextupole translated beyond the 0.0001 m edge                          | Float32 | ct 3
+DONE | sextupole at x_offset 1 cm (R1-8)                                      | Float64 | ct 3
+DONE | sextupole at x_offset 1 cm (R1-8)                                      | Float32 | ct 3
+DONE | octupole at x and y offsets 1 cm (R1-8)                                | Float64 | ct 3
+DONE | octupole at x and y offsets 1 cm (R1-8)                                | Float32 | ct 3
+DONE | quadrupole with fringes at x and y offsets 1 cm                        | Float64 | ct 3
+DONE | quadrupole with fringes at x and y offsets 1 cm                        | Float32 | ct 3
+DONE | multipole at y_offset 1 cm                                             | Float64 | ct 3
+DONE | multipole at y_offset 1 cm                                             | Float32 | ct 3
+DONE | marker at x_offset 1 cm                                                | Float64 | ct 3
+DONE | marker at x_offset 1 cm                                                | Float32 | ct 3
+DONE | elliptic strong beam at x_offset 1 cm                                  | Float64 | ct 3
+DONE | elliptic strong beam at x_offset 1 cm                                  | Float32 | ct 3
+DONE | sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)               | Float64 | ct 3
+DONE | sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)               | Float32 | ct 3
+DONE | sextupole translated beyond the 0.01 m edge                            | Float64 | ct 3
+DONE | sextupole translated beyond the 0.01 m edge                            | Float32 | ct 3
+DONE | pitched sextupole inside the 0.0001 m offset edge                      | Float64 | ct 3
+DONE | pitched sextupole inside the 0.0001 m offset edge                      | Float32 | ct 3
+DONE | pitched sextupole at x_offset 1 cm                                     | Float64 | ct 3
+DONE | pitched sextupole at x_offset 1 cm                                     | Float32 | ct 3
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+DONE | aperture killing                                                       | Float64 | ct 3
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 255 of 400 particles lost (145 live)
+  aperture_1              255
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+DONE | aperture killing                                                       | Float32 | ct 3
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick gradient on the design g = 0.8333416666666668, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   nst = 1
+│   q = 0.2500025
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/elements/lattice_magnets.jl:3080
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, b0 = 0.0, kick gradient on the design g = 0.8333417177200317, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   nst = 1
+│   q = 0.25000253319740295
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/elements/lattice_magnets.jl:3080
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 52
+│   dead = 168
+│   logged = 116
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+M5 DONE: 1816 rows
+# exit 0 ; end 2026-12-11 02:20:48

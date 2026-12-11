@@ -1,0 +1,9 @@
+# cmd: OCTOPUS_TRIAGE_GPU_LOCK=/tmp/claude-octopus-sn/gpu.lock numactl --physcpubind=48-55 --membind=0 jl-R --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=8 probes/r_caseL_cuda_cost.jl ; tree 634d7d3 ; start Fri Dec 11 03:10:38 AM EST 2026
+NVIDIA RTX 4500 Ada Generation, 0 %, 416 MiB
+R case L CUDA cost: threads 8, lock /tmp/claude-octopus-sn/gpu.lock
+ROW | Float64 | cells 8 (81 elements) | CUDA first call 62.6 s, second 0.053 s | CPU first 15.5 s, second 0.029 s
+ROW | Float64 | cells 32 (321 elements) | CUDA first call 270.4 s, second 0.075 s | CPU first 4.6 s, second 0.266 s
+ROW | Float32 | cells 8 (81 elements) | CUDA first call 49.5 s, second 0.004 s | CPU first 8.3 s, second 0.021 s
+ROW | Float32 | cells 32 (321 elements) | CUDA first call 373.9 s, second 0.058 s | CPU first 4.1 s, second 0.199 s
+DONE
+# exit 0 ; end Fri Dec 11 03:24:56 AM EST 2026

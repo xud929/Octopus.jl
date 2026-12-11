@@ -1,0 +1,146 @@
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick gradient on the design g = 0.8333416666666668, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   nst = 1
+│   q = 0.2500025
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:3080
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, b0 = 0.0, kick gradient on the design g = 0.8333417177200317, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   nst = 1
+│   q = 0.25000253319740295
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:3080
+tree: 634d7d3  pathof: /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl
+registered kinds: 35
+Float64: regime rows 194 (edge-tagged 81 over 28 edges; line_bound 11; :not_measured 2; runtime-op rows 4; line rows 9)
+  distinct classes (regime strings) reached: 96; instances reading UNMEASURED: 28
+    unmeasured: sbend, SAD soft edge below its smallest measured extent
+    unmeasured: sbend, SAD soft edge beyond its largest measured extent
+    unmeasured: sbend quarter turn with pole faces
+    unmeasured: sbend beyond the half-turn edge
+    unmeasured: sbend fringes, faces beyond the 0.5 rad edge
+    unmeasured: bend of angle 1e-9, a pole face beyond the 0.5 rad edge
+    unmeasured: drift-kick body, 0.5 rad per body step
+    unmeasured: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step
+    unmeasured: drift-kick body under Forest-Ruth with a sextupole k2 5
+    unmeasured: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+    unmeasured: drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge
+    unmeasured: drift-kick body under Forest-Ruth, its step focusing beyond the edge 1
+    unmeasured: drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge
+    unmeasured: drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge
+    unmeasured: drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge
+    unmeasured: solenoid beyond the 3.14 rad per step edge
+    unmeasured: thin crab beyond the harmonic edge
+    unmeasured: thin crab beyond the strength edge
+    unmeasured: patch beyond the angle edge
+    unmeasured: patch beyond the offset edge
+    unmeasured: xy coupling beyond the edge
+    unmeasured: lorentz boost beyond the 0.05 rad edge
+    unmeasured: inverse lorentz boost beyond the 0.05 rad edge
+    unmeasured: marker y_pitch beyond the 10 mrad edge
+    unmeasured: thin lens k1l 100 then a 1 cm drift (R1-1)
+    unmeasured: thin lens -100 with skew, then an exact +100 lens (R1-7)
+    unmeasured: sextupole translated beyond the 0.01 m edge
+    unmeasured: pitched sextupole at x_offset 1 cm
+  bound distribution over distinct measured+unmeasured classes (Float64; -1 = none declared): 0=>15, 4=>1, 8=>12, 16=>14, 32=>5, 64=>8, 128=>7, 256=>2, 512=>2, 1024=>6, 2048=>4, 4096=>4, 8192=>4, 32768=>3, 65536=>8, 1048576=>1
+Float32: regime rows 194 (edge-tagged 81 over 28 edges; line_bound 11; :not_measured 2; runtime-op rows 4; line rows 9)
+  distinct classes (regime strings) reached: 96; instances reading UNMEASURED: 28
+    unmeasured: sbend, SAD soft edge below its smallest measured extent
+    unmeasured: sbend, SAD soft edge beyond its largest measured extent
+    unmeasured: sbend quarter turn with pole faces
+    unmeasured: sbend beyond the half-turn edge
+    unmeasured: sbend fringes, faces beyond the 0.5 rad edge
+    unmeasured: bend of angle 1e-9, a pole face beyond the 0.5 rad edge
+    unmeasured: drift-kick body, 0.5 rad per body step
+    unmeasured: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step
+    unmeasured: drift-kick body under Forest-Ruth with a sextupole k2 5
+    unmeasured: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+    unmeasured: drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge
+    unmeasured: drift-kick body under Forest-Ruth, its step focusing beyond the edge 1
+    unmeasured: drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge
+    unmeasured: drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge
+    unmeasured: drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge
+    unmeasured: solenoid beyond the 3.14 rad per step edge
+    unmeasured: thin crab beyond the harmonic edge
+    unmeasured: thin crab beyond the strength edge
+    unmeasured: patch beyond the angle edge
+    unmeasured: patch beyond the offset edge
+    unmeasured: xy coupling beyond the edge
+    unmeasured: lorentz boost beyond the 0.05 rad edge
+    unmeasured: inverse lorentz boost beyond the 0.05 rad edge
+    unmeasured: marker y_pitch beyond the 10 mrad edge
+    unmeasured: thin lens k1l 100 then a 1 cm drift (R1-1)
+    unmeasured: thin lens -100 with skew, then an exact +100 lens (R1-7)
+    unmeasured: sextupole translated beyond the 0.01 m edge
+    unmeasured: pitched sextupole at x_offset 1 cm
+  bound distribution over distinct measured+unmeasured classes (Float32; -1 = none declared): -1=>13, 0=>15, 4=>5, 8=>7, 16=>15, 32=>7, 64=>5, 128=>8, 256=>4, 512=>2, 1024=>5, 2048=>4, 8192=>2, 32768=>3, 65536=>1
+
+constructor calls per file in src/elements/ (_rounding_class / _rounding_written_over / _rounding_through):
+  aperture.jl                 1 /  0 /  0
+  chromaticity_kick.jl        1 /  0 /  0
+  crab_cavity.jl              2 /  0 /  0
+  lattice_magnets.jl         14 /  0 /  0
+  linear6d.jl                 2 /  0 /  0
+  linear_maps.jl              6 /  0 /  0
+  lorentz_boost.jl            6 /  0 /  0
+  misalignment.jl             0 /  4 /  4
+  particle_tunes.jl           1 /  0 /  0
+  patch.jl                    2 /  0 /  0
+  phase_space_reset.jl        1 /  0 /  0
+  ptc_finite_length.jl        6 /  0 /  0
+  radiation.jl                4 /  0 /  0
+  ref_tilt.jl                 0 /  1 /  0
+  rf_cavity.jl                7 /  0 /  0
+  solenoid.jl                 2 /  0 /  0
+  strong_beam.jl              2 /  0 /  0
+  thin_elements.jl            3 /  0 /  0
+  turn_modulated.jl           0 /  0 /  1
+  total: Dict(:_rounding_class => 60, :_rounding_written_over => 5, :_rounding_through => 5)
+
+_ROUNDING_EDGE_* constants per file in src/elements/: 28
+  crab_cavity.jl: _ROUNDING_EDGE_CRAB_HARMONICS, _ROUNDING_EDGE_CRAB_STRENGTH
+  lattice_magnets.jl: _ROUNDING_EDGE_QUARTER_TURN, _ROUNDING_EDGE_HALF_TURN, _ROUNDING_EDGE_FACE, _ROUNDING_EDGE_FACE_MAX, _ROUNDING_EDGE_BEND_PASS, _ROUNDING_EDGE_SAD_SOFT_MIN, _ROUNDING_EDGE_SAD_SOFT_MAX, _ROUNDING_EDGE_DK_DESIGN_TERM, _ROUNDING_EDGE_DK_STEP_FOCUSING, _ROUNDING_EDGE_DK_EXTRA_CONTENT, _ROUNDING_EDGE_DK_DIPOLE_TURN, _ROUNDING_EDGE_DK_DESIGN_DEPARTURE, _ROUNDING_EDGE_DK_DIPOLE_MISMATCH, _ROUNDING_EDGE_DK_ORDER2_PASS, _ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN
+  linear_maps.jl: _ROUNDING_EDGE_XY_COUPLING
+  lorentz_boost.jl: _ROUNDING_EDGE_BOOST, _ROUNDING_EDGE_BOOST_MAX
+  misalignment.jl: _ROUNDING_EDGE_TRANSLATION, _ROUNDING_EDGE_TRANSLATION_MAX, _ROUNDING_EDGE_PITCH, _ROUNDING_EDGE_PITCH_MAX
+  patch.jl: _ROUNDING_EDGE_PATCH_ANGLE, _ROUNDING_EDGE_PATCH_OFFSET
+  solenoid.jl: _ROUNDING_EDGE_SOLENOID_STEP
+  strong_beam.jl: _ROUNDING_EDGE_NEAR_ROUND_ETA
+
+regime literals in src/elements/: 69 (of which stating a range, "up to": 15; "outside every measured regime": 13)
+
+_cross_backend_rounding methods: 30
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/linear_maps.jl:210  Tuple{typeof(Octopus._cross_backend_rounding), CrabDispersion}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/rf_cavity.jl:1859  Tuple{typeof(Octopus._cross_backend_rounding), ThinAcceleratingCavity}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/ref_tilt.jl:70  Tuple{typeof(Octopus._cross_backend_rounding), RefTilted}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/misalignment.jl:303  Tuple{typeof(Octopus._cross_backend_rounding), MisalignedElement}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/chromaticity_kick.jl:198  Tuple{typeof(Octopus._cross_backend_rounding), ChromaticityKick}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lorentz_boost.jl:255  Tuple{typeof(Octopus._cross_backend_rounding), RevLorentzBoost}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/ptc_finite_length.jl:671  Tuple{typeof(Octopus._cross_backend_rounding), RFCavity}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/patch.jl:80  Tuple{typeof(Octopus._cross_backend_rounding), Patch}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/aperture.jl:341  Tuple{typeof(Octopus._cross_backend_rounding), Aperture}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/rf_cavity.jl:206  Tuple{typeof(Octopus._cross_backend_rounding), ThinRFCavity}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lorentz_boost.jl:220  Tuple{typeof(Octopus._cross_backend_rounding), LorentzBoost}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/thin_elements.jl:120  Tuple{typeof(Octopus._cross_backend_rounding), ThinMultipole}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/strong_beam.jl:1325  Tuple{typeof(Octopus._cross_backend_rounding), GaussianStrongBeam}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/ptc_finite_length.jl:679  Tuple{typeof(Octopus._cross_backend_rounding), CrabCavity}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/particle_tunes.jl:557  Tuple{typeof(Octopus._cross_backend_rounding), ParticleLinear6D}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/solenoid.jl:458  Tuple{typeof(Octopus._cross_backend_rounding), Solenoid}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/radiation.jl:287  Tuple{typeof(Octopus._cross_backend_rounding), LumpedRad}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/linear_maps.jl:334  Tuple{typeof(Octopus._cross_backend_rounding), MomentumDispersion}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/linear_maps.jl:533  Tuple{typeof(Octopus._cross_backend_rounding), XYCoupling}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/linear6d.jl:304  Tuple{typeof(Octopus._cross_backend_rounding), Linear6D}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/crab_cavity.jl:458  Tuple{typeof(Octopus._cross_backend_rounding), ThinCrabCavity{N}} where N
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/strong_beam.jl:798  Tuple{typeof(Octopus._cross_backend_rounding), ThinStrongBeam}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/lattice_magnets.jl:2748  Tuple{typeof(Octopus._cross_backend_rounding), LatticeMagnet{M, T, N, ORDER, F, MC, NC, C}} where {M, T, N, ORDER, F, MC, NC, C}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/thin_elements.jl:56  Tuple{typeof(Octopus._cross_backend_rounding), Marker}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/ptc_finite_length.jl:663  Tuple{typeof(Octopus._cross_backend_rounding), Corrector}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/beam_line.jl:1222  Tuple{typeof(Octopus._cross_backend_rounding), Octopus.CompositeLine}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/turn_modulated.jl:1490  Tuple{typeof(Octopus._cross_backend_rounding), TurnModulated}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/elements/phase_space_reset.jl:78  Tuple{typeof(Octopus._cross_backend_rounding), PhaseSpaceReset}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:616  Tuple{typeof(Octopus._cross_backend_rounding), AbstractTrackOp}
+  /cfs/ad/dxu/Library/Julia/Octopus/src/track/Track.jl:716  Tuple{typeof(Octopus._cross_backend_rounding), Tuple}

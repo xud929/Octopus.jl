@@ -1,0 +1,6 @@
+Precompiling packages...
+  35868.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/Octopus.jl
+true
+ --project=. --threads=8 -e   93.72s user 6.07s system 226% cpu 44.153 total

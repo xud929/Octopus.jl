@@ -1,0 +1,75 @@
+rows: 1816; instances x precisions: 456
+rows with a note (no 256-bit route or an error): 16
+    linear6d particle tunes | Float32 | error: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D re
+    linear6d particle tunes | Float64 | error: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D re
+    phase_space_reset | Float32 | error: ArgumentError: _cross_backend_track!: a task-managed phase_space_reset is measured
+    phase_space_reset | Float64 | error: ArgumentError: _cross_backend_track!: a task-managed phase_space_reset is measured
+    rf bare, zero voltage, thick | Float32 | no 256-bit route: ArgumentError: a runtime row is built in its precision by its row from t
+    rf bare, zero voltage, thick | Float64 | no 256-bit route: ArgumentError: the regime table does not build in BigFloat: ArgumentErro
+    rf bare, zero voltage, thin | Float32 | no 256-bit route: ArgumentError: a runtime row is built in its precision by its row from t
+    rf bare, zero voltage, thin | Float64 | no 256-bit route: ArgumentError: the regime table does not build in BigFloat: ArgumentErro
+    rf modulated | Float32 | error: ArgumentError: phase_noise: a Float32 turn table on a BigFloat cavity is refused ra
+    rf modulated | Float64 | error: ArgumentError: phase_noise: a Float64 turn table on a BigFloat cavity is refused ra
+    rf surveyed, zero voltage, thick | Float32 | no 256-bit route: ArgumentError: a runtime row is built in its precision by its row from t
+    rf surveyed, zero voltage, thick | Float64 | no 256-bit route: ArgumentError: the regime table does not build in BigFloat: ArgumentErro
+    rf surveyed, zero voltage, thin | Float32 | no 256-bit route: ArgumentError: a runtime row is built in its precision by its row from t
+    rf surveyed, zero voltage, thin | Float64 | no 256-bit route: ArgumentError: the regime table does not build in BigFloat: ArgumentErro
+    the backend-consistency script's composed line | Float32 | error: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D re
+    the backend-consistency script's composed line | Float64 | error: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D re
+
+== totals per set, precision, N, turns (seconds; warm runs; 'turns = class' is the class's own count) ==
+set     T            N  turns |    n |  CPU arm   8 envT CUDA arm  256-bit | rule adds (envT+256) | + CUDA arm | 8 envX (N=400, class turns)
+kind    Float32    400      1 |   35 |     0.02     0.13     0.02     0.31 |                 0.44 |       0.45 |                        0.03
+kind    Float32    400  class |   35 |     0.04     0.20     0.03     0.64 |                 0.84 |       0.87 |                        4.82
+kind    Float32   2000      1 |   35 |     0.03     0.17     0.64     0.91 |                 1.08 |       1.71 |                        0.00
+kind    Float32   2000  class |   35 |     0.07     0.27     0.02     2.10 |                 2.38 |       2.39 |                        0.00
+kind    Float64    400      1 |   35 |     0.02     0.13     0.02     0.29 |                 0.42 |       0.43 |                        0.03
+kind    Float64    400  class |   35 |     0.05     0.28     0.03     0.87 |                 1.15 |       1.18 |                        4.58
+kind    Float64   2000      1 |   35 |     0.03     0.19     0.88     0.84 |                 1.02 |       1.90 |                        0.00
+kind    Float64   2000  class |   35 |     0.07     0.29     0.40     2.18 |                 2.46 |       2.86 |                        0.00
+regime  Float32    400      1 |  194 |     0.14     0.93     0.07    13.49 |                14.41 |      14.49 |                        0.05
+regime  Float32    400  class |  194 |     0.37     1.92     0.11    41.07 |                42.99 |      43.09 |                      317.92
+regime  Float32   2000      1 |  194 |     0.29     1.54     0.15    65.53 |                67.08 |      67.22 |                        0.00
+regime  Float32   2000  class |  194 |     0.72     3.53     0.11   197.94 |               201.47 |     201.58 |                        0.00
+regime  Float64    400      1 |  194 |     0.18     0.92     0.14    14.35 |                15.27 |      15.41 |                        0.05
+regime  Float64    400  class |  194 |     0.38     1.82     0.15    42.28 |                44.09 |      44.24 |                      325.65
+regime  Float64   2000      1 |  194 |     0.29     1.48     0.17    65.57 |                67.06 |      67.22 |                        0.00
+regime  Float64   2000  class |  194 |     0.64     3.39     0.17   199.57 |               202.96 |     203.13 |                        0.00
+
+== first calls (compile included), once per instance and precision ==
+kind    Float64 : CPU arm     38.0 s, CUDA arm     65.4 s, 256-bit run     60.1 s
+kind    Float32 : CPU arm     32.4 s, CUDA arm     55.1 s, 256-bit run      0.3 s
+regime  Float64 : CPU arm     61.0 s, CUDA arm    124.6 s, 256-bit run    137.6 s
+regime  Float32 : CPU arm     61.0 s, CUDA arm    123.4 s, 256-bit run     14.8 s
+
+== the gate's form: per instance and precision at N = 2000, the class's turns: the rule's pieces (envT + one 256-bit run, warm) plus the 256-bit compile (its first call minus a warm run) ==
+  kind    Float32 :      2.4 s
+  kind    Float64 :     62.2 s
+  regime  Float32 :    203.4 s
+  regime  Float64 :    328.6 s
+  all: 596.7 s
+
+== the ten most expensive instance-precisions at N = 2000, the class's turns (envT + 256-bit warm + 256-bit compile) ==
+     27.46 s  strong beam round at IP, 3 slices (F-118) [Float64]: envT 0.03, 256-bit 27.43, its compile -0.15, CUDA arm 0.005
+     25.95 s  strong beam round at IP, 3 slices (F-118) [Float32]: envT 0.02, 256-bit 25.93, its compile -0.10, CUDA arm 0.001
+     19.07 s  strong beam round at IP, alpha (F-118) [Float32]: envT 0.01, 256-bit 18.96, its compile 0.10, CUDA arm 0.001
+     17.91 s  strong beam round at IP, alpha (F-118) [Float64]: envT 0.02, 256-bit 17.76, its compile 0.13, CUDA arm 0.003
+     16.12 s  strong beam near round, eta 0.002 [Float64]: envT 0.01, 256-bit 16.04, its compile 0.06, CUDA arm 0.001
+     16.05 s  strong beam near round, eta 0.002 [Float32]: envT 0.02, 256-bit 16.02, its compile 0.02, CUDA arm 0.001
+     12.75 s  strong beam near round, eta 0.002, exact drift [Float64]: envT 0.01, 256-bit 12.72, its compile 0.02, CUDA arm 0.001
+     12.69 s  strong beam near round, eta 0.002, chromatic drift [Float32]: envT 0.02, 256-bit 12.63, its compile 0.05, CUDA arm 0.001
+     12.55 s  strong beam near round, eta 0.002, exact drift [Float32]: envT 0.02, 256-bit 12.47, its compile 0.07, CUDA arm 0.002
+     12.38 s  strong beam near round, eta 0.002, chromatic drift [Float64]: envT 0.03, 256-bit 12.29, its compile 0.06, CUDA arm 0.001
+
+== the same at N = 400 ==
+  total (envT + 256-bit warm): 89.1 s
+      5.34 s  strong beam round at IP, 3 slices (F-118) [Float64]
+      5.06 s  strong beam round at IP, 3 slices (F-118) [Float32]
+      3.55 s  strong beam round at IP, alpha (F-118) [Float32]
+      3.52 s  strong beam round at IP, alpha (F-118) [Float64]
+      3.20 s  strong beam near round, eta 0.002 [Float64]
+      3.13 s  strong beam near round, eta 0.002 [Float32]
+      2.54 s  strong beam near round, eta 0.002, exact drift [Float32]
+      2.42 s  strong beam near round, eta 0.002, chromatic drift [Float32]
+      2.38 s  strong beam near round, eta 0.002, exact drift [Float64]
+      2.33 s  strong beam near round, eta 0.002, chromatic drift [Float64]

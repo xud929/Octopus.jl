@@ -1,0 +1,153 @@
+envX estimate check: measured 8 envX runs / (8 x one warm 256-bit run) at N = 400, class turns: median 1.00, range 0.07 to 5.15 over 405 rows with a 256-bit run above 2 ms
+rows without counts (not joined): 0
+
+| set | T | N | turns | instances | with a 256-bit route | CPU-CUDA > 32 | from exact > 64 | CPU + CUDA arms (s) | 8 envT (s) | one 256-bit (s) | 8 envX (s) | EAGER (s) | LAZY (s) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| kind | Float32 | 400 | 1 | 34 | 33 | 0 | 0 | 0.04 | 0.12 | 0.30 | 2.43 | 2.90 | 0.34 |
+| kind | Float32 | 400 | 1 (= class) | 1 | 1 | 0 | 0 | 0.00 | 0.00 | 0.01 | 0.03 | 0.05 | 0.01 |
+| kind | Float32 | 400 | class | 34 | 34 | 0 | 0 | 0.06 | 0.19 | 0.64 | 4.79 | 5.68 | 0.70 |
+| kind | Float32 | 2000 | 1 | 34 | 33 | 0 | 0 | 0.67 | 0.16 | 0.89 | 7.14 | 8.87 | 1.56 |
+| kind | Float32 | 2000 | 1 (= class) | 1 | 1 | 0 | 0 | 0.00 | 0.00 | 0.02 | 0.13 | 0.15 | 0.02 |
+| kind | Float32 | 2000 | class | 34 | 34 | 0 | 0 | 0.09 | 0.27 | 2.09 | 16.70 | 19.14 | 2.17 |
+| kind | Float64 | 400 | 1 | 34 | 33 | 0 | 0 | 0.04 | 0.12 | 0.29 | 2.31 | 2.76 | 0.33 |
+| kind | Float64 | 400 | 1 (= class) | 1 | 1 | 0 | 0 | 0.00 | 0.00 | 0.00 | 0.03 | 0.04 | 0.01 |
+| kind | Float64 | 400 | class | 34 | 34 | 0 | 0 | 0.08 | 0.27 | 0.87 | 4.55 | 5.77 | 0.95 |
+| kind | Float64 | 2000 | 1 | 34 | 33 | 0 | 0 | 0.91 | 0.18 | 0.82 | 6.53 | 8.45 | 1.73 |
+| kind | Float64 | 2000 | 1 (= class) | 1 | 1 | 0 | 0 | 0.00 | 0.00 | 0.02 | 0.17 | 0.19 | 0.02 |
+| kind | Float64 | 2000 | class | 34 | 34 | 0 | 0 | 0.47 | 0.28 | 2.15 | 17.24 | 20.15 | 2.63 |
+| regime | Float32 | 400 | 1 | 191 | 184 | 18 | 21 | 0.21 | 0.92 | 13.48 | 107.84 | 122.45 | 18.69 |
+| regime | Float32 | 400 | 1 (= class) | 3 | 3 | 0 | 0 | 0.00 | 0.01 | 0.01 | 0.05 | 0.06 | 0.01 |
+| regime | Float32 | 400 | class | 191 | 184 | 35 | 35 | 0.48 | 1.91 | 41.07 | 317.88 | 361.33 | 71.50 |
+| regime | Float32 | 2000 | 1 | 191 | 184 | 22 | 22 | 0.44 | 1.54 | 65.52 | 524.14 | 591.63 | 89.94 |
+| regime | Float32 | 2000 | 1 (= class) | 3 | 3 | 0 | 0 | 0.00 | 0.01 | 0.02 | 0.13 | 0.15 | 0.02 |
+| regime | Float32 | 2000 | class | 191 | 184 | 36 | 35 | 0.83 | 3.52 | 197.93 | 1583.42 | 1785.71 | 328.92 |
+| regime | Float64 | 400 | 1 | 191 | 184 | 35 | 39 | 0.31 | 0.91 | 14.35 | 114.77 | 130.34 | 95.93 |
+| regime | Float64 | 400 | 1 (= class) | 3 | 3 | 0 | 0 | 0.00 | 0.01 | 0.01 | 0.05 | 0.06 | 0.01 |
+| regime | Float64 | 400 | class | 191 | 184 | 54 | 49 | 0.53 | 1.81 | 42.27 | 325.61 | 370.21 | 291.84 |
+| regime | Float64 | 2000 | 1 | 191 | 184 | 39 | 38 | 0.45 | 1.48 | 65.55 | 524.41 | 591.89 | 449.67 |
+| regime | Float64 | 2000 | 1 (= class) | 3 | 3 | 0 | 0 | 0.00 | 0.01 | 0.02 | 0.18 | 0.21 | 0.02 |
+| regime | Float64 | 2000 | class | 191 | 184 | 52 | 49 | 0.81 | 3.39 | 199.55 | 1596.38 | 1800.11 | 1429.13 |
+
+the instances that trigger (both sets, every N and turn count):
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float64]: N400/t1: cc 302.0 px, d 300.4 px; N400/t3: cc 630.1 py, d 627.4 py; N2000/t1: cc 324.5 px, d 327.1 px; N2000/t3: cc 630.1 py, d 627.4 py
+  drift-kick body at order 2, its step focusing at the edge 1 [Float32]: N400/t3: cc 1152.0 px, d 1293.5 px; N2000/t3: cc 1152.0 px, d 1336.6 px
+  drift-kick body at order 2, its step focusing at the edge 1 [Float64]: N400/t3: cc 1152.0 px, d 1050.7 px; N2000/t3: cc 1152.0 px, d 1062.0 px
+  drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge [Float32]: N400/t3: cc 36.0 px, d 64.5 px; N2000/t3: cc 44.0 px, d 64.5 px
+  drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge [Float64]: N400/t3: cc 40.0 px, d 47.7 px; N2000/t3: cc 54.0 px, d 56.4 px
+  drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge [Float32]: N400/t3: cc 42.0 px, d 52.5 px; N2000/t3: cc 42.0 px, d 56.1 px
+  drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge [Float64]: N400/t3: cc 42.0 px, d 52.2 px; N2000/t3: cc 58.0 px, d 52.2 px
+  drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst) [Float32]: N400/t3: cc 1408.0 px, d 1153.5 px; N2000/t3: cc 1472.0 px, d 1537.6 px
+  drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst) [Float64]: N400/t3: cc 1184.0 px, d 1335.6 px; N2000/t3: cc 1280.0 px, d 1476.3 px
+  drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1) [Float32]: N400/t3: cc 880.0 px, d 1311.8 px; N2000/t3: cc 880.0 px, d 1311.8 px
+  drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1) [Float64]: N400/t3: cc 512.0 px, d 982.4 px; N2000/t3: cc 704.0 px, d 1010.4 px
+  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step [Float32]: N400/t1: cc 71.6 py, d 351.1 py; N400/t3: cc 48.0 y, d 209.4 y; N2000/t1: cc 120.0 py, d 391.6 py; N2000/t3: cc 27.2 y, d 121.0 y
+  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step [Float64]: N400/t1: cc 104.0 py, d 264.8 py; N400/t3: cc 52.0 y, d 155.8 y; N2000/t1: cc 117.8 py, d 269.7 py; N2000/t3: cc 26.9 px, d 77.9 y
+  drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge [Float32]: N2000/t3: cc 33.0 px, d 29.5 px
+  drift-kick body under Forest-Ruth, its step focusing at the edge 1 [Float32]: N400/t3: cc 42.0 px, d 65.1 px; N2000/t3: cc 49.0 px, d 71.0 px
+  drift-kick body under Forest-Ruth, its step focusing at the edge 1 [Float64]: N400/t3: cc 41.0 px, d 65.6 px; N2000/t3: cc 47.0 px, d 69.2 px
+  drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 [Float32]: N400/t3: cc 36.0 px, d 59.6 px; N2000/t3: cc 45.0 px, d 65.7 px
+  drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 [Float64]: N400/t3: cc 37.0 px, d 54.9 px; N2000/t3: cc 41.0 px, d 62.6 px
+  drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge [Float32]: N400/t1: cc 4.0 x, d 157.5 x; N400/t3: cc 92.0 px, d 297.8 px; N2000/t1: cc 6.0 x, d 159.1 x; N2000/t3: cc 133.0 px, d 317.8 px
+  drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge [Float64]: N400/t3: cc 66.0 px, d 72.7 px; N2000/t3: cc 82.0 px, d 108.5 px
+  drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge [Float32]: N400/t3: cc 65.0 px, d 67.2 px; N2000/t3: cc 125.0 px, d 106.7 px
+  drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge [Float64]: N400/t3: cc 70.0 px, d 93.7 px; N2000/t3: cc 111.0 px, d 107.2 px
+  drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) [Float32]: N400/t3: cc 48.0 px, d 61.3 px; N2000/t3: cc 70.0 px, d 87.5 px
+  drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) [Float64]: N400/t3: cc 45.0 px, d 52.1 px; N2000/t3: cc 67.0 px, d 72.4 px
+  drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) [Float32]: N400/t3: cc 880.0 px, d 1180.1 px; N2000/t3: cc 896.0 px, d 1435.7 px
+  drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) [Float64]: N400/t3: cc 720.0 px, d 1091.0 px; N2000/t3: cc 1136.0 px, d 1091.0 px
+  drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge [Float32]: N400/t3: cc 62.0 z, d 75.6 z; N2000/t3: cc 86.0 z, d 96.2 z
+  drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge [Float64]: N400/t3: cc 68.0 z, d 66.7 z; N2000/t3: cc 70.0 z, d 81.9 z
+  drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge [Float32]: N400/t3: cc 62.0 z, d 144.0 z; N2000/t3: cc 88.0 z, d 162.1 z
+  drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge [Float64]: N400/t3: cc 78.0 z, d 82.3 z; N2000/t3: cc 78.0 z, d 82.3 z
+  elliptic strong beam at x_offset 1 cm [Float32]: N400/t1: cc 1.0 px, d 175.4 x; N400/t3: cc 3.0 px, d 164.2 x; N2000/t1: cc 1.0 px, d 183.6 x; N2000/t3: cc 3.0 px, d 173.3 x
+  elliptic strong beam at x_offset 1 cm [Float64]: N400/t1: cc 1.0 px, d 180.9 x; N400/t3: cc 3.0 px, d 172.6 x; N2000/t1: cc 1.0 px, d 180.9 x; N2000/t3: cc 3.0 px, d 175.2 x
+  lattice cell DBA+sext [Float32]: N400/t3: cc 43.0 x, d 49.0 x
+  lattice cell DBA+sext [Float64]: N400/t3: cc 37.0 x, d 38.2 x
+  lattice cell FODO+sext [Float32]: N2000/t3: cc 36.0 y, d 47.4 y
+  lattice cell FODO+sext [Float64]: N400/t3: cc 38.0 y, d 41.3 y; N2000/t3: cc 38.0 y, d 50.1 y
+  lattice cell TBA [Float32]: N400/t3: cc 52.0 py, d 112.9 py; N2000/t1: cc 39.0 py, d 52.2 py; N2000/t3: cc 33.4 py, d 56.5 py
+  lattice cell TBA [Float64]: N400/t3: cc 66.7 py, d 71.0 py; N2000/t1: cc 36.3 py, d 46.0 py; N2000/t3: cc 38.5 py, d 42.4 x
+  lattice cell TBA+sext [Float32]: N400/t3: cc 49.0 py, d 93.8 py; N2000/t1: cc 39.0 py, d 50.1 py
+  lattice cell TBA+sext [Float64]: N400/t3: cc 50.0 py, d 62.4 py; N2000/t1: cc 36.3 py, d 46.1 py; N2000/t3: cc 39.5 py, d 42.8 py
+  marker x_pitch [Float32]: N400/t1: cc 96.0 px, d 101.5 px; N400/t3: cc 224.0 px, d 353.5 px; N2000/t1: cc 96.0 px, d 116.8 px; N2000/t3: cc 224.0 px, d 372.8 px
+  marker x_pitch [Float64]: N400/t1: cc 95.5 px, d 119.0 px; N400/t3: cc 223.5 px, d 354.0 px; N2000/t1: cc 96.0 px, d 171.9 px; N2000/t3: cc 224.0 px, d 427.9 px
+  marker y_pitch at the 1 mrad edge [Float32]: N400/t1: cc 189.0 py, d 190.5 py; N400/t3: cc 445.0 py, d 446.5 py; N2000/t1: cc 192.0 py, d 198.0 py; N2000/t3: cc 448.0 py, d 454.0 py
+  marker y_pitch at the 1 mrad edge [Float64]: N400/t1: cc 191.5 py, d 298.0 py; N400/t3: cc 447.0 py, d 810.0 py; N2000/t1: cc 191.5 py, d 314.0 py; N2000/t3: cc 447.5 py, d 826.0 py
+  marker y_pitch at the 10 mrad edge [Float32]: N400/t1: cc 1521.7 py, d 2167.0 py; N400/t3: cc 3569.7 py, d 6263.0 py; N2000/t1: cc 1534.0 py, d 2218.0 py; N2000/t3: cc 5076.0 py, d 6314.0 py
+  marker y_pitch at the 10 mrad edge [Float64]: N400/t1: cc 1503.0 py, d 2474.0 py; N400/t3: cc 3551.0 py, d 6570.0 py; N2000/t1: cc 1534.0 py, d 2474.0 py; N2000/t3: cc 3582.0 py, d 8566.0 py
+  marker y_pitch beyond the 1 mrad edge [Float32]: N400/t1: cc 190.0 py, d 190.5 py; N400/t3: cc 446.0 py, d 446.5 py; N2000/t1: cc 192.0 py, d 197.0 py; N2000/t3: cc 448.0 py, d 453.0 py
+  marker y_pitch beyond the 1 mrad edge [Float64]: N400/t1: cc 190.0 py, d 202.0 py; N400/t3: cc 446.0 py, d 670.0 py; N2000/t1: cc 192.0 py, d 318.0 py; N2000/t3: cc 448.0 py, d 830.0 py
+  marker y_pitch beyond the 10 mrad edge [Float32]: N400/t1: cc 1521.3 py, d 2167.0 py; N400/t3: cc 3569.3 py, d 6263.0 py; N2000/t1: cc 1535.2 py, d 2218.0 py; N2000/t3: cc 3583.2 py, d 6314.0 py
+  marker y_pitch beyond the 10 mrad edge [Float64]: N400/t1: cc 1535.0 py, d 2395.0 py; N400/t3: cc 3583.0 py, d 6491.0 py; N2000/t1: cc 1535.0 py, d 2724.0 py; N2000/t3: cc 3583.0 py, d 6820.0 py
+  multipole at y_offset 1 cm [Float32]: N400/t1: cc 32.0 y, d 68.1 y; N2000/t1: cc 64.0 y, d 72.5 y
+  multipole at y_offset 1 cm [Float64]: N400/t1: cc 32.0 y, d 70.5 y; N2000/t1: cc 64.0 y, d 70.5 y
+  octupole at x and y offsets 1 cm (R1-8) [Float32]: N400/t1: cc 2.0 px, d 303.7 y; N400/t3: cc 2.0 py, d 720.1 x; N2000/t1: cc 2.0 px, d 307.4 x; N2000/t3: cc 3.0 py, d 761.2 x
+  octupole at x and y offsets 1 cm (R1-8) [Float64]: N400/t1: cc 2.0 px, d 296.6 x; N400/t3: cc 3.0 py, d 630.7 y; N2000/t1: cc 2.0 px, d 303.8 x; N2000/t3: cc 3.0 py, d 639.1 y
+  pitched sextupole at x_offset 1 cm [Float32]: N400/t1: cc 128.0 x, d 372.7 x; N400/t3: cc 128.0 x, d 382.4 x; N2000/t1: cc 256.0 x, d 381.4 x; N2000/t3: cc 128.0 x, d 391.4 x
+  pitched sextupole at x_offset 1 cm [Float64]: N400/t1: cc 256.0 x, d 505.8 x; N400/t3: cc 128.0 x, d 524.0 x; N2000/t1: cc 256.0 x, d 518.3 x; N2000/t3: cc 128.0 x, d 561.8 x
+  pitched sextupole inside the 0.0001 m offset edge [Float32]: N400/t1: cc 48.0 px, d 58.1 px; N400/t3: cc 112.0 px, d 150.3 px; N2000/t1: cc 48.0 px, d 71.3 px; N2000/t3: cc 112.0 px, d 150.3 px
+  pitched sextupole inside the 0.0001 m offset edge [Float64]: N400/t1: cc 47.0 px, d 78.4 px; N400/t3: cc 79.0 px, d 149.4 px; N2000/t1: cc 48.0 px, d 94.2 px; N2000/t3: cc 110.0 px, d 154.5 px
+  quadrupole with fringes at x and y offsets 1 cm [Float32]: N400/t1: cc 64.0 y, d 63.7 y; N2000/t1: cc 64.0 x, d 63.7 y
+  quadrupole with fringes at x and y offsets 1 cm [Float64]: N2000/t1: cc 48.0 x, d 69.6 y
+  radiation damping in maps [Float32]: N400/t1: cc 48.0 py, d 122.6 py; N400/t3: cc 67.0 py, d 219.2 py; N2000/t1: cc 39.0 py, d 72.6 py; N2000/t3: cc 54.0 py, d 126.4 py
+  radiation damping in maps [Float64]: N400/t1: cc 67.0 py, d 121.9 py; N400/t3: cc 78.0 py, d 215.9 py; N2000/t1: cc 50.5 py, d 73.3 py; N2000/t3: cc 60.0 py, d 139.7 py
+  sbend at the half-turn edge [Float32]: N400/t1: cc 830.5 x, d 3167.9 x; N400/t3: cc 4919.5 x, d 5456.1 x; N2000/t1: cc 831.0 x, d 3750.1 x; N2000/t3: cc 5415.5 x, d 5655.5 x
+  sbend at the half-turn edge [Float64]: N400/t1: cc 832.0 x, d 4008.8 x; N400/t3: cc 6048.8 x, d 5268.6 x; N2000/t1: cc 1562.0 x, d 4978.2 x; N2000/t3: cc 6048.8 x, d 5945.4 x
+  sbend beyond the half-turn edge [Float32]: N400/t1: cc 829.0 x, d 3180.1 x; N400/t3: cc 4897.5 x, d 5437.3 x; N2000/t1: cc 830.0 x, d 3761.2 x; N2000/t3: cc 5450.0 x, d 5618.2 x
+  sbend beyond the half-turn edge [Float64]: N400/t1: cc 832.0 x, d 3867.8 x; N400/t3: cc 5439.2 x, d 5690.4 x; N2000/t1: cc 832.0 x, d 4776.7 x; N2000/t3: cc 6193.5 x, d 8945.9 x
+  sbend quarter turn (F-162) [Float32]: N400/t1: cc 1181.0 x, d 4587.1 x; N400/t3: cc 12562.0 x, d 10609.3 x; N2000/t1: cc 1183.0 x, d 4828.6 x; N2000/t3: cc 12562.0 x, d 11242.3 x
+  sbend quarter turn (F-162) [Float64]: N400/t1: cc 1181.0 x, d 4709.7 x; N400/t3: cc 10958.5 x, d 9669.7 x; N2000/t1: cc 1183.0 x, d 5352.6 x; N2000/t3: cc 13742.5 x, d 12785.8 x
+  sbend quarter turn with pole faces [Float32]: N400/t1: cc 1182.0 x, d 4584.2 x; N400/t3: cc 12357.5 x, d 10427.8 x; N2000/t1: cc 1184.0 x, d 4865.7 x; N2000/t3: cc 13536.2 x, d 11564.0 x
+  sbend quarter turn with pole faces [Float64]: N400/t1: cc 1181.0 x, d 5339.6 x; N400/t3: cc 13293.5 x, d 10932.7 x; N2000/t1: cc 1182.0 x, d 5925.7 x; N2000/t3: cc 14612.0 x, d 13669.5 x
+  sbend stepped, 0.75 rad per body step (R1-3) [Float32]: N400/t1: cc 34.5 px, d 22.9 px; N2000/t1: cc 34.5 px, d 45.9 px
+  sextupole at x_offset 1 cm (R1-8) [Float32]: N400/t1: cc 2.0 px, d 252.4 x; N400/t3: cc 64.0 x, d 257.4 x; N2000/t1: cc 2.0 px, d 302.6 x; N2000/t3: cc 64.0 x, d 282.5 x
+  sextupole at x_offset 1 cm (R1-8) [Float64]: N400/t1: cc 2.0 px, d 229.1 x; N400/t3: cc 1.0 px, d 290.7 x; N2000/t1: cc 2.0 px, d 285.8 x; N2000/t3: cc 1.0 px, d 290.7 x
+  sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) [Float32]: N400/t1: cc 383.5 px, d 618.0 px; N400/t3: cc 539.0 px, d 765.6 px; N2000/t1: cc 425.0 px, d 707.9 px; N2000/t3: cc 539.0 px, d 775.4 px
+  sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) [Float64]: N400/t1: cc 382.9 px, d 676.0 px; N400/t3: cc 415.5 px, d 538.3 px; N2000/t1: cc 548.4 px, d 723.5 px; N2000/t3: cc 441.0 px, d 728.4 px
+  sextupole translated beyond the 0.01 m edge [Float32]: N400/t1: cc 2.0 px, d 249.9 x; N400/t3: cc 2.0 px, d 269.3 x; N2000/t1: cc 2.0 px, d 305.2 x; N2000/t3: cc 128.0 x, d 282.9 x
+  sextupole translated beyond the 0.01 m edge [Float64]: N400/t1: cc 2.0 px, d 255.1 x; N400/t3: cc 64.0 x, d 297.5 x; N2000/t1: cc 2.0 px, d 280.3 x; N2000/t3: cc 128.0 x, d 297.5 x
+  solenoid at the 3.14 rad per step edge [Float32]: N400/t3: cc 29.0 px, d 150.3 py; N2000/t3: cc 29.0 px, d 91.7 px
+  solenoid at the 3.14 rad per step edge [Float64]: N400/t1: cc 90.5 py, d 102.8 py; N400/t3: cc 170.0 py, d 226.3 py; N2000/t1: cc 51.5 px, d 51.6 px; N2000/t3: cc 123.9 px, d 131.4 px
+  solenoid beyond the 3.14 rad per step edge [Float32]: N400/t3: cc 24.5 px, d 146.4 py; N2000/t3: cc 35.1 px, d 76.6 py
+  solenoid beyond the 3.14 rad per step edge [Float64]: N400/t1: cc 104.5 py, d 76.4 py; N400/t3: cc 165.0 py, d 208.8 py; N2000/t1: cc 57.5 px, d 50.5 px; N2000/t3: cc 115.2 px, d 120.2 px
+  solenoid kn, 1.1 rad per body step [Float32]: N400/t3: cc 130.0 py, d 256.1 y; N2000/t1: cc 44.0 y, d 32.6 y; N2000/t3: cc 225.0 py, d 304.0 py
+  solenoid kn, 1.1 rad per body step [Float64]: N400/t3: cc 98.0 py, d 133.9 y; N2000/t3: cc 113.0 py, d 225.0 py
+  strong beam elliptic [Float64]: N400/t1: cc 403.6 px, d 400.6 px; N400/t3: cc 605.5 px, d 601.0 px; N2000/t1: cc 403.6 px, d 403.2 px; N2000/t3: cc 605.5 px, d 604.8 px
+  strong beam elliptic chromatic [Float64]: N400/t1: cc 399.2 px, d 399.0 px; N400/t3: cc 598.5 px, d 598.2 px; N2000/t1: cc 405.8 px, d 404.6 px; N2000/t3: cc 608.5 px, d 606.7 px
+  strong beam elliptic exact [Float64]: N400/t1: cc 399.2 px, d 400.6 px; N400/t3: cc 598.5 px, d 600.6 px; N2000/t1: cc 405.8 px, d 403.4 px; N2000/t3: cc 608.5 px, d 604.8 px
+  strong beam near round at the 0.01 eta edge [Float64]: N400/t1: cc 481.0 px, d 438.3 px; N400/t3: cc 721.8 px, d 657.5 px; N2000/t1: cc 496.4 px, d 480.6 px; N2000/t3: cc 744.5 px, d 720.9 px
+  strong beam near round beyond the 0.01 eta edge [Float64]: N400/t1: cc 467.1 px, d 463.4 px; N400/t3: cc 700.8 px, d 695.1 px; N2000/t1: cc 544.8 px, d 511.1 px; N2000/t3: cc 817.5 px, d 766.8 px
+  strong beam near round, eta 0.001 [Float64]: N400/t1: cc 456.9 px, d 521.0 px; N400/t3: cc 685.2 px, d 781.5 px; N2000/t1: cc 456.9 px, d 525.9 px; N2000/t3: cc 685.2 px, d 789.1 px
+  strong beam near round, eta 0.002 [Float64]: N400/t1: cc 590.2 px, d 508.9 px; N400/t3: cc 885.5 px, d 763.5 px; N2000/t1: cc 625.8 px, d 530.5 px; N2000/t3: cc 938.5 px, d 795.9 px
+  strong beam near round, eta 0.002, chromatic drift [Float64]: N400/t1: cc 509.8 px, d 522.4 px; N400/t3: cc 764.8 px, d 783.5 px; N2000/t1: cc 525.0 px, d 548.7 px; N2000/t3: cc 787.0 px, d 822.9 px
+  strong beam near round, eta 0.002, exact drift [Float64]: N400/t1: cc 463.2 px, d 530.8 px; N400/t3: cc 694.8 px, d 796.3 px; N2000/t1: cc 492.8 px, d 530.8 px; N2000/t3: cc 739.5 px, d 796.3 px
+  strong beam near round, eta 3e-4 (the series blend) [Float64]: N400/t1: cc 130.8 px, d 133.6 px; N400/t3: cc 196.0 px, d 200.5 px; N2000/t1: cc 164.0 px, d 167.8 px; N2000/t3: cc 246.0 px, d 251.7 px
+  strong beam near round, eta 5e-4 [Float64]: N400/t1: cc 471.5 py, d 472.1 py; N400/t3: cc 707.2 py, d 708.1 py; N2000/t1: cc 541.0 px, d 527.3 px; N2000/t3: cc 811.0 px, d 790.7 px
+  strong beam round at IP, 3 slices (F-118) [Float64]: N400/t1: cc 194.5 py, d 183.9 py; N400/t3: cc 228.2 px, d 265.0 px; N2000/t1: cc 301.5 px, d 292.3 px; N2000/t3: cc 317.8 py, d 311.5 py
+  strong beam round at IP, alpha (F-118) [Float64]: N400/t1: cc 667.0 px, d 686.2 px; N400/t3: cc 1000.0 px, d 1029.2 px; N2000/t1: cc 667.0 px, d 686.2 px; N2000/t3: cc 1000.0 px, d 1029.2 px
+  strong beam round at IP, x-py (F-118) [Float64]: N400/t1: cc 335.5 py, d 346.4 py; N400/t3: cc 503.5 py, d 519.5 py; N2000/t1: cc 508.5 py, d 511.3 py; N2000/t3: cc 763.0 py, d 767.1 py
+  the backend-consistency script's composed line [Float32]: N400/t3: cc 34.0 x, d None -; N2000/t3: cc 34.0 x, d None -
+  the backend-consistency script's composed line [Float64]: N400/t1: cc 115.0 y, d None -; N400/t3: cc 116.0 px, d None -; N2000/t1: cc 115.0 y, d None -; N2000/t3: cc 148.0 px, d None -
+  thin lens -100 with skew, then an exact +100 lens (R1-7) [Float32]: N400/t1: cc 512.0 px, d 617.4 px; N400/t3: cc 768.0 px, d 725.1 px; N2000/t1: cc 512.0 px, d 705.3 py; N2000/t3: cc 768.0 px, d 813.5 py
+  thin lens -100 with skew, then an exact +100 lens (R1-7) [Float64]: N400/t1: cc 512.0 px, d 633.3 px; N400/t3: cc 768.0 px, d 784.5 px; N2000/t1: cc 512.0 px, d 710.6 px; N2000/t3: cc 768.0 px, d 816.4 px
+  thin lens k1l 100 then a 1 cm drift (R1-1) [Float32]: N400/t1: cc 512.0 x, d 809.1 x; N400/t3: cc 512.0 px, d 795.3 px; N2000/t1: cc 512.0 x, d 809.1 x; N2000/t3: cc 256.0 px, d 434.1 px
+  thin lens k1l 100 then a 1 cm drift (R1-1) [Float64]: N400/t1: cc 512.0 x, d 607.2 x; N400/t3: cc 768.0 px, d 783.2 px; N2000/t1: cc 512.0 x, d 840.2 x; N2000/t3: cc 384.0 px, d 456.0 px
+  two strong beams in one misaligned line (cuda.jl attribution) [Float64]: N400/t1: cc 430.2 py, d 426.5 py; N400/t3: cc 446.5 y, d 442.3 y; N2000/t1: cc 662.3 py, d 668.6 py; N2000/t3: cc 1332.1 py, d 1344.9 py
+
+rows with no 256-bit route or an error in the counts: 16
+   linear6d particle tunes | Float32 | error: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains avai
+   linear6d particle tunes | Float64 | error: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains avai
+   phase_space_reset | Float32 | error: ArgumentError: _cross_backend_track!: a task-managed phase_space_reset is measured by mutate
+   phase_space_reset | Float64 | error: ArgumentError: _cross_backend_track!: a task-managed phase_space_reset is measured by mutate
+   rf bare, zero voltage, thick | Float32 | no 256-bit route: ArgumentError: a runtime row is built in its precision by its row from the Float64
+   rf bare, zero voltage, thick | Float64 | no 256-bit route: ArgumentError: the regime table does not build in BigFloat: ArgumentError: _cross_
+   rf bare, zero voltage, thin | Float32 | no 256-bit route: ArgumentError: a runtime row is built in its precision by its row from the Float64
+   rf bare, zero voltage, thin | Float64 | no 256-bit route: ArgumentError: the regime table does not build in BigFloat: ArgumentError: _cross_
+   rf modulated | Float32 | error: ArgumentError: phase_noise: a Float32 turn table on a BigFloat cavity is refused rather than
+   rf modulated | Float64 | error: ArgumentError: phase_noise: a Float64 turn table on a BigFloat cavity is refused rather than
+   rf surveyed, zero voltage, thick | Float32 | no 256-bit route: ArgumentError: a runtime row is built in its precision by its row from the Float64
+   rf surveyed, zero voltage, thick | Float64 | no 256-bit route: ArgumentError: the regime table does not build in BigFloat: ArgumentError: _cross_
+   rf surveyed, zero voltage, thin | Float32 | no 256-bit route: ArgumentError: a runtime row is built in its precision by its row from the Float64
+   rf surveyed, zero voltage, thin | Float64 | no 256-bit route: ArgumentError: the regime table does not build in BigFloat: ArgumentError: _cross_
+   the backend-consistency script's composed line | Float32 | error: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains avai
+   the backend-consistency script's composed line | Float64 | error: ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains avai

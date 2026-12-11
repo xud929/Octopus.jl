@@ -1,0 +1,8 @@
+# cmd: (cd worktree) numactl --physcpubind=24-31 --membind=0 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m2_measure.jl
+# env: M_TAG=m2_rfmod M_ONLY=rf modulated M_N=2000
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:23:48
+M2: 1 instances, N = 2000, threads 8, gpu true
+ROW | rf modulated | Float64 | t=3 | bound=16 | draws seen true | cpu=4.54 pz (0.0695 x C_A max(envX,1)) | gpu=4.54 pz (0.0695 x C_A max(envX,1)) | cc=1 pz | envT=3 z | envX=1.02 pz | A | ref=big256 float leaves not BigFloat: Float64 at line[1].rule.strength.sigma | cpu vs a reference with the other precision's draws: 165577 pz | t_ref 3.36 |
+ROW | rf modulated | Float32 | t=3 | bound=16 | draws seen true | cpu=4.15 pz (0.0636 x C_A max(envX,1)) | gpu=4.15 pz (0.0636 x C_A max(envX,1)) | cc=1 z | envT=2 z | envX=1.02 pz | A | ref=big256 float leaves not BigFloat: Float64 at line[1].rule.strength.sigma | cpu vs a reference with the other precision's draws: 4.15 pz | t_ref 0.07 |
+M2 DONE: 2 rows
+# exit 0 ; end 2026-12-11 01:25:30

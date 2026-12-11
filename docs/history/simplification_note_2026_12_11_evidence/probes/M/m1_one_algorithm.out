@@ -1,0 +1,35 @@
+# cmd: (cd worktree) numactl --physcpubind=32-39 --membind=0 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m1_one_algorithm.jl
+# env: M_N=2000
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:59:38
+ROW | new example: gaussian_strong_beam                                        | Float64 | t=3 | bound 4096 | CPU-CUDA as it stands (erfcx / Weideman) 228 px | CPU-CUDA with Weideman on both 2 px
+ROW | new example: gaussian_strong_beam                                        | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 3 px | CPU-CUDA with Weideman on both 2 px
+ROW | new example: thin_strong_beam                                            | Float64 | t=3 | bound 4096 | CPU-CUDA as it stands (erfcx / Weideman) 231 px | CPU-CUDA with Weideman on both 3 py
+ROW | new example: thin_strong_beam                                            | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 5.75 py | CPU-CUDA with Weideman on both 4 py
+ROW | strong beam elliptic chromatic                                           | Float64 | t=3 | bound 4096 | CPU-CUDA as it stands (erfcx / Weideman) 608 px | CPU-CUDA with Weideman on both 6 px
+ROW | strong beam elliptic chromatic                                           | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 12 px | CPU-CUDA with Weideman on both 7 px
+ROW | strong beam elliptic                                                     | Float64 | t=3 | bound 4096 | CPU-CUDA as it stands (erfcx / Weideman) 606 px | CPU-CUDA with Weideman on both 7 px
+ROW | strong beam elliptic                                                     | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 12 px | CPU-CUDA with Weideman on both 7 px
+ROW | strong beam elliptic exact                                               | Float64 | t=3 | bound 4096 | CPU-CUDA as it stands (erfcx / Weideman) 608 px | CPU-CUDA with Weideman on both 8 px
+ROW | strong beam elliptic exact                                               | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 12 px | CPU-CUDA with Weideman on both 7 px
+ROW | strong beam round at IP, alpha (F-118)                                   | Float64 | t=3 | bound 8192 | CPU-CUDA as it stands (erfcx / Weideman) 1000 px | CPU-CUDA with Weideman on both 75.5 py
+ROW | strong beam round at IP, alpha (F-118)                                   | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 2 px | CPU-CUDA with Weideman on both 2 px
+ROW | strong beam round at IP, beta (F-118)                                    | Float64 | t=3 | bound 8192 | CPU-CUDA as it stands (erfcx / Weideman) 14 py | CPU-CUDA with Weideman on both 14 py
+ROW | strong beam round at IP, beta (F-118)                                    | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 2 px | CPU-CUDA with Weideman on both 2 px
+ROW | strong beam round at IP, x-py (F-118)                                    | Float64 | t=3 | bound 8192 | CPU-CUDA as it stands (erfcx / Weideman) 763 py | CPU-CUDA with Weideman on both 97.5 px
+ROW | strong beam round at IP, x-py (F-118)                                    | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 5 px | CPU-CUDA with Weideman on both 5 px
+ROW | strong beam near round, eta 0.002                                        | Float64 | t=3 | bound 8192 | CPU-CUDA as it stands (erfcx / Weideman) 938 px | CPU-CUDA with Weideman on both 84 px
+ROW | strong beam near round, eta 0.002                                        | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 2 px | CPU-CUDA with Weideman on both 2 px
+ROW | strong beam near round at the 0.01 eta edge                              | Float64 | t=3 | bound 8192 | CPU-CUDA as it stands (erfcx / Weideman) 744 px | CPU-CUDA with Weideman on both 125 px
+ROW | strong beam near round at the 0.01 eta edge                              | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 2 px | CPU-CUDA with Weideman on both 2 px
+ROW | strong beam near round beyond the 0.01 eta edge                          | Float64 | t=3 | bound 4096 | CPU-CUDA as it stands (erfcx / Weideman) 818 px | CPU-CUDA with Weideman on both 71.9 px
+ROW | strong beam near round beyond the 0.01 eta edge                          | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 2 px | CPU-CUDA with Weideman on both 2 px
+ROW | strong beam near round, eta 3e-4 (the series blend)                      | Float64 | t=3 | bound 8192 | CPU-CUDA as it stands (erfcx / Weideman) 246 px | CPU-CUDA with Weideman on both 19.1 py
+ROW | strong beam near round, eta 3e-4 (the series blend)                      | Float32 | t=3 | bound 64 | CPU-CUDA as it stands (erfcx / Weideman) 2 px | CPU-CUDA with Weideman on both 2 px
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)    | Float64 | t=3 | bound 4096 | CPU-CUDA as it stands (erfcx / Weideman) 630 py | CPU-CUDA with Weideman on both 10 py
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)    | Float32 | t=3 | bound 128 | CPU-CUDA as it stands (erfcx / Weideman) 18.6 py | CPU-CUDA with Weideman on both 12 py
+ROW | two strong beams in one misaligned line (cuda.jl attribution)            | Float64 | t=3 | bound 8192 | CPU-CUDA as it stands (erfcx / Weideman) 1332 py | CPU-CUDA with Weideman on both 40.3 py
+ROW | two strong beams in one misaligned line (cuda.jl attribution)            | Float32 | t=3 | bound 256 | CPU-CUDA as it stands (erfcx / Weideman) 22.9 py | CPU-CUDA with Weideman on both 20.4 py
+ROW | elliptic strong beam at x_offset 1 cm                                    | Float64 | t=3 | bound 4096 | CPU-CUDA as it stands (erfcx / Weideman) 3 px | CPU-CUDA with Weideman on both 3 px
+ROW | elliptic strong beam at x_offset 1 cm                                    | Float32 | t=3 | bound 1024 | CPU-CUDA as it stands (erfcx / Weideman) 3 px | CPU-CUDA with Weideman on both 3 px
+M1 one-algorithm DONE
+# exit 0 ; end 2026-12-11 02:03:11

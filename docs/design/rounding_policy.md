@@ -211,6 +211,10 @@ eight CPU runs per instance and the exact check a 256-bit run). The blast radius
 `_tracked_rounding_class` and `_cross_backend_judgement` (the class testsets, the element contract, the
 backend-consistency script, `measure_execution`'s split class): a batch with a design note first.
 
+*The design note (2026-12-11):* [`rounding_simplification.md`](rounding_simplification.md), proposed, with its
+measurements (the 256-bit routes of the strong beams, the drawing kinds and the runtime rows; case L's accumulation per
+element pass; the gate cost) and the owner's questions it carries to the batch.
+
 ## 8. The proposed `AGENTS.md` wording (declined)
 
 **Declined by the owner, 2026-12-08** (plan step 9's interview, `../HANDOFF.md` section 8): `AGENTS.md` "should

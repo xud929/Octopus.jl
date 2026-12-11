@@ -1,0 +1,14 @@
+# cmd: (cd worktree) numactl --physcpubind=56-63 --membind=1 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m3_f32_params.jl
+# env: M_N=2000
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:18:52
+ROW | drift L=0.35                       | turns  3 | CPU from the literal reference 1.75 x, from the Float32-parameter reference 1.7 x | CUDA 1.75 x / 1.7 x | the two references apart 0.0492 x
+ROW | drift L=100                        | turns  3 | CPU from the literal reference 2.31 x, from the Float32-parameter reference 2.31 x | CUDA 2.31 x / 2.31 x | the two references apart 0 x
+ROW | quadrupole example                 | turns  3 | CPU from the literal reference 3.88 py, from the Float32-parameter reference 2.76 py | CUDA 3.52 py / 2.39 py | the two references apart 1.43 py
+ROW | rf thick                           | turns  3 | CPU from the literal reference 4.12 pz, from the Float32-parameter reference 4.09 pz | CUDA 4.12 pz / 4.09 pz | the two references apart 0.0253 pz
+ROW | sbend pole faces 0.1               | turns  3 | CPU from the literal reference 4.53 x, from the Float32-parameter reference 3.9 x | CUDA 4.53 x / 3.9 x | the two references apart 0.716 x
+ROW | solenoid kn                        | turns  3 | CPU from the literal reference 12.3 px, from the Float32-parameter reference 12.5 px | CUDA 8.02 px / 8.09 px | the two references apart 0.431 px
+ROW | lattice cell DBA (line of specs)   | turns  3 | CPU from the literal reference 37.7 py, from the Float32-parameter reference 41.7 py | CUDA 39.9 x / 39.1 x | the two references apart 4.78 py
+ROW | case L 8 cells, 3 turns            | turns  3 | CPU from the literal reference 105 px, from the Float32-parameter reference 83.6 px | CUDA 105 px / 85.8 px | the two references apart 29.5 px
+ROW | case L 8 cells, 20 turns           | turns 20 | CPU from the literal reference 199 px, from the Float32-parameter reference 107 px | CUDA 214 px / 134 px | the two references apart 120 px
+M3 f32 params DONE
+# exit 0 ; end 2026-12-11 01:24:48

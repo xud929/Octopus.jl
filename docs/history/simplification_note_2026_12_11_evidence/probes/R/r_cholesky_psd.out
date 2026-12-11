@@ -1,0 +1,52 @@
+# cmd: numactl --physcpubind=48-55 jl-R --project=/tmp/claude-octopus-sn/R/fdenv (ForwardDiff 1.5.0, LinearAlgebra) probes/r_cholesky_psd.jl ; Julia julia version 1.12.4
+== (b) verdicts, eigenvalue form vs Cholesky form ==
+Float64  n=2 min eig   +1.00 tol: eigvals true  cholesky true
+Float64  n=2 min eig   +0.00 tol: eigvals true  cholesky true
+Float64  n=2 min eig   -0.50 tol: eigvals true  cholesky true
+Float64  n=2 min eig   -0.99 tol: eigvals true  cholesky true
+Float64  n=2 min eig   -1.01 tol: eigvals false cholesky false
+Float64  n=2 min eig   -2.00 tol: eigvals false cholesky false
+Float64  n=2 min eig -100.00 tol: eigvals false cholesky false
+Float64  n=4 min eig   +1.00 tol: eigvals true  cholesky true
+Float64  n=4 min eig   +0.00 tol: eigvals true  cholesky true
+Float64  n=4 min eig   -0.50 tol: eigvals true  cholesky true
+Float64  n=4 min eig   -0.99 tol: eigvals false cholesky true  <-- DIFFER
+Float64  n=4 min eig   -1.01 tol: eigvals false cholesky false
+Float64  n=4 min eig   -2.00 tol: eigvals false cholesky false
+Float64  n=4 min eig -100.00 tol: eigvals false cholesky false
+Float64  n=6 min eig   +1.00 tol: eigvals true  cholesky true
+Float64  n=6 min eig   +0.00 tol: eigvals true  cholesky true
+Float64  n=6 min eig   -0.50 tol: eigvals true  cholesky true
+Float64  n=6 min eig   -0.99 tol: eigvals true  cholesky true
+Float64  n=6 min eig   -1.01 tol: eigvals false cholesky false
+Float64  n=6 min eig   -2.00 tol: eigvals false cholesky false
+Float64  n=6 min eig -100.00 tol: eigvals false cholesky false
+Float32  n=2 min eig   +1.00 tol: eigvals true  cholesky true
+Float32  n=2 min eig   +0.00 tol: eigvals true  cholesky true
+Float32  n=2 min eig   -0.50 tol: eigvals true  cholesky true
+Float32  n=2 min eig   -0.99 tol: eigvals true  cholesky true
+Float32  n=2 min eig   -1.01 tol: eigvals false cholesky false
+Float32  n=2 min eig   -2.00 tol: eigvals false cholesky false
+Float32  n=2 min eig -100.00 tol: eigvals false cholesky false
+Float32  n=4 min eig   +1.00 tol: eigvals true  cholesky true
+Float32  n=4 min eig   +0.00 tol: eigvals true  cholesky true
+Float32  n=4 min eig   -0.50 tol: eigvals true  cholesky true
+Float32  n=4 min eig   -0.99 tol: eigvals true  cholesky true
+Float32  n=4 min eig   -1.01 tol: eigvals false cholesky false
+Float32  n=4 min eig   -2.00 tol: eigvals false cholesky false
+Float32  n=4 min eig -100.00 tol: eigvals false cholesky false
+Float32  n=6 min eig   +1.00 tol: eigvals true  cholesky true
+Float32  n=6 min eig   +0.00 tol: eigvals true  cholesky true
+Float32  n=6 min eig   -0.50 tol: eigvals true  cholesky true
+Float32  n=6 min eig   -0.99 tol: eigvals true  cholesky true
+Float32  n=6 min eig   -1.01 tol: eigvals false cholesky false
+Float32  n=6 min eig   -2.00 tol: eigvals false cholesky false
+Float32  n=6 min eig -100.00 tol: eigvals false cholesky false
+== (a) types ==
+Float64: cholesky form -> true; eigvals form -> true
+Float32: cholesky form -> true; eigvals form -> true
+BigFloat: cholesky form -> true; eigvals form -> MethodError: no method matching eigvals!(::Symmetric{BigFloat, Matrix{BigFloat}}; alg::LinearAlgebra.RobustRepresentatio
+ForwardDiff dual through cholesky(Symmetric(A + tol I); check=false): 1.9599919975970685e-5
+ForwardDiff dual through eigvals(Symmetric) (today's path, no extension loaded): -8.08074212256591e-12
+DONE
+# exit 0

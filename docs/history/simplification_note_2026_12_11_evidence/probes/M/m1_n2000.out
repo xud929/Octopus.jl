@@ -1,0 +1,332 @@
+# cmd: (cd worktree) numactl --physcpubind=32-39 --membind=0 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m1_measure.jl
+# env: M_TAG=m1_n2000 M_ONLY= M_N=2000
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 00:59:16
+M1: 27 strong-beam instances, N = 2000, threads 8, gpu true, envX true
+ROW | gaussian_strong_beam | Float64 | t=3 | bound=64 | cpu=5.47 x (0.0741 x C_A max(envX,1)) | gpu=6.24 x (0.0744 x C_A max(envX,1)) | cpuW=5.47 x (0.0741 x C_A max(envX,1)) | cpuB=5.47 x (0.0741 x C_A max(envX,1)) | cc=6 x | envT=8.5 y | envX=1.83 pz | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 1.6e-54, 512-bit gap 9.6e-77) | t_cpu=0.019 t_gpu=0.0024 t_envT=0.47 t_ref=6.54 t_envX=4.89 t_verify=1.25 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | gaussian_strong_beam | Float32 | t=3 | bound=32 | cpu=5.74 px (0.0838 x C_A max(envX,1)) | gpu=5.87 x (0.0854 x C_A max(envX,1)) | cpuW=5.74 px (0.0838 x C_A max(envX,1)) | cpuB=5.74 px (0.0838 x C_A max(envX,1)) | cc=6 py | envT=10 x | envX=1.83 pz | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 1.6e-54, 512-bit gap 7.0e-77) | t_cpu=0.062 t_gpu=0.0014 t_envT=0.33 t_ref=0.56 t_envX=4.31 t_verify=0.65 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | thin_strong_beam | Float64 | t=3 | bound=32 | cpu=4.85 py (0.0647 x C_A max(envX,1)) | gpu=5.46 px (0.0728 x C_A max(envX,1)) | cpuW=4.85 py (0.0647 x C_A max(envX,1)) | cpuB=4.85 py (0.0647 x C_A max(envX,1)) | cc=4 x | envT=6 x | envX=2.17 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.8e-54, 512-bit gap 1.8e-76) | t_cpu=0.007 t_gpu=0.0006 t_envT=0.08 t_ref=0.20 t_envX=1.18 t_verify=0.02 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | thin_strong_beam | Float32 | t=3 | bound=32 | cpu=4.8 px (0.0639 x C_A max(envX,1)) | gpu=5.34 px (0.0711 x C_A max(envX,1)) | cpuW=4.8 px (0.0639 x C_A max(envX,1)) | cpuB=4.8 px (0.0639 x C_A max(envX,1)) | cc=4 x | envT=6 x | envX=2.17 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.8e-54, 512-bit gap 1.5e-76) | t_cpu=0.005 t_gpu=0.0005 t_envT=0.04 t_ref=0.15 t_envX=1.43 t_verify=0.06 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | new example: gaussian_strong_beam | Float64 | t=3 | bound=4096 | cpu=4.11 y (0.064 x C_A max(envX,1)) | gpu=229 px (3.06 x C_A max(envX,1)) | cpuW=229 px (3.07 x C_A max(envX,1)) | cpuB=1.05e+06 px (1.41e+04 x C_A max(envX,1)) | cc=228 px | envT=4 px | envX=1.17 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.7e-55, 512-bit gap 2.8e-77) | t_cpu=0.020 t_gpu=0.0010 t_envT=0.25 t_ref=7.15 t_envX=54.93 t_verify=0.75 | w=(taylor = 36000, asym = 0, lower = 0, zmax = 5.985355657333633) | alive=2000 | F: T1 CUDA px Float32/Float64 = 3.19/229 ulps = 0.0139; F: T1 CUDA py Float32/Float64 = 3.15/161 ulps = 0.0196; F: only CUDA far from exact in px: CPU 3.12, CUDA 229 against 74.8 (a backend-specific term or a second algorithm)
+ROW | new example: gaussian_strong_beam | Float32 | t=3 | bound=64 | cpu=5.92 y (0.0921 x C_A max(envX,1)) | gpu=5.92 y (0.0921 x C_A max(envX,1)) | cpuW=5.92 y (0.0921 x C_A max(envX,1)) | cpuB=5.92 y (0.0921 x C_A max(envX,1)) | cc=3 px | envT=3 px | envX=1.17 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.7e-55, 512-bit gap 2.6e-77) | t_cpu=0.021 t_gpu=0.0010 t_envT=0.25 t_ref=6.56 t_envX=52.47 t_verify=0.73 | w=(taylor = 36000, asym = 0, lower = 0, zmax = 5.9853555905438) | alive=2000 | F: T1 CUDA px Float32/Float64 = 3.19/229 ulps = 0.0139; F: T1 CUDA py Float32/Float64 = 3.15/161 ulps = 0.0196
+ROW | new example: thin_strong_beam | Float64 | t=3 | bound=4096 | cpu=4.95 py (0.0773 x C_A max(envX,1)) | gpu=229 px (3.07 x C_A max(envX,1)) | cpuW=229 px (3.07 x C_A max(envX,1)) | cpuB=1.18e+06 px (1.58e+04 x C_A max(envX,1)) | cc=231 px | envT=6 py | envX=1.17 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.7e-55, 512-bit gap 3.9e-77) | t_cpu=0.006 t_gpu=0.0014 t_envT=0.06 t_ref=2.21 t_envX=17.71 t_verify=0.05 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 5.9617037480331625) | alive=2000 | F: T1 CUDA px Float32/Float64 = 4.72/229 ulps = 0.0206; F: T1 CUDA py Float32/Float64 = 5.55/161 ulps = 0.0345; F: only CUDA far from exact in px: CPU 3.96, CUDA 229 against 74.8 (a backend-specific term or a second algorithm)
+ROW | new example: thin_strong_beam | Float32 | t=3 | bound=64 | cpu=2.12 pz (0.0332 x C_A max(envX,1)) | gpu=5.55 py (0.0867 x C_A max(envX,1)) | cpuW=5.92 py (0.0925 x C_A max(envX,1)) | cpuB=2.12 pz (0.0332 x C_A max(envX,1)) | cc=5.75 py | envT=3 px | envX=1.17 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.7e-55, 512-bit gap 2.9e-77) | t_cpu=0.006 t_gpu=0.0012 t_envT=0.07 t_ref=2.30 t_envX=17.68 t_verify=0.09 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 5.9617036848852365) | alive=2000 | F: T1 CUDA px Float32/Float64 = 4.72/229 ulps = 0.0206; F: T1 CUDA py Float32/Float64 = 5.55/161 ulps = 0.0345
+ROW | strong beam chromatic | Float64 | t=3 | bound=32 | cpu=5.23 px (0.0696 x C_A max(envX,1)) | gpu=5.23 px (0.0696 x C_A max(envX,1)) | cpuW=5.23 px (0.0696 x C_A max(envX,1)) | cpuB=5.23 px (0.0696 x C_A max(envX,1)) | cc=4 x | envT=6 x | envX=2.17 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.7e-54, 512-bit gap 2.3e-76) | t_cpu=0.007 t_gpu=0.0012 t_envT=0.06 t_ref=2.50 t_envX=1.58 t_verify=0.05 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | strong beam chromatic | Float32 | t=3 | bound=32 | cpu=5.67 px (0.0755 x C_A max(envX,1)) | gpu=4.85 py (0.0647 x C_A max(envX,1)) | cpuW=5.67 px (0.0755 x C_A max(envX,1)) | cpuB=5.67 px (0.0755 x C_A max(envX,1)) | cc=4 x | envT=7 x | envX=2.17 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.7e-54, 512-bit gap 1.7e-76) | t_cpu=0.006 t_gpu=0.0011 t_envT=0.04 t_ref=0.26 t_envX=1.67 t_verify=0.02 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | strong beam chromatic, 3 slices | Float64 | t=3 | bound=64 | cpu=7.22 x (0.0848 x C_A max(envX,1)) | gpu=7.93 x (0.0848 x C_A max(envX,1)) | cpuW=7.22 x (0.0848 x C_A max(envX,1)) | cpuB=7.22 x (0.0848 x C_A max(envX,1)) | cc=6 x | envT=12 x | envX=2.06 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 1.8e-52, 512-bit gap 1.5e-76) | t_cpu=0.006 t_gpu=0.0008 t_envT=0.18 t_ref=0.51 t_envX=4.08 t_verify=0.02 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | strong beam chromatic, 3 slices | Float32 | t=3 | bound=32 | cpu=7.52 x (0.0809 x C_A max(envX,1)) | gpu=7.1 y (0.0762 x C_A max(envX,1)) | cpuW=7.52 x (0.0809 x C_A max(envX,1)) | cpuB=7.52 x (0.0809 x C_A max(envX,1)) | cc=7 x | envT=11 x | envX=2.06 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 1.8e-52, 512-bit gap 2.1e-76) | t_cpu=0.005 t_gpu=0.0007 t_envT=0.15 t_ref=0.51 t_envX=3.87 t_verify=0.03 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | strong beam elliptic chromatic | Float64 | t=3 | bound=4096 | cpu=12 px (0.13 x C_A max(envX,1)) | gpu=607 px (5.02 x C_A max(envX,1)) | cpuW=607 px (5.02 x C_A max(envX,1)) | cpuB=2.52e+06 px (2.08e+04 x C_A max(envX,1)) | cc=608 px | envT=12 px | envX=1.89 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 3.0e-77) | t_cpu=0.004 t_gpu=0.0008 t_envT=0.07 t_ref=1.92 t_envX=15.15 t_verify=0.05 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 4.743239395940884) | alive=2000 | F: T1 CUDA px Float32/Float64 = 12.4/607 ulps = 0.0205; F: T1 CUDA py Float32/Float64 = 6.13/206 ulps = 0.0298; F: only CUDA far from exact in px: CPU 12, CUDA 607 against 121 (a backend-specific term or a second algorithm)
+ROW | strong beam elliptic chromatic | Float32 | t=3 | bound=64 | cpu=5.53 px (0.0458 x C_A max(envX,1)) | gpu=12.4 px (0.103 x C_A max(envX,1)) | cpuW=13 px (0.125 x C_A max(envX,1)) | cpuB=5.53 px (0.0458 x C_A max(envX,1)) | cc=12 px | envT=5 px | envX=1.89 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 1.8e-77) | t_cpu=0.006 t_gpu=0.0014 t_envT=0.06 t_ref=2.05 t_envX=16.05 t_verify=0.11 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 4.743239343843806) | alive=2000 | F: T1 CUDA px Float32/Float64 = 12.4/607 ulps = 0.0205; F: T1 CUDA py Float32/Float64 = 6.13/206 ulps = 0.0298
+ROW | strong beam exact | Float64 | t=3 | bound=32 | cpu=6.08 px (0.081 x C_A max(envX,1)) | gpu=5.08 px (0.0677 x C_A max(envX,1)) | cpuW=6.08 px (0.081 x C_A max(envX,1)) | cpuB=6.08 px (0.081 x C_A max(envX,1)) | cc=4 x | envT=7 x | envX=2.17 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.8e-54, 512-bit gap 1.9e-76) | t_cpu=0.007 t_gpu=0.0013 t_envT=0.07 t_ref=3.53 t_envX=1.59 t_verify=0.06 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | strong beam exact | Float32 | t=3 | bound=32 | cpu=5.45 px (0.0726 x C_A max(envX,1)) | gpu=5.35 px (0.0713 x C_A max(envX,1)) | cpuW=5.45 px (0.0726 x C_A max(envX,1)) | cpuB=5.45 px (0.0726 x C_A max(envX,1)) | cc=4 x | envT=6 x | envX=2.17 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 8.8e-54, 512-bit gap 1.9e-76) | t_cpu=0.006 t_gpu=0.0012 t_envT=0.05 t_ref=0.16 t_envX=1.74 t_verify=0.01 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | strong beam elliptic | Float64 | t=3 | bound=4096 | cpu=8.89 px (0.0959 x C_A max(envX,1)) | gpu=605 px (5.01 x C_A max(envX,1)) | cpuW=605 px (5.01 x C_A max(envX,1)) | cpuB=2.52e+06 px (2.08e+04 x C_A max(envX,1)) | cc=606 px | envT=12 px | envX=1.89 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.5e-77) | t_cpu=0.103 t_gpu=0.0016 t_envT=0.07 t_ref=2.03 t_envX=15.77 t_verify=0.12 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 4.7432415496151155) | alive=2000 | F: T1 CUDA px Float32/Float64 = 12.5/605 ulps = 0.0207; F: T1 CUDA py Float32/Float64 = 6.02/202 ulps = 0.0298; F: only CUDA far from exact in px: CPU 8.89, CUDA 605 against 121 (a backend-specific term or a second algorithm)
+ROW | strong beam elliptic | Float32 | t=3 | bound=64 | cpu=5.58 px (0.0462 x C_A max(envX,1)) | gpu=12.5 px (0.104 x C_A max(envX,1)) | cpuW=13.1 px (0.123 x C_A max(envX,1)) | cpuB=5.58 px (0.0462 x C_A max(envX,1)) | cc=12 px | envT=5 px | envX=1.89 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.2e-77) | t_cpu=0.007 t_gpu=0.0014 t_envT=0.13 t_ref=1.94 t_envX=15.79 t_verify=0.04 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 4.743241497518034) | alive=2000 | F: T1 CUDA px Float32/Float64 = 12.5/605 ulps = 0.0207; F: T1 CUDA py Float32/Float64 = 6.02/202 ulps = 0.0298
+ROW | strong beam elliptic exact | Float64 | t=3 | bound=4096 | cpu=9.8 px (0.107 x C_A max(envX,1)) | gpu=605 px (5.01 x C_A max(envX,1)) | cpuW=605 px (5.01 x C_A max(envX,1)) | cpuB=2.52e+06 px (2.08e+04 x C_A max(envX,1)) | cc=608 px | envT=11 px | envX=1.89 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.4e-77) | t_cpu=0.007 t_gpu=0.0014 t_envT=0.11 t_ref=2.46 t_envX=16.02 t_verify=0.15 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 4.743239395941507) | alive=2000 | F: T1 CUDA px Float32/Float64 = 12.4/605 ulps = 0.0205; F: T1 CUDA py Float32/Float64 = 6.13/208 ulps = 0.0294; F: only CUDA far from exact in px: CPU 9.8, CUDA 605 against 121 (a backend-specific term or a second algorithm)
+ROW | strong beam elliptic exact | Float32 | t=3 | bound=64 | cpu=5.53 px (0.0458 x C_A max(envX,1)) | gpu=12.4 px (0.103 x C_A max(envX,1)) | cpuW=13 px (0.125 x C_A max(envX,1)) | cpuB=5.53 px (0.0458 x C_A max(envX,1)) | cc=12 px | envT=5 px | envX=1.89 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.4e-77) | t_cpu=0.004 t_gpu=0.0014 t_envT=0.11 t_ref=1.98 t_envX=15.90 t_verify=0.06 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 4.743239343844429) | alive=2000 | F: T1 CUDA px Float32/Float64 = 12.4/605 ulps = 0.0205; F: T1 CUDA py Float32/Float64 = 6.13/208 ulps = 0.0294
+ROW | strong beam round at IP, alpha (F-118) | Float64 | t=3 | bound=8192 | cpu=1029 px (11.7 x C_A max(envX,1)) | gpu=774 py (9.21 x C_A max(envX,1)) | cpuW=771 py (9.17 x C_A max(envX,1)) | cpuB=3.72e+07 px (4.42e+05 x C_A max(envX,1)) | cc=1000 px | envT=1216 px | envX=1.37 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.3e-76) | t_cpu=0.005 t_gpu=0.0022 t_envT=0.07 t_ref=12.71 t_envX=101.24 t_verify=0.17 | w=(taylor = 10890, asym = 1110, lower = 0, zmax = 124.49514102224062) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.24/1029 ulps = 5.1e-03; F: T1 CPU py Float32/Float64 = 3.54/350 ulps = 0.0101; F: T1 CUDA px Float32/Float64 = 5.18/457 ulps = 0.0113; F: T1 CUDA py Float32/Float64 = 3.54/774 ulps = 4.6e-03; B: px 1029 ulps of scale from exact against C_A max(envX, 1) = 87.6 (envX 1.37)
+ROW | strong beam round at IP, alpha (F-118) | Float32 | t=3 | bound=64 | cpu=5.24 px (0.0598 x C_A max(envX,1)) | gpu=5.18 px (0.0591 x C_A max(envX,1)) | cpuW=5.24 px (0.0598 x C_A max(envX,1)) | cpuB=5.24 px (0.0598 x C_A max(envX,1)) | cc=2 px | envT=6 py | envX=1.37 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.2e-76) | t_cpu=0.008 t_gpu=0.0014 t_envT=0.06 t_ref=13.43 t_envX=103.22 t_verify=0.20 | w=(taylor = 10890, asym = 1110, lower = 0, zmax = 124.58544021450162) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.24/1029 ulps = 5.1e-03; F: T1 CPU py Float32/Float64 = 3.54/350 ulps = 0.0101; F: T1 CUDA px Float32/Float64 = 5.18/457 ulps = 0.0113; F: T1 CUDA py Float32/Float64 = 3.54/774 ulps = 4.6e-03
+ROW | strong beam round at IP, beta (F-118) | Float64 | t=3 | bound=8192 | cpu=22.5 py (0.267 x C_A max(envX,1)) | gpu=19.6 px (0.224 x C_A max(envX,1)) | cpuW=22.5 py (0.267 x C_A max(envX,1)) | cpuB=645695 px (7.4e+03 x C_A max(envX,1)) | cc=14 py | envT=21.5 px | envX=1.36 px | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.2e-76) | t_cpu=0.005 t_gpu=0.0021 t_envT=0.12 t_ref=4.01 t_envX=32.84 t_verify=0.29 | w=(taylor = 3270, asym = 8730, lower = 0, zmax = 5221.201548589559) | alive=2000 |
+ROW | strong beam round at IP, beta (F-118) | Float32 | t=3 | bound=64 | cpu=4.7 px (0.0539 x C_A max(envX,1)) | gpu=4.7 px (0.0539 x C_A max(envX,1)) | cpuW=4.7 px (0.0539 x C_A max(envX,1)) | cpuB=4.7 px (0.0539 x C_A max(envX,1)) | cc=2 px | envT=6 px | envX=1.36 px | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.9e-76) | t_cpu=0.007 t_gpu=0.0014 t_envT=0.06 t_ref=4.11 t_envX=32.84 t_verify=0.36 | w=(taylor = 3270, asym = 8730, lower = 0, zmax = 5228.810630048384) | alive=2000 |
+ROW | strong beam round at IP, x-py (F-118) | Float64 | t=3 | bound=8192 | cpu=767 py (9.12 x C_A max(envX,1)) | gpu=572 px (6.55 x C_A max(envX,1)) | cpuW=608 px (6.96 x C_A max(envX,1)) | cpuB=4.78e+07 py (5.68e+05 x C_A max(envX,1)) | cc=763 py | envT=870 py | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.0e-76) | t_cpu=0.010 t_gpu=0.0022 t_envT=0.17 t_ref=7.62 t_envX=37.80 t_verify=0.30 | w=(taylor = 4683, asym = 7317, lower = 0, zmax = 160.72284549077108) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.56/383 ulps = 0.0145; F: T1 CPU py Float32/Float64 = 4.4/767 ulps = 5.7e-03; F: T1 CUDA px Float32/Float64 = 5.85/572 ulps = 0.0102; F: T1 CUDA py Float32/Float64 = 4.51/279 ulps = 0.0162; B: py 767 ulps of scale from exact against C_A max(envX, 1) = 84.1 (envX 1.31)
+ROW | strong beam round at IP, x-py (F-118) | Float32 | t=3 | bound=64 | cpu=5.56 px (0.0637 x C_A max(envX,1)) | gpu=5.85 px (0.067 x C_A max(envX,1)) | cpuW=5.56 px (0.0637 x C_A max(envX,1)) | cpuB=5.56 px (0.0637 x C_A max(envX,1)) | cc=5 px | envT=6 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.2e-76) | t_cpu=0.010 t_gpu=0.0010 t_envT=0.05 t_ref=4.71 t_envX=38.38 t_verify=0.24 | w=(taylor = 4683, asym = 7317, lower = 0, zmax = 160.8394210172996) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.56/383 ulps = 0.0145; F: T1 CPU py Float32/Float64 = 4.4/767 ulps = 5.7e-03; F: T1 CUDA px Float32/Float64 = 5.85/572 ulps = 0.0102; F: T1 CUDA py Float32/Float64 = 4.51/279 ulps = 0.0162
+ROW | strong beam near round, eta 0.002 | Float64 | t=3 | bound=8192 | cpu=343 px (3.93 x C_A max(envX,1)) | gpu=796 px (9.13 x C_A max(envX,1)) | cpuW=806 px (9.24 x C_A max(envX,1)) | cpuB=4.76e+07 px (5.46e+05 x C_A max(envX,1)) | cc=938 px | envT=633 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.2e-76) | t_cpu=0.011 t_gpu=0.0015 t_envT=0.06 t_ref=10.45 t_envX=84.58 t_verify=0.20 | w=(taylor = 10857, asym = 1143, lower = 0, zmax = 14.24817084831207) | alive=2000 | F: T1 CPU px Float32/Float64 = 4.29/343 ulps = 0.0125; F: T1 CPU py Float32/Float64 = 3.85/228 ulps = 0.0169; F: T1 CUDA px Float32/Float64 = 5.24/796 ulps = 6.6e-03; F: T1 CUDA py Float32/Float64 = 3.85/481 ulps = 8.0e-03; B: px 796 ulps of scale from exact against C_A max(envX, 1) = 87.2 (envX 1.36)
+ROW | strong beam near round, eta 0.002 | Float32 | t=3 | bound=64 | cpu=4.29 px (0.0492 x C_A max(envX,1)) | gpu=5.24 px (0.06 x C_A max(envX,1)) | cpuW=4.29 px (0.0492 x C_A max(envX,1)) | cpuB=4.29 px (0.0492 x C_A max(envX,1)) | cc=2 px | envT=5 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.1e-76) | t_cpu=0.007 t_gpu=0.0014 t_envT=0.04 t_ref=11.14 t_envX=85.96 t_verify=0.11 | w=(taylor = 10857, asym = 1143, lower = 0, zmax = 14.248169600364363) | alive=2000 | F: T1 CPU px Float32/Float64 = 4.29/343 ulps = 0.0125; F: T1 CPU py Float32/Float64 = 3.85/228 ulps = 0.0169; F: T1 CUDA px Float32/Float64 = 5.24/796 ulps = 6.6e-03; F: T1 CUDA py Float32/Float64 = 3.85/481 ulps = 8.0e-03
+ROW | strong beam near round at the 0.01 eta edge | Float64 | t=3 | bound=8192 | cpu=141 py (1.69 x C_A max(envX,1)) | gpu=721 px (8.33 x C_A max(envX,1)) | cpuW=759 px (8.77 x C_A max(envX,1)) | cpuB=3.29e+07 py (3.93e+05 x C_A max(envX,1)) | cc=744 px | envT=169 px | envX=1.35 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.5e-76) | t_cpu=0.006 t_gpu=0.0014 t_envT=0.09 t_ref=4.03 t_envX=33.28 t_verify=0.16 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 6.346385350270181) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.63/139 ulps = 0.0404; F: T1 CPU py Float32/Float64 = 3.95/141 ulps = 0.028; F: T1 CUDA px Float32/Float64 = 4.87/721 ulps = 6.8e-03; F: T1 CUDA py Float32/Float64 = 4.15/477 ulps = 8.7e-03; B: px 721 ulps of scale from exact against C_A max(envX, 1) = 86.5 (envX 1.35)
+ROW | strong beam near round at the 0.01 eta edge | Float32 | t=3 | bound=64 | cpu=5.63 px (0.065 x C_A max(envX,1)) | gpu=4.87 px (0.0563 x C_A max(envX,1)) | cpuW=5.63 px (0.065 x C_A max(envX,1)) | cpuB=5.63 px (0.065 x C_A max(envX,1)) | cc=2 px | envT=6 px | envX=1.35 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.9e-76) | t_cpu=0.009 t_gpu=0.0014 t_envT=0.06 t_ref=4.24 t_envX=33.52 t_verify=0.16 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 6.346384794412371) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.63/139 ulps = 0.0404; F: T1 CPU py Float32/Float64 = 3.95/141 ulps = 0.028; F: T1 CUDA px Float32/Float64 = 4.87/721 ulps = 6.8e-03; F: T1 CUDA py Float32/Float64 = 4.15/477 ulps = 8.7e-03
+ROW | strong beam near round beyond the 0.01 eta edge | Float64 | t=3 | bound=4096 | cpu=134 px (1.55 x C_A max(envX,1)) | gpu=767 px (8.86 x C_A max(envX,1)) | cpuW=816 px (9.43 x C_A max(envX,1)) | cpuB=3.29e+07 py (3.93e+05 x C_A max(envX,1)) | cc=818 px | envT=172 px | envX=1.35 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.0e-76) | t_cpu=0.010 t_gpu=0.0014 t_envT=0.06 t_ref=4.36 t_envX=35.27 t_verify=0.06 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 6.346382141822142) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.48/134 ulps = 0.0408; F: T1 CPU py Float32/Float64 = 3.98/102 ulps = 0.039; F: T1 CUDA px Float32/Float64 = 5.02/767 ulps = 6.5e-03; F: T1 CUDA py Float32/Float64 = 4.13/491 ulps = 8.4e-03; B: px 767 ulps of scale from exact against C_A max(envX, 1) = 86.5 (envX 1.35)
+ROW | strong beam near round beyond the 0.01 eta edge | Float32 | t=3 | bound=64 | cpu=5.48 px (0.0633 x C_A max(envX,1)) | gpu=5.02 px (0.058 x C_A max(envX,1)) | cpuW=5.48 px (0.0633 x C_A max(envX,1)) | cpuB=5.48 px (0.0633 x C_A max(envX,1)) | cc=2 px | envT=6 px | envX=1.35 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.9e-76) | t_cpu=0.005 t_gpu=0.0013 t_envT=0.04 t_ref=4.35 t_envX=34.82 t_verify=0.08 | w=(taylor = 12000, asym = 0, lower = 0, zmax = 6.346381585964613) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.48/134 ulps = 0.0408; F: T1 CPU py Float32/Float64 = 3.98/102 ulps = 0.039; F: T1 CUDA px Float32/Float64 = 5.02/767 ulps = 6.5e-03; F: T1 CUDA py Float32/Float64 = 4.13/491 ulps = 8.4e-03
+ROW | strong beam near round, eta 0.001 | Float64 | t=3 | bound=8192 | cpu=597 px (6.84 x C_A max(envX,1)) | gpu=789 px (9.04 x C_A max(envX,1)) | cpuW=802 px (9.19 x C_A max(envX,1)) | cpuB=1.38e+07 px (1.59e+05 x C_A max(envX,1)) | cc=685 px | envT=800 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.6e-76) | t_cpu=0.135 t_gpu=0.0013 t_envT=0.05 t_ref=5.22 t_envX=40.41 t_verify=0.25 | w=(taylor = 5781, asym = 6219, lower = 0, zmax = 20.16004909367273) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.88/597 ulps = 9.8e-03; F: T1 CPU py Float32/Float64 = 4.56/271 ulps = 0.0168; F: T1 CUDA px Float32/Float64 = 5.45/789 ulps = 6.9e-03; F: T1 CUDA py Float32/Float64 = 3.78/423 ulps = 8.9e-03; B: px 789 ulps of scale from exact against C_A max(envX, 1) = 87.3 (envX 1.36)
+ROW | strong beam near round, eta 0.001 | Float32 | t=3 | bound=64 | cpu=5.88 px (0.0673 x C_A max(envX,1)) | gpu=5.45 px (0.0624 x C_A max(envX,1)) | cpuW=5.88 px (0.0673 x C_A max(envX,1)) | cpuB=5.88 px (0.0673 x C_A max(envX,1)) | cc=2 px | envT=5 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.1e-76) | t_cpu=0.007 t_gpu=0.0013 t_envT=0.04 t_ref=5.17 t_envX=41.59 t_verify=0.14 | w=(taylor = 5781, asym = 6219, lower = 0, zmax = 20.16004732792418) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.88/597 ulps = 9.8e-03; F: T1 CPU py Float32/Float64 = 4.56/271 ulps = 0.0168; F: T1 CUDA px Float32/Float64 = 5.45/789 ulps = 6.9e-03; F: T1 CUDA py Float32/Float64 = 3.78/423 ulps = 8.9e-03
+ROW | strong beam near round, eta 5e-4 | Float64 | t=3 | bound=8192 | cpu=791 px (9.05 x C_A max(envX,1)) | gpu=754 py (8.96 x C_A max(envX,1)) | cpuW=750 py (8.92 x C_A max(envX,1)) | cpuB=5.43e+08 px (6.22e+06 x C_A max(envX,1)) | cc=811 px | envT=766 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.3e-76) | t_cpu=0.007 t_gpu=0.0014 t_envT=0.20 t_ref=3.73 t_envX=29.18 t_verify=0.18 | w=(taylor = 3750, asym = 8250, lower = 0, zmax = 28.51774874235897) | alive=2000 | F: T1 CPU px Float32/Float64 = 4.87/791 ulps = 6.2e-03; F: T1 CPU py Float32/Float64 = 3.87/378 ulps = 0.0102; F: T1 CUDA px Float32/Float64 = 4.19/471 ulps = 8.9e-03; F: T1 CUDA py Float32/Float64 = 3.87/754 ulps = 5.1e-03; B: px 791 ulps of scale from exact against C_A max(envX, 1) = 87.3 (envX 1.36)
+ROW | strong beam near round, eta 5e-4 | Float32 | t=3 | bound=64 | cpu=4.87 px (0.0558 x C_A max(envX,1)) | gpu=4.19 px (0.048 x C_A max(envX,1)) | cpuW=4.87 px (0.0558 x C_A max(envX,1)) | cpuB=4.87 px (0.0558 x C_A max(envX,1)) | cc=2 px | envT=6 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.9e-76) | t_cpu=0.007 t_gpu=0.0014 t_envT=0.06 t_ref=3.69 t_envX=28.79 t_verify=0.34 | w=(taylor = 3750, asym = 8250, lower = 0, zmax = 28.517746244588594) | alive=2000 | F: T1 CPU px Float32/Float64 = 4.87/791 ulps = 6.2e-03; F: T1 CPU py Float32/Float64 = 3.87/378 ulps = 0.0102; F: T1 CUDA px Float32/Float64 = 4.19/471 ulps = 8.9e-03; F: T1 CUDA py Float32/Float64 = 3.87/754 ulps = 5.1e-03
+ROW | strong beam near round, eta 3e-4 (the series blend) | Float64 | t=3 | bound=8192 | cpu=252 px (2.88 x C_A max(envX,1)) | gpu=170 px (1.95 x C_A max(envX,1)) | cpuW=171 px (1.96 x C_A max(envX,1)) | cpuB=1.08e+07 px (1.24e+05 x C_A max(envX,1)) | cc=246 px | envT=244 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.1e-76) | t_cpu=0.013 t_gpu=0.0022 t_envT=0.09 t_ref=2.85 t_envX=23.09 t_verify=0.40 | w=(taylor = 2790, asym = 9210, lower = 0, zmax = 36.819938599855405) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.17/252 ulps = 0.0206; F: T1 CPU py Float32/Float64 = 3.62/86.3 ulps = 0.0419; F: T1 CUDA px Float32/Float64 = 4.68/170 ulps = 0.0275; B: px 252 ulps of scale from exact against C_A max(envX, 1) = 87.4 (envX 1.36)
+ROW | strong beam near round, eta 3e-4 (the series blend) | Float32 | t=3 | bound=64 | cpu=5.17 px (0.0592 x C_A max(envX,1)) | gpu=4.68 px (0.0536 x C_A max(envX,1)) | cpuW=5.17 px (0.0592 x C_A max(envX,1)) | cpuB=5.17 px (0.0592 x C_A max(envX,1)) | cc=2 px | envT=6 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.7e-76) | t_cpu=0.006 t_gpu=0.0014 t_envT=0.05 t_ref=3.06 t_envX=23.28 t_verify=0.39 | w=(taylor = 2790, asym = 9210, lower = 0, zmax = 36.81993537492511) | alive=2000 | F: T1 CPU px Float32/Float64 = 5.17/252 ulps = 0.0206; F: T1 CPU py Float32/Float64 = 3.62/86.3 ulps = 0.0419; F: T1 CUDA px Float32/Float64 = 4.68/170 ulps = 0.0275
+ROW | strong beam near round, eta 0.002, exact drift | Float64 | t=3 | bound=8192 | cpu=401 px (4.59 x C_A max(envX,1)) | gpu=796 px (9.13 x C_A max(envX,1)) | cpuW=856 px (9.81 x C_A max(envX,1)) | cpuB=4.76e+07 px (5.46e+05 x C_A max(envX,1)) | cc=740 px | envT=548 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 5.9e-76) | t_cpu=0.009 t_gpu=0.0015 t_envT=0.04 t_ref=10.89 t_envX=84.07 t_verify=0.10 | w=(taylor = 10857, asym = 1143, lower = 0, zmax = 14.248165314465783) | alive=2000 | F: T1 CPU px Float32/Float64 = 4.82/401 ulps = 0.012; F: T1 CPU py Float32/Float64 = 4.14/215 ulps = 0.0192; F: T1 CUDA px Float32/Float64 = 4.68/796 ulps = 5.9e-03; F: T1 CUDA py Float32/Float64 = 3.85/449 ulps = 8.6e-03; B: px 796 ulps of scale from exact against C_A max(envX, 1) = 87.2 (envX 1.36)
+ROW | strong beam near round, eta 0.002, exact drift | Float32 | t=3 | bound=64 | cpu=4.82 px (0.0553 x C_A max(envX,1)) | gpu=4.68 px (0.0537 x C_A max(envX,1)) | cpuW=4.82 px (0.0553 x C_A max(envX,1)) | cpuB=4.82 px (0.0553 x C_A max(envX,1)) | cc=2 px | envT=5 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 4.7e-76) | t_cpu=0.010 t_gpu=0.0014 t_envT=0.06 t_ref=10.54 t_envX=81.92 t_verify=0.11 | w=(taylor = 10857, asym = 1143, lower = 0, zmax = 14.248164066530189) | alive=2000 | F: T1 CPU px Float32/Float64 = 4.82/401 ulps = 0.012; F: T1 CPU py Float32/Float64 = 4.14/215 ulps = 0.0192; F: T1 CUDA px Float32/Float64 = 4.68/796 ulps = 5.9e-03; F: T1 CUDA py Float32/Float64 = 3.85/449 ulps = 8.6e-03
+ROW | strong beam near round, eta 0.002, chromatic drift | Float64 | t=3 | bound=8192 | cpu=410 px (4.7 x C_A max(envX,1)) | gpu=823 px (9.44 x C_A max(envX,1)) | cpuW=814 px (9.33 x C_A max(envX,1)) | cpuB=4.76e+07 px (5.46e+05 x C_A max(envX,1)) | cc=787 px | envT=492 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 3.9e-76) | t_cpu=0.011 t_gpu=0.0018 t_envT=0.08 t_ref=10.72 t_envX=83.92 t_verify=0.28 | w=(taylor = 10857, asym = 1143, lower = 0, zmax = 14.248165314463877) | alive=2000 | F: T1 CPU px Float32/Float64 = 4.82/410 ulps = 0.0118; F: T1 CPU py Float32/Float64 = 4.14/248 ulps = 0.0167; F: T1 CUDA px Float32/Float64 = 4.68/823 ulps = 5.7e-03; F: T1 CUDA py Float32/Float64 = 3.85/483 ulps = 8.0e-03; B: px 823 ulps of scale from exact against C_A max(envX, 1) = 87.2 (envX 1.36)
+ROW | strong beam near round, eta 0.002, chromatic drift | Float32 | t=3 | bound=64 | cpu=4.82 px (0.0553 x C_A max(envX,1)) | gpu=4.68 px (0.0537 x C_A max(envX,1)) | cpuW=4.82 px (0.0553 x C_A max(envX,1)) | cpuB=4.82 px (0.0553 x C_A max(envX,1)) | cc=2 px | envT=5 px | envX=1.36 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.7e-76) | t_cpu=0.008 t_gpu=0.0015 t_envT=0.06 t_ref=10.91 t_envX=84.49 t_verify=0.11 | w=(taylor = 10857, asym = 1143, lower = 0, zmax = 14.248164066528282) | alive=2000 | F: T1 CPU px Float32/Float64 = 4.82/410 ulps = 0.0118; F: T1 CPU py Float32/Float64 = 4.14/248 ulps = 0.0167; F: T1 CUDA px Float32/Float64 = 4.68/823 ulps = 5.7e-03; F: T1 CUDA py Float32/Float64 = 3.85/483 ulps = 8.0e-03
+ROW | strong beam round at IP, 3 slices (F-118) | Float64 | t=3 | bound=8192 | cpu=218 px (2.48 x C_A max(envX,1)) | gpu=312 py (3.7 x C_A max(envX,1)) | cpuW=325 py (3.86 x C_A max(envX,1)) | cpuB=4.62e+07 py (5.5e+05 x C_A max(envX,1)) | cc=318 py | envT=174 py | envX=1.37 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.4e-76) | t_cpu=0.014 t_gpu=0.0039 t_envT=0.32 t_ref=22.66 t_envX=159.42 t_verify=0.55 | w=(taylor = 26527, asym = 9473, lower = 0, zmax = 330.47144674266593) | alive=2000 | F: T1 CPU px Float32/Float64 = 3.83/218 ulps = 0.0176; F: T1 CPU py Float32/Float64 = 3.22/168 ulps = 0.0192; F: T1 CUDA px Float32/Float64 = 3.39/265 ulps = 0.0128; F: T1 CUDA py Float32/Float64 = 4.22/312 ulps = 0.0135; B: py 312 ulps of scale from exact against C_A max(envX, 1) = 84.1 (envX 1.31)
+ROW | strong beam round at IP, 3 slices (F-118) | Float32 | t=3 | bound=64 | cpu=4.33 y (0.0663 x C_A max(envX,1)) | gpu=4.33 y (0.0663 x C_A max(envX,1)) | cpuW=4.33 y (0.0663 x C_A max(envX,1)) | cpuB=4.33 y (0.0663 x C_A max(envX,1)) | cc=3 px | envT=4 px | envX=1.37 px | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 1.1e-76) | t_cpu=0.009 t_gpu=0.0014 t_envT=0.09 t_ref=17.06 t_envX=135.68 t_verify=0.47 | w=(taylor = 26527, asym = 9473, lower = 0, zmax = 330.4295665292726) | alive=2000 | F: T1 CPU px Float32/Float64 = 3.83/218 ulps = 0.0176; F: T1 CPU py Float32/Float64 = 3.22/168 ulps = 0.0192; F: T1 CUDA px Float32/Float64 = 3.39/265 ulps = 0.0128; F: T1 CUDA py Float32/Float64 = 4.22/312 ulps = 0.0135
+ROW | a round strong beam between drifts (cuda.jl sub-line) | Float64 | t=3 | bound=16 | cpu=3.52 x (0.0438 x C_A max(envX,1)) | gpu=4.12 x (0.0438 x C_A max(envX,1)) | cpuW=3.52 x (0.0438 x C_A max(envX,1)) | cpuB=3.52 x (0.0438 x C_A max(envX,1)) | cc=3 x | envT=5 x | envX=2.75 px | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.3e-77) | t_cpu=0.008 t_gpu=0.0018 t_envT=0.15 t_ref=2.18 t_envX=1.70 t_verify=0.26 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | a round strong beam between drifts (cuda.jl sub-line) | Float32 | t=3 | bound=16 | cpu=4.1 x (0.0361 x C_A max(envX,1)) | gpu=4.1 x (0.0361 x C_A max(envX,1)) | cpuW=4.1 x (0.0361 x C_A max(envX,1)) | cpuB=4.1 x (0.0361 x C_A max(envX,1)) | cc=3 x | envT=4 x | envX=2.75 px | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.5e-55, 512-bit gap 2.6e-77) | t_cpu=0.009 t_gpu=0.0018 t_envT=0.15 t_ref=0.14 t_envX=1.85 t_verify=0.18 | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=2000 |
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) | Float64 | t=3 | bound=4096 | cpu=13.4 py (0.0757 x C_A max(envX,1)) | gpu=627 py (2.52 x C_A max(envX,1)) | cpuW=631 py (2.53 x C_A max(envX,1)) | cpuB=1.21e+06 py (1.21e+04 x C_A max(envX,1)) | cc=630 py | envT=17.5 py | envX=3.9 py | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 1.5e-54, 512-bit gap 3.1e-77) | t_cpu=0.019 t_gpu=0.0024 t_envT=0.10 t_ref=6.69 t_envX=31.27 t_verify=0.40 | w=(taylor = 10479, asym = 1521, lower = 0, zmax = 28.240566225344732) | alive=2000 | F: T1 CUDA x Float32/Float64 = 5.31/155 ulps = 0.0343; F: T1 CUDA px Float32/Float64 = 4.68/130 ulps = 0.0361; F: T1 CUDA y Float32/Float64 = 13/423 ulps = 0.0307; F: T1 CUDA py Float32/Float64 = 17.1/627 ulps = 0.0273; F: only CUDA far from exact in py: CPU 13.4, CUDA 627 against 249 (a backend-specific term or a second algorithm)
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) | Float32 | t=3 | bound=128 | cpu=2.59 py (0.0393 x C_A max(envX,1)) | gpu=17.1 py (0.083 x C_A max(envX,1)) | cpuW=14.8 py (0.0673 x C_A max(envX,1)) | cpuB=3.34 py (0.0362 x C_A max(envX,1)) | cc=18.6 py | envT=5.88 py | envX=3.9 py | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 1.5e-54, 512-bit gap 4.5e-77) | t_cpu=0.012 t_gpu=0.0020 t_envT=0.05 t_ref=3.32 t_envX=25.30 t_verify=0.09 | w=(taylor = 10479, asym = 1521, lower = 0, zmax = 28.24056514631591) | alive=2000 | F: T1 CUDA x Float32/Float64 = 5.31/155 ulps = 0.0343; F: T1 CUDA px Float32/Float64 = 4.68/130 ulps = 0.0361; F: T1 CUDA y Float32/Float64 = 13/423 ulps = 0.0307; F: T1 CUDA py Float32/Float64 = 17.1/627 ulps = 0.0273
+ROW | two strong beams in one misaligned line (cuda.jl attribution) | Float64 | t=3 | bound=8192 | cpu=32.5 py (0.405 x C_A max(envX,1)) | gpu=1345 py (17.2 x C_A max(envX,1)) | cpuW=1305 py (16.7 x C_A max(envX,1)) | cpuB=2.20e+06 y (3.44e+04 x C_A max(envX,1)) | cc=1332 py | envT=17.7 py | envX=1.25 py | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 7.7e-55, 512-bit gap 2.9e-77) | t_cpu=0.020 t_gpu=0.0021 t_envT=0.08 t_ref=8.09 t_envX=38.16 t_verify=0.47 | w=(taylor = 20538, asym = 3462, lower = 0, zmax = 28.866647919857737) | alive=2000 | F: T1 CUDA px Float32/Float64 = 6.8/160 ulps = 0.0425; F: T1 CUDA y Float32/Float64 = 20.1/1100 ulps = 0.0183; F: T1 CUDA py Float32/Float64 = 26.9/1345 ulps = 0.02; F: only CUDA far from exact in y: CPU 24.8, CUDA 1100 against 64 (a backend-specific term or a second algorithm)
+ROW | two strong beams in one misaligned line (cuda.jl attribution) | Float32 | t=3 | bound=256 | cpu=4.49 x (0.0596 x C_A max(envX,1)) | gpu=26.9 py (0.336 x C_A max(envX,1)) | cpuW=25.5 py (0.318 x C_A max(envX,1)) | cpuB=4.16 y (0.065 x C_A max(envX,1)) | cc=22.9 py | envT=4 x | envX=1.25 py | F | ref=big256 256-bit verified (leaves, 2^-180 nudge 7.7e-55, 512-bit gap 2.2e-77) | t_cpu=0.021 t_gpu=0.0017 t_envT=0.10 t_ref=5.90 t_envX=36.80 t_verify=0.41 | w=(taylor = 20538, asym = 3462, lower = 0, zmax = 28.866647224136816) | alive=2000 | F: T1 CUDA px Float32/Float64 = 6.8/160 ulps = 0.0425; F: T1 CUDA y Float32/Float64 = 20.1/1100 ulps = 0.0183; F: T1 CUDA py Float32/Float64 = 26.9/1345 ulps = 0.02
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 889 of 2000 particles lost (1111 live)
+  aperture_1              634
+  (unattributed)          255
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 889 of 2000 particles lost (1111 live)
+  aperture_1              634
+  (unattributed)          255
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+ROW | the backend-consistency script's composed line | Float64 | t=3 | bound=4096 | cpu=- | gpu=- | cpuW=- | cpuB=- | cc=148 px | envT=33 x | envX=- | A (draws) | ref=none ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains available for other Number types | t_cpu=0.090 t_gpu=0.0105 t_envT=0.71 t_ref=- t_envX=- t_verify=- | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=- |
+ROW | the backend-consistency script's composed line | Float32 | t=3 | bound=256 | cpu=- | gpu=- | cpuW=- | cpuB=- | cc=34 x | envT=52 x | envX=- | A (draws) | ref=none ArgumentError: particle_tunes supports Float32 or Float64; the ordinary Linear6D remains available for other Number types | t_cpu=0.092 t_gpu=0.0077 t_envT=1.07 t_ref=- t_envX=- t_verify=- | w=(taylor = 0, asym = 0, lower = 0, zmax = 0.0) | alive=- |
+ROW | elliptic strong beam at x_offset 1 cm | Float64 | t=3 | bound=4096 | cpu=175 x (2.74 x C_A max(envX,1)) | gpu=175 x (2.74 x C_A max(envX,1)) | cpuW=175 x (2.74 x C_A max(envX,1)) | cpuB=151423 px (2.36e+03 x C_A max(envX,1)) | cc=3 px | envT=128 x | envX=1 py | B | ref=big256 256-bit verified (leaves, 2^-180 nudge 9.5e-55, 512-bit gap 2.1e-75) | t_cpu=0.013 t_gpu=0.0022 t_envT=0.05 t_ref=5.96 t_envX=27.71 t_verify=0.12 | w=(taylor = 6000, asym = 6000, lower = 0, zmax = 65.32261106712842) | alive=2000 | B: x 175 ulps of scale from exact against C_A max(envX, 1) = 64 (envX 1)
+ROW | elliptic strong beam at x_offset 1 cm | Float32 | t=3 | bound=1024 | cpu=173 x (2.71 x C_A max(envX,1)) | gpu=173 x (2.71 x C_A max(envX,1)) | cpuW=173 x (2.71 x C_A max(envX,1)) | cpuB=173 x (2.71 x C_A max(envX,1)) | cc=3 px | envT=128 x | envX=1 py | B | ref=big256 256-bit verified (leaves, 2^-180 nudge 9.5e-55, 512-bit gap 2.5e-75) | t_cpu=0.009 t_gpu=0.0011 t_envT=0.03 t_ref=2.95 t_envX=25.19 t_verify=0.07 | w=(taylor = 6000, asym = 6000, lower = 0, zmax = 65.32261104610359) | alive=2000 | B: x 173 ulps of scale from exact against C_A max(envX, 1) = 64 (envX 1)
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 255
+│   dead = 889
+│   logged = 634
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 255
+│   dead = 889
+│   logged = 634
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+M1 DONE: 54 rows
+# exit 0 ; end 2026-12-11 01:59:27

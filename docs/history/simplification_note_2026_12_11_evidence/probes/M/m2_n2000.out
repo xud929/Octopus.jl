@@ -1,0 +1,224 @@
+# cmd: (cd worktree) numactl --physcpubind=24-31 --membind=0 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m2_measure.jl
+# env: M_TAG=m2_n2000 M_N=2000
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 01:13:46
+M2: 5 instances, N = 2000, threads 8, gpu true
+ROW | rf modulated | Float64 | t=3 | bound=16 | draws seen true | cpu=- | gpu=- | cc=1 pz | envT=3 z | envX=- | A (no ref) | ref=none ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type | cpu vs a reference with the other precision's draws: - | t_ref - |
+ROW | rf modulated | Float32 | t=3 | bound=16 | draws seen true | cpu=- | gpu=- | cc=1 z | envT=2 z | envX=- | A (no ref) | ref=none ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type | cpu vs a reference with the other precision's draws: - | t_ref - |
+ROW | crab modulated | Float64 | t=3 | bound=16 | draws seen true | cpu=1.36 px (0.021 x C_A max(envX,1)) | gpu=1.36 px (0.021 x C_A max(envX,1)) | cc=1 px | envT=2 px | envX=1.01 px | A | ref=big256 float leaves not BigFloat: Float64 at line[1].rule.phase[1].sigma | cpu vs a reference with the other precision's draws: 51093 px | t_ref 2.58 |
+ROW | crab modulated | Float32 | t=3 | bound=16 | draws seen true | cpu=1.49 pz (0.0232 x C_A max(envX,1)) | gpu=1.49 pz (0.0232 x C_A max(envX,1)) | cc=1 px | envT=3 px | envX=1.01 px | A | ref=big256 float leaves not BigFloat: Float64 at line[1].rule.phase[1].sigma | cpu vs a reference with the other precision's draws: 1.49 pz | t_ref 0.05 |
+ROW | radiation exciting | Float64 | t=3 | bound=16 | draws seen true | cpu=2.92 x (0.0457 x C_A max(envX,1)) | gpu=2.68 z (0.0419 x C_A max(envX,1)) | cc=2 x | envT=2 x | envX=0.997 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 2.8e-53, 512-bit gap 2.4e-77) | cpu vs a reference with the other precision's draws: 4.56e+10 x | t_ref 2.32 |
+ROW | radiation exciting | Float32 | t=3 | bound=16 | draws seen true | cpu=2.4 x (0.0376 x C_A max(envX,1)) | gpu=2.45 x (0.0383 x C_A max(envX,1)) | cc=2 x | envT=2 x | envX=0.997 x | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 1.9e-53, 512-bit gap 2.3e-77) | cpu vs a reference with the other precision's draws: 92 pz | t_ref 0.07 |
+ROW | radiation exciting in maps | Float64 | t=3 | bound=16 | draws seen true | cpu=3.61 pz (0.0563 x C_A max(envX,1)) | gpu=3.61 pz (0.0563 x C_A max(envX,1)) | cc=3 x | envT=2 x | envX=0.452 z | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 4.4e-54, 512-bit gap 3.5e-77) | cpu vs a reference with the other precision's draws: 8.52e+10 pz | t_ref 0.04 |
+ROW | radiation exciting in maps | Float32 | t=3 | bound=16 | draws seen true | cpu=3.68 py (0.0575 x C_A max(envX,1)) | gpu=3.19 x (0.0498 x C_A max(envX,1)) | cc=2 x | envT=2 x | envX=0.452 z | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 2.5e-52, 512-bit gap 5.5e-77) | cpu vs a reference with the other precision's draws: 34.2 x | t_ref 0.03 |
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 889 of 2000 particles lost (1111 live)
+  aperture_1              634
+  (unattributed)          255
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 889 of 2000 particles lost (1111 live)
+  aperture_1              634
+  (unattributed)          255
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+ROW | the backend-consistency script's composed line | Float64 | t=3 | bound=4096 | draws seen true | cpu=- | gpu=- | cc=148 px | envT=33 x | envX=- | A (no ref) | ref=none ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type | cpu vs a reference with the other precision's draws: - | t_ref - |
+ROW | the backend-consistency script's composed line | Float32 | t=3 | bound=256 | draws seen true | cpu=- | gpu=- | cc=34 x | envT=52 x | envX=- | A (no ref) | ref=none ArgumentError: cannot reinterpret `BigFloat` as `UInt8`, type `BigFloat` is not a bits type | cpu vs a reference with the other precision's draws: - | t_ref - |
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 255
+│   dead = 889
+│   logged = 634
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 255
+│   dead = 889
+│   logged = 634
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aebc18b9cdddd166b/src/tasks/Tasks.jl:2197
+M2 DONE: 10 rows
+# exit 0 ; end 2026-12-11 01:20:41

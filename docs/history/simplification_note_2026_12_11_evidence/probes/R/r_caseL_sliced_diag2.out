@@ -1,0 +1,45 @@
+# cmd: numactl --physcpubind=56-63 jl-R --project=/cfs/ad/dxu/Library/Julia/Octopus --threads=8 probes/r_caseL_sliced_diag2.jl ; tree 634d7d3 ; start Fri Dec 11 03:12:57 AM EST 2026
+R case L sliced diagnosis 2, Float64, threads 8
+state after 4 cells: max |x| 3.249e-03 |px| 4.132e-04 |y| 8.860e-05 |py| 2.626e-05 |z| 1.491e-02 |pz| 5.012e-04
+element 42 quadrupole worst x 7.477 ulps (particle 988 at x 2.467e-03 px 3.082e-04 y -7.973e-05 py 5.214e-06 z -1.350e-02 pz 3.551e-04) | x=7.48 px=7.08 y=5.37 py=5.35 z=6.46 pz=0
+element 43 sextupole  worst z 6.486 ulps (particle 1552 at x -8.149e-04 px 4.046e-05 y 5.707e-05 py 1.814e-05 z 1.118e-02 pz -1.252e-04) | x=6.04 px=5.05 y=5.7 py=4.21 z=6.49 pz=0
+element 44 drift      worst y 1.569 ulps (particle 445 at x 2.921e-03 px -1.562e-04 y 3.117e-05 py 2.928e-05 z 5.047e-03 pz 5.012e-04) | x=0.679 px=0 y=1.57 py=0 z=0.499 pz=0
+element 45 sbend      worst px 3.634 ulps (particle 1885 at x 2.662e-03 px -1.581e-04 y 5.981e-05 py 2.404e-05 z 3.714e-03 pz 4.970e-04) | x=1.36 px=3.63 y=2.31 py=0.975 z=0.879 pz=0
+element 46 drift      worst y 0.8826 ulps (particle 1947 at x 1.788e-03 px -7.312e-05 y 1.623e-04 py 2.740e-05 z 4.128e-03 pz 3.904e-04) | x=0.589 px=0 y=0.883 py=0 z=0.488 pz=0
+element 47 quadrupole worst y 6.459 ulps (particle 1366 at x 1.842e-03 px -9.580e-05 y -1.560e-04 py -1.114e-05 z -1.491e-02 pz 4.138e-04) | x=5.84 px=5.77 y=6.46 py=6.18 z=4.96 pz=0
+element 48 sextupole  worst y 6.103 ulps (particle 97 at x -4.553e-04 px -6.003e-05 y 1.817e-04 py -1.464e-05 z 9.986e-03 pz -9.345e-05) | x=5.83 px=5.01 y=6.1 py=4.17 z=4.85 pz=0
+element 49 drift      worst x 0.8875 ulps (particle 908 at x 2.170e-03 px 2.837e-04 y 5.569e-05 py 1.120e-06 z -6.944e-03 pz 4.827e-04) | x=0.887 px=0 y=0.749 py=0 z=0.456 pz=0
+element 50 sbend      worst y 2.776 ulps (particle 1746 at x -9.504e-04 px -9.871e-05 y -1.838e-04 py 1.360e-05 z -7.604e-03 pz -1.792e-04) | x=1.82 px=2.35 y=2.78 py=0.976 z=1.23 pz=0
+element 51 drift      worst x 0.6346 ulps (particle 1897 at x 3.699e-03 px 3.253e-04 y 1.541e-04 py -1.091e-05 z 2.304e-03 pz 5.009e-04) | x=0.635 px=0 y=0.614 py=0 z=0.497 pz=0
+element 52 quadrupole worst px 9.764 ulps (particle 1395 at x 4.232e-03 px 3.007e-04 y -1.648e-05 py 1.687e-05 z -1.559e-02 pz 4.875e-04) | x=6.1 px=9.76 y=6.14 py=6.42 z=4.7 pz=0
+element 53 sextupole  worst x 6.598 ulps (particle 917 at x 4.264e-03 px -4.599e-04 y 5.827e-05 py 1.363e-05 z -9.857e-03 pz 4.944e-04) | x=6.6 px=4.92 y=5.97 py=3.14 z=5.61 pz=0
+element 54 drift      worst y 0.6779 ulps (particle 1950 at x 3.141e-03 px -3.440e-04 y 1.331e-04 py 1.124e-05 z 3.070e-03 pz 3.778e-04) | x=0.486 px=0 y=0.678 py=0 z=0.496 pz=0
+element 55 sbend      worst y 2.842 ulps (particle 493 at x 2.713e-03 px -3.715e-04 y 1.434e-04 py 1.207e-05 z 2.067e-04 pz 4.060e-04) | x=2.64 px=2.78 y=2.84 py=0.749 z=1.3 pz=0
+element 56 drift      worst x 0.7002 ulps (particle 962 at x 1.768e-03 px -3.708e-04 y 8.505e-05 py 1.512e-05 z -1.615e-02 pz 4.514e-04) | x=0.7 px=0 y=0.66 py=0 z=0.5 pz=0
+element 57 quadrupole worst y 6.36 ulps (particle 282 at x -6.590e-04 px 2.032e-04 y -1.851e-04 py -9.145e-06 z -4.595e-03 pz -2.609e-04) | x=5.52 px=5.45 y=6.36 py=5.35 z=5.7 pz=0
+element 58 sextupole  worst y 6.411 ulps (particle 1931 at x 9.938e-04 px -1.680e-04 y 2.249e-04 py -2.874e-05 z 2.405e-03 pz 4.469e-04) | x=5.43 px=5.37 y=6.41 py=5.63 z=4.96 pz=0
+element 59 drift      worst y 0.8888 ulps (particle 482 at x 9.496e-04 px -1.675e-04 y 2.102e-04 py -2.692e-05 z 1.246e-04 pz 4.437e-04) | x=0.778 px=0 y=0.889 py=0 z=0.5 pz=0
+element 60 sbend      worst px 3.443 ulps (particle 1885 at x 7.189e-04 px -1.931e-04 y 1.552e-04 py -2.510e-05 z 4.284e-04 pz 4.970e-04) | x=2.2 px=3.44 y=2.5 py=0.998 z=1.26 pz=0
+element 61 drift      worst y 1.153 ulps (particle 428 at x 4.325e-04 px -2.060e-05 y 7.642e-05 py -2.707e-05 z 1.637e-03 pz 4.892e-04) | x=0.322 px=0 y=1.15 py=0 z=0.498 pz=0
+element 62 quadrupole worst x 6.625 ulps (particle 599 at x -3.235e-04 px 2.407e-06 y 8.835e-06 py 1.485e-05 z -5.623e-03 pz -2.109e-04) | x=6.63 px=4.11 y=6.18 py=4.01 z=5.51 pz=0
+element 63 sextupole  worst z 6.663 ulps (particle 1247 at x 8.834e-05 px 1.233e-05 y -5.474e-05 py -6.163e-06 z 8.374e-03 pz -2.684e-04) | x=6.07 px=4.07 y=5.54 py=4.22 z=6.66 pz=0
+element 64 drift      worst y 1.324 ulps (particle 78 at x 1.029e-04 px -1.083e-05 y -2.722e-05 py -2.081e-05 z 9.395e-03 pz 2.958e-05) | x=0.917 px=0 y=1.32 py=0 z=0.494 pz=0
+element 65 sbend      worst px 3.744 ulps (particle 919 at x 7.550e-05 px -7.248e-05 y 4.165e-05 py -4.527e-06 z -1.143e-02 pz 4.961e-04) | x=2.76 px=3.74 y=1.98 py=0.962 z=1.27 pz=0
+element 66 drift      worst x 1.729 ulps (particle 971 at x 6.594e-05 px 1.323e-04 y 1.249e-04 py 9.487e-06 z -1.644e-02 pz 4.234e-04) | x=1.73 px=0 y=0.92 py=0 z=0.5 pz=0
+element 67 quadrupole worst py 6.872 ulps (particle 255 at x -3.254e-04 px -7.681e-05 y 1.594e-04 py 2.449e-05 z -3.340e-03 pz -3.921e-04) | x=5.75 px=4.27 y=6.47 py=6.87 z=5.38 pz=0
+element 68 sextupole  worst y 6.147 ulps (particle 1771 at x -4.955e-05 px -3.961e-06 y 1.533e-04 py -8.886e-06 z -7.531e-03 pz -2.043e-05) | x=4.43 px=5.91 y=6.15 py=3.66 z=5.17 pz=0
+element 69 drift      worst x 1.36 ulps (particle 1445 at x 4.782e-04 px 2.040e-04 y 5.637e-05 py -1.085e-05 z -9.292e-03 pz 4.531e-04) | x=1.36 px=0 y=0.731 py=0 z=0.499 pz=0
+element 70 sbend      worst x 2.916 ulps (particle 1646 at x -8.428e-04 px -1.957e-04 y -3.306e-06 py 8.093e-06 z 7.363e-03 pz -4.980e-04) | x=2.92 px=2.16 y=2.16 py=0.975 z=1.3 pz=0
+element 71 drift      worst x 0.9188 ulps (particle 1889 at x 1.594e-03 px 3.184e-04 y -1.237e-04 py 3.128e-06 z 3.503e-06 pz 4.996e-04) | x=0.919 px=0 y=0.598 py=0 z=0.5 pz=0
+element 72 quadrupole worst x 6.374 ulps (particle 1202 at x -2.305e-03 px -3.252e-04 y -4.100e-05 py 1.833e-05 z 1.734e-02 pz -4.558e-04) | x=6.37 px=5.79 y=5.92 py=4.9 z=5.84 pz=0
+element 73 sextupole  worst x 5.708 ulps (particle 734 at x -1.985e-03 px 8.235e-05 y 3.926e-05 py 1.446e-05 z 1.037e-02 pz -4.074e-04) | x=5.71 px=4.19 y=5.02 py=4.47 z=4.87 pz=0
+element 74 drift      worst y 0.8189 ulps (particle 489 at x 1.941e-03 px -8.165e-05 y -1.237e-04 py -1.784e-05 z -9.753e-04 pz 4.207e-04) | x=0.581 px=0 y=0.819 py=0 z=0.5 pz=0
+element 75 sbend      worst px 6.055 ulps (particle 1408 at x 2.337e-03 px -1.061e-04 y -8.319e-06 py -1.289e-05 z -1.605e-02 pz 4.986e-04) | x=1.17 px=6.06 y=2.79 py=0.963 z=1.29 pz=0
+element 76 drift      worst y 0.6711 ulps (particle 482 at x 1.747e-03 px -2.766e-06 y -2.202e-04 py -1.853e-05 z -1.233e-03 pz 4.437e-04) | x=0.499 px=0 y=0.671 py=0 z=0.497 pz=0
+element 77 quadrupole worst x 6.054 ulps (particle 1419 at x 2.083e-03 px -2.558e-05 y -8.957e-05 py -1.368e-05 z -1.547e-02 pz 4.969e-04) | x=6.05 px=5.96 y=4.58 py=4.72 z=5.78 pz=0
+element 78 sextupole  worst x 5.785 ulps (particle 672 at x -1.984e-03 px -3.620e-04 y 2.489e-04 py -2.668e-05 z 2.765e-03 pz -4.919e-04) | x=5.79 px=4 y=4.87 py=3.01 z=5.42 pz=0
+element 79 drift      worst x 1.014 ulps (particle 1413 at x 2.246e-03 px 3.572e-04 y -8.306e-05 py 1.654e-06 z -1.631e-02 pz 4.991e-04) | x=1.01 px=0 y=0.461 py=0 z=0.494 pz=0
+element 80 sbend      worst px 4.462 ulps (particle 455 at x 2.743e-03 px 3.578e-04 y -2.139e-04 py 3.093e-05 z -1.561e-05 pz 4.968e-04) | x=1.33 px=4.46 y=2.63 py=0.956 z=1.21 pz=0
+element 81 drift      worst x 0.6383 ulps (particle 1135 at x -3.595e-03 px -3.492e-04 y 5.913e-05 py -1.096e-06 z 1.744e-02 pz -4.487e-04) | x=0.638 px=0 y=0.615 py=0 z=0.496 pz=0
+DONE
+# exit 0 ; end Fri Dec 11 03:14:34 AM EST 2026

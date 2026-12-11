@@ -1,0 +1,38 @@
+judged instance-precisions (living beams): 124; exact check (CPU arm, C_A = 64) fails: 35
+joined with R2's CPU-CUDA: 124; G violated: 0; largest CPU-CUDA / max(envT,1): 6.00
+exact-check failures, worst first (CPU arm from exact; R2's CPU-CUDA on its worst coordinate):
+  exact o4 a0.3 k1 1.0 b0/h 0.95           Float32   8660.0 px  R2 CPU-CUDA   4736.0 px
+  exact o4 a1.0 k1 3.0 b0/h 0.5            Float64   8371.0 x   R2 CPU-CUDA   6976.0 x
+  exact o4 a1.0 k1 3.0 b0/h 0.5            Float32   7369.0 x   R2 CPU-CUDA   9056.0 x
+  exact o4 a0.3 k1 1.0 b0/h 0.95           Float64   6019.0 px  R2 CPU-CUDA   6784.0 px
+  exact o2 a1.0 k1 3.0 b0/h 0.95           Float32    654.4 x   R2 CPU-CUDA    632.0 x
+  exact o2 a1.0 k1 3.0 b0/h 0.95           Float64    646.3 x   R2 CPU-CUDA    600.0 x
+  exact o2 a0.3 k1 1.0 b0/h 1.05           Float64    563.9 px  R2 CPU-CUDA    480.0 px
+  exact o2 a0.3 k1 1.0 b0/h 1.05           Float32    544.3 px  R2 CPU-CUDA    384.0 px
+  exact o4 a0.3 k1 1.0 b0/h 1.05           Float32    508.0 px  R2 CPU-CUDA    376.0 px
+  exact o4 a0.3 k1 1.0 b0/h 1.05           Float64    398.5 px  R2 CPU-CUDA    384.0 px
+  exact o4 a1.0 k1 3.0 b0/h 0.95           Float32    372.2 x   R2 CPU-CUDA    304.0 x
+  exact o4 a1.0 k1 3.0 b0/h 1.05           Float32    341.8 x   R2 CPU-CUDA    256.0 x
+  exact o4 a1.0 k1 3.0 b0/h 0.95           Float64    303.9 x   R2 CPU-CUDA    320.0 x
+  exact o4 a1.0 k1 3.0 b0/h 1.05           Float64    282.6 x   R2 CPU-CUDA    292.0 x
+  exact o2 a0.3 k1 1.0 b0/h 0.95           Float64    265.7 px  R2 CPU-CUDA    216.0 px
+  exact o2 a0.3 k1 1.0 b0/h 0.95           Float32    252.2 px  R2 CPU-CUDA    248.0 px
+  exact o2 a1.0 k1 3.0 b0/h 1.05           Float32    168.8 x   R2 CPU-CUDA    124.0 x
+  straight frame b0 0.3 o4 k1 1.0          Float32    163.5 px  R2 CPU-CUDA    140.0 px
+  exact o2 a1.0 k1 3.0 b0/h 1.05           Float64    141.8 x   R2 CPU-CUDA    128.0 x
+  exact o4 a0.3 k1 1.0 b0/h 1.0            Float32    114.3 px  R2 CPU-CUDA     66.0 px
+  quadrupole b0 0.05 o4 k1 1.0             Float32    109.0 px  R2 CPU-CUDA     66.0 px
+  exact o2 a1.0 k1 3.0 b0/h 0.5            Float64     98.3 x   R2 CPU-CUDA    122.0 x
+  exact o2 a0.3 k1 1.0 b0/h 1.5            Float64     95.9 px  R2 CPU-CUDA     68.0 px
+  exact o4 a0.3 k1 1.0 b0/h 1.0            Float64     95.4 px  R2 CPU-CUDA     54.0 px
+  exact o2 a1.0 k1 3.0 b0/h 0.5            Float32     95.0 x   R2 CPU-CUDA     87.0 x
+  exact o4 a0.3 k1 1.0 b0/h 1.5            Float32     89.3 px  R2 CPU-CUDA     57.0 px
+  straight frame b0 0.3 o4 k1 1.0          Float64     87.3 px  R2 CPU-CUDA    108.0 px
+  exact o4 a0.3 k1 1.0 b0/h 1.5            Float64     86.3 px  R2 CPU-CUDA     56.0 px
+  exact o4 a0.3 k1 1.0 b0/h 0.5            Float32     81.7 px  R2 CPU-CUDA     70.0 px
+  exact o2 a0.3 k1 1.0 b0/h 1.5            Float32     81.0 px  R2 CPU-CUDA     71.0 px
+  straight frame b0 0.3 o2 k1 1.0          Float32     72.2 px  R2 CPU-CUDA     69.0 px
+  exact o4 a0.3 k1 1.0 b0/h 0.5            Float64     70.9 px  R2 CPU-CUDA     76.0 px
+  exact o4 a1.0 k1 3.0 b0/h 1.5            Float32     70.3 x   R2 CPU-CUDA     39.0 x
+  quadrupole b0 0.05 o4 k1 1.0             Float64     68.2 px  R2 CPU-CUDA     86.0 px
+  straight frame b0 0.3 o2 k1 1.0          Float64     65.9 px  R2 CPU-CUDA     69.0 px

@@ -1,0 +1,8 @@
+# cmd: (cd worktree) numactl --physcpubind=32-39 --membind=0 jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m1_measure.jl
+# env: M_TAG=m1_smoke M_ONLY=strong beam elliptic exact M_N=64
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 00:57:09
+M1: 1 strong-beam instances, N = 64, threads 8, gpu true, envX true
+ROW | strong beam elliptic exact | Float64 | t=3 | bound=4096 | cpu=5.27 px (0.0637 x C_A max(envX,1)) | gpu=65.1 px (0.548 x C_A max(envX,1)) | cpuW=64.6 px (0.544 x C_A max(envX,1)) | cpuB=2.51e+06 px (2.11e+04 x C_A max(envX,1)) | cc=64.5 px | envT=6 px | envX=1.86 px | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.4e-77) | t_cpu=0.002 t_gpu=0.0010 t_envT=0.33 t_ref=5.43 t_envX=1.30 t_verify=0.52 | w=(taylor = 384, asym = 0, lower = 0, zmax = 4.552333395359305) | alive=64 |
+ROW | strong beam elliptic exact | Float32 | t=3 | bound=64 | cpu=3.13 px (0.0378 x C_A max(envX,1)) | gpu=7.49 px (0.0706 x C_A max(envX,1)) | cpuW=7.49 px (0.063 x C_A max(envX,1)) | cpuB=3.62 px (0.0378 x C_A max(envX,1)) | cc=7 px | envT=3 px | envX=1.86 px | A | ref=big256 256-bit verified (leaves, 2^-180 nudge 6.6e-55, 512-bit gap 2.4e-77) | t_cpu=0.002 t_gpu=0.0011 t_envT=0.20 t_ref=0.17 t_envX=1.30 t_verify=0.38 | w=(taylor = 384, asym = 0, lower = 0, zmax = 4.5523333197426785) | alive=64 |
+M1 DONE: 2 rows
+# exit 0 ; end 2026-12-11 00:59:09

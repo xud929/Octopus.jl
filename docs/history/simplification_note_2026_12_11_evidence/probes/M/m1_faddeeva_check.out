@@ -1,0 +1,48 @@
+# cmd: (cd worktree) numactl --physcpubind=32-39 --membind=0 jl-M --project=. --threads=4 /tmp/claude-octopus-sn/M/probes/m1_faddeeva_check.jl
+# env:
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 02:13:08
+== (a) w_big (256 bits) against the 1024-bit series, 2508 points x, y in [0, 14] ==
+points 2508 (asymptotic form at 499 of them, |z| >= R_A = 14.080), max relative difference 8.254e-78 = 2^-256.1 at z = (8.75, 0.10)
+
+== (b) the asymptotic form against the adaptive-precision series across R_A (256 bits) ==
+max relative difference 2.458e-83 = 2^-274.4 at |z| = 14.080, arg z = 0.0100
+
+== (c) cost of one w_big call at 256 bits (median of 7 calls, after a warm-up) ==
+|z| = 0.1      arg 0.50: series    ,      140.0 us
+|z| = 1        arg 0.50: series    ,      313.3 us
+|z| = 3        arg 0.50: series    ,      615.5 us
+|z| = 5        arg 0.00: series    ,      687.1 us
+|z| = 5        arg 0.50: series    ,      967.6 us
+|z| = 8        arg 0.50: series    ,     1599.0 us
+|z| = 10       arg 0.50: series    ,     2186.2 us
+|z| = 12       arg 0.20: series    ,     2965.0 us
+|z| = 14       arg 0.50: series    ,     4042.4 us
+|z| = 14.1     arg 0.50: asymptotic,      394.2 us
+|z| = 20       arg 0.50: asymptotic,      192.9 us
+|z| = 50       arg 0.01: asymptotic,      104.4 us
+|z| = 1000     arg 0.50: asymptotic,       46.6 us
+|z| = 1e+06    arg 0.50: asymptotic,       26.0 us
+
+== (d) each algorithm against w_big: relative error in eps(T) ==
+grid x, y in [0, 14] (2508)  Float64 host erfcx       max      62.59 eps at z = (7.75, 0.01), median 0.568, 99% 36.69
+grid x, y in [0, 14] (2508)  Float64 device Weideman  max       1393 eps at z = (5.00, 0.00), median 0.552, 99% 1292
+grid x, y in [0, 14] (2508)  Float64 BBSCL table      max  8.203e+07 eps at z = (0.00, 5.09), median 3.81e+05, 99% 2.474e+07
+grid x, y in [0, 14] (2508)  Float32 host erfcx       max      2.622 eps at z = (0.75, 6.52), median 0.218, 99% 1.9
+grid x, y in [0, 14] (2508)  Float32 device Weideman  max      3.344 eps at z = (0.50, 0.10), median 0.536, 99% 1.636
+grid x, y in [0, 14] (2508)  Float32 BBSCL table      max      2.862 eps at z = (11.50, 5.80), median 0.632, 99% 2.063
+ring |z| in [6, 40] (248)    Float64 host erfcx       max      59.41 eps at z = (5.87, 1.25), median 0.855, 99% 46.39
+ring |z| in [6, 40] (248)    Float64 device Weideman  max       1356 eps at z = (6.00, 0.00), median 0.643, 99% 1273
+ring |z| in [6, 40] (248)    Float64 BBSCL table      max   1.82e+07 eps at z = (3.27, 5.03), median 3.81e+05, 99% 1.655e+07
+ring |z| in [6, 40] (248)    Float32 host erfcx       max       1.79 eps at z = (0.68, 6.46), median 0.24, 99% 1.462
+ring |z| in [6, 40] (248)    Float32 device Weideman  max      1.493 eps at z = (8.92, 8.03), median 0.507, 99% 1.368
+ring |z| in [6, 40] (248)    Float32 BBSCL table      max      2.699 eps at z = (5.20, 24.45), median 0.648, 99% 2.402
+
+== (e) the Bassetti-Erskine kick, 110 x 12 um, 41 x 41 points to 10 sigma: ulps of the kick's scale from the 256-bit kick ==
+Float64 host erfcx       Kx      10.51 ulps of its scale, Ky      3.498 ulps of its scale (1680 points; the formula's SQRTPI, SQRT2 as T-rounded literals, the exact kick with exact constants)
+Float64 device Weideman  Kx      560.3 ulps of its scale, Ky      243.5 ulps of its scale (1680 points; the formula's SQRTPI, SQRT2 as T-rounded literals, the exact kick with exact constants)
+Float64 BBSCL table      Kx  1.081e+07 ulps of its scale, Ky   4.85e+06 ulps of its scale (1680 points; the formula's SQRTPI, SQRT2 as T-rounded literals, the exact kick with exact constants)
+Float32 host erfcx       Kx       2.25 ulps of its scale, Ky      1.712 ulps of its scale (1680 points; the formula's SQRTPI, SQRT2 as T-rounded literals, the exact kick with exact constants)
+Float32 device Weideman  Kx      6.428 ulps of its scale, Ky      4.291 ulps of its scale (1680 points; the formula's SQRTPI, SQRT2 as T-rounded literals, the exact kick with exact constants)
+Float32 BBSCL table      Kx       2.25 ulps of its scale, Ky       1.39 ulps of its scale (1680 points; the formula's SQRTPI, SQRT2 as T-rounded literals, the exact kick with exact constants)
+w_stats (taylor = 19283, asym = 1669, lower = 0, zmax = 1.0000000000000001e6)
+# exit 0 ; end 2026-12-11 02:14:42

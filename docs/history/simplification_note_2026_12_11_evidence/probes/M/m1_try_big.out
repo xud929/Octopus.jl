@@ -1,0 +1,31 @@
+# cmd: (cd worktree)  jl-M --project=. --threads=8 /tmp/claude-octopus-sn/M/probes/m1_try_big.jl
+# env:
+# tree: 634d7d3 (unchanged worktree at origin/main) ; host acnlinj4.pbn.bnl.gov ; start 2026-12-11 00:48:42
+kind gaussian_strong_beam stored_kernel_of=nothing
+kind thin_strong_beam stored_kernel_of=gaussian_strong_beam
+regime rows holding a strong beam: 22
+  strong beam chromatic :: ElementSpec
+  strong beam chromatic, 3 slices :: ElementSpec
+  strong beam elliptic chromatic :: ElementSpec
+  strong beam exact :: ElementSpec
+  strong beam elliptic :: ElementSpec
+  strong beam elliptic exact :: ElementSpec
+  strong beam round at IP, alpha (F-118) :: ElementSpec
+  strong beam round at IP, beta (F-118) :: ElementSpec
+  strong beam round at IP, x-py (F-118) :: ElementSpec
+  strong beam near round, eta 0.002 :: ElementSpec
+  strong beam near round at the 0.01 eta edge :: ElementSpec
+  strong beam near round beyond the 0.01 eta edge :: ElementSpec
+  strong beam near round, eta 0.001 :: ElementSpec
+  strong beam near round, eta 5e-4 :: ElementSpec
+  strong beam near round, eta 3e-4 (the series blend) :: ElementSpec
+  strong beam near round, eta 0.002, exact drift :: ElementSpec
+  strong beam near round, eta 0.002, chromatic drift :: ElementSpec
+  strong beam round at IP, 3 slices (F-118) :: ElementSpec
+  a round strong beam between drifts (cuda.jl sub-line) :: ElementSpec
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) :: ElementSpec
+  two strong beams in one misaligned line (cuda.jl attribution) :: ElementSpec
+  elliptic strong beam at x_offset 1 cm :: ElementSpec
+built: ElementSpec{:gaussian_strong_beam}
+task built
+# exit 0 ; end 2026-12-11 00:49:09
