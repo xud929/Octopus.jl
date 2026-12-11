@@ -45,7 +45,8 @@ Four forms, chosen on `z = x + iy`, `r = |z|`:
   `log2(e) r^2`, so near the real axis it needs far fewer bits.
 - `y < 0`: `w(z) = 2 e^{-z^2} - w(-z)`, both at `p + 64` bits.
 
-The result is rounded to `p` bits. Accuracy: within `2^-256` relative of a
+The result is rounded to `p` bits. A non-finite argument (a lost particle's
+NaN) returns the Float64 host's value widened, NaN for NaN. Accuracy: within `2^-256` relative of a
 1024-bit evaluation of Taylor's series on unit M's 2508-point grid
 (`x, y` in `[0, 14]`) and across every switch, at 256 and 512 bits
 (`validation/faddeeva_bigfloat.jl`, its numbers in validation/README.md; the suite's
@@ -69,8 +70,12 @@ argument only, on the host.
 """
 function faddeeva_w(z::Complex{BigFloat})
     p = precision(BigFloat)
-    (isfinite(real(z)) && isfinite(imag(z))) || throw(DomainError(z,
-        "faddeeva_w(::Complex{BigFloat}) is defined here for finite arguments only"))
+    # A non-finite argument (a lost particle's NaN coordinates, which the kernels carry
+    # through) takes the Float64 host's answer, widened: NaN stays NaN, as in every
+    # other precision. Until b6dff43 it threw a DomainError, which the rounding triage's
+    # full run met on the composed line, whose aperture loses particles.
+    (isfinite(real(z)) && isfinite(imag(z))) ||
+        return Complex{BigFloat}(faddeeva_w(Complex{Float64}(Float64(real(z)), Float64(imag(z)))))
     if imag(z) < 0
         r = setprecision(BigFloat, p + 64) do
             zz = Complex{BigFloat}(BigFloat(real(z)), BigFloat(imag(z)))

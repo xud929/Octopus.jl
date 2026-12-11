@@ -4473,6 +4473,9 @@ end
             end
         end
         @test faddeeva_w(big(0.5)) == faddeeva_w(Complex{BigFloat}(big(0.5)))
+        # a lost particle's NaN passes through as in Float64 (a DomainError on b6dff43, met by the triage's composed line)
+        @test all(isnan, reim(faddeeva_w(Complex{BigFloat}(big(NaN), big(1.0)))))
+        @test all(isnan, reim(faddeeva_w(Complex{Float64}(NaN, 1.0))))
         # the Float64 path is untouched (the host's erfcx; the device's form is faddeeva_w_upper_reim)
         @test faddeeva_w(complex(0.5, 0.25)) === Octopus.erfcx(-im * complex(0.5, 0.25))
     end
