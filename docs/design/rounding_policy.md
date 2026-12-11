@@ -125,6 +125,17 @@ a digit, no exact map amplified a one-ulp input beyond 1024 ulps of scale within
    the rounding (their net is the integrator's own quadrature error, 5570 times smaller than the terms, with no
    closed form); the cure is the design formed at compile in extended precision, the owner's question
    (`../todo.md`, "The designs formed at compile").
+   *As landed (plan step 9d, 2026-12-10; [record](../history/designs_at_compile_2026_12_10.md)):* the design formed at
+   compile in 256 bits and stored on the bend's runtime, taking the FULL kick at its stations (the integrator's own
+   trajectory of the on-axis particle), the departure's kicks divided differences, z a departure too: one pass within
+   67 ulps of scale of the 256-bit result over the grid (853 before), 3 turns 770 / 1161 at the grid's worst, where the
+   class point's beam collapses in scale and a kernel holding its state in the precision has a floor of 132 / 135; the
+   order-4 regime's bound 32768 -> 8192 in both precisions (CPU-CUDA worst 1216 / 1280). The order-2 body with a
+   gradient, which had kept the curved body's 128 while CPU against CUDA read up to 1536 (pre-existing since plan step
+   9b; review lead R2-1), has a regime of its own (8192; worst 1472 / 1952); both orders read a survival edge (the
+   on-axis particle's horizontal departure over the class's turns, at most 0.4) and a kick-dipole mismatch edge
+   (|h - K0| <= 0.001 |h|) first. Still B, carried to section 7's batch: the `:exact` body off the curvature with a
+   gradient (up to 6976 / 9056 against 128, review lead R2-14) and the class point of strong long magnets (lead R2-13).
 3. **A bend turning a quarter or half turn per pass**: x 5619 to 13670 (its class 65536 says so already).
 4. **Pitched frames** (1 and 10 mrad, pitched sextupoles): 150 to 8566 (classes 2048 and 32768).
 5. **1 cm translations**: 170 to 761: `x + dx - dx` rounds x at eps(1 cm).

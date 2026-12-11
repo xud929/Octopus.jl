@@ -990,6 +990,13 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   artifact's mesh cells, Float32 judged in the rounding classes, the
   dispersion's a-posteriori error, the PTC cavities' voltage route); the
   review's three passes and five fix units, the gate, the owner's questions.
+- [`designs_at_compile_2026_12_10.md`](history/designs_at_compile_2026_12_10.md) —
+  plan step 9d, the designs formed at compile (2026-12-10): the bends' design orbits formed once at compile in
+  256 bits and stored on the bends' runtime (GPU per turn x0.48 to x0.92, the drift-kick kernel's spills gone; every
+  magnet without a bend body bitwise), the drift-kick body's design taking the full kick (its order-4 remainder within
+  67 ulps of scale at one pass, the regime 32768 -> 8192, the floor measured), the order-2 drift-kick regime and the
+  survival and kick-dipole mismatch edges, the large-step warning at compile, the formation memoized; the review's
+  two passes, the gate, the owner's questions.
 - [`design_signals_2026_12_10.md`](history/design_signals_2026_12_10.md) —
   plan step 9b, the design-signal batch (2026-12-09/10): the weak bend's z (the path-length excess from the in-plane
   chord, 2.69e6 -> 1.5 ulps of scale at 1e-9 rad, the same loss fixed in every straight magnet with a dipole) and the

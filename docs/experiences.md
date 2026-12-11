@@ -4242,6 +4242,103 @@ does not bound it.
   legs of 1800 s each, more than the parallel driver's two-hour idle limit with no hang at all; it now prints a line as
   each launch and each contract check ends.
 
+## A design formed at compile is the exact design, not the kernel's rounded one
+
+Plan step 9d (2026-12-10, record [`history/designs_at_compile_2026_12_10.md`](history/designs_at_compile_2026_12_10.md))
+moved the bends' design orbits out of the kernel and formed them once at compile in 256 bits. Unit SD tried a variant
+whose design followed the kernel's own rounded step lengths and turns (so the design would be "the kernel's" design)
+and measured it far worse: a sector drift-kick body at nst 3 read px 157 ulps of scale from the 256-bit result over 3
+turns, at order 4 2580, against 6.0 and 8.1 for the design formed from the exact lengths and turns (the base 6.9 and
+8.2). A design that follows the rounded steps IS the rounded map, and its error accumulates over the steps and the
+turns exactly as the cancellation it was meant to remove. **How to apply:** form a stored design from the element's
+stored parameters with exact lengths and turns, round each number once, and let the kernel carry only the particle's
+departure from it.
+
+## Reading the primal can delete a derivative
+
+Plan step 9b's small observation (2) proposed reading `bend = !(b0 == 0)` on the primal, as the drift-kick route had
+been taught to, so a dual b0 of value 0 would take its primal's arm. Unit SD measured that first: on the primal's arm
+(the drift, which does not read b0) every derivative in b0 at b0 = 0 is zero (dx/db0 -0.124 and dpx/db0 -0.494 against
+0.0, a central difference and a complex step agreeing with the bend's), while the bend's value is within 7e-18 of the
+drift's. The rule was kept and the defect underneath fixed instead (the bend's own regime test, read in the dual at a
+tie, sent a partial of +1 to a 1/b0 form: z's derivative NaN). **How to apply:** a compile decision reads the primal
+where both arms carry the derivative and only the route must agree; where one arm does not depend on the parameter at
+all, the arm that does is the one a derivative needs: measure the derivative on both before choosing.
+
+## A bound below the floor of rounding the state cannot be reached: measure the floor first
+
+Unit O4 cured the order-4 drift-kick body's remainder at one pass (236 grid instances within 67 ulps of scale of the
+256-bit result, from up to 853), yet over 3 turns the worst stayed 770 / 1161. Its floor probe rounded a 256-bit body's
+state to the precision after every step (132 / 135 from exact there) and after every sub-map (342 / 376): the class
+point's beam collapses in scale at the third turn (px from 1.7e-3 to 4.4e-5, the absolute error 5e-18), and no kernel
+that holds its state in the precision can reach the curved body's 128 there. The regime took a measured bound (8192)
+with the floor stated as its reason instead of a target no kernel meets. **How to apply:** before promising a bound,
+run the exact map with the state rounded to the precision between steps; a target under that floor is a property of
+the point, not of the kernel.
+
+## A cost moved to compile is paid on every route that recompiles
+
+Plan step 9d moved the design formation from the kernel (per particle per turn) to the compile (once per element),
+which recovered the GPU's per-turn cost (the drift-kick ring's Float32 turn 3.60 -> 1.02 ms), and the review found the
+price where nobody had measured it: every route that RECOMPILES pays the 256-bit formation again (a task recompile of a
+192-element arc 4.2 -> 10.6 ms, a reference ramp +30 ms per turn, a parameter gradient x7.5 and a Hessian x18.5:
+every dual evaluation recompiles). Fix unit FX2 memoized the formed designs on their exact inputs (a ring's identical
+bends form once; a scan revisiting values reuses them) and took a dual's value from its primal's memoized design: back
+within 7 % of the base wherever values repeat; a never-seen value still costs 2.5 to 15 times the base's compile.
+**How to apply:** when work moves from the kernel to the compile, measure the compile on every route that repeats it
+(knob scans, ramps, derivatives, MPI ranks, a precision conversion), not only the first compile.
+
+## A memo keys a function, not its methods, and a dual is not a key
+
+Fix unit FX2's memo keys a design on the element type, the formation and the exact argument values. Review lead R2-10:
+redefining a formation or one of its helpers in a live session (an `@eval` A/B, a Revise edit) leaves the designs
+already memoized formed by the old definition, silently; keying on the world age would empty the memo on every
+recompile (a `compile_runtime(line)` advances the world counter by 1). And a ForwardDiff dual cannot be a key at all:
+its `isequal` and `hash` read only the value, so two seeds would share an entry. **How to apply:** state what a memo's
+key does not see beside the memo, give the reset its name, and never key on a type whose equality ignores part of it.
+
+## A warning's trigger borrowed from a rounding class is not a survival criterion
+
+The owner's answer at plan step 9d's interview put the large-step warning on the drift-kick body's design-term edge (q
+= 0.25 per body step, where plan step 9b's class point lost its beam). Review lead R1-1 ran 280 bends 100 passes each:
+q misses losses where the kick's gradient on the design vanishes (q = 0 at 1.0 rad in one step) and inside the edge
+(0.6 rad in one step, q 0.216), fires on beams that live 1000 passes, and the nst it names can bring q inside while the
+beam still dies. The message was rewritten to claim only the measured range, and a survival criterion became an owner
+question. Lead R2-3 then found the first widening (any kick dipole) warning on a 1e-6 dipole field error of an `:exact`
+bend, and its correction (|K0| >= h/2) silenced split dipoles that lose their beam (lead R2-11: 21 silent losses on the
+reviewer's grid against 10): the term that separates them is the design's excursion from the curvature the exact map
+does not carry, |h - b0|. **How to apply:** a trigger taken from a rounding class's edge is labelled as such; every
+change to a trigger is re-run on the grid that found the previous defect, in both directions (silent losses and false
+alarms); and a single element repeated many passes is its own optics: an `:exact` bend with a gradient is lost there
+too, so a "lost after 100 passes" verdict needs the `:exact` twin as its control.
+
+## A cheaper derivative route is checked on second derivatives too
+
+Fix unit FX2 formed a dual's partials with the kernel's forms in the dual type: first derivatives within 6e-16 of the
+256-bit dual's, a Hessian 1.5e-12 off at a weak bend near b0 = 2h, where the exact forms in the dual type give 1.9e-16;
+the drift-kick body's partials in a Float64 dual read 1.4e-13 (its drift's turn against the kick's design term) and
+needed a 128-bit dual. **How to apply:** a cheaper route to a derivative is measured against the exact one on the
+Hessian and at the regime ties, not only on the gradient.
+
+## Small lessons of plan step 9d
+
+- **A subagent's report file may be refused; the coordinator saves it.** Four of the session's units and the review had
+  their Write of a report refused by the harness and returned the report as their final message; the coordinator wrote
+  each to the scratch directory the evidence is assembled from. A brief says where the report goes AND that the final
+  message carries it in full if the file cannot be written.
+- **The worktree guard's "git" check matches inside words.** A unit's heredoc containing `sigdigits` or `digits` was
+  refused as a git command outside its worktree. Write such probe files with the Write tool.
+- **A same-anchor merge took a shared `end` again** ("A same-anchor merge can take a shared `end` as context"): two
+  units' testsets added at one anchor; the resolution kept both and re-added the lost `end`; the top-level testset count
+  of both parents was compared to the merge's (113 + 1 + 3 = 117).
+- **A unit's renamed helper breaks a sibling's caller** ("Two fixes that are each green alone can leave a seam between
+  them"): unit SD replaced `_dk_dipole(elem)` by `_dk_dipole(kn, psi)` while the coordinator's warning, written on the
+  base beside it, called the old method; a grep of the helpers both commits use, at integration, caught it before any
+  run.
+- **The extracted runner does not load ForwardDiff.** A block that differentiates errors extracted on every tree; load
+  it from a scratch environment through `LOAD_PATH` (`push!(LOAD_PATH, <env>); using ForwardDiff`) before including
+  `test/run_extracted_testsets.jl`.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
