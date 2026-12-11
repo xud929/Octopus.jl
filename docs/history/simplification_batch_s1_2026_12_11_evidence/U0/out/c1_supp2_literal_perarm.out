@@ -1,0 +1,5 @@
+# u0_perarm.py supp2 c1_supp2_literal_n2000
+supp2: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h [Float32] N 2000: t1: cpu 1.72 (px 109.9), gpu 1.74 (px 111.1), G 0.195 (x) | t2: cpu 3.41 (px 218.2), gpu 3.41 (px 218.3), G 0.208 (x) | t3: cpu 2.54 (px 162.6), gpu 2.55 (px 162.9), G 0.175 (x)
+supp2: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h [Float64] N 2000: t1: cpu 0.128 (x 8.208), gpu 0.103 (z 6.616), G 0.125 (x) | t2: cpu 0.252 (x 16.13), gpu 0.184 (z 11.77), G 0.0938 (x) | t3: cpu 0.3 (x 20.27), gpu 0.246 (z 15.77), G 0.0813 (x)
+supp2: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h [Float32] N 2000: t1: cpu 2.44 (px 156.4), gpu 2.4 (px 153.6), G 0.165 (x) | t2: cpu 4.82 (px 308.2), gpu 4.77 (px 305.1), G 0.258 (x) | t3: cpu 3.59 (px 229.8), gpu 3.56 (px 227.6), G 0.331 (x)
+supp2: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h [Float64] N 2000: t1: cpu 0.127 (x 8.121), gpu 0.127 (x 8.121), G 0.0938 (x) | t2: cpu 0.212 (px 13.57), gpu 0.21 (px 13.44), G 0.0781 (x) | t3: cpu 0.322 (x 21.77), gpu 0.207 (x 14.01), G 0.133 (x)

@@ -1,0 +1,130 @@
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick gradient on the design g = 0.8333416666666668, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   nst = 1
+│   q = 0.2500025
+│   nst_needed = 2
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a08c932848163dc91/src/elements/lattice_magnets.jl:3096
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, b0 = 0.0, kick gradient on the design g = 0.8333417177200317, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.25 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.0313, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   nst = 1
+│   q = 0.25000253319740295
+│   nst_needed = 2
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a08c932848163dc91/src/elements/lattice_magnets.jl:3096
+instances: 266
+TURNS | thin_accelerating_cavity | Float64 | 1
+TURNS | new example: thin_accelerating_cavity | Float64 | 1
+TURNS | accelerating cavity thick | Float64 | 1
+TURNS | accelerating cavity zero voltage, thin | Float64 | 1
+TURNS | accelerating cavity zero voltage, thick | Float64 | 1
+Float64 turns histogram Dict(3 => 261, 1 => 5)
+Float64 element shapes: ("other", :ThinRFCavity); ("spec", :aperture); ("spec", :chromaticity_kick); ("spec", :corrector); ("spec", :crab_cavity); ("spec", :crab_dispersion); ("spec", :drift); ("spec", :gaussian_strong_beam); ("spec", :hkicker); ("spec", :kicker); ("spec", :line); ("spec", :linear6d); ("spec", :lorentz_boost); ("spec", :lumped_radiation); ("spec", :marker); ("spec", :momentum_dispersion); ("spec", :multipole); ("spec", :octupole); ("spec", :patch); ("spec", :phase_space_reset); ("spec", :quadrupole); ("spec", :rev_lorentz_boost); ("spec", :rf_cavity); ("spec", :sbend); ("spec", :sextupole); ("spec", :solenoid); ("spec", :thin_accelerating_cavity); ("spec", :thin_crab_cavity); ("spec", :thin_dipole); ("spec", :thin_multipole); ("spec", :thin_quadrupole); ("spec", :thin_rf_cavity); ("spec", :thin_sextupole); ("spec", :vkicker); ("spec", :xy_coupling); ("tuple", 10); ("tuple", 13); ("tuple", 14); ("tuple", 2); ("tuple", 3); ("tuple", 36); ("tuple", 4); ("tuple", 5); ("tuple", 81); ("tuple", 9)
+TURNS | thin_accelerating_cavity | Float32 | 1
+TURNS | new example: thin_accelerating_cavity | Float32 | 1
+TURNS | accelerating cavity thick | Float32 | 1
+TURNS | accelerating cavity zero voltage, thin | Float32 | 1
+TURNS | accelerating cavity zero voltage, thick | Float32 | 1
+Float32 turns histogram Dict(3 => 261, 1 => 5)
+Float32 element shapes: ("other", :ThinRFCavity); ("spec", :aperture); ("spec", :chromaticity_kick); ("spec", :corrector); ("spec", :crab_cavity); ("spec", :crab_dispersion); ("spec", :drift); ("spec", :gaussian_strong_beam); ("spec", :hkicker); ("spec", :kicker); ("spec", :line); ("spec", :linear6d); ("spec", :lorentz_boost); ("spec", :lumped_radiation); ("spec", :marker); ("spec", :momentum_dispersion); ("spec", :multipole); ("spec", :octupole); ("spec", :patch); ("spec", :phase_space_reset); ("spec", :quadrupole); ("spec", :rev_lorentz_boost); ("spec", :rf_cavity); ("spec", :sbend); ("spec", :sextupole); ("spec", :solenoid); ("spec", :thin_accelerating_cavity); ("spec", :thin_crab_cavity); ("spec", :thin_dipole); ("spec", :thin_multipole); ("spec", :thin_quadrupole); ("spec", :thin_rf_cavity); ("spec", :thin_sextupole); ("spec", :vkicker); ("spec", :xy_coupling); ("tuple", 10); ("tuple", 13); ("tuple", 14); ("tuple", 2); ("tuple", 3); ("tuple", 36); ("tuple", 4); ("tuple", 5); ("tuple", 81); ("tuple", 9)
+== parameter value types (kind, key, type) not Float64/Int/Bool/Symbol
+  ("op", :ThinRFCavity, nothing) x4
+  (:aperture, :name, String) x1
+  (:chromaticity_kick, :R, NTuple{4, Float64}) x3
+  (:chromaticity_kick, :alpha, Tuple{Float64, Float64, Float64}) x1
+  (:chromaticity_kick, :alpha, Tuple{Float64, Float64}) x2
+  (:chromaticity_kick, :beta, Tuple{Float64, Float64}) x3
+  (:chromaticity_kick, :eta, NTuple{4, Float64}) x3
+  (:chromaticity_kick, :numeric_type, DataType) x1
+  (:chromaticity_kick, :tracking_method, Symplectic6DMap) x3
+  (:chromaticity_kick, :xi, Tuple{Float64, Float64}) x3
+  (:chromaticity_kick, :zeta, NTuple{4, Float64}) x3
+  (:crab_dispersion, :numeric_type, DataType) x1
+  (:crab_dispersion, :tracking_method, Symplectic6DMap) x4
+  (:gaussian_strong_beam, :numeric_type, DataType) x3
+  (:gaussian_strong_beam, :thin, ElementSpec{:thin_strong_beam}) x26
+  (:gaussian_strong_beam, :tracking_method, WeakStrongBeamBeamMap) x26
+  (:line, :entries, Vector{LineEntry}) x7
+  (:line, :name, String) x7
+  (:linear6d, :R1, NTuple{4, Float64}) x3
+  (:linear6d, :R2, NTuple{4, Float64}) x3
+  (:linear6d, :alpha1, Tuple{Float64, Float64, Float64}) x3
+  (:linear6d, :alpha2, Tuple{Float64, Float64, Float64}) x3
+  (:linear6d, :beta1, Tuple{Float64, Float64, Float64}) x3
+  (:linear6d, :beta2, Tuple{Float64, Float64, Float64}) x3
+  (:linear6d, :dmu, Tuple{Float64, Float64, Float64}) x3
+  (:linear6d, :eta1, NTuple{4, Float64}) x3
+  (:linear6d, :eta2, NTuple{4, Float64}) x3
+  (:linear6d, :matrix, NTuple{36, Float64}) x2
+  (:linear6d, :numeric_type, DataType) x2
+  (:linear6d, :particle_tunes, Main.Octopus._ParticleTuneSources{Tuple{Main.Octopus._ParticleTuneGroup{Tuple{Symbol}, Float64}, Main.Octopus._ParticleTuneGroup{Tuple{Symbol}, Float64}}}) x2
+  (:linear6d, :rng_id, UInt64) x2
+  (:linear6d, :tracking_method, Symplectic6DMap) x5
+  (:linear6d, :zeta1, NTuple{4, Float64}) x3
+  (:linear6d, :zeta2, NTuple{4, Float64}) x3
+  (:lorentz_boost, :tracking_method, NonSymplectic6DMap) x10
+  (:lumped_radiation, :R, NTuple{4, Float64}) x6
+  (:lumped_radiation, :alpha, Tuple{Float64, Float64, Float64}) x6
+  (:lumped_radiation, :beta, Tuple{Float64, Float64, Float64}) x6
+  (:lumped_radiation, :damping_turns, Tuple{Float64, Float64, Float64}) x6
+  (:lumped_radiation, :emit, Tuple{Float64, Float64, Float64}) x3
+  (:lumped_radiation, :eta, NTuple{4, Float64}) x6
+  (:lumped_radiation, :numeric_type, DataType) x1
+  (:lumped_radiation, :rng_id, UInt64) x6
+  (:lumped_radiation, :tracking_method, Radiation6DMap) x6
+  (:lumped_radiation, :zeta, NTuple{4, Float64}) x6
+  (:momentum_dispersion, :numeric_type, DataType) x1
+  (:momentum_dispersion, :tracking_method, Symplectic6DMap) x3
+  (:multipole, :kn, Tuple{Float64, Float64, Float64}) x4
+  (:multipole, :kn, Tuple{Float64, Float64}) x3
+  (:multipole, :kn, Tuple{Float64}) x2
+  (:octupole, :kn, NTuple{4, Float64}) x5
+  (:quadrupole, :kn, Tuple{Float64, Float64}) x53
+  (:quadrupole, :ks, Tuple{Float64, Float64}) x1
+  (:rev_lorentz_boost, :tracking_method, NonSymplectic6DMap) x10
+  (:sbend, :kn, Tuple{Float64, Float64, Float64}) x1
+  (:sbend, :kn, Tuple{Float64, Float64}) x28
+  (:sbend, :ks, Tuple{Float64, Float64}) x1
+  (:sextupole, :kn, Tuple{Float64, Float64, Float64}) x31
+  (:solenoid, :kn, Tuple{Float64, Float64}) x3
+  (:thin_accelerating_cavity, :tracking_method, NonSymplectic6DMap) x5
+  (:thin_crab_cavity, :phase, NTuple{8, Float64}) x1
+  (:thin_crab_cavity, :phase, NTuple{9, Float64}) x1
+  (:thin_crab_cavity, :phase, Tuple{Float64, Float64}) x7
+  (:thin_crab_cavity, :phase_noise, NTuple{8, Nothing}) x1
+  (:thin_crab_cavity, :phase_noise, NTuple{9, Nothing}) x1
+  (:thin_crab_cavity, :phase_noise, Tuple{Nothing, Nothing}) x5
+  (:thin_crab_cavity, :phase_noise, Tuple{WhiteNoise{Float64}, Nothing}) x2
+  (:thin_crab_cavity, :strengthX, NTuple{8, Float64}) x1
+  (:thin_crab_cavity, :strengthX, NTuple{9, Float64}) x1
+  (:thin_crab_cavity, :strengthX, Tuple{Float64, Float64}) x7
+  (:thin_crab_cavity, :strengthY, NTuple{8, Float64}) x1
+  (:thin_crab_cavity, :strengthY, NTuple{9, Float64}) x1
+  (:thin_crab_cavity, :strengthY, Tuple{Float64, Float64}) x7
+  (:thin_crab_cavity, :strength_noise, NTuple{8, Nothing}) x1
+  (:thin_crab_cavity, :strength_noise, NTuple{9, Nothing}) x1
+  (:thin_crab_cavity, :strength_noise, Tuple{Nothing, Nothing}) x6
+  (:thin_crab_cavity, :strength_noise, Tuple{Nothing, TurnTable{Float64}}) x1
+  (:thin_crab_cavity, :tracking_method, Symplectic6DMap) x9
+  (:thin_dipole, :knl, Tuple{Float64}) x2
+  (:thin_multipole, :knl, Tuple{Float64, Float64, Float64}) x2
+  (:thin_quadrupole, :knl, Tuple{Float64, Float64}) x6
+  (:thin_quadrupole, :ksl, Tuple{Float64, Float64}) x3
+  (:thin_rf_cavity, :phase_noise, TurnTable{Float64}) x2
+  (:thin_rf_cavity, :strength_noise, WhiteNoise{Float64}) x2
+  (:thin_rf_cavity, :tracking_method, Symplectic6DMap) x8
+  (:thin_sextupole, :knl, Tuple{Float64, Float64, Float64}) x2
+  (:thin_strong_beam, :angle, Tuple{Float64, Float64, Float64}) x26
+  (:thin_strong_beam, :center, Tuple{Float64, Float64, Float64}) x26
+  (:thin_strong_beam, :covariance, Matrix{Float64}) x26
+  (:thin_strong_beam, :curvature, Tuple{Float64, Float64, Float64}) x26
+  (:thin_strong_beam, :numeric_type, DataType) x3
+  (:thin_strong_beam, :tracking_method, WeakStrongBeamBeamMap) x26
+  (:thin_strong_beam, :virtual_drift, ChromaticDrift) x4
+  (:thin_strong_beam, :virtual_drift, ExactHamiltonianDrift) x3
+  (:thin_strong_beam, :virtual_drift, HirataParaxialDrift) x19
+  (:xy_coupling, :mode, XYCouplingMode) x4
+  (:xy_coupling, :numeric_type, DataType) x1
+  (:xy_coupling, :tracking_method, Symplectic6DMap) x4

@@ -1,0 +1,534 @@
+# jl-U0 u0_rows_dump.jl (tree 65d772b)
+source	label	T	edge	side	line_bound	class_turns	class_measured	bound	regime
+regime	drift L=0.35	Float64	-	-	-	3	true	8	a straight drift: no field and no pole face
+regime	drift L=100	Float64	-	-	-	3	true	8	a straight drift: no field and no pole face
+regime	drift curved	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	quad fringe+offset	Float64	-	-	-	3	true	64	a straight magnet without a pole face | a transverse translation up to 0.0001 m
+regime	sext tilt	Float64	-	-	-	3	true	2048	a straight magnet without a pole face | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+regime	sbend fringe ref_tilt	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a design roll (ref_tilt) of any angle
+regime	sbend pole faces 0.1	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	sbend quarter turn (F-162)	Float64	-	-	-	3	true	65536	a curved body without pole faces turning 1.56 to 3.14 rad per body step
+regime	quad pole face, no dipole (F-162)	Float64	-	-	-	3	true	64	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	quad pole face with dipole	Float64	-	-	-	3	true	64	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	quad pole face, dipole 1e-9 (R1-4)	Float64	-	-	-	3	true	64	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	quad pole faces 0.5, every fringe	Float64	-	-	-	3	true	64	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad pole faces at the 0.1 rad edge, every fringe, soft edge	Float64	_ROUNDING_EDGE_FACE	inside	-	3	true	64	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	quad pole faces 0.49/0.45, every fringe, soft edge	Float64	-	-	-	3	true	64	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	skew quad pole faces 0.3, every fringe, soft edge	Float64	-	-	-	3	true	64	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad pole faces at the 0.5 rad edge, every fringe, soft edge	Float64	_ROUNDING_EDGE_FACE_MAX	inside	-	3	true	64	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge	Float64	_ROUNDING_EDGE_FACE_MAX	inside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend k1 pole faces 0.1, every fringe, soft edge	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	sbend stepped, 0.75 rad per body step (R1-3)	Float64	-	-	-	3	true	1024	a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD fringe	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD fringe, pole faces 0.1, every fringe	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	quad with a dipole, SAD fringe	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+regime	sbend, SAD fringe with a soft edge	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	quad with a dipole, SAD fringe with a soft edge	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+regime	sbend, SAD soft edge at its smallest measured extent	Float64	_ROUNDING_EDGE_SAD_SOFT_MIN	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD soft edge below its smallest measured extent	Float64	_ROUNDING_EDGE_SAD_SOFT_MIN	outside	-	3	false	65536	a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime
+regime	sbend, SAD soft edge at its largest measured extent	Float64	_ROUNDING_EDGE_SAD_SOFT_MAX	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD soft edge beyond its largest measured extent	Float64	_ROUNDING_EDGE_SAD_SOFT_MAX	outside	-	3	false	65536	a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime
+regime	sbend quarter turn with pole faces	Float64	_ROUNDING_EDGE_QUARTER_TURN	outside	-	3	false	65536	a curved body turning a quarter turn or more per body step, with pole faces: outside every measured regime
+regime	curved drift, 0.5 rad per pass	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend at the 1.2 rad per pass edge	Float64	_ROUNDING_EDGE_BEND_PASS	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend beyond the 1.2 rad per pass edge	Float64	_ROUNDING_EDGE_BEND_PASS	outside	-	3	true	1024	a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend just under the quarter-turn edge	Float64	_ROUNDING_EDGE_QUARTER_TURN	inside	-	3	true	1024	a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend at the quarter-turn edge	Float64	_ROUNDING_EDGE_QUARTER_TURN	outside	-	3	true	65536	a curved body without pole faces turning 1.56 to 3.14 rad per body step
+regime	sbend at the half-turn edge	Float64	_ROUNDING_EDGE_HALF_TURN	inside	-	3	true	65536	a curved body without pole faces turning 1.56 to 3.14 rad per body step
+regime	sbend beyond the half-turn edge	Float64	_ROUNDING_EDGE_HALF_TURN	outside	-	3	false	65536	a curved body turning more than 3.14 rad per body step: outside every measured regime
+regime	sbend fringes, faces at the 0.1 rad edge	Float64	_ROUNDING_EDGE_FACE	inside	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	sbend fringes, faces beyond the 0.1 rad edge	Float64	_ROUNDING_EDGE_FACE	outside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend fringes, faces at the 0.5 rad edge	Float64	_ROUNDING_EDGE_FACE_MAX	inside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend fringes, faces beyond the 0.5 rad edge	Float64	_ROUNDING_EDGE_FACE_MAX	outside	-	3	false	1048576	a magnet with pole-face angles beyond 0.5 rad: outside every measured regime
+regime	drift, both pole faces at 0.1 rad (the pair left out)	Float64	-	-	-	3	true	8	a straight drift: no field and no pole face
+regime	bend of angle 1e-9, pole faces at the 0.1 rad edge	Float64	_ROUNDING_EDGE_FACE	inside	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	drift, an entry pole face at 0.5 rad (the pair left out)	Float64	-	-	-	3	true	8	a straight drift: no field and no pole face
+regime	bend of angle 1e-9, pole faces at the 0.5 rad edge	Float64	_ROUNDING_EDGE_FACE_MAX	inside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	bend of angle 1e-9, a pole face beyond the 0.5 rad edge	Float64	_ROUNDING_EDGE_FACE_MAX	outside	-	3	false	1048576	a magnet with pole-face angles beyond 0.5 rad: outside every measured regime
+regime	drift-kick body, faces 0.05 and fint (the triage's instance)	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	drift-kick body	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick body, 0.00125 rad per body step	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick body, 0.5 rad per body step	Float64	_ROUNDING_EDGE_DK_DESIGN_TERM	outside	-	3	false	65536	a drift-kick body under the second-order integrator beyond its measured range: outside every measured regime
+regime	drift-kick body, integrator order 4	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick combined-function body	Float64	-	-	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	curved multipole, K0 at h/2 (the drift-kick body)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	curved multipole, K0 under h/2 (the plain body)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend angle 1e-5, no pole faces	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend angle 1e-7, no pole faces	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend angle 1e-9, no pole faces	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	straight-frame bend b0 2e-9	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	weak curved frame h 2e-5, b0 1.1e-5 (departure form)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	straight quadrupole with b0 0.01, order 4 (the chord form)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	straight sextupole with b0 -0.02, order 4 (the chord form)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)	Float64	_ROUNDING_EDGE_DK_EXTRA_CONTENT	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float64	_ROUNDING_EDGE_DK_EXTRA_CONTENT	outside	-	3	false	65536	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body under Forest-Ruth with a sextupole k2 5	Float64	_ROUNDING_EDGE_DK_EXTRA_CONTENT	outside	-	3	false	65536	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge	Float64	_ROUNDING_EDGE_DK_DIPOLE_TURN	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge	Float64	_ROUNDING_EDGE_DK_DIPOLE_TURN	outside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, k1 0.3, nst 3	Float64	-	-	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)	Float64	-	-	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge	Float64	_ROUNDING_EDGE_BEND_PASS	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge	Float64	_ROUNDING_EDGE_BEND_PASS	outside	-	3	false	65536	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge	Float64	_ROUNDING_EDGE_DK_DESIGN_TERM	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge	Float64	_ROUNDING_EDGE_DK_DESIGN_TERM	outside	-	3	false	65536	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body under Forest-Ruth, its step focusing at the edge 1	Float64	_ROUNDING_EDGE_DK_STEP_FOCUSING	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, its step focusing beyond the edge 1	Float64	_ROUNDING_EDGE_DK_STEP_FOCUSING	outside	-	3	false	65536	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)	Float64	-	-	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst)	Float64	_ROUNDING_EDGE_DK_DIPOLE_MISMATCH	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge	Float64	_ROUNDING_EDGE_DK_DIPOLE_MISMATCH	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge	Float64	_ROUNDING_EDGE_DK_DIPOLE_MISMATCH	outside	-	3	false	65536	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge	Float64	_ROUNDING_EDGE_DK_ORDER2_PASS	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge	Float64	_ROUNDING_EDGE_DK_ORDER2_PASS	outside	-	3	false	65536	a drift-kick body under the second-order integrator beyond its measured range: outside every measured regime
+regime	drift-kick pure dipole at order 2 at the 0.05 rad per body step edge	Float64	_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge	Float64	_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN	outside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, its design term at the 0.25 rad per step edge	Float64	_ROUNDING_EDGE_DK_DESIGN_TERM	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, its step focusing at the edge 1	Float64	_ROUNDING_EDGE_DK_STEP_FOCUSING	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, its on-axis particle at the 0.4 survival edge	Float64	_ROUNDING_EDGE_DK_DESIGN_DEPARTURE	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge	Float64	_ROUNDING_EDGE_DK_DESIGN_DEPARTURE	outside	-	3	false	65536	a drift-kick body under the second-order integrator beyond its measured range: outside every measured regime
+regime	solenoid kn	Float64	-	-	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+regime	solenoid kn, 1.1 rad per body step	Float64	-	-	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+regime	solenoid at the 3.14 rad per step edge	Float64	_ROUNDING_EDGE_SOLENOID_STEP	inside	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+regime	solenoid beyond the 3.14 rad per step edge	Float64	_ROUNDING_EDGE_SOLENOID_STEP	outside	-	3	false	1024	a solenoid turning more than 3.14 rad per body step: outside every measured regime
+regime	thin skew+normal quad	Float64	-	-	-	3	true	16	thin content from the sextupole order up, or normal and skew at one order
+regime	rf thick	Float64	-	-	-	3	true	8	a thick cavity at nonzero voltage
+regime	rf zero voltage, thin	Float64	-	-	-	3	true	16	a surveyed thin cavity at zero voltage
+regime	rf zero voltage, thick	Float64	-	-	-	3	true	16	a surveyed thick cavity at zero voltage
+regime	rf bare, zero voltage, thin	Float64	-	-	-	3	true	0	a bare thin cavity at zero voltage: the identity
+regime	rf bare, zero voltage, thick	Float64	-	-	-	3	true	8	a bare thick cavity at zero voltage
+regime	rf surveyed, zero voltage, thin	Float64	-	-	-	3	true	16	a surveyed thin cavity at zero voltage
+regime	rf surveyed, zero voltage, thick	Float64	-	-	-	3	true	16	a surveyed thick cavity at zero voltage
+regime	rf modulated	Float64	-	-	-	3	true	16	a thin cavity at nonzero voltage
+regime	crab modulated	Float64	-	-	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+regime	thin crab at the harmonic edge	Float64	_ROUNDING_EDGE_CRAB_HARMONICS	inside	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+regime	thin crab beyond the harmonic edge	Float64	_ROUNDING_EDGE_CRAB_HARMONICS	outside	-	3	false	16	a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime
+regime	thin crab at the strength edge	Float64	_ROUNDING_EDGE_CRAB_STRENGTH	inside	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+regime	thin crab beyond the strength edge	Float64	_ROUNDING_EDGE_CRAB_STRENGTH	outside	-	3	false	16	a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime
+regime	accelerating cavity thick	Float64	-	-	-	1	true	128	a thick accelerating cavity, one pass
+regime	accelerating cavity zero voltage, thin	Float64	-	-	-	1	true	0	a thin accelerating cavity at zero voltage: the identity
+regime	accelerating cavity zero voltage, thick	Float64	-	-	-	1	true	8	a thick accelerating cavity at zero voltage, one pass
+regime	corrector zero length	Float64	-	-	-	3	true	0	a zero-length corrector
+regime	ptc cavity zero length	Float64	-	-	-	3	true	8	a zero-length PTC cavity
+regime	ptc crab cavity zero length	Float64	-	-	-	3	true	16	a zero-length PTC crab cavity
+regime	radiation exciting	Float64	-	-	-	3	true	16	an exciting radiation element, with or without dispersion and coupling maps
+regime	radiation exciting in maps	Float64	-	-	-	3	true	16	an exciting radiation element, with or without dispersion and coupling maps
+regime	radiation damping in maps	Float64	-	-	-	3	true	512	damping only inside dispersion or coupling maps
+regime	radiation neither	Float64	-	-	-	3	true	0	neither damping nor excitation: the identity
+regime	strong beam chromatic	Float64	-	-	-	3	true	32	a beam round at every point the kernel evaluates, one slice
+regime	strong beam chromatic, 3 slices	Float64	-	-	-	3	true	64	a beam round at every point the kernel evaluates, several slices
+regime	strong beam elliptic chromatic	Float64	-	-	-	3	true	4096	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam exact	Float64	-	-	-	3	true	32	a beam round at every point the kernel evaluates, one slice
+regime	strong beam elliptic	Float64	-	-	-	3	true	4096	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam elliptic exact	Float64	-	-	-	3	true	4096	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam round at IP, alpha (F-118)	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam round at IP, beta (F-118)	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam round at IP, x-py (F-118)	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 0.002	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round at the 0.01 eta edge	Float64	_ROUNDING_EDGE_NEAR_ROUND_ETA	inside	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round beyond the 0.01 eta edge	Float64	_ROUNDING_EDGE_NEAR_ROUND_ETA	outside	-	3	true	4096	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 0.001	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 5e-4	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 3e-4 (the series blend)	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 0.002, exact drift	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 0.002, chromatic drift	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam round at IP, 3 slices (F-118)	Float64	-	-	-	3	true	8192	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	chromaticity kick with zeta	Float64	-	-	-	3	true	32	a chromaticity kick inside a crab-dispersion map (a zeta set)
+regime	linear6d z-pz row	Float64	-	-	-	3	true	8	a matrix with a row other than its coordinate's unit row
+regime	linear6d particle tunes	Float64	-	-	-	3	true	0	a Linear6D with particle tunes
+regime	crab dispersion zero	Float64	-	-	-	3	true	0	crab dispersion with every zeta zero: the identity
+regime	momentum dispersion zero	Float64	-	-	-	3	true	0	momentum dispersion with every eta zero: the identity
+regime	patch	Float64	-	-	-	3	true	32	a patch with angles up to 0.1 rad and offsets up to 1 m
+regime	patch at the angle edge	Float64	_ROUNDING_EDGE_PATCH_ANGLE	inside	-	3	true	32	a patch with angles up to 0.1 rad and offsets up to 1 m
+regime	patch beyond the angle edge	Float64	_ROUNDING_EDGE_PATCH_ANGLE	outside	-	3	false	32	a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime
+regime	patch at the offset edge	Float64	_ROUNDING_EDGE_PATCH_OFFSET	inside	-	3	true	32	a patch with angles up to 0.1 rad and offsets up to 1 m
+regime	patch beyond the offset edge	Float64	_ROUNDING_EDGE_PATCH_OFFSET	outside	-	3	false	32	a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime
+regime	xy coupling at the edge	Float64	_ROUNDING_EDGE_XY_COUPLING	inside	-	3	true	16	an x-y coupling map with coefficients up to 0.5
+regime	xy coupling beyond the edge	Float64	_ROUNDING_EDGE_XY_COUPLING	outside	-	3	false	16	an x-y coupling map with a coefficient beyond 0.5: outside every measured regime
+regime	lorentz boost at the 0.03 rad edge	Float64	_ROUNDING_EDGE_BOOST	inside	-	3	true	4	a Lorentz boost at a half crossing angle up to 0.03 rad
+regime	lorentz boost beyond the 0.03 rad edge	Float64	_ROUNDING_EDGE_BOOST	outside	-	3	true	8	a Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	lorentz boost at 41.5 mrad (SuperKEKB)	Float64	-	-	-	3	true	8	a Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	lorentz boost at the 0.05 rad edge	Float64	_ROUNDING_EDGE_BOOST_MAX	inside	-	3	true	8	a Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	lorentz boost beyond the 0.05 rad edge	Float64	_ROUNDING_EDGE_BOOST_MAX	outside	-	3	false	65536	a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+regime	inverse lorentz boost at the 0.03 rad edge	Float64	_ROUNDING_EDGE_BOOST	inside	-	3	true	8	an inverse Lorentz boost at a half crossing angle up to 0.03 rad
+regime	inverse lorentz boost beyond the 0.03 rad edge	Float64	_ROUNDING_EDGE_BOOST	outside	-	3	true	8	an inverse Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	inverse lorentz boost at 41.5 mrad (SuperKEKB)	Float64	-	-	-	3	true	8	an inverse Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	inverse lorentz boost at the 0.05 rad edge	Float64	_ROUNDING_EDGE_BOOST_MAX	inside	-	3	true	8	an inverse Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	inverse lorentz boost beyond the 0.05 rad edge	Float64	_ROUNDING_EDGE_BOOST_MAX	outside	-	3	false	65536	an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+regime	marker x_offset	Float64	-	-	-	3	true	0	a marker: the identity | a transverse translation up to 0.0001 m
+regime	marker z_offset	Float64	-	-	-	3	true	8	a marker: the identity | a misalignment with a longitudinal offset and no pitch or roll
+regime	marker x_pitch	Float64	-	-	-	3	true	2048	a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+regime	marker y_pitch at the 1 mrad edge	Float64	_ROUNDING_EDGE_PITCH	inside	-	3	true	2048	a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+regime	marker y_pitch beyond the 1 mrad edge	Float64	_ROUNDING_EDGE_PITCH	outside	-	3	true	32768	a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+regime	marker y_pitch at the 10 mrad edge	Float64	_ROUNDING_EDGE_PITCH_MAX	inside	-	3	true	32768	a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+regime	marker y_pitch beyond the 10 mrad edge	Float64	_ROUNDING_EDGE_PITCH_MAX	outside	-	3	false	32768	a marker: the identity | a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime
+regime	marker roll	Float64	-	-	-	3	true	2048	a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+regime	marker ref_tilt	Float64	-	-	-	3	true	64	a marker: the identity | a design roll (ref_tilt) of any angle
+regime	marker ref_tilt 3.0	Float64	-	-	-	3	true	64	a marker: the identity | a design roll (ref_tilt) of any angle
+regime	marker ref_tilt -2.0	Float64	-	-	-	3	true	64	a marker: the identity | a design roll (ref_tilt) of any angle
+regime	line misaligned	Float64	-	-	(32, 32)	3	true	32	a straight drift: no field and no pole face | a straight magnet without a pole face | the measured line "line misaligned" | a transverse translation up to 0.0001 m
+regime	line markers	Float64	-	-	-	3	true	0	a marker: the identity
+regime	lattice cell FODO	Float64	-	-	(128, 128)	3	true	128	a straight magnet without a pole face | a straight drift: no field and no pole face | the measured line "lattice cell FODO"
+regime	lattice cell FODO+sext	Float64	-	-	(256, 256)	3	true	256	a straight magnet without a pole face | a straight drift: no field and no pole face | the measured line "lattice cell FODO+sext"
+regime	lattice cell DBA	Float64	-	-	(1024, 2048)	3	true	1024	a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell DBA"
+regime	lattice cell DBA+sext	Float64	-	-	(1024, 1024)	3	true	1024	a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell DBA+sext"
+regime	lattice cell TBA	Float64	-	-	(512, 512)	3	true	512	a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell TBA"
+regime	lattice cell TBA+sext	Float64	-	-	(256, 256)	3	true	256	a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell TBA+sext"
+regime	a round strong beam between drifts (cuda.jl sub-line)	Float64	-	-	(16, 16)	3	true	16	a straight drift: no field and no pole face | a beam round at every point the kernel evaluates, one slice | the measured line "a round strong beam between drifts (cuda.jl sub-line)"
+regime	an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)	Float64	-	-	(4096, 128)	3	true	4096	a straight drift: no field and no pole face | a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | the measured line "an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)" | a transverse translation up to 0.0001 m
+regime	two strong beams in one misaligned line (cuda.jl attribution)	Float64	-	-	(8192, 256)	3	true	8192	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a straight drift: no field and no pole face | the measured line "two strong beams in one misaligned line (cuda.jl attribution)" | a transverse translation up to 0.0001 m
+regime	the backend-consistency script's composed line	Float64	-	-	(4096, 256)	3	true	4096	a matrix with a row other than its coordinate's unit row | a Linear6D with particle tunes | crab dispersion with a zeta set | momentum dispersion with an eta set | an x-y coupling map with coefficients up to 0.5 | a Lorentz boost at a half crossing angle up to 0.03 rad | a thin crab cavity of up to 8 harmonics with strengths up to 100 | an inverse Lorentz boost at a half crossing angle up to 0.03 rad | a chromaticity kick inside a crab-dispersion map (a zeta set) | a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a transverse translation up to 0.0001 m | an exciting radiation element, with or without dispersion and coupling maps | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | a straight magnet without a pole face | a transverse translation up to 0.0001 m | a straight magnet without a pole face | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad | a straight magnet without a pole face | a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a design roll (ref_tilt) of any angle | a solenoid turning up to 3.14 rad per body step (ks d/2) | a thin cavity at nonzero voltage | a patch with angles up to 0.1 rad and offsets up to 1 m | a marker: the identity | thin content from the sextupole order up, or normal and skew at one order | thin dipole or quadrupole content, normal or skew at each order, and steering | a distributed corrector | a distributed PTC cavity | a distributed PTC crab cavity | an aperture: survivors untouched, a lost particle NaN on both backends | the measured line "the backend-consistency script's composed line"
+regime	thin lens k1l 100 then a 1 cm drift (R1-1)	Float64	-	-	not_measured	3	false	16	thin content from the sextupole order up, or normal and skew at one order | a straight drift: no field and no pole face | a line of 2 members, 2 of the ulp class, that no table row measures: outside every measured regime
+regime	thin lens -100 with skew, then an exact +100 lens (R1-7)	Float64	-	-	not_measured	3	false	16	thin content from the sextupole order up, or normal and skew at one order | thin dipole or quadrupole content, normal or skew at each order, and steering | a line of 2 members, 1 of the ulp class, that no table row measures: outside every measured regime
+regime	sextupole translated at the 0.0001 m edge	Float64	_ROUNDING_EDGE_TRANSLATION	inside	-	3	true	64	a straight magnet without a pole face | a transverse translation up to 0.0001 m
+regime	octupole translated at the 0.0001 m edge	Float64	_ROUNDING_EDGE_TRANSLATION	inside	-	3	true	64	a straight magnet without a pole face | a transverse translation up to 0.0001 m
+regime	sextupole translated beyond the 0.0001 m edge	Float64	_ROUNDING_EDGE_TRANSLATION	outside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	sextupole at x_offset 1 cm (R1-8)	Float64	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	octupole at x and y offsets 1 cm (R1-8)	Float64	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	quadrupole with fringes at x and y offsets 1 cm	Float64	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	multipole at y_offset 1 cm	Float64	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	marker at x_offset 1 cm	Float64	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	0	a marker: the identity | a transverse translation above 0.0001 and up to 0.01 m
+regime	elliptic strong beam at x_offset 1 cm	Float64	-	-	-	3	true	4096	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a transverse translation above 0.0001 and up to 0.01 m
+regime	sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)	Float64	-	-	-	3	true	32768	a straight magnet without a pole face | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad | a transverse translation above 0.0001 and up to 0.01 m
+regime	sextupole translated beyond the 0.01 m edge	Float64	_ROUNDING_EDGE_TRANSLATION_MAX	outside	-	3	false	64	a straight magnet without a pole face | a transverse translation beyond 0.01 m: outside every measured regime
+regime	pitched sextupole inside the 0.0001 m offset edge	Float64	_ROUNDING_EDGE_TRANSLATION	inside	-	3	true	2048	a straight magnet without a pole face | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad | a transverse translation up to 0.0001 m
+regime	pitched sextupole at x_offset 1 cm	Float64	_ROUNDING_EDGE_TRANSLATION_MAX	outside	-	3	false	2048	a straight magnet without a pole face | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad | a transverse translation beyond 0.01 m: outside every measured regime
+regime	aperture killing	Float64	-	-	-	3	true	0	an aperture: survivors untouched, a lost particle NaN on both backends
+kind	aperture	Float64	-	-	-	3	true	0	an aperture: survivors untouched, a lost particle NaN on both backends
+kind	chromaticity_kick	Float64	-	-	-	3	true	16	a chromaticity kick with every zeta zero
+kind	corrector	Float64	-	-	-	3	true	64	a distributed corrector
+kind	crab_cavity	Float64	-	-	-	3	true	128	a distributed PTC crab cavity
+kind	crab_dispersion	Float64	-	-	-	3	true	8	crab dispersion with a zeta set
+kind	drift	Float64	-	-	-	3	true	8	a straight drift: no field and no pole face
+kind	gaussian_strong_beam	Float64	-	-	-	3	true	64	a beam round at every point the kernel evaluates, several slices
+kind	hkicker	Float64	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	kicker	Float64	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	line	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+kind	linear6d	Float64	-	-	-	3	true	0	the identity matrix
+kind	lorentz_boost	Float64	-	-	-	3	true	4	a Lorentz boost at a half crossing angle up to 0.03 rad
+kind	lumped_radiation	Float64	-	-	-	3	true	0	damping only, with identity dispersion and coupling maps
+kind	marker	Float64	-	-	-	3	true	0	a marker: the identity
+kind	momentum_dispersion	Float64	-	-	-	3	true	8	momentum dispersion with an eta set
+kind	multipole	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+kind	octupole	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+kind	patch	Float64	-	-	-	3	true	32	a patch with angles up to 0.1 rad and offsets up to 1 m
+kind	phase_space_reset	Float64	-	-	-	3	true	0	a phase-space reset leading its line
+kind	quadrupole	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+kind	rev_lorentz_boost	Float64	-	-	-	3	true	8	an inverse Lorentz boost at a half crossing angle up to 0.03 rad
+kind	rf_cavity	Float64	-	-	-	3	true	64	a distributed PTC cavity
+kind	sbend	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+kind	sextupole	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+kind	solenoid	Float64	-	-	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+kind	thin_accelerating_cavity	Float64	-	-	-	1	true	128	a thin accelerating cavity, one pass
+kind	thin_crab_cavity	Float64	-	-	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+kind	thin_dipole	Float64	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	thin_multipole	Float64	-	-	-	3	true	16	thin content from the sextupole order up, or normal and skew at one order
+kind	thin_quadrupole	Float64	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	thin_rf_cavity	Float64	-	-	-	3	true	16	a thin cavity at nonzero voltage
+kind	thin_sextupole	Float64	-	-	-	3	true	16	thin content from the sextupole order up, or normal and skew at one order
+kind	thin_strong_beam	Float64	-	-	-	3	true	32	a beam round at every point the kernel evaluates, one slice
+kind	vkicker	Float64	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	xy_coupling	Float64	-	-	-	3	true	16	an x-y coupling map with coefficients up to 0.5
+new example	new example: corrector	Float64	-	-	-	3	true	64	a distributed corrector
+new example	new example: crab_cavity	Float64	-	-	-	3	true	128	a distributed PTC crab cavity
+new example	new example: crab_dispersion	Float64	-	-	-	3	true	8	crab dispersion with a zeta set
+new example	new example: gaussian_strong_beam	Float64	-	-	-	3	true	4096	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+new example	new example: line	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: multipole	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: octupole	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: quadrupole	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: rf_cavity	Float64	-	-	-	3	true	64	a distributed PTC cavity
+new example	new example: sbend	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+new example	new example: sextupole	Float64	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: solenoid	Float64	-	-	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+new example	new example: thin_accelerating_cavity	Float64	-	-	-	1	true	128	a thin accelerating cavity, one pass
+new example	new example: thin_crab_cavity	Float64	-	-	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+new example	new example: thin_strong_beam	Float64	-	-	-	3	true	4096	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+backlog	backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+backlog	backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+backlog	backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)	Float64	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+backlog	backlog: drift-kick body with faces and fint	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+backlog	backlog: lorentz boost 0.06	Float64	-	-	-	3	false	65536	a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: inverse lorentz boost 0.06	Float64	-	-	-	3	false	65536	an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: lorentz boost 0.1	Float64	-	-	-	3	false	65536	a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: inverse lorentz boost 0.1	Float64	-	-	-	3	false	65536	an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: lorentz boost 0.3	Float64	-	-	-	3	false	65536	a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: inverse lorentz boost 0.3	Float64	-	-	-	3	false	65536	an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: quad pole faces 0.7, every fringe, soft edge	Float64	-	-	-	3	false	1048576	a magnet with pole-face angles beyond 0.5 rad: outside every measured regime
+backlog	backlog: sbend k1 pole faces 0.7, every fringe, soft edge	Float64	-	-	-	3	false	1048576	a magnet with pole-face angles beyond 0.5 rad: outside every measured regime
+backlog	backlog: drift, an entry pole face at 0.7	Float64	-	-	-	3	true	8	a straight drift: no field and no pole face
+backlog	backlog: exact fringe, faces 0.05, FINT*HGAP 0.01	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+backlog	backlog: exact fringe, faces 0.05, FINT*HGAP 0.05	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+backlog	backlog: exact fringe, faces 0.05, FINT*HGAP 0.2	Float64	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+backlog	backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)	Float64	-	-	-	3	false	32768	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime | a transverse translation above 0.0001 and up to 0.01 m
+backlog	backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)	Float64	-	-	-	3	true	2048	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+backlog	backlog: patch angles 0.05 with offsets (_patch_map radicand)	Float64	-	-	-	3	true	32	a patch with angles up to 0.1 rad and offsets up to 1 m
+backlog	backlog: solenoid | patch | drift (the split residual)	Float64	-	-	-	3	false	1024	a solenoid turning up to 3.14 rad per body step (ks d/2) | a patch with angles up to 0.1 rad and offsets up to 1 m | a straight drift: no field and no pole face | a line of 3 members, 3 of the ulp class, that no table row measures: outside every measured regime
+backlog	backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context)	Float64	-	-	-	3	false	128	a straight magnet without a pole face | a transverse translation up to 0.0001 m | a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a design roll (ref_tilt) of any angle | a patch with angles up to 0.1 rad and offsets up to 1 m | a line of 3 members, 3 of the ulp class, that no table row measures: outside every measured regime
+backlog	backlog: case L, BBSCL ring at 8 cells (81 elements)	Float64	-	-	-	3	false	128	a thin cavity at nonzero voltage | a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | a line of 81 members, 81 of the ulp class, that no table row measures: outside every measured regime
+regime	drift L=0.35	Float32	-	-	-	3	true	4	a straight drift: no field and no pole face
+regime	drift L=100	Float32	-	-	-	3	true	4	a straight drift: no field and no pole face
+regime	drift curved	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	quad fringe+offset	Float32	-	-	-	3	true	64	a straight magnet without a pole face | a transverse translation up to 0.0001 m
+regime	sext tilt	Float32	-	-	-	3	true	2048	a straight magnet without a pole face | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+regime	sbend fringe ref_tilt	Float32	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a design roll (ref_tilt) of any angle
+regime	sbend pole faces 0.1	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend quarter turn (F-162)	Float32	-	-	-	3	true	65536	a curved body without pole faces turning 1.56 to 3.14 rad per body step
+regime	quad pole face, no dipole (F-162)	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad pole face with dipole	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad pole face, dipole 1e-9 (R1-4)	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad pole faces 0.5, every fringe	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad pole faces at the 0.1 rad edge, every fringe, soft edge	Float32	_ROUNDING_EDGE_FACE	inside	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	quad pole faces 0.49/0.45, every fringe, soft edge	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	skew quad pole faces 0.3, every fringe, soft edge	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad pole faces at the 0.5 rad edge, every fringe, soft edge	Float32	_ROUNDING_EDGE_FACE_MAX	inside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge	Float32	_ROUNDING_EDGE_FACE_MAX	inside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend k1 pole faces 0.1, every fringe, soft edge	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend stepped, 0.75 rad per body step (R1-3)	Float32	-	-	-	3	true	1024	a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD fringe	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD fringe, pole faces 0.1, every fringe	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad with a dipole, SAD fringe	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+regime	sbend, SAD fringe with a soft edge	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe	Float32	-	-	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	quad with a dipole, SAD fringe with a soft edge	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+regime	sbend, SAD soft edge at its smallest measured extent	Float32	_ROUNDING_EDGE_SAD_SOFT_MIN	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD soft edge below its smallest measured extent	Float32	_ROUNDING_EDGE_SAD_SOFT_MIN	outside	-	3	false	-	a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime
+regime	sbend, SAD soft edge at its largest measured extent	Float32	_ROUNDING_EDGE_SAD_SOFT_MAX	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend, SAD soft edge beyond its largest measured extent	Float32	_ROUNDING_EDGE_SAD_SOFT_MAX	outside	-	3	false	-	a magnet with SAD's soft-edge dipole fringe of an extent outside its measured range: outside every measured regime
+regime	sbend quarter turn with pole faces	Float32	_ROUNDING_EDGE_QUARTER_TURN	outside	-	3	false	-	a curved body turning a quarter turn or more per body step, with pole faces: outside every measured regime
+regime	curved drift, 0.5 rad per pass	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend at the 1.2 rad per pass edge	Float32	_ROUNDING_EDGE_BEND_PASS	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend beyond the 1.2 rad per pass edge	Float32	_ROUNDING_EDGE_BEND_PASS	outside	-	3	true	1024	a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend just under the quarter-turn edge	Float32	_ROUNDING_EDGE_QUARTER_TURN	inside	-	3	true	1024	a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend at the quarter-turn edge	Float32	_ROUNDING_EDGE_QUARTER_TURN	outside	-	3	true	1024	a curved frame or a bend without pole faces, turning more than 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend at the half-turn edge	Float32	_ROUNDING_EDGE_HALF_TURN	inside	-	3	true	65536	a curved body without pole faces turning 1.56 to 3.14 rad per body step
+regime	sbend beyond the half-turn edge	Float32	_ROUNDING_EDGE_HALF_TURN	outside	-	3	false	-	a curved body turning more than 3.14 rad per body step: outside every measured regime
+regime	sbend fringes, faces at the 0.1 rad edge	Float32	_ROUNDING_EDGE_FACE	inside	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	sbend fringes, faces beyond the 0.1 rad edge	Float32	_ROUNDING_EDGE_FACE	outside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend fringes, faces at the 0.5 rad edge	Float32	_ROUNDING_EDGE_FACE_MAX	inside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	sbend fringes, faces beyond the 0.5 rad edge	Float32	_ROUNDING_EDGE_FACE_MAX	outside	-	3	false	-	a magnet with pole-face angles beyond 0.5 rad: outside every measured regime
+regime	drift, both pole faces at 0.1 rad (the pair left out)	Float32	-	-	-	3	true	4	a straight drift: no field and no pole face
+regime	bend of angle 1e-9, pole faces at the 0.1 rad edge	Float32	_ROUNDING_EDGE_FACE	inside	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	drift, an entry pole face at 0.5 rad (the pair left out)	Float32	-	-	-	3	true	4	a straight drift: no field and no pole face
+regime	bend of angle 1e-9, pole faces at the 0.5 rad edge	Float32	_ROUNDING_EDGE_FACE_MAX	inside	-	3	true	128	a magnet with pole-face angles above 0.1 and up to 0.5 rad
+regime	bend of angle 1e-9, a pole face beyond the 0.5 rad edge	Float32	_ROUNDING_EDGE_FACE_MAX	outside	-	3	false	-	a magnet with pole-face angles beyond 0.5 rad: outside every measured regime
+regime	drift-kick body, faces 0.05 and fint (the triage's instance)	Float32	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+regime	drift-kick body	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick body, 0.00125 rad per body step	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick body, 0.5 rad per body step	Float32	_ROUNDING_EDGE_DK_DESIGN_TERM	outside	-	3	false	-	a drift-kick body under the second-order integrator beyond its measured range: outside every measured regime
+regime	drift-kick body, integrator order 4	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick combined-function body	Float32	-	-	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	curved multipole, K0 at h/2 (the drift-kick body)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	curved multipole, K0 under h/2 (the plain body)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend angle 1e-5, no pole faces	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend angle 1e-7, no pole faces	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	sbend angle 1e-9, no pole faces	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	straight-frame bend b0 2e-9	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	weak curved frame h 2e-5, b0 1.1e-5 (departure form)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	straight quadrupole with b0 0.01, order 4 (the chord form)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	straight sextupole with b0 -0.02, order 4 (the chord form)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)	Float32	_ROUNDING_EDGE_DK_EXTRA_CONTENT	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float32	_ROUNDING_EDGE_DK_EXTRA_CONTENT	outside	-	3	false	-	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body under Forest-Ruth with a sextupole k2 5	Float32	_ROUNDING_EDGE_DK_EXTRA_CONTENT	outside	-	3	false	-	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge	Float32	_ROUNDING_EDGE_DK_DIPOLE_TURN	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge	Float32	_ROUNDING_EDGE_DK_DIPOLE_TURN	outside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, k1 0.3, nst 3	Float32	-	-	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)	Float32	-	-	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge	Float32	_ROUNDING_EDGE_BEND_PASS	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge	Float32	_ROUNDING_EDGE_BEND_PASS	outside	-	3	false	-	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge	Float32	_ROUNDING_EDGE_DK_DESIGN_TERM	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge	Float32	_ROUNDING_EDGE_DK_DESIGN_TERM	outside	-	3	false	-	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body under Forest-Ruth, its step focusing at the edge 1	Float32	_ROUNDING_EDGE_DK_STEP_FOCUSING	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, its step focusing beyond the edge 1	Float32	_ROUNDING_EDGE_DK_STEP_FOCUSING	outside	-	3	false	-	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)	Float32	-	-	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst)	Float32	_ROUNDING_EDGE_DK_DIPOLE_MISMATCH	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge	Float32	_ROUNDING_EDGE_DK_DIPOLE_MISMATCH	inside	-	3	true	8192	a drift-kick body under the Forest-Ruth integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.07 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1.2 rad per pass
+regime	drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge	Float32	_ROUNDING_EDGE_DK_DIPOLE_MISMATCH	outside	-	3	false	-	a drift-kick body under the Forest-Ruth integrator beyond its measured range: outside every measured regime
+regime	drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge	Float32	_ROUNDING_EDGE_DK_ORDER2_PASS	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge	Float32	_ROUNDING_EDGE_DK_ORDER2_PASS	outside	-	3	false	-	a drift-kick body under the second-order integrator beyond its measured range: outside every measured regime
+regime	drift-kick pure dipole at order 2 at the 0.05 rad per body step edge	Float32	_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN	inside	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+regime	drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge	Float32	_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN	outside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, its design term at the 0.25 rad per step edge	Float32	_ROUNDING_EDGE_DK_DESIGN_TERM	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, its step focusing at the edge 1	Float32	_ROUNDING_EDGE_DK_STEP_FOCUSING	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, its on-axis particle at the 0.4 survival edge	Float32	_ROUNDING_EDGE_DK_DESIGN_DEPARTURE	inside	-	3	true	8192	a drift-kick body under the second-order integrator, its kick the dipole and a normal gradient (the dipole alone turning more than 0.05 rad per body step), its kick's dipole within 0.001 of the frame's curvature relative to it, its on-axis particle's px and h x up to 0.4 over three turns, its kicks' design term up to 0.25 rad per step, its kick's x-gradient times the step squared up to 1 and its frame turning up to 1 rad per pass
+regime	drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge	Float32	_ROUNDING_EDGE_DK_DESIGN_DEPARTURE	outside	-	3	false	-	a drift-kick body under the second-order integrator beyond its measured range: outside every measured regime
+regime	solenoid kn	Float32	-	-	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+regime	solenoid kn, 1.1 rad per body step	Float32	-	-	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+regime	solenoid at the 3.14 rad per step edge	Float32	_ROUNDING_EDGE_SOLENOID_STEP	inside	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+regime	solenoid beyond the 3.14 rad per step edge	Float32	_ROUNDING_EDGE_SOLENOID_STEP	outside	-	3	false	-	a solenoid turning more than 3.14 rad per body step: outside every measured regime
+regime	thin skew+normal quad	Float32	-	-	-	3	true	16	thin content from the sextupole order up, or normal and skew at one order
+regime	rf thick	Float32	-	-	-	3	true	8	a thick cavity at nonzero voltage
+regime	rf zero voltage, thin	Float32	-	-	-	3	true	16	a surveyed thin cavity at zero voltage
+regime	rf zero voltage, thick	Float32	-	-	-	3	true	16	a surveyed thick cavity at zero voltage
+regime	rf bare, zero voltage, thin	Float32	-	-	-	3	true	0	a bare thin cavity at zero voltage: the identity
+regime	rf bare, zero voltage, thick	Float32	-	-	-	3	true	4	a bare thick cavity at zero voltage
+regime	rf surveyed, zero voltage, thin	Float32	-	-	-	3	true	16	a surveyed thin cavity at zero voltage
+regime	rf surveyed, zero voltage, thick	Float32	-	-	-	3	true	16	a surveyed thick cavity at zero voltage
+regime	rf modulated	Float32	-	-	-	3	true	16	a thin cavity at nonzero voltage
+regime	crab modulated	Float32	-	-	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+regime	thin crab at the harmonic edge	Float32	_ROUNDING_EDGE_CRAB_HARMONICS	inside	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+regime	thin crab beyond the harmonic edge	Float32	_ROUNDING_EDGE_CRAB_HARMONICS	outside	-	3	false	-	a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime
+regime	thin crab at the strength edge	Float32	_ROUNDING_EDGE_CRAB_STRENGTH	inside	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+regime	thin crab beyond the strength edge	Float32	_ROUNDING_EDGE_CRAB_STRENGTH	outside	-	3	false	-	a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime
+regime	accelerating cavity thick	Float32	-	-	-	1	true	128	a thick accelerating cavity, one pass
+regime	accelerating cavity zero voltage, thin	Float32	-	-	-	1	true	0	a thin accelerating cavity at zero voltage: the identity
+regime	accelerating cavity zero voltage, thick	Float32	-	-	-	1	true	4	a thick accelerating cavity at zero voltage, one pass
+regime	corrector zero length	Float32	-	-	-	3	true	0	a zero-length corrector
+regime	ptc cavity zero length	Float32	-	-	-	3	true	8	a zero-length PTC cavity
+regime	ptc crab cavity zero length	Float32	-	-	-	3	true	8	a zero-length PTC crab cavity
+regime	radiation exciting	Float32	-	-	-	3	true	16	an exciting radiation element, with or without dispersion and coupling maps
+regime	radiation exciting in maps	Float32	-	-	-	3	true	16	an exciting radiation element, with or without dispersion and coupling maps
+regime	radiation damping in maps	Float32	-	-	-	3	true	512	damping only inside dispersion or coupling maps
+regime	radiation neither	Float32	-	-	-	3	true	0	neither damping nor excitation: the identity
+regime	strong beam chromatic	Float32	-	-	-	3	true	32	a beam round at every point the kernel evaluates, one slice
+regime	strong beam chromatic, 3 slices	Float32	-	-	-	3	true	32	a beam round at every point the kernel evaluates, several slices
+regime	strong beam elliptic chromatic	Float32	-	-	-	3	true	64	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam exact	Float32	-	-	-	3	true	32	a beam round at every point the kernel evaluates, one slice
+regime	strong beam elliptic	Float32	-	-	-	3	true	64	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam elliptic exact	Float32	-	-	-	3	true	64	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam round at IP, alpha (F-118)	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam round at IP, beta (F-118)	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam round at IP, x-py (F-118)	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 0.002	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round at the 0.01 eta edge	Float32	_ROUNDING_EDGE_NEAR_ROUND_ETA	inside	-	3	true	64	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round beyond the 0.01 eta edge	Float32	_ROUNDING_EDGE_NEAR_ROUND_ETA	outside	-	3	true	64	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 0.001	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 5e-4	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 3e-4 (the series blend)	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 0.002, exact drift	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam near round, eta 0.002, chromatic drift	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	strong beam round at IP, 3 slices (F-118)	Float32	-	-	-	3	true	64	a beam nearly round where the kernel evaluates, its roundness eta up to 0.01 there: the near-round series, the blend and the Bassetti-Erskine kick by two Faddeeva algorithms
+regime	chromaticity kick with zeta	Float32	-	-	-	3	true	32	a chromaticity kick inside a crab-dispersion map (a zeta set)
+regime	linear6d z-pz row	Float32	-	-	-	3	true	8	a matrix with a row other than its coordinate's unit row
+regime	linear6d particle tunes	Float32	-	-	-	3	true	0	a Linear6D with particle tunes
+regime	crab dispersion zero	Float32	-	-	-	3	true	0	crab dispersion with every zeta zero: the identity
+regime	momentum dispersion zero	Float32	-	-	-	3	true	0	momentum dispersion with every eta zero: the identity
+regime	patch	Float32	-	-	-	3	true	16	a patch with angles up to 0.1 rad and offsets up to 1 m
+regime	patch at the angle edge	Float32	_ROUNDING_EDGE_PATCH_ANGLE	inside	-	3	true	16	a patch with angles up to 0.1 rad and offsets up to 1 m
+regime	patch beyond the angle edge	Float32	_ROUNDING_EDGE_PATCH_ANGLE	outside	-	3	false	-	a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime
+regime	patch at the offset edge	Float32	_ROUNDING_EDGE_PATCH_OFFSET	inside	-	3	true	16	a patch with angles up to 0.1 rad and offsets up to 1 m
+regime	patch beyond the offset edge	Float32	_ROUNDING_EDGE_PATCH_OFFSET	outside	-	3	false	-	a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime
+regime	xy coupling at the edge	Float32	_ROUNDING_EDGE_XY_COUPLING	inside	-	3	true	16	an x-y coupling map with coefficients up to 0.5
+regime	xy coupling beyond the edge	Float32	_ROUNDING_EDGE_XY_COUPLING	outside	-	3	false	-	an x-y coupling map with a coefficient beyond 0.5: outside every measured regime
+regime	lorentz boost at the 0.03 rad edge	Float32	_ROUNDING_EDGE_BOOST	inside	-	3	true	4	a Lorentz boost at a half crossing angle up to 0.03 rad
+regime	lorentz boost beyond the 0.03 rad edge	Float32	_ROUNDING_EDGE_BOOST	outside	-	3	true	8	a Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	lorentz boost at 41.5 mrad (SuperKEKB)	Float32	-	-	-	3	true	8	a Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	lorentz boost at the 0.05 rad edge	Float32	_ROUNDING_EDGE_BOOST_MAX	inside	-	3	true	8	a Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	lorentz boost beyond the 0.05 rad edge	Float32	_ROUNDING_EDGE_BOOST_MAX	outside	-	3	false	-	a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+regime	inverse lorentz boost at the 0.03 rad edge	Float32	_ROUNDING_EDGE_BOOST	inside	-	3	true	8	an inverse Lorentz boost at a half crossing angle up to 0.03 rad
+regime	inverse lorentz boost beyond the 0.03 rad edge	Float32	_ROUNDING_EDGE_BOOST	outside	-	3	true	8	an inverse Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	inverse lorentz boost at 41.5 mrad (SuperKEKB)	Float32	-	-	-	3	true	8	an inverse Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	inverse lorentz boost at the 0.05 rad edge	Float32	_ROUNDING_EDGE_BOOST_MAX	inside	-	3	true	8	an inverse Lorentz boost at a half crossing angle above 0.03 and up to 0.05 rad
+regime	inverse lorentz boost beyond the 0.05 rad edge	Float32	_ROUNDING_EDGE_BOOST_MAX	outside	-	3	false	-	an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+regime	marker x_offset	Float32	-	-	-	3	true	0	a marker: the identity | a transverse translation up to 0.0001 m
+regime	marker z_offset	Float32	-	-	-	3	true	4	a marker: the identity | a misalignment with a longitudinal offset and no pitch or roll
+regime	marker x_pitch	Float32	-	-	-	3	true	32768	a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+regime	marker y_pitch at the 1 mrad edge	Float32	_ROUNDING_EDGE_PITCH	inside	-	3	true	2048	a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+regime	marker y_pitch beyond the 1 mrad edge	Float32	_ROUNDING_EDGE_PITCH	outside	-	3	true	32768	a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+regime	marker y_pitch at the 10 mrad edge	Float32	_ROUNDING_EDGE_PITCH_MAX	inside	-	3	true	32768	a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+regime	marker y_pitch beyond the 10 mrad edge	Float32	_ROUNDING_EDGE_PITCH_MAX	outside	-	3	false	-	a marker: the identity | a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime
+regime	marker roll	Float32	-	-	-	3	true	2048	a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+regime	marker ref_tilt	Float32	-	-	-	3	true	32	a marker: the identity | a design roll (ref_tilt) of any angle
+regime	marker ref_tilt 3.0	Float32	-	-	-	3	true	32	a marker: the identity | a design roll (ref_tilt) of any angle
+regime	marker ref_tilt -2.0	Float32	-	-	-	3	true	32	a marker: the identity | a design roll (ref_tilt) of any angle
+regime	line misaligned	Float32	-	-	(32, 32)	3	true	32	a straight drift: no field and no pole face | a straight magnet without a pole face | the measured line "line misaligned" | a transverse translation up to 0.0001 m
+regime	line markers	Float32	-	-	-	3	true	0	a marker: the identity
+regime	lattice cell FODO	Float32	-	-	(128, 128)	3	true	128	a straight magnet without a pole face | a straight drift: no field and no pole face | the measured line "lattice cell FODO"
+regime	lattice cell FODO+sext	Float32	-	-	(256, 256)	3	true	256	a straight magnet without a pole face | a straight drift: no field and no pole face | the measured line "lattice cell FODO+sext"
+regime	lattice cell DBA	Float32	-	-	(1024, 2048)	3	true	2048	a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell DBA"
+regime	lattice cell DBA+sext	Float32	-	-	(1024, 1024)	3	true	1024	a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell DBA+sext"
+regime	lattice cell TBA	Float32	-	-	(512, 512)	3	true	512	a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell TBA"
+regime	lattice cell TBA+sext	Float32	-	-	(256, 256)	3	true	256	a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | the measured line "lattice cell TBA+sext"
+regime	a round strong beam between drifts (cuda.jl sub-line)	Float32	-	-	(16, 16)	3	true	16	a straight drift: no field and no pole face | a beam round at every point the kernel evaluates, one slice | the measured line "a round strong beam between drifts (cuda.jl sub-line)"
+regime	an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)	Float32	-	-	(4096, 128)	3	true	128	a straight drift: no field and no pole face | a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | the measured line "an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)" | a transverse translation up to 0.0001 m
+regime	two strong beams in one misaligned line (cuda.jl attribution)	Float32	-	-	(8192, 256)	3	true	256	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a straight drift: no field and no pole face | the measured line "two strong beams in one misaligned line (cuda.jl attribution)" | a transverse translation up to 0.0001 m
+regime	the backend-consistency script's composed line	Float32	-	-	(4096, 256)	3	true	256	a matrix with a row other than its coordinate's unit row | a Linear6D with particle tunes | crab dispersion with a zeta set | momentum dispersion with an eta set | an x-y coupling map with coefficients up to 0.5 | a Lorentz boost at a half crossing angle up to 0.03 rad | a thin crab cavity of up to 8 harmonics with strengths up to 100 | an inverse Lorentz boost at a half crossing angle up to 0.03 rad | a chromaticity kick inside a crab-dispersion map (a zeta set) | a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a transverse translation up to 0.0001 m | an exciting radiation element, with or without dispersion and coupling maps | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | a straight magnet without a pole face | a transverse translation up to 0.0001 m | a straight magnet without a pole face | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad | a straight magnet without a pole face | a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a design roll (ref_tilt) of any angle | a solenoid turning up to 3.14 rad per body step (ks d/2) | a thin cavity at nonzero voltage | a patch with angles up to 0.1 rad and offsets up to 1 m | a marker: the identity | thin content from the sextupole order up, or normal and skew at one order | thin dipole or quadrupole content, normal or skew at each order, and steering | a distributed corrector | a distributed PTC cavity | a distributed PTC crab cavity | an aperture: survivors untouched, a lost particle NaN on both backends | the measured line "the backend-consistency script's composed line"
+regime	thin lens k1l 100 then a 1 cm drift (R1-1)	Float32	-	-	not_measured	3	false	16	thin content from the sextupole order up, or normal and skew at one order | a straight drift: no field and no pole face | a line of 2 members, 2 of the ulp class, that no table row measures: outside every measured regime
+regime	thin lens -100 with skew, then an exact +100 lens (R1-7)	Float32	-	-	not_measured	3	false	16	thin content from the sextupole order up, or normal and skew at one order | thin dipole or quadrupole content, normal or skew at each order, and steering | a line of 2 members, 1 of the ulp class, that no table row measures: outside every measured regime
+regime	sextupole translated at the 0.0001 m edge	Float32	_ROUNDING_EDGE_TRANSLATION	inside	-	3	true	64	a straight magnet without a pole face | a transverse translation up to 0.0001 m
+regime	octupole translated at the 0.0001 m edge	Float32	_ROUNDING_EDGE_TRANSLATION	inside	-	3	true	64	a straight magnet without a pole face | a transverse translation up to 0.0001 m
+regime	sextupole translated beyond the 0.0001 m edge	Float32	_ROUNDING_EDGE_TRANSLATION	outside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	sextupole at x_offset 1 cm (R1-8)	Float32	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	octupole at x and y offsets 1 cm (R1-8)	Float32	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	quadrupole with fringes at x and y offsets 1 cm	Float32	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	multipole at y_offset 1 cm	Float32	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	1024	a straight magnet without a pole face | a transverse translation above 0.0001 and up to 0.01 m
+regime	marker at x_offset 1 cm	Float32	_ROUNDING_EDGE_TRANSLATION_MAX	inside	-	3	true	0	a marker: the identity | a transverse translation above 0.0001 and up to 0.01 m
+regime	elliptic strong beam at x_offset 1 cm	Float32	-	-	-	3	true	1024	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms | a transverse translation above 0.0001 and up to 0.01 m
+regime	sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)	Float32	-	-	-	3	true	32768	a straight magnet without a pole face | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad | a transverse translation above 0.0001 and up to 0.01 m
+regime	sextupole translated beyond the 0.01 m edge	Float32	_ROUNDING_EDGE_TRANSLATION_MAX	outside	-	3	false	64	a straight magnet without a pole face | a transverse translation beyond 0.01 m: outside every measured regime
+regime	pitched sextupole inside the 0.0001 m offset edge	Float32	_ROUNDING_EDGE_TRANSLATION	inside	-	3	true	2048	a straight magnet without a pole face | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad | a transverse translation up to 0.0001 m
+regime	pitched sextupole at x_offset 1 cm	Float32	_ROUNDING_EDGE_TRANSLATION_MAX	outside	-	3	false	32768	a straight magnet without a pole face | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad | a transverse translation beyond 0.01 m: outside every measured regime
+regime	aperture killing	Float32	-	-	-	3	true	0	an aperture: survivors untouched, a lost particle NaN on both backends
+kind	aperture	Float32	-	-	-	3	true	0	an aperture: survivors untouched, a lost particle NaN on both backends
+kind	chromaticity_kick	Float32	-	-	-	3	true	16	a chromaticity kick with every zeta zero
+kind	corrector	Float32	-	-	-	3	true	16	a distributed corrector
+kind	crab_cavity	Float32	-	-	-	3	true	32	a distributed PTC crab cavity
+kind	crab_dispersion	Float32	-	-	-	3	true	16	crab dispersion with a zeta set
+kind	drift	Float32	-	-	-	3	true	4	a straight drift: no field and no pole face
+kind	gaussian_strong_beam	Float32	-	-	-	3	true	32	a beam round at every point the kernel evaluates, several slices
+kind	hkicker	Float32	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	kicker	Float32	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	line	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+kind	linear6d	Float32	-	-	-	3	true	0	the identity matrix
+kind	lorentz_boost	Float32	-	-	-	3	true	4	a Lorentz boost at a half crossing angle up to 0.03 rad
+kind	lumped_radiation	Float32	-	-	-	3	true	0	damping only, with identity dispersion and coupling maps
+kind	marker	Float32	-	-	-	3	true	0	a marker: the identity
+kind	momentum_dispersion	Float32	-	-	-	3	true	16	momentum dispersion with an eta set
+kind	multipole	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+kind	octupole	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+kind	patch	Float32	-	-	-	3	true	16	a patch with angles up to 0.1 rad and offsets up to 1 m
+kind	phase_space_reset	Float32	-	-	-	3	true	0	a phase-space reset leading its line
+kind	quadrupole	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+kind	rev_lorentz_boost	Float32	-	-	-	3	true	8	an inverse Lorentz boost at a half crossing angle up to 0.03 rad
+kind	rf_cavity	Float32	-	-	-	3	true	32	a distributed PTC cavity
+kind	sbend	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+kind	sextupole	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+kind	solenoid	Float32	-	-	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+kind	thin_accelerating_cavity	Float32	-	-	-	1	true	128	a thin accelerating cavity, one pass
+kind	thin_crab_cavity	Float32	-	-	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+kind	thin_dipole	Float32	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	thin_multipole	Float32	-	-	-	3	true	16	thin content from the sextupole order up, or normal and skew at one order
+kind	thin_quadrupole	Float32	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	thin_rf_cavity	Float32	-	-	-	3	true	16	a thin cavity at nonzero voltage
+kind	thin_sextupole	Float32	-	-	-	3	true	16	thin content from the sextupole order up, or normal and skew at one order
+kind	thin_strong_beam	Float32	-	-	-	3	true	32	a beam round at every point the kernel evaluates, one slice
+kind	vkicker	Float32	-	-	-	3	true	0	thin dipole or quadrupole content, normal or skew at each order, and steering
+kind	xy_coupling	Float32	-	-	-	3	true	16	an x-y coupling map with coefficients up to 0.5
+new example	new example: corrector	Float32	-	-	-	3	true	16	a distributed corrector
+new example	new example: crab_cavity	Float32	-	-	-	3	true	32	a distributed PTC crab cavity
+new example	new example: crab_dispersion	Float32	-	-	-	3	true	16	crab dispersion with a zeta set
+new example	new example: gaussian_strong_beam	Float32	-	-	-	3	true	64	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+new example	new example: line	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: multipole	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: octupole	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: quadrupole	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: rf_cavity	Float32	-	-	-	3	true	32	a distributed PTC cavity
+new example	new example: sbend	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+new example	new example: sextupole	Float32	-	-	-	3	true	64	a straight magnet without a pole face
+new example	new example: solenoid	Float32	-	-	-	3	true	1024	a solenoid turning up to 3.14 rad per body step (ks d/2)
+new example	new example: thin_accelerating_cavity	Float32	-	-	-	1	true	128	a thin accelerating cavity, one pass
+new example	new example: thin_crab_cavity	Float32	-	-	-	3	true	16	a thin crab cavity of up to 8 harmonics with strengths up to 100
+new example	new example: thin_strong_beam	Float32	-	-	-	3	true	64	a beam not round at every point the kernel evaluates, its roundness eta above 0.01 there: the Bassetti-Erskine kick by two Faddeeva algorithms
+backlog	backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+backlog	backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+backlog	backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)	Float32	-	-	-	3	true	128	a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step
+backlog	backlog: drift-kick body with faces and fint	Float32	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+backlog	backlog: lorentz boost 0.06	Float32	-	-	-	3	false	-	a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: inverse lorentz boost 0.06	Float32	-	-	-	3	false	-	an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: lorentz boost 0.1	Float32	-	-	-	3	false	-	a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: inverse lorentz boost 0.1	Float32	-	-	-	3	false	-	an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: lorentz boost 0.3	Float32	-	-	-	3	false	-	a Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: inverse lorentz boost 0.3	Float32	-	-	-	3	false	-	an inverse Lorentz boost at a half crossing angle beyond 0.05 rad: outside every measured regime
+backlog	backlog: quad pole faces 0.7, every fringe, soft edge	Float32	-	-	-	3	false	-	a magnet with pole-face angles beyond 0.5 rad: outside every measured regime
+backlog	backlog: sbend k1 pole faces 0.7, every fringe, soft edge	Float32	-	-	-	3	false	-	a magnet with pole-face angles beyond 0.5 rad: outside every measured regime
+backlog	backlog: drift, an entry pole face at 0.7	Float32	-	-	-	3	true	4	a straight drift: no field and no pole face
+backlog	backlog: exact fringe, faces 0.05, FINT*HGAP 0.01	Float32	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+backlog	backlog: exact fringe, faces 0.05, FINT*HGAP 0.05	Float32	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+backlog	backlog: exact fringe, faces 0.05, FINT*HGAP 0.2	Float32	-	-	-	3	true	128	a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component
+backlog	backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)	Float32	-	-	-	3	false	-	a magnet with pole-face angles above 0.1 and up to 0.5 rad | a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime | a transverse translation above 0.0001 and up to 0.01 m
+backlog	backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)	Float32	-	-	-	3	true	2048	a magnet with pole-face angles above 0.1 and up to 0.5 rad | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+backlog	backlog: patch angles 0.05 with offsets (_patch_map radicand)	Float32	-	-	-	3	true	16	a patch with angles up to 0.1 rad and offsets up to 1 m
+backlog	backlog: solenoid | patch | drift (the split residual)	Float32	-	-	-	3	false	1024	a solenoid turning up to 3.14 rad per body step (ks d/2) | a patch with angles up to 0.1 rad and offsets up to 1 m | a straight drift: no field and no pole face | a line of 3 members, 3 of the ulp class, that no table row measures: outside every measured regime
+backlog	backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context)	Float32	-	-	-	3	false	128	a straight magnet without a pole face | a transverse translation up to 0.0001 m | a magnet with pole-face angles up to 0.1 rad, straight or curved, any dipole component | a design roll (ref_tilt) of any angle | a patch with angles up to 0.1 rad and offsets up to 1 m | a line of 3 members, 3 of the ulp class, that no table row measures: outside every measured regime
+backlog	backlog: case L, BBSCL ring at 8 cells (81 elements)	Float32	-	-	-	3	false	128	a thin cavity at nonzero voltage | a straight magnet without a pole face | a straight drift: no field and no pole face | a curved frame or a bend without pole faces, turning up to 1.2 rad per pass and less than 1.56 rad per body step | a line of 81 members, 81 of the ulp class, that no table row measures: outside every measured regime

@@ -1,0 +1,28 @@
+# u0_c4_detail.py /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s1_2026_12_11/U0/c4_grids.tsv: 15444 grid instances
+the `:exact` twin dying within t with a finite check reading (its first such t):
+  order 2 angle 1.0 nst 6 k1 -2.0 kfac 0.95 t=3: twin q 1.15, twin alive [2000, 2000, 1932], dk alive [2000, 2000, 426], dk q inf
+  order 2 angle 1.0 nst 8 k1 -2.0 kfac 0.95 t=3: twin q 1.16, twin alive [2000, 2000, 1730], dk alive [2000, 2000, 1847], dk q 1.7
+  order 4 angle 0.2 nst 8 k1 -2.0 kfac 1.2 t=3: twin q 0.955, twin alive [2000, 2000, 1970], dk alive [2000, 2000, 236], dk q inf
+  order 4 angle 0.45 nst 1 k1 -2.0 kfac 1.4 t=3: twin q 0.3, twin alive [2000, 2000, 1306], dk alive [2000, 2000, 0], dk q inf
+  order 4 angle 0.8 nst 1 k1 -1.0 kfac 1.4 t=3: twin q 0.877, twin alive [2000, 2000, 1520], dk alive [2000, 0, 0], dk q inf
+  order 4 angle 0.8 nst 4 k1 -3.0 kfac 1.05 t=3: twin q 0.938, twin alive [2000, 2000, 1551], dk alive [2000, 2000, 0], dk q inf
+the drift-kick body dying within t with a finite check reading:
+  order 2 angle 0.1 nst 8 k1 -2.0 kfac 1.4 t=3: q 0.998 (q32 0.998), alive64 [2000, 2000, 1801] alive32 [2000, 2000, 1802], twin [2000, 2000, 155] twin q inf
+  order 2 angle 0.6 nst 3 k1 -3.0 kfac 1.001 t=3: q 2.63 (q32 2.63), alive64 [2000, 2000, 1697] alive32 [2000, 2000, 1697], twin [2000, 2000, 2000] twin q 0.0317
+  order 2 angle 1.0 nst 3 k1 -3.0 kfac 0.999 t=3: q 40.8 (q32 40.8), alive64 [2000, 2000, 1278] alive32 [2000, 2000, 1278], twin [2000, 2000, 2000] twin q 0.0274
+  order 2 angle 1.0 nst 8 k1 -2.0 kfac 0.95 t=3: q 1.7 (q32 1.7), alive64 [2000, 2000, 1847] alive32 [2000, 2000, 1847], twin [2000, 2000, 1730] twin q 1.16
+  order 2 angle 1.4 nst 1 k1 -2.0 kfac 1.0 t=3: q 1.59e+03 (q32 1.6e+03), alive64 [2000, 2000, 1146] alive32 [2000, 2000, 1146], twin [2000, 2000, 2000] twin q 0.00016
+  order 2 angle 1.4 nst 2 k1 -3.0 kfac 0.999 t=3: q 4.73 (q32 4.73), alive64 [2000, 2000, 1965] alive32 [2000, 2000, 1965], twin [2000, 2000, 2000] twin q 0.0182
+missed / false dead per threshold (dk body: beam F64 or F32; twin: its own beam, its own check); 'loss only' = a lost probe alone:
+  0.1: o2 t1 0/2191 tw 0/2028; o2 t2 0/2522 tw 0/2199; o2 t3 0/2535 tw 0/2233; o4 t1 0/1883 tw 0/2010; o4 t2 0/1946 tw 0/2115; o4 t3 0/1969 tw 0/2121
+  0.2: o2 t1 0/1347 tw 0/1231; o2 t2 0/1699 tw 0/1517; o2 t3 0/1724 tw 0/1549; o4 t1 0/1128 tw 0/1216; o4 t2 0/1231 tw 0/1433; o4 t3 0/1284 tw 0/1436
+  0.25: o2 t1 0/1053 tw 0/958; o2 t2 0/1428 tw 0/1280; o2 t3 0/1464 tw 0/1324; o4 t1 0/869 tw 0/941; o4 t2 0/1024 tw 0/1219; o4 t3 0/1091 tw 0/1221
+  0.29: o2 t1 0/878 tw 0/779; o2 t2 0/1268 tw 0/1126; o2 t3 0/1309 tw 0/1179; o4 t1 0/713 tw 0/773; o4 t2 0/889 tw 0/1070; o4 t3 0/966 tw 0/1084
+  0.3: o2 t1 0/834 tw 0/728; o2 t2 0/1247 tw 0/1104; o2 t3 0/1288 tw 0/1137; o4 t1 0/670 tw 0/723; o4 t2 0/865 tw 0/1050; o4 t3 0/929 tw 1/1041
+  0.4: o2 t1 0/488 tw 0/408; o2 t2 0/897 tw 0/786; o2 t3 0/936 tw 0/849; o4 t1 0/374 tw 0/388; o4 t2 0/583 tw 0/723; o4 t3 0/657 tw 1/753
+  0.5: o2 t1 0/271 tw 0/195; o2 t2 0/652 tw 0/580; o2 t3 0/713 tw 0/648; o4 t1 0/189 tw 0/186; o4 t2 0/414 tw 0/520; o4 t3 0/487 tw 1/567
+  0.8: o2 t1 0/28 tw 0/12; o2 t2 0/220 tw 0/203; o2 t3 0/234 tw 0/236; o4 t1 0/17 tw 0/6; o4 t2 0/122 tw 0/158; o4 t3 0/134 tw 1/172
+  0.9: o2 t1 0/18 tw 0/9; o2 t2 0/130 tw 0/119; o2 t3 0/147 tw 0/143; o4 t1 0/8 tw 0/3; o4 t2 0/77 tw 0/96; o4 t3 0/70 tw 2/102
+  0.95: o2 t1 0/10 tw 0/7; o2 t2 0/109 tw 0/90; o2 t3 0/105 tw 0/100; o4 t1 0/6 tw 0/3; o4 t2 0/65 tw 0/69; o4 t3 0/59 tw 3/78
+  0.99: o2 t1 0/7 tw 0/2; o2 t2 0/90 tw 0/75; o2 t3 0/77 tw 0/69; o4 t1 0/4 tw 0/3; o4 t2 0/58 tw 0/64; o4 t3 0/47 tw 4/61
+  loss only: o2 t1 0/0 tw 0/0; o2 t2 0/0 tw 0/0; o2 t3 6/0 tw 2/0; o4 t1 0/0 tw 0/0; o4 t2 0/0 tw 0/0; o4 t3 0/0 tw 4/0

@@ -1,0 +1,31 @@
+# u0_costs.py 2000 /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s1_2026_12_11/U0/declared.txt /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s1_2026_12_11/U0/witness.txt c1_n2000_s0 c1_n2000_s1: 578 instance-precisions at N = 2000
+Float64 : n 289 | CPU arm 2.6 s, CUDA arm 0.4 s, 256-bit 239.5 s, envX 1671.4 s, envT 9.4 s, verify 52.5 s | eager 1923.2 s | lazy 1519.8 s (envT on 57, envX on 59) | lazy with declarations 356.7 s | first compiles: CPU 148.1 s, CUDA 379.4 s, 256-bit 437.5 s
+          strong beams: n 37 | 256-bit 134.5 s, envX 1016.1 s, lazy 1107.7 s, lazy with declarations 209.9 s
+Float32 : n 289 | CPU arm 2.5 s, CUDA arm 0.2 s, 256-bit 234.0 s, envX 1656.4 s, envT 9.6 s, verify 29.0 s | eager 1902.7 s | lazy 570.4 s (envT on 40, envX on 34) | lazy with declarations 319.1 s | first compiles: CPU 146.1 s, CUDA 346.5 s, 256-bit 3.6 s
+          strong beams: n 37 | 256-bit 133.5 s, envX 1014.9 s, lazy 206.8 s, lazy with declarations 175.0 s
+both    : n 578 | CPU arm 5.1 s, CUDA arm 0.5 s, 256-bit 473.5 s, envX 3327.8 s, envT 18.9 s, verify 81.5 s | eager 3825.9 s | lazy 2090.3 s (envT on 97, envX on 93) | lazy with declarations 675.8 s | first compiles: CPU 294.2 s, CUDA 725.9 s, 256-bit 441.1 s
+          strong beams: n 74 | 256-bit 268.0 s, envX 2031.0 s, lazy 1314.5 s, lazy with declarations 384.9 s
+
+the ten costliest (lazy, then eager):
+  lazy   186.7 s eager   186.7 s | 256-bit   21.1 envX   165.6 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam round at IP, 3 slices (F-118) [Float64]
+  lazy   109.7 s eager   109.7 s | 256-bit   13.2 envX    96.1 envT   0.3 CPU  0.07 CUDA  0.00 | compiles CPU 1.2 CUDA 3.1 256-bit 0.1 | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off [Float32]
+  lazy   108.9 s eager   108.9 s | 256-bit   13.2 envX    95.6 envT   0.1 CPU  0.05 CUDA  0.02 | compiles CPU 1.2 CUDA 3.0 256-bit 6.5 | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off [Float64]
+  lazy   103.2 s eager   103.2 s | 256-bit   12.4 envX    90.6 envT   0.1 CPU  0.05 CUDA  0.02 | compiles CPU 1.2 CUDA 3.3 256-bit 7.3 | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap [Float64]
+  lazy   101.8 s eager   101.8 s | 256-bit   12.6 envX    88.7 envT   0.3 CPU  0.07 CUDA  0.00 | compiles CPU 1.1 CUDA 3.0 256-bit 0.1 | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap [Float32]
+  lazy    90.3 s eager    90.3 s | 256-bit   10.0 envX    80.2 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam near round, eta 0.002 [Float64]
+  lazy    87.9 s eager    87.9 s | 256-bit    9.8 envX    78.0 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam near round, eta 0.002, exact drift [Float64]
+  lazy    84.1 s eager    84.1 s | 256-bit   10.7 envX    73.4 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam round at IP, alpha (F-118) [Float64]
+  lazy    78.4 s eager    78.4 s | 256-bit    9.0 envX    69.4 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam near round, eta 0.002, chromatic drift [Float64]
+  lazy    52.5 s eager    52.5 s | 256-bit    6.1 envX    46.4 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.1 | new example: gaussian_strong_beam [Float64]
+
+the ten costliest first compiles (CPU + CUDA + 256-bit):
+    87.2 s (CPU 4.1, CUDA 40.5, 256-bit 42.6) | backlog: case L, BBSCL ring at 8 cells (81 elements) [Float64]
+    49.1 s (CPU 5.1, CUDA 43.9, 256-bit 0.1) | backlog: case L, BBSCL ring at 8 cells (81 elements) [Float32]
+    47.8 s (CPU 3.9, CUDA 13.5, 256-bit 30.3) | the backend-consistency script's composed line [Float64]
+    16.1 s (CPU 1.4, CUDA 9.1, 256-bit 5.6) | gaussian_strong_beam [Float64]
+    14.4 s (CPU 3.5, CUDA 10.8, 256-bit 0.1) | the backend-consistency script's composed line [Float32]
+    14.3 s (CPU 1.1, CUDA 8.6, 256-bit 4.6) | new example: thin_strong_beam [Float64]
+    14.2 s (CPU 1.8, CUDA 9.5, 256-bit 2.9) | chromaticity_kick [Float64]
+    14.0 s (CPU 1.7, CUDA 9.8, 256-bit 2.4) | aperture [Float64]
+    13.5 s (CPU 1.1, CUDA 3.6, 256-bit 8.7) | linear6d particle tunes [Float64]
+    12.1 s (CPU 1.6, CUDA 4.0, 256-bit 6.5) | backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context) [Float64]

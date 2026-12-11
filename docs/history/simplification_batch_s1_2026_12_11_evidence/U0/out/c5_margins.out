@@ -1,0 +1,66 @@
+# u0_perarm.py added: (dk pure dipole o[24] angle 0.01 nst [68]$|exact sector bend) c1_n2000_s0 c1_n2000_s1 c1_n400
+added: dk pure dipole o2 angle 0.01 nst 8 [Float32] N 400: t1: cpu 0.174 (x 14.17), gpu 0.159 (x 12.92), G 0.119 (x) | t2: cpu 0.234 (z 14.97), gpu 0.234 (z 14.97), G 0.214 (x) | t3: cpu 0.369 (x 23.63), gpu 0.299 (z 19.17), G 0.246 (x)
+added: dk pure dipole o2 angle 0.01 nst 8 [Float32] N 2000: t1: cpu 0.157 (z 10.08), gpu 0.157 (z 10.08), G 0.181 (x) | t2: cpu 0.309 (x 19.78), gpu 0.255 (x 16.32), G 0.286 (x) | t3: cpu 0.479 (x 32.33), gpu 0.343 (x 23.16), G 0.324 (x)
+added: dk pure dipole o2 angle 0.01 nst 8 [Float64] N 400: t1: cpu 0.156 (x 12.65), gpu 0.121 (x 9.825), G 0.104 (x) | t2: cpu 0.192 (x 12.26), gpu 0.151 (px 15.86), G 0.104 (x) | t3: cpu 0.281 (x 17.97), gpu 0.211 (x 13.5), G 0.146 (x)
+added: dk pure dipole o2 angle 0.01 nst 8 [Float64] N 2000: t1: cpu 0.131 (x 8.38), gpu 0.103 (px 8.729), G 0.156 (x) | t2: cpu 0.218 (x 13.95), gpu 0.162 (x 10.37), G 0.12 (x) | t3: cpu 0.274 (x 18.53), gpu 0.229 (z 14.67), G 0.125 (x)
+added: dk pure dipole o4 angle 0.01 nst 6 [Float32] N 400: t1: cpu 0.294 (x 23.89), gpu 0.205 (x 16.69), G 0.164 (x) | t2: cpu 0.409 (x 26.15), gpu 0.27 (y 21.62), G 0.24 (x) | t3: cpu 0.614 (x 39.27), gpu 0.369 (y 32.44), G 0.375 (x)
+added: dk pure dipole o4 angle 0.01 nst 6 [Float32] N 2000: t1: cpu 0.287 (x 18.37), gpu 0.157 (y 11.29), G 0.273 (x) | t2: cpu 0.576 (x 36.88), gpu 0.272 (y 21.76), G 0.246 (x) | t3: cpu 0.859 (x 58.01), gpu 0.334 (x 22.53), G 0.245 (x)
+added: dk pure dipole o4 angle 0.01 nst 6 [Float64] N 400: t1: cpu 0.214 (x 17.38), gpu 0.125 (x 10.13), G 0.0938 (x) | t2: cpu 0.252 (x 16.12), gpu 0.141 (z 8.997), G 0.135 (x) | t3: cpu 0.33 (x 21.15), gpu 0.2 (x 12.8), G 0.156 (x)
+added: dk pure dipole o4 angle 0.01 nst 6 [Float64] N 2000: t1: cpu 0.136 (x 8.689), gpu 0.113 (z 7.262), G 0.0813 (x) | t2: cpu 0.252 (x 16.12), gpu 0.192 (x 12.26), G 0.0813 (x) | t3: cpu 0.313 (x 21.15), gpu 0.233 (x 15.71), G 0.125 (x)
+added: exact sector bend angle 1.0 [Float32] N 400: t1: cpu 0.0373 (x 2.486), gpu 0.0373 (x 2.486), G 0.0208 (x) | t2: cpu 0.0304 (x 2.862), gpu 0.0287 (x 2.698), G 0.0234 (px) | t3: cpu 0.0776 (px 4.967), gpu 0.0698 (px 4.467), G 0.0234 (px)
+added: exact sector bend angle 1.0 [Float32] N 2000: t1: cpu 0.0505 (x 3.584), gpu 0.0505 (x 3.584), G 0.0179 (x) | t2: cpu 0.0432 (x 4.144), gpu 0.0433 (x 4.149), G 0.0312 (z) | t3: cpu 0.0526 (px 3.365), gpu 0.046 (px 2.944), G 0.021 (px)
+added: exact sector bend angle 1.0 [Float64] N 400: t1: cpu 0.0406 (x 2.703), gpu 0.0406 (x 2.703), G 0.0208 (x) | t2: cpu 0.0354 (y 2.832), gpu 0.0354 (y 2.832), G 0.0234 (px) | t3: cpu 0.0908 (px 5.812), gpu 0.0753 (px 4.817), G 0.0293 (px)
+added: exact sector bend angle 1.0 [Float64] N 2000: t1: cpu 0.0493 (x 3.493), gpu 0.0442 (x 3.131), G 0.0268 (x) | t2: cpu 0.0468 (x 4.484), gpu 0.0468 (x 4.484), G 0.0208 (y) | t3: cpu 0.0525 (px 3.362), gpu 0.0568 (px 3.634), G 0.0312 (px)
+added: exact sector bend angle 1.0 nst 3 order 4 [Float32] N 400: t1: cpu 0.0373 (x 2.486), gpu 0.0373 (x 2.486), G 0.0208 (x) | t2: cpu 0.0304 (x 2.862), gpu 0.0287 (x 2.698), G 0.0234 (px) | t3: cpu 0.0776 (px 4.967), gpu 0.0698 (px 4.467), G 0.0234 (px)
+added: exact sector bend angle 1.0 nst 3 order 4 [Float32] N 2000: t1: cpu 0.0505 (x 3.584), gpu 0.0505 (x 3.584), G 0.0179 (x) | t2: cpu 0.0432 (x 4.144), gpu 0.0433 (x 4.149), G 0.0312 (z) | t3: cpu 0.0526 (px 3.365), gpu 0.046 (px 2.944), G 0.021 (px)
+added: exact sector bend angle 1.0 nst 3 order 4 [Float64] N 400: t1: cpu 0.0406 (x 2.703), gpu 0.0406 (x 2.703), G 0.0208 (x) | t2: cpu 0.0354 (y 2.832), gpu 0.0354 (y 2.832), G 0.0234 (px) | t3: cpu 0.0908 (px 5.812), gpu 0.0753 (px 4.817), G 0.0293 (px)
+added: exact sector bend angle 1.0 nst 3 order 4 [Float64] N 2000: t1: cpu 0.0493 (x 3.493), gpu 0.0442 (x 3.131), G 0.0268 (x) | t2: cpu 0.0468 (x 4.484), gpu 0.0468 (x 4.484), G 0.0208 (y) | t3: cpu 0.0525 (px 3.362), gpu 0.0568 (px 3.634), G 0.0312 (px)
+# per coordinate cc (new metric ulps) and 32 max(envT,1), the margins of section 6.4
+added: dk pure dipole o2 angle 0.01 nst 8 [Float32] N 400 t1: x cc 19/160, px cc 12/192, y cc 3/256, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float32] N 400 t2: x cc 20.5/96, px cc 21/224, y cc 5.5/416, py cc 0/32, z cc 1/64, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float32] N 400 t3: x cc 31.5/128, px cc 10.5/112, y cc 5.5/448, py cc 0/32, z cc 1/64, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float32] N 2000 t1: x cc 14.5/80, px cc 12/192, y cc 7/544, py cc 0/32, z cc 2/64, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float32] N 2000 t2: x cc 27.5/96, px cc 21/256, y cc 9/1.06e+03, py cc 0/32, z cc 2/64, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float32] N 2000 t3: x cc 41.5/128, px cc 12/128, y cc 5.5/608, py cc 0/32, z cc 2/64, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float64] N 400 t1: x cc 10/96, px cc 6/96, y cc 1/96, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float64] N 400 t2: x cc 10/96, px cc 9/128, y cc 2/96, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float64] N 400 t3: x cc 14/96, px cc 5/96, y cc 3/128, py cc 0/32, z cc 2/32, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float64] N 2000 t1: x cc 7.5/48, px cc 10/128, y cc 1/96, py cc 0/32, z cc 1/64, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float64] N 2000 t2: x cc 11.5/96, px cc 12/128, y cc 3/128, py cc 0/32, z cc 2/64, pz cc 0/32
+added: dk pure dipole o2 angle 0.01 nst 8 [Float64] N 2000 t3: x cc 16/128, px cc 8/128, y cc 2/64, py cc 0/32, z cc 2/64, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float32] N 400 t1: x cc 21/128, px cc 9/192, y cc 3.5/256, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float32] N 400 t2: x cc 23/96, px cc 18/192, y cc 5/384, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float32] N 400 t3: x cc 36/96, px cc 14/96, y cc 9/384, py cc 0/32, z cc 2/32, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float32] N 2000 t1: x cc 17.5/64, px cc 14/224, y cc 9/416, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float32] N 2000 t2: x cc 31.5/128, px cc 23/224, y cc 12/768, py cc 0/32, z cc 2/32, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float32] N 2000 t3: x cc 47/192, px cc 14/160, y cc 9.5/576, py cc 0/32, z cc 2/64, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float64] N 400 t1: x cc 12/128, px cc 7/128, y cc 2/96, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float64] N 400 t2: x cc 13/96, px cc 11/128, y cc 3/128, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float64] N 400 t3: x cc 20/128, px cc 8/128, y cc 3/128, py cc 0/32, z cc 1/32, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float64] N 2000 t1: x cc 6.5/80, px cc 8/128, y cc 2/128, py cc 0/32, z cc 1/64, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float64] N 2000 t2: x cc 13/160, px cc 11/160, y cc 3/128, py cc 0/32, z cc 1/64, pz cc 0/32
+added: dk pure dipole o4 angle 0.01 nst 6 [Float64] N 2000 t3: x cc 20/160, px cc 8/128, y cc 1.5/80, py cc 0/32, z cc 2/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float32] N 400 t1: x cc 2/96, px cc 1.5/96, y cc 1/64, py cc 1/64, z cc 0.5/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float32] N 400 t2: x cc 2/96, px cc 3/128, y cc 2/96, py cc 0/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float32] N 400 t3: x cc 2/128, px cc 4.5/192, y cc 2/96, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float32] N 2000 t1: x cc 2/112, px cc 1/64, y cc 1/64, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float32] N 2000 t2: x cc 3/160, px cc 2/96, y cc 2/96, py cc 1/64, z cc 2/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float32] N 2000 t3: x cc 2/96, px cc 2.69/128, y cc 1/64, py cc 1/64, z cc 2/96, pz cc 0/32
+added: exact sector bend angle 1.0 [Float64] N 400 t1: x cc 2/96, px cc 2/96, y cc 1/64, py cc 0/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float64] N 400 t2: x cc 2/128, px cc 3/128, y cc 2/96, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float64] N 400 t3: x cc 2/128, px cc 3.75/128, y cc 2/96, py cc 1/96, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float64] N 2000 t1: x cc 3/112, px cc 1/64, y cc 1/64, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float64] N 2000 t2: x cc 3/160, px cc 1.5/80, y cc 2/96, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 [Float64] N 2000 t3: x cc 2/80, px cc 3/96, y cc 1.5/64, py cc 1/96, z cc 1/96, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float32] N 400 t1: x cc 2/96, px cc 1.5/96, y cc 1/64, py cc 1/64, z cc 0.5/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float32] N 400 t2: x cc 2/96, px cc 3/128, y cc 2/96, py cc 0/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float32] N 400 t3: x cc 2/128, px cc 4.5/192, y cc 2/96, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float32] N 2000 t1: x cc 2/112, px cc 1/64, y cc 1/64, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float32] N 2000 t2: x cc 3/160, px cc 2/96, y cc 2/96, py cc 1/64, z cc 2/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float32] N 2000 t3: x cc 2/96, px cc 2.69/128, y cc 1/64, py cc 1/64, z cc 2/96, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float64] N 400 t1: x cc 2/96, px cc 2/96, y cc 1/64, py cc 0/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float64] N 400 t2: x cc 2/128, px cc 3/128, y cc 2/96, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float64] N 400 t3: x cc 2/128, px cc 3.75/128, y cc 2/96, py cc 1/96, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float64] N 2000 t1: x cc 3/112, px cc 1/64, y cc 1/64, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float64] N 2000 t2: x cc 3/160, px cc 1.5/80, y cc 2/96, py cc 1/64, z cc 1/64, pz cc 0/32
+added: exact sector bend angle 1.0 nst 3 order 4 [Float64] N 2000 t3: x cc 2/80, px cc 3/96, y cc 1.5/64, py cc 1/96, z cc 1/96, pz cc 0/32

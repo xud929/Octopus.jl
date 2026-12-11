@@ -1,0 +1,98 @@
+# u0_declared_sets.py: the declared instances (label, precision, declaration)
+sbend at the quarter-turn edge	Float64	quarter/half turn
+sbend beyond the half-turn edge	Float64	quarter/half turn
+sbend quarter turn (F-162)	Float64	quarter/half turn
+sbend quarter turn with pole faces	Float64	quarter/half turn
+sbend at the half-turn edge	Float64	quarter/half turn
+sbend at the quarter-turn edge	Float32	quarter/half turn
+sbend beyond the half-turn edge	Float32	quarter/half turn
+sbend quarter turn (F-162)	Float32	quarter/half turn
+sbend quarter turn with pole faces	Float32	quarter/half turn
+sbend at the half-turn edge	Float32	quarter/half turn
+marker y_pitch at the 1 mrad edge	Float64	pitched frames
+marker y_pitch at the 10 mrad edge	Float64	pitched frames
+pitched sextupole at x_offset 1 cm	Float64	pitched frames
+marker x_pitch	Float64	pitched frames
+marker y_pitch beyond the 1 mrad edge	Float64	pitched frames
+marker y_pitch beyond the 10 mrad edge	Float64	pitched frames
+sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)	Float64	pitched frames
+pitched sextupole inside the 0.0001 m offset edge	Float64	pitched frames
+marker y_pitch at the 1 mrad edge	Float32	pitched frames
+marker y_pitch at the 10 mrad edge	Float32	pitched frames
+pitched sextupole at x_offset 1 cm	Float32	pitched frames
+marker x_pitch	Float32	pitched frames
+marker y_pitch beyond the 1 mrad edge	Float32	pitched frames
+marker y_pitch beyond the 10 mrad edge	Float32	pitched frames
+sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)	Float32	pitched frames
+pitched sextupole inside the 0.0001 m offset edge	Float32	pitched frames
+octupole at x and y offsets 1 cm (R1-8)	Float64	1 cm translations
+multipole at y_offset 1 cm	Float64	1 cm translations
+elliptic strong beam at x_offset 1 cm	Float64	1 cm translations
+sextupole translated beyond the 0.01 m edge	Float64	1 cm translations
+pitched sextupole at x_offset 1 cm	Float64	1 cm translations
+sextupole at x_offset 1 cm (R1-8)	Float64	1 cm translations
+quadrupole with fringes at x and y offsets 1 cm	Float64	1 cm translations
+marker at x_offset 1 cm	Float64	1 cm translations
+octupole at x and y offsets 1 cm (R1-8)	Float32	1 cm translations
+multipole at y_offset 1 cm	Float32	1 cm translations
+elliptic strong beam at x_offset 1 cm	Float32	1 cm translations
+sextupole translated beyond the 0.01 m edge	Float32	1 cm translations
+pitched sextupole at x_offset 1 cm	Float32	1 cm translations
+sextupole at x_offset 1 cm (R1-8)	Float32	1 cm translations
+quadrupole with fringes at x and y offsets 1 cm	Float32	1 cm translations
+marker at x_offset 1 cm	Float32	1 cm translations
+solenoid beyond the 3.14 rad per step edge	Float64	solenoid at pi per step
+solenoid at the 3.14 rad per step edge	Float64	solenoid at pi per step
+solenoid beyond the 3.14 rad per step edge	Float32	solenoid at pi per step
+solenoid at the 3.14 rad per step edge	Float32	solenoid at pi per step
+radiation damping in maps	Float64	damping in dispersion maps
+radiation damping in maps	Float32	damping in dispersion maps
+backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)	Float32	faced bend tilted 0.3, Float32
+gaussian_strong_beam	Float64	strong beams near round + device algorithm, Float64
+thin_strong_beam	Float64	strong beams near round + device algorithm, Float64
+new example: gaussian_strong_beam	Float64	strong beams near round + device algorithm, Float64
+strong beam chromatic, 3 slices	Float64	strong beams near round + device algorithm, Float64
+strong beam exact	Float64	strong beams near round + device algorithm, Float64
+strong beam elliptic exact	Float64	strong beams near round + device algorithm, Float64
+strong beam round at IP, beta (F-118)	Float64	strong beams near round + device algorithm, Float64
+strong beam near round, eta 0.002	Float64	strong beams near round + device algorithm, Float64
+strong beam near round beyond the 0.01 eta edge	Float64	strong beams near round + device algorithm, Float64
+strong beam near round, eta 5e-4	Float64	strong beams near round + device algorithm, Float64
+strong beam near round, eta 0.002, exact drift	Float64	strong beams near round + device algorithm, Float64
+strong beam round at IP, 3 slices (F-118)	Float64	strong beams near round + device algorithm, Float64
+a round strong beam between drifts (cuda.jl sub-line)	Float64	strong beams near round + device algorithm, Float64
+two strong beams in one misaligned line (cuda.jl attribution)	Float64	strong beams near round + device algorithm, Float64
+elliptic strong beam at x_offset 1 cm	Float64	strong beams near round + device algorithm, Float64
+added: strong beam near round, eta 0.02	Float64	strong beams near round + device algorithm, Float64
+added: strong beam near round, eta 0.1	Float64	strong beams near round + device algorithm, Float64
+added: strong beam elliptic 60 x 20 um (eta 0.8)	Float64	strong beams near round + device algorithm, Float64
+new example: thin_strong_beam	Float64	strong beams near round + device algorithm, Float64
+strong beam chromatic	Float64	strong beams near round + device algorithm, Float64
+strong beam elliptic chromatic	Float64	strong beams near round + device algorithm, Float64
+strong beam elliptic	Float64	strong beams near round + device algorithm, Float64
+strong beam round at IP, alpha (F-118)	Float64	strong beams near round + device algorithm, Float64
+strong beam round at IP, x-py (F-118)	Float64	strong beams near round + device algorithm, Float64
+strong beam near round at the 0.01 eta edge	Float64	strong beams near round + device algorithm, Float64
+strong beam near round, eta 0.001	Float64	strong beams near round + device algorithm, Float64
+strong beam near round, eta 3e-4 (the series blend)	Float64	strong beams near round + device algorithm, Float64
+strong beam near round, eta 0.002, chromatic drift	Float64	strong beams near round + device algorithm, Float64
+an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)	Float64	strong beams near round + device algorithm, Float64
+the backend-consistency script's composed line	Float64	strong beams near round + device algorithm, Float64
+added: strong beam near round, eta 0.005	Float64	strong beams near round + device algorithm, Float64
+added: strong beam near round, eta 0.05	Float64	strong beams near round + device algorithm, Float64
+added: strong beam near round, eta 0.2	Float64	strong beams near round + device algorithm, Float64
+added: strong beam flat 200 x 3 um	Float64	strong beams near round + device algorithm, Float64
+added: fingerprint sbend_misaligned	Float64	sbend_misaligned
+added: fingerprint sbend_misaligned	Float32	sbend_misaligned
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float64	dk skew content
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float32	dk skew content
+backlog: patch angles 0.05 with offsets (_patch_map radicand)	Float64	patch with offsets and angles
+backlog: patch angles 0.05 with offsets (_patch_map radicand)	Float32	patch with offsets and angles
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float64	dk/exact body at nst 64, order 4
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float64	dk/exact body at nst 64, order 4
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float64	dk/exact body at nst 64, order 4
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float64	dk/exact body at nst 64, order 4
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float32	dk/exact body at nst 64, order 4
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float32	dk/exact body at nst 64, order 4
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float32	dk/exact body at nst 64, order 4
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float32	dk/exact body at nst 64, order 4

@@ -1,0 +1,276 @@
+# U0_MODE=survival U0_SET=main U0_N=2000 jl-U0 u0_run.jl (tree 65d772b)
+label	T	op	q	alive
+drift	Float64	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+drift	Float32	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+multipole	Float64	LatticeMagnet	2.001e-5,3.921e-5,5.684e-5	2000,2000,2000
+multipole	Float32	LatticeMagnet	2.0e-5,3.921e-5,5.684e-5	2000,2000,2000
+octupole	Float64	LatticeMagnet	5.0e-12,1.0e-11,1.5e-11	2000,2000,2000
+octupole	Float32	LatticeMagnet	5.0e-12,1.0e-11,1.5e-11	2000,2000,2000
+quadrupole	Float64	LatticeMagnet	3.6e-5,6.811e-5,9.918e-5	2000,2000,2000
+quadrupole	Float32	LatticeMagnet	3.6e-5,6.811e-5,9.918e-5	2000,2000,2000
+sbend	Float64	LatticeMagnet	4.994e-6,4.994e-6,4.994e-6	2000,2000,2000
+sbend	Float32	LatticeMagnet	4.994e-6,4.994e-6,4.994e-6	2000,2000,2000
+sextupole	Float64	LatticeMagnet	1.2e-8,2.4e-8,3.6e-8	2000,2000,2000
+sextupole	Float32	LatticeMagnet	1.2e-8,2.4e-8,3.6e-8	2000,2000,2000
+new example: multipole	Float64	LatticeMagnet	1.554e-6,3.102e-6,4.641e-6	2000,2000,2000
+new example: multipole	Float32	LatticeMagnet	1.553e-6,3.102e-6,4.641e-6	2000,2000,2000
+new example: octupole	Float64	LatticeMagnet	2.667e-12,5.333e-12,8.0e-12	2000,2000,2000
+new example: octupole	Float32	LatticeMagnet	2.667e-12,5.333e-12,8.0e-12	2000,2000,2000
+new example: quadrupole	Float64	LatticeMagnet	8.614e-6,1.64e-5,2.337e-5	2000,2000,2000
+new example: quadrupole	Float32	LatticeMagnet	8.614e-6,1.64e-5,2.337e-5	2000,2000,2000
+new example: sbend	Float64	LatticeMagnet	4.113e-7,4.113e-7,4.113e-7	2000,2000,2000
+new example: sbend	Float32	LatticeMagnet	4.113e-7,4.113e-7,4.113e-7	2000,2000,2000
+new example: sextupole	Float64	LatticeMagnet	5.625e-9,1.125e-8,1.688e-8	2000,2000,2000
+new example: sextupole	Float32	LatticeMagnet	5.625e-9,1.125e-8,1.688e-8	2000,2000,2000
+drift L=0.35	Float64	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+drift L=0.35	Float32	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+drift L=100	Float64	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+drift L=100	Float32	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+drift curved	Float64	LatticeMagnet	0.007,0.014,0.021	2000,2000,2000
+drift curved	Float32	LatticeMagnet	0.007,0.014,0.021	2000,2000,2000
+quad fringe+offset	Float64	LatticeMagnet	3.149e-5,5.897e-5,9.188e-5	2000,2000,2000
+quad fringe+offset	Float32	LatticeMagnet	3.149e-5,5.897e-5,9.189e-5	2000,2000,2000
+sext tilt	Float64	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+sext tilt	Float32	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+sbend fringe ref_tilt	Float64	LatticeMagnet	2.14e-5,4.037e-5,7.258e-5	2000,2000,2000
+sbend fringe ref_tilt	Float32	LatticeMagnet	2.14e-5,4.037e-5,7.258e-5	2000,2000,2000
+sbend pole faces 0.1	Float64	LatticeMagnet	1.8e-5,1.801e-5,1.803e-5	2000,2000,2000
+sbend pole faces 0.1	Float32	LatticeMagnet	1.8e-5,1.801e-5,1.803e-5	2000,2000,2000
+sbend quarter turn (F-162)	Float64	LatticeMagnet	0.0002003,0.0002397,0.0002397	2000,2000,2000
+sbend quarter turn (F-162)	Float32	LatticeMagnet	0.0002002,0.0002397,0.0002397	2000,2000,2000
+quad pole face, no dipole (F-162)	Float64	LatticeMagnet	3.6e-5,6.811e-5,9.918e-5	2000,2000,2000
+quad pole face, no dipole (F-162)	Float32	LatticeMagnet	3.6e-5,6.811e-5,9.918e-5	2000,2000,2000
+quad pole face with dipole	Float64	LatticeMagnet	0.03004,0.05687,0.07763	2000,2000,2000
+quad pole face with dipole	Float32	LatticeMagnet	0.03004,0.05687,0.07763	2000,2000,2000
+quad pole face, dipole 1e-9 (R1-4)	Float64	LatticeMagnet	3.6e-5,6.811e-5,9.918e-5	2000,2000,2000
+quad pole face, dipole 1e-9 (R1-4)	Float32	LatticeMagnet	3.6e-5,6.811e-5,9.918e-5	2000,2000,2000
+quad pole faces 0.5, every fringe	Float64	LatticeMagnet	3.15e-5,5.899e-5,9.189e-5	2000,2000,2000
+quad pole faces 0.5, every fringe	Float32	LatticeMagnet	3.15e-5,5.899e-5,9.189e-5	2000,2000,2000
+quad pole faces at the 0.1 rad edge, every fringe, soft edge	Float64	LatticeMagnet	4.007e-5,7.583e-5,0.0001035	2000,2000,2000
+quad pole faces at the 0.1 rad edge, every fringe, soft edge	Float32	LatticeMagnet	4.007e-5,7.583e-5,0.0001035	2000,2000,2000
+quad pole faces 0.49/0.45, every fringe, soft edge	Float64	LatticeMagnet	6.227e-5,0.0001167,0.0001575	2000,2000,2000
+quad pole faces 0.49/0.45, every fringe, soft edge	Float32	LatticeMagnet	6.227e-5,0.0001167,0.0001575	2000,2000,2000
+skew quad pole faces 0.3, every fringe, soft edge	Float64	LatticeMagnet	4.971e-5,9.366e-5,0.0001267	2000,2000,2000
+skew quad pole faces 0.3, every fringe, soft edge	Float32	LatticeMagnet	4.971e-5,9.366e-5,0.0001267	2000,2000,2000
+quad pole faces at the 0.5 rad edge, every fringe, soft edge	Float64	LatticeMagnet	6.258e-5,0.0001171,0.0001576	2000,2000,2000
+quad pole faces at the 0.5 rad edge, every fringe, soft edge	Float32	LatticeMagnet	6.258e-5,0.0001171,0.0001576	2000,2000,2000
+sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge	Float64	LatticeMagnet	2.348e-5,4.253e-5,5.356e-5	2000,2000,2000
+sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge	Float32	LatticeMagnet	2.348e-5,4.253e-5,5.356e-5	2000,2000,2000
+sbend k1 pole faces 0.1, every fringe, soft edge	Float64	LatticeMagnet	2.175e-5,3.87e-5,6.919e-5	2000,2000,2000
+sbend k1 pole faces 0.1, every fringe, soft edge	Float32	LatticeMagnet	2.175e-5,3.87e-5,6.919e-5	2000,2000,2000
+sbend stepped, 0.75 rad per body step (R1-3)	Float64	LatticeMagnet	0.0002977,0.0002977,0.0003561	2000,2000,2000
+sbend stepped, 0.75 rad per body step (R1-3)	Float32	LatticeMagnet	0.0002977,0.0002977,0.0003561	2000,2000,2000
+sbend, SAD fringe	Float64	LatticeMagnet	1.765e-5,1.765e-5,1.765e-5	2000,2000,2000
+sbend, SAD fringe	Float32	LatticeMagnet	1.765e-5,1.765e-5,1.765e-5	2000,2000,2000
+sbend, SAD fringe, pole faces 0.1, every fringe	Float64	LatticeMagnet	2.074e-5,3.87e-5,6.919e-5	2000,2000,2000
+sbend, SAD fringe, pole faces 0.1, every fringe	Float32	LatticeMagnet	2.074e-5,3.87e-5,6.919e-5	2000,2000,2000
+quad with a dipole, SAD fringe	Float64	LatticeMagnet	0.01971,0.03692,0.04944	2000,2000,2000
+quad with a dipole, SAD fringe	Float32	LatticeMagnet	0.01971,0.03692,0.04944	2000,2000,2000
+sbend, SAD fringe with a soft edge	Float64	LatticeMagnet	1.765e-5,1.765e-5,1.765e-5	2000,2000,2000
+sbend, SAD fringe with a soft edge	Float32	LatticeMagnet	1.765e-5,1.765e-5,1.765e-5	2000,2000,2000
+sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe	Float64	LatticeMagnet	2.074e-5,3.873e-5,6.925e-5	2000,2000,2000
+sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe	Float32	LatticeMagnet	2.074e-5,3.873e-5,6.925e-5	2000,2000,2000
+quad with a dipole, SAD fringe with a soft edge	Float64	LatticeMagnet	0.01971,0.03692,0.04944	2000,2000,2000
+quad with a dipole, SAD fringe with a soft edge	Float32	LatticeMagnet	0.01971,0.03692,0.04944	2000,2000,2000
+sbend, SAD soft edge at its smallest measured extent	Float64	LatticeMagnet	1.765e-5,2.327e-5,2.516e-5	2000,2000,2000
+sbend, SAD soft edge at its smallest measured extent	Float32	LatticeMagnet	1.765e-5,2.327e-5,2.516e-5	2000,2000,2000
+sbend, SAD soft edge below its smallest measured extent	Float64	LatticeMagnet	1.765e-5,2.327e-5,2.516e-5	2000,2000,2000
+sbend, SAD soft edge below its smallest measured extent	Float32	LatticeMagnet	1.765e-5,2.327e-5,2.516e-5	2000,2000,2000
+sbend, SAD soft edge at its largest measured extent	Float64	LatticeMagnet	1.765e-5,1.765e-5,1.765e-5	2000,2000,2000
+sbend, SAD soft edge at its largest measured extent	Float32	LatticeMagnet	1.765e-5,1.765e-5,1.765e-5	2000,2000,2000
+sbend, SAD soft edge beyond its largest measured extent	Float64	LatticeMagnet	1.765e-5,1.765e-5,1.765e-5	2000,2000,2000
+sbend, SAD soft edge beyond its largest measured extent	Float32	LatticeMagnet	1.765e-5,1.765e-5,1.765e-5	2000,2000,2000
+sbend quarter turn with pole faces	Float64	LatticeMagnet	0.0001928,0.000251,0.000251	2000,2000,2000
+sbend quarter turn with pole faces	Float32	LatticeMagnet	0.0001927,0.000251,0.000251	2000,2000,2000
+curved drift, 0.5 rad per pass	Float64	LatticeMagnet	0.4794,0.8509,13.14	2000,2000,2000
+curved drift, 0.5 rad per pass	Float32	LatticeMagnet	0.4794,0.8509,13.14	2000,2000,2000
+sbend at the 1.2 rad per pass edge	Float64	LatticeMagnet	0.0001118,0.0001118,0.0001118	2000,2000,2000
+sbend at the 1.2 rad per pass edge	Float32	LatticeMagnet	0.0001118,0.0001118,0.0001118	2000,2000,2000
+sbend beyond the 1.2 rad per pass edge	Float64	LatticeMagnet	0.0001118,0.0001118,0.0001118	2000,2000,2000
+sbend beyond the 1.2 rad per pass edge	Float32	LatticeMagnet	0.0001118,0.0001118,0.0001118	2000,2000,2000
+sbend just under the quarter-turn edge	Float64	LatticeMagnet	0.000156,0.000156,0.000156	2000,2000,2000
+sbend just under the quarter-turn edge	Float32	LatticeMagnet	0.000156,0.000156,0.000156	2000,2000,2000
+sbend at the quarter-turn edge	Float64	LatticeMagnet	0.000156,0.000156,0.000156	2000,2000,2000
+sbend at the quarter-turn edge	Float32	LatticeMagnet	0.000156,0.000156,0.000156	2000,2000,2000
+sbend at the half-turn edge	Float64	LatticeMagnet	0.000314,0.000314,0.000314	2000,2000,2000
+sbend at the half-turn edge	Float32	LatticeMagnet	0.0003139,0.000314,0.000314	2000,2000,2000
+sbend beyond the half-turn edge	Float64	LatticeMagnet	0.000314,0.000314,0.000314	2000,2000,2000
+sbend beyond the half-turn edge	Float32	LatticeMagnet	0.0003139,0.000314,0.000314	2000,2000,2000
+sbend fringes, faces at the 0.1 rad edge	Float64	LatticeMagnet	2.074e-5,3.87e-5,6.919e-5	2000,2000,2000
+sbend fringes, faces at the 0.1 rad edge	Float32	LatticeMagnet	2.074e-5,3.87e-5,6.919e-5	2000,2000,2000
+sbend fringes, faces beyond the 0.1 rad edge	Float64	LatticeMagnet	2.074e-5,3.87e-5,6.919e-5	2000,2000,2000
+sbend fringes, faces beyond the 0.1 rad edge	Float32	LatticeMagnet	2.074e-5,3.87e-5,6.919e-5	2000,2000,2000
+sbend fringes, faces at the 0.5 rad edge	Float64	LatticeMagnet	1.711e-5,3.1e-5,5.202e-5	2000,2000,2000
+sbend fringes, faces at the 0.5 rad edge	Float32	LatticeMagnet	1.711e-5,3.1e-5,5.202e-5	2000,2000,2000
+sbend fringes, faces beyond the 0.5 rad edge	Float64	LatticeMagnet	1.711e-5,3.1e-5,5.202e-5	2000,2000,2000
+sbend fringes, faces beyond the 0.5 rad edge	Float32	LatticeMagnet	1.711e-5,3.1e-5,5.202e-5	2000,2000,2000
+drift, both pole faces at 0.1 rad (the pair left out)	Float64	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+drift, both pole faces at 0.1 rad (the pair left out)	Float32	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+bend of angle 1e-9, pole faces at the 0.1 rad edge	Float64	LatticeMagnet	2.0e-13,2.0e-13,2.0e-13	2000,2000,2000
+bend of angle 1e-9, pole faces at the 0.1 rad edge	Float32	LatticeMagnet	2.0e-13,2.0e-13,2.0e-13	2000,2000,2000
+drift, an entry pole face at 0.5 rad (the pair left out)	Float64	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+drift, an entry pole face at 0.5 rad (the pair left out)	Float32	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+bend of angle 1e-9, pole faces at the 0.5 rad edge	Float64	LatticeMagnet	2.185e-13,4.37e-13,6.556e-13	2000,2000,2000
+bend of angle 1e-9, pole faces at the 0.5 rad edge	Float32	LatticeMagnet	2.185e-13,4.37e-13,6.556e-13	2000,2000,2000
+bend of angle 1e-9, a pole face beyond the 0.5 rad edge	Float64	LatticeMagnet	2.0e-13,2.185e-13,3.278e-13	2000,2000,2000
+bend of angle 1e-9, a pole face beyond the 0.5 rad edge	Float32	LatticeMagnet	2.0e-13,2.185e-13,3.278e-13	2000,2000,2000
+drift-kick body, faces 0.05 and fint (the triage's instance)	Float64	LatticeMagnet	1.052e-5,2.086e-5,3.128e-5	2000,2000,2000
+drift-kick body, faces 0.05 and fint (the triage's instance)	Float32	LatticeMagnet	1.052e-5,2.086e-5,3.128e-5	2000,2000,2000
+drift-kick body	Float64	LatticeMagnet	1.14e-5,2.269e-5,3.375e-5	2000,2000,2000
+drift-kick body	Float32	LatticeMagnet	1.14e-5,2.269e-5,3.375e-5	2000,2000,2000
+drift-kick body, 0.00125 rad per body step	Float64	LatticeMagnet	1.0e-6,1.0e-6,1.0e-6	2000,2000,2000
+drift-kick body, 0.00125 rad per body step	Float32	LatticeMagnet	1.0e-6,1.0e-6,1.0e-6	2000,2000,2000
+drift-kick body, 0.5 rad per body step	Float64	LatticeMagnet	0.2193,0.2886,0.3204	2000,2000,2000
+drift-kick body, 0.5 rad per body step	Float32	LatticeMagnet	0.2193,0.2886,0.3204	2000,2000,2000
+drift-kick body, integrator order 4	Float64	LatticeMagnet	9.952e-6,9.952e-6,9.952e-6	2000,2000,2000
+drift-kick body, integrator order 4	Float32	LatticeMagnet	9.952e-6,9.952e-6,9.952e-6	2000,2000,2000
+drift-kick combined-function body	Float64	LatticeMagnet	0.0002626,0.0004458,0.0004941	2000,2000,2000
+drift-kick combined-function body	Float32	LatticeMagnet	0.0002626,0.0004458,0.0004941	2000,2000,2000
+curved multipole, K0 at h/2 (the drift-kick body)	Float64	LatticeMagnet	0.04992,0.09933,0.1478	2000,2000,2000
+curved multipole, K0 at h/2 (the drift-kick body)	Float32	LatticeMagnet	0.04992,0.09933,0.1478	2000,2000,2000
+curved multipole, K0 under h/2 (the plain body)	Float64	LatticeMagnet	0.05002,0.09953,0.1481	2000,2000,2000
+curved multipole, K0 under h/2 (the plain body)	Float32	LatticeMagnet	0.05002,0.09953,0.1481	2000,2000,2000
+sbend angle 1e-5, no pole faces	Float64	LatticeMagnet	2.0e-9,2.0e-9,2.0e-9	2000,2000,2000
+sbend angle 1e-5, no pole faces	Float32	LatticeMagnet	2.0e-9,2.0e-9,2.0e-9	2000,2000,2000
+sbend angle 1e-7, no pole faces	Float64	LatticeMagnet	2.0e-11,2.0e-11,2.0e-11	2000,2000,2000
+sbend angle 1e-7, no pole faces	Float32	LatticeMagnet	2.0e-11,2.0e-11,2.0e-11	2000,2000,2000
+sbend angle 1e-9, no pole faces	Float64	LatticeMagnet	2.0e-13,2.0e-13,2.0e-13	2000,2000,2000
+sbend angle 1e-9, no pole faces	Float32	LatticeMagnet	2.0e-13,2.0e-13,2.0e-13	2000,2000,2000
+straight-frame bend b0 2e-9	Float64	LatticeMagnet	1.0e-9,2.0e-9,3.0e-9	2000,2000,2000
+straight-frame bend b0 2e-9	Float32	LatticeMagnet	1.0e-9,2.0e-9,3.0e-9	2000,2000,2000
+weak curved frame h 2e-5, b0 1.1e-5 (departure form)	Float64	LatticeMagnet	4.5e-6,9.0e-6,1.35e-5	2000,2000,2000
+weak curved frame h 2e-5, b0 1.1e-5 (departure form)	Float32	LatticeMagnet	4.5e-6,9.0e-6,1.35e-5	2000,2000,2000
+weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)	Float64	LatticeMagnet	5.5e-6,1.1e-5,1.65e-5	2000,2000,2000
+weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)	Float32	LatticeMagnet	5.5e-6,1.1e-5,1.65e-5	2000,2000,2000
+straight quadrupole with b0 0.01, order 4 (the chord form)	Float64	LatticeMagnet	0.003886,0.006739,0.0078	2000,2000,2000
+straight quadrupole with b0 0.01, order 4 (the chord form)	Float32	LatticeMagnet	0.003886,0.006739,0.0078	2000,2000,2000
+straight sextupole with b0 -0.02, order 4 (the chord form)	Float64	LatticeMagnet	0.006,0.012,0.01797	2000,2000,2000
+straight sextupole with b0 -0.02, order 4 (the chord form)	Float32	LatticeMagnet	0.006,0.012,0.01797	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)	Float64	LatticeMagnet	0.00019,0.0002896,0.0007992	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)	Float32	LatticeMagnet	0.00019,0.0002896,0.0007992	2000,2000,2000
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float64	LatticeMagnet	0.0004233,0.0008082,0.001641	2000,2000,2000
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float32	LatticeMagnet	0.0004233,0.0008082,0.001641	2000,2000,2000
+drift-kick body under Forest-Ruth with a sextupole k2 5	Float64	LatticeMagnet	2.662e-5,5.298e-5,7.882e-5	2000,2000,2000
+drift-kick body under Forest-Ruth with a sextupole k2 5	Float32	LatticeMagnet	2.662e-5,5.298e-5,7.882e-5	2000,2000,2000
+drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge	Float64	LatticeMagnet	3.128e-5,3.854e-5,5.315e-5	2000,2000,2000
+drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge	Float32	LatticeMagnet	3.128e-5,3.854e-5,5.315e-5	2000,2000,2000
+drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge	Float64	LatticeMagnet	3.128e-5,3.854e-5,5.315e-5	2000,2000,2000
+drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge	Float32	LatticeMagnet	3.128e-5,3.854e-5,5.315e-5	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 0.3, nst 3	Float64	LatticeMagnet	4.095e-5,6.953e-5,0.000109	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 0.3, nst 3	Float32	LatticeMagnet	4.095e-5,6.953e-5,0.000109	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)	Float64	LatticeMagnet	0.001653,0.002212,0.01252	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)	Float32	LatticeMagnet	0.001653,0.002212,0.01252	2000,2000,2000
+drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge	Float64	LatticeMagnet	0.0815,0.1658,0.2897	2000,2000,2000
+drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge	Float32	LatticeMagnet	0.0815,0.1658,0.2897	2000,2000,2000
+drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge	Float64	LatticeMagnet	0.0815,0.1658,0.2897	2000,2000,2000
+drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge	Float32	LatticeMagnet	0.0815,0.1658,0.2897	2000,2000,2000
+drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge	Float64	LatticeMagnet	0.04012,0.06092,0.06092	2000,2000,2000
+drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge	Float32	LatticeMagnet	0.04012,0.06092,0.06092	2000,2000,2000
+drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge	Float64	LatticeMagnet	0.04012,0.06092,0.06092	2000,2000,2000
+drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge	Float32	LatticeMagnet	0.04012,0.06092,0.06092	2000,2000,2000
+drift-kick body under Forest-Ruth, its step focusing at the edge 1	Float64	LatticeMagnet	0.003516,0.004273,0.004273	2000,2000,2000
+drift-kick body under Forest-Ruth, its step focusing at the edge 1	Float32	LatticeMagnet	0.003516,0.004273,0.004273	2000,2000,2000
+drift-kick body under Forest-Ruth, its step focusing beyond the edge 1	Float64	LatticeMagnet	0.003516,0.004273,0.004273	2000,2000,2000
+drift-kick body under Forest-Ruth, its step focusing beyond the edge 1	Float32	LatticeMagnet	0.003516,0.004273,0.004273	2000,2000,2000
+drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)	Float64	LatticeMagnet	0.001062,0.001064,0.001064	2000,2000,2000
+drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)	Float32	LatticeMagnet	0.001062,0.001064,0.001064	2000,2000,2000
+drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst)	Float64	LatticeMagnet	0.002542,0.002542,0.002542	2000,2000,2000
+drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst)	Float32	LatticeMagnet	0.002542,0.002542,0.002542	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge	Float64	LatticeMagnet	0.0002738,0.000294,0.0007992	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge	Float32	LatticeMagnet	0.0002738,0.000294,0.0007992	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge	Float64	LatticeMagnet	0.000274,0.0002942,0.0007992	2000,2000,2000
+drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge	Float32	LatticeMagnet	0.000274,0.0002942,0.0007992	2000,2000,2000
+drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge	Float64	LatticeMagnet	0.01052,0.01642,0.01923	2000,2000,2000
+drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge	Float32	LatticeMagnet	0.01052,0.01642,0.01923	2000,2000,2000
+drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge	Float64	LatticeMagnet	0.01052,0.01642,0.01923	2000,2000,2000
+drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge	Float32	LatticeMagnet	0.01052,0.01642,0.01923	2000,2000,2000
+drift-kick pure dipole at order 2 at the 0.05 rad per body step edge	Float64	LatticeMagnet	0.0005032,0.0009614,0.001333	2000,2000,2000
+drift-kick pure dipole at order 2 at the 0.05 rad per body step edge	Float32	LatticeMagnet	0.0005032,0.0009614,0.001333	2000,2000,2000
+drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge	Float64	LatticeMagnet	0.0005032,0.0009614,0.001334	2000,2000,2000
+drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge	Float32	LatticeMagnet	0.0005032,0.0009614,0.001334	2000,2000,2000
+drift-kick body at order 2, its design term at the 0.25 rad per step edge	Float64	LatticeMagnet	0.03354,0.03819,0.03819	2000,2000,2000
+drift-kick body at order 2, its design term at the 0.25 rad per step edge	Float32	LatticeMagnet	0.03354,0.03819,0.03819	2000,2000,2000
+drift-kick body at order 2, its step focusing at the edge 1	Float64	LatticeMagnet	0.003852,0.003852,0.003852	2000,2000,2000
+drift-kick body at order 2, its step focusing at the edge 1	Float32	LatticeMagnet	0.003852,0.003852,0.003852	2000,2000,2000
+drift-kick body at order 2, its on-axis particle at the 0.4 survival edge	Float64	LatticeMagnet	0.01164,0.06942,0.4183	2000,2000,2000
+drift-kick body at order 2, its on-axis particle at the 0.4 survival edge	Float32	LatticeMagnet	0.01164,0.06942,0.4183	2000,2000,2000
+drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge	Float64	LatticeMagnet	0.01165,0.06943,0.4184	2000,2000,2000
+drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge	Float32	LatticeMagnet	0.01165,0.06943,0.4184	2000,2000,2000
+sextupole translated at the 0.0001 m edge	Float64	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+sextupole translated at the 0.0001 m edge	Float32	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+octupole translated at the 0.0001 m edge	Float64	LatticeMagnet	2.0e-12,4.0e-12,6.0e-12	2000,2000,2000
+octupole translated at the 0.0001 m edge	Float32	LatticeMagnet	2.0e-12,4.0e-12,6.0e-12	2000,2000,2000
+sextupole translated beyond the 0.0001 m edge	Float64	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+sextupole translated beyond the 0.0001 m edge	Float32	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+sextupole at x_offset 1 cm (R1-8)	Float64	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+sextupole at x_offset 1 cm (R1-8)	Float32	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+octupole at x and y offsets 1 cm (R1-8)	Float64	LatticeMagnet	2.0e-12,4.0e-12,6.0e-12	2000,2000,2000
+octupole at x and y offsets 1 cm (R1-8)	Float32	LatticeMagnet	2.0e-12,4.0e-12,6.0e-12	2000,2000,2000
+quadrupole with fringes at x and y offsets 1 cm	Float64	LatticeMagnet	3.149e-5,5.897e-5,9.188e-5	2000,2000,2000
+quadrupole with fringes at x and y offsets 1 cm	Float32	LatticeMagnet	3.149e-5,5.897e-5,9.189e-5	2000,2000,2000
+multipole at y_offset 1 cm	Float64	LatticeMagnet	1.492e-5,2.917e-5,4.211e-5	2000,2000,2000
+multipole at y_offset 1 cm	Float32	LatticeMagnet	1.492e-5,2.917e-5,4.211e-5	2000,2000,2000
+sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)	Float64	LatticeMagnet	3.0e-8,6.002e-8,9.008e-8	2000,2000,2000
+sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)	Float32	LatticeMagnet	3.0e-8,6.002e-8,9.008e-8	2000,2000,2000
+sextupole translated beyond the 0.01 m edge	Float64	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+sextupole translated beyond the 0.01 m edge	Float32	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+pitched sextupole inside the 0.0001 m offset edge	Float64	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+pitched sextupole inside the 0.0001 m offset edge	Float32	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+pitched sextupole at x_offset 1 cm	Float64	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+pitched sextupole at x_offset 1 cm	Float32	LatticeMagnet	7.5e-9,1.5e-8,2.25e-8	2000,2000,2000
+backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)	Float64	LatticeMagnet	2.0e-9,2.0e-9,2.0e-9	2000,2000,2000
+backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)	Float32	LatticeMagnet	2.0e-9,2.0e-9,2.0e-9	2000,2000,2000
+backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)	Float64	LatticeMagnet	2.0e-11,2.0e-11,2.0e-11	2000,2000,2000
+backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)	Float32	LatticeMagnet	2.0e-11,2.0e-11,2.0e-11	2000,2000,2000
+backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)	Float64	LatticeMagnet	2.0e-13,2.0e-13,2.0e-13	2000,2000,2000
+backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)	Float32	LatticeMagnet	2.0e-13,2.0e-13,2.0e-13	2000,2000,2000
+backlog: drift-kick body with faces and fint	Float64	LatticeMagnet	1.052e-5,2.086e-5,3.128e-5	2000,2000,2000
+backlog: drift-kick body with faces and fint	Float32	LatticeMagnet	1.052e-5,2.086e-5,3.128e-5	2000,2000,2000
+backlog: quad pole faces 0.7, every fringe, soft edge	Float64	LatticeMagnet	8.828e-5,0.0001671,0.000228	2000,2000,2000
+backlog: quad pole faces 0.7, every fringe, soft edge	Float32	LatticeMagnet	8.828e-5,0.0001671,0.000228	2000,2000,2000
+backlog: sbend k1 pole faces 0.7, every fringe, soft edge	Float64	LatticeMagnet	2.534e-5,4.662e-5,6.042e-5	2000,2000,2000
+backlog: sbend k1 pole faces 0.7, every fringe, soft edge	Float32	LatticeMagnet	2.534e-5,4.662e-5,6.042e-5	2000,2000,2000
+backlog: drift, an entry pole face at 0.7	Float64	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+backlog: drift, an entry pole face at 0.7	Float32	LatticeMagnet	0.0,0.0,0.0	2000,2000,2000
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.01	Float64	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.01	Float32	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.05	Float64	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.05	Float32	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.2	Float64	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.2	Float32	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)	Float64	LatticeMagnet	1.005e-5,1.02e-5,1.045e-5	2000,2000,2000
+backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)	Float32	LatticeMagnet	1.005e-5,1.02e-5,1.045e-5	2000,2000,2000
+backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)	Float64	LatticeMagnet	3.6e-5,6.811e-5,9.918e-5	2000,2000,2000
+backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)	Float32	LatticeMagnet	3.6e-5,6.811e-5,9.918e-5	2000,2000,2000
+added: strong long magnet dk o4 L2.5 k1 2.5 nst8	Float64	LatticeMagnet	0.003238,0.1665,inf	2000,2000,109
+added: strong long magnet dk o4 L2.5 k1 2.5 nst8	Float32	LatticeMagnet	0.003238,0.1665,inf	2000,2000,109
+added: strong long magnet dk o2 L2.5 k1 2.5 nst8	Float64	LatticeMagnet	0.003074,0.1542,inf	2000,2000,144
+added: strong long magnet dk o2 L2.5 k1 2.5 nst8	Float32	LatticeMagnet	0.003074,0.1542,inf	2000,2000,144
+added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8	Float64	LatticeMagnet	0.003238,0.1665,inf	2000,2000,109
+added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8	Float32	LatticeMagnet	0.003238,0.1665,inf	2000,2000,109
+added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8	Float64	LatticeMagnet	0.003238,0.1665,inf	2000,2000,109
+added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8	Float32	LatticeMagnet	0.003238,0.1665,inf	2000,2000,109
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float64	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float32	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float64	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float32	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float64	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float32	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float64	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float32	LatticeMagnet	1.0e-5,1.0e-5,1.0e-5	2000,2000,2000
+added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05	Float64	LatticeMagnet	0.0001811,0.0003265,0.0004077	2000,2000,2000
+added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05	Float32	LatticeMagnet	0.0001811,0.0003265,0.0004077	2000,2000,2000
+added: dk pure dipole o2 angle 0.01 nst 8	Float64	LatticeMagnet	1.0e-6,1.0e-6,1.0e-6	2000,2000,2000
+added: dk pure dipole o2 angle 0.01 nst 8	Float32	LatticeMagnet	1.0e-6,1.0e-6,1.0e-6	2000,2000,2000
+added: dk pure dipole o4 angle 0.01 nst 6	Float64	LatticeMagnet	1.0e-6,1.0e-6,1.0e-6	2000,2000,2000
+added: dk pure dipole o4 angle 0.01 nst 6	Float32	LatticeMagnet	1.0e-6,1.0e-6,1.0e-6	2000,2000,2000
+added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h	Float64	LatticeMagnet	1.001e-5,2.001e-5,3.002e-5	2000,2000,2000
+added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h	Float32	LatticeMagnet	1.001e-5,2.001e-5,3.002e-5	2000,2000,2000
+added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h	Float64	LatticeMagnet	1.001e-5,2.002e-5,3.003e-5	2000,2000,2000
+added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h	Float32	LatticeMagnet	1.001e-5,2.002e-5,3.003e-5	2000,2000,2000
+added: exact sector bend angle 1.0	Float64	LatticeMagnet	8.415e-5,9.093e-5,9.9e-5	2000,2000,2000
+added: exact sector bend angle 1.0	Float32	LatticeMagnet	8.415e-5,9.093e-5,9.9e-5	2000,2000,2000
+added: exact sector bend angle 1.0 nst 3 order 4	Float64	LatticeMagnet	8.415e-5,9.093e-5,9.9e-5	2000,2000,2000
+added: exact sector bend angle 1.0 nst 3 order 4	Float32	LatticeMagnet	8.415e-5,9.093e-5,9.9e-5	2000,2000,2000
+added: fingerprint sbend_misaligned	Float64	LatticeMagnet	9.95e-6,9.95e-6,9.95e-6	2000,2000,2000
+added: fingerprint sbend_misaligned	Float32	LatticeMagnet	9.95e-6,9.95e-6,9.95e-6	2000,2000,2000

@@ -1,0 +1,788 @@
+# u0_declared.py c1_n2000_s0 c1_n2000_s1 c1_n400 c2_n2000 c1_supp_n2000 c1_supp2_n2000 (tree 65d772b, N = 2000, the new metric, C_A(P) = max(64, 16 sqrt(P)))
+
+== a bend turning a quarter or half turn per body step (F-162)
+   guard: the body step's turn |h| L / nst; today's _ROUNDING_EDGE_QUARTER_TURN = 1.56 rad (lattice_magnets.jl:2524; the row AT 1.56 reads A), _HALF_TURN 3.14
+   todo: F-162
+   Float64: B | inside 10: sbend at the half-turn edge; sbend at the half-turn edge; sbend at the quarter-turn edge; sbend at the quarter-turn edge; sbend beyond the half-turn edge; sbend beyond the half-turn edge; sbend quarter turn (F-162); sbend quarter turn (F-162); sbend quarter turn with pole faces; sbend quarter turn with pole faces
+      bounds coordinates ['px', 'py', 'x', 'z'] (X fails on ['px', 'py', 'x', 'z'], G on ['px', 'x', 'z']); worst d 8946, worst cc 7306 ulps -> exact_bound 65536, cpu_cuda_bound 32768; per turn (d, cc): t1 (5926, 1562), t2 (6546, 5313), t3 (8946, 7306)
+      witness: sbend quarter turn with pole faces (N 2000) t=3 cpu x 6835 ulps, envX 0.604, C_A(P) 64 (107 of C_A(P) max(envX,1)); envX at most 2.01
+      in : sbend at the half-turn edge (N 400) [verified] t1 X 44.8 x G 0.0156 x; t2 X 65.5 x G 0.0705 x; t3 X 58.8 x G 0.114 x
+      in : sbend at the half-turn edge (N 2000) [verified] t1 X 51 x G 0.0294 x; t2 X 72.9 x G 0.074 x; t3 X 60.9 x G 0.0569 x
+      in : sbend at the quarter-turn edge (N 400) [verified] t1 X 0.0394 x G 0.0208 x; t2 X 0.0393 y G 0.0271 px; t3 X 0.0529 y G 0.0312 x
+      in : sbend at the quarter-turn edge (N 2000) [verified] t1 X 0.0686 x G 0.0234 px; t2 X 0.0745 px G 0.0334 px; t3 X 0.0728 px G 0.0312 px
+      in : sbend beyond the half-turn edge (N 400) [verified] t1 X 43.2 x G 0.0156 x; t2 X 63.4 x G 0.0679 x; t3 X 63.6 x G 5.09 px
+      in : sbend beyond the half-turn edge (N 2000) [verified] t1 X 49 x G 0.0156 x; t2 X 76.6 x G 0.0752 x; t3 X 91.7 x G 0.116 x
+      in : sbend quarter turn (F-162) (N 400) [verified] t1 X 47.3 x G 36.9 x; t2 X 72.7 x G 73.8 x; t3 X 80.7 px G 60.7 px
+      in : sbend quarter turn (F-162) (N 2000) [verified] t1 X 50.5 x G 0.0157 x; t2 X 78 x G 0.0703 x; t3 X 99.9 x G 0.101 py
+      in : sbend quarter turn with pole faces (N 400) [verified] t1 X 53.7 x G 0.0365 py; t2 X 81.9 x G 0.0879 py; t3 X 89.1 px G 0.142 x
+      in : sbend quarter turn with pole faces (N 2000) [verified] t1 X 56.1 x G 0.0312 py; t2 X 102 x G 0.0722 x; t3 X 107 x G 0.0967 x
+      out: sbend beyond the 1.2 rad per pass edge (N 400) t1 A X 0.0643 x G 0.0208; t2 A X 0.0483 px G 0.0312; t3 A X 0.147 px G 0.0268
+      out: sbend beyond the 1.2 rad per pass edge (N 2000) t1 A X 0.0618 x G 0.0187; t2 A X 0.0439 px G 0.0208; t3 A X 0.0837 px G 0.0352
+      out: sbend just under the quarter-turn edge (N 400) t1 A X 0.0433 x G 0.0208; t2 A X 0.0422 px G 0.0327; t3 A X 0.0563 px G 0.0391
+      out: sbend just under the quarter-turn edge (N 2000) t1 A X 0.0629 x G 0.0312; t2 A X 0.0819 px G 0.0248; t3 A X 0.0863 px G 0.0312
+   Float32: B | inside 10: sbend at the half-turn edge; sbend at the half-turn edge; sbend at the quarter-turn edge; sbend at the quarter-turn edge; sbend beyond the half-turn edge; sbend beyond the half-turn edge; sbend quarter turn (F-162); sbend quarter turn (F-162); sbend quarter turn with pole faces; sbend quarter turn with pole faces
+      bounds coordinates ['px', 'py', 'x', 'z'] (X fails on ['px', 'py', 'x', 'z'], G on ['px', 'x']); worst d 6347, worst cc 6768 ulps -> exact_bound 32768, cpu_cuda_bound 32768; per turn (d, cc): t1 (4866, 1184), t2 (6056, 5313), t3 (6347, 6768)
+      witness: sbend quarter turn with pole faces (N 2000) t=2 cpu x 6056 ulps, envX 0.693, C_A(P) 64 (94.6 of C_A(P) max(envX,1)); envX at most 2.01
+      in : sbend at the half-turn edge (N 400) [verified] t1 X 35.4 x G 0.0156 px; t2 X 49.1 x G 0.0312 py; t3 X 60.9 x G 0.0463 x
+      in : sbend at the half-turn edge (N 2000) [verified] t1 X 38.4 x G 0.0156 px; t2 X 61.5 x G 0.0297 x; t3 X 58 x G 0.0509 x
+      in : sbend at the quarter-turn edge (N 400) [verified] t1 X 0.0453 x G 0.0208 x; t2 X 0.0506 px G 0.0358 px; t3 X 0.0601 px G 0.0391 x
+      in : sbend at the quarter-turn edge (N 2000) [verified] t1 X 0.0661 x G 0.0312 px; t2 X 0.0801 px G 0.0396 px; t3 X 0.0801 x G 0.0312 px
+      in : sbend beyond the half-turn edge (N 400) [verified] t1 X 35.5 x G 0.0208 px; t2 X 49.3 x G 0.0535 x; t3 X 60.7 x G 0.0921 x
+      in : sbend beyond the half-turn edge (N 2000) [verified] t1 X 38.6 x G 0.0208 px; t2 X 61.5 x G 0.0286 x; t3 X 57.6 x G 0.0512 x
+      in : sbend quarter turn (F-162) (N 400) [verified] t1 X 46.1 x G 29.5 x; t2 X 74.5 x G 13.8 px; t3 X 82.9 x G 0.0831 x
+      in : sbend quarter turn (F-162) (N 2000) [verified] t1 X 45.5 x G 0.0179 px; t2 X 87.6 x G 0.0703 x; t3 X 87.8 x G 0.104 py
+      in : sbend quarter turn with pole faces (N 400) [verified] t1 X 46.1 x G 0.031 py; t2 X 84.2 x G 0.0582 x; t3 X 81.5 x G 0.0818 x
+      in : sbend quarter turn with pole faces (N 2000) [verified] t1 X 46.1 x G 0.0312 py; t2 X 94.6 x G 0.0681 x; t3 X 90.3 x G 0.0924 py
+      out: sbend beyond the 1.2 rad per pass edge (N 400) t1 A X 0.0457 x G 0.0208; t2 A X 0.0439 px G 0.0208; t3 A X 0.127 px G 0.0215
+      out: sbend beyond the 1.2 rad per pass edge (N 2000) t1 A X 0.0537 x G 0.0312; t2 A X 0.0485 x G 0.0208; t3 A X 0.0714 px G 0.025
+      out: sbend just under the quarter-turn edge (N 400) t1 A X 0.0453 x G 0.0208; t2 A X 0.0506 px G 0.0358; t3 A X 0.0601 px G 0.0391
+      out: sbend just under the quarter-turn edge (N 2000) t1 A X 0.0661 x G 0.0312; t2 A X 0.0801 px G 0.0396; t3 A X 0.0801 x G 0.0312
+
+== pitched frames (markers, pitched sextupoles), every pitch measured
+   guard: the misalignment's pitch |x_pitch|, |y_pitch|; today's _ROUNDING_EDGE_PITCH = 1e-3, _PITCH_MAX = 1e-2 rad (misalignment.jl:286-287)
+   todo: rounding_policy.md item 5 (the pitched frame's cancellation)
+   Float64: B | inside 21: marker x_pitch; marker x_pitch; marker y_pitch at the 1 mrad edge; marker y_pitch at the 1 mrad edge; marker y_pitch at the 10 mrad edge; marker y_pitch at the 10 mrad edge; marker y_pitch beyond the 1 mrad edge; marker y_pitch beyond the 1 mrad edge; marker y_pitch beyond the 10 mrad edge; marker y_pitch beyond the 10 mrad edge; pitched sextupole at x_offset 1 cm; pitched sextupole at x_offset 1 cm; pitched sextupole inside the 0.0001 m offset edge; pitched sextupole inside the 0.0001 m offset edge; sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift); sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift); supp: marker y_pitch 0.0001; supp: marker y_pitch 0.0002; supp: marker y_pitch 0.0003; supp: marker y_pitch 0.0005; supp: marker y_pitch 0.03
+      bounds coordinates ['px', 'py', 'x'] (X fails on ['px', 'py', 'x'], G on -); worst d 1.887e+04, worst cc 1.295e+04 ulps -> exact_bound 131072, cpu_cuda_bound None; per turn (d, cc): t1 (6585, 4762), t2 (1.273e+04, 8858), t3 (1.887e+04, 1.295e+04)
+      witness: supp: marker y_pitch 0.03 (N 2000) t=3 cpu py 1.887e+04 ulps, envX 1, C_A(P) 64 (295 of C_A(P) max(envX,1)); envX at most 1.39
+      in : marker x_pitch (N 400) [verified] t1 X 1.86 px G 0.0466 px; t2 X 3.53 px G 0.0389 px; t3 X 5.53 px G 0.0364 px
+      in : marker x_pitch (N 2000) [verified] t1 X 2.69 px G 0.0469 px; t2 X 4.69 px G 0.0391 px; t3 X 6.69 px G 0.0365 px
+      in : marker y_pitch at the 1 mrad edge (N 400) [verified] t1 X 4.66 py G 0.0468 py; t2 X 8.66 py G 0.0389 py; t3 X 12.7 py G 0.0364 py
+      in : marker y_pitch at the 1 mrad edge (N 2000) [verified] t1 X 4.91 py G 0.0468 py; t2 X 8.91 py G 0.039 py; t3 X 12.9 py G 0.0364 py
+      in : marker y_pitch at the 10 mrad edge (N 400) [verified] t1 X 38.7 py G 0.0459 py; t2 X 70.7 py G 0.0386 py; t3 X 103 py G 0.0361 py
+      in : marker y_pitch at the 10 mrad edge (N 2000) [verified] t1 X 38.7 py G 0.0468 py; t2 X 85.8 py G 0.039 py; t3 X 134 py G 0.0364 py
+      in : marker y_pitch beyond the 1 mrad edge (N 400) [verified] t1 X 3.16 py G 0.0464 py; t2 X 6.47 py G 0.0388 py; t3 X 10.5 py G 0.0363 py
+      in : marker y_pitch beyond the 1 mrad edge (N 2000) [verified] t1 X 4.97 py G 0.0469 py; t2 X 8.97 py G 0.0391 py; t3 X 13 py G 0.0365 py
+      in : marker y_pitch beyond the 10 mrad edge (N 400) [verified] t1 X 37.4 py G 0.0468 py; t2 X 69.4 py G 0.0781 py; t3 X 101 py G 0.109 py
+      in : marker y_pitch beyond the 10 mrad edge (N 2000) [verified] t1 X 42.6 py G 0.0468 py; t2 X 74.6 py G 0.0781 py; t3 X 107 py G 0.109 py
+      in : pitched sextupole at x_offset 1 cm (N 400) [verified] t1 X 7.42 x G 0.0625 x; t2 X 6.78 x G 0.0625 x; t3 X 8.19 x G 0.0664 px
+      in : pitched sextupole at x_offset 1 cm (N 2000) [verified] t1 X 7.61 x G 0.0625 x; t2 X 6.78 x G 0.0625 x; t3 X 8.78 x G 0.0443 px
+      in : pitched sextupole inside the 0.0001 m offset edge (N 400) [verified] t1 X 1.22 px G 0.0459 px; t2 X 1.67 px G 0.0742 px; t3 X 2.33 px G 0.0703 x
+      in : pitched sextupole inside the 0.0001 m offset edge (N 2000) [verified] t1 X 1.47 px G 0.0469 px; t2 X 1.73 px G 0.0391 x; t3 X 2.41 px G 0.0537 px
+      in : sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) (N 400) [verified] t1 X 10.6 px G 0.0467 px; t2 X 13.9 px G 0.078 px; t3 X 8.41 px G 0.101 px
+      in : sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) (N 2000) [verified] t1 X 11.3 px G 0.0669 px; t2 X 22.7 px G 0.108 px; t3 X 11.4 px G 0.108 px
+      in : supp: marker y_pitch 0.0001 (N 2000) [verified] t1 X 0.344 py G 0.0469 py; t2 X 0.703 py G 0.0391 py; t3 X 1.08 py G 0.0547 py
+      in : supp: marker y_pitch 0.0002 (N 2000) [verified] t1 X 0.75 py G 0.0469 py; t2 X 1.5 py G 0.0391 py; t3 X 2.25 py G 0.0365 py
+      in : supp: marker y_pitch 0.0003 (N 2000) [verified] t1 X 1.27 py G 0.0469 py; t2 X 2.27 py G 0.0391 py; t3 X 3.27 py G 0.0365 py
+      in : supp: marker y_pitch 0.0005 (N 2000) [verified] t1 X 2.26 py G 0.0469 py; t2 X 4.26 py G 0.0391 py; t3 X 6.26 py G 0.0365 py
+      in : supp: marker y_pitch 0.03 (N 2000) [verified] t1 X 103 py G 0.0727 py; t2 X 199 py G 0.135 py; t3 X 295 py G 0.198 py
+      out: line misaligned (N 400) t1 A X 0.0565 x G 0.0312; t2 A X 0.0557 x G 0.0234; t3 A X 0.0675 z G 0.0208
+      out: line misaligned (N 2000) t1 A X 0.0627 x G 0.0208; t2 A X 0.0554 y G 0.026; t3 A X 0.0695 z G 0.0312
+   Float32: B | inside 21: marker x_pitch; marker x_pitch; marker y_pitch at the 1 mrad edge; marker y_pitch at the 1 mrad edge; marker y_pitch at the 10 mrad edge; marker y_pitch at the 10 mrad edge; marker y_pitch beyond the 1 mrad edge; marker y_pitch beyond the 1 mrad edge; marker y_pitch beyond the 10 mrad edge; marker y_pitch beyond the 10 mrad edge; pitched sextupole at x_offset 1 cm; pitched sextupole at x_offset 1 cm; pitched sextupole inside the 0.0001 m offset edge; pitched sextupole inside the 0.0001 m offset edge; sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift); sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift); supp: marker y_pitch 0.0001; supp: marker y_pitch 0.0002; supp: marker y_pitch 0.0003; supp: marker y_pitch 0.0005; supp: marker y_pitch 0.03
+      bounds coordinates ['px', 'py', 'x', 'z'] (X fails on ['px', 'py', 'x', 'z'], G on -); worst d 1.304e+04, worst cc 7167 ulps -> exact_bound 65536, cpu_cuda_bound None; per turn (d, cc): t1 (4843, 3071), t2 (8939, 5119), t3 (1.304e+04, 7167)
+      witness: supp: marker y_pitch 0.03 (N 2000) t=3 cpu py 1.304e+04 ulps, envX 1, C_A(P) 64 (204 of C_A(P) max(envX,1)); envX at most 1.39
+      in : marker x_pitch (N 400) [verified] t1 X 1.59 px G 0.0469 px; t2 X 3.52 px G 0.0391 px; t3 X 5.52 px G 0.0365 px
+      in : marker x_pitch (N 2000) [verified] t1 X 1.82 px G 0.0469 px; t2 X 3.82 px G 0.0391 px; t3 X 5.82 px G 0.0365 px
+      in : marker y_pitch at the 1 mrad edge (N 400) [verified] t1 X 2.98 py G 0.0461 py; t2 X 4.98 py G 0.0387 py; t3 X 6.98 py G 0.0362 py
+      in : marker y_pitch at the 1 mrad edge (N 2000) [verified] t1 X 3.09 py G 0.0469 py; t2 X 5.09 py G 0.0391 py; t3 X 7.09 py G 0.0365 py
+      in : marker y_pitch at the 10 mrad edge (N 400) [verified] t1 X 33.9 py G 0.0464 py; t2 X 65.9 py G 0.0388 py; t3 X 97.9 py G 0.0363 py
+      in : marker y_pitch at the 10 mrad edge (N 2000) [verified] t1 X 34.7 py G 0.0468 py; t2 X 66.7 py G 0.0462 py; t3 X 98.7 py G 0.0516 py
+      in : marker y_pitch beyond the 1 mrad edge (N 400) [verified] t1 X 2.98 py G 0.0464 py; t2 X 4.98 py G 0.0388 py; t3 X 6.98 py G 0.0363 py
+      in : marker y_pitch beyond the 1 mrad edge (N 2000) [verified] t1 X 3.08 py G 0.0469 py; t2 X 5.08 py G 0.0391 py; t3 X 7.08 py G 0.0365 py
+      in : marker y_pitch beyond the 10 mrad edge (N 400) [verified] t1 X 33.9 py G 0.0464 py; t2 X 65.9 py G 0.0388 py; t3 X 97.9 py G 0.0363 py
+      in : marker y_pitch beyond the 10 mrad edge (N 2000) [verified] t1 X 34.7 py G 0.0469 py; t2 X 66.7 py G 0.0391 py; t3 X 98.7 py G 0.0365 py
+      in : pitched sextupole at x_offset 1 cm (N 400) [verified] t1 X 5.47 x G 0.0762 px; t2 X 4.82 x G 0.0625 x; t3 X 5.97 x G 0.0625 x
+      in : pitched sextupole at x_offset 1 cm (N 2000) [verified] t1 X 5.6 x G 0.0781 px; t2 X 4.82 x G 0.0547 px; t3 X 6.11 x G 0.0469 px
+      in : pitched sextupole inside the 0.0001 m offset edge (N 400) [verified] t1 X 0.907 px G 0.0469 px; t2 X 1.57 px G 0.0781 px; t3 X 2.34 px G 0.109 px
+      in : pitched sextupole inside the 0.0001 m offset edge (N 2000) [verified] t1 X 1.11 px G 0.0469 px; t2 X 1.72 px G 0.0781 px; t3 X 2.34 px G 0.109 px
+      in : sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) (N 400) [verified] t1 X 9.65 px G 0.0468 px; t2 X 18.3 px G 0.0625 z; t3 X 12 px G 0.0658 px
+      in : sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) (N 2000) [verified] t1 X 11.1 px G 0.0519 px; t2 X 18.3 px G 0.0625 x; t3 X 12.1 px G 0.0658 px
+      in : supp: marker y_pitch 0.0001 (N 2000) [verified] t1 X 0.0625 py G 0.0312 py; t2 X 0.0625 py G 0.0312 py; t3 X 0.0625 py G 0.0312 py
+      in : supp: marker y_pitch 0.0002 (N 2000) [verified] t1 X 0.375 py G 0.0459 py; t2 X 0.625 py G 0.0771 py; t3 X 0.875 py G 0.108 py
+      in : supp: marker y_pitch 0.0003 (N 2000) [verified] t1 X 0.766 py G 0.0469 py; t2 X 1.27 py G 0.0391 py; t3 X 1.77 py G 0.0365 py
+      in : supp: marker y_pitch 0.0005 (N 2000) [verified] t1 X 1.48 py G 0.0469 py; t2 X 2.48 py G 0.0781 py; t3 X 3.48 py G 0.109 py
+      in : supp: marker y_pitch 0.03 (N 2000) [verified] t1 X 75.7 py G 0.0469 py; t2 X 140 py G 0.0781 py; t3 X 204 py G 0.109 py
+      out: line misaligned (N 400) t1 A X 0.0531 x G 0.0208; t2 A X 0.0534 x G 0.0208; t3 A X 0.0535 z G 0.0234
+      out: line misaligned (N 2000) t1 A X 0.0701 x G 0.0208; t2 A X 0.0443 px G 0.0227; t3 A X 0.0625 z G 0.026
+
+== translations of 1 cm (x + dx - dx), the elliptic strong beam at x_offset 1 cm included
+   guard: the misalignment's translation |dx|, |dy|; today's _ROUNDING_EDGE_TRANSLATION = 1e-4 m, _TRANSLATION_MAX = 1e-2 m (misalignment.jl:276, 284)
+   todo: rounding_policy.md item 5 (x + dx - dx)
+   Float64: B | inside 22: elliptic strong beam at x_offset 1 cm; elliptic strong beam at x_offset 1 cm; marker at x_offset 1 cm; marker at x_offset 1 cm; multipole at y_offset 1 cm; multipole at y_offset 1 cm; octupole at x and y offsets 1 cm (R1-8); octupole at x and y offsets 1 cm (R1-8); pitched sextupole at x_offset 1 cm; pitched sextupole at x_offset 1 cm; quadrupole with fringes at x and y offsets 1 cm; quadrupole with fringes at x and y offsets 1 cm; sextupole at x_offset 1 cm (R1-8); sextupole at x_offset 1 cm (R1-8); sextupole translated beyond the 0.01 m edge; sextupole translated beyond the 0.01 m edge; supp: octupole x and y offsets 0.0003 (the R1-8 octupole); supp: octupole x and y offsets 0.001 (the R1-8 octupole); supp: octupole x and y offsets 0.003 (the R1-8 octupole); supp: sextupole x_offset 0.0003 (the R1-8 sextupole); supp: sextupole x_offset 0.001 (the R1-8 sextupole); supp: sextupole x_offset 0.003 (the R1-8 sextupole)
+      bounds coordinates ['x', 'y'] (X fails on ['x', 'y'], G on -); worst d 639.1, worst cc 256 ulps -> exact_bound 4096, cpu_cuda_bound None; per turn (d, cc): t1 (518.3, 256), t2 (513.4, 128), t3 (639.1, 128)
+      witness: octupole at x and y offsets 1 cm (R1-8) (N 2000) t=3 cpu y 639.1 ulps, envX 1.06, C_A(P) 64 (9.45 of C_A(P) max(envX,1)); envX at most 1.35
+      in : elliptic strong beam at x_offset 1 cm (N 400) [verified] t1 X 2.83 x G 0.0156 px; t2 X 2.76 x G 0.0312 px; t3 X 2.7 x G 0.0469 px
+      in : elliptic strong beam at x_offset 1 cm (N 2000) [verified] t1 X 2.83 x G 0.0156 px; t2 X 2.76 x G 0.0312 px; t3 X 2.74 x G 0.0312 px
+      in : marker at x_offset 1 cm (N 400) [verified] t1 X 1 x G 0 None; t2 X 1 x G 0 None; t3 X 1 x G 0 None
+      in : marker at x_offset 1 cm (N 2000) [verified] t1 X 1 x G 0 None; t2 X 1 x G 0 None; t3 X 1 x G 0 None
+      in : multipole at y_offset 1 cm (N 400) [verified] t1 X 1.1 y G 0.0312 y; t2 X 0.398 y G 0.0625 y; t3 X 0.304 y G 0.0781 px
+      in : multipole at y_offset 1 cm (N 2000) [verified] t1 X 1.1 y G 0.0312 y; t2 X 0.495 y G 0.0312 x; t3 X 0.329 y G 0.0469 py
+      in : octupole at x and y offsets 1 cm (R1-8) (N 400) [verified] t1 X 4.47 x G 0.0208 px; t2 X 7.57 y G 0.0208 px; t3 X 9.32 y G 0.0234 py
+      in : octupole at x and y offsets 1 cm (R1-8) (N 2000) [verified] t1 X 4.57 x G 0.0312 py; t2 X 7.73 y G 0.0234 px; t3 X 9.45 y G 0.0187 py
+      in : pitched sextupole at x_offset 1 cm (N 400) [verified] t1 X 7.42 x G 0.0625 x; t2 X 6.78 x G 0.0625 x; t3 X 8.19 x G 0.0664 px
+      in : pitched sextupole at x_offset 1 cm (N 2000) [verified] t1 X 7.61 x G 0.0625 x; t2 X 6.78 x G 0.0625 x; t3 X 8.78 x G 0.0443 px
+      in : quadrupole with fringes at x and y offsets 1 cm (N 400) [verified] t1 X 0.86 x G 0.0625 x; t2 X 0.345 y G 0.0938 y; t3 X 0.289 y G 0.125 px
+      in : quadrupole with fringes at x and y offsets 1 cm (N 2000) [verified] t1 X 1.09 y G 0.0938 x; t2 X 0.415 y G 0.0781 px; t3 X 0.311 y G 0.141 x
+      in : sextupole at x_offset 1 cm (R1-8) (N 400) [verified] t1 X 3.36 x G 0.0312 px; t2 X 3.25 x G 0.0208 px; t3 X 4.54 x G 0.0156 px
+      in : sextupole at x_offset 1 cm (R1-8) (N 2000) [verified] t1 X 4.2 x G 0.0208 px; t2 X 3.53 x G 0.0208 px; t3 X 4.54 x G 0.0156 px
+      in : sextupole translated beyond the 0.01 m edge (N 400) [verified] t1 X 3.74 x G 0.025 px; t2 X 3.43 x G 0.0208 px; t3 X 4.65 x G 0.0312 x
+      in : sextupole translated beyond the 0.01 m edge (N 2000) [verified] t1 X 4.11 x G 0.0208 px; t2 X 3.43 x G 0.0208 px; t3 X 4.65 x G 0.0625 x
+      in : supp: octupole x and y offsets 0.0003 (the R1-8 octupole) (N 2000) [verified] t1 X 0.134 y G 0 None; t2 X 0.215 y G 0.0156 py; t3 X 0.282 x G 0.0156 py
+      in : supp: octupole x and y offsets 0.001 (the R1-8 octupole) (N 2000) [verified] t1 X 0.516 x G 0.00391 px; t2 X 0.827 y G 0.00391 px; t3 X 0.997 y G 0.00391 px
+      in : supp: octupole x and y offsets 0.003 (the R1-8 octupole) (N 2000) [verified] t1 X 1.12 y G 0.0156 px; t2 X 1.73 x G 0.0156 px; t3 X 2.16 x G 0.0312 py
+      in : supp: sextupole x_offset 0.0003 (the R1-8 sextupole) (N 2000) [verified] t1 X 0.131 x G 0.0156 px; t2 X 0.185 x G 0.0156 px; t3 X 0.201 x G 0.0156 px
+      in : supp: sextupole x_offset 0.001 (the R1-8 sextupole) (N 2000) [verified] t1 X 0.474 x G 0.0156 px; t2 X 0.803 x G 0.0208 px; t3 X 0.979 x G 0.0208 px
+      in : supp: sextupole x_offset 0.003 (the R1-8 sextupole) (N 2000) [verified] t1 X 1.05 x G 0.0208 px; t2 X 1.51 x G 0.0312 x; t3 X 1.7 x G 0.0312 x
+      out: octupole translated at the 0.0001 m edge (N 400) t1 A X 0.0632 y G 0; t2 A X 0.0887 x G 0; t3 A X 0.11 y G 0
+      out: octupole translated at the 0.0001 m edge (N 2000) t1 A X 0.0651 x G 0; t2 A X 0.105 x G 0; t3 A X 0.133 y G 0
+      out: sextupole translated at the 0.0001 m edge (N 400) t1 A X 0.0568 x G 0; t2 A X 0.089 x G 0; t3 A X 0.107 x G 0
+      out: sextupole translated at the 0.0001 m edge (N 2000) t1 A X 0.0688 y G 0; t2 A X 0.0947 x G 6.1e-05; t3 A X 0.119 x G 6.1e-05
+      out: sextupole translated beyond the 0.0001 m edge (N 400) t1 A X 0.0695 x G 0; t2 A X 0.0786 x G 0; t3 A X 0.0985 x G 0
+      out: sextupole translated beyond the 0.0001 m edge (N 2000) t1 A X 0.0695 x G 0; t2 A X 0.0987 x G 0; t3 A X 0.122 x G 0.00195
+   Float32: B | inside 22: elliptic strong beam at x_offset 1 cm; elliptic strong beam at x_offset 1 cm; marker at x_offset 1 cm; marker at x_offset 1 cm; multipole at y_offset 1 cm; multipole at y_offset 1 cm; octupole at x and y offsets 1 cm (R1-8); octupole at x and y offsets 1 cm (R1-8); pitched sextupole at x_offset 1 cm; pitched sextupole at x_offset 1 cm; quadrupole with fringes at x and y offsets 1 cm; quadrupole with fringes at x and y offsets 1 cm; sextupole at x_offset 1 cm (R1-8); sextupole at x_offset 1 cm (R1-8); sextupole translated beyond the 0.01 m edge; sextupole translated beyond the 0.01 m edge; supp: octupole x and y offsets 0.0003 (the R1-8 octupole); supp: octupole x and y offsets 0.001 (the R1-8 octupole); supp: octupole x and y offsets 0.003 (the R1-8 octupole); supp: sextupole x_offset 0.0003 (the R1-8 sextupole); supp: sextupole x_offset 0.001 (the R1-8 sextupole); supp: sextupole x_offset 0.003 (the R1-8 sextupole)
+      bounds coordinates ['x', 'y'] (X fails on ['x', 'y'], G on -); worst d 761.2, worst cc 256 ulps -> exact_bound 4096, cpu_cuda_bound None; per turn (d, cc): t1 (381.4, 256), t2 (540.2, 128), t3 (761.2, 128)
+      witness: octupole at x and y offsets 1 cm (R1-8) (N 2000) t=3 cpu x 761.2 ulps, envX 1.11, C_A(P) 64 (10.7 of C_A(P) max(envX,1)); envX at most 1.35
+      in : elliptic strong beam at x_offset 1 cm (N 400) [verified] t1 X 2.74 x G 0.0156 px; t2 X 2.73 x G 0.0312 px; t3 X 2.56 x G 0.0469 px
+      in : elliptic strong beam at x_offset 1 cm (N 2000) [verified] t1 X 2.87 x G 0.0156 px; t2 X 2.89 x G 0.0312 px; t3 X 2.71 x G 0.0375 px
+      in : marker at x_offset 1 cm (N 400) [verified] t1 X 1 x G 0 None; t2 X 1 x G 0 None; t3 X 1 x G 0 None
+      in : marker at x_offset 1 cm (N 2000) [verified] t1 X 1 x G 0 None; t2 X 1 x G 0 None; t3 X 1 x G 0 None
+      in : multipole at y_offset 1 cm (N 400) [verified] t1 X 1.06 y G 0.0312 y; t2 X 0.464 y G 0.0312 x; t3 X 0.351 y G 0.0312 y
+      in : multipole at y_offset 1 cm (N 2000) [verified] t1 X 1.14 y G 0.0312 x; t2 X 0.464 y G 0.0312 x; t3 X 0.351 y G 0.0312 y
+      in : octupole at x and y offsets 1 cm (R1-8) (N 400) [verified] t1 X 4.66 y G 0.0312 px; t2 X 7.99 y G 0.0312 px; t3 X 10.6 y G 0.0156 px
+      in : octupole at x and y offsets 1 cm (R1-8) (N 2000) [verified] t1 X 4.66 y G 0.0312 py; t2 X 7.99 y G 0.0208 py; t3 X 10.7 x G 0.0234 py
+      in : pitched sextupole at x_offset 1 cm (N 400) [verified] t1 X 5.47 x G 0.0762 px; t2 X 4.82 x G 0.0625 x; t3 X 5.97 x G 0.0625 x
+      in : pitched sextupole at x_offset 1 cm (N 2000) [verified] t1 X 5.6 x G 0.0781 px; t2 X 4.82 x G 0.0547 px; t3 X 6.11 x G 0.0469 px
+      in : quadrupole with fringes at x and y offsets 1 cm (N 400) [verified] t1 X 0.992 y G 0.125 y; t2 X 0.368 y G 0.188 y; t3 X 0.367 y G 0.281 py
+      in : quadrupole with fringes at x and y offsets 1 cm (N 2000) [verified] t1 X 0.992 y G 0.125 y; t2 X 0.416 y G 0.125 y; t3 X 0.367 y G 0.219 y
+      in : sextupole at x_offset 1 cm (R1-8) (N 400) [verified] t1 X 3.71 x G 0.0156 px; t2 X 3.36 x G 0.0312 x; t3 X 4.03 x G 0.0312 x
+      in : sextupole at x_offset 1 cm (R1-8) (N 2000) [verified] t1 X 4.44 x G 0.0156 px; t2 X 3.73 x G 0.0312 x; t3 X 4.42 x G 0.0312 x
+      in : sextupole translated beyond the 0.01 m edge (N 400) [verified] t1 X 3.67 x G 0.0208 px; t2 X 3.28 x G 0.0208 px; t3 X 4.21 x G 0.0312 px
+      in : sextupole translated beyond the 0.01 m edge (N 2000) [verified] t1 X 4.48 x G 0.0208 px; t2 X 3.28 x G 0.0312 x; t3 X 4.42 x G 0.0312 px
+      in : supp: octupole x and y offsets 0.0003 (the R1-8 octupole) (N 2000) [verified] t1 X 0.14 y G 0 None; t2 X 0.232 y G 0 None; t3 X 0.31 y G 0 None
+      in : supp: octupole x and y offsets 0.001 (the R1-8 octupole) (N 2000) [verified] t1 X 0.445 y G 3.05e-05 py; t2 X 0.545 y G 0.000488 py; t3 X 0.668 x G 0.0156 py
+      in : supp: octupole x and y offsets 0.003 (the R1-8 octupole) (N 2000) [verified] t1 X 1.17 y G 0.0156 py; t2 X 2.05 y G 0.0156 px; t3 X 2.93 y G 0.0156 px
+      in : supp: sextupole x_offset 0.0003 (the R1-8 sextupole) (N 2000) [verified] t1 X 0.129 x G 0.0156 px; t2 X 0.228 x G 0.0156 px; t3 X 0.291 x G 0.0156 px
+      in : supp: sextupole x_offset 0.001 (the R1-8 sextupole) (N 2000) [verified] t1 X 0.496 x G 0.0156 px; t2 X 0.829 x G 0.0156 px; t3 X 1.03 x G 0.0104 px
+      in : supp: sextupole x_offset 0.003 (the R1-8 sextupole) (N 2000) [verified] t1 X 1.09 x G 0.0208 px; t2 X 1.63 x G 0.0312 px; t3 X 1.79 x G 0.0208 px
+      out: octupole translated at the 0.0001 m edge (N 400) t1 A X 0.0757 y G 0; t2 A X 0.131 y G 0; t3 A X 0.183 y G 0
+      out: octupole translated at the 0.0001 m edge (N 2000) t1 A X 0.0757 y G 0; t2 A X 0.131 y G 0; t3 A X 0.183 y G 0
+      out: sextupole translated at the 0.0001 m edge (N 400) t1 A X 0.0607 y G 0; t2 A X 0.0783 y G 0; t3 A X 0.108 y G 0
+      out: sextupole translated at the 0.0001 m edge (N 2000) t1 A X 0.0713 x G 0; t2 A X 0.11 y G 0; t3 A X 0.159 y G 0.00391
+      out: sextupole translated beyond the 0.0001 m edge (N 400) t1 A X 0.066 x G 0; t2 A X 0.105 x G 3.05e-05; t3 A X 0.119 x G 3.05e-05
+      out: sextupole translated beyond the 0.0001 m edge (N 2000) t1 A X 0.0662 x G 0; t2 A X 0.105 x G 1.53e-05; t3 A X 0.132 x G 1.53e-05
+
+== the solenoid at pi per step
+   guard: the solenoid's body-step rotation (ks d / 2); today's _ROUNDING_EDGE_SOLENOID_STEP = 3.14 (solenoid.jl:443)
+   todo: the solenoid's step cancellation
+   Float64: B | inside 4: solenoid at the 3.14 rad per step edge; solenoid at the 3.14 rad per step edge; solenoid beyond the 3.14 rad per step edge; solenoid beyond the 3.14 rad per step edge
+      bounds coordinates ['px', 'py'] (X fails on ['px', 'py'], G on -); worst d 226.3, worst cc 170 ulps -> exact_bound 1024, cpu_cuda_bound None; per turn (d, cc): t1 (102.8, 104.5), t2 (143.8, 154.2), t3 (226.3, 170)
+      witness: solenoid at the 3.14 rad per step edge (N 400) t=3 cpu py 226.3 ulps, envX 1.14, C_A(P) 64 (3.1 of C_A(P) max(envX,1)); envX at most 1.14
+      in : solenoid at the 3.14 rad per step edge (N 400) [verified] t1 X 1.54 py G 0.156 x; t2 X 1.92 py G 0.167 x; t3 X 3.1 py G 0.172 x
+      in : solenoid at the 3.14 rad per step edge (N 2000) [verified] t1 X 0.803 py G 0.109 y; t2 X 1.3 px G 0.188 x; t3 X 1.84 px G 0.266 x
+      in : solenoid beyond the 3.14 rad per step edge (N 400) [verified] t1 X 1.14 py G 0.112 px; t2 X 2.06 py G 0.172 x; t3 X 2.86 py G 0.211 x
+      in : solenoid beyond the 3.14 rad per step edge (N 2000) [verified] t1 X 0.76 px G 0.112 px; t2 X 1.33 px G 0.188 x; t3 X 1.82 py G 0.234 x
+      out: new example: solenoid (N 400) t1 A X 0.0369 py G 0.0312; t2 A X 0.0568 py G 0.0469; t3 A X 0.0796 py G 0.0469
+      out: new example: solenoid (N 2000) t1 A X 0.0376 py G 0.0312; t2 A X 0.0834 py G 0.0469; t3 A X 0.0991 py G 0.0625
+      out: solenoid (N 400) t1 A X 0.0338 py G 0.0273; t2 A X 0.0454 py G 0.0278; t3 A X 0.0674 py G 0.0469
+      out: solenoid (N 2000) t1 A X 0.0439 py G 0.0273; t2 A X 0.0488 py G 0.0375; t3 A X 0.068 py G 0.0694
+   Float32: B | inside 4: solenoid at the 3.14 rad per step edge; solenoid at the 3.14 rad per step edge; solenoid beyond the 3.14 rad per step edge; solenoid beyond the 3.14 rad per step edge
+      bounds coordinates ['px', 'py'] (X fails on ['px', 'py'], G on -); worst d 175.2, worst cc 35.12 ulps -> exact_bound 1024, cpu_cuda_bound None; per turn (d, cc): t1 (58.41, 24), t2 (122.4, 26.5), t3 (175.2, 35.12)
+      witness: solenoid beyond the 3.14 rad per step edge (N 400) t=3 cpu py 175.2 ulps, envX 1.14, C_A(P) 64 (2.4 of C_A(P) max(envX,1)); envX at most 1.14
+      in : solenoid at the 3.14 rad per step edge (N 400) [verified] t1 X 0.861 py G 0.026 px; t2 X 1.49 py G 0.0185 px; t3 X 2.06 py G 0.0133 px
+      in : solenoid at the 3.14 rad per step edge (N 2000) [verified] t1 X 0.523 px G 0.0195 px; t2 X 0.945 px G 0.0122 px; t3 X 1.29 px G 0.00906 px
+      in : solenoid beyond the 3.14 rad per step edge (N 400) [verified] t1 X 0.872 py G 0.0281 px; t2 X 1.75 py G 0.0156 py; t3 X 2.4 py G 0.0128 px
+      in : solenoid beyond the 3.14 rad per step edge (N 2000) [verified] t1 X 0.562 py G 0.0186 px; t2 X 1.01 py G 0.0121 px; t3 X 1.42 py G 0.0114 px
+      out: new example: solenoid (N 400) t1 A X 0.0256 py G 0.0156; t2 A X 0.0389 py G 0.0312; t3 A X 0.0506 px G 0.0312
+      out: new example: solenoid (N 2000) t1 A X 0.0347 py G 0.0312; t2 A X 0.0536 py G 0.0312; t3 A X 0.0708 py G 0.0312
+      out: solenoid (N 400) t1 A X 0.0345 px G 0.0312; t2 A X 0.0425 py G 0.0491; t3 A X 0.0623 py G 0.0417
+      out: solenoid (N 2000) t1 A X 0.041 py G 0.0312; t2 A X 0.0595 py G 0.0382; t3 A X 0.0662 py G 0.0391
+
+== damping inside dispersion maps (the radiation element)
+   guard: the radiation map's damping with dispersion (today's coupled dispersive class)
+   todo: the radiation element's coupled dispersive class
+   Float64: B | inside 2: radiation damping in maps; radiation damping in maps
+      bounds coordinates ['py'] (X fails on ['py'], G on -); worst d 215.9, worst cc 78 ulps -> exact_bound 1024, cpu_cuda_bound None; per turn (d, cc): t1 (121.9, 67), t2 (208.6, 67.75), t3 (215.9, 78)
+      witness: radiation damping in maps (N 2000) t=3 cpu py 139.7 ulps, envX 1.43, C_A(P) 64 (1.52 of C_A(P) max(envX,1)); envX at most 2.86
+      in : radiation damping in maps (N 400) [verified] t1 X 1.14 py G 0.026 px; t2 X 1.42 py G 0.0273 y; t3 X 1.18 py G 0.0264 px
+      in : radiation damping in maps (N 2000) [verified] t1 X 1.14 py G 0.0264 px; t2 X 1.42 py G 0.0254 py; t3 X 1.52 py G 0.0312 y
+      out: lumped_radiation (N 400) t1 A X 0.0118 py G 0; t2 A X 0.021 py G 0; t3 A X 0.0295 py G 0
+      out: lumped_radiation (N 2000) t1 A X 0.0119 py G 0; t2 A X 0.0225 py G 0; t3 A X 0.0327 py G 0
+   Float32: B | inside 2: radiation damping in maps; radiation damping in maps
+      bounds coordinates ['py'] (X fails on ['py'], G on -); worst d 218.7, worst cc 67 ulps -> exact_bound 1024, cpu_cuda_bound None; per turn (d, cc): t1 (122.5, 48), t2 (170.5, 65.25), t3 (218.7, 67)
+      witness: radiation damping in maps (N 2000) t=3 cpu py 126.2 ulps, envX 1.43, C_A(P) 64 (1.37 of C_A(P) max(envX,1)); envX at most 2.86
+      in : radiation damping in maps (N 400) [verified] t1 X 1.14 py G 0.0234 y; t2 X 1.16 py G 0.0247 px; t3 X 1.19 py G 0.0273 y
+      in : radiation damping in maps (N 2000) [verified] t1 X 1.13 py G 0.0266 px; t2 X 1.36 py G 0.0256 py; t3 X 1.37 py G 0.0264 py
+      out: lumped_radiation (N 400) t1 A X 0.0103 py G 0; t2 A X 0.0195 py G 0; t3 A X 0.0277 py G 0
+      out: lumped_radiation (N 2000) t1 A X 0.0104 py G 0; t2 A X 0.0195 py G 0; t3 A X 0.0289 x G 0
+
+== a faced bend tilted 0.3 rad (_rot_xz), Float32
+   guard: the faces' tilt rotation (_rot_xz) radicand
+   todo: -
+   Float64: A | inside 2: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand); backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1
+      in : backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) (N 400) [verified] t1 X 0.154 x G 0.156 y; t2 X 0.169 px G 0.156 x; t3 X 0.257 px G 0.109 px
+      in : backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) (N 2000) [verified] t1 X 0.159 x G 0.109 x; t2 X 0.169 px G 0.125 y; t3 X 0.271 px G 0.109 px
+      out: backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand) (N 400) t1 A X 0.0588 x G 0.0234; t2 A X 0.102 x G 0.0234; t3 A X 0.112 x G 0.0273
+      out: backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand) (N 2000) t1 A X 0.0705 x G 0.0312; t2 A X 0.102 x G 0.0234; t3 A X 0.112 x G 0.0281
+   Float32: B | inside 2: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand); backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)
+      bounds coordinates ['z'] (X fails on ['z'], G on -); worst d 132.9, worst cc 3 ulps -> exact_bound 1024, cpu_cuda_bound None; per turn (d, cc): t1 (67.27, 2), t2 (132.9, 3), t3 (101.2, 2)
+      witness: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) (N 2000) t=2 gpu z 132.9 ulps, envX 1, C_A(P) 64 (2.07 of C_A(P) max(envX,1)); envX at most 1
+      in : backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) (N 400) [verified] t1 X 1.03 z G 0.125 y; t2 X 2.07 z G 0.0938 px; t3 X 1.57 z G 0.109 x
+      in : backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) (N 2000) [verified] t1 X 1.05 z G 0.0938 px; t2 X 2.07 z G 0.0833 x; t3 X 1.58 z G 0.0938 x
+      out: backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand) (N 400) t1 A X 0.039 x G 0.0195; t2 A X 0.0564 x G 0.0234; t3 A X 0.0665 x G 0.025
+      out: backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand) (N 2000) t1 A X 0.0502 x G 0.0312; t2 A X 0.0745 x G 0.0219; t3 A X 0.0723 x G 0.0208
+
+== the lens compositions R1-1, R1-7 (the metric's witnesses)
+   guard: -
+   todo: -
+   Float64: A | inside 4: thin lens -100 with skew, then an exact +100 lens (R1-7); thin lens -100 with skew, then an exact +100 lens (R1-7); thin lens k1l 100 then a 1 cm drift (R1-1); thin lens k1l 100 then a 1 cm drift (R1-1)
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1.25
+      in : thin lens -100 with skew, then an exact +100 lens (R1-7) (N 400) [verified] t1 X 0.0193 px G 0.0312 px; t2 X 0.0333 px G 0.0625 px; t3 X 0.0479 px G 0.0938 px
+      in : thin lens -100 with skew, then an exact +100 lens (R1-7) (N 2000) [verified] t1 X 0.0217 px G 0.0312 px; t2 X 0.0358 px G 0.0625 py; t3 X 0.0498 px G 0.0625 py
+      in : thin lens k1l 100 then a 1 cm drift (R1-1) (N 400) [verified] t1 X 0.0371 x G 0.0625 x; t2 X 0.0393 x G 0.0312 x; t3 X 0.0478 px G 0.0312 px
+      in : thin lens k1l 100 then a 1 cm drift (R1-1) (N 2000) [verified] t1 X 0.0513 x G 0.0312 x; t2 X 0.0484 x G 0.0312 x; t3 X 0.0557 px G 0.0312 px
+   Float32: A | inside 4: thin lens -100 with skew, then an exact +100 lens (R1-7); thin lens -100 with skew, then an exact +100 lens (R1-7); thin lens k1l 100 then a 1 cm drift (R1-1); thin lens k1l 100 then a 1 cm drift (R1-1)
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1.25
+      in : thin lens -100 with skew, then an exact +100 lens (R1-7) (N 400) [verified] t1 X 0.0188 px G 0.0312 px; t2 X 0.0316 px G 0.0625 px; t3 X 0.0443 px G 0.0938 px
+      in : thin lens -100 with skew, then an exact +100 lens (R1-7) (N 2000) [verified] t1 X 0.0215 py G 0.0312 px; t2 X 0.0356 py G 0.0312 px; t3 X 0.0497 py G 0.0312 px
+      in : thin lens k1l 100 then a 1 cm drift (R1-1) (N 400) [verified] t1 X 0.0446 x G 0.0312 x; t2 X 0.0416 x G 0.0312 x; t3 X 0.0425 px G 0.0312 py
+      in : thin lens k1l 100 then a 1 cm drift (R1-1) (N 2000) [verified] t1 X 0.0446 x G 0.0312 x; t2 X 0.0554 x G 0.0312 py; t3 X 0.0545 x G 0.0208 px
+
+== the Float32 drift-kick dipole alone off h (section 6.4)
+   guard: the kick dipole's mismatch |h - K0| / |h| on a pure dipole
+   todo: question 9
+   Float64: A | inside 4: added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h; added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h; added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h; added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1.38
+      in : added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h (N 400) [verified] t1 X 0.14 x G 0.125 x; t2 X 0.177 z G 0.0875 x; t3 X 0.239 x G 0.0972 px
+      in : added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h (N 2000) [verified] t1 X 0.128 x G 0.125 x; t2 X 0.252 x G 0.0938 x; t3 X 0.3 x G 0.0813 x
+      in : added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h (N 400) [verified] t1 X 0.0999 x G 0.0938 x; t2 X 0.196 px G 0.0833 px; t3 X 0.272 x G 0.133 x
+      in : added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h (N 2000) [verified] t1 X 0.127 x G 0.0938 x; t2 X 0.212 px G 0.0781 x; t3 X 0.322 x G 0.133 x
+      out: added: dk pure dipole o2 angle 0.01 nst 8 (N 400) t1 A X 0.156 x G 0.104; t2 A X 0.192 x G 0.104; t3 A X 0.281 x G 0.146
+      out: added: dk pure dipole o2 angle 0.01 nst 8 (N 2000) t1 A X 0.131 x G 0.156; t2 A X 0.218 x G 0.12; t3 A X 0.274 x G 0.125
+      out: added: dk pure dipole o4 angle 0.01 nst 6 (N 400) t1 A X 0.214 x G 0.0938; t2 A X 0.252 x G 0.135; t3 A X 0.33 x G 0.156
+      out: added: dk pure dipole o4 angle 0.01 nst 6 (N 2000) t1 A X 0.136 x G 0.0813; t2 A X 0.252 x G 0.0813; t3 A X 0.313 x G 0.125
+   Float32: A | inside 4: added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h; added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h; added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h; added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1.38
+      in : added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h (N 400) [verified] t1 X 0.177 x G 0.177 x; t2 X 0.211 x G 0.266 x; t3 X 0.345 x G 0.203 x
+      in : added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h (N 2000) [verified] t1 X 0.13 x G 0.195 x; t2 X 0.267 x G 0.208 x; t3 X 0.356 x G 0.175 x
+      in : added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h (N 400) [verified] t1 X 0.22 x G 0.109 px; t2 X 0.452 x G 0.219 x; t3 X 0.748 x G 0.25 x
+      in : added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h (N 2000) [verified] t1 X 0.27 x G 0.165 x; t2 X 0.574 x G 0.258 x; t3 X 0.94 x G 0.331 x
+      out: added: dk pure dipole o2 angle 0.01 nst 8 (N 400) t1 A X 0.174 x G 0.119; t2 A X 0.234 z G 0.214; t3 A X 0.369 x G 0.246
+      out: added: dk pure dipole o2 angle 0.01 nst 8 (N 2000) t1 A X 0.157 z G 0.181; t2 A X 0.309 x G 0.286; t3 A X 0.479 x G 0.324
+      out: added: dk pure dipole o4 angle 0.01 nst 6 (N 400) t1 A X 0.294 x G 0.164; t2 A X 0.409 x G 0.24; t3 A X 0.614 x G 0.375
+      out: added: dk pure dipole o4 angle 0.01 nst 6 (N 2000) t1 A X 0.287 x G 0.273; t2 A X 0.576 x G 0.246; t3 A X 0.859 x G 0.245
+
+== the strong beams near round and on the device, Float64 (both causes; per-arm readings in u0_perarm.py)
+   guard: the kernel's own eta (near round: proposed 0.2); the device's algorithm at every eta where w(z) is evaluated
+   todo: the near-round cancellation (question 13); the device algorithm (U3)
+   Float64: B | inside 58: a round strong beam between drifts (cuda.jl sub-line); a round strong beam between drifts (cuda.jl sub-line); added: strong beam elliptic 60 x 20 um (eta 0.8); added: strong beam elliptic 60 x 20 um (eta 0.8); added: strong beam flat 200 x 3 um; added: strong beam flat 200 x 3 um; added: strong beam near round, eta 0.005; added: strong beam near round, eta 0.005; added: strong beam near round, eta 0.02; added: strong beam near round, eta 0.02; added: strong beam near round, eta 0.05; added: strong beam near round, eta 0.05; added: strong beam near round, eta 0.1; added: strong beam near round, eta 0.1; added: strong beam near round, eta 0.2; added: strong beam near round, eta 0.2; an elliptic strong beam between drifts, misaligned (cuda.jl sub-line); an elliptic strong beam between drifts, misaligned (cuda.jl sub-line); elliptic strong beam at x_offset 1 cm; elliptic strong beam at x_offset 1 cm; new example: gaussian_strong_beam; new example: gaussian_strong_beam; new example: thin_strong_beam; new example: thin_strong_beam; strong beam elliptic; strong beam elliptic; strong beam elliptic chromatic; strong beam elliptic chromatic; strong beam elliptic exact; strong beam elliptic exact; strong beam near round at the 0.01 eta edge; strong beam near round at the 0.01 eta edge; strong beam near round beyond the 0.01 eta edge; strong beam near round beyond the 0.01 eta edge; strong beam near round, eta 0.001; strong beam near round, eta 0.001; strong beam near round, eta 0.002; strong beam near round, eta 0.002; strong beam near round, eta 0.002, chromatic drift; strong beam near round, eta 0.002, chromatic drift; strong beam near round, eta 0.002, exact drift; strong beam near round, eta 0.002, exact drift; strong beam near round, eta 3e-4 (the series blend); strong beam near round, eta 3e-4 (the series blend); strong beam near round, eta 5e-4; strong beam near round, eta 5e-4; strong beam round at IP, 3 slices (F-118); strong beam round at IP, 3 slices (F-118); strong beam round at IP, alpha (F-118); strong beam round at IP, alpha (F-118); strong beam round at IP, beta (F-118); strong beam round at IP, beta (F-118); strong beam round at IP, x-py (F-118); strong beam round at IP, x-py (F-118); the backend-consistency script's composed line; the backend-consistency script's composed line; two strong beams in one misaligned line (cuda.jl attribution); two strong beams in one misaligned line (cuda.jl attribution)
+      bounds coordinates ['px', 'py', 'x', 'y'] (X fails on ['px', 'py', 'x', 'y'], G on ['px', 'py', 'x', 'y']); worst d 1345, worst cc 1332 ulps -> exact_bound 8192, cpu_cuda_bound 8192; per turn (d, cc): t1 (686.2, 667), t2 (1039, 1030), t3 (1345, 1332)
+      witness: two strong beams in one misaligned line (cuda.jl attribution) (N 2000) t=3 gpu y 1100 ulps, envX 0.98, C_A(P) 64 (17.2 of C_A(P) max(envX,1)); envX at most 3.9
+      in : a round strong beam between drifts (cuda.jl sub-line) (N 400) [verified] t1 X 0.0353 px G 0.026 py; t2 X 0.0302 y G 0.0312 x; t3 X 0.0438 z G 0.0234 x
+      in : a round strong beam between drifts (cuda.jl sub-line) (N 2000) [verified] t1 X 0.0333 px G 0.0312 px; t2 X 0.0364 x G 0.025 x; t3 X 0.0438 z G 0.0234 y
+      in : added: strong beam elliptic 60 x 20 um (eta 0.8) (N 400) [verified] t1 X 6.38 px G 2.77 px; t2 X 6.71 px G 2.77 px; t3 X 7.41 py G 2.77 px
+      in : added: strong beam elliptic 60 x 20 um (eta 0.8) (N 2000) [verified] t1 X 6.44 px G 2.77 px; t2 X 6.76 px G 2.77 px; t3 X 7.52 py G 2.77 px
+      in : added: strong beam flat 200 x 3 um (N 400) [verified] t1 X 4.87 px G 2.24 px; t2 X 5.95 px G 2.24 px; t3 X 6.42 px G 2.24 px
+      in : added: strong beam flat 200 x 3 um (N 2000) [verified] t1 X 4.79 px G 1.93 px; t2 X 5.83 px G 1.93 px; t3 X 6.28 px G 2.02 px
+      in : added: strong beam near round, eta 0.005 (N 400) [verified] t1 X 5.69 py G 0.0885 py; t2 X 5.93 px G 0.0889 py; t3 X 6.55 px G 0.089 py
+      in : added: strong beam near round, eta 0.005 (N 2000) [verified] t1 X 7.1 px G 0.0885 py; t2 X 7.61 px G 0.0889 py; t3 X 8.4 px G 0.089 py
+      in : added: strong beam near round, eta 0.02 (N 400) [verified] t1 X 7.73 px G 0.3 px; t2 X 8.19 px G 0.299 px; t3 X 9.17 px G 0.299 px
+      in : added: strong beam near round, eta 0.02 (N 2000) [verified] t1 X 7.73 px G 0.299 px; t2 X 8.19 px G 0.299 px; t3 X 9.17 px G 0.299 px
+      in : added: strong beam near round, eta 0.05 (N 400) [verified] t1 X 5.93 px G 0.499 px; t2 X 6.13 px G 0.499 px; t3 X 7.07 px G 0.499 px
+      in : added: strong beam near round, eta 0.05 (N 2000) [verified] t1 X 6.36 px G 0.461 px; t2 X 6.57 px G 0.453 px; t3 X 7.58 px G 0.459 px
+      in : added: strong beam near round, eta 0.1 (N 400) [verified] t1 X 5.37 px G 0.616 px; t2 X 5.37 px G 0.634 px; t3 X 6.51 px G 0.634 px
+      in : added: strong beam near round, eta 0.1 (N 2000) [verified] t1 X 5.63 px G 0.628 px; t2 X 5.63 px G 0.611 px; t3 X 6.84 px G 0.605 px
+      in : added: strong beam near round, eta 0.2 (N 400) [verified] t1 X 4.53 px G 0.837 px; t2 X 4.94 py G 0.837 px; t3 X 6.13 px G 0.812 px
+      in : added: strong beam near round, eta 0.2 (N 2000) [verified] t1 X 4.62 px G 0.684 px; t2 X 5.21 py G 0.684 px; t3 X 6.25 px G 0.693 px
+      in : an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) (N 400) [verified] t1 X 4.69 px G 2.7 px; t2 X 3.87 py G 1.55 py; t3 X 4.49 py G 1.83 py
+      in : an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) (N 2000) [verified] t1 X 5.11 px G 2.03 px; t2 X 3.54 px G 1.63 x; t3 X 2.52 py G 1.22 x
+      in : elliptic strong beam at x_offset 1 cm (N 400) [verified] t1 X 2.83 x G 0.0156 px; t2 X 2.76 x G 0.0312 px; t3 X 2.7 x G 0.0469 px
+      in : elliptic strong beam at x_offset 1 cm (N 2000) [verified] t1 X 2.83 x G 0.0156 px; t2 X 2.76 x G 0.0312 px; t3 X 2.74 x G 0.0312 px
+      in : new example: gaussian_strong_beam (N 400) [verified] t1 X 3.14 py G 1.67 py; t2 X 3.33 py G 2.38 px; t3 X 4.59 py G 3.17 px
+      in : new example: gaussian_strong_beam (N 2000) [verified] t1 X 1.67 py G 1.27 py; t2 X 3.34 py G 2.23 py; t3 X 3.06 px G 2.52 py
+      in : new example: thin_strong_beam (N 400) [verified] t1 X 3.05 py G 1.58 px; t2 X 3.22 py G 1.81 px; t3 X 4.46 py G 1.9 px
+      in : new example: thin_strong_beam (N 2000) [verified] t1 X 1.68 py G 1.2 px; t2 X 3.35 py G 1.6 px; t3 X 3.07 px G 1.8 px
+      in : strong beam elliptic (N 400) [verified] t1 X 4.46 px G 2.1 px; t2 X 4.89 px G 2.1 px; t3 X 5.06 px G 2.1 px
+      in : strong beam elliptic (N 2000) [verified] t1 X 4.42 px G 1.58 px; t2 X 4.84 px G 1.58 px; t3 X 5.01 px G 1.58 px
+      in : strong beam elliptic chromatic (N 400) [verified] t1 X 4.44 px G 2.08 px; t2 X 4.87 px G 2.08 px; t3 X 5.03 px G 2.08 px
+      in : strong beam elliptic chromatic (N 2000) [verified] t1 X 4.44 px G 1.58 px; t2 X 4.86 px G 1.59 px; t3 X 5.02 px G 1.58 px
+      in : strong beam elliptic exact (N 400) [verified] t1 X 4.46 px G 1.78 px; t2 X 4.89 px G 1.78 px; t3 X 5.05 px G 1.87 px
+      in : strong beam elliptic exact (N 2000) [verified] t1 X 4.42 px G 1.81 px; t2 X 4.85 px G 1.81 px; t3 X 5.01 px G 1.73 px
+      in : strong beam near round at the 0.01 eta edge (N 400) [verified] t1 X 6.41 px G 0.133 px; t2 X 6.85 px G 0.134 px; t3 X 7.6 px G 0.133 px
+      in : strong beam near round at the 0.01 eta edge (N 2000) [verified] t1 X 7.03 px G 0.137 px; t2 X 7.51 px G 0.138 px; t3 X 8.33 px G 0.138 px
+      in : strong beam near round beyond the 0.01 eta edge (N 400) [verified] t1 X 6.78 px G 0.143 px; t2 X 7.24 px G 0.143 px; t3 X 8.03 px G 0.142 px
+      in : strong beam near round beyond the 0.01 eta edge (N 2000) [verified] t1 X 7.48 px G 0.149 px; t2 X 7.99 px G 0.149 px; t3 X 8.86 px G 0.149 px
+      in : strong beam near round, eta 0.001 (N 400) [verified] t1 X 7.57 px G 0.0425 py; t2 X 8.14 px G 0.0425 py; t3 X 8.95 px G 0.0425 py
+      in : strong beam near round, eta 0.001 (N 2000) [verified] t1 X 7.64 px G 0.0285 py; t2 X 8.22 px G 0.0285 py; t3 X 9.04 px G 0.0312 pz
+      in : strong beam near round, eta 0.002 (N 400) [verified] t1 X 7.4 px G 0.0451 py; t2 X 7.95 px G 0.0451 py; t3 X 8.75 px G 0.0451 py
+      in : strong beam near round, eta 0.002 (N 2000) [verified] t1 X 7.71 px G 0.0465 py; t2 X 8.29 px G 0.0465 py; t3 X 9.13 px G 0.0466 py
+      in : strong beam near round, eta 0.002, chromatic drift (N 400) [verified] t1 X 7.59 px G 0.0594 px; t2 X 8.16 px G 0.0594 px; t3 X 8.98 px G 0.0594 px
+      in : strong beam near round, eta 0.002, chromatic drift (N 2000) [verified] t1 X 7.97 px G 0.0501 px; t2 X 8.57 px G 0.05 px; t3 X 9.44 px G 0.05 px
+      in : strong beam near round, eta 0.002, exact drift (N 400) [verified] t1 X 7.71 px G 0.0896 px; t2 X 8.29 px G 0.0896 px; t3 X 9.13 px G 0.0897 px
+      in : strong beam near round, eta 0.002, exact drift (N 2000) [verified] t1 X 7.72 px G 0.0486 py; t2 X 8.29 px G 0.0485 py; t3 X 9.13 px G 0.0484 py
+      in : strong beam near round, eta 3e-4 (the series blend) (N 400) [verified] t1 X 1.94 px G 0.0299 px; t2 X 2.09 px G 0.0299 px; t3 X 2.29 px G 0.0299 px
+      in : strong beam near round, eta 3e-4 (the series blend) (N 2000) [verified] t1 X 2.44 px G 0.0314 px; t2 X 2.62 px G 0.0314 px; t3 X 2.88 px G 0.0314 px
+      in : strong beam near round, eta 5e-4 (N 400) [verified] t1 X 7.38 py G 0.11 py; t2 X 7.38 py G 0.11 py; t3 X 8.45 py G 0.11 py
+      in : strong beam near round, eta 5e-4 (N 2000) [verified] t1 X 7.85 py G 0.0596 py; t2 X 8.24 px G 0.0596 py; t3 X 9.05 px G 0.0595 py
+      in : strong beam round at IP, 3 slices (F-118) (N 400) [verified] t1 X 2.87 py G 0.0394 px; t2 X 2.79 px G 0.0507 px; t3 X 3.04 px G 0.0683 px
+      in : strong beam round at IP, 3 slices (F-118) (N 2000) [verified] t1 X 4.23 px G 0.0362 py; t2 X 3.11 py G 0.0491 py; t3 X 3.7 py G 0.0585 px
+      in : strong beam round at IP, alpha (F-118) (N 400) [verified] t1 X 9.99 px G 0.0332 py; t2 X 10.7 px G 0.0332 py; t3 X 11.8 px G 0.0332 py
+      in : strong beam round at IP, alpha (F-118) (N 2000) [verified] t1 X 9.93 px G 0.048 py; t2 X 10.7 px G 0.048 py; t3 X 11.7 px G 0.048 py
+      in : strong beam round at IP, beta (F-118) (N 400) [verified] t1 X 0.149 py G 0.0312 pz; t2 X 0.153 py G 0.0417 pz; t3 X 0.177 py G 0.0469 pz
+      in : strong beam round at IP, beta (F-118) (N 2000) [verified] t1 X 0.23 py G 0.0224 py; t2 X 0.232 py G 0.0228 py; t3 X 0.267 py G 0.0234 pz
+      in : strong beam round at IP, x-py (F-118) (N 400) [verified] t1 X 5.41 py G 0.0316 px; t2 X 5.41 py G 0.0417 pz; t3 X 6.2 py G 0.0469 pz
+      in : strong beam round at IP, x-py (F-118) (N 2000) [verified] t1 X 7.99 py G 0.036 px; t2 X 7.99 py G 0.036 px; t3 X 9.12 py G 0.036 px
+      in : the backend-consistency script's composed line (N 400) [UNVERIFIED] t1 X 1.18 y G 0.799 y; t2 X 1.16 px G 0.727 y; t3 X 0.178 py G 0.241 py
+      in : the backend-consistency script's composed line (N 2000) [verified] t1 X 1.18 y G 0.531 py; t2 X 1.08 px G 0.518 py; t3 X 0.207 py G 0.199 py
+      in : two strong beams in one misaligned line (cuda.jl attribution) (N 400) [verified] t1 X 6.54 py G 1.68 py; t2 X 5.82 py G 2.35 py; t3 X 6.91 py G 3.1 py
+      in : two strong beams in one misaligned line (cuda.jl attribution) (N 2000) [verified] t1 X 10.4 py G 2.3 py; t2 X 16.2 py G 2.53 py; t3 X 17.2 y G 2.54 y
+      out: a round strong beam between drifts (cuda.jl sub-line) (N 400) t1 A X 0.0353 px G 0.026; t2 A X 0.0302 y G 0.0312; t3 A X 0.0438 z G 0.0234
+      out: a round strong beam between drifts (cuda.jl sub-line) (N 2000) t1 A X 0.0333 px G 0.0312; t2 A X 0.0364 x G 0.025; t3 A X 0.0438 z G 0.0234
+      out: gaussian_strong_beam (N 400) t1 A X 0.0673 px G 0.0208; t2 A X 0.0579 px G 0.0208; t3 A X 0.0713 px G 0.0273
+      out: gaussian_strong_beam (N 2000) t1 A X 0.0673 px G 0.0234; t2 A X 0.0668 px G 0.0208; t3 A X 0.0744 px G 0.0234
+      out: strong beam chromatic (N 400) t1 A X 0.0455 px G 0.0208; t2 A X 0.0459 px G 0.0312; t3 A X 0.0615 px G 0.0234
+      out: strong beam chromatic (N 2000) t1 A X 0.0507 px G 0.0312; t2 A X 0.054 px G 0.0312; t3 A X 0.0696 px G 0.0312
+      out: strong beam chromatic, 3 slices (N 400) t1 A X 0.0378 px G 0.0208; t2 A X 0.0504 z G 0.0208; t3 A X 0.0669 px G 0.0219
+      out: strong beam chromatic, 3 slices (N 2000) t1 A X 0.0506 px G 0.0208; t2 A X 0.0556 px G 0.0234; t3 A X 0.0848 px G 0.0223
+      out: strong beam exact (N 400) t1 A X 0.0498 px G 0.0156; t2 A X 0.047 px G 0.0312; t3 A X 0.059 px G 0.0312
+      out: strong beam exact (N 2000) t1 A X 0.0498 px G 0.0156; t2 A X 0.0595 px G 0.0312; t3 A X 0.081 px G 0.025
+      out: thin_strong_beam (N 400) t1 A X 0.0477 px G 0.0208; t2 A X 0.0449 px G 0.0208; t3 A X 0.0563 px G 0.0179
+      out: thin_strong_beam (N 2000) t1 A X 0.0518 px G 0.0156; t2 A X 0.0506 px G 0.0312; t3 A X 0.0728 px G 0.0312
+   Float32: B | inside 58: a round strong beam between drifts (cuda.jl sub-line); a round strong beam between drifts (cuda.jl sub-line); added: strong beam elliptic 60 x 20 um (eta 0.8); added: strong beam elliptic 60 x 20 um (eta 0.8); added: strong beam flat 200 x 3 um; added: strong beam flat 200 x 3 um; added: strong beam near round, eta 0.005; added: strong beam near round, eta 0.005; added: strong beam near round, eta 0.02; added: strong beam near round, eta 0.02; added: strong beam near round, eta 0.05; added: strong beam near round, eta 0.05; added: strong beam near round, eta 0.1; added: strong beam near round, eta 0.1; added: strong beam near round, eta 0.2; added: strong beam near round, eta 0.2; an elliptic strong beam between drifts, misaligned (cuda.jl sub-line); an elliptic strong beam between drifts, misaligned (cuda.jl sub-line); elliptic strong beam at x_offset 1 cm; elliptic strong beam at x_offset 1 cm; new example: gaussian_strong_beam; new example: gaussian_strong_beam; new example: thin_strong_beam; new example: thin_strong_beam; strong beam elliptic; strong beam elliptic; strong beam elliptic chromatic; strong beam elliptic chromatic; strong beam elliptic exact; strong beam elliptic exact; strong beam near round at the 0.01 eta edge; strong beam near round at the 0.01 eta edge; strong beam near round beyond the 0.01 eta edge; strong beam near round beyond the 0.01 eta edge; strong beam near round, eta 0.001; strong beam near round, eta 0.001; strong beam near round, eta 0.002; strong beam near round, eta 0.002; strong beam near round, eta 0.002, chromatic drift; strong beam near round, eta 0.002, chromatic drift; strong beam near round, eta 0.002, exact drift; strong beam near round, eta 0.002, exact drift; strong beam near round, eta 3e-4 (the series blend); strong beam near round, eta 3e-4 (the series blend); strong beam near round, eta 5e-4; strong beam near round, eta 5e-4; strong beam round at IP, 3 slices (F-118); strong beam round at IP, 3 slices (F-118); strong beam round at IP, alpha (F-118); strong beam round at IP, alpha (F-118); strong beam round at IP, beta (F-118); strong beam round at IP, beta (F-118); strong beam round at IP, x-py (F-118); strong beam round at IP, x-py (F-118); the backend-consistency script's composed line; the backend-consistency script's composed line; two strong beams in one misaligned line (cuda.jl attribution); two strong beams in one misaligned line (cuda.jl attribution)
+      bounds coordinates ['x'] (X fails on ['x'], G on -); worst d 185.1, worst cc 13 ulps -> exact_bound 1024, cpu_cuda_bound None; per turn (d, cc): t1 (183.6, 7), t2 (185.1, 13), t3 (173.3, 6)
+      witness: elliptic strong beam at x_offset 1 cm (N 2000) t=2 cpu x 185.1 ulps, envX 1, C_A(P) 64 (2.89 of C_A(P) max(envX,1)); envX at most 3.9
+      in : a round strong beam between drifts (cuda.jl sub-line) (N 400) [verified] t1 X 0.0342 px G 0.026 py; t2 X 0.0319 px G 0.0312 x; t3 X 0.0314 z G 0.0234 x
+      in : a round strong beam between drifts (cuda.jl sub-line) (N 2000) [verified] t1 X 0.0337 px G 0.026 py; t2 X 0.0338 x G 0.0312 x; t3 X 0.0361 z G 0.0234 x
+      in : added: strong beam elliptic 60 x 20 um (eta 0.8) (N 400) [verified] t1 X 0.102 py G 0.117 py; t2 X 0.102 py G 0.117 py; t3 X 0.154 py G 0.117 py
+      in : added: strong beam elliptic 60 x 20 um (eta 0.8) (N 2000) [verified] t1 X 0.115 py G 0.0965 py; t2 X 0.115 py G 0.0965 py; t3 X 0.173 py G 0.102 px
+      in : added: strong beam flat 200 x 3 um (N 400) [verified] t1 X 0.0793 py G 0.0833 py; t2 X 0.0854 px G 0.0833 py; t3 X 0.114 py G 0.0938 py
+      in : added: strong beam flat 200 x 3 um (N 2000) [verified] t1 X 0.0961 py G 0.0762 py; t2 X 0.103 px G 0.0938 px; t3 X 0.145 py G 0.0755 py
+      in : added: strong beam near round, eta 0.005 (N 400) [verified] t1 X 0.0452 px G 0.0156 x; t2 X 0.0465 py G 0.0156 x; t3 X 0.0517 py G 0.0156 py
+      in : added: strong beam near round, eta 0.005 (N 2000) [verified] t1 X 0.0453 px G 0.0156 x; t2 X 0.0476 px G 0.0156 x; t3 X 0.0533 px G 0.0156 x
+      in : added: strong beam near round, eta 0.02 (N 400) [verified] t1 X 0.0483 px G 0.0104 px; t2 X 0.058 px G 0.0156 x; t3 X 0.0675 px G 0.0156 x
+      in : added: strong beam near round, eta 0.02 (N 2000) [verified] t1 X 0.0485 px G 0.0156 x; t2 X 0.058 px G 0.0156 x; t3 X 0.0675 px G 0.0156 x
+      in : added: strong beam near round, eta 0.05 (N 400) [verified] t1 X 0.688 py G 0.151 px; t2 X 0.688 py G 0.154 px; t3 X 0.812 py G 0.15 px
+      in : added: strong beam near round, eta 0.05 (N 2000) [verified] t1 X 0.773 py G 0.152 px; t2 X 0.772 py G 0.156 px; t3 X 0.905 py G 0.156 px
+      in : added: strong beam near round, eta 0.1 (N 400) [verified] t1 X 0.464 py G 0.108 px; t2 X 0.465 py G 0.102 py; t3 X 0.563 py G 0.113 px
+      in : added: strong beam near round, eta 0.1 (N 2000) [verified] t1 X 0.625 py G 0.156 py; t2 X 0.625 py G 0.156 py; t3 X 0.754 py G 0.15 py
+      in : added: strong beam near round, eta 0.2 (N 400) [verified] t1 X 0.343 py G 0.117 py; t2 X 0.429 py G 0.117 py; t3 X 0.44 py G 0.105 py
+      in : added: strong beam near round, eta 0.2 (N 2000) [verified] t1 X 0.475 py G 0.168 py; t2 X 0.592 py G 0.169 py; t3 X 0.608 py G 0.155 py
+      in : an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) (N 400) [verified] t1 X 0.106 px G 0.109 px; t2 X 0.123 px G 0.0962 py; t3 X 0.0744 px G 0.0988 py
+      in : an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) (N 2000) [verified] t1 X 0.106 px G 0.109 px; t2 X 0.109 px G 0.0994 py; t3 X 0.085 x G 0.0991 py
+      in : elliptic strong beam at x_offset 1 cm (N 400) [verified] t1 X 2.74 x G 0.0156 px; t2 X 2.73 x G 0.0312 px; t3 X 2.56 x G 0.0469 px
+      in : elliptic strong beam at x_offset 1 cm (N 2000) [verified] t1 X 2.87 x G 0.0156 px; t2 X 2.89 x G 0.0312 px; t3 X 2.71 x G 0.0375 px
+      in : new example: gaussian_strong_beam (N 400) [verified] t1 X 0.0731 py G 0.0625 py; t2 X 0.0628 y G 0.0469 py; t3 X 0.0921 y G 0.0521 py
+      in : new example: gaussian_strong_beam (N 2000) [verified] t1 X 0.0386 py G 0.0417 py; t2 X 0.0635 py G 0.0625 py; t3 X 0.0921 y G 0.0469 py
+      in : new example: thin_strong_beam (N 400) [verified] t1 X 0.0704 py G 0.0703 py; t2 X 0.0762 py G 0.0703 py; t3 X 0.11 py G 0.0729 py
+      in : new example: thin_strong_beam (N 2000) [verified] t1 X 0.0577 py G 0.0938 py; t2 X 0.115 py G 0.117 py; t3 X 0.0865 py G 0.0898 py
+      in : strong beam elliptic (N 400) [verified] t1 X 0.11 py G 0.102 py; t2 X 0.109 py G 0.102 py; t3 X 0.0893 py G 0.0781 py
+      in : strong beam elliptic (N 2000) [verified] t1 X 0.126 py G 0.0898 py; t2 X 0.126 py G 0.0898 py; t3 X 0.105 px G 0.0977 py
+      in : strong beam elliptic chromatic (N 400) [verified] t1 X 0.117 py G 0.0729 py; t2 X 0.117 py G 0.109 py; t3 X 0.0948 px G 0.082 py
+      in : strong beam elliptic chromatic (N 2000) [verified] t1 X 0.13 py G 0.0781 px; t2 X 0.129 py G 0.082 py; t3 X 0.104 px G 0.0918 py
+      in : strong beam elliptic exact (N 400) [verified] t1 X 0.117 py G 0.0729 py; t2 X 0.117 py G 0.109 py; t3 X 0.0948 px G 0.082 py
+      in : strong beam elliptic exact (N 2000) [verified] t1 X 0.13 py G 0.0781 px; t2 X 0.129 py G 0.082 py; t3 X 0.104 px G 0.0918 py
+      in : strong beam near round at the 0.01 eta edge (N 400) [verified] t1 X 0.0525 px G 0.0104 px; t2 X 0.0532 px G 0.0156 y; t3 X 0.0601 px G 0.0156 px
+      in : strong beam near round at the 0.01 eta edge (N 2000) [verified] t1 X 0.0525 px G 0.0156 x; t2 X 0.0532 px G 0.0156 x; t3 X 0.0612 px G 0.0156 y
+      in : strong beam near round beyond the 0.01 eta edge (N 400) [verified] t1 X 0.0525 px G 0.0104 px; t2 X 0.0532 px G 0.0156 y; t3 X 0.0601 px G 0.0156 px
+      in : strong beam near round beyond the 0.01 eta edge (N 2000) [verified] t1 X 0.0525 px G 0.0156 x; t2 X 0.0532 px G 0.0156 x; t3 X 0.0612 px G 0.0156 y
+      in : strong beam near round, eta 0.001 (N 400) [verified] t1 X 0.0465 px G 0.0104 px; t2 X 0.052 px G 0.0104 px; t3 X 0.055 px G 0.0156 px
+      in : strong beam near round, eta 0.001 (N 2000) [verified] t1 X 0.0585 px G 0.0104 px; t2 X 0.0591 px G 0.0156 x; t3 X 0.0635 px G 0.0156 x
+      in : strong beam near round, eta 0.002 (N 400) [verified] t1 X 0.0478 px G 0.0104 px; t2 X 0.0587 px G 0.0156 py; t3 X 0.0615 px G 0.0156 x
+      in : strong beam near round, eta 0.002 (N 2000) [verified] t1 X 0.0478 px G 0.0156 x; t2 X 0.0587 px G 0.0156 x; t3 X 0.0615 px G 0.0156 x
+      in : strong beam near round, eta 0.002, chromatic drift (N 400) [verified] t1 X 0.0413 py G 0.0104 py; t2 X 0.0471 px G 0.0156 x; t3 X 0.0537 px G 0.0208 py
+      in : strong beam near round, eta 0.002, chromatic drift (N 2000) [verified] t1 X 0.0466 px G 0.0156 x; t2 X 0.0501 px G 0.0156 x; t3 X 0.0552 px G 0.0156 x
+      in : strong beam near round, eta 0.002, exact drift (N 400) [verified] t1 X 0.0413 py G 0.0156 x; t2 X 0.0471 px G 0.0156 x; t3 X 0.0537 px G 0.0208 py
+      in : strong beam near round, eta 0.002, exact drift (N 2000) [verified] t1 X 0.0466 px G 0.0156 x; t2 X 0.0501 px G 0.0156 x; t3 X 0.0552 px G 0.0156 x
+      in : strong beam near round, eta 3e-4 (the series blend) (N 400) [verified] t1 X 0.0374 px G 0.0125 py; t2 X 0.0504 px G 0.0156 x; t3 X 0.0597 px G 0.0156 x
+      in : strong beam near round, eta 3e-4 (the series blend) (N 2000) [verified] t1 X 0.0573 px G 0.0156 x; t2 X 0.0578 px G 0.0156 x; t3 X 0.0621 px G 0.0156 x
+      in : strong beam near round, eta 5e-4 (N 400) [verified] t1 X 0.0421 py G 0.0104 px; t2 X 0.0482 px G 0.0104 px; t3 X 0.0544 px G 0.0156 px
+      in : strong beam near round, eta 5e-4 (N 2000) [verified] t1 X 0.0456 px G 0.0104 px; t2 X 0.0512 px G 0.0156 x; t3 X 0.0572 px G 0.0156 x
+      in : strong beam round at IP, 3 slices (F-118) (N 400) [verified] t1 X 0.0354 px G 0.0208 px; t2 X 0.0444 y G 0.0187 py; t3 X 0.0541 y G 0.0156 px
+      in : strong beam round at IP, 3 slices (F-118) (N 2000) [verified] t1 X 0.0352 px G 0.0208 px; t2 X 0.0528 x G 0.0208 px; t3 X 0.0663 y G 0.0234 px
+      in : strong beam round at IP, alpha (F-118) (N 400) [verified] t1 X 0.0457 px G 0.0312 x; t2 X 0.0568 px G 0.0156 x; t3 X 0.0599 px G 0.0156 x
+      in : strong beam round at IP, alpha (F-118) (N 2000) [verified] t1 X 0.0472 px G 0.0156 x; t2 X 0.0568 px G 0.0156 x; t3 X 0.0595 px G 0.0156 x
+      in : strong beam round at IP, beta (F-118) (N 400) [verified] t1 X 0.0399 py G 0.0104 px; t2 X 0.0462 px G 0.0156 x; t3 X 0.0465 px G 0.0156 x
+      in : strong beam round at IP, beta (F-118) (N 2000) [verified] t1 X 0.0452 px G 0.0104 x; t2 X 0.0519 px G 0.0156 y; t3 X 0.0541 px G 0.0156 y
+      in : strong beam round at IP, x-py (F-118) (N 400) [verified] t1 X 0.0529 px G 0.0234 px; t2 X 0.0618 px G 0.0312 px; t3 X 0.064 px G 0.026 px
+      in : strong beam round at IP, x-py (F-118) (N 2000) [verified] t1 X 0.0529 px G 0.0268 py; t2 X 0.0618 px G 0.0312 px; t3 X 0.0673 px G 0.0312 py
+      in : the backend-consistency script's composed line (N 400) [UNVERIFIED] t1 X 0.0882 z G 0.0625 px; t2 X 0.126 px G 0.0859 py; t3 X 0.135 pz G 0.0598 pz
+      in : the backend-consistency script's composed line (N 2000) [verified] t1 X 0.0925 x G 0.0547 x; t2 X 0.147 x G 0.0469 y; t3 X 0.161 pz G 0.0825 pz
+      in : two strong beams in one misaligned line (cuda.jl attribution) (N 400) [verified] t1 X 0.123 py G 0.099 py; t2 X 0.0976 py G 0.0729 py; t3 X 0.12 py G 0.0898 py
+      in : two strong beams in one misaligned line (cuda.jl attribution) (N 2000) [verified] t1 X 0.203 py G 0.115 py; t2 X 0.3 py G 0.146 py; t3 X 0.337 py G 0.179 py
+      out: a round strong beam between drifts (cuda.jl sub-line) (N 400) t1 A X 0.0342 px G 0.026; t2 A X 0.0319 px G 0.0312; t3 A X 0.0314 z G 0.0234
+      out: a round strong beam between drifts (cuda.jl sub-line) (N 2000) t1 A X 0.0337 px G 0.026; t2 A X 0.0338 x G 0.0312; t3 A X 0.0361 z G 0.0234
+      out: gaussian_strong_beam (N 400) t1 A X 0.0474 py G 0.0208; t2 A X 0.0482 px G 0.0219; t3 A X 0.0706 px G 0.0221
+      out: gaussian_strong_beam (N 2000) t1 A X 0.0613 px G 0.0312; t2 A X 0.0524 px G 0.0234; t3 A X 0.0854 px G 0.0268
+      out: strong beam chromatic (N 400) t1 A X 0.047 px G 0.0312; t2 A X 0.044 px G 0.0312; t3 A X 0.0608 py G 0.025
+      out: strong beam chromatic (N 2000) t1 A X 0.0531 px G 0.0312; t2 A X 0.0497 px G 0.0312; t3 A X 0.0707 px G 0.025
+      out: strong beam chromatic, 3 slices (N 400) t1 A X 0.0414 px G 0.0208; t2 A X 0.0516 px G 0.0187; t3 A X 0.0774 px G 0.0208
+      out: strong beam chromatic, 3 slices (N 2000) t1 A X 0.0564 px G 0.0208; t2 A X 0.0612 px G 0.026; t3 A X 0.0858 px G 0.0208
+      out: strong beam exact (N 400) t1 A X 0.047 px G 0.0312; t2 A X 0.044 px G 0.0312; t3 A X 0.0557 px G 0.0208
+      out: strong beam exact (N 2000) t1 A X 0.0531 px G 0.0312; t2 A X 0.0573 px G 0.0312; t3 A X 0.0686 px G 0.0234
+      out: thin_strong_beam (N 400) t1 A X 0.0414 px G 0.0208; t2 A X 0.0431 px G 0.0312; t3 A X 0.0609 px G 0.0234
+      out: thin_strong_beam (N 2000) t1 A X 0.0541 px G 0.0234; t2 A X 0.0514 px G 0.0312; t3 A X 0.0663 px G 0.0234
+
+== the fingerprint's sbend_misaligned member (and its decomposition, supp2)
+   guard: a tilted (rolled) misalignment with a translation
+   todo: -
+   Float64: B | inside 5: added: fingerprint sbend_misaligned; added: fingerprint sbend_misaligned; supp2: quadrupole L 0.4 k1 0.8 x_offset 1e-4 tilt 0.01; supp2: sbend angle 0.1 nst 2 x_offset 1e-3 tilt 0.01; supp2: sbend angle 0.1 nst 2 x_offset 1e-4 tilt 0.01 (the fingerprint member)
+      bounds coordinates ['px', 'x'] (X fails on ['px', 'x'], G on -); worst d 1017, worst cc 15.5 ulps -> exact_bound 4096, cpu_cuda_bound None; per turn (d, cc): t1 (512.7, 15.5), t2 (1017, 8.5), t3 (759.5, 12)
+      witness: added: fingerprint sbend_misaligned (N 400) t=3 cpu px 757.3 ulps, envX 1.31, C_A(P) 64 (9.04 of C_A(P) max(envX,1)); envX at most 1.84
+      in : added: fingerprint sbend_misaligned (N 400) [verified] t1 X 7.58 px G 0.0469 x; t2 X 8.61 px G 0.0938 y; t3 X 9.04 px G 0.0938 y
+      in : added: fingerprint sbend_misaligned (N 2000) [verified] t1 X 7.57 px G 0.0469 x; t2 X 7.97 px G 0.0625 y; t3 X 9 px G 0.0469 y
+      in : supp2: quadrupole L 0.4 k1 0.8 x_offset 1e-4 tilt 0.01 (N 2000) [verified] t1 X 0.0784 x G 0.0312 x; t2 X 0.143 x G 0.0469 px; t3 X 0.126 x G 0.0417 x
+      in : supp2: sbend angle 0.1 nst 2 x_offset 1e-3 tilt 0.01 (N 2000) [verified] t1 X 7.58 px G 0.0469 y; t2 X 7.98 px G 0.0469 y; t3 X 9.01 px G 0.0469 y
+      in : supp2: sbend angle 0.1 nst 2 x_offset 1e-4 tilt 0.01 (the fingerprint member) (N 2000) [verified] t1 X 7.57 px G 0.0469 x; t2 X 7.97 px G 0.0625 y; t3 X 9 px G 0.0469 y
+      out: supp2: sbend angle 0.1 nst 2 tilt 0.01 (N 2000) t1 F X 7.59 px G 0.0625; t2 F X 9.31 x G 0.0625; t3 F X 12.8 x G 0.0469
+      out: supp2: sbend angle 0.1 nst 2 x_offset 1e-4 (N 2000) t1 F X 1.67 x G 0.0312; t2 F X 2.17 x G 0.0208; t3 F X 1.89 x G 0.0234
+   Float32: B | inside 5: added: fingerprint sbend_misaligned; added: fingerprint sbend_misaligned; supp2: quadrupole L 0.4 k1 0.8 x_offset 1e-4 tilt 0.01; supp2: sbend angle 0.1 nst 2 x_offset 1e-3 tilt 0.01; supp2: sbend angle 0.1 nst 2 x_offset 1e-4 tilt 0.01 (the fingerprint member)
+      bounds coordinates ['x', 'z'] (X fails on ['x', 'z'], G on -); worst d 637.1, worst cc 16 ulps -> exact_bound 4096, cpu_cuda_bound None; per turn (d, cc): t1 (319.1, 16), t2 (637.1, 14), t3 (477.6, 14)
+      witness: added: fingerprint sbend_misaligned (N 400) t=2 cpu x 637.1 ulps, envX 1.29, C_A(P) 64 (7.71 of C_A(P) max(envX,1)); envX at most 1.84
+      in : added: fingerprint sbend_misaligned (N 400) [verified] t1 X 4.98 x G 0.0938 y; t2 X 7.71 x G 0.0625 y; t3 X 6.21 x G 0.0625 y
+      in : added: fingerprint sbend_misaligned (N 2000) [verified] t1 X 4.99 x G 0.125 y; t2 X 4.98 x G 0.0938 y; t3 X 5.66 x G 0.0469 y
+      in : supp2: quadrupole L 0.4 k1 0.8 x_offset 1e-4 tilt 0.01 (N 2000) [verified] t1 X 0.0892 x G 0.0312 px; t2 X 0.121 x G 0.0339 x; t3 X 0.13 x G 0.0417 x
+      in : supp2: sbend angle 0.1 nst 2 x_offset 1e-3 tilt 0.01 (N 2000) [verified] t1 X 2.97 x G 0.0606 x; t2 X 2.86 x G 0.0625 py; t3 X 3.23 x G 0.0625 y
+      in : supp2: sbend angle 0.1 nst 2 x_offset 1e-4 tilt 0.01 (the fingerprint member) (N 2000) [verified] t1 X 4.99 x G 0.125 y; t2 X 4.98 x G 0.0938 y; t3 X 5.66 x G 0.0469 y
+      out: supp2: sbend angle 0.1 nst 2 tilt 0.01 (N 2000) t1 F X 5.93 x G 0.0625; t2 F X 5.92 x G 0.0469; t3 F X 6.73 x G 0.0469
+      out: supp2: sbend angle 0.1 nst 2 x_offset 1e-4 (N 2000) t1 F X 15.1 px G 0.0312; t2 F X 17.2 px G 0.0312; t3 F X 18.1 px G 0.0234
+
+== the drift-kick regime rows, orders 2 and 4 (the regime table's drift-kick rows)
+   guard: the drift-kick edges (_ROUNDING_EDGE_DK_*)
+   todo: the drift-kick body's regimes
+   Float64: B | inside 68: backlog: drift-kick body with faces and fint; backlog: drift-kick body with faces and fint; curved multipole, K0 at h/2 (the drift-kick body); curved multipole, K0 at h/2 (the drift-kick body); curved multipole, K0 under h/2 (the plain body); curved multipole, K0 under h/2 (the plain body); drift-kick body; drift-kick body; drift-kick body at order 2, its design term at the 0.25 rad per step edge; drift-kick body at order 2, its design term at the 0.25 rad per step edge; drift-kick body at order 2, its on-axis particle at the 0.4 survival edge; drift-kick body at order 2, its on-axis particle at the 0.4 survival edge; drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge; drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge; drift-kick body at order 2, its step focusing at the edge 1; drift-kick body at order 2, its step focusing at the edge 1; drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge; drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge; drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge; drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge; drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst); drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst); drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1); drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1); drift-kick body under Forest-Ruth with a sextupole k2 5; drift-kick body under Forest-Ruth with a sextupole k2 5; drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step; drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step; drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge; drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge; drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge; drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge; drift-kick body under Forest-Ruth, its step focusing at the edge 1; drift-kick body under Forest-Ruth, its step focusing at the edge 1; drift-kick body under Forest-Ruth, its step focusing beyond the edge 1; drift-kick body under Forest-Ruth, its step focusing beyond the edge 1; drift-kick body under Forest-Ruth, k1 0.3, nst 3; drift-kick body under Forest-Ruth, k1 0.3, nst 3; drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge; drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge; drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge; drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge; drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2); drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2); drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst); drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst); drift-kick body, 0.00125 rad per body step; drift-kick body, 0.00125 rad per body step; drift-kick body, 0.5 rad per body step; drift-kick body, 0.5 rad per body step; drift-kick body, faces 0.05 and fint (the triage's instance); drift-kick body, faces 0.05 and fint (the triage's instance); drift-kick body, integrator order 4; drift-kick body, integrator order 4; drift-kick combined-function body; drift-kick combined-function body; drift-kick pure dipole at order 2 at the 0.05 rad per body step edge; drift-kick pure dipole at order 2 at the 0.05 rad per body step edge; drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge; drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge; drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge; drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge; drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge; drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge; drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+      bounds coordinates ['px', 'py', 'y', 'z'] (X fails on ['px', 'py', 'y', 'z'], G on -); worst d 269.7, worst cc 117.8 ulps -> exact_bound 2048, cpu_cuda_bound None; per turn (d, cc): t1 (269.7, 117.8), t2 (249.9, 99), t3 (155.8, 78)
+      witness: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 2000) t=1 cpu py 269.7 ulps, envX 0.906, C_A(P) 64 (4.21 of C_A(P) max(envX,1)); envX at most 1.85
+      in : backlog: drift-kick body with faces and fint (N 400) [verified] t1 X 0.0858 x G 0.0469 x; t2 X 0.124 x G 0.0469 px; t3 X 0.099 z G 0.0469 x
+      in : backlog: drift-kick body with faces and fint (N 2000) [verified] t1 X 0.0861 x G 0.0703 x; t2 X 0.11 x G 0.0703 x; t3 X 0.123 px G 0.0469 x
+      in : curved multipole, K0 at h/2 (the drift-kick body) (N 400) [verified] t1 X 0.0745 x G 0.0938 x; t2 X 0.108 x G 0.156 px; t3 X 0.166 x G 0.125 px
+      in : curved multipole, K0 at h/2 (the drift-kick body) (N 2000) [verified] t1 X 0.0745 x G 0.0938 px; t2 X 0.108 x G 0.156 px; t3 X 0.181 x G 0.125 x
+      in : curved multipole, K0 under h/2 (the plain body) (N 400) [verified] t1 X 0.0691 px G 0.0469 x; t2 X 0.109 px G 0.0625 z; t3 X 0.111 x G 0.0664 z
+      in : curved multipole, K0 under h/2 (the plain body) (N 2000) [verified] t1 X 0.0905 x G 0.0469 px; t2 X 0.111 x G 0.0625 px; t3 X 0.14 x G 0.0781 px
+      in : drift-kick body (N 400) [verified] t1 X 0.0672 x G 0.0312 z; t2 X 0.122 x G 0.0469 x; t3 X 0.0952 px G 0.0391 x
+      in : drift-kick body (N 2000) [verified] t1 X 0.089 x G 0.0521 x; t2 X 0.109 x G 0.0563 x; t3 X 0.126 x G 0.0469 x
+      in : drift-kick body at order 2, its design term at the 0.25 rad per step edge (N 400) [verified] t1 X 0.0385 py G 0.0312 px; t2 X 0.0499 x G 0.0625 px; t3 X 0.0945 px G 0.0938 x
+      in : drift-kick body at order 2, its design term at the 0.25 rad per step edge (N 2000) [verified] t1 X 0.0385 py G 0.0312 x; t2 X 0.0571 x G 0.0625 x; t3 X 0.105 px G 0.0625 x
+      in : drift-kick body at order 2, its on-axis particle at the 0.4 survival edge (N 400) [verified] t1 X 0.0541 px G 0.0469 x; t2 X 0.0654 x G 0.0625 x; t3 X 0.14 px G 0.0625 px
+      in : drift-kick body at order 2, its on-axis particle at the 0.4 survival edge (N 2000) [verified] t1 X 0.0583 px G 0.0625 x; t2 X 0.0712 x G 0.0521 px; t3 X 0.162 px G 0.0625 x
+      in : drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge (N 400) [verified] t1 X 0.049 z G 0.0469 x; t2 X 0.075 y G 0.0625 x; t3 X 0.129 px G 0.104 px
+      in : drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge (N 2000) [verified] t1 X 0.0667 x G 0.0625 px; t2 X 0.075 y G 0.0521 x; t3 X 0.164 px G 0.0677 x
+      in : drift-kick body at order 2, its step focusing at the edge 1 (N 400) [verified] t1 X 0.0341 py G 0.0312 x; t2 X 0.061 px G 0.0625 x; t3 X 0.128 px G 0.0938 x
+      in : drift-kick body at order 2, its step focusing at the edge 1 (N 2000) [verified] t1 X 0.041 y G 0.0312 x; t2 X 0.071 px G 0.0781 px; t3 X 0.13 px G 0.0938 x
+      in : drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge (N 400) [verified] t1 X 0.0575 z G 0.0625 px; t2 X 0.133 px G 0.0938 px; t3 X 0.186 px G 0.0781 x
+      in : drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge (N 2000) [verified] t1 X 0.0706 z G 0.0625 x; t2 X 0.133 px G 0.0625 x; t3 X 0.22 px G 0.0781 x
+      in : drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge (N 400) [verified] t1 X 0.0486 z G 0.0938 px; t2 X 0.101 z G 0.0938 x; t3 X 0.204 px G 0.0938 x
+      in : drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge (N 2000) [verified] t1 X 0.0623 x G 0.0469 px; t2 X 0.115 z G 0.0625 x; t3 X 0.204 px G 0.0938 x
+      in : drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst) (N 400) [verified] t1 X 0.063 z G 0.0312 x; t2 X 0.107 px G 0.0938 x; t3 X 0.163 px G 0.0826 px
+      in : drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst) (N 2000) [verified] t1 X 0.0698 x G 0.0469 px; t2 X 0.107 px G 0.0625 x; t3 X 0.18 px G 0.0625 x
+      in : drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1) (N 400) [verified] t1 X 0.0779 x G 0.0312 x; t2 X 0.113 z G 0.0437 x; t3 X 0.24 px G 0.0625 x
+      in : drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1) (N 2000) [verified] t1 X 0.0863 z G 0.0469 px; t2 X 0.14 z G 0.0586 px; t3 X 0.247 px G 0.0625 x
+      in : drift-kick body under Forest-Ruth with a sextupole k2 5 (N 400) [verified] t1 X 0.0778 x G 0.0547 x; t2 X 0.0989 x G 0.05 px; t3 X 0.125 x G 0.0547 x
+      in : drift-kick body under Forest-Ruth with a sextupole k2 5 (N 2000) [verified] t1 X 0.0879 x G 0.0521 x; t2 X 0.114 px G 0.0521 x; t3 X 0.199 x G 0.0508 x
+      in : drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 400) [verified] t1 X 4.14 py G 0.0898 px; t2 X 3.06 y G 0.0759 x; t3 X 2.43 y G 0.0621 x
+      in : drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 2000) [verified] t1 X 4.21 py G 0.0575 py; t2 X 2.01 py G 0.0498 py; t3 X 1.22 y G 0.0461 x
+      in : drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge (N 400) [verified] t1 X 0.049 py G 0.0234 y; t2 X 0.155 px G 0.125 px; t3 X 0.405 px G 0.156 x
+      in : drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge (N 2000) [verified] t1 X 0.049 py G 0.0312 x; t2 X 0.155 px G 0.0625 x; t3 X 0.463 px G 0.0625 z
+      in : drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge (N 400) [verified] t1 X 0.0485 y G 0.0312 x; t2 X 0.101 px G 0.0781 z; t3 X 0.305 px G 0.115 px
+      in : drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge (N 2000) [verified] t1 X 0.0519 py G 0.0312 x; t2 X 0.14 px G 0.0625 x; t3 X 0.359 px G 0.0729 z
+      in : drift-kick body under Forest-Ruth, its step focusing at the edge 1 (N 400) [verified] t1 X 0.0478 py G 0.0312 x; t2 X 0.105 px G 0.0625 x; t3 X 0.256 px G 0.0534 px
+      in : drift-kick body under Forest-Ruth, its step focusing at the edge 1 (N 2000) [verified] t1 X 0.0546 y G 0.0312 x; t2 X 0.114 px G 0.0391 px; t3 X 0.27 px G 0.0469 x
+      in : drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 (N 400) [verified] t1 X 0.0359 z G 0.0312 x; t2 X 0.0916 px G 0.0625 x; t3 X 0.215 px G 0.0482 px
+      in : drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 (N 2000) [verified] t1 X 0.0481 py G 0.0312 x; t2 X 0.131 px G 0.0625 px; t3 X 0.245 px G 0.0534 px
+      in : drift-kick body under Forest-Ruth, k1 0.3, nst 3 (N 400) [verified] t1 X 0.0945 x G 0.0391 x; t2 X 0.101 x G 0.0486 px; t3 X 0.126 px G 0.0491 x
+      in : drift-kick body under Forest-Ruth, k1 0.3, nst 3 (N 2000) [verified] t1 X 0.0716 x G 0.0521 x; t2 X 0.12 x G 0.0588 x; t3 X 0.139 px G 0.0563 px
+      in : drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge (N 400) [verified] t1 X 0.0811 x G 0.0469 x; t2 X 0.1 x G 0.0521 x; t3 X 0.142 px G 0.0557 px
+      in : drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge (N 2000) [verified] t1 X 0.0866 x G 0.0625 x; t2 X 0.121 x G 0.05 x; t3 X 0.212 px G 0.0437 x
+      in : drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge (N 400) [verified] t1 X 0.0716 x G 0.0441 x; t2 X 0.113 px G 0.0391 x; t3 X 0.183 px G 0.0521 x
+      in : drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge (N 2000) [verified] t1 X 0.0943 x G 0.0469 x; t2 X 0.127 px G 0.0859 x; t3 X 0.209 px G 0.0833 x
+      in : drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (N 400) [verified] t1 X 0.121 x G 0.0625 px; t2 X 0.143 px G 0.0547 x; t3 X 0.204 px G 0.0586 px
+      in : drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (N 2000) [verified] t1 X 0.0923 x G 0.0521 x; t2 X 0.171 px G 0.0521 x; t3 X 0.283 px G 0.0566 px
+      in : drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) (N 400) [verified] t1 X 0.188 px G 0.0521 x; t2 X 0.339 px G 0.075 x; t3 X 0.533 px G 0.0485 px
+      in : drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) (N 2000) [verified] t1 X 0.235 px G 0.0469 px; t2 X 0.384 px G 0.05 px; t3 X 0.533 px G 0.0616 px
+      in : drift-kick body, 0.00125 rad per body step (N 400) [verified] t1 X 0.13 x G 0.0938 x; t2 X 0.129 x G 0.125 x; t3 X 0.185 x G 0.0893 x
+      in : drift-kick body, 0.00125 rad per body step (N 2000) [verified] t1 X 0.0947 x G 0.0938 x; t2 X 0.15 x G 0.0833 x; t3 X 0.228 x G 0.104 x
+      in : drift-kick body, 0.5 rad per body step (N 400) [verified] t1 X 0.0403 py G 0.0312 x; t2 X 0.141 z G 0.0625 px; t3 X 0.113 px G 0.125 px
+      in : drift-kick body, 0.5 rad per body step (N 2000) [verified] t1 X 0.0573 py G 0.0312 x; t2 X 0.164 z G 0.0625 x; t3 X 0.139 py G 0.0625 x
+      in : drift-kick body, faces 0.05 and fint (the triage's instance) (N 400) [verified] t1 X 0.0858 x G 0.0469 x; t2 X 0.124 x G 0.0469 px; t3 X 0.099 z G 0.0469 x
+      in : drift-kick body, faces 0.05 and fint (the triage's instance) (N 2000) [verified] t1 X 0.0861 x G 0.0703 x; t2 X 0.11 x G 0.0703 x; t3 X 0.123 px G 0.0469 x
+      in : drift-kick body, integrator order 4 (N 400) [verified] t1 X 0.0676 px G 0.0625 x; t2 X 0.087 z G 0.0312 x; t3 X 0.137 z G 0.0312 px
+      in : drift-kick body, integrator order 4 (N 2000) [verified] t1 X 0.087 x G 0.0521 x; t2 X 0.104 px G 0.0469 x; t3 X 0.142 z G 0.0469 x
+      in : drift-kick combined-function body (N 400) [verified] t1 X 0.0836 x G 0.0417 x; t2 X 0.0626 x G 0.0391 px; t3 X 0.121 px G 0.0938 px
+      in : drift-kick combined-function body (N 2000) [verified] t1 X 0.0955 x G 0.0521 x; t2 X 0.0887 x G 0.0417 x; t3 X 0.148 px G 0.0469 px
+      in : drift-kick pure dipole at order 2 at the 0.05 rad per body step edge (N 400) [verified] t1 X 0.0465 x G 0.0417 x; t2 X 0.0635 x G 0.0469 px; t3 X 0.0921 px G 0.0521 px
+      in : drift-kick pure dipole at order 2 at the 0.05 rad per body step edge (N 2000) [verified] t1 X 0.0586 x G 0.0521 x; t2 X 0.0644 y G 0.0469 px; t3 X 0.112 px G 0.0521 px
+      in : drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge (N 400) [verified] t1 X 0.0556 x G 0.0312 x; t2 X 0.0543 px G 0.0312 x; t3 X 0.0873 z G 0.0521 px
+      in : drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge (N 2000) [verified] t1 X 0.0586 x G 0.0312 x; t2 X 0.062 z G 0.0417 x; t3 X 0.087 z G 0.0521 px
+      in : drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge (N 400) [verified] t1 X 0.0738 x G 0.0312 x; t2 X 0.0857 z G 0.0391 x; t3 X 0.115 x G 0.0437 px
+      in : drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge (N 2000) [verified] t1 X 0.0817 x G 0.0312 x; t2 X 0.104 px G 0.0469 px; t3 X 0.132 px G 0.0417 px
+      in : drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge (N 400) [verified] t1 X 0.0697 z G 0.0417 x; t2 X 0.0899 z G 0.0547 x; t3 X 0.105 z G 0.0437 x
+      in : drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge (N 2000) [verified] t1 X 0.0756 z G 0.0391 x; t2 X 0.104 z G 0.0437 x; t3 X 0.123 z G 0.0521 x
+      in : drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge (N 400) [verified] t1 X 0.0631 x G 0.0469 x; t2 X 0.181 z G 0.0625 px; t3 X 1.04 z G 0.0938 x
+      in : drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge (N 2000) [verified] t1 X 0.0631 x G 0.0469 x; t2 X 0.215 z G 0.0547 px; t3 X 1.28 z G 0.0708 py
+      in : drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 400) [verified] t1 X 0.0502 z G 0.0938 x; t2 X 0.169 px G 0.0586 z; t3 X 1.29 z G 0.0336 px
+      in : drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 2000) [verified] t1 X 0.0544 px G 0.0625 x; t2 X 0.212 px G 0.0586 z; t3 X 1.29 z G 0.0347 px
+   Float32: B | inside 68: backlog: drift-kick body with faces and fint; backlog: drift-kick body with faces and fint; curved multipole, K0 at h/2 (the drift-kick body); curved multipole, K0 at h/2 (the drift-kick body); curved multipole, K0 under h/2 (the plain body); curved multipole, K0 under h/2 (the plain body); drift-kick body; drift-kick body; drift-kick body at order 2, its design term at the 0.25 rad per step edge; drift-kick body at order 2, its design term at the 0.25 rad per step edge; drift-kick body at order 2, its on-axis particle at the 0.4 survival edge; drift-kick body at order 2, its on-axis particle at the 0.4 survival edge; drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge; drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge; drift-kick body at order 2, its step focusing at the edge 1; drift-kick body at order 2, its step focusing at the edge 1; drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge; drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge; drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge; drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge; drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst); drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst); drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1); drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1); drift-kick body under Forest-Ruth with a sextupole k2 5; drift-kick body under Forest-Ruth with a sextupole k2 5; drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step; drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step; drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge; drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge; drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge; drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge; drift-kick body under Forest-Ruth, its step focusing at the edge 1; drift-kick body under Forest-Ruth, its step focusing at the edge 1; drift-kick body under Forest-Ruth, its step focusing beyond the edge 1; drift-kick body under Forest-Ruth, its step focusing beyond the edge 1; drift-kick body under Forest-Ruth, k1 0.3, nst 3; drift-kick body under Forest-Ruth, k1 0.3, nst 3; drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge; drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge; drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge; drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge; drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2); drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2); drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst); drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst); drift-kick body, 0.00125 rad per body step; drift-kick body, 0.00125 rad per body step; drift-kick body, 0.5 rad per body step; drift-kick body, 0.5 rad per body step; drift-kick body, faces 0.05 and fint (the triage's instance); drift-kick body, faces 0.05 and fint (the triage's instance); drift-kick body, integrator order 4; drift-kick body, integrator order 4; drift-kick combined-function body; drift-kick combined-function body; drift-kick pure dipole at order 2 at the 0.05 rad per body step edge; drift-kick pure dipole at order 2 at the 0.05 rad per body step edge; drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge; drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge; drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge; drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge; drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge; drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge; drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+      bounds coordinates ['px', 'py', 'x', 'y', 'z'] (X fails on ['px', 'py', 'x', 'y', 'z'], G on -); worst d 391, worst cc 120 ulps -> exact_bound 2048, cpu_cuda_bound None; per turn (d, cc): t1 (391, 120), t2 (328, 73), t3 (209.3, 88)
+      witness: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 2000) t=1 cpu py 391 ulps, envX 0.906, C_A(P) 64 (6.11 of C_A(P) max(envX,1)); envX at most 1.85
+      in : backlog: drift-kick body with faces and fint (N 400) [verified] t1 X 0.0884 x G 0.0365 x; t2 X 0.134 x G 0.0437 x; t3 X 0.121 x G 0.0547 x
+      in : backlog: drift-kick body with faces and fint (N 2000) [verified] t1 X 0.0935 x G 0.0521 x; t2 X 0.114 x G 0.0573 x; t3 X 0.123 px G 0.0625 x
+      in : curved multipole, K0 at h/2 (the drift-kick body) (N 400) [verified] t1 X 0.0606 px G 0.0625 x; t2 X 0.0921 px G 0.188 x; t3 X 0.108 x G 0.125 px
+      in : curved multipole, K0 at h/2 (the drift-kick body) (N 2000) [verified] t1 X 0.0671 x G 0.0938 px; t2 X 0.097 x G 0.125 px; t3 X 0.111 x G 0.125 px
+      in : curved multipole, K0 under h/2 (the plain body) (N 400) [verified] t1 X 0.0923 px G 0.0781 x; t2 X 0.124 px G 0.188 x; t3 X 0.123 z G 0.219 x
+      in : curved multipole, K0 under h/2 (the plain body) (N 2000) [verified] t1 X 0.0923 px G 0.0781 x; t2 X 0.126 px G 0.188 x; t3 X 0.129 z G 0.0833 x
+      in : drift-kick body (N 400) [verified] t1 X 0.0798 x G 0.0703 x; t2 X 0.129 x G 0.0586 x; t3 X 0.131 x G 0.0781 x
+      in : drift-kick body (N 2000) [verified] t1 X 0.0902 x G 0.0521 x; t2 X 0.112 x G 0.0677 x; t3 X 0.119 x G 0.0859 x
+      in : drift-kick body at order 2, its design term at the 0.25 rad per step edge (N 400) [verified] t1 X 0.0208 py G 0.0312 z; t2 X 0.0504 px G 0.0938 px; t3 X 0.1 px G 0.0938 x
+      in : drift-kick body at order 2, its design term at the 0.25 rad per step edge (N 2000) [verified] t1 X 0.0284 py G 0.0312 x; t2 X 0.0558 px G 0.0469 px; t3 X 0.1 px G 0.0469 x
+      in : drift-kick body at order 2, its on-axis particle at the 0.4 survival edge (N 400) [verified] t1 X 0.0531 px G 0.0625 px; t2 X 0.0883 x G 0.0625 px; t3 X 0.141 z G 0.0703 px
+      in : drift-kick body at order 2, its on-axis particle at the 0.4 survival edge (N 2000) [verified] t1 X 0.0572 x G 0.0625 x; t2 X 0.0898 x G 0.0625 px; t3 X 0.141 z G 0.0625 px
+      in : drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge (N 400) [verified] t1 X 0.0478 x G 0.0469 x; t2 X 0.0671 x G 0.0417 x; t3 X 0.148 px G 0.05 px
+      in : drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge (N 2000) [verified] t1 X 0.051 x G 0.0469 x; t2 X 0.0885 x G 0.0417 px; t3 X 0.148 px G 0.0469 px
+      in : drift-kick body at order 2, its step focusing at the edge 1 (N 400) [verified] t1 X 0.0252 py G 0.0312 x; t2 X 0.0744 px G 0.0625 x; t3 X 0.166 px G 0.0938 x
+      in : drift-kick body at order 2, its step focusing at the edge 1 (N 2000) [verified] t1 X 0.0252 py G 0.0312 x; t2 X 0.0769 px G 0.0625 x; t3 X 0.171 px G 0.0703 px
+      in : drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge (N 400) [verified] t1 X 0.0683 x G 0.0469 px; t2 X 0.144 px G 0.0938 x; t3 X 0.255 px G 0.0781 x
+      in : drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge (N 2000) [verified] t1 X 0.078 x G 0.0625 px; t2 X 0.162 px G 0.0625 x; t3 X 0.255 px G 0.0625 x
+      in : drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge (N 400) [verified] t1 X 0.0756 z G 0.0938 px; t2 X 0.117 z G 0.0625 x; t3 X 0.23 px G 0.0781 x
+      in : drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge (N 2000) [verified] t1 X 0.0753 z G 0.0938 px; t2 X 0.131 px G 0.0729 px; t3 X 0.244 px G 0.0938 x
+      in : drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst) (N 400) [verified] t1 X 0.0509 px G 0.0469 x; t2 X 0.108 px G 0.0625 px; t3 X 0.138 px G 0.0573 px
+      in : drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst) (N 2000) [verified] t1 X 0.0516 x G 0.0625 x; t2 X 0.108 px G 0.05 x; t3 X 0.19 px G 0.0547 x
+      in : drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1) (N 400) [verified] t1 X 0.0722 x G 0.0547 x; t2 X 0.156 px G 0.0875 px; t3 X 0.319 px G 0.0982 px
+      in : drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1) (N 2000) [verified] t1 X 0.0831 x G 0.0417 x; t2 X 0.167 px G 0.0625 x; t3 X 0.319 px G 0.0859 px
+      in : drift-kick body under Forest-Ruth with a sextupole k2 5 (N 400) [verified] t1 X 0.101 x G 0.0547 x; t2 X 0.116 x G 0.0781 x; t3 X 0.149 x G 0.0859 x
+      in : drift-kick body under Forest-Ruth with a sextupole k2 5 (N 2000) [verified] t1 X 0.0875 x G 0.0729 x; t2 X 0.117 x G 0.0938 x; t3 X 0.167 x G 0.0781 x
+      in : drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 400) [verified] t1 X 5.48 py G 0.0417 x; t2 X 4.01 y G 0.041 py; t3 X 3.27 y G 0.0469 y
+      in : drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 2000) [verified] t1 X 6.11 py G 0.0547 x; t2 X 3.05 py G 0.041 x; t3 X 1.89 y G 0.0391 py
+      in : drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge (N 400) [verified] t1 X 0.0462 py G 0.0312 x; t2 X 0.136 px G 0.0938 x; t3 X 0.438 px G 0.0781 x
+      in : drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge (N 2000) [verified] t1 X 0.0627 py G 0.0312 x; t2 X 0.138 px G 0.05 px; t3 X 0.438 px G 0.0781 x
+      in : drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge (N 400) [verified] t1 X 0.049 py G 0.0312 px; t2 X 0.126 px G 0.0833 px; t3 X 0.399 px G 0.156 x
+      in : drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge (N 2000) [verified] t1 X 0.049 py G 0.0312 x; t2 X 0.126 px G 0.0688 px; t3 X 0.399 px G 0.0729 x
+      in : drift-kick body under Forest-Ruth, its step focusing at the edge 1 (N 400) [verified] t1 X 0.0432 py G 0.0312 x; t2 X 0.12 px G 0.0938 px; t3 X 0.256 px G 0.082 px
+      in : drift-kick body under Forest-Ruth, its step focusing at the edge 1 (N 2000) [verified] t1 X 0.0498 py G 0.0312 x; t2 X 0.127 px G 0.0469 px; t3 X 0.279 px G 0.0479 px
+      in : drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 (N 400) [verified] t1 X 0.0304 py G 0.0312 x; t2 X 0.106 px G 0.0469 x; t3 X 0.234 px G 0.0703 px
+      in : drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 (N 2000) [verified] t1 X 0.038 py G 0.0312 x; t2 X 0.129 px G 0.0625 x; t3 X 0.258 px G 0.0625 x
+      in : drift-kick body under Forest-Ruth, k1 0.3, nst 3 (N 400) [verified] t1 X 0.101 x G 0.0391 x; t2 X 0.0946 x G 0.0563 px; t3 X 0.133 x G 0.0688 x
+      in : drift-kick body under Forest-Ruth, k1 0.3, nst 3 (N 2000) [verified] t1 X 0.0746 z G 0.0875 x; t2 X 0.129 x G 0.0938 x; t3 X 0.175 px G 0.0594 x
+      in : drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge (N 400) [verified] t1 X 0.0925 py G 0.0625 x; t2 X 0.148 x G 0.0833 x; t3 X 0.247 px G 0.0898 px
+      in : drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge (N 2000) [verified] t1 X 0.105 x G 0.0625 x; t2 X 0.163 x G 0.0625 x; t3 X 0.286 px G 0.0866 px
+      in : drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge (N 400) [verified] t1 X 0.0857 py G 0.0391 px; t2 X 0.14 px G 0.0729 px; t3 X 0.223 px G 0.0688 x
+      in : drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge (N 2000) [verified] t1 X 0.104 x G 0.0469 x; t2 X 0.171 x G 0.0563 x; t3 X 0.309 px G 0.0625 x
+      in : drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (N 400) [verified] t1 X 0.122 x G 0.0625 px; t2 X 0.15 px G 0.0563 x; t3 X 0.239 px G 0.0577 px
+      in : drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (N 2000) [verified] t1 X 0.0932 py G 0.0521 x; t2 X 0.213 px G 0.0625 x; t3 X 0.342 px G 0.075 x
+      in : drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) (N 400) [verified] t1 X 0.225 px G 0.0417 px; t2 X 0.32 px G 0.0491 x; t3 X 0.576 px G 0.0546 x
+      in : drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) (N 2000) [verified] t1 X 0.26 px G 0.0469 x; t2 X 0.434 px G 0.0483 px; t3 X 0.701 px G 0.0461 px
+      in : drift-kick body, 0.00125 rad per body step (N 400) [verified] t1 X 0.116 x G 0.0859 x; t2 X 0.119 x G 0.082 x; t3 X 0.182 x G 0.129 x
+      in : drift-kick body, 0.00125 rad per body step (N 2000) [verified] t1 X 0.0867 x G 0.125 x; t2 X 0.168 x G 0.121 x; t3 X 0.242 x G 0.184 x
+      in : drift-kick body, 0.5 rad per body step (N 400) [verified] t1 X 0.0329 py G 0.0312 x; t2 X 0.122 z G 0.0625 px; t3 X 0.118 px G 0.0938 x
+      in : drift-kick body, 0.5 rad per body step (N 2000) [verified] t1 X 0.0329 py G 0.032 py; t2 X 0.139 z G 0.0625 x; t3 X 0.121 px G 0.0781 px
+      in : drift-kick body, faces 0.05 and fint (the triage's instance) (N 400) [verified] t1 X 0.0884 x G 0.0365 x; t2 X 0.134 x G 0.0437 x; t3 X 0.121 x G 0.0547 x
+      in : drift-kick body, faces 0.05 and fint (the triage's instance) (N 2000) [verified] t1 X 0.0935 x G 0.0521 x; t2 X 0.114 x G 0.0573 x; t3 X 0.123 px G 0.0625 x
+      in : drift-kick body, integrator order 4 (N 400) [verified] t1 X 0.0704 y G 0.0781 x; t2 X 0.118 y G 0.05 x; t3 X 0.152 y G 0.0547 x
+      in : drift-kick body, integrator order 4 (N 2000) [verified] t1 X 0.0859 x G 0.0521 x; t2 X 0.132 y G 0.0625 x; t3 X 0.144 px G 0.0677 x
+      in : drift-kick combined-function body (N 400) [verified] t1 X 0.0904 x G 0.0938 x; t2 X 0.0786 x G 0.0781 x; t3 X 0.0919 z G 0.0938 x
+      in : drift-kick combined-function body (N 2000) [verified] t1 X 0.14 x G 0.0729 x; t2 X 0.0867 x G 0.102 x; t3 X 0.0999 x G 0.109 x
+      in : drift-kick pure dipole at order 2 at the 0.05 rad per body step edge (N 400) [verified] t1 X 0.0535 x G 0.0469 x; t2 X 0.0665 x G 0.0625 px; t3 X 0.0996 px G 0.0469 px
+      in : drift-kick pure dipole at order 2 at the 0.05 rad per body step edge (N 2000) [verified] t1 X 0.066 x G 0.0312 x; t2 X 0.0677 x G 0.0625 px; t3 X 0.118 px G 0.0469 px
+      in : drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge (N 400) [verified] t1 X 0.08 x G 0.0625 x; t2 X 0.085 x G 0.0625 px; t3 X 0.114 px G 0.0469 px
+      in : drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge (N 2000) [verified] t1 X 0.0813 x G 0.0312 x; t2 X 0.085 x G 0.0625 px; t3 X 0.128 px G 0.0469 x
+      in : drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge (N 400) [verified] t1 X 0.0735 x G 0.0521 x; t2 X 0.111 z G 0.05 x; t3 X 0.146 z G 0.0365 x
+      in : drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge (N 2000) [verified] t1 X 0.0993 x G 0.0547 x; t2 X 0.123 z G 0.0521 x; t3 X 0.152 z G 0.0417 x
+      in : drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge (N 400) [verified] t1 X 0.0786 x G 0.0469 x; t2 X 0.103 y G 0.0437 x; t3 X 0.126 y G 0.0437 x
+      in : drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge (N 2000) [verified] t1 X 0.0791 x G 0.0391 x; t2 X 0.106 y G 0.0688 x; t3 X 0.108 z G 0.0417 x
+      in : drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge (N 400) [verified] t1 X 0.0546 px G 0.0469 x; t2 X 0.274 px G 0.0729 px; t3 X 1.18 z G 0.0734 py
+      in : drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge (N 2000) [verified] t1 X 0.06 px G 0.0469 px; t2 X 0.297 px G 0.0521 x; t3 X 1.5 z G 0.087 py
+      in : drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 400) [verified] t1 X 0.0524 x G 0.0469 x; t2 X 0.261 px G 0.0491 z; t3 X 1.43 z G 0.0586 py
+      in : drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 2000) [verified] t1 X 0.0581 x G 0.0625 x; t2 X 0.261 px G 0.0521 x; t3 X 1.71 z G 0.059 py
+
+== the drift-kick body with skew content (the DK_EXTRA_CONTENT outside row)
+   guard: the kick's content beyond the dipole and a normal gradient (_ROUNDING_EDGE_DK_EXTRA_CONTENT = 0)
+   todo: -
+   Float64: B | inside 2: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step; drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step
+      bounds coordinates ['px', 'py', 'y'] (X fails on ['px', 'py', 'y'], G on -); worst d 269.7, worst cc 117.8 ulps -> exact_bound 2048, cpu_cuda_bound None; per turn (d, cc): t1 (269.7, 117.8), t2 (249.9, 99), t3 (155.8, 52)
+      witness: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 2000) t=1 cpu py 269.7 ulps, envX 0.906, C_A(P) 64 (4.21 of C_A(P) max(envX,1)); envX at most 1.28
+      in : drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 400) [verified] t1 X 4.14 py G 0.0898 px; t2 X 3.06 y G 0.0759 x; t3 X 2.43 y G 0.0621 x
+      in : drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 2000) [verified] t1 X 4.21 py G 0.0575 py; t2 X 2.01 py G 0.0498 py; t3 X 1.22 y G 0.0461 x
+      out: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (N 400) t1 A X 0.121 x G 0.0625; t2 A X 0.143 px G 0.0547; t3 A X 0.204 px G 0.0586
+      out: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (N 2000) t1 A X 0.0923 x G 0.0521; t2 A X 0.171 px G 0.0521; t3 A X 0.283 px G 0.0566
+   Float32: B | inside 2: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step; drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step
+      bounds coordinates ['px', 'py', 'x', 'y'] (X fails on ['px', 'py', 'x', 'y'], G on -); worst d 391, worst cc 120 ulps -> exact_bound 2048, cpu_cuda_bound None; per turn (d, cc): t1 (391, 120), t2 (328, 73), t3 (209.3, 48)
+      witness: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 2000) t=1 cpu py 391 ulps, envX 0.906, C_A(P) 64 (6.11 of C_A(P) max(envX,1)); envX at most 1.28
+      in : drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 400) [verified] t1 X 5.48 py G 0.0417 x; t2 X 4.01 y G 0.041 py; t3 X 3.27 y G 0.0469 y
+      in : drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step (N 2000) [verified] t1 X 6.11 py G 0.0547 x; t2 X 3.05 py G 0.041 x; t3 X 1.89 y G 0.0391 py
+      out: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (N 400) t1 A X 0.122 x G 0.0625; t2 A X 0.15 px G 0.0563; t3 A X 0.239 px G 0.0577
+      out: drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2) (N 2000) t1 A X 0.0932 py G 0.0521; t2 A X 0.213 px G 0.0625; t3 A X 0.342 px G 0.075
+
+== the drift-kick pure dipole at the 1.2 rad per pass edge (0.6 rad per step), its 3-turn reading
+   guard: the pass's turn; today's _ROUNDING_EDGE_BEND_PASS = 1.2
+   todo: -
+   Float64: B | inside 4: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+      bounds coordinates ['z'] (X fails on ['z'], G on -); worst d 82.33, worst cc 78 ulps -> exact_bound 512, cpu_cuda_bound None; per turn (d, cc): t1 (3.212, 3), t2 (13.73, 15), t3 (82.33, 78)
+      witness: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 400) t=3 cpu z 82.33 ulps, envX 0.274, C_A(P) 64 (1.29 of C_A(P) max(envX,1)); envX at most 1.37
+      in : drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge (N 400) [verified] t1 X 0.0631 x G 0.0469 x; t2 X 0.181 z G 0.0625 px; t3 X 1.04 z G 0.0938 x
+      in : drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge (N 2000) [verified] t1 X 0.0631 x G 0.0469 x; t2 X 0.215 z G 0.0547 px; t3 X 1.28 z G 0.0708 py
+      in : drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 400) [verified] t1 X 0.0502 z G 0.0938 x; t2 X 0.169 px G 0.0586 z; t3 X 1.29 z G 0.0336 px
+      in : drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 2000) [verified] t1 X 0.0544 px G 0.0625 x; t2 X 0.212 px G 0.0586 z; t3 X 1.29 z G 0.0347 px
+      out: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge (N 400) t1 A X 0.0697 z G 0.0417; t2 A X 0.0899 z G 0.0547; t3 A X 0.105 z G 0.0437
+      out: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge (N 2000) t1 A X 0.0756 z G 0.0391; t2 A X 0.104 z G 0.0437; t3 A X 0.123 z G 0.0521
+   Float32: B | inside 4: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge; drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+      bounds coordinates ['z'] (X fails on ['z'], G on -); worst d 109.6, worst cc 88 ulps -> exact_bound 512, cpu_cuda_bound None; per turn (d, cc): t1 (3.026, 3), t2 (16.66, 14), t3 (109.6, 88)
+      witness: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 2000) t=3 cpu z 109.6 ulps, envX 0.276, C_A(P) 64 (1.71 of C_A(P) max(envX,1)); envX at most 1.37
+      in : drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge (N 400) [verified] t1 X 0.0546 px G 0.0469 x; t2 X 0.274 px G 0.0729 px; t3 X 1.18 z G 0.0734 py
+      in : drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge (N 2000) [verified] t1 X 0.06 px G 0.0469 px; t2 X 0.297 px G 0.0521 x; t3 X 1.5 z G 0.087 py
+      in : drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 400) [verified] t1 X 0.0524 x G 0.0469 x; t2 X 0.261 px G 0.0491 z; t3 X 1.43 z G 0.0586 py
+      in : drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge (N 2000) [verified] t1 X 0.0581 x G 0.0625 x; t2 X 0.261 px G 0.0521 x; t3 X 1.71 z G 0.059 py
+      out: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge (N 400) t1 A X 0.0786 x G 0.0469; t2 A X 0.103 y G 0.0437; t3 A X 0.126 y G 0.0437
+      out: drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge (N 2000) t1 A X 0.0791 x G 0.0391; t2 A X 0.106 y G 0.0688; t3 A X 0.108 z G 0.0417
+
+== the body at many steps, order 4 (the faces' twins at nst 64; the nst scan, supp)
+   guard: the body's step count nst (and order); no edge today
+   todo: -
+   Float64: B | inside 13: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off; added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off; added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap; added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap; supp: dk body h 0.1 K0 h nst 16 o4; supp: dk body h 0.1 K0 h nst 32 o4; supp: dk body h 0.1 K0 h nst 64 o4; supp: dk body h 0.1 b0 0.08 kn1 0.02 nst 64 o4 (the faces twin without faces, bend fringe off); supp: exact body h 0.1 nst 64 o4
+      bounds coordinates ['px', 'x', 'z'] (X fails on ['px', 'x', 'z'], G on -); worst d 647.3, worst cc 182 ulps -> exact_bound 4096, cpu_cuda_bound None; per turn (d, cc): t1 (299.9, 116.5), t2 (647.3, 182), t3 (521.7, 106.5)
+      witness: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 2000) t=3 cpu px 521.7 ulps, envX 1.33, C_A(P) 64 (6.15 of C_A(P) max(envX,1)); envX at most 1.85
+      in : added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 400) [verified] t1 X 4.35 px G 0.349 x; t2 X 5.2 px G 0.252 x; t3 X 5.83 px G 0.231 x
+      in : added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 2000) [verified] t1 X 4.43 px G 0.453 x; t2 X 5.46 px G 0.371 x; t3 X 6.15 px G 0.202 x
+      in : added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap (N 400) [verified] t1 X 4.35 px G 0.21 x; t2 X 5.18 px G 0.205 x; t3 X 5.83 px G 0.156 x
+      in : added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap (N 2000) [verified] t1 X 4.44 px G 0.27 x; t2 X 5.38 px G 0.365 x; t3 X 6.14 px G 0.314 x
+      in : added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 400) [verified] t1 X 3.37 px G 0.188 px; t2 X 3.48 px G 0.229 px; t3 X 4.34 px G 0.229 px
+      in : added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 2000) [verified] t1 X 3.44 px G 0.228 px; t2 X 3.8 px G 0.215 px; t3 X 4.36 px G 0.247 px
+      in : added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap (N 400) [verified] t1 X 2.98 px G 0.203 px; t2 X 3.72 px G 0.271 px; t3 X 4.29 px G 0.242 px
+      in : added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap (N 2000) [verified] t1 X 3.93 px G 0.203 px; t2 X 4.16 px G 0.355 px; t3 X 4.27 px G 0.208 px
+      in : supp: dk body h 0.1 K0 h nst 16 o4 (N 2000) [verified] t1 X 0.396 x G 0.0729 x; t2 X 0.484 x G 0.0804 px; t3 X 0.632 px G 0.106 px
+      in : supp: dk body h 0.1 K0 h nst 32 o4 (N 2000) [verified] t1 X 0.503 x G 0.214 x; t2 X 0.628 x G 0.188 x; t3 X 0.659 px G 0.172 px
+      in : supp: dk body h 0.1 K0 h nst 64 o4 (N 2000) [verified] t1 X 1.48 x G 0.573 x; t2 X 1.56 x G 0.322 x; t3 X 2.06 px G 0.169 px
+      in : supp: dk body h 0.1 b0 0.08 kn1 0.02 nst 64 o4 (the faces twin without faces, bend fringe off) (N 2000) [verified] t1 X 4.43 px G 0.391 x; t2 X 5.36 px G 0.384 x; t3 X 6.06 px G 0.275 x
+      in : supp: exact body h 0.1 nst 64 o4 (N 2000) [verified] t1 X 0.0289 y G 0.0156 x; t2 X 0.0472 y G 0.0208 y; t3 X 0.0421 y G 0.0234 y
+      out: added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05 (N 400) t1 A X 0.0813 x G 0.0312; t2 A X 0.156 x G 0.0469; t3 A X 0.205 px G 0.0729
+      out: added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05 (N 2000) t1 A X 0.0886 x G 0.0312; t2 A X 0.132 px G 0.0469; t3 A X 0.145 x G 0.0547
+      out: supp: dk body h 0.1 K0 h nst 16 o2 (N 2000) t1 A X 0.29 x G 0.109; t2 A X 0.358 x G 0.0938; t3 A X 0.362 z G 0.0688
+      out: supp: dk body h 0.1 K0 h nst 32 o2 (N 2000) t1 A X 0.352 x G 0.146; t2 A X 0.437 z G 0.125; t3 A X 0.635 z G 0.115
+      out: supp: dk body h 0.1 K0 h nst 64 o2 (N 2000) t1 A X 0.94 x G 0.365; t2 B X 1.1 x G 0.406; t3 B X 1.09 px G 0.253
+      out: supp: dk body h 0.1 K0 h nst 8 o2 (N 2000) t1 A X 0.134 x G 0.0875; t2 A X 0.148 z G 0.0625; t3 A X 0.202 z G 0.0547
+      out: supp: dk body h 0.1 K0 h nst 8 o4 (N 2000) t1 A X 0.174 x G 0.0625; t2 A X 0.254 x G 0.0848; t3 A X 0.299 px G 0.119
+   Float32: B | inside 13: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off; added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off; added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap; added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap; supp: dk body h 0.1 K0 h nst 16 o4; supp: dk body h 0.1 K0 h nst 32 o4; supp: dk body h 0.1 K0 h nst 64 o4; supp: dk body h 0.1 b0 0.08 kn1 0.02 nst 64 o4 (the faces twin without faces, bend fringe off); supp: exact body h 0.1 nst 64 o4
+      bounds coordinates ['px', 'x', 'y', 'z'] (X fails on ['px', 'x', 'y', 'z'], G on ['x']); worst d 1116, worst cc 670.3 ulps -> exact_bound 8192, cpu_cuda_bound 4096; per turn (d, cc): t1 (637.8, 304.8), t2 (1116, 670.3), t3 (882.3, 411.2)
+      witness: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 2000) t=3 cpu px 880.5 ulps, envX 1.33, C_A(P) 64 (10.4 of C_A(P) max(envX,1)); envX at most 1.85
+      in : added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 400) [verified] t1 X 8.21 px G 1.16 x; t2 X 9.35 px G 1.22 x; t3 X 10.3 px G 1.02 x
+      in : added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 2000) [verified] t1 X 8.21 px G 1.13 x; t2 X 9.42 px G 1.12 x; t3 X 10.4 px G 1.17 x
+      in : added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap (N 400) [verified] t1 X 8.18 px G 1.16 x; t2 X 9.34 px G 0.693 x; t3 X 10.3 px G 0.883 px
+      in : added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap (N 2000) [verified] t1 X 8.15 px G 1.21 x; t2 X 9.39 px G 0.985 x; t3 X 10.3 x G 1.33 x
+      in : added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 400) [verified] t1 X 6.83 px G 0.595 px; t2 X 6.94 px G 0.498 px; t3 X 5.27 px G 0.916 px
+      in : added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off (N 2000) [verified] t1 X 9.48 px G 0.397 px; t2 X 8.46 px G 0.811 px; t3 X 6.17 px G 0.929 px
+      in : added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap (N 400) [verified] t1 X 6.76 px G 0.612 px; t2 X 5.69 px G 0.537 px; t3 X 5.62 px G 0.955 px
+      in : added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap (N 2000) [verified] t1 X 9.41 px G 0.593 px; t2 X 8.64 px G 0.873 px; t3 X 6.2 x G 0.803 px
+      in : supp: dk body h 0.1 K0 h nst 16 o4 (N 2000) [verified] t1 X 0.402 y G 0.0469 x; t2 X 0.679 y G 0.0759 px; t3 X 0.637 y G 0.0833 px
+      in : supp: dk body h 0.1 K0 h nst 32 o4 (N 2000) [verified] t1 X 1.41 x G 0.77 x; t2 X 1.72 x G 0.789 x; t3 X 1.67 x G 0.468 x
+      in : supp: dk body h 0.1 K0 h nst 64 o4 (N 2000) [verified] t1 X 1.83 x G 0.513 x; t2 X 3.23 x G 1.16 x; t3 X 3.66 x G 1.03 x
+      in : supp: dk body h 0.1 b0 0.08 kn1 0.02 nst 64 o4 (the faces twin without faces, bend fringe off) (N 2000) [verified] t1 X 8.16 px G 0.51 x; t2 X 9.41 px G 0.762 x; t3 X 10.4 x G 1.32 x
+      in : supp: exact body h 0.1 nst 64 o4 (N 2000) [verified] t1 X 0.0323 px G 0.0156 x; t2 X 0.0325 px G 0.0208 y; t3 X 0.0353 px G 0.0208 x
+      out: added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05 (N 400) t1 A X 0.0919 x G 0.0521; t2 A X 0.136 x G 0.05; t3 A X 0.154 px G 0.0703
+      out: added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05 (N 2000) t1 A X 0.128 x G 0.0833; t2 A X 0.108 px G 0.05; t3 A X 0.17 x G 0.0938
+      out: supp: dk body h 0.1 K0 h nst 16 o2 (N 2000) t1 A X 0.223 z G 0.0469; t2 A X 0.397 y G 0.119; t3 A X 0.535 z G 0.0938
+      out: supp: dk body h 0.1 K0 h nst 32 o2 (N 2000) t1 A X 0.438 y G 0.05; t2 A X 0.774 y G 0.058; t3 A X 0.757 z G 0.0563
+      out: supp: dk body h 0.1 K0 h nst 64 o2 (N 2000) t1 B X 1.07 x G 0.722; t2 B X 1.84 x G 1.09; t3 B X 2.42 x G 1.1
+      out: supp: dk body h 0.1 K0 h nst 8 o2 (N 2000) t1 A X 0.113 x G 0.0417; t2 A X 0.217 z G 0.075; t3 A X 0.286 z G 0.0556
+      out: supp: dk body h 0.1 K0 h nst 8 o4 (N 2000) t1 A X 0.199 y G 0.0491; t2 A X 0.36 y G 0.058; t3 A X 0.338 y G 0.0781
+
+== the patch with offsets and angles (backlog, _patch_map radicand)
+   guard: a patch's translation together with its angles
+   todo: -
+   Float64: B | inside 2: backlog: patch angles 0.05 with offsets (_patch_map radicand); backlog: patch angles 0.05 with offsets (_patch_map radicand)
+      bounds coordinates ['x', 'y'] (X fails on ['x', 'y'], G on -); worst d 169.1, worst cc 239 ulps -> exact_bound 1024, cpu_cuda_bound None; per turn (d, cc): t1 (169.1, 239), t2 (6.6, 7), t3 (4.516, 4)
+      witness: backlog: patch angles 0.05 with offsets (_patch_map radicand) (N 400) t=1 cpu y 169.1 ulps, envX 0.54, C_A(P) 64 (2.64 of C_A(P) max(envX,1)); envX at most 1
+      in : backlog: patch angles 0.05 with offsets (_patch_map radicand) (N 400) [verified] t1 X 2.64 y G 0.0933 y; t2 X 0.089 x G 0.219 x; t3 X 0.062 x G 0.125 x
+      in : backlog: patch angles 0.05 with offsets (_patch_map radicand) (N 2000) [verified] t1 X 2.64 y G 0.117 y; t2 X 0.103 x G 0.219 y; t3 X 0.0706 x G 0.125 x
+      out: patch at the offset edge (N 400) t1 A X 0.0146 y G 0; t2 A X 0.0193 y G 0; t3 A X 0.0269 y G 0
+      out: patch at the offset edge (N 2000) t1 A X 0.0153 x G 0; t2 A X 0.0193 y G 0; t3 A X 0.0269 y G 0
+      out: patch beyond the angle edge (N 400) t1 A X 0.0322 px G 0.0625; t2 A X 0.0307 px G 0.0312; t3 A X 0.0328 x G 0.0312
+      out: patch beyond the angle edge (N 2000) t1 A X 0.0448 px G 0.0625; t2 A X 0.0433 px G 0.0312; t3 A X 0.036 x G 0.0312
+   Float32: B | inside 2: backlog: patch angles 0.05 with offsets (_patch_map radicand); backlog: patch angles 0.05 with offsets (_patch_map radicand)
+      bounds coordinates ['x', 'y'] (X fails on ['x', 'y'], G on -); worst d 171.1, worst cc 187 ulps -> exact_bound 1024, cpu_cuda_bound None; per turn (d, cc): t1 (171.1, 187), t2 (6.32, 8), t3 (3.544, 4)
+      witness: backlog: patch angles 0.05 with offsets (_patch_map radicand) (N 2000) t=1 cpu y 171.1 ulps, envX 0.54, C_A(P) 64 (2.67 of C_A(P) max(envX,1)); envX at most 1
+      in : backlog: patch angles 0.05 with offsets (_patch_map radicand) (N 400) [verified] t1 X 2.51 y G 0.083 x; t2 X 0.0951 x G 0.188 y; t3 X 0.05 z G 0.0938 y
+      in : backlog: patch angles 0.05 with offsets (_patch_map radicand) (N 2000) [verified] t1 X 2.67 y G 0.0913 y; t2 X 0.0988 y G 0.219 y; t3 X 0.0564 z G 0.125 y
+      out: patch at the offset edge (N 400) t1 A X 0.0146 y G 0; t2 A X 0.0188 x G 0; t3 A X 0.0266 x G 0
+      out: patch at the offset edge (N 2000) t1 A X 0.0154 y G 0; t2 A X 0.0194 x G 0; t3 A X 0.027 y G 0
+      out: patch beyond the angle edge (N 400) t1 A X 0.031 px G 0.0312; t2 A X 0.03 px G 0.0312; t3 A X 0.0366 x G 0.0312
+      out: patch beyond the angle edge (N 2000) t1 A X 0.0343 px G 0.0312; t2 A X 0.0358 px G 0.0312; t3 A X 0.0438 x G 0.0312
+
+== R2-14 (the `:exact` body with a gradient off the curvature)
+   guard: -
+   todo: R2-14's row
+   Float64: A | inside 17: R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 0.95; R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 1.05; R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 1.5; R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 0.5; R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 0.95; R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 1.05; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 0.5; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 0.95; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.0; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.05; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.5; R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 0.5; R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 0.95; R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 1.05; R2-14 twin: quadrupole b0 0.05 o4 k1 1.0; R2-14 twin: straight frame b0 0.3 o2 k1 1.0; R2-14 twin: straight frame b0 0.3 o4 k1 1.0
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1.52
+      in : R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 0.95 (N 2000) [verified] t1 X 0.0595 x G 0.0312 x; t2 X 0.162 px G 0.0417 z; t3 X 0.141 px G 0.0469 z
+      in : R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 1.05 (N 2000) [verified] t1 X 0.0616 x G 0.0312 x; t2 X 0.124 px G 0.0469 x; t3 X 0.151 px G 0.0586 px
+      in : R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 1.5 (N 2000) [verified] t1 X 0.0876 px G 0.0625 x; t2 X 0.0744 px G 0.0938 px; t3 X 0.0991 px G 0.0625 x
+      in : R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 0.5 (N 2000) [verified] t1 X 0.0943 px G 0.0469 px; t2 X 0.178 px G 0.0781 x; t3 X 0.236 px G 0.0978 x
+      in : R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 0.95 (N 2000) [verified] t1 X 0.0772 px G 0.0312 x; t2 X 0.119 px G 0.0375 px; t3 X 0.164 px G 0.054 px
+      in : R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 1.05 (N 2000) [verified] t1 X 0.0622 px G 0.0469 x; t2 X 0.132 px G 0.0417 x; t3 X 0.193 px G 0.0433 px
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 0.5 (N 2000) [verified] t1 X 0.138 px G 0.0469 x; t2 X 0.295 px G 0.0781 px; t3 X 0.277 px G 0.0742 px
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 0.95 (N 2000) [verified] t1 X 0.112 x G 0.0417 x; t2 X 0.211 px G 0.0357 z; t3 X 0.195 px G 0.0518 px
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.0 (N 2000) [verified] t1 X 0.0583 py G 0.026 py; t2 X 0.106 px G 0.0273 px; t3 X 0.186 px G 0.0278 py
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.05 (N 2000) [verified] t1 X 0.103 px G 0.0312 x; t2 X 0.202 px G 0.0417 x; t3 X 0.195 px G 0.0417 px
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.5 (N 2000) [verified] t1 X 0.123 px G 0.0938 x; t2 X 0.15 px G 0.0781 px; t3 X 0.169 px G 0.0437 px
+      in : R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 0.5 (N 2000) [verified] t1 X 0.189 px G 0.0781 px; t2 X 0.342 px G 0.0729 z; t3 X 0.534 px G 0.0577 x
+      in : R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 0.95 (N 2000) [verified] t1 X 0.123 px G 0.0312 x; t2 X 0.239 px G 0.0365 x; t3 X 0.327 px G 0.0481 x
+      in : R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 1.05 (N 2000) [verified] t1 X 0.141 px G 0.0375 px; t2 X 0.253 px G 0.0417 px; t3 X 0.323 px G 0.0415 x
+      in : R2-14 twin: quadrupole b0 0.05 o4 k1 1.0 (N 2000) [verified] t1 X 0.0803 x G 0.0625 x; t2 X 0.112 px G 0.0469 px; t3 X 0.133 px G 0.048 px
+      in : R2-14 twin: straight frame b0 0.3 o2 k1 1.0 (N 2000) [verified] t1 X 0.0521 z G 0.0625 x; t2 X 0.0576 y G 0.0625 x; t3 X 0.0677 z G 0.0938 x
+      in : R2-14 twin: straight frame b0 0.3 o4 k1 1.0 (N 2000) [verified] t1 X 0.0683 z G 0.0625 px; t2 X 0.0904 px G 0.0521 x; t3 X 0.179 z G 0.0844 px
+   Float32: A | inside 18: R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 0.95; R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 1.05; R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 1.5; R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 0.5; R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 0.95; R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 1.05; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 0.5; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 0.95; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.0; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.05; R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.5; R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 0.5; R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 0.95; R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 1.05; R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 1.5; R2-14 twin: quadrupole b0 0.05 o4 k1 1.0; R2-14 twin: straight frame b0 0.3 o2 k1 1.0; R2-14 twin: straight frame b0 0.3 o4 k1 1.0
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1.52
+      in : R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 0.95 (N 2000) [verified] t1 X 0.0618 x G 0.0469 x; t2 X 0.093 px G 0.0391 px; t3 X 0.144 px G 0.0387 px
+      in : R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 1.05 (N 2000) [verified] t1 X 0.0677 px G 0.0469 x; t2 X 0.104 px G 0.0469 x; t3 X 0.126 px G 0.0312 px
+      in : R2-14 twin: exact o2 a0.3 k1 1.0 b0/h 1.5 (N 2000) [verified] t1 X 0.0645 px G 0.0469 z; t2 X 0.065 px G 0.0625 x; t3 X 0.0752 px G 0.0625 z
+      in : R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 0.5 (N 2000) [verified] t1 X 0.0846 z G 0.0625 px; t2 X 0.15 px G 0.0521 px; t3 X 0.171 px G 0.0513 x
+      in : R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 0.95 (N 2000) [verified] t1 X 0.0675 px G 0.0312 x; t2 X 0.121 px G 0.0469 x; t3 X 0.145 px G 0.0361 px
+      in : R2-14 twin: exact o2 a1.0 k1 3.0 b0/h 1.05 (N 2000) [verified] t1 X 0.0673 px G 0.0625 px; t2 X 0.122 px G 0.0417 px; t3 X 0.151 px G 0.0446 px
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 0.5 (N 2000) [verified] t1 X 0.111 px G 0.0625 px; t2 X 0.234 px G 0.0781 px; t3 X 0.331 px G 0.0521 x
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 0.95 (N 2000) [verified] t1 X 0.0941 py G 0.0312 x; t2 X 0.216 px G 0.0417 x; t3 X 0.27 px G 0.0658 z
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.0 (N 2000) [verified] t1 X 0.108 py G 0.025 py; t2 X 0.124 py G 0.026 py; t3 X 0.253 px G 0.0312 x
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.05 (N 2000) [verified] t1 X 0.0957 x G 0.0312 x; t2 X 0.214 px G 0.0446 px; t3 X 0.26 px G 0.0445 px
+      in : R2-14 twin: exact o4 a0.3 k1 1.0 b0/h 1.5 (N 2000) [verified] t1 X 0.112 px G 0.0391 px; t2 X 0.161 px G 0.0625 x; t3 X 0.188 px G 0.0781 x
+      in : R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 0.5 (N 2000) [verified] t1 X 0.178 px G 0.0938 x; t2 X 0.5 px G 0.0536 px; t3 X 0.805 px G 0.059 x
+      in : R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 0.95 (N 2000) [verified] t1 X 0.151 px G 0.0469 x; t2 X 0.327 px G 0.05 z; t3 X 0.43 px G 0.0547 z
+      in : R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 1.05 (N 2000) [verified] t1 X 0.153 px G 0.0312 px; t2 X 0.307 px G 0.0365 x; t3 X 0.449 px G 0.0424 px
+      in : R2-14 twin: exact o4 a1.0 k1 3.0 b0/h 1.5 (N 2000) [verified] t1 X 0.141 z G 0.0625 px; t2 X 0.36 px G 0.0859 x; t3 X 0.407 px G 0.0625 z
+      in : R2-14 twin: quadrupole b0 0.05 o4 k1 1.0 (N 2000) [verified] t1 X 0.0807 py G 0.0312 x; t2 X 0.113 py G 0.0469 px; t3 X 0.212 px G 0.0521 x
+      in : R2-14 twin: straight frame b0 0.3 o2 k1 1.0 (N 2000) [verified] t1 X 0.0613 z G 0.0625 x; t2 X 0.0761 x G 0.0625 x; t3 X 0.0937 z G 0.0674 px
+      in : R2-14 twin: straight frame b0 0.3 o4 k1 1.0 (N 2000) [verified] t1 X 0.0819 py G 0.0938 px; t2 X 0.119 py G 0.0781 z; t3 X 0.162 z G 0.0684 px
+
+== case L (8 and 32 cells, nst 1, order 2)
+   guard: -
+   todo: -
+   Float64: A | inside 4: added: case L, BBSCL ring at 32 cells (321 elements) [:cpu]; added: case L, BBSCL ring at 32 cells (321 elements) [:cpu]; backlog: case L, BBSCL ring at 8 cells (81 elements); backlog: case L, BBSCL ring at 8 cells (81 elements)
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 2.49
+      in : added: case L, BBSCL ring at 32 cells (321 elements) [:cpu] (N 400) [verified] t1 X 0.206 py G 0 None; t2 X 0.197 py G 0 None; t3 X 0.136 py G 0 None
+      in : added: case L, BBSCL ring at 32 cells (321 elements) [:cpu] (N 2000) [verified] t1 X 0.171 py G 0 None; t2 X 0.161 py G 0 None; t3 X 0.168 px G 0 None
+      in : backlog: case L, BBSCL ring at 8 cells (81 elements) (N 400) [verified] t1 X 0.133 py G 0.032 y; t2 X 0.116 py G 0.0306 x; t3 X 0.128 py G 0.0345 px
+      in : backlog: case L, BBSCL ring at 8 cells (81 elements) (N 2000) [verified] t1 X 0.125 py G 0.0312 py; t2 X 0.159 px G 0.0373 px; t3 X 0.177 px G 0.0375 z
+   Float32: A | inside 4: added: case L, BBSCL ring at 32 cells (321 elements) [:cpu]; added: case L, BBSCL ring at 32 cells (321 elements) [:cpu]; backlog: case L, BBSCL ring at 8 cells (81 elements); backlog: case L, BBSCL ring at 8 cells (81 elements)
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 2.49
+      in : added: case L, BBSCL ring at 32 cells (321 elements) [:cpu] (N 400) [verified] t1 X 0.218 py G 0 None; t2 X 0.221 py G 0 None; t3 X 0.198 py G 0 None
+      in : added: case L, BBSCL ring at 32 cells (321 elements) [:cpu] (N 2000) [verified] t1 X 0.14 py G 0 None; t2 X 0.184 px G 0 None; t3 X 0.194 px G 0 None
+      in : backlog: case L, BBSCL ring at 8 cells (81 elements) (N 400) [verified] t1 X 0.0957 py G 0.0312 px; t2 X 0.127 px G 0.0441 px; t3 X 0.173 py G 0.0349 y
+      in : backlog: case L, BBSCL ring at 8 cells (81 elements) (N 2000) [verified] t1 X 0.0772 px G 0.0293 px; t2 X 0.174 px G 0.0333 y; t3 X 0.172 px G 0.0444 py
+
+== the strong long magnets (L 2.5, k1 2.5)
+   guard: -
+   todo: -
+   Float64: C | inside 8: added: strong long magnet dk o2 L2.5 k1 2.5 nst8; added: strong long magnet dk o2 L2.5 k1 2.5 nst8; added: strong long magnet dk o4 L2.5 k1 2.5 nst8; added: strong long magnet dk o4 L2.5 k1 2.5 nst8; added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8; added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8; added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8; added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1.59e+03
+      in : added: strong long magnet dk o2 L2.5 k1 2.5 nst8 (N 400) [verified] t1 X 0.211 px G 0.0729 x; t2 X 0.241 px G 0.0402 x; t3 X 0.0639 x G 0.0294 z
+      in : added: strong long magnet dk o2 L2.5 k1 2.5 nst8 (N 2000) [verified] t1 X 0.264 px G 0.0625 x; t2 X 0.274 px G 0.0433 px; t3 X 0.0636 py G 0.0286 py
+      in : added: strong long magnet dk o4 L2.5 k1 2.5 nst8 (N 400) [verified] t1 X 0.249 px G 0.0391 x; t2 X 0.319 px G 0.0458 x; t3 X 0.0859 px G 0.0443 y
+      in : added: strong long magnet dk o4 L2.5 k1 2.5 nst8 (N 2000) [verified] t1 X 0.302 px G 0.0469 x; t2 X 0.278 x G 0.0417 x; t3 X 0.0503 y G 0.0227 z
+      in : added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8 (N 400) [verified] t1 X 0.183 px G 0.0278 x; t2 X 0.331 px G 0.0293 px; t3 X 0.146 x G 0.075 x
+      in : added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8 (N 2000) [verified] t1 X 0.133 px G 0.025 x; t2 X 0.327 px G 0.0318 x; t3 X 0.07 z G 0.028 z
+      in : added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8 (N 400) [verified] t1 X 0.107 px G 0.0234 x; t2 X 0.132 x G 0.0295 x; t3 X 0.0449 py G 0.0312 x
+      in : added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8 (N 2000) [verified] t1 X 0.0933 py G 0.0312 px; t2 X 0.158 x G 0.0306 z; t3 X 0.0571 z G 0.0324 z
+   Float32: C | inside 8: added: strong long magnet dk o2 L2.5 k1 2.5 nst8; added: strong long magnet dk o2 L2.5 k1 2.5 nst8; added: strong long magnet dk o4 L2.5 k1 2.5 nst8; added: strong long magnet dk o4 L2.5 k1 2.5 nst8; added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8; added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8; added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8; added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8
+      bounds coordinates - (X fails on -, G on -); worst d 0, worst cc 0 ulps -> exact_bound None, cpu_cuda_bound None; per turn (d, cc):
+      witness: - (0 of C_A(P) max(envX,1)); envX at most 1.6e+03
+      in : added: strong long magnet dk o2 L2.5 k1 2.5 nst8 (N 400) [verified] t1 X 0.262 px G 0.0703 px; t2 X 0.271 px G 0.0859 x; t3 X 0.144 z G 0.0312 py
+      in : added: strong long magnet dk o2 L2.5 k1 2.5 nst8 (N 2000) [verified] t1 X 0.317 px G 0.0938 px; t2 X 0.369 px G 0.0813 x; t3 X 0.0473 py G 0.0208 py
+      in : added: strong long magnet dk o4 L2.5 k1 2.5 nst8 (N 400) [verified] t1 X 0.283 px G 0.05 px; t2 X 0.266 px G 0.0409 x; t3 X 0.046 px G 0.0358 px
+      in : added: strong long magnet dk o4 L2.5 k1 2.5 nst8 (N 2000) [verified] t1 X 0.318 px G 0.0491 px; t2 X 0.247 x G 0.0382 px; t3 X 0.0793 z G 0.0446 y
+      in : added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8 (N 400) [verified] t1 X 0.161 px G 0.0312 y; t2 X 0.244 px G 0.0332 px; t3 X 0.151 px G 0.0448 px
+      in : added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8 (N 2000) [verified] t1 X 0.159 x G 0.0312 x; t2 X 0.377 x G 0.0332 px; t3 X 0.0916 z G 0.0682 z
+      in : added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8 (N 400) [verified] t1 X 0.0998 z G 0.0284 px; t2 X 0.165 x G 0.0278 py; t3 X 0.0893 z G 0.0451 y
+      in : added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8 (N 2000) [verified] t1 X 0.0998 z G 0.0625 z; t2 X 0.193 x G 0.0367 x; t3 X 0.0836 z G 0.0357 x

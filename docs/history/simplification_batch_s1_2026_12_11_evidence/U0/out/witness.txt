@@ -1,0 +1,21 @@
+# u0_declared_sets.py: one witness per declaration and precision (label, precision, declaration, X ratio)
+sbend quarter turn with pole faces	Float64	quarter/half turn	107
+sbend quarter turn with pole faces	Float32	quarter/half turn	94.6
+marker y_pitch at the 10 mrad edge	Float64	pitched frames	134
+marker y_pitch at the 10 mrad edge	Float32	pitched frames	98.7
+octupole at x and y offsets 1 cm (R1-8)	Float64	1 cm translations	9.45
+octupole at x and y offsets 1 cm (R1-8)	Float32	1 cm translations	10.7
+solenoid at the 3.14 rad per step edge	Float64	solenoid at pi per step	1.84
+solenoid beyond the 3.14 rad per step edge	Float32	solenoid at pi per step	1.42
+radiation damping in maps	Float64	damping in dispersion maps	1.52
+radiation damping in maps	Float32	damping in dispersion maps	1.37
+backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)	Float32	faced bend tilted 0.3, Float32	2.07
+two strong beams in one misaligned line (cuda.jl attribution)	Float64	strong beams near round + device algorithm, Float64	17.2
+added: fingerprint sbend_misaligned	Float64	sbend_misaligned	9
+added: fingerprint sbend_misaligned	Float32	sbend_misaligned	5.66
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float64	dk skew content	4.21
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float32	dk skew content	6.11
+backlog: patch angles 0.05 with offsets (_patch_map radicand)	Float64	patch with offsets and angles	2.64
+backlog: patch angles 0.05 with offsets (_patch_map radicand)	Float32	patch with offsets and angles	2.67
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float64	dk/exact body at nst 64, order 4	6.15
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float32	dk/exact body at nst 64, order 4	10.4

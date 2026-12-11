@@ -1,0 +1,31 @@
+# u0_costs.py 400 /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s1_2026_12_11/U0/declared.txt /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s1_2026_12_11/U0/witness.txt c1_n400: 578 instance-precisions at N = 400
+Float64 : n 289 | CPU arm 1.6 s, CUDA arm 0.4 s, 256-bit 65.8 s, envX 452.3 s, envT 6.3 s, verify 47.4 s | eager 526.3 s | lazy 399.2 s (envT on 51, envX on 58) | lazy with declarations 101.0 s | first compiles: CPU 114.6 s, CUDA 301.8 s, 256-bit 339.8 s
+          strong beams: n 37 | 256-bit 34.5 s, envX 261.0 s, lazy 283.0 s, lazy with declarations 56.1 s
+Float32 : n 289 | CPU arm 1.6 s, CUDA arm 0.1 s, 256-bit 63.9 s, envX 443.6 s, envT 6.2 s, verify 27.8 s | eager 515.5 s | lazy 151.3 s (envT on 32, envX on 33) | lazy with declarations 85.1 s | first compiles: CPU 116.1 s, CUDA 284.8 s, 256-bit 2.9 s
+          strong beams: n 37 | 256-bit 34.0 s, envX 258.7 s, lazy 50.2 s, lazy with declarations 42.4 s
+both    : n 578 | CPU arm 3.2 s, CUDA arm 0.5 s, 256-bit 129.7 s, envX 895.9 s, envT 12.5 s, verify 75.2 s | eager 1041.8 s | lazy 550.5 s (envT on 83, envX on 91) | lazy with declarations 186.1 s | first compiles: CPU 230.8 s, CUDA 586.5 s, 256-bit 342.7 s
+          strong beams: n 74 | 256-bit 68.5 s, envX 519.8 s, lazy 333.2 s, lazy with declarations 98.5 s
+
+the ten costliest (lazy, then eager):
+  lazy    42.5 s eager    42.5 s | 256-bit    4.8 envX    37.8 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam round at IP, 3 slices (F-118) [Float64]
+  lazy    28.9 s eager    28.9 s | 256-bit    4.0 envX    24.8 envT   0.0 CPU  0.01 CUDA  0.02 | compiles CPU 1.6 CUDA 3.5 256-bit 6.8 | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off [Float64]
+  lazy    28.7 s eager    28.7 s | 256-bit    3.7 envX    24.9 envT   0.1 CPU  0.03 CUDA  0.00 | compiles CPU 1.3 CUDA 3.4 256-bit 0.1 | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap [Float32]
+  lazy    27.5 s eager    27.5 s | 256-bit    3.6 envX    23.8 envT   0.1 CPU  0.04 CUDA  0.00 | compiles CPU 1.3 CUDA 3.0 256-bit 0.0 | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off [Float32]
+  lazy    27.5 s eager    27.5 s | 256-bit    3.8 envX    23.6 envT   0.0 CPU  0.01 CUDA  0.02 | compiles CPU 1.2 CUDA 3.3 256-bit 6.6 | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap [Float64]
+  lazy    24.5 s eager    24.5 s | 256-bit    2.8 envX    21.7 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam round at IP, alpha (F-118) [Float64]
+  lazy    19.9 s eager    19.9 s | 256-bit    2.3 envX    17.7 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam near round, eta 0.002 [Float64]
+  lazy    19.7 s eager    19.7 s | 256-bit    2.2 envX    17.4 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam near round, eta 0.002, exact drift [Float64]
+  lazy    19.5 s eager    19.5 s | 256-bit    2.2 envX    17.3 envT   0.0 CPU  0.00 CUDA  0.00 | compiles CPU 0.0 CUDA 0.0 256-bit 0.0 | strong beam near round, eta 0.002, chromatic drift [Float64]
+  lazy    15.8 s eager    15.8 s | 256-bit    1.8 envX    13.8 envT   0.2 CPU  0.04 CUDA  0.01 | compiles CPU 3.8 CUDA 11.2 256-bit 26.5 | the backend-consistency script's composed line [Float64]
+
+the ten costliest first compiles (CPU + CUDA + 256-bit):
+    91.1 s (CPU 3.9, CUDA 45.6, 256-bit 41.6) | backlog: case L, BBSCL ring at 8 cells (81 elements) [Float64]
+    52.8 s (CPU 5.0, CUDA 47.8, 256-bit 0.1) | backlog: case L, BBSCL ring at 8 cells (81 elements) [Float32]
+    41.5 s (CPU 3.8, CUDA 11.2, 256-bit 26.5) | the backend-consistency script's composed line [Float64]
+    17.4 s (CPU 2.2, CUDA 12.3, 256-bit 2.9) | aperture [Float64]
+    13.5 s (CPU 3.6, CUDA 9.9, 256-bit 0.1) | the backend-consistency script's composed line [Float32]
+    13.4 s (CPU 1.0, CUDA 7.5, 256-bit 5.0) | gaussian_strong_beam [Float64]
+    12.3 s (CPU 1.7, CUDA 5.5, 256-bit 5.0) | lattice cell TBA [Float64]
+    12.1 s (CPU 2.0, CUDA 5.3, 256-bit 4.9) | lattice cell TBA+sext [Float64]
+    11.9 s (CPU 1.6, CUDA 3.5, 256-bit 6.8) | added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off [Float64]
+    11.7 s (CPU 1.6, CUDA 4.1, 256-bit 6.0) | sbend fringe ref_tilt [Float64]

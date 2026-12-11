@@ -1,0 +1,157 @@
+# u0_c4_analyze.py /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s1_2026_12_11/U0/c4_grids.tsv: 15444 grid instances (orders 2 and 4), 2000 particles per beam
+order 2, t = 1: 7722 instances, 155 whose beam (F64 or F32) loses a particle; twin's beam loses one on 4
+   threshold | missed (twin lives) | missed (twin dies) | false dead | twin check: missed / false dead
+        0.01 |                   0 |                  0 |       4772 | 0 / 4010
+        0.02 |                   0 |                  0 |       4009 | 0 / 3477
+        0.05 |                   0 |                  0 |       2993 | 0 / 2640
+         0.1 |                   0 |                  0 |       2191 | 0 / 2028
+         0.2 |                   0 |                  0 |       1347 | 0 / 1231
+         0.3 |                   0 |                  0 |        834 | 0 / 728
+         0.4 |                   0 |                  0 |        488 | 0 / 408
+         0.5 |                   0 |                  0 |        271 | 0 / 195
+         0.6 |                   0 |                  0 |        145 | 0 / 92
+         0.8 |                   0 |                  0 |         28 | 0 / 12
+           1 |                   0 |                  0 |          6 | 0 / 2
+         1.5 |                   0 |                  0 |          3 | 0 / 1
+   living beams: 7567, q finite on 7567, largest 3.463, 99th pct 0.6812; inf (a probe lost) on 0
+   dying beams: 155, smallest q inf, q inf on 155; the 10 smallest: inf, inf, inf, inf, inf, inf, inf, inf, inf, inf
+      dying with small q: angle 0.8 nst 1 k1 1.0 kfac 1.5: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.312
+      dying with small q: angle 0.8 nst 1 k1 2.0 kfac 1.4: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.214
+      dying with small q: angle 0.8 nst 1 k1 2.0 kfac 1.5: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.267
+      dying with small q: angle 0.8 nst 1 k1 3.0 kfac 1.2: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.0893
+      dying with small q: angle 0.8 nst 1 k1 3.0 kfac 1.4: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.178
+      living with large q: angle 1.4 nst 1 k1 -3.0 kfac 0.5: q 3.46, twin [2000, 0, 0]
+      living with large q: angle 1.4 nst 2 k1 -3.0 kfac 0.5: q 3.05, twin [2000, 0, 0]
+      living with large q: angle 1.4 nst 1 k1 -3.0 kfac 0.6: q 1.74, twin [2000, 0, 0]
+      living with large q: angle 1.2 nst 1 k1 -3.0 kfac 0.5: q 1.34, twin [2000, 0, 0]
+      living with large q: angle 1.4 nst 1 k1 -2.0 kfac 0.5: q 1.34, twin [2000, 0, 0]
+order 2, t = 2: 7722 instances, 563 whose beam (F64 or F32) loses a particle; twin's beam loses one on 395
+   threshold | missed (twin lives) | missed (twin dies) | false dead | twin check: missed / false dead
+        0.01 |                   0 |                  0 |       5010 | 0 / 4204
+        0.02 |                   0 |                  0 |       4330 | 0 / 3648
+        0.05 |                   0 |                  0 |       3303 | 0 / 2845
+         0.1 |                   0 |                  0 |       2522 | 0 / 2199
+         0.2 |                   0 |                  0 |       1699 | 0 / 1517
+         0.3 |                   0 |                  0 |       1247 | 0 / 1104
+         0.4 |                   0 |                  0 |        897 | 0 / 786
+         0.5 |                   0 |                  0 |        652 | 0 / 580
+         0.6 |                   0 |                  0 |        462 | 0 / 401
+         0.8 |                   0 |                  0 |        220 | 0 / 203
+           1 |                   0 |                  0 |         88 | 0 / 74
+         1.5 |                   0 |                  0 |         47 | 0 / 31
+   living beams: 7159, q finite on 7159, largest 30.13, 99th pct 1.089; inf (a probe lost) on 0
+   dying beams: 563, smallest q inf, q inf on 563; the 10 smallest: inf, inf, inf, inf, inf, inf, inf, inf, inf, inf
+      dying with small q: angle 0.2 nst 4 k1 -3.0 kfac 0.5: q inf, alive64 [2000, 970, 0], alive32 [2000, 970, 0], twin [2000, 2000, 0], twin q 0.977
+      dying with small q: angle 0.2 nst 6 k1 -3.0 kfac 0.5: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 0, 0], twin q inf
+      dying with small q: angle 0.2 nst 8 k1 -3.0 kfac 0.5: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 0, 0], twin q inf
+      dying with small q: angle 0.3 nst 1 k1 -3.0 kfac 0.5: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 0, 0], twin q inf
+      dying with small q: angle 0.3 nst 1 k1 -3.0 kfac 0.6: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 2000, 0], twin q 0.786
+      living with large q: angle 0.6 nst 1 k1 -3.0 kfac 0.999: q 30.1, twin [2000, 2000, 2000]
+      living with large q: angle 0.6 nst 1 k1 -3.0 kfac 1.0: q 13.8, twin [2000, 2000, 2000]
+      living with large q: angle 0.6 nst 1 k1 -3.0 kfac 1.001: q 9.14, twin [2000, 2000, 2000]
+      living with large q: angle 1.4 nst 1 k1 -0.3 kfac 0.5: q 7.81, twin [2000, 0, 0]
+      living with large q: angle 0.6 nst 1 k1 -1.0 kfac 0.5: q 7.39, twin [2000, 2000, 0]
+order 2, t = 3: 7722 instances, 1126 whose beam (F64 or F32) loses a particle; twin's beam loses one on 826
+   threshold | missed (twin lives) | missed (twin dies) | false dead | twin check: missed / false dead
+        0.01 |                   0 |                  0 |       5058 | 0 / 4534
+        0.02 |                   0 |                  0 |       4192 | 0 / 3610
+        0.05 |                   0 |                  0 |       3283 | 0 / 2839
+         0.1 |                   0 |                  0 |       2535 | 0 / 2233
+         0.2 |                   0 |                  0 |       1724 | 0 / 1549
+         0.3 |                   0 |                  0 |       1288 | 0 / 1137
+         0.4 |                   0 |                  0 |        936 | 0 / 849
+         0.5 |                   0 |                  0 |        713 | 0 / 648
+         0.6 |                   0 |                  0 |        509 | 0 / 481
+         0.8 |                   0 |                  0 |        234 | 0 / 236
+           1 |                   0 |                  1 |         74 | 0 / 68
+         1.5 |                   0 |                  1 |         33 | 2 / 26
+   living beams: 6596, q finite on 6596, largest 6.633, 99th pct 1.064; inf (a probe lost) on 0
+   dying beams: 1126, smallest q 0.9983, q inf on 1120; the 10 smallest: 0.998, 1.7, 2.63, 4.73, 40.8, 1.59e+03, inf, inf, inf, inf
+      dying with small q: angle 0.1 nst 8 k1 -2.0 kfac 1.4: q 0.998, alive64 [2000, 2000, 1801], alive32 [2000, 2000, 1802], twin [2000, 2000, 155], twin q inf
+      dying with small q: angle 1.0 nst 8 k1 -2.0 kfac 0.95: q 1.7, alive64 [2000, 2000, 1847], alive32 [2000, 2000, 1847], twin [2000, 2000, 1730], twin q 1.16
+      dying with small q: angle 0.6 nst 3 k1 -3.0 kfac 1.001: q 2.63, alive64 [2000, 2000, 1697], alive32 [2000, 2000, 1697], twin [2000, 2000, 2000], twin q 0.0317
+      dying with small q: angle 1.4 nst 2 k1 -3.0 kfac 0.999: q 4.73, alive64 [2000, 2000, 1965], alive32 [2000, 2000, 1965], twin [2000, 2000, 2000], twin q 0.0182
+      dying with small q: angle 1.0 nst 3 k1 -3.0 kfac 0.999: q 40.8, alive64 [2000, 2000, 1278], alive32 [2000, 2000, 1278], twin [2000, 2000, 2000], twin q 0.0274
+      living with large q: angle 1.4 nst 1 k1 -2.0 kfac 1.001: q 6.63, twin [2000, 2000, 2000]
+      living with large q: angle 1.4 nst 1 k1 -0.3 kfac 0.6: q 2.94, twin [2000, 2000, 2000]
+      living with large q: angle 0.45 nst 3 k1 -0.3 kfac 0.5: q 2.3, twin [2000, 2000, 0]
+      living with large q: angle 1.4 nst 2 k1 -3.0 kfac 1.0: q 2.09, twin [2000, 2000, 2000]
+      living with large q: angle 1.0 nst 8 k1 0.0 kfac 0.5: q 1.98, twin [2000, 2000, 2000]
+order 4, t = 1: 7722 instances, 566 whose beam (F64 or F32) loses a particle; twin's beam loses one on 30
+   threshold | missed (twin lives) | missed (twin dies) | false dead | twin check: missed / false dead
+        0.01 |                   0 |                  0 |       4067 | 0 / 3994
+        0.02 |                   0 |                  0 |       3434 | 0 / 3457
+        0.05 |                   0 |                  0 |       2583 | 0 / 2617
+         0.1 |                   0 |                  0 |       1883 | 0 / 2010
+         0.2 |                   0 |                  0 |       1128 | 0 / 1216
+         0.3 |                   0 |                  0 |        670 | 0 / 723
+         0.4 |                   0 |                  0 |        374 | 0 / 388
+         0.5 |                   0 |                  0 |        189 | 0 / 186
+         0.6 |                   0 |                  0 |         90 | 0 / 80
+         0.8 |                   0 |                  0 |         17 | 0 / 6
+           1 |                   0 |                  0 |          4 | 0 / 3
+         1.5 |                   0 |                  0 |          3 | 0 / 2
+   living beams: 7156, q finite on 7156, largest 2.341, 99th pct 0.622; inf (a probe lost) on 0
+   dying beams: 566, smallest q inf, q inf on 566; the 10 smallest: inf, inf, inf, inf, inf, inf, inf, inf, inf, inf
+      dying with small q: angle 0.3 nst 1 k1 2.0 kfac 1.5: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.121
+      dying with small q: angle 0.3 nst 1 k1 3.0 kfac 0.95: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.0158
+      dying with small q: angle 0.3 nst 1 k1 3.0 kfac 0.99: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.00323
+      dying with small q: angle 0.3 nst 1 k1 3.0 kfac 0.999: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.000412
+      dying with small q: angle 0.3 nst 1 k1 3.0 kfac 1.0: q inf, alive64 [0, 0, 0], alive32 [0, 0, 0], twin [2000, 2000, 2000], twin q 0.000153
+      living with large q: angle 1.2 nst 1 k1 -2.0 kfac 1.2: q 2.34, twin [2000, 2000, 2000]
+      living with large q: angle 1.4 nst 1 k1 -0.3 kfac 0.5: q 1.96, twin [2000, 0, 0]
+      living with large q: angle 1.4 nst 1 k1 -3.0 kfac 1.4: q 1.96, twin [2000, 0, 0]
+      living with large q: angle 1.2 nst 1 k1 -3.0 kfac 1.4: q 1.19, twin [2000, 0, 0]
+      living with large q: angle 0.8 nst 1 k1 0.3 kfac 0.8: q 0.967, twin [2000, 2000, 2000]
+order 4, t = 2: 7722 instances, 1176 whose beam (F64 or F32) loses a particle; twin's beam loses one on 491
+   threshold | missed (twin lives) | missed (twin dies) | false dead | twin check: missed / false dead
+        0.01 |                   0 |                  0 |       4037 | 0 / 4136
+        0.02 |                   0 |                  0 |       3454 | 0 / 3564
+        0.05 |                   0 |                  0 |       2619 | 0 / 2774
+         0.1 |                   0 |                  0 |       1946 | 0 / 2115
+         0.2 |                   0 |                  0 |       1231 | 0 / 1433
+         0.3 |                   0 |                  0 |        865 | 0 / 1050
+         0.4 |                   0 |                  0 |        583 | 0 / 723
+         0.5 |                   0 |                  0 |        414 | 0 / 520
+         0.6 |                   0 |                  0 |        278 | 0 / 352
+         0.8 |                   0 |                  0 |        122 | 0 / 158
+           1 |                   0 |                  0 |         58 | 0 / 63
+         1.5 |                   0 |                  0 |         27 | 0 / 23
+   living beams: 6546, q finite on 6546, largest 3.324, 99th pct 0.9412; inf (a probe lost) on 0
+   dying beams: 1176, smallest q inf, q inf on 1176; the 10 smallest: inf, inf, inf, inf, inf, inf, inf, inf, inf, inf
+      dying with small q: angle 0.1 nst 1 k1 3.0 kfac 0.5: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 2000, 0], twin q 0.216
+      dying with small q: angle 0.1 nst 1 k1 3.0 kfac 0.6: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 2000, 0], twin q 0.161
+      dying with small q: angle 0.1 nst 1 k1 3.0 kfac 0.8: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 2000, 2000], twin q 0.0727
+      dying with small q: angle 0.1 nst 1 k1 3.0 kfac 0.95: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 2000, 2000], twin q 0.0176
+      dying with small q: angle 0.1 nst 1 k1 3.0 kfac 0.99: q inf, alive64 [2000, 0, 0], alive32 [2000, 0, 0], twin [2000, 2000, 2000], twin q 0.00378
+      living with large q: angle 1.2 nst 8 k1 -0.3 kfac 0.5: q 3.32, twin [2000, 0, 0]
+      living with large q: angle 1.2 nst 6 k1 -0.3 kfac 0.5: q 3.28, twin [2000, 0, 0]
+      living with large q: angle 1.2 nst 4 k1 -0.3 kfac 0.5: q 2.67, twin [2000, 0, 0]
+      living with large q: angle 1.4 nst 1 k1 -2.0 kfac 1.01: q 2.4, twin [2000, 2000, 2000]
+      living with large q: angle 1.0 nst 8 k1 -0.3 kfac 0.5: q 1.94, twin [2000, 2000, 0]
+order 4, t = 3: 7722 instances, 1679 whose beam (F64 or F32) loses a particle; twin's beam loses one on 958
+   threshold | missed (twin lives) | missed (twin dies) | false dead | twin check: missed / false dead
+        0.01 |                   0 |                  0 |       4271 | 0 / 4498
+        0.02 |                   0 |                  0 |       3384 | 0 / 3515
+        0.05 |                   0 |                  0 |       2596 | 0 / 2734
+         0.1 |                   0 |                  0 |       1969 | 0 / 2121
+         0.2 |                   0 |                  0 |       1284 | 0 / 1436
+         0.3 |                   0 |                  0 |        929 | 1 / 1041
+         0.4 |                   0 |                  0 |        657 | 1 / 753
+         0.5 |                   0 |                  0 |        487 | 1 / 567
+         0.6 |                   0 |                  0 |        324 | 1 / 402
+         0.8 |                   0 |                  0 |        134 | 1 / 172
+           1 |                   0 |                  0 |         46 | 4 / 60
+         1.5 |                   0 |                  0 |         17 | 4 / 24
+   living beams: 6043, q finite on 6043, largest 2.01, 99th pct 0.9362; inf (a probe lost) on 0
+   dying beams: 1679, smallest q inf, q inf on 1679; the 10 smallest: inf, inf, inf, inf, inf, inf, inf, inf, inf, inf
+      dying with small q: angle 0.03 nst 1 k1 3.0 kfac 0.5: q inf, alive64 [2000, 2000, 0], alive32 [2000, 2000, 0], twin [2000, 2000, 2000], twin q 0.207
+      dying with small q: angle 0.03 nst 1 k1 3.0 kfac 0.6: q inf, alive64 [2000, 2000, 0], alive32 [2000, 2000, 0], twin [2000, 2000, 2000], twin q 0.149
+      dying with small q: angle 0.03 nst 1 k1 3.0 kfac 0.8: q inf, alive64 [2000, 2000, 0], alive32 [2000, 2000, 0], twin [2000, 2000, 2000], twin q 0.0652
+      dying with small q: angle 0.03 nst 1 k1 3.0 kfac 0.95: q inf, alive64 [2000, 2000, 0], alive32 [2000, 2000, 0], twin [2000, 2000, 2000], twin q 0.0163
+      dying with small q: angle 0.03 nst 1 k1 3.0 kfac 0.99: q inf, alive64 [2000, 2000, 0], alive32 [2000, 2000, 0], twin [2000, 2000, 2000], twin q 0.00407
+      living with large q: angle 1.4 nst 3 k1 0.0 kfac 0.5: q 2.01, twin [2000, 2000, 2000]
+      living with large q: angle 1.0 nst 3 k1 0.0 kfac 0.5: q 2, twin [2000, 2000, 2000]
+      living with large q: angle 1.0 nst 4 k1 0.0 kfac 0.5: q 1.99, twin [2000, 2000, 2000]
+      living with large q: angle 1.2 nst 3 k1 0.0 kfac 0.5: q 1.99, twin [2000, 2000, 2000]
+      living with large q: angle 1.0 nst 6 k1 0.0 kfac 0.5: q 1.99, twin [2000, 2000, 2000]
