@@ -1,0 +1,14 @@
+# jl-UF --project=. validation/lattice_magnet_fingerprint.jl compare fp_base (94781b4) fp_new (UF fix)
+NOT COMPARED CPUThreadsBackend Float32 new_sbend_fringe_model_sad: A 47b3c9e3af40f0b1, B 47b3c9e3af40f0b1
+DIFFERS CPUThreadsBackend Float32 sbend_b0_kn1_faces: x 38170.0 ulps of scale on 4096 particles; px 47380.0 ulps of scale on 4096 particles; y 27170.0 ulps of scale on 4096 particles; py 61540.0 ulps of scale on 4096 particles; z 613.0 ulps of scale on 4096 particles
+DIFFERS CPUThreadsBackend Float32 sbend_b0_kn1_total_zero_faces: x 118000.0 ulps of scale on 4096 particles; px 162000.0 ulps of scale on 4096 particles; y 360000.0 ulps of scale on 4096 particles; py 412800.0 ulps of scale on 4096 particles; z 140100.0 ulps of scale on 4096 particles
+NOT COMPARED CPUThreadsBackend Float64 new_sbend_fringe_model_sad: A e4c9c499a79ea555, B e4c9c499a79ea555
+DIFFERS CPUThreadsBackend Float64 sbend_b0_kn1_faces: x 2.048e13 ulps of scale on 4096 particles; px 2.541e13 ulps of scale on 4096 particles; y 1.459e13 ulps of scale on 4096 particles; py 3.304e13 ulps of scale on 4096 particles; z 3.28e11 ulps of scale on 4096 particles
+DIFFERS CPUThreadsBackend Float64 sbend_b0_kn1_total_zero_faces: x 6.337e13 ulps of scale on 4096 particles; px 8.696e13 ulps of scale on 4096 particles; y 1.933e14 ulps of scale on 4096 particles; py 2.216e14 ulps of scale on 4096 particles; z 7.523e13 ulps of scale on 4096 particles
+NOT COMPARED CUDABackend Float32 new_sbend_fringe_model_sad: A b327331b86b870b5, B b327331b86b870b5
+DIFFERS CUDABackend Float32 sbend_b0_kn1_faces: x 38160.0 ulps of scale on 4096 particles; px 47340.0 ulps of scale on 4096 particles; y 27170.0 ulps of scale on 4096 particles; py 61540.0 ulps of scale on 4096 particles; z 612.0 ulps of scale on 4094 particles
+DIFFERS CUDABackend Float32 sbend_b0_kn1_total_zero_faces: x 118000.0 ulps of scale on 4096 particles; px 162000.0 ulps of scale on 4096 particles; y 360000.0 ulps of scale on 4096 particles; py 412800.0 ulps of scale on 4096 particles; z 140100.0 ulps of scale on 4096 particles
+NOT COMPARED CUDABackend Float64 new_sbend_fringe_model_sad: A 64bed5727cd7bc7a, B 64bed5727cd7bc7a
+DIFFERS CUDABackend Float64 sbend_b0_kn1_faces: x 2.048e13 ulps of scale on 4096 particles; px 2.541e13 ulps of scale on 4096 particles; y 1.459e13 ulps of scale on 4096 particles; py 3.304e13 ulps of scale on 4096 particles; z 3.28e11 ulps of scale on 4096 particles
+DIFFERS CUDABackend Float64 sbend_b0_kn1_total_zero_faces: x 6.337e13 ulps of scale on 4096 particles; px 8.696e13 ulps of scale on 4096 particles; y 1.933e14 ulps of scale on 4096 particles; py 2.216e14 ulps of scale on 4096 particles; z 7.523e13 ulps of scale on 4096 particles
+FINGERPRINT: 352 bitwise, 8 differ, 4 new-only or unsupported

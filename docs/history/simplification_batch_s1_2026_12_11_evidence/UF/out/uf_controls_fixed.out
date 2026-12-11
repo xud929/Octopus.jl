@@ -1,0 +1,8 @@
+# jl-UF --project=<UF worktree, the fix applied> --threads=4 probes/uf_controls.jl
+pathof(Octopus) = /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1a0412c98500e34e/src/Octopus.jl
+   gradient, no faces, no edge, no fringe             u: 4.505323333370628e-11  w: 4.4794503555652815e-11
+   gradient, no faces, edge on, no multipole fringe   u: 4.5053234688959e-11  w: 4.479450415196401e-11
+   gradient, faces, edge, every fringe                u: 4.516961040227849e-11  w: 4.490998209167457e-11
+== total zero (b0 0.1, kn[1] -0.1, h 0.1), nst 8: faced :exact against the faceless :exact, bitwise?
+   (bend_fringe = false,): === true  max 0.0
+   NamedTuple(): === true  max 0.0

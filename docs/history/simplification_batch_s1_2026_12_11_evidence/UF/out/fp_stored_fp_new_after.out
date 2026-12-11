@@ -1,0 +1,2 @@
+# jl-UF --project=. validation/lattice_magnet_fingerprint.jl stored fp_new (against UF's re-recorded table)
+FINGERPRINT (stored): 360 equal, 0 differ, 4 new-only or unsupported

@@ -1,0 +1,41 @@
+# JULIA_LOAD_PATH=@:<fdenv>:@stdlib jl-UF --project=<UF worktree, the fix applied> --threads=4 probes/uf_twins.jl
+Info Given Octopus was explicitly requested, output will be shown live [0K
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live [0K
+pathof(Octopus) = /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1a0412c98500e34e/src/Octopus.jl
+== (a) the twins: L 1, h 0.1, b0 0.08, kn[1] 0.02, nst 64, order 4; max |exact - drift_kick| over the six coordinates, and px
+   no faces, bend_fringe off                                  u: max 9.78940046430024e-13  px -1.7587848867995758e-13 | exact vs all-in-b0 1.4004205781126267e-14  F 0/0
+   no faces, bend_fringe off                                  w: max 9.689870433815528e-13  px -1.7459547262815844e-13 | exact vs all-in-b0 1.3841358614818944e-14  F 0/0
+   faces 0.05, bend_fringe off (R1-3 a)                       u: max 9.789411848423052e-13  px -1.763186586683607e-13 | exact vs all-in-b0 1.4004151571017642e-14  F 4/4
+   faces 0.05, bend_fringe off (R1-3 a)                       w: max 9.68976635040697e-13  px -1.750292619173699e-13 | exact vs all-in-b0 1.3850032232198828e-14  F 4/4
+   no faces, bend_fringe on                                   u: max 9.789399786673883e-13  px -1.758776196241537e-13 | exact vs all-in-b0 1.4004219333653423e-14  F 12/12
+   no faces, bend_fringe on                                   w: max 9.689905128285048e-13  px -1.7459384632489972e-13 | exact vs all-in-b0 1.3853501679150781e-14  F 12/12
+   faces 0.05 + bend fringe + fint/hgap                       u: max 9.789410493170336e-13  px -1.7561494793094656e-13 | exact vs all-in-b0 1.4004205781126267e-14  F 12/12
+   faces 0.05 + bend fringe + fint/hgap                       w: max 9.689853086580769e-13  px -1.7433483042589293e-13 | exact vs all-in-b0 1.3855236402626758e-14  F 12/12
+   faces + face curvature                                     u: max 9.789411441847237e-13  px -1.7631913133059104e-13 | exact vs all-in-b0 1.400412446596333e-14  F 4/4
+   faces + face curvature                                     w: max 9.689835739346009e-13  px -1.7503077980041137e-13 | exact vs all-in-b0 1.3853501679150781e-14  F 4/4
+   sad hard edge                                              u: max 9.789399109047525e-13  px -1.758772469296569e-13 | exact vs all-in-b0 1.4004287096289203e-14  F 28/28
+   sad hard edge                                              w: max 9.689905128285048e-13  px -1.7459373790468247e-13 | exact vs all-in-b0 1.3851766955674805e-14  F 28/28
+   sad + soft edge (fint/hgap) + faces                        u: max 9.789409544493435e-13  px -1.7631785060754898e-13 | exact vs all-in-b0 1.4004259991234891e-14  F 60/60
+   sad + soft edge (fint/hgap) + faces                        w: max 9.689957169989327e-13  px -1.7502980401845614e-13 | exact vs all-in-b0 1.3841358614818944e-14  F 60/60
+   faces + gradient kn (0.02, 0.3) + fringe all               u: max 4.516961040227849e-11  px -4.516961040227849e-11 | exact vs all-in-b0 9.782970982787076e-12  F 15/15
+   faces + gradient kn (0.02, 0.3) + fringe all               w: max 4.490998209167457e-11  px -4.490998209167457e-11 | exact vs all-in-b0 9.72713248381489e-12  F 15/15
+   gradient, bend_fringe off, fringe multipole (no faces)     u: max 3.202803705343489e-8  px 2.399725337182395e-8 | exact vs all-in-b0 8.006720851540423e-9  F 1/1
+   gradient, bend_fringe off, fringe multipole (no faces)     w: max 1.5863822015347792e-8  px 7.55262214262851e-9 | exact vs all-in-b0 3.966837579987351e-9  F 1/1
+== (b) a dual b0 of value 0 against the Float64 element, and the Float64 element at b0 = +-1e-7 (continuity)
+   multipole h 0.1, kn (0.1, 0.2), nst 4, faces 0.05 (R1-3 b)
+      max |value(dual) - f(0)| 4.9873299934333204e-18  x -2.6020852139652106e-18
+      max |f(+d) - f(0) - d f'| 1.5926257035470973e-15  max |f(-d) - f(0) + d f'| 1.5905918748703437e-15  max |f' - fd| 5.4765636470222034e-11
+   multipole h 0.1, kn (0.1, 0.2), nst 4, no faces
+      max |value(dual) - f(0)| 1.734723475976807e-18  x 0.0
+      max |f(+d) - f(0) - d f'| 1.5880252626765624e-15  max |f(-d) - f(0) + d f'| 1.5899881453129482e-15  max |f' - fd| 4.0720982141806417e-11
+   sbend h 0.1, kn (0.1,), nst 4, faces 0.05
+      max |value(dual) - f(0)| 3.469446951953614e-18  x 1.734723475976807e-18
+      max |f(+d) - f(0) - d f'| 1.6525246515016403e-15  max |f(-d) - f(0) + d f'| 1.6555930171861308e-15  max |f' - fd| 4.8998805013411584e-11
+   sbend h 0.1, kn (0.1,), nst 4, bend fringe on
+      max |value(dual) - f(0)| 1.0950441942103595e-17  x -1.0842021724855044e-18
+      max |f(+d) - f(0) - d f'| 1.6573071306299652e-15  max |f(-d) - f(0) + d f'| 1.6612188789136668e-15  max |f' - fd| 3.435929318840181e-11
+== (c) total dipole zero: b0 0.1, kn[1] -0.1, h 0.1, faces 0.05: the face pair left out (F bits) and the twins
+   (bend_fringe = false,): F exact 0 dk 0  max |exact - dk| 6.672627357107337e-6  max |exact - curved drift| 6.672627357107337e-6  max |dk - curved drift| 0.0
+   NamedTuple(): F exact 8 dk 8  max |exact - dk| 6.672627357107337e-6  max |exact - curved drift| 6.672627357107337e-6  max |dk - curved drift| 0.0
+== (d) _bend_strength
+   (0.08, (0.02,)) 0.1  (0.08, ()) 0.08  (0.0, (0.02, 0.3)) 0.02  complex 0.1 + 1.0e-20im

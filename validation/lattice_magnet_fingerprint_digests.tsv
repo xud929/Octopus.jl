@@ -1,6 +1,7 @@
 # validation/lattice_magnet_fingerprint.jl digests of plan step 9d's lattice-magnet kernels (unit SD: the bends' designs formed at compile in 256 bits and stored on `LatticeMagnet`'s `design`, read by `_lattice_bend` and the drift-kick body; unit O4: the drift-kick body's design taking the full kick, its kicks divided differences, z a departure; fix units FX1 and FX2 changed no kernel and no stored bit), on 6f0b505, recorded 2026-12-10 by plan step 9d's coordinator
 # machine: NVIDIA RTX 4500 Ada Generation (driver 580.119.02, CUDA runtime 13.0 via LocalPreferences.toml), Intel Xeon Gold 6430, Julia 1.12.4, --threads=4, the GPU free of other jobs
 # provenance: the table this one replaces held plan step 9b's digests (f2d68ff); 53aa7dc reproduced all 344 of them on this machine, CPU and CUDA (unit SD's base run). Against 53aa7dc (`compare`), 205 arrays bitwise and 139 moved, on purpose, every one on a magnet with a bend body (BEND true or :drift_kick): every case without a bend body (43 cases: the drifts, straight and curved, the quadrupoles, sextupoles, octupoles and multipoles without a b0) bitwise on CPU and CUDA in both precisions, as the owner was told at the interview. 3 turns, worst ulps of the coordinate's scale, CPU / CUDA, Float64 (Float32): the seven drift-kick bodies (sbend_dk_nst{1,2,4}_o{2,4}, sbend_dk_fringe_faces) up to 19 / 17 (18 / 17), moved by both units, toward the 256-bit result at one pass (unit O4's grid: within 67 ulps of scale, 853 before); the exact bends and every magnet that runs `_lattice_bend` (the straight magnets with a b0, the straight-frame, knob-driven, h != b0, combined-function, faced, misaligned and RBEND bends) by the stored design's rounding, up to 2.5 on sbend_straight_frame's z; whole_line (one pass; it holds sbend_dk_nst4_o4) 38 / 36 (32 / 37.88). Not moved among the bend cases: knob_b0_quad_4 and new_sbend_fringe_model_sad. Unit SD's tree moved the same 139 arrays (O4's moves fall in that set); the distances from exact are in the batch record (`docs/history/designs_at_compile_2026_12_10.md`).
+# addendum (the rounding simplification batch's unit UF, 2026-12-11): four cases added, every earlier row unchanged (94781b4 and UF's tree each reproduce all 344 of them on this machine, CPU and CUDA, `stored`; `compare` against 94781b4: 352 arrays bitwise, 8 moved): sbend_b0_kn1_faces and sbend_b0_kn1_total_zero_faces, the `:exact` bends whose dipole is split between b0 and kn[1] with pole faces and the dipole fringe, moved on purpose (the faces and the edge read b0 + kn[1], PTC's total BN(1), where they read b0 alone): 3 turns, max |a - b| against 94781b4, identical to three digits CPU and CUDA, Float64 and Float32: the first x 4.44e-6, px 1.38e-6, y 3.16e-6, py 8.95e-7, z 5.7e-7 (2.0e13 / 2.5e13 / 1.5e13 / 3.3e13 / 3.3e11 Float64 ulps of scale; 38170 / 47380 / 27170 / 61540 / 613 Float32), the second (a total of zero: its face pair now left out) x 3.52e-3, px 4.83e-3, y 4.19e-5, py 6.0e-6, z 1.04e-3; their `:drift_kick` twin (sbend_b0_kn1_faces_dk) and the magnet without faces or edge (sbend_b0_kn1_nofringe) bitwise; the rows below are UF's tree's.
 # columns: backend, T, case, first 16 hex of sha1 over the six raw coordinate arrays, live particles, runtime type of the first op
 CPUThreadsBackend	Float64	drift	25ebe292a0731ee5	4096	LatticeMagnet
 CPUThreadsBackend	Float64	drift_L035	fe3640f8011bd586	4096	LatticeMagnet
@@ -60,6 +61,10 @@ CPUThreadsBackend	Float64	quad_misaligned	d9ea9d16256c8bff	4096	MisalignedElemen
 CPUThreadsBackend	Float64	sbend_misaligned	722d71bac9278fb0	4096	MisalignedElement
 CPUThreadsBackend	Float64	sext_ref_tilt	292c3466b16f9679	4096	RefTilted
 CPUThreadsBackend	Float64	sbend_knob_k1	79a84d0119cec53d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_faces	780fa15d84d0e35a	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_faces_dk	cdf942877acc9c4b	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_nofringe	cb61a082ba2c0234	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_total_zero_faces	b8b36ec6bb17984a	4096	LatticeMagnet
 CPUThreadsBackend	Float64	quad_b0_nst1_o4	b1784ae9ba7e4cba	4096	LatticeMagnet
 CPUThreadsBackend	Float64	quad_b0_nst2_o4	2ba9ea1bc6f0927c	4096	LatticeMagnet
 CPUThreadsBackend	Float64	quad_b0_nst3_o4	65af871073222c06	4096	LatticeMagnet
@@ -147,6 +152,10 @@ CUDABackend	Float64	quad_misaligned	4b53fe31d8d45153	4096	MisalignedElement
 CUDABackend	Float64	sbend_misaligned	c10b439671c4d40e	4096	MisalignedElement
 CUDABackend	Float64	sext_ref_tilt	16a6ede3dd3ed4ce	4096	RefTilted
 CUDABackend	Float64	sbend_knob_k1	33a8349ff30a35ae	4096	LatticeMagnet
+CUDABackend	Float64	sbend_b0_kn1_faces	efb46d59aa8b8652	4096	LatticeMagnet
+CUDABackend	Float64	sbend_b0_kn1_faces_dk	17a3458bf937a524	4096	LatticeMagnet
+CUDABackend	Float64	sbend_b0_kn1_nofringe	937f62243696645f	4096	LatticeMagnet
+CUDABackend	Float64	sbend_b0_kn1_total_zero_faces	38d3ebb555fd4e58	4096	LatticeMagnet
 CUDABackend	Float64	quad_b0_nst1_o4	36f47a9013a60f2f	4096	LatticeMagnet
 CUDABackend	Float64	quad_b0_nst2_o4	0a49c8ac2537afcc	4096	LatticeMagnet
 CUDABackend	Float64	quad_b0_nst3_o4	9523273eded49d8b	4096	LatticeMagnet
@@ -234,6 +243,10 @@ CPUThreadsBackend	Float32	quad_misaligned	0d5cc0d2f4d2e363	4096	MisalignedElemen
 CPUThreadsBackend	Float32	sbend_misaligned	bd1ef43f5f672b02	4096	MisalignedElement
 CPUThreadsBackend	Float32	sext_ref_tilt	20f1c6d9edd59c8f	4096	RefTilted
 CPUThreadsBackend	Float32	sbend_knob_k1	e7ae82e2103202d8	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_faces	f7cde26b861dc575	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_faces_dk	f0cb26b5accd142c	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_nofringe	684086f72935c280	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_total_zero_faces	6429bf4f9771d27b	4096	LatticeMagnet
 CPUThreadsBackend	Float32	quad_b0_nst1_o4	a07226e3c82a1b42	4096	LatticeMagnet
 CPUThreadsBackend	Float32	quad_b0_nst2_o4	49f39ecdfc0eeae4	4096	LatticeMagnet
 CPUThreadsBackend	Float32	quad_b0_nst3_o4	776a074aa43af06a	4096	LatticeMagnet
@@ -321,6 +334,10 @@ CUDABackend	Float32	quad_misaligned	0315d70d2e9c5a5f	4096	MisalignedElement
 CUDABackend	Float32	sbend_misaligned	c25daac5892a26d8	4096	MisalignedElement
 CUDABackend	Float32	sext_ref_tilt	ea3c850afa7e38cb	4096	RefTilted
 CUDABackend	Float32	sbend_knob_k1	71604c032ad8d095	4096	LatticeMagnet
+CUDABackend	Float32	sbend_b0_kn1_faces	9d89d6bd19c7df1f	4096	LatticeMagnet
+CUDABackend	Float32	sbend_b0_kn1_faces_dk	dd25d87f94445410	4096	LatticeMagnet
+CUDABackend	Float32	sbend_b0_kn1_nofringe	1c11476a8747df5c	4096	LatticeMagnet
+CUDABackend	Float32	sbend_b0_kn1_total_zero_faces	803d478011f513d3	4096	LatticeMagnet
 CUDABackend	Float32	quad_b0_nst1_o4	327602dce6c50910	4096	LatticeMagnet
 CUDABackend	Float32	quad_b0_nst2_o4	33329081a2e46c17	4096	LatticeMagnet
 CUDABackend	Float32	quad_b0_nst3_o4	86155650055357be	4096	LatticeMagnet

@@ -1,0 +1,19 @@
+# jl-UF --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1a0412c98500e34e --threads=4 <UF worktree>/validation/lattice_magnet_fingerprint.jl run /tmp/claude-octopus-sb1/UF/fp_new cuda
+Precompiling packages...
+CPUThreadsBackend	Float64	sbend_b0_kn1_faces	780fa15d84d0e35a	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_faces_dk	cdf942877acc9c4b	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_nofringe	cb61a082ba2c0234	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_total_zero_faces	b8b36ec6bb17984a	4096	LatticeMagnet
+CUDABackend	Float64	sbend_b0_kn1_faces	efb46d59aa8b8652	4096	LatticeMagnet
+CUDABackend	Float64	sbend_b0_kn1_faces_dk	17a3458bf937a524	4096	LatticeMagnet
+CUDABackend	Float64	sbend_b0_kn1_nofringe	937f62243696645f	4096	LatticeMagnet
+CUDABackend	Float64	sbend_b0_kn1_total_zero_faces	38d3ebb555fd4e58	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_faces	f7cde26b861dc575	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_faces_dk	f0cb26b5accd142c	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_nofringe	684086f72935c280	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_total_zero_faces	6429bf4f9771d27b	4096	LatticeMagnet
+CUDABackend	Float32	sbend_b0_kn1_faces	9d89d6bd19c7df1f	4096	LatticeMagnet
+CUDABackend	Float32	sbend_b0_kn1_faces_dk	dd25d87f94445410	4096	LatticeMagnet
+CUDABackend	Float32	sbend_b0_kn1_nofringe	1c11476a8747df5c	4096	LatticeMagnet
+CUDABackend	Float32	sbend_b0_kn1_total_zero_faces	803d478011f513d3	4096	LatticeMagnet
+# wall time 222 s

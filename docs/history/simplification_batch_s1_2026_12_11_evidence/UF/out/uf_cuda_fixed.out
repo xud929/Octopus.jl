@@ -1,0 +1,6 @@
+# jl-UF --project=<UF worktree, the fix applied> --threads=4 probes/uf_cuda.jl (RTX 4500 Ada, Float64, 2000 particles, 3 turns)
+pathof(Octopus) = /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1a0412c98500e34e/src/Octopus.jl
+CPU exact vs CPU dk               x 7.89e-13 (1.456e7 u, scale 0.000376)  px 5.2e-13 (1.917e7 u, scale 0.000167)  y 4.45e-17 (1642.0 u, scale 0.000123)  py 6.31e-18 (1864.0 u, scale 1.55e-5)  z 2.87e-12 (1.655e6 u, scale 0.01)  pz 0.0 (0.0 u, scale 0.0005)
+CUDA exact vs CPU exact           x 4.82e-18 (89.0 u, scale 0.000376)  px 2.89e-18 (106.5 u, scale 0.000167)  y 5.42e-20 (2.0 u, scale 0.000123)  py 3.39e-21 (1.0 u, scale 1.55e-5)  z 3.47e-18 (2.0 u, scale 0.01)  pz 0.0 (0.0 u, scale 0.0005)
+CUDA dk vs CPU dk                 x 3.81e-18 (70.25 u, scale 0.000376)  px 6.51e-19 (24.0 u, scale 0.000167)  y 4.07e-20 (1.5 u, scale 0.000123)  py 3.39e-21 (1.0 u, scale 1.55e-5)  z 3.47e-18 (2.0 u, scale 0.01)  pz 0.0 (0.0 u, scale 0.0005)
+CUDA exact vs CPU dk              x 7.89e-13 (1.456e7 u, scale 0.000376)  px 5.2e-13 (1.917e7 u, scale 0.000167)  y 4.45e-17 (1642.0 u, scale 0.000123)  py 6.31e-18 (1864.0 u, scale 1.55e-5)  z 2.87e-12 (1.655e6 u, scale 0.01)  pz 0.0 (0.0 u, scale 0.0005)

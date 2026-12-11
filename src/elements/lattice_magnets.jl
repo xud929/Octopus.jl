@@ -1756,12 +1756,28 @@ end
 @inline _has(::LatticeMagnet{M,T,N,O,F,MC,NC,C}, bit) where {M,T,N,O,F,MC,NC,C} = (F & bit) != 0
 
 """
-Dipole strength as the face maps see it. `bend_model` decides whether the dipole
-sits in the integrable map (`b0`) or in the kick (`kn[1]`); the faces must see
-the same field either way.
+    _bend_strength(elem) / _bend_strength(b0, kn) -> b1
+
+The normal dipole the pole faces and the hard-edge dipole fringes see: the
+magnet's whole normal dipole, the integrable map's `b0` plus the kick's
+`kn[1]` (`b0` where the magnet has no `kn`). `bend_model` decides only which
+side of the splitting carries the dipole (`:drift_kick` folds `b0` into
+`kn[1]` at compile), so the faces see the same field either way, and a magnet
+with one of the two zero sees the other bit for bit.
+
+This is PTC's convention (the owner's answer 2 of 2026-12-11; read in the
+source on this host, MAD-X 5.03.06 `libs/ptc/src/` and Bmad's
+`forest/code/`): the SBEND's `K(1) = B0 + K(1)` (`Sn_mad_like.f90:1626`;
+forest `:1716`) is the `BN(1)` the exact sector bend's faces read
+(`fringe_TEAPOTr`, `Sh_def_kind.f90:11267`; forest `:14019`: `NEWFACER`
+`:3650`/`:5358`, `FRINGE_dipoleR` `B=EL%CHARGE*BN(1)` `:3800`/`:5511`,
+`wedger` `B1=...EL2%BN(1)` `:13020`/`:16256`), whichever body the step takes
+(`SSECH1R` `:10467`/`:12890`). At a total of zero the faces see no dipole and
+the pair is left out (`_face_pair_is_identity`), as PTC's field-free
+`ROT_XZ` ... `WEDGE` pair is the identity there.
 """
 @inline _bend_strength(elem::LatticeMagnet{M,T,N}) where {M,T,N} = _bend_strength(elem.b0, elem.kn)
-@inline _bend_strength(b0::T, kn::NTuple{N,T}) where {N,T} = b0 != 0 ? b0 : (N >= 1 ? kn[1] : zero(T))
+@inline _bend_strength(b0::T, kn::NTuple{N,T}) where {N,T} = N >= 1 ? b0 + kn[1] : b0
 
 """
     _face_pair_is_identity(b0, kn) -> Bool
@@ -3246,13 +3262,14 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     # through b0 = 0 and carries the derivative in b0, while the drift does not read b0 at
     # all: on the primal's route dx/db0 and dpx/db0 of a quadrupole with b0 = 0 read 0
     # against -0.124 and -0.494 (central difference and complex step), the bend's value
-    # within 7e-18 of the drift's where the faces see no kick dipole. Where they do (a kick
-    # dipole `kn[1]` with pole faces or the dipole fringe), the dual's value differs from
-    # the Float64 element's by a face kick (4.8e-6 in x, 1.0e-5 in px at e = 0.05; plan step
-    # 9d review lead R1-3): `_bend_strength` gives the faces `b0` alone once b0 != 0, a
-    # pre-existing convention (`docs/todo.md`, "The faces' dipole when b0 and a kick dipole
-    # are both set"). The bend's own regime test is read on the primal (`_bend_departs`);
-    # the suite differentiates through b0 = 0 with both signs.
+    # within 7e-18 of the drift's. The faces and the dipole fringe read the same field on
+    # both routes, b0 + kn[1] (`_bend_strength`, PTC's total BN(1); the simplification
+    # batch's unit UF, the owner's answer 2 of 2026-12-11): with a kick dipole `kn[1]` and
+    # pole faces or the edge the dual's value is the Float64 element's to 1.1e-17 (until
+    # then the faces read `b0` alone once b0 != 0, and the two differed by a face kick,
+    # 4.8e-6 in x and 1.0e-5 in px at e = 0.05: plan step 9d's review lead R1-3). The bend's own regime
+    # test is read on the primal (`_bend_departs`); the suite differentiates through b0 = 0
+    # with both signs.
     bend = !(b0 == 0)
     # A curved frame whose kick carries a normal dipole of about the frame's
     # curvature (`bend_model = :drift_kick`, or a curved magnet given K0 directly,

@@ -1,0 +1,6 @@
+# OCTOPUS_REQUIRE_GPU_CONTRACT=1 jl-UF --project=. --threads=4 validation/tracking_backend_consistency.jl  (cwd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1a0412c98500e34e)
+# excerpt: the status lines' count, the verdict and the wall time (the whole log, 400 KB, stays in scratch)
+contracts with status = passed: 8; status = failed: 0
+  per-kind cross-backend rounding classes: 205 in Float64 and 203 in Float32 instances within their declared classes on CPU/CPU and CPU/GPU, each at its class's turns; 28 in Float64 and 28 in Float32 row(s) of the regime table that may be unmeasured (beyond a guard's last measured range, or a line no row measures) reported NOT JUDGED
+tracking backend consistency validation complete
+# exit status of the pipeline's julia: see above; wall time 790 s

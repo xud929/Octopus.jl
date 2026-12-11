@@ -1,0 +1,9 @@
+# jl-UF --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=cuda"], julia_args=["--threads=4"])'  (UF tree, CUDA visible)
+# excerpt: the driver's accounting table and its verdict lines (whole log in scratch)
+PARALLEL GATE [4.8 min]: core.jl ended: ok (exit 0) after 4.8 min
+PARALLEL GATE [12.1 min]: cuda.jl ended: ok (exit 0) after 12.1 min
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.8 min    25     0     0      398       0        0       0
+  cuda.jl                     ok         12.1 min    25     0     0      928       0        0       0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.6s
+# exit 0 ; wall time 767 s

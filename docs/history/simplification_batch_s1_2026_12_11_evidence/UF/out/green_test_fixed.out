@@ -1,0 +1,8 @@
+# JULIA_LOAD_PATH=@:<fdenv>:@stdlib jl-UF --project=. --threads=4 test/run_extracted_testsets.jl '<UF title>' -- on the UF worktree, the fix applied (CUDA active)
+Info Given Octopus was explicitly requested, output will be shown live [0K
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live [0K
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                       | Pass  Total   Time
+The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF) |   49     49  32.6s
+=== extracted run finished; failed blocks: 0 ===

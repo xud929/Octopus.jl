@@ -626,11 +626,12 @@ primal: a $b_0$ perturbed at value 0 (a dual of nonzero partials, a complex
 step) compiles to the bend, whose map carries the derivative in $b_0$ that the
 drift, which does not read $b_0$, cannot (on the drift's route $\partial
 p_x/\partial b_0$ of a quadrupole reads 0 against $-0.494$); the two values
-differ by $7\times10^{-18}$ where the faces see no kick dipole. A kick dipole
-$k_{n,1}$ with pole faces or the dipole fringe makes them differ by a face kick
-($4.8\times10^{-6}$ in $x$ at $e=0.05$): the faces see $b_0$ alone once
-$b_0\ne0$ (`_bend_strength`, a pre-existing convention and an open question,
-`docs/todo.md`).
+differ by $7\times10^{-18}$, and by at most $1.1\times10^{-17}$ with a kick
+dipole $k_{n,1}$ and pole faces or the dipole fringe, since the faces and the dipole fringe read the
+magnet's whole dipole $b_0+k_{n,1}$ on both routes (Section 6.3, "Which dipole
+the faces see"; until the simplification batch's unit UF they read $b_0$ alone
+once $b_0\ne0$, and the two routes differed there by a face kick,
+$4.8\times10^{-6}$ in $x$ at $e=0.05$).
 
 Beyond $|hL|>\pi/2$ in one step the $b_0=0$ state runs *backwards* through the
 rotated frame, so $p_{s,n}+p_{s,r}$ can vanish and the $\arctan$ difference
@@ -1263,6 +1264,42 @@ order:
 The exit repeats all seven in reverse. Steps 1, 2, 6 and 7 have no analogue in
 a straight magnet; a "dipole edge" implemented as pole-face focusing alone
 reproduces none of them.
+
+**Which dipole the faces see.** The $b_1$ of steps 2, 3 and 7 (and of SAD's
+hard and soft edges, Section 6.3.3) is the magnet's whole normal dipole,
+$b_1=b_0+k_{n,1}$: the integrable map's $b_0$ plus the kick's $k_{n,1}$
+(`_bend_strength`; $b_0$ where the magnet has no $k_n$). `bend_model` decides
+only which side of the splitting carries the dipole (`:drift_kick` folds $b_0$
+into $k_{n,1}$ at compile), so the `:exact` and `:drift_kick` forms of one
+magnet see the same faces and differ by their integration alone (the
+simplification batch's unit UF, the owner's answer 2 of 2026-12-11; the suite's
+testset "The pole faces and the hard-edge dipole fringe read b0 + kn[1]": the
+twins within $2\times10^{-12}$ at $n_{st}=64$, order 4, where they differed by
+a face kick, $2.0\times10^{-6}$ in $p_x$ at $e=0.05$, while the faces read
+$b_0$ alone once $b_0\ne0$). This is PTC's convention, read in the source on
+this host (MAD-X 5.03.06 `libs/ptc/src/`, and Bmad's `forest/code/`, line
+numbers in that order): the SBEND's dipole is the frame's curvature plus the
+given dipole, `POTTILT%K(1)=POTTILT%B0+POTTILT%K(1)` (`Sn_mad_like.f90:1626`;
+`:1716`), stored as `BN(1)` (`S2%BN(I)=flip*S1%K(I)/FAC(I)`,
+`Sn_mad_like.f90:2744`); the exact sector bend's faces (`fringe_TEAPOTr`,
+`Sh_def_kind.f90:11267`; `:14019`) call `FACE(EL%P,EL%BN,EL%H1,X,k)`, which
+resolves to `NEWFACER` (`:3650`; `:5358`; the generic `FACE` at `:444`; `:776`),
+`FRINGE_dipole(EL%P,EL%BN,...)` (`FRINGE_dipoleR`, `B=EL%CHARGE*BN(1)` at
+`:3800`; `:5511`) and `WEDGE(...,EL2=EL)` (`wedger`,
+`B1=EL2%P%DIR*EL2%P%CHARGE*EL2%BN(1)` at `:13020`; `:16256`), all reading
+`BN(1)` whichever body the step takes (`SSECH1R` `:10467`; `:12890`: `Sprot`,
+the drift-kick body, under `EL%DRIFTKICK`, `SSEC`, the exact sector map,
+otherwise); the straight-frame kinds' `EDGER` (`:4207`; `:5929`) passes the
+same `BN` to `FACE` and `FRINGE_dipole`; and `MULTIPOLE_FRINGER` keeps only
+`AN(1)` at $J=1$ under `BEND_FRINGE` (`:3471`; `:5180`), as `drop1` does
+(Section 6.2), so $k_{n,1}$ reaches the edge once. At a total of zero the
+faces see no dipole: the pole-face pair is the identity and is left out
+(`_face_pair_is_identity`), as PTC's `ROT_XZ` ... `WEDGE` with `BN(1)=0` is the
+field-free rotation and its inverse. (Two neighbours this convention does not
+settle, recorded as observations of unit UF rather than changed: PTC's exact
+bend reaches `NEWFACER` for the face curvature, where step 2's formula is
+`FACER`'s, and the multipole fringe without `BEND_FRINGE` sums $k_{n,1}$
+without $b_0$, where PTC's $J=1$ term reads `BN(1)`.)
 
 #### 6.3.1 The exact `FINT`/`HGAP` map
 

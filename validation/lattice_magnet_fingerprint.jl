@@ -49,7 +49,10 @@ general multipole, straight-frame and h != b0 bends, RBEND, every fringe
 option, misaligned and ref-tilted magnets, knob-driven strengths and a b0 moved
 through zero between compiles (signed zero included), the straight-frame bodies
 WITH b0 inside the nst loop at order 4 (review lead R1-6), SF's explicit
-`bend_fringe_model = :exact` bends and a `:sad` new-only row -- plus a control
+`bend_fringe_model = :exact` bends and a `:sad` new-only row, and the four
+bends whose dipole is split between the exact map and the kick (b0 and kn[1],
+with and without faces, the `:drift_kick` twin, a total of zero; the
+simplification batch's unit UF, which moved the faced `:exact` ones) -- plus a control
 set of the shared drift's other callers (the PTC cavities and corrector, the
 thin RF cavity with length, the solenoid), which a change to the magnet must
 leave alone.
@@ -113,6 +116,15 @@ function cases(::Type{T}) where {T}
     add("sbend_misaligned", () -> SBendSpec{T}(L=1.0, angle=0.1, nst=2, x_offset=1.0e-4, tilt=0.01))
     add("sext_ref_tilt", () -> SextupoleSpec{T}(L=0.25, k2=14.0, nst=2, ref_tilt=0.01))
     add("sbend_knob_k1", () -> SBendSpec{T}(L=1.0, h=0.1, b0=0.1, kn=[0.0, @knob_expr(lmfp.k1)], nst=2))
+    # a dipole split between the exact map (b0) and the kick (kn[1]) with pole faces and the dipole fringe, its
+    # :drift_kick twin, the same magnet without faces or edge, and a total of zero with faces (the simplification
+    # batch's unit UF: the faces and the edge read b0 + kn[1] since, where they read b0 alone before)
+    add("sbend_b0_kn1_faces", () -> SBendSpec{T}(L=1.0, h=0.1, b0=0.08, kn=[0.02], nst=4, e1=0.05, e2=-0.03,
+                                                fint1=0.5, hgap1=0.02))
+    add("sbend_b0_kn1_faces_dk", () -> SBendSpec{T}(L=1.0, h=0.1, b0=0.08, kn=[0.02], nst=4, e1=0.05, e2=-0.03,
+                                                   fint1=0.5, hgap1=0.02, bend_model=:drift_kick))
+    add("sbend_b0_kn1_nofringe", () -> SBendSpec{T}(L=1.0, h=0.1, b0=0.08, kn=[0.02], nst=4, bend_fringe=false))
+    add("sbend_b0_kn1_total_zero_faces", () -> SBendSpec{T}(L=1.0, h=0.1, b0=0.1, kn=[-0.1], nst=4, e1=0.05, e2=0.05))
     # straight-frame bodies with b0 inside the nst loop (review lead R1-6)
     for nst in (1, 2, 3, 4)
         add("quad_b0_nst$(nst)_o4", () -> QuadrupoleSpec{T}(L=0.4, k1=1.7, b0=0.02, nst=nst, integrator_order=4))

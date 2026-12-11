@@ -7279,6 +7279,104 @@ end
         @test bits(compile_runtime(SBendSpec{T}(L=0.5, angle=1.0e-9, e1=0.1))) & edge != 0
     end
 end
+@testset "The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF)" begin
+    # The owner's answer 2 of 2026-12-11 (docs/design/rounding_simplification.md, section 8): the faces and the
+    # dipole fringe see the magnet's whole normal dipole, the exact map's b0 plus the kick's kn[1], as PTC's
+    # sector bend does (its K(1) = B0 + K(1) is the BN(1) that NEWFACER, FRINGE_dipoleR and wedger read). Until
+    # then `_bend_strength` gave them b0 alone once b0 != 0, so the same magnet under `bend_model = :exact` (b0 in
+    # the map) and `:drift_kick` (folded into kn[1]) differed by a whole face kick (plan step 9d's review lead
+    # R1-3: px -2.0e-6 at e = 0.05 against the integration's 1.8e-13), and a dual b0 of value 0 (compiled to the
+    # bend, faces reading the dual's 0) read 4.81e-6 in x from the Float64 element (the drift-kick body, faces
+    # reading kn[1]). Red on 94781b4 on every row below but the face-free controls and the identities.
+    O = Octopus
+    u = (1.0e-3, 0.0, 1.0e-3, 0.0, 0.0, 0.0)
+    w = (1.0e-3, 2.0e-4, 5.0e-4, 1.0e-4, 1.0e-2, 3.0e-3)
+    dmax(a, b) = maximum(abs.(collect(a) .- collect(b)))
+    bits(op) = typeof(op).parameters[5]
+    # The strength itself: the sum where both are set, either alone where the other is zero (so a magnet with
+    # one of them tracks bit for bit as before), b0 where the magnet has no kn, in the number type given.
+    @test O._bend_strength(0.08, (0.02,)) === 0.08 + 0.02
+    @test O._bend_strength(0.08, (0.0, 0.3)) === 0.08 && O._bend_strength(0.0, (0.02, 0.3)) === 0.02
+    @test O._bend_strength(0.08, ()) === 0.08 && O._bend_strength(0.08f0, (0.02f0,)) === 0.08f0 + 0.02f0
+    @test O._bend_strength(0.08 + 1.0e-20im, (0.02 + 0.0im,)) === (0.08 + 0.02) + 1.0e-20im
+    # (a) The twins, L 1, h 0.1, b0 0.08, kn[1] 0.02 (the total the frame's curvature), nst 64 at order 4: the
+    # face-free magnet's twins differ by their integration alone (the dipole in the exact map against the kick),
+    # measured 9.8e-13 over the six coordinates (px 1.8e-13) at u and w, 4.5e-11 with a gradient kn[2] 0.3; every
+    # face and edge variant now differs by no more than its control does (measured within 1.2e-13 of it), held at
+    # twice the control's (2e-12, 1e-10 with the gradient); on 94781b4 they differed by 1.0e-9 (the hard edge
+    # alone) to 2.3e-6 (a face). Each variant's :exact twin runs the edges the :drift_kick twin runs (the F bits).
+    variants = (("no faces, no edge (the control)", (bend_fringe=false,), 2.0e-12),
+                ("faces 0.05, no edge (R1-3 (a))", (bend_fringe=false, e1=0.05, e2=0.05), 2.0e-12),
+                ("the hard-edge dipole fringe alone", (;), 2.0e-12),
+                ("faces, edge, fint and hgap", (e1=0.05, e2=-0.03, fint1=0.5, fint2=0.4, hgap1=0.02, hgap2=0.025), 2.0e-12),
+                ("faces with face curvature", (bend_fringe=false, e1=0.05, e2=0.05, hface1=0.1, hface2=-0.1), 2.0e-12),
+                ("SAD's hard edge", (bend_fringe_model=:sad,), 2.0e-12),
+                ("SAD's soft edge and faces", (bend_fringe_model=:sad, e1=0.05, e2=0.05, fint1=0.5, hgap1=0.02), 2.0e-12),
+                ("a gradient, no faces, no edge (the control)", (bend_fringe=false, kn=(0.02, 0.3)), 1.0e-10),
+                ("faces, a gradient, every fringe (drop1 leaves kn[1] to the edge)", (e1=0.05, e2=0.05, fringe=:all, kn=(0.02, 0.3)), 1.0e-10))
+    twins(kw) = map((:exact, :drift_kick)) do model
+        compile_runtime(SBendSpec(; L=1.0, h=0.1, b0=0.08, kn=(0.02,), nst=64, integrator_order=4, bend_model=model, kw...))
+    end
+    for (label, kw, tol) in variants
+        ex, dk = twins(kw)
+        @testset let variant = label
+            @test bits(ex) == bits(dk)
+            @test dmax(ex(u...), dk(u...)) <= tol
+            @test dmax(ex(w...), dk(w...)) <= tol
+        end
+    end
+    # (b) A dual b0 of value 0 (compiled to the bend, `bend = !(b0 == 0)` read on the dual) against the Float64
+    # element at b0 = 0 (the drift-kick body), both with the kick dipole kn[1] = h = 0.1, nst 4: the values agree
+    # to the two bodies' own rounding (measured 1.7e-18 face-free, 5.0e-18 with faces, 1.1e-17 with the edge, at
+    # w; tolerance 1e-15, the coordinates' rounding at the 1e-2 of z), and the Float64 element is continuous in b0
+    # through 0, its value at b0 = +-1e-7 within 1e-12 of the dual's first-order prediction (measured 1.7e-15 on
+    # every row; the second order is ~1e-14). On 94781b4 the faced and edged rows read 1.9e-8 to 1.2e-5 for both.
+    δ = 1.0e-7
+    for (label, f) in (("multipole, no faces (the control)", p -> MultipoleSpec(L=1.0, h=0.1, b0=p, kn=(0.1, 0.2), nst=4)),
+                       ("multipole, faces 0.05 (R1-3 (b))", p -> MultipoleSpec(L=1.0, h=0.1, b0=p, kn=(0.1, 0.2), nst=4, e1=0.05, e2=0.05)),
+                       ("bend, faces 0.05", p -> SBendSpec(L=1.0, h=0.1, b0=p, kn=(0.1,), nst=4, e1=0.05, e2=0.05)),
+                       ("bend, the hard-edge dipole fringe", p -> SBendSpec(L=1.0, h=0.1, b0=p, kn=(0.1,), nst=4)))
+        v = compile_runtime(f(0.0))(w...)
+        dual = compile_runtime(f(ForwardDiff.Dual(0.0, 1.0)))(w...)
+        der = [q isa ForwardDiff.Dual ? ForwardDiff.partials(q)[1] : 0.0 for q in dual]
+        hi = collect(compile_runtime(f(δ))(w...)); lo = collect(compile_runtime(f(-δ))(w...))
+        @testset let case = label
+            @test dmax(ForwardDiff.value.(dual), v) <= 1.0e-15
+            @test maximum(abs.(hi .- collect(v) .- δ .* der)) <= 1.0e-12
+            @test maximum(abs.(lo .- collect(v) .+ δ .* der)) <= 1.0e-12
+        end
+    end
+    # (c) A total of zero, b0 0.1 and kn[1] -0.1 in a frame of h 0.1: the faces see no dipole, so the pair is the
+    # identity and is left out (`_face_pair_is_identity`) as in the :drift_kick twin, whose fold gives kn[1] = 0,
+    # and the hard-edge fringe returns at b1 = 0; PTC's BN(1) = 0 makes FACE, FRINGE_dipole and WEDGE the
+    # field-free rotation pair there too. So the faced :exact magnet is the same magnet without faces or edge, bit
+    # for bit (on 94781b4 its faces read b0 and it moved by 2.6e-4).
+    bare = compile_runtime(SBendSpec(; L=1.0, h=0.1, b0=0.1, kn=(-0.1,), nst=8, bend_fringe=false))
+    for kw in ((bend_fringe=false,), (;))
+        ex, dk = map((:exact, :drift_kick)) do model
+            compile_runtime(SBendSpec(; L=1.0, h=0.1, b0=0.1, kn=(-0.1,), nst=8, e1=0.05, e2=0.05, bend_model=model, kw...))
+        end
+        @test bits(ex) & O.FRINGE_DIPOLE_EDGE == 0 && bits(ex) == bits(dk)
+        @test ex(w...) === bare(w...)
+    end
+    # (d) The device reads the same strength (the faces and fringes run inside the fused kernel): on CUDA the
+    # :exact twin with faces, edge and fint/hgap tracks the contract's 2000-particle Float64 beam three turns
+    # within the twins' integration of the CPU :drift_kick twin (measured 2.9e-12 in z, CPU against CPU the same
+    # to the digit; tolerance 1e-11) and within the backends' rounding of the CPU :exact twin (measured 4.8e-18;
+    # tolerance 1e-15).
+    if CUDA_TESTS_ACTIVE
+        ex, dk = twins((e1=0.05, e2=-0.03, fint1=0.5, fint2=0.4, hgap1=0.02, hgap2=0.025))
+        base = O._contract_default_initial_rep(2000, Float64)
+        traced(op, B, P) = (r = O._contract_rep_for_backend(base, B); track!(r, (op,), 3; policy=P()); r)
+        dev = traced(ex, CUDABackend, CUDAExecutionPolicy)
+        twin = O._cross_backend_agreement(traced(dk, CPUThreadsBackend, CPUThreadsExecutionPolicy), dev)
+        same = O._cross_backend_agreement(traced(ex, CPUThreadsBackend, CPUThreadsExecutionPolicy), dev)
+        @test all(r -> r.lost_one_backend == 0 && r.compared == 2000 && r.max_abs <= 1.0e-11, values(twin))
+        @test all(r -> r.lost_one_backend == 0 && r.compared == 2000 && r.max_abs <= 1.0e-15, values(same))
+    else
+        @test_skip "CUDA device not available: the device's faces are not checked against the twin"
+    end
+end
 @testset "The bend's design excess is cancellation-free at b0 = 2h as well (F-161)" begin
     # The design orbit's share of the bend's path-length excess,
     # `kappa S1 + (asin(pxd) - pxd)` with kappa = h - b0 and pxd = kappa C1,
@@ -7654,7 +7752,7 @@ end
     end
     @test worst_face <= 4
     # (h) The element applies the face at both ends, in the face frame, honouring the kill flags
-    # and the dipole strength the exact face sees (`_bend_strength`, b0 or the drift-kick kn[1]):
+    # and the dipole strength the exact face sees (`_bend_strength`, b0 + kn[1]; here b0 alone or the drift-kick kn[1] alone):
     # without pole faces a :sad bend IS sad-face(+1) . body . sad-face(-1), bit for bit, the
     # body being the same bend compiled without its fringe.
     for (spec_kw, b1) in (((L=1.1, angle=0.198), 0.198 / 1.1),
