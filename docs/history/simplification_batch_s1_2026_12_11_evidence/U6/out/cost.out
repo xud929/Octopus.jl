@@ -1,0 +1,56 @@
+# sh /tmp/claude-octopus-sb1/U6/probes/run_cost.sh (cost.jl, base 65d772b vs the tree with C3o, core 56, 1 thread)
+## round 1
+base   first compile in the process (JIT included), the warned magnet angle 0.8 nst 1: 2.466 s
+base   warned: angle 0.8, nst 1 (lost at pass 1)               fresh    142.7 us   repeat     20.3 us
+base   warned: angle 1.2, nst 2 (lost at pass 4)               fresh    224.8 us   repeat     19.4 us
+base   silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    199.4 us   repeat     21.6 us
+base   silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    498.8 us   repeat     26.5 us
+base   out of scope: a straight quadrupole, nst 4              fresh     26.2 us   repeat     15.4 us
+base   ESR line, 5446 elements, 747 drift-kick bodies          cold   126.19 ms   warm   124.20 ms
+base   knob scan: the DBA ring's bend k1 moved per step        per step    806.1 us   unchanged    345.2 us
+Precompiling packages...
+  59595.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 61 seconds. 156 already precompiled.
+new    first compile in the process (JIT included), the warned magnet angle 0.8 nst 1: 4.458 s
+new    warned: angle 0.8, nst 1 (lost at pass 1)               fresh    435.4 us   repeat     20.5 us
+new    warned: angle 1.2, nst 2 (lost at pass 4)               fresh    516.1 us   repeat     19.9 us
+new    silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    261.0 us   repeat     20.9 us
+new    silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    639.3 us   repeat     27.5 us
+new    out of scope: a straight quadrupole, nst 4              fresh     27.6 us   repeat     16.0 us
+new    ESR line, 5446 elements, 747 drift-kick bodies          cold   138.76 ms   warm   125.72 ms
+new    knob scan: the DBA ring's bend k1 moved per step        per step    895.9 us   unchanged    352.3 us
+## round 2
+base   first compile in the process (JIT included), the warned magnet angle 0.8 nst 1: 2.532 s
+base   warned: angle 0.8, nst 1 (lost at pass 1)               fresh    141.5 us   repeat     16.6 us
+base   warned: angle 1.2, nst 2 (lost at pass 4)               fresh    233.5 us   repeat     17.4 us
+base   silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    183.3 us   repeat     17.7 us
+base   silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    465.9 us   repeat     23.4 us
+base   out of scope: a straight quadrupole, nst 4              fresh     25.7 us   repeat     15.5 us
+base   ESR line, 5446 elements, 747 drift-kick bodies          cold   138.62 ms   warm   138.94 ms
+base   knob scan: the DBA ring's bend k1 moved per step        per step    872.1 us   unchanged    368.5 us
+new    first compile in the process (JIT included), the warned magnet angle 0.8 nst 1: 4.036 s
+new    warned: angle 0.8, nst 1 (lost at pass 1)               fresh    430.3 us   repeat     20.5 us
+new    warned: angle 1.2, nst 2 (lost at pass 4)               fresh    470.2 us   repeat     21.9 us
+new    silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    310.7 us   repeat     22.6 us
+new    silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    654.0 us   repeat     28.0 us
+new    out of scope: a straight quadrupole, nst 4              fresh     25.9 us   repeat     17.6 us
+new    ESR line, 5446 elements, 747 drift-kick bodies          cold   141.03 ms   warm   131.49 ms
+new    knob scan: the DBA ring's bend k1 moved per step        per step   1135.6 us   unchanged    381.2 us
+## round 3
+base   first compile in the process (JIT included), the warned magnet angle 0.8 nst 1: 2.479 s
+base   warned: angle 0.8, nst 1 (lost at pass 1)               fresh    139.2 us   repeat     18.3 us
+base   warned: angle 1.2, nst 2 (lost at pass 4)               fresh    220.7 us   repeat     19.4 us
+base   silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    160.0 us   repeat     19.7 us
+base   silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    452.3 us   repeat     23.4 us
+base   out of scope: a straight quadrupole, nst 4              fresh     25.8 us   repeat     13.9 us
+base   ESR line, 5446 elements, 747 drift-kick bodies          cold   133.13 ms   warm   127.75 ms
+base   knob scan: the DBA ring's bend k1 moved per step        per step    806.6 us   unchanged    362.9 us
+new    first compile in the process (JIT included), the warned magnet angle 0.8 nst 1: 4.034 s
+new    warned: angle 0.8, nst 1 (lost at pass 1)               fresh    434.3 us   repeat     20.5 us
+new    warned: angle 1.2, nst 2 (lost at pass 4)               fresh    507.2 us   repeat     21.5 us
+new    silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    276.4 us   repeat     22.7 us
+new    silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    737.1 us   repeat     27.0 us
+new    out of scope: a straight quadrupole, nst 4              fresh     27.0 us   repeat     16.0 us
+new    ESR line, 5446 elements, 747 drift-kick bodies          cold   134.34 ms   warm   135.44 ms
+new    knob scan: the DBA ring's bend k1 moved per step        per step   1026.8 us   unchanged    351.5 us
+DONE

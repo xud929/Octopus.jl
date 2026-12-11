@@ -1028,8 +1028,16 @@ and a normal gradient, $q \le 0.25$ rad per step, $|g|\,\mathrm{hstep}^2 \le 1$
 and the frame turns at most 1.2 rad per pass under Forest-Ruth and 1 rad at
 order 2, UNMEASURED beyond; above $q \approx 0.25$ the point's beam dies within
 three turns (at 0.8 rad in one step, a pure dipole, on the first pass), where
-the `:exact` model keeps it, and the compile warns under Forest-Ruth
-(`_warn_dk_large_step`); a magnet in the window whose full-kick design does not
+the `:exact` model keeps it. The compile's warning under Forest-Ruth
+(`_warn_dk_large_step`) does not read that edge: since the rounding
+simplification batch (unit U6) it judges survival against the magnet's `:exact`
+twin (its kick's dipole moved into the exact map, $b_0 + K_0$), warning where a
+probe $10^{-4}$ off the axis in $x$ and $y$ is lost within 30 passes of the
+magnet repeated alone while the twin keeps it at least twice as long, and naming
+the smallest `nst` at which that no longer holds (on 1.2 rad in one step, 3;
+the design term $q$ missed losses at $q = 0$ and $q = 0.216$ and fired on
+magnets whose beam lives; measured on fix unit FX1's grids,
+`docs/history/simplification_batch_s1_2026_12_11_evidence/U6/`); a magnet in the window whose full-kick design does not
 exist compiles to the plain body, which kills the design's own particle, the
 on-axis one, too, and is UNMEASURED as well at either order (`_dk_design_dies`).
 Two edges come first at both orders (fix unit FX1, the second review pass's

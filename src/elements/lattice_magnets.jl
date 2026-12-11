@@ -2030,7 +2030,7 @@ end
 
 # The design dipole: the kick's constant, `kn[1]` through `_lattice_kick`, the
 # potential's `-psi[2]` (the same number, `_curved_potential_coeffs`) through
-# `_curved_kick`; read at compile (`_dk_route`, the classes, the large-step warning).
+# `_curved_kick`; read at compile (`_dk_route`, the classes, the large-step warning's scope).
 _dk_dipole(kn, psi) = isempty(psi) ? kn[1] : -psi[2]
 
 # One kick of the body on the departures `u`, `py`, at the design's station `s`
@@ -2212,9 +2212,18 @@ value from the memoized formation of its primal and its partials from a cheaper 
 function _formed_design(::Type{T}, f, args::Tuple) where {T}
     W = _design_wide(T)
     W === T && return f(_KernelForms(), map(a -> _design_convert(T, a), args)...)
-    _design_memoized(T, f, args) && return _memoized_design(_DESIGN_MEMO, T, f, args)
+    _design_memoized(T, f, args) &&
+        return _memoized_design(_DK_SURVIVAL_FORMING[] ? _DK_SURVIVAL_DESIGNS : _DESIGN_MEMO, T, f, args)
     return _formed_design_wide(T, f, args)
 end
+
+# Set by the large-step warning around the magnets it builds to judge one (`_dk_survival_rebuild`: the `:exact` twin,
+# the remedy's step counts, a non-Float64 element's Float64 magnet): their designs are memoized in a memo of their
+# own, `_DK_SURVIVAL_DESIGNS` (the same bits, the same bound), and never enter or count in `_DESIGN_MEMO`, which holds
+# the designs of compiled elements only (the simplification batch's unit U6: in the design memo the remedy's search
+# left up to 63 foreign entries per warned magnet and moved the counts the suite reads; unmemoized, the formations
+# doubled a warned magnet's compile and added a third to a knob scan's step).
+const _DK_SURVIVAL_FORMING = Base.ScopedValues.ScopedValue{Bool}(false)
 
 # the formation itself: in the working type `W` of `T`, `_ExactForms` at `_DESIGN_PRECISION` bits (a
 # task-scoped precision), rounded once to `T`
@@ -2290,16 +2299,23 @@ end
 # The bound of the process's memo: 4096 designs (a lattice's distinct bends many times over).
 const _DESIGN_MEMO_CAPACITY = 4096
 const _DESIGN_MEMO = _DesignMemo(_DESIGN_MEMO_CAPACITY)
+# The designs of the magnets the large-step warning builds to judge one (`_DK_SURVIVAL_FORMING`).
+const _DK_SURVIVAL_DESIGNS = _DesignMemo(_DESIGN_MEMO_CAPACITY)
 
-function _memoized_design(memo::_DesignMemo, ::Type{T}, f, args::Tuple) where {T}
-    key = (T, f, args)
+_memoized_design(memo::_DesignMemo, ::Type{T}, f, args::Tuple) where {T} =
+    _memoized(() -> _formed_design_wide(T, f, args), memo, (T, f, args))
+
+# The memo's lookup and insertion (`_memoized_design`; the large-step warning's verdicts, `_DK_SURVIVAL_MEMO`): the
+# value stored under `key`, or `form()` stored under it on a miss, the lock held for the lookup and the insertion
+# only (two tasks forming one key both form it, and the first insertion stands).
+function _memoized(form, memo::_DesignMemo, key)
     hit = lock(memo.lock) do
         v = get(memo.table, key, memo)            # the memo itself marks a miss (no design is a `_DesignMemo`)
         v === memo ? (memo.misses += 1) : (memo.hits += 1)
         v
     end
     hit === memo || return hit
-    design = _formed_design_wide(T, f, args)
+    design = form()
     return lock(memo.lock) do
         haskey(memo.table, key) && return memo.table[key]   # another task stored it first
         if length(memo.order) < memo.capacity
@@ -2565,7 +2581,8 @@ const _ROUNDING_EDGE_SAD_SOFT_MAX = 1.2
 #   rows at 400, 1024, 2000 and 10000 particles, every one alive: see `_DK_ORDER4_BOUND`. The range,
 #   three edges: the design term `q` up to 0.25 rad per step (above it the integrator leaves its design:
 #   at q 0.26 to 0.51 the point's beam dies within three turns, at 0.8 rad in one step on the first; the
-#   compile warns beyond it, `_warn_dk_large_step`), the kick's x-gradient times the step squared `|g|
+#   class's edge only: the compile's large-step warning, `_warn_dk_large_step`, read it until the
+#   simplification batch's unit U6 and has its own survival criterion since), the kick's x-gradient times the step squared `|g|
 #   hstep^2` up to 1 (Forest-Ruth is stable to about 2.5; `_dk_step_focusing`), and the frame's turn per
 #   pass up to `_ROUNDING_EDGE_BEND_PASS`; beyond any the class is UNMEASURED. The design term and the
 #   step focusing bound the order-2 regime too, its turn per pass its own (`_ROUNDING_EDGE_DK_ORDER2_PASS`),
@@ -2726,7 +2743,8 @@ hstep^2`): the terms the departure carried under the Forest-Ruth integrator whil
 the kicks' constant only (plan step 9b), which the full-kick design carries since plan step 9d (unit
 O4); the measure of how far the integrator leaves its design in a step, and the first edge of its
 class's range (`_ROUNDING_EDGE_DK_DESIGN_TERM`, plan step 9b fix unit FXR: beyond 0.25 the point's
-beam dies), read by the large-step warning (`_warn_dk_large_step`).
+beam dies). The large-step warning (`_warn_dk_large_step`) read it until the simplification batch's
+unit U6 and judges survival against the `:exact` twin since (C3o, `_dk_survival_verdict`).
 """
 function _dk_design_term(op::LatticeMagnet)
     hstep = abs(real(op.L)) / op.nst
@@ -3036,71 +3054,209 @@ end
 """
     _warn_dk_large_step(spec, op::LatticeMagnet)
 
-The compile-time warning for a drift-kick body taken in steps beyond the range
-its Forest-Ruth integration was measured in (the owner's answer 2 at plan step
-9d's interview, 2026-12-10; `docs/todo.md` row "An order-4 drift-kick body of
-large steps kills the beam where the `:exact` model keeps it"). A curved magnet
-whose kick carries a dipole (`bend_model = :drift_kick`, or a curved magnet given
-K0 directly; the composed body `BEND = :drift_kick`, the plain one outside
-`_dk_route`'s window, and a magnet with a `b0` in its exact map beside the kick's
-dipole alike: plan step 9d's review lead R1-2 found `b0 = 1e-12 h` silent and its
-beam lost on the first pass) at `integrator_order = 4` whose design term
-`q = |g| |h - b0| (L/nst)^3` exceeds
-`_ROUNDING_EDGE_DK_DESIGN_TERM` (0.25 per body step) is outside the range of the
-drift-kick body's rounding class, the edge where plan step 9b's fix unit FXR saw
-the class point's beam lost within three turns (from q = 0.26; on the first pass
-at 0.8 rad in one step) on the plain and the composed body alike while
-`bend_model = :exact` kept it, and the run reported only particles "lost with no
-aperture responsible". The warning names the magnet by its kind and values (the
-spec carries no name) and the smallest `nst` that brings `q` inside (`q` scales
-as `nst^-3`). It never refuses: a translated lattice still compiles. Once per
-distinct magnet and process (`maxlog`, keyed on the values).
+The compile-time warning for a drift-kick body whose integration, repeated alone,
+loses a particle its `:exact` twin keeps (the owner's answer 2 at plan step 9d's
+interview, 2026-12-10, its trigger replaced by a survival criterion at the
+owner's answer 1 of 2026-12-11, the rounding simplification batch's unit U6,
+`docs/design/rounding_simplification.md`, section 7). Scope (unchanged since plan
+step 9d; question 5 of the note kept it): a curved magnet whose kick carries a
+dipole (`bend_model = :drift_kick`, or a curved magnet given K0 directly; the
+composed body `BEND = :drift_kick`, the plain one outside `_dk_route`'s window,
+and a magnet with a `b0` in its exact map beside the kick's dipole alike) at
+`integrator_order = 4`.
 
-What it does NOT judge (plan step 9d's review lead R1-1, one element repeated
-100 passes): `q` is the class's measure, not a survival criterion. It misses a
-large turn per step whose kick gradient on the design `g = k1 + h K0` vanishes
-(angle 1.0, k1 -1, nst 1: q = 0, lost at pass 3) and losses inside the edge over
-many passes (angle 0.6 in one step, q 0.216: lost at pass 8; angle 1.2, nst 2:
-pass 4), and it fires on beams that live (angle 0.8, k1 -0.3, nst 1, q 0.272:
-1000 passes); the nst it names brings q inside, not necessarily the beam
-(angle 1.2 in one step names nst 2, lost at pass 4). The integrator's own
-truncation at large steps is the model's (as in PTC's drift-kick integration):
-a particle 1e-4 off the axis leaves an angle of 0.6 in one step at px 0.045
-against 3e-5 under `:exact` (plan step 9d's probe `large_step.jl`). A survival
-criterion is an owner question (`docs/todo.md`).
+The criterion (C3o, `_dk_survival_verdict`): a probe particle
+`(a, 0, a, 0, 0, 0)`, `a = _DK_SURVIVAL_AMPLITUDE` (1e-4 m), tracked through the
+compiled magnet itself pass after pass is lost (`_dk_survival_lost`: a coordinate
+not finite, or |x| or |y| beyond 1 m) within `_DK_SURVIVAL_PASSES` (30) passes
+while the magnet's `:exact` twin (`_dk_survival_twin`: the same magnet with its
+kick's dipole moved into the exact map, `b0 + K0`, no kick dipole, faces and
+fringes unchanged) keeps it at least `_DK_SURVIVAL_MARGIN` (2) times as long. A
+magnet repeated alone is its own optics (an `:exact` bend with a gradient loses
+the probe there too), so the twin is the control: a loss the twin shares within
+the margin is the optics', not the integrator's. The warning names the magnet by
+its kind and values (the spec carries no name), the pass the probe is lost at, the
+twin's, and the remedy: the smallest `nst` above the magnet's at which the
+criterion is silent (searched upward to `_DK_SURVIVAL_NST_MAX`, 64), or none. It
+never refuses: a translated lattice still compiles.
+
+Measured (unit U6; `docs/history/simplification_batch_s1_2026_12_11_evidence/U6/`):
+on fix unit FX1's two grids it was not tuned on (7722 order-4 instances: K0 from
+0.5 h to 1.5 h, angle 0.01 to 1.4 per pass, nst 1 to 8, k1 -3 to 3), against the
+truth of the probe and the class point's 400 particles over 100 passes (R1's loss
+for both), it leaves 2 of the 189 magnets that lose where the twin keeps everything
+silent and warns on none of the 1004 whose drift-kick model keeps everything
+(the design-term trigger q > 0.25 it replaces: 49 silent, 10 warned); 30 passes,
+margin 2 and amplitude 1e-4 were read on those grids (10 passes left 4 silent;
+margin 1.5 warned 221 magnets both models lose, against 111 at 2, and margin 3
+left 78 of the 592 losses the integrator brings forward silent; the amplitudes 1e-6
+to 1e-3 alike on the silent and the false alarms). What it does NOT judge: a loss
+after the 30 passes (two magnets of K0 = 1.01 h lose off-momentum particles of the
+beam from pass 37 and 95 while the on-momentum probe lives), a magnet the twin
+itself loses within the margin (a positive gradient repeated alone is unstable
+in y, so on such a magnet the warning cannot fire; the lattices measured in the
+evidence test the claim on whole rings), and the integrator's truncation on a
+beam that lives (a particle 1e-4 off the axis leaves an angle of 0.6 in one step
+at px 0.045 against 3e-5 under `:exact`: the model's own, as in PTC's drift-kick
+integration).
+
+Evaluated on the magnet's values in Float64 (`_dk_survival_magnet`): the element
+itself in Float64; for any other number type (Float32, a ForwardDiff dual, a
+complex step, a BigFloat reference) the Float64 magnet of its primal values, so a
+derivative's compile warns as its Float64 evaluation does and a dual is never a
+memo key (docs/experiences.md, "A memo keys a function, not its methods, and a
+dual is not a key"). The verdict is memoized per distinct magnet and process
+(`_DK_SURVIVAL_MEMO`, a `_DesignMemo` of its own keyed on that Float64 magnet,
+whose values and type are the whole of what the criterion reads; thread-safe as
+the design memo is; emptied at module load); the magnets it builds to judge one
+(the twin, the remedy's step counts) memoize their designs in `_DK_SURVIVAL_DESIGNS`,
+never in `_DESIGN_MEMO`, which holds compiled elements' designs only
+(`_DK_SURVIVAL_FORMING`), and the warning is logged once per
+magnet (`maxlog`, keyed on the same magnet). Cost (unit U6, pinned to one core, one thread,
+three interleaved rounds against 65d772b): a fresh compile of a magnet whose probe
+lives the 30 passes 160-200 -> 260-310 us, of one both models lose 450-500 ->
+640-740 us, of a warned one 140 -> 430 us (the remedy's search included; 1.2 rad
+at nst 2, 220 -> 470-520 us); a repeated compile (memo hit) and an out-of-scope
+magnet unchanged (14 to 28 us); the translated ESR's line (747 drift-kick bodies,
+21 distinct) within a few per cent of its 125-140 ms; a knob scan moving a
+drift-kick bend's k1 every step (every step a fresh magnet: the cost every
+recompiling route that changes a bend pays) 0.81-0.87 -> 0.90-1.14 ms a step; the
+first judged compile of a session about 1.6 s of JIT more.
+`_ROUNDING_EDGE_DK_DESIGN_TERM` is the rounding class's edge only; the warning does
+not read it.
 """
 function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,ORDER,F,MC,NC,C}
     (ORDER == 4 && C && (N > 0 || NC > 0)) || return nothing
     iszero(_primal(real(_dk_dipole(op.kn, op.psi)))) && return nothing
-    # The design term with the design's excursion taken from the part of the frame's curvature the exact map does
-    # not carry, `|h - b0| hstep^2` (review leads R2-3 and R2-11): `_dk_design_term` (`b0 = 0`, the drift-kick body,
-    # the rounding class's measure) where the kick carries the whole dipole; zero for an `:exact` bend (`b0 = h`)
-    # whatever dipole field error its kick has (R2-3: 6922bcf warned on kn[1] = 1e-6); a dipole split between the
-    # exact map and the kick by its uncarried part (R2-11: b0 = 0.55 h, K0 = 0.45 h at 1.2 rad in one step, q 0.35,
-    # lost at 3 passes where the `:exact` twin lives; 19e564e's |K0| >= |h|/2 had silenced it).
-    # Formed in the element's own type, in `_dk_design_term`'s order of operations (`b0 = 0`: the same rounding), so
-    # the warning and the class read one q at the edge (fix unit FX1: computed in Float64 from a Float32 row's values,
-    # q read 0.2500025 where the class read the row inside).
-    b0p = Float64(_primal(real(op.b0)))
-    hstep = abs(real(op.L)) / op.nst
-    q = Float64(_primal(abs(_dk_kick_design_gradient(op)) * abs(real(op.h) - real(op.b0)) * hstep^3))
-    edge = _ROUNDING_EDGE_DK_DESIGN_TERM
-    q > edge || return nothing
-    nst = op.nst
-    need = ceil(Int, nst * cbrt(q / edge))
-    while q * (nst / need)^3 > edge
-        need += 1
-    end
-    L, h = Float64(_primal(real(op.L))), Float64(_primal(real(op.h)))
-    g = Float64(_primal(real(_dk_kick_design_gradient(op))))
-    @warn "ElementSpec{$(repr(kind(spec)))} (L = $L, h = $h, b0 = $b0p, kick gradient on the design g = $g, " *
-          "nst = $nst, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = " *
-          "$(round(q; sigdigits = 3)) per body step exceeds $edge, the edge of the range its Forest-Ruth " *
-          "integration was measured in: beyond it the integrator can leave its design and the beam be lost " *
-          "where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= $need " *
-          "(q = $(round(q * (nst / need)^3; sigdigits = 3)), inside the measured range; survival at many " *
-          "passes is not judged), or bend_model = :exact." kind = kind(spec) L = L h = h nst = nst q = q nst_needed = need maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash((L, h, b0p, g, nst)))
+    v, m = Base.ScopedValues.with(() -> _dk_survival_judged(op), _DK_SURVIVAL_FORMING => true)
+    v.warns || return nothing
+    remedy = v.nst_needed === nothing ?
+        "No nst up to $(_DK_SURVIVAL_NST_MAX) silences it: set bend_model = :exact." :
+        "Set nst >= $(v.nst_needed) (the smallest step count at which the criterion is silent), or bend_model = :exact."
+    twin = v.twin_pass == 0 ? "keeps it through pass $(_DK_SURVIVAL_TWIN_PASSES)" : "loses it at pass $(v.twin_pass)"
+    @warn "ElementSpec{$(repr(kind(spec)))} (L = $(m.L), h = $(m.h), b0 = $(m.b0), kick dipole K0 = $(m.kn[1]), " *
+          "nst = $(m.nst), integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle " *
+          "$(_DK_SURVIVAL_AMPLITUDE) m off the axis in x and y at pass $(v.lost_pass), where its :exact twin (the " *
+          "kick's dipole in the exact map, b0 + K0) $twin (the large-step survival criterion: lost within " *
+          "$(_DK_SURVIVAL_PASSES) passes, the twin keeping it at least $(_DK_SURVIVAL_MARGIN) times as long); in a " *
+          "lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the " *
+          "loss. " * remedy kind = kind(spec) L = m.L h = m.h b0 = m.b0 K0 = m.kn[1] nst = m.nst lost_pass = v.lost_pass twin_pass = v.twin_pass nst_needed = v.nst_needed maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash(m))
     return nothing
+end
+
+# The verdict on `op` and the magnet it was judged on (`_warn_dk_large_step`, under `_DK_SURVIVAL_FORMING`).
+function _dk_survival_judged(op::LatticeMagnet)
+    judged = _dk_survival_magnet(op)
+    return _memoized(() -> _dk_survival_verdict(judged), _DK_SURVIVAL_MEMO, judged), judged
+end
+
+# The large-step warning's survival criterion (C3o; the simplification batch's unit U6, measured on fix unit FX1's
+# grids, `_warn_dk_large_step`): the probe's amplitude in x and y (m), the passes it must survive, the margin the
+# twin must keep it by, the passes the twin is followed for the message, and the remedy search's bound.
+const _DK_SURVIVAL_AMPLITUDE = 1.0e-4
+const _DK_SURVIVAL_PASSES = 30
+const _DK_SURVIVAL_MARGIN = 2
+const _DK_SURVIVAL_TWIN_PASSES = 100
+const _DK_SURVIVAL_NST_MAX = 64
+# The verdicts, per distinct Float64 magnet and process (a memo of the design memo's kind and bound, of its own: its
+# entries are not designs and its counts are not the design memo's).
+const _DK_SURVIVAL_MEMO = _DesignMemo(_DESIGN_MEMO_CAPACITY)
+
+# A probe lost: a coordinate not finite, or x or y beyond 1 m (the reviewers' definition: a particle a metre off the
+# design is outside every vacuum chamber, and a mismatched exact bend's probe that runs off to metres is lost, not kept).
+_dk_survival_lost(v) = !(all(isfinite, v) && abs(v[1]) <= 1 && abs(v[3]) <= 1)
+
+# The pass the probe is lost at under `op` repeated alone, 0 if it is kept through `npass` passes.
+function _dk_survival_pass(op::LatticeMagnet, npass::Int)
+    a = _DK_SURVIVAL_AMPLITUDE
+    v = (a, 0.0, a, 0.0, 0.0, 0.0)
+    for k in 1:npass
+        v = track_particle(op.method, op, v...)
+        _dk_survival_lost(v) && return k
+    end
+    return 0
+end
+
+"""
+    _dk_survival_verdict(m::LatticeMagnet{<:Any,Float64}) -> NamedTuple
+
+C3o on the Float64 magnet `m` (`_warn_dk_large_step`): `warns`, the pass the probe is
+lost at under `m` (`lost_pass`, 0 if kept through `_DK_SURVIVAL_PASSES`), the
+twin's (`twin_pass`, 0 if kept through `_DK_SURVIVAL_TWIN_PASSES`; followed only
+where `m` loses the probe), and where it warns the remedy `nst_needed` (the
+smallest nst above `m`'s at which the criterion is silent, `nothing` if none up to
+`_DK_SURVIVAL_NST_MAX`). A magnet whose twin carries no dipole (`b0 + K0 = 0`) has
+no `:exact` twin and is not judged.
+"""
+function _dk_survival_verdict(m::LatticeMagnet)
+    k, kt = _dk_survival_c3o(m)
+    warns = k > 0 && (kt == 0 || kt >= _DK_SURVIVAL_MARGIN * k)
+    need = nothing
+    if warns
+        for n in (m.nst + 1):_DK_SURVIVAL_NST_MAX
+            mn = _dk_survival_rebuild(m, m.b0, m.kn, m.ks, n)
+            kn, ktn = _dk_survival_c3o(mn)
+            if !(kn > 0 && (ktn == 0 || ktn >= _DK_SURVIVAL_MARGIN * kn))
+                need = n
+                break
+            end
+        end
+    end
+    return (warns=warns, lost_pass=k, twin_pass=kt, nst_needed=need)
+end
+
+# (the pass `m` loses the probe at within `_DK_SURVIVAL_PASSES`, the twin's within `_DK_SURVIVAL_TWIN_PASSES` where
+# `m` loses it, else 0); (0, 0) where the twin does not exist
+function _dk_survival_c3o(m::LatticeMagnet)
+    tw = _dk_survival_twin(m)
+    tw === nothing && return (0, 0)
+    k = _dk_survival_pass(m, _DK_SURVIVAL_PASSES)
+    k == 0 && return (0, 0)
+    return (k, _dk_survival_pass(tw, max(_DK_SURVIVAL_TWIN_PASSES, ceil(Int, _DK_SURVIVAL_MARGIN * k))))
+end
+
+# The `:exact` twin: the kick's dipole moved into the exact map (`b0 + K0`, `kn[1] = 0`), the reviewers' twin of plan
+# step 9d's review; `nothing` where the two cancel (no dipole for the exact map to carry).
+function _dk_survival_twin(m::LatticeMagnet)
+    b0 = m.b0 + m.kn[1]
+    iszero(b0) && return nothing
+    return _dk_survival_rebuild(m, b0, (zero(m.kn[1]), Base.tail(m.kn)...), m.ks, m.nst)
+end
+
+"""
+    _dk_survival_magnet(op::LatticeMagnet) -> LatticeMagnet{<:Any,Float64}
+
+The magnet the large-step warning judges (`_warn_dk_large_step`): `op` itself in
+Float64; for every other number type the Float64 magnet of its primal values
+(`_dk_survival_rebuild`; a Float32 element's values widened, a dual's or a
+complex step's primal, a BigFloat reference's rounded), its curved potential,
+route and design formed from them as a Float64 compile forms them.
+"""
+_dk_survival_magnet(op::LatticeMagnet{<:AbstractTrackingMethod,Float64}) = op
+function _dk_survival_magnet(op::LatticeMagnet)
+    p(x) = Float64(_primal(real(x)))
+    return _dk_survival_rebuild(op, p(op.b0), map(p, op.kn), map(p, op.ks), op.nst)
+end
+
+# A Float64 magnet with `op`'s frame, faces, fringes and integrator, and the exact map's dipole `b0`, the kick's content
+# `kn`, `ks` and step count `nst` given: the strength tuples trimmed, the curved potential re-formed at `op`'s order,
+# the route and design formed as `_lattice_magnet` forms them (the twin, the remedy's step counts, a non-Float64
+# element's values). Host-side only.
+function _dk_survival_rebuild(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}, b0::Float64, kn, ks, nst::Int) where {M,T,N,ORDER,F,MC,NC,C}
+    p(x) = Float64(_primal(real(x)))
+    L, h = p(op.L), p(op.h)
+    knv, ksv = _strength_tuples(Float64, collect(Float64, kn), collect(Float64, ks))
+    combined = _needs_curved_potential(knv, ksv, h)
+    mc = combined ? (MC > 0 ? MC : 8) : 0
+    psi = combined ? _curved_potential_coeffs(Float64, knv, ksv, h, mc) : ()
+    bend = !(b0 == 0)
+    _dk_route(bend, C, h, knv, ksv, psi, L, nst, ORDER) && (bend = :drift_kick)
+    design = bend === true ? _bend_body_design(Float64, h, b0, L, nst, ORDER, isempty(knv) && isempty(psi)) :
+             bend === :drift_kick ? _dk_body_design(Float64, h, knv, ksv, psi, L, nst, ORDER) : nothing
+    return LatticeMagnet{M,Float64,length(knv),ORDER,F,mc,length(psi),C,bend,typeof(design)}(
+        op.method, L, h, b0, knv, ksv, psi, nst, p(op.e1), p(op.e2), p(op.fint1), p(op.fint2), p(op.hgap1),
+        p(op.hgap2), p(op.hface1), p(op.hface2), p(op.va), p(op.vs), p(op.wc1), p(op.wc2), op.hf, op.kill1, op.kill2,
+        design)
 end
 
 """

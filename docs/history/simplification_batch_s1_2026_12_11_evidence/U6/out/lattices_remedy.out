@@ -1,0 +1,8 @@
+# sh run.sh 1 probes/lattices_remedy.jl  (the tree with C3o, CPU, Float64, 400 particles, 1000 turns)
+Precompiling packages...
+  32327.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 34 seconds. 156 already precompiled.
+== DBA h = 1.2 at the named remedy
+DBA h = 1.2 (angle 1.2 per bend)   :exact            cos mu (x, y) = (-0.516, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 1.2 (angle 1.2 per bend)   :drift_kick nst 3  cos mu (x, y) = (-0.637, 0.049)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+DBA h = 1.2 (angle 1.2 per bend)   :drift_kick nst 4  cos mu (x, y) = (-0.548, 0.057)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)

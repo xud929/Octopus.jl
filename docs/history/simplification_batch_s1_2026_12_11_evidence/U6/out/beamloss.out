@@ -1,0 +1,31 @@
+# sh run.sh 1 probes/beamloss.jl  (base tree 65d772b, CPU, Float64)
+(angle = 0.6, nst = 2, k1 = -1.0, kfac = 1.01)
+   dk first beam loss (pass, n lost then, pz min/max of those, max |z|): (55, 12, 0.00034871185848259, 0.0003823613979953237, 0.007110567624393459)  twin: (0, 0, NaN, NaN, NaN)
+   probe (1e-4, 0, 1e-4, 0, 0.0, -0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, -0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, 0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, 0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, -0.001): dk 30 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, -0.001): dk 30 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, 0.001): dk 31 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, 0.001): dk 31 twin 0
+(angle = 1.2, nst = 2, k1 = -3.0, kfac = 1.01)
+   dk first beam loss (pass, n lost then, pz min/max of those, max |z|): (37, 38, -0.0003809377314106978, -0.000187873946481923, 0.00743034149564796)  twin: (0, 0, NaN, NaN, NaN)
+   probe (1e-4, 0, 1e-4, 0, 0.0, -0.0005): dk 37 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, -0.0005): dk 37 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, 0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, 0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, -0.001): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, -0.001): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, 0.001): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, 0.001): dk 0 twin 0
+(angle = 0.8, nst = 1, k1 = -1.0, kfac = 1.01)
+   dk first beam loss (pass, n lost then, pz min/max of those, max |z|): (95, 1, 0.00031973024509447765, 0.00031973024509447765, 0.007789564839539509)  twin: (0, 0, NaN, NaN, NaN)
+   probe (1e-4, 0, 1e-4, 0, 0.0, -0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, -0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, 0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, 0.0005): dk 0 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, -0.001): dk 13 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, -0.001): dk 13 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.0, 0.001): dk 93 twin 0
+   probe (1e-4, 0, 1e-4, 0, 0.01, 0.001): dk 93 twin 0

@@ -6755,48 +6755,104 @@ end
                                      bend_model=:drift_kick))(u0...)[2], p), 0.1)
     @test isfinite(d2) && d2 != 0
 end
-@testset "An order-4 drift-kick body beyond its design-term edge warns at compile and names the nst that brings it inside (plan step 9d)" begin
+@testset "The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)" begin
+    # The owner's answer 1 of 2026-12-11 (docs/design/rounding_simplification.md, section 7; the simplification
+    # batch's unit U6): the order-4 drift-kick warning's trigger is a survival criterion judged against the `:exact`
+    # twin, C3o: a probe (1e-4, 0, 1e-4, 0) lost within 30 passes of the magnet repeated alone while the twin (its
+    # kick's dipole moved into the exact map, b0 + K0) keeps it at least twice as long; the remedy is the smallest
+    # nst at which C3o is silent. Plan step 9d's review lead R1-1 (one element repeated, the twin as control) found
+    # the design term q = |g| |h - b0| (L/nst)^3 > 0.25 silent on three losses and warning on two survivors, and its
+    # nst bringing q inside while the beam still died. Red on 65d772b (the q trigger): the three silent, the two
+    # warned, the remedy of 1.2 rad in one step 2 (lost at pass 4 there) where C3o names 3.
+    mk(; angle, k1 = 0.0, nst, model = :drift_kick) =
+        SBendSpec(L = 1.0, angle = angle, k1 = k1, nst = nst, integrator_order = 4, bend_model = model, bend_fringe = false)
+    dkwarnings(spec) = filter(l -> l.level == Base.CoreLogging.Warn && startswith(string(l.id), "lattice_dk_large_step"),
+                              Test.collect_test_logs(() -> compile_runtime(spec))[1])
+    function lost_at(op, n)
+        v = (1.0e-4, 0.0, 1.0e-4, 0.0, 0.0, 0.0)
+        for k in 1:n
+            v = op(v...)
+            (all(isfinite, v) && abs(v[1]) <= 1 && abs(v[3]) <= 1) || return k
+        end
+        return 0
+    end
+    # R1-1's three silent losses: q = 0 (the kick's gradient on the design vanishes), q 0.216 in one step, q 0.216 at
+    # nst 2; each lost by the drift-kick model at the pass R1-1 read while the `:exact` twin keeps it 100 passes
+    for (angle, k1, nst, pass) in ((1.0, -1.0, 1, 3), (0.6, 0.0, 1, 8), (1.2, 0.0, 2, 4))
+        @testset let case = (; angle, k1, nst)
+            @test lost_at(compile_runtime(mk(; angle, k1, nst)), 100) == pass
+            @test lost_at(compile_runtime(mk(; angle, k1, nst, model = :exact)), 100) == 0
+            w = dkwarnings(mk(; angle, k1, nst))
+            @test length(w) == 1
+            @test !isempty(w) && w[1].kwargs[:lost_pass] == pass && w[1].kwargs[:twin_pass] == 0
+        end
+    end
+    # R1-1's two warned survivors (q 0.272 and 0.288): the drift-kick model keeps the probe 100 passes (the second
+    # outlives its `:exact` twin, lost at pass 17): silent
+    for (angle, k1) in ((0.8, -0.3), (0.8, -1.0))
+        @testset let case = (; angle, k1)
+            @test lost_at(compile_runtime(mk(; angle, k1, nst = 1)), 100) == 0
+            @test isempty(dkwarnings(mk(; angle, k1, nst = 1)))
+        end
+    end
+    @test lost_at(compile_runtime(mk(; angle = 0.8, k1 = -1.0, nst = 1, model = :exact)), 100) == 17
+    # the remedy: 1.2 rad in one step names nst 3, the smallest step count at which C3o is silent (q named 2, where
+    # the probe is lost at pass 4 and the twin keeps it), and at 3 the probe lives 100 passes
+    w = dkwarnings(mk(; angle = 1.2, nst = 1))
+    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 3
+    @test occursin("nst >= 3", string(w[1].message)) && occursin("bend_model = :exact", string(w[1].message))
+    @test lost_at(compile_runtime(mk(; angle = 1.2, nst = 2)), 100) == 4 && !isempty(dkwarnings(mk(; angle = 1.2, nst = 2)))
+    @test lost_at(compile_runtime(mk(; angle = 1.2, nst = 3)), 100) == 0 && isempty(dkwarnings(mk(; angle = 1.2, nst = 3)))
+end
+@testset "An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6)" begin
     # The owner's answer 2 at plan step 9d's interview (2026-12-10): a drift-kick body under the Forest-Ruth
-    # integrator whose design term q = |g| |h| (L/nst)^3 exceeds `_ROUNDING_EDGE_DK_DESIGN_TERM` (0.25 per body
-    # step) loses its beam where `bend_model = :exact` keeps it, and the run reported only particles "lost with no
-    # aperture responsible": the compile now warns, naming the smallest nst that brings q inside, and never
-    # refuses. Measured on 62f8510 (probe `large_step.jl` of plan step 9d's evidence): a particle 1e-4 off the axis
-    # is NaN after one pass at angle 0.8 in one step (q 0.512) and after three at angle 1.2, k1 0.3, nst 2 (q
-    # 0.261); `:exact` keeps it near 1e-4 and the named nst (2 and 3) keeps it alive. Silent at order 2, under
-    # `:exact`, inside the edge, on a straight magnet. Red before plan step 9d: no warning at all.
+    # integrator that loses its beam where `bend_model = :exact` keeps it, the run reporting only particles "lost
+    # with no aperture responsible", warns at compile, names a remedy nst and never refuses. Its trigger since the
+    # simplification batch's unit U6 (the owner's answer 1 of 2026-12-11) is the survival criterion C3o, the
+    # testset above; this one holds the scope, the message, the claim at the consumer and the memo. Re-pointed by
+    # U6 from the design term q = |g| |h - b0| (L/nst)^3 > 0.25: the four warned instances keep their remedies (the
+    # pass each is lost at replaces q), angle 0.6 in one step (q 0.216, "inside the edge", silent until U6) warns and
+    # moved to the testset above, the plain body outside `_dk_route`'s window names nst 4 (q named 2), the split
+    # dipole keeps nst 2. Red before plan step 9d: no warning at all.
     O = Octopus
     mk(; angle, k1 = 0.0, nst, order = 4, model = :drift_kick) =
         SBendSpec(L = 1.0, angle = angle, k1 = k1, nst = nst, integrator_order = order, bend_model = model, bend_fringe = false)
-    function dkwarnings(spec)
-        logs = Test.collect_test_logs(() -> compile_runtime(spec))[1]
-        return filter(l -> l.level == Base.CoreLogging.Warn && occursin("design term", string(l.message)), logs)
-    end
+    dkwarnings(spec) = filter(l -> l.level == Base.CoreLogging.Warn && startswith(string(l.id), "lattice_dk_large_step"),
+                              Test.collect_test_logs(() -> compile_runtime(spec))[1])
     v0 = (1.0e-4, 0.0, 1.0e-4, 0.0, 0.0, 0.0)
     passes(op, n) = (v = v0; for _ in 1:n; v = op(v...); end; v)
-    for (angle, k1, nst, need, q) in ((0.8, 0.0, 1, 2, 0.512), (1.0, 0.0, 1, 2, 1.0), (1.2, 0.3, 2, 3, 0.261),
-                                      (0.6, 0.3, 1, 2, 0.396))
+    for (angle, k1, nst, need, lost, twin) in ((0.8, 0.0, 1, 2, 1, 0), (1.0, 0.0, 1, 2, 1, 0), (1.2, 0.3, 2, 3, 2, 18),
+                                               (0.6, 0.3, 1, 2, 2, 19))
         w = dkwarnings(mk(; angle, k1, nst))
         @test length(w) == 1
-        @test w[1].kwargs[:nst_needed] == need && isapprox(w[1].kwargs[:q], q; rtol = 1.0e-2)
+        @test w[1].kwargs[:nst_needed] == need && w[1].kwargs[:lost_pass] == lost && w[1].kwargs[:twin_pass] == twin
         @test occursin("nst >= $need", string(w[1].message)) && occursin("bend_model = :exact", string(w[1].message))
+        @test occursin("at pass $lost", string(w[1].message))
         # the claim the warning makes, at the consumer: the beam dies here, `:exact` keeps it, the named nst keeps it
         @test any(isnan, passes(compile_runtime(mk(; angle, k1, nst)), 3))
         @test all(isfinite, passes(compile_runtime(mk(; angle, k1, nst, model = :exact)), 3))
         @test isempty(dkwarnings(mk(; angle, k1, nst = need)))
         @test all(isfinite, passes(compile_runtime(mk(; angle, k1, nst = need)), 3))
     end
-    # silent: order 2, `:exact`, inside the edge (q 0.216), a straight quadrupole of a large gradient at order 4
+    # silent: order 2 (the warning's scope, question 5 of the simplification note), `:exact`, a dipole whose probe
+    # lives (0.2 rad in one step), a straight quadrupole of a large gradient at order 4
     @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, order = 2)))
     @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, model = :exact)))
-    @test isempty(dkwarnings(mk(; angle = 0.6, nst = 1)))
+    @test isempty(dkwarnings(mk(; angle = 0.2, nst = 1)))
     @test isempty(dkwarnings(QuadrupoleSpec(L = 1.0, k1 = 3.0, nst = 1, integrator_order = 4)))
-    # the plain drift-kick body outside `_dk_route`'s window (h = 1, K0 = 2.0: |h - K0| > |h|/2) warns alike
+    # the plain drift-kick body outside `_dk_route`'s window (h = 1, K0 = 2.0: |h - K0| > |h|/2) warns alike: lost at
+    # pass 1, its twin (b0 = 2, a field twice the curvature) at pass 2, the margin met; silent from nst 4
     w = dkwarnings(MultipoleSpec(L = 1.0, h = 1.0, kn = (2.0,), nst = 1, integrator_order = 4))
     @test typeof(compile_runtime(MultipoleSpec(L = 1.0, h = 1.0, kn = (2.0,), nst = 1, integrator_order = 4))).parameters[9] === false
-    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2
-    # a dual element reads the primal and warns as its Float64 evaluation does
-    w = dkwarnings(mk(; angle = ForwardDiff.Dual(0.8, 1.0), nst = 1))
-    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2
+    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 4 && w[1].kwargs[:lost_pass] == 1 && w[1].kwargs[:twin_pass] == 2
+    # every number type is judged on its Float64 magnet: a dual, a complex step, a Float32 and a BigFloat element of
+    # the same values warn as the Float64 element does (the dual's primal, never a dual key)
+    for spec in (mk(; angle = ForwardDiff.Dual(0.8, 1.0), nst = 1), mk(; angle = complex(0.8, 1.0e-20), nst = 1),
+                 mk(; angle = big(0.8), nst = 1),
+                 SBendSpec{Float32}(L = 1.0, angle = 0.8, nst = 1, integrator_order = 4, bend_model = :drift_kick, bend_fringe = false))
+        w = dkwarnings(spec)
+        @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2 && w[1].kwargs[:lost_pass] == 1
+    end
     # a b0 in the exact map beside the kick's dipole does not silence it (plan step 9d's review lead R1-2: b0 =
     # 1e-12 h compiles to the exact bend's body, was silent, and its beam is lost on the first pass); nor does a
     # dual b0 of value 0, which compiles to the bend (`bend = !(b0 == 0)` read on the dual, deliberately)
@@ -6810,16 +6866,34 @@ end
                                                           integrator_order = 4)), 3))
     # but a dipole field ERROR on an `:exact` bend (b0 = h, kn[1] far below h/2) is no drift-kick body: silent, as the
     # same bend without the error is (plan step 9d's review lead R2-3: 6922bcf warned on kn[1] = 1e-6 and advised
-    # the `:exact` model the bend already used)
+    # the `:exact` model the bend already used); under C3o its twin (b0 = h + kn[1]) loses the probe with it
     for err in (0.0, 1.0e-6, -1.0e-4)
         @test isempty(dkwarnings(SBendSpec(L = 1.0, angle = 1.2, k1 = 1.0, kn = (err,), nst = 1, integrator_order = 4,
                                            bend_fringe = false)))
     end
-    # a dipole split between the exact map and the kick warns by the part of the curvature the exact map does not
-    # carry, q = |g| |h - b0| (L/nst)^3 (lead R2-11: b0 = 0.55 h, K0 = 0.45 h at 1.2 rad in one step reads 0.35, the
-    # class point's beam lost at 3 passes where the `:exact` twin lives; 19e564e's |K0| >= |h|/2 had silenced it)
+    # a dipole split between the exact map and the kick (lead R2-11: b0 = 0.55 h, K0 = 0.45 h at 1.2 rad in one
+    # step, the class point's beam lost at 3 passes where the `:exact` twin lives; 19e564e's |K0| >= |h|/2 had
+    # silenced it) warns: the probe lost at pass 2, the twin keeping it
     w = dkwarnings(MultipoleSpec(L = 1.0, h = 1.2, b0 = 0.55 * 1.2, kn = (0.45 * 1.2,), nst = 1, integrator_order = 4))
-    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2 && isapprox(w[1].kwargs[:q], 0.35; rtol = 1.0e-2)
+    @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2 && w[1].kwargs[:lost_pass] == 2 && w[1].kwargs[:twin_pass] == 0
+    # the verdict is evaluated once per distinct magnet and process (`_DK_SURVIVAL_MEMO`, keyed on the Float64
+    # magnet, an isbits value): a recompile, a dual and a Float32 element of the same values read it back; compiles
+    # on several tasks agree and store one entry
+    memo = O._DK_SURVIVAL_MEMO
+    O._design_memo_reset!(memo)
+    spec = mk(; angle = 1.1, nst = 1)
+    @test length(dkwarnings(spec)) == 1
+    s1 = O._design_memo_stats(memo)
+    @test s1.entries == 1 && s1.misses == 1 && s1.hits == 0
+    @test length(dkwarnings(spec)) == 1 && length(dkwarnings(mk(; angle = ForwardDiff.Dual(1.1, 1.0), nst = 1))) == 1
+    s2 = O._design_memo_stats(memo)
+    @test s2.entries == 1 && s2.misses == 1 && s2.hits == 2
+    op = Base.CoreLogging.with_logger(() -> compile_runtime(spec), Base.CoreLogging.NullLogger())
+    @test isbits(op)
+    O._design_memo_reset!(memo)
+    verdicts = fetch.([Threads.@spawn O._memoized(() -> O._dk_survival_verdict(op), memo, op) for _ in 1:8])
+    @test all(==(verdicts[1]), verdicts) && verdicts[1].warns && verdicts[1].lost_pass == 1
+    @test O._design_memo_stats(memo).entries == 1
 end
 @testset "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)" begin
     # Plan step 9d (unit SD; the owner's decision of 2026-12-10, `docs/todo.md` "The designs formed at compile"):

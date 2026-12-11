@@ -1,0 +1,19 @@
+# CUDA_VISIBLE_DEVICES= numactl --physcpubind=48-55,112-119 --membind=1 jl-U6 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking"], julia_args=["--threads=4"])'  (tree: 65d772b219264104af957a69a9e70fc192095b9b + working changes)
+Fri Dec 11 11:53:21 AM EST 2026
+=== PARALLEL GATE: 2 suite files, at most 8 workers at a time, lane=full ===
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 1894798)
+PARALLEL GATE [0.0 min]: started core.jl (pid 1894801)
+PARALLEL GATE [5.3 min]: core.jl ended: ok (exit 0) after 5.3 min
+PARALLEL GATE [10.0 min]: running elements_tracking.jl for 10.0 min, in "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule"
+PARALLEL GATE [20.0 min]: running elements_tracking.jl for 20.0 min, in "An aperture that kills nothing changes nothing"
+PARALLEL GATE [22.0 min]: elements_tracking.jl ended: ok (exit 0) after 22.0 min
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 22.0 min ===
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 22.0 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.3 min    25     0     0      397       0        0       1
+  elements_tracking.jl        ok         22.0 min   123     0     0     7446       0        0      29
+  testset units expected: 148; exactly-once violations: 0
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed
+Fri Dec 11 12:16:49 PM EST 2026

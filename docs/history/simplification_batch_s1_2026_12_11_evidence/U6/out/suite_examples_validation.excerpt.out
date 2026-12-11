@@ -1,0 +1,19 @@
+# CUDA_VISIBLE_DEVICES= numactl --physcpubind=48-55,112-119 --membind=1 jl-U6 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=examples_validation"], julia_args=["--threads=4"])'  (tree: 65d772b219264104af957a69a9e70fc192095b9b + working changes)
+Fri Dec 11 12:17:03 PM EST 2026
+=== PARALLEL GATE: 2 suite files, at most 8 workers at a time, lane=full ===
+PARALLEL GATE [0.0 min]: started examples_validation.jl (pid 1910245)
+PARALLEL GATE [0.0 min]: started core.jl (pid 1910248)
+PARALLEL GATE [5.1 min]: core.jl ended: ok (exit 0) after 5.1 min
+PARALLEL GATE [10.0 min]: running examples_validation.jl for 10.0 min, in "Every example script runs against the current interface"
+PARALLEL GATE [19.9 min]: examples_validation.jl ended: ok (exit 0) after 19.9 min
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 20.0 min ===
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 20.0 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.1 min    25     0     0      397       0        0       1
+  examples_validation.jl      ok         19.9 min     4     0     0      166       0        0       0
+  testset units expected: 29; exactly-once violations: 0
+large-step warnings in the log: 0
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed
+Fri Dec 11 12:38:24 PM EST 2026

@@ -1,0 +1,208 @@
+# sh run.sh 4 test/run_extracted_testsets.jl "The large-step warning fires on the survival criterion C3o, ..."  (RED: src of 65d772b with the new testset in place)
+Precompiling packages...
+  33199.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 35 seconds. 156 already precompiled.
+Precompiling packages...
+   7743.0 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick gradient on the design g = 0.34000000000000014, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.272 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.034, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.8
+│   nst = 1
+│   q = 0.27200000000000013
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a41deacb78b818707/src/elements/lattice_magnets.jl:3096
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick gradient on the design g = -0.3599999999999999, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.288 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.036, inside the measured range; survival at many passes is not judged), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.8
+│   nst = 1
+│   q = 0.2879999999999999
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a41deacb78b818707/src/elements/lattice_magnets.jl:3096
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6) (elements_tracking.jl) ===
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:29
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 1.0, k1 = -1.0, nst = 1)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:25 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:30
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == pass && (w[1]).kwargs[:twin_pass] == 0)
+     Context: case = (angle = 1.0, k1 = -1.0, nst = 1)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:25 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:29
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 0.6, k1 = 0.0, nst = 1)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:25 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:30
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == pass && (w[1]).kwargs[:twin_pass] == 0)
+     Context: case = (angle = 0.6, k1 = 0.0, nst = 1)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:25 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:29
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 1.2, k1 = 0.0, nst = 2)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:25 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:29 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:30
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == pass && (w[1]).kwargs[:twin_pass] == 0)
+     Context: case = (angle = 1.2, k1 = 0.0, nst = 2)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:25 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:38
+  Expression: isempty(dkwarnings(mk(; angle, k1, nst = 1)))
+   Evaluated: isempty(LogRecord[LogRecord(Warn, "ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick gradient on the design g = 0.34000000000000014, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.272 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.034, inside the measured range; survival at many passes is not judged), or bend_model = :exact.", Octopus, :lattice_magnets, :lattice_dk_large_step_sbend_7881061250685177012, "/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a41deacb78b818707/src/elements/lattice_magnets.jl", 3096, Base.Pairs{Symbol, Any, Nothing, @NamedTuple{kind::Symbol, L::Float64, h::Float64, nst::Int64, q::Float64, nst_needed::Int64, maxlog::Int64}}(:kind => :sbend, :L => 1.0, :h => 0.8, :nst => 1, :q => 0.27200000000000013, :nst_needed => 2, :maxlog => 1))])
+     Context: case = (angle = 0.8, k1 = -0.3)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:36 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:38 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:38
+  Expression: isempty(dkwarnings(mk(; angle, k1, nst = 1)))
+   Evaluated: isempty(LogRecord[LogRecord(Warn, "ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick gradient on the design g = -0.3599999999999999, nst = 1, integrator_order = 4): its kick's design term q = |g| |h - b0| (L/nst)^3 = 0.288 per body step exceeds 0.25, the edge of the range its Forest-Ruth integration was measured in: beyond it the integrator can leave its design and the beam be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (q = 0.036, inside the measured range; survival at many passes is not judged), or bend_model = :exact.", Octopus, :lattice_magnets, :lattice_dk_large_step_sbend_11279240818862433090, "/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a41deacb78b818707/src/elements/lattice_magnets.jl", 3096, Base.Pairs{Symbol, Any, Nothing, @NamedTuple{kind::Symbol, L::Float64, h::Float64, nst::Int64, q::Float64, nst_needed::Int64, maxlog::Int64}}(:kind => :sbend, :L => 1.0, :h => 0.8, :nst => 1, :q => 0.2879999999999999, :nst_needed => 2, :maxlog => 1))])
+     Context: case = (angle = 0.8, k1 = -1.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:36 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:38 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:45
+  Expression: length(w) == 1 && (w[1]).kwargs[:nst_needed] == 3
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:45 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:46
+  Expression: occursin("nst >= 3", string((w[1]).message)) && occursin("bend_model = :exact", string((w[1]).message))
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:46 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6): Test Failed at elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:47
+  Expression: lost_at(compile_runtime(mk(; angle = 1.2, nst = 2)), 100) == 4 && !(isempty(dkwarnings(mk(; angle = 1.2, nst = 2))))
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)]:47 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                                      | Pass  Fail  Total  Time
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6) |   10    11     21  6.7s
+RNG of the outermost testset: Xoshiro(0x24d6c5e56d1f60a2, 0x4e4b3a5de500af03, 0x97c6d14d46923e65, 0x49d30262466827a9, 0x0b5f9c3169d5bb43)
+!!! block failed: The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6) -- Some tests did not pass: 10 passed, 11 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)

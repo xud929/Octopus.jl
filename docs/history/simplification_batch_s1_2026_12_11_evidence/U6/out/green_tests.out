@@ -1,0 +1,22 @@
+# JULIA_LOAD_PATH=@:<a ForwardDiff env>:@stdlib CUDA_VISIBLE_DEVICES= sh run.sh 4 test/run_extracted_testsets.jl <the two warning testsets>  (GREEN: the tree with C3o)
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live [0K
+  35785.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+Precompiling packages...
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live [0K
+   6325.4 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 6 seconds
+  1 dependency had output during precompilation:
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                      | Pass  Total  Time
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6) |   21     21  7.0s
+=== extracted: An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                              | Pass  Total   Time
+An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6) |   58     58  10.5s
+=== extracted: A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                | Pass  Total   Time
+A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) |   35     35  33.4s
+=== extracted run finished; failed blocks: 0 ===

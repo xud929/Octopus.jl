@@ -1,0 +1,4 @@
+# python3 probes/agree.py out out  (agree.jl in 24 shards, run_agree.sh, on the tree with C3o, joined with grids.jl's base-tree probes)
+order-4 instances, implementation against the probe's C3o: {'agree': 8230, 'order2 silent': 7722}
+remedies: {"remedy: both lose beam (the optics')": 740, 'remedy keeps the 400 (R1 loss) 100 passes': 236, 'remedy: drift-kick loses beam the twin keeps': 1}
+   not cured: (('FX1b', 4, 'angle=1.2 nst=1 k1=-3.0 kfac=1.01'), '2', '140/400')

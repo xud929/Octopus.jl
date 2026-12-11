@@ -1,0 +1,51 @@
+# sh run.sh 1 probes/lattices.jl  (the tree with C3o for the warnings, CPU, Float64, 400 particles, 1000 turns; the q trigger's count by lib.jl's c0)
+== A. the DBA ring
+DBA h = 0.2 (angle 0.2 per bend)   :exact            cos mu (x, y) = (-0.004, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.2 (angle 0.2 per bend)   :drift_kick nst 1  cos mu (x, y) = (-0.003, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+DBA h = 0.2 (angle 0.2 per bend)   :drift_kick nst 2  cos mu (x, y) = (-0.004, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+DBA h = 0.4 (angle 0.4 per bend)   :exact            cos mu (x, y) = (-0.445, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.4 (angle 0.4 per bend)   :drift_kick nst 1  cos mu (x, y) = (-0.418, 0.070)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+DBA h = 0.4 (angle 0.4 per bend)   :drift_kick nst 2  cos mu (x, y) = (-0.444, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+DBA h = 0.6 (angle 0.6 per bend)   :exact            cos mu (x, y) = (-0.964, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.6 (angle 0.6 per bend)   :drift_kick nst 1  cos mu (x, y) = (-0.547, 0.184)  alive 400 / 400 after 1000 turns, first loss    0, warnings 1 | 2 named (the q trigger would warn on 0 distinct magnets)
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, b0 = 0.0, kick dipole K0 = 0.6, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 8, where its :exact twin (the kick's dipole in the
+DBA h = 0.6 (angle 0.6 per bend)   :drift_kick nst 2  cos mu (x, y) = (-0.955, 0.064)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+DBA h = 0.8 (angle 0.8 per bend)   :exact            cos mu (x, y) = (-1.301, 0.061)  alive   0 / 400 after 1000 turns, first loss   11, warnings 0
+DBA h = 0.8 (angle 0.8 per bend)   :drift_kick nst 1  cos mu (x, y) = (NaN, NaN)  alive   0 / 400 after 1000 turns, first loss    1, warnings 1 | 2 named (the q trigger would warn on 1 distinct magnets)
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the
+DBA h = 0.8 (angle 0.8 per bend)   :drift_kick nst 2  cos mu (x, y) = (-1.286, 0.072)  alive   0 / 400 after 1000 turns, first loss    8, warnings 0 (the q trigger would warn on 0 distinct magnets)
+DBA h = 1.0 (angle 1.0 per bend)   :exact            cos mu (x, y) = (-1.207, 0.061)  alive   0 / 400 after 1000 turns, first loss   15, warnings 0
+DBA h = 1.0 (angle 1.0 per bend)   :drift_kick nst 1  cos mu (x, y) = (NaN, NaN)  alive   0 / 400 after 1000 turns, first loss    1, warnings 1 | 2 named (the q trigger would warn on 1 distinct magnets)
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the
+DBA h = 1.0 (angle 1.0 per bend)   :drift_kick nst 2  cos mu (x, y) = (-1.307, 0.083)  alive   0 / 400 after 1000 turns, first loss    6, warnings 0 (the q trigger would warn on 0 distinct magnets)
+DBA h = 1.2 (angle 1.2 per bend)   :exact            cos mu (x, y) = (-0.516, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 1.2 (angle 1.2 per bend)   :drift_kick nst 1  cos mu (x, y) = (NaN, NaN)  alive   0 / 400 after 1000 turns, first loss    1, warnings 1 | 3 named (the q trigger would warn on 1 distinct magnets)
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the
+DBA h = 1.2 (angle 1.2 per bend)   :drift_kick nst 2  cos mu (x, y) = (-1.433, 0.279)  alive   0 / 400 after 1000 turns, first loss    2, warnings 1 | 3 named (the q trigger would warn on 0 distinct magnets)
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the
+== B. combined-function rings
+ncell 8: K = 1.25 (max |cos mu| 0.375)
+CF N=8 angle 0.393 k1 +-1.25       :exact            cos mu (x, y) = (-0.375, -0.245)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+CF N=8 angle 0.393 k1 +-1.25       :drift_kick nst 1  cos mu (x, y) = (NaN, NaN)  alive   0 / 400 after 1000 turns, first loss    1, warnings 2 | 2 named (the q trigger would warn on 2 distinct magnets)
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.39269908169872414, b0 = 0.0, kick dipole K0 = 0.39269908169872414, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exac
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.39269908169872414, b0 = 0.0, kick dipole K0 = 0.39269908169872414, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exac
+CF N=8 angle 0.393 k1 +-1.25       :drift_kick nst 2  cos mu (x, y) = (0.221, -0.809)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+CF N=8 angle 0.393 k1 +-1.25       :drift_kick nst 4  cos mu (x, y) = (0.694, -0.896)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+ncell 6: K = 0.4 (max |cos mu| 0.514)
+CF N=6 angle 0.524 k1 +-0.4        :exact            cos mu (x, y) = (0.514, -0.391)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+CF N=6 angle 0.524 k1 +-0.4        :drift_kick nst 1  cos mu (x, y) = (NaN, NaN)  alive   0 / 400 after 1000 turns, first loss    1, warnings 1 | 2 named (the q trigger would warn on 1 distinct magnets)
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.5235987755982988, b0 = 0.0, kick dipole K0 = 0.5235987755982988, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact
+CF N=6 angle 0.524 k1 +-0.4        :drift_kick nst 2  cos mu (x, y) = (0.548, -0.446)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+CF N=6 angle 0.524 k1 +-0.4        :drift_kick nst 4  cos mu (x, y) = (0.465, -0.467)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+ncell 4: K = 0.65 (max |cos mu| 0.468)
+CF N=4 angle 0.785 k1 +-0.65       :exact            cos mu (x, y) = (0.468, -0.406)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+CF N=4 angle 0.785 k1 +-0.65       :drift_kick nst 1  cos mu (x, y) = (NaN, NaN)  alive   0 / 400 after 1000 turns, first loss    1, warnings 1 | 2 named (the q trigger would warn on 1 distinct magnets)
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.7853981633974483, b0 = 0.0, kick dipole K0 = 0.7853981633974483, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact
+CF N=4 angle 0.785 k1 +-0.65       :drift_kick nst 2  cos mu (x, y) = (0.779, -0.587)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+CF N=4 angle 0.785 k1 +-0.65       :drift_kick nst 4  cos mu (x, y) = (0.304, -0.624)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+== C. the translated ESR (nst 8, integrator order 4; its bends drift-kick bodies as translated, against the same ring with bend_model = :exact)
+ESR (747 drift-kick bodies at nst 8) :exact            cos mu (x, y) = (0.876, 0.639)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+ESR (747 drift-kick bodies at nst 8) :drift_kick nst 8  cos mu (x, y) = (0.876, 0.639)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0 (the q trigger would warn on 0 distinct magnets)
+Precompiling packages...
+  32584.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 35 seconds. 156 already precompiled.

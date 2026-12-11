@@ -1,0 +1,81 @@
+# sh run.sh 1 probes/rows_esr.jl  (base tree 65d772b, CPU, Float64; ROW: the regime table's rows in the warning's family; ESR: the translated ESR's distinct drift-kick bodies; columns as lib.jl's fmt: route, scope, q, C0 warned, probes kd_r1,kd_k,kt_r1,kt_k per amplitude 1e-6;1e-5;1e-4;1e-3, beams dk400@100,tw400@100,dk2000@3,tw2000@3 under the kernel's loss)
+# regime rows (Float64)
+ROW	2	drift-kick body, faces 0.05 and fint (the triage's instance)	nothing	nst=4	drift_kick	1	1.5625e-05	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	2	drift-kick body	nothing	nst=4	drift_kick	1	1.5625e-05	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	2	drift-kick body, 0.00125 rad per body step	nothing	nst=4	drift_kick	1	1.5625e-08	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	2	drift-kick body, 0.5 rad per body step	(:_ROUNDING_EDGE_DK_DESIGN_TERM, :outside)	nst=1	drift_kick	1	1	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	4	drift-kick body, integrator order 4	nothing	nst=3	drift_kick	1	3.7037e-05	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	2	drift-kick combined-function body	nothing	nst=4	drift_kick	1	0.000484375	0	27,28,27,28;23,24,23,24;18,20,18,20;14,15,14,15	0,0,2000,2000
+ROW	2	curved multipole, K0 at h/2 (the drift-kick body)	nothing	nst=4	drift_kick	1	7.8125e-06	0	7,0,7,0;7,0,7,0;7,0,7,0;7,0,7,0	400,400,2000,2000
+ROW	2	curved multipole, K0 under h/2 (the plain body)	nothing	nst=4	false	1	7.79688e-06	0	7,0,7,0;7,0,7,0;7,0,7,0;7,0,7,0	400,400,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)	(:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :inside)	nst=3	drift_kick	1	0.00374074	0	15,15,15,15;13,13,13,13;10,10,10,10;8,8,8,8	0,0,2000,2000
+ROW	4	drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	(:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :outside)	nst=3	drift_kick	1	0.001	0	10,10,15,15;10,10,12,12;9,9,10,10;7,7,8,8	0,0,2000,2000
+ROW	4	drift-kick body under Forest-Ruth with a sextupole k2 5	(:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :outside)	nst=3	drift_kick	1	3.7037e-05	0	0,0,0,0;100,100,0,0;74,74,0,0;44,44,67,67	56,57,2000,2000
+ROW	4	drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge	(:_ROUNDING_EDGE_DK_DIPOLE_TURN, :inside)	nst=3	drift_kick	1	0.00111229	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	4	drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge	(:_ROUNDING_EDGE_DK_DIPOLE_TURN, :outside)	nst=3	drift_kick	1	0.00111232	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, k1 0.3, nst 3	nothing	nst=3	drift_kick	1	0.00114815	0	27,28,27,28;23,24,23,24;18,19,18,19;14,15,14,15	0,0,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)	nothing	nst=6	drift_kick	1	0.0246667	0	8,8,8,8;7,7,7,7;6,6,6,6;4,4,4,4	0,0,2000,2000
+ROW	4	drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge	(:_ROUNDING_EDGE_BEND_PASS, :inside)	nst=2	drift_kick	1	0.216	0	4,4,0,0;4,4,0,0;4,4,0,0;4,4,0,0	0,400,2000,2000
+ROW	4	drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge	(:_ROUNDING_EDGE_BEND_PASS, :outside)	nst=2	drift_kick	1	0.216001	0	4,4,0,0;4,4,0,0;4,4,0,0;4,4,0,0	0,400,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge	(:_ROUNDING_EDGE_DK_DESIGN_TERM, :inside)	nst=1	drift_kick	1	0.25	0	18,18,18,18;15,15,15,15;12,12,12,12;9,9,9,9	0,0,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge	(:_ROUNDING_EDGE_DK_DESIGN_TERM, :outside)	nst=1	drift_kick	1	0.250003	1	18,18,18,18;15,15,15,15;12,12,12,12;9,9,9,9	0,0,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, its step focusing at the edge 1	(:_ROUNDING_EDGE_DK_STEP_FOCUSING, :inside)	nst=1	drift_kick	1	0.03	0	16,16,16,16;13,13,13,13;11,11,11,11;8,8,8,8	0,0,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, its step focusing beyond the edge 1	(:_ROUNDING_EDGE_DK_STEP_FOCUSING, :outside)	nst=1	drift_kick	1	0.0300003	0	16,16,16,16;13,13,13,13;11,11,11,11;8,8,8,8	0,0,2000,2000
+ROW	2	drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)	nothing	nst=6	drift_kick	1	0.00151389	0	15,15,15,15;13,13,13,13;10,10,10,10;8,8,8,8	0,0,2000,2000
+ROW	2	drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst)	(:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :inside)	nst=4	drift_kick	1	0.0051098	0	15,15,15,15;13,13,13,13;10,10,10,10;8,8,8,8	0,0,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge	(:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :inside)	nst=3	drift_kick	1	0.0037407	0	15,15,15,15;13,13,13,13;10,10,10,10;8,8,8,8	0,0,2000,2000
+ROW	4	drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge	(:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :outside)	nst=3	drift_kick	1	0.0037407	0	15,15,15,15;13,13,13,13;10,10,10,10;8,8,8,8	0,0,2000,2000
+ROW	2	drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge	(:_ROUNDING_EDGE_DK_ORDER2_PASS, :inside)	nst=4	drift_kick	1	0.0203125	0	27,28,27,28;23,24,23,23;19,19,18,19;14,15,14,15	0,0,2000,2000
+ROW	2	drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge	(:_ROUNDING_EDGE_DK_ORDER2_PASS, :outside)	nst=4	drift_kick	1	0.0203126	0	27,28,27,28;23,24,23,23;19,19,18,19;14,15,14,15	0,0,2000,2000
+ROW	2	drift-kick pure dipole at order 2 at the 0.05 rad per body step edge	(:_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN, :inside)	nst=3	drift_kick	1	0.000999997	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	2	drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge	(:_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN, :outside)	nst=3	drift_kick	1	0.00100003	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	400,400,2000,2000
+ROW	2	drift-kick body at order 2, its design term at the 0.25 rad per step edge	(:_ROUNDING_EDGE_DK_DESIGN_TERM, :inside)	nst=1	drift_kick	1	0.25	0	18,18,18,18;15,15,15,15;12,13,12,13;9,10,9,10	0,0,2000,2000
+ROW	2	drift-kick body at order 2, its step focusing at the edge 1	(:_ROUNDING_EDGE_DK_STEP_FOCUSING, :inside)	nst=1	drift_kick	1	0.03	0	15,16,15,16;13,13,13,13;11,11,11,11;8,8,8,8	0,0,2000,2000
+ROW	2	drift-kick body at order 2, its on-axis particle at the 0.4 survival edge	(:_ROUNDING_EDGE_DK_DESIGN_DEPARTURE, :inside)	nst=4	drift_kick	1	0.0145567	0	4,4,8,8;4,4,7,7;4,4,6,6;4,4,4,4	0,0,2000,2000
+ROW	2	drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge	(:_ROUNDING_EDGE_DK_DESIGN_DEPARTURE, :outside)	nst=4	drift_kick	1	0.0145576	0	4,4,8,8;4,4,7,7;4,4,6,6;4,4,4,4	0,0,2000,2000
+# ESR order 4: elements 5446, in the warning's family 747 (drift-kick bodies 747), distinct 21
+ESR	4	L=5.500091667736122 h=-0.0036363030306060602 b0=0.0 kn=(-0.0036363030306060602,) nst=8	drift_kick	1	1.5625e-08	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=0.8914003719167852 h=-0.003549926173390034 b0=0.0 kn=(-0.003549926173390034,) nst=8	drift_kick	1	6.1888e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260174362126346 h=0.004545055301338713 b0=0.0 kn=(0.004545055301338713,) nst=8	drift_kick	1	3.71478e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=3.80006058529346 h=0.005147596374038912 b0=0.0 kn=(0.005147596374038912,) nst=8	drift_kick	1	1.46189e-08	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260903830638 h=0.0041282653764989335 b0=0.0 kn=(0.0041282653764989335,) nst=8	drift_kick	1	2.7839e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=0.89140050297051 h=0.004128265376499056 b0=0.0 kn=(0.004128265376499056,) nst=8	drift_kick	1	9.73311e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260771047243 h=0.0038130020618573975 b0=0.0 kn=(0.0038130020618573975,) nst=8	drift_kick	1	2.19354e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=0.89140042908298 h=0.0038130020618573172 b0=0.0 kn=(0.0038130020618573172,) nst=8	drift_kick	1	7.66919e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260956342846 h=0.004246488072104608 b0=0.0 kn=(0.004246488072104608,) nst=8	drift_kick	1	3.03e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=0.89140053219056 h=0.004246488072104369 b0=0.0 kn=(0.004246488072104369,) nst=8	drift_kick	1	1.05935e-10	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260147162728785 h=0.004175539482701966 b0=0.0 kn=(0.004175539482701966,) nst=8	drift_kick	1	2.8804e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260147162728785 h=-0.004175539482701966 b0=0.0 kn=(-0.004175539482701966,) nst=8	drift_kick	1	2.8804e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260605686558 h=0.0033795088426544517 b0=0.0 kn=(0.0033795088426544517,) nst=8	drift_kick	1	1.5272e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=0.89140033706547 h=0.003379508842654435 b0=0.0 kn=(0.003379508842654435,) nst=8	drift_kick	1	5.33961e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260648807936 h=0.003497734934213891 b0=0.0 kn=(0.003497734934213891,) nst=8	drift_kick	1	1.69317e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=0.89140036106128 h=0.003497734934213875 b0=0.0 kn=(0.003497734934213875,) nst=8	drift_kick	1	5.91983e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.72601703235799 h=0.004492111926240752 b0=0.0 kn=(0.004492111926240752,) nst=8	drift_kick	1	3.58647e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260002555625165 h=0.0005502567349137946 b0=0.0 kn=(0.0005502567349137946,) nst=8	drift_kick	1	6.5918e-12	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.726019195677952 h=0.004768858568791898 b0=0.0 kn=(0.004768858568791898,) nst=8	drift_kick	1	4.29102e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=2.7260173201635016 h=-0.004529905187564748 b0=0.0 kn=(-0.004529905187564748,) nst=8	drift_kick	1	3.67776e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	4	L=0.8914000835687554 h=-0.001682746084109271 b0=0.0 kn=(-0.001682746084109271,) nst=8	drift_kick	1	6.5918e-12	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+# ESR order 4: distinct bodies whose drift-kick probe is lost within 100 passes at any amplitude: 0; C0 warned 0
+# ESR order 2: elements 5446, in the warning's family 747 (drift-kick bodies 747), distinct 21
+ESR	2	L=5.500091667736122 h=-0.0036363030306060602 b0=0.0 kn=(-0.0036363030306060602,) nst=8	drift_kick	1	1.5625e-08	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=0.8914003719167852 h=-0.003549926173390034 b0=0.0 kn=(-0.003549926173390034,) nst=8	drift_kick	1	6.1888e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260174362126346 h=0.004545055301338713 b0=0.0 kn=(0.004545055301338713,) nst=8	drift_kick	1	3.71478e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=3.80006058529346 h=0.005147596374038912 b0=0.0 kn=(0.005147596374038912,) nst=8	drift_kick	1	1.46189e-08	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260903830638 h=0.0041282653764989335 b0=0.0 kn=(0.0041282653764989335,) nst=8	drift_kick	1	2.7839e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=0.89140050297051 h=0.004128265376499056 b0=0.0 kn=(0.004128265376499056,) nst=8	drift_kick	1	9.73311e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260771047243 h=0.0038130020618573975 b0=0.0 kn=(0.0038130020618573975,) nst=8	drift_kick	1	2.19354e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=0.89140042908298 h=0.0038130020618573172 b0=0.0 kn=(0.0038130020618573172,) nst=8	drift_kick	1	7.66919e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260956342846 h=0.004246488072104608 b0=0.0 kn=(0.004246488072104608,) nst=8	drift_kick	1	3.03e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=0.89140053219056 h=0.004246488072104369 b0=0.0 kn=(0.004246488072104369,) nst=8	drift_kick	1	1.05935e-10	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260147162728785 h=0.004175539482701966 b0=0.0 kn=(0.004175539482701966,) nst=8	drift_kick	1	2.8804e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260147162728785 h=-0.004175539482701966 b0=0.0 kn=(-0.004175539482701966,) nst=8	drift_kick	1	2.8804e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260605686558 h=0.0033795088426544517 b0=0.0 kn=(0.0033795088426544517,) nst=8	drift_kick	1	1.5272e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=0.89140033706547 h=0.003379508842654435 b0=0.0 kn=(0.003379508842654435,) nst=8	drift_kick	1	5.33961e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260648807936 h=0.003497734934213891 b0=0.0 kn=(0.003497734934213891,) nst=8	drift_kick	1	1.69317e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=0.89140036106128 h=0.003497734934213875 b0=0.0 kn=(0.003497734934213875,) nst=8	drift_kick	1	5.91983e-11	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.72601703235799 h=0.004492111926240752 b0=0.0 kn=(0.004492111926240752,) nst=8	drift_kick	1	3.58647e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260002555625165 h=0.0005502567349137946 b0=0.0 kn=(0.0005502567349137946,) nst=8	drift_kick	1	6.5918e-12	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.726019195677952 h=0.004768858568791898 b0=0.0 kn=(0.004768858568791898,) nst=8	drift_kick	1	4.29102e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=2.7260173201635016 h=-0.004529905187564748 b0=0.0 kn=(-0.004529905187564748,) nst=8	drift_kick	1	3.67776e-09	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+ESR	2	L=0.8914000835687554 h=-0.001682746084109271 b0=0.0 kn=(-0.001682746084109271,) nst=8	drift_kick	1	6.5918e-12	0	0,0,0,0;0,0,0,0;0,0,0,0;0,0,0,0	-1,-1,-1,-1
+# ESR order 2: distinct bodies whose drift-kick probe is lost within 100 passes at any amplitude: 0; C0 warned 0
