@@ -1,7 +1,8 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-11 by the session that wrote the design note of the rounding policy's
-simplification batch ([record](history/simplification_note_2026_12_11.md)).
+**Status: approved** (2026-12-11, as recommended, at the interview of the simplification batch's first session;
+section 8). Written 2026-12-11 by the session that wrote the design note of the rounding policy's simplification batch
+([record](history/simplification_note_2026_12_11.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## 1. State, and how to verify it
@@ -111,5 +112,16 @@ at approval, asked together in one interview (the note's section 12 has each que
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved as recommended, 2026-12-11** (the owner's answers at the interview of the simplification batch's first
+session, one interview, after section 1 was verified with no difference but one stale number: the note is 892 lines, not
+848; CI run 525 of `6cfd0f3` read green before the questions, `mpi.jl` 45.5 min):
+
+1. **The note's fifteen questions:** every default of the note's section 12 approved as written (1 to 15).
+2. **R2-14:** agreed; unit U5 works on it only if the census (U0) finds a B among its 35 instance-precisions in the
+   adopted metric; otherwise its row closes on the census's numbers.
+3. **Scope and setup:** as recommended (section 4): UF first and alone, then U0 (the census, GPU, xhigh) and U6 (CPU,
+   high) in parallel, then U2 (high); each unit in an agent worktree and a depot of its own, integrated by cherry-pick;
+   the coordinator at xhigh; the full gate, CUDA active, on the session's final tree.
+4. **The push:** once that gate is green, push without asking again; the units' worktrees and branches retired once
+   their commits are integrated. A red gate is recorded and not pushed.
+5. **The Perlmutter harness:** not yet run; carried.

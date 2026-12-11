@@ -1,6 +1,6 @@
 # The rounding policy's simplification batch: one rule for every instance, a 256-bit check per kind
 
-> **Status: proposed (2026-12-11, the simplification note's session; [record](../history/simplification_note_2026_12_11.md)).**
+> **Status: approved (2026-12-11: every default of section 12's fifteen questions, the owner's answers at the interview of the batch's first session, [`../HANDOFF.md`](../HANDOFF.md) section 8); proposed the same day by the simplification note's session ([record](../history/simplification_note_2026_12_11.md)).**
 > A design note for a later batch; nothing here changes code. It rests on decisions it quotes and does not reopen:
 > - **The policy, adopted 2026-12-08** ([`rounding_policy.md`](rounding_policy.md), status block and sections 6, 7):
 >   "CPU against CUDA within 32 x max(envT, 1)", per precision and turn count, "envT measured by the reader on the
@@ -835,7 +835,8 @@ the Float32 off-h dipole on the device; the gate's minutes on a real eight-worke
    and their CUDA halves skip loudly. On this host at N = 400 that is about 1.4 min of 256-bit runs (envX not
    counted; the lazy reader's runs with the strong beams declared come to 2.1 min, both arms), 3.5 min of their
    compile and up to 3.3 min of the CPU arm's; CI's runner is slower (`mpi.jl` 61.3 min there in run 524 against 27.0
-   on the local gate, `../HANDOFF.md` section 8), so the shard's minutes are read from the first CI run (review lead
+   on the local gate, section 8 of the handoff `dbb3c88` carried and the ledger archive's CI table; 45.5 min in run 525
+   on the same `src/`, so 61.3 was partly the runner), so the shard's minutes are read from the first CI run (review lead
    R-17). Default: yes.
 5. **The warning's scope at integrator order 2:** default order 4 only, as decided at plan step 9d; unit U6 measures
    order 2 on the same grids and opens a row if it finds silent losses.
