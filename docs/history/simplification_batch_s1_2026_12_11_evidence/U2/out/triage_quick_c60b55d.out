@@ -1,0 +1,40 @@
+# cmd: OCTOPUS_TRIAGE_MODE=quick OCTOPUS_REQUIRE_GPU_CONTRACT=1 numactl --cpunodebind=0 --membind=0 jl-U2 --project=. --threads=4 validation/rounding_triage.jl (tree c60b55d; cuda.jl's rerun sharing the GPU); start Fri Dec 11 02:48:47 PM EST 2026
+ROUNDING TRIAGE mode=quick N=400 N_LONG=400 members=8 bits=256 threads=4 gpu=NVIDIA RTX 4500 Ada Generation source=included rng=(seed = 0x00000000075bcd15, method = :philox)
+constants: C_A=64.0 X_C=1024.0 REL_D=0.1 T1_WINDOW=16.0 T1_FLOOR=8.0 GROWTH=4.0; classifier self-test passed (A, B, C, D, E, F and a one-sided F)
+instances: 5 (kind 2, new example 0, regime 2, backlog 1)
+  1 drift                                                          Float64 t=3 bound=8 cpu=1.56 y gpu=1.56 y cc=0 x envT=4 y envX=1.19 y T1=1 -> A  (40.9 s)
+  1 drift                                                          Float32 t=3 bound=4 cpu=1.65 y gpu=1.65 y cc=0 x envT=4 y envX=1.19 y T1=1 -> A  (9.2 s)
+  2 gaussian_strong_beam                                           Float64 t=3 bound=64 cpu=7.66 y gpu=9.03 y cc=11 y envT=16 y envX=2.94 y T1=0.767 -> A  (20.1 s)
+  2 gaussian_strong_beam                                           Float32 t=3 bound=32 cpu=8.2 y gpu=6.92 y cc=7 y envT=16 y envX=2.94 y T1=0.767 -> A  (13.8 s)
+  3 sbend pole faces 0.1                                           Float64 t=3 bound=128 cpu=5.3 y gpu=5.09 y cc=2.5 py envT=4 py envX=1.64 py T1=1 -> A  (9.8 s)
+  3 sbend pole faces 0.1                                           Float32 t=3 bound=128 cpu=3.46 y gpu=3.43 x cc=3.25 py envT=4 py envX=1.64 py T1=1 -> A  (9.5 s)
+  4 lorentz boost at 41.5 mrad (SuperKEKB)                         Float64 t=3 bound=8 cpu=2.88 px gpu=2.88 px cc=1 x envT=3 x envX=1.06 x T1=1 -> A  (5.3 s)
+  4 lorentz boost at 41.5 mrad (SuperKEKB)                         Float32 t=3 bound=8 cpu=2.77 px gpu=2.77 px cc=1 x envT=2 x envX=1.06 x T1=1 -> A  (3.1 s)
+  5 backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)       Float64 t=3 bound=128 cpu=1.66 px gpu=1.66 px cc=1 y envT=3 y envX=1.19 y T1=1 -> A  (0.6 s)
+  5 backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)       Float32 t=3 bound=128 cpu=1.65 y gpu=1.65 y cc=3 y envT=4 y envX=1.19 y T1=1 -> A  (0.5 s)
+
+SUMMARY
+  Float64: A 5
+  Float32: A 5
+  generic-bound data (the A rows with a 256-bit reference or none, every turn count measured; a point whose envT exceeds X_C is sensitive at that turn count (C there) and left out, counted; per precision and turn count: largest envT, largest CPU-CUDA, largest CPU-CUDA / max(envT, 1) and its instance):
+    Float64  turns 1    points 5    (left out 0) envT 5          CPU-CUDA 3          ratio 0.667  (gaussian_strong_beam)
+    Float64  turns 3    points 10   (left out 0) envT 16         CPU-CUDA 11         ratio 1      (sbend pole faces 0.1)
+    Float32  turns 1    points 5    (left out 0) envT 5          CPU-CUDA 2          ratio 1      (sbend pole faces 0.1)
+    Float32  turns 3    points 10   (left out 0) envT 16         CPU-CUDA 7          ratio 1      (sbend pole faces 0.1)
+    Float64: CPU-CUDA within 4 x max(envT, 1) at 15 of 15 points; beyond:
+    Float32: CPU-CUDA within 4 x max(envT, 1) at 15 of 15 points; beyond:
+  d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): 2^1: 4, 2^2: 3, 2^3: 3
+  the A rows closest to C_A (d / max(envX, 1), the eight largest):
+    4.56  gaussian_strong_beam [Float64]
+    4.52  gaussian_strong_beam [Float32]
+    4.36  sbend pole faces 0.1 [Float64]
+    3  sbend pole faces 0.1 [Float32]
+    2.87  lorentz boost at 41.5 mrad (SuperKEKB) [Float64]
+    2.76  lorentz boost at 41.5 mrad (SuperKEKB) [Float32]
+    1.66  backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0) [Float64]
+    1.5  drift [Float64]
+  B, D, F and growth (the design signals):
+  no 256-bit reference:
+runtime: 125.1 s after the package load
+ROUNDING TRIAGE COMPLETE: 10 instance-precision rows classified (A 10), every 256-bit reference verified
+# exit 0 end Fri Dec 11 02:52:05 PM EST 2026
