@@ -6657,6 +6657,13 @@ end
     end
     @test any(isnan, passes(compile_runtime(MultipoleSpec(L = 1.0, h = 0.8, b0 = 1.0e-12 * 0.8, kn = (0.8,), nst = 1,
                                                           integrator_order = 4)), 3))
+    # but a dipole field ERROR on an `:exact` bend (b0 = h, kn[1] far below h/2) is no drift-kick body: silent, as the
+    # same bend without the error is (plan step 9d's review lead R2-3: 6922bcf warned on kn[1] = 1e-6 and advised
+    # the `:exact` model the bend already used)
+    for err in (0.0, 1.0e-6, -1.0e-4)
+        @test isempty(dkwarnings(SBendSpec(L = 1.0, angle = 1.2, k1 = 1.0, kn = (err,), nst = 1, integrator_order = 4,
+                                           bend_fringe = false)))
+    end
 end
 @testset "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)" begin
     # Plan step 9d (unit SD; the owner's decision of 2026-12-10, `docs/todo.md` "The designs formed at compile"):

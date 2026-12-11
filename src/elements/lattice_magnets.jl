@@ -2688,7 +2688,8 @@ The compile-time warning for a drift-kick body taken in steps beyond the range
 its Forest-Ruth integration was measured in (the owner's answer 2 at plan step
 9d's interview, 2026-12-10; `docs/todo.md` row "An order-4 drift-kick body of
 large steps kills the beam where the `:exact` model keeps it"). A curved magnet
-whose kick carries a dipole (`bend_model = :drift_kick`, or a curved magnet given
+whose kick carries the frame's turn, a dipole of at least half its curvature
+(`|K0| >= _DK_ROUTE_KAPPA |h|`; `bend_model = :drift_kick`, or a curved magnet given
 K0 directly; the composed body `BEND = :drift_kick`, the plain one outside
 `_dk_route`'s window, and a magnet with a `b0` in its exact map beside the kick's
 dipole alike: plan step 9d's review lead R1-2 found `b0 = 1e-12 h` silent and its
@@ -2719,7 +2720,11 @@ criterion is an owner question (`docs/todo.md`).
 """
 function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,ORDER,F,MC,NC,C}
     (ORDER == 4 && C && (N > 0 || NC > 0)) || return nothing
-    iszero(_primal(real(_dk_dipole(op.kn, op.psi)))) && return nothing
+    # The kick carries the frame's turn: its dipole at least `_DK_ROUTE_KAPPA |h|` (the route window's lower edge),
+    # whatever `b0` (review lead R1-2); a dipole field ERROR on an `:exact` bend (`b0 = h`, `kn[1]` 1e-6) is not a
+    # drift-kick body and stays silent (review lead R2-3).
+    K0, hp = Float64(_primal(real(_dk_dipole(op.kn, op.psi)))), Float64(_primal(real(op.h)))
+    abs(K0) >= _DK_ROUTE_KAPPA * abs(hp) && !iszero(K0) || return nothing
     q = Float64(_primal(real(_dk_design_term(op))))
     edge = _ROUNDING_EDGE_DK_DESIGN_TERM
     q > edge || return nothing
