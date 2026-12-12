@@ -24,8 +24,9 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-6 | Note | On the base the reference's verification runs on the beam's first 16 particles and a reference narrowed on a branch none of them reaches verifies while X passes the arm's defect there (150.8 ulps red -> 11.84 green); F1's spread sample (`c635477`) reaches the beam's extent and catches the branch-narrowed witnesses tried; a branch reached by fewer particles than the sample's spacing stays possible in principle | U1a / F1 |
 | RV2-7 | Note | (F5, measured on `b576193`) Under the 0.1 m loss rule the large-step warning's remedy for a rectangular drift-kick bend at order 2 grows with angle and length (nst 13 to 62 on L 1 and 2 m, 0.6 to 1.7 rad; 2 to 4 for the sector bend) and passes the search's 64 on L 3 m from 1.3 to 1.7 rad ("no nst up to 64", 7 of 45 magnets), falling again from 1.8 rad where the twin loses the probe itself: loud, but no nst helps there | F5 |
 | RV2-8 | Minor | (the integration of F1 and F2) F2's per-coordinate declared bound edits the reader's G and `_rounding_g`'s `db` lines on the base; F1's `50a0be3` moved G into `_rounding_g`, whose line still reads the two-argument summary bound (and X's line and the walk too): a resolution that keeps it passes every test (F2's merge testset reads X's notes only) while G bounds a coordinate by a cause that does not name it | F1 / F2 |
+| RV2-9 | Major | (F2, `2818aee`) Three narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans did not use: a 3 m quadrupole pitched 0.7e-4 in x and y reads z 551 ulps against 66.3, a 2 m sextupole pitched 5e-5 173 against 64, a near-round beam at eta 0.085 90.5 against 80.2, a Float32 octupole offset 0.45 mm 77.6 against 76.0: red on F2's tree, declared and green on the base; the pitched B is not monotonic in the pitch | F2 |
 
-Counts: 0 Critical, 1 Major, 2 Minor, 5 Note (RV2-7 and RV2-8 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
+Counts: 0 Critical, 2 Major, 2 Minor, 5 Note (RV2-7 to RV2-9 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
@@ -389,3 +390,33 @@ design's set; the misaligned identity on every route the brief names.
   Direction for the cherry-pick: after integrating both, `grep -n '_declared_cpu_cuda(declared, T)\|_declared_exact(declared, T)\|= _declared_class(op)$' src/contracts/rounding_reader.jl`
   returns nothing in the judging paths, and the merge testset gains a G line (a merged declaration with different
   CPU-CUDA bounds per coordinate, `_rounding_g` on synthetic arms reading the smaller one).
+
+- **RV2-9 (Major, F2): three narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans
+  did not use.** Note: section 4.1 ("its guard reads the kernel's own quantity"); F2's brief item 2 ("move the edge to
+  [the B's onset]; where the onset cannot be separated from A (a B that comes and goes with the parameters), keep the
+  edge and state the factor"); `docs/experiences.md`, "A B lives in a parameter range, not in a branch". Code: F2's
+  `2818aee`, the pitched frame's guard (a pitch sine above 1e-4, `src/elements/misalignment.jl`), the translation's
+  (above 0.5 mm), the near-round strong beam's (eta below 0.08, `src/elements/strong_beam.jl`). Claim: read by the
+  rounding reader on the CPU arm (N = 2000, 3 turns), on F2's tree exported and on `main` `b576193` (the base with F5,
+  which touches no declaration) (`probes/rv2_guard_edges.jl`; `out/rv2_guard_edges_f2.out`, `out/rv2_guard_edges_base.out`):
+
+  | instance (just outside F2's edge) | base: declared, reading | F2: declared, verdict |
+  |---|---|---|
+  | quadrupole L 3 k1 0.5, x and y pitch 0.7e-4 (sine 0.99e-4), Float64 | yes, 551 ulps (z, t3), within 8192 | no: RED, z 186 / 368 / 551 ulps at t1 / t2 / t3 against C_A max(envX, 1) = 64 / 64 / 66.3 |
+  | sextupole L 2 k2 6, x_pitch 5e-5, Float64 | yes, 173 ulps (z) | no: RED, z 116 / 173 against 64 |
+  | near round eta 0.085, Float64 | yes, 90.5 ulps (py) | no: RED, py 90.5 against 80.2 (envX 1.25) |
+  | octupole L 0.5 k3 300, offset 0.45 mm in x and y, Float32 | yes, 77.6 ulps (y) | no: RED, y 77.6 against 76.0 (envX 1.19) |
+
+  The other 24 readings of the probe (both precisions) are green on both trees; F2's scans measured the pitched frame's
+  onset on two sextupoles (L 0.25 and 1) and a quadrupole (L 0.4) only, where 1e-4 reads A at 0.78 to 0.80 and 2e-4 B
+  (`result/simplification_batch_s3_2026_12_12/F2/base/scan_all_Float64_n2000.out`). The pitched B is not monotonic in
+  the pitch: the same 2 m sextupole reads B (173) at 5e-5 and A (39) at 9.9e-5, so no pitch threshold separates it;
+  it grows with the length (the 3 m quadrupole's 551 at a sine of 0.99e-4). The near-round onset lies above 0.085
+  (0.07 read 0.976 of the bound in F2's scan; 0.09 reads 78.9 ulps, green with envX above 1.23). Every set row stays
+  green on F2's tree (F2's report): these instances are outside the set, and a later row or a triage instance there
+  reads red.
+- Direction: for the pitched frame and the translation, keep the base's edges (any pitch up to 1e-2; translations above
+  0.1 mm) and state the factor in the `why`, as the brief's alternative says, or find a guard quantity that scales with
+  the B (the length and the strength enter); for the near round, move the edge to where the scan's ratio falls clearly
+  below 1 (0.1 read 0.78) and re-read 0.085 to 0.1 on both arms at N = 2000; add a row just outside each kept edge on a
+  long magnet (the 3 m quadrupole) so the set sees the next narrowing.
