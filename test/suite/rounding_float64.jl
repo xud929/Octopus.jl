@@ -16,6 +16,40 @@ end
     rounding_suite_declarations(Float64)
 end
 
+@testset "A merged declaration bounds each coordinate by the causes that name it and names only the causes of its precision; the declarations' rows read without docs/todo.md skip loudly (the rounding simplification batch's third session, unit F2: RV-13, small observation (7))" begin
+    O = Octopus
+    # (RV-13) per coordinate: x by the larger of a and b, px by b alone, y by c alone; in Float64, c (a Float32-only
+    # cause) bounds nothing and is not named
+    da = O.DeclaredClass("a", (:x,), (nothing, 64), (128, nothing), 3, ("A",), "wa")
+    db = O.DeclaredClass("b", (:px, :x), (32, nothing), (256, 512), 2, ("B",), "wb")
+    dc = O.DeclaredClass("c", (:y,), (nothing, nothing), (nothing, 1024), 3, ("C",), "wc")
+    m = O._merge_declared(O._merge_declared(da, db), dc)
+    @test O._declared_causes(m) == (da, db, dc) && O._merge_declared(m, db).causes == (da, db, dc)
+    @test m.coordinates == (:x, :px, :y) && m.turns == 2 && m.todo_rows == ("A", "B", "C")
+    @test O._declared_exact(m, Float64, :x) == 256 && O._declared_exact(m, Float32, :x) == 512
+    @test O._declared_exact(m, Float64, :y) === nothing && O._declared_exact(m, Float32, :y) == 1024
+    @test O._declared_exact(m, Float32, :px) == 512 && O._declared_cpu_cuda(m, Float32, :px) === nothing
+    @test O._declared_cpu_cuda(m, Float32, :x) == 64 && O._declared_cpu_cuda(m, Float64, :x) == 32
+    @test O._declared_exact(m, Float64, :z) === nothing
+    m64 = O._declared_for(m, Float64)
+    @test O._declared_causes(m64) == (da, db) && !occursin("c", m64.regime) && m64.coordinates == (:x, :px)
+    @test O._declared_for(m, Float32) === m && O._declared_for(dc, Float64) === nothing && O._declared_for(nothing, Float64) === nothing
+    @test O._declared_for(O._merge_declared(dc, da), Float64) === da
+    # on the instance that showed it (RV-13): the faced bend tilted 0.3 rad reads, in Float64, the translation and the
+    # misaligned curved element only, y bounded by the translation's own bound
+    row = only(O._rounding_instances(Float64; labels=["backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)"]))
+    r = Logging.with_logger(() -> O._rounding_read(row.label, row.element, Float64; turns=1, arms=:cpu), Logging.NullLogger())
+    @test r.declared !== nothing && !occursin("Float32", r.declared.regime)
+    ybound = O._declared_exact(O._declared_class(only(O._rounding_compiled_ops(row.element))), Float64, :y)
+    @test any(n -> occursin(" y ", n) && occursin("within its declared class's $(ybound) ", n), r.notes)
+    @test ybound == O._declared_exact(only(c for c in O._declared_causes(r.declared) if :y in c.coordinates), Float64)
+    # (7) docs/todo.md absent: the rows read as `nothing`, never an empty table (a silent pass) nor an error
+    @test O._todo_open_rows(O._todo_text(joinpath(mktempdir(), "todo.md"))) === nothing
+    @test O._todo_text(O._todo_path()) !== nothing && !isempty(O._todo_open_rows())
+    fine = (ratio=2.0, coordinate=:x, turn=1, arm="CPU", envX=1.0, ulps=128.0)
+    @test isempty(O._rounding_declaration_problems(da, fine; open_rows=nothing))
+end
+
 @testset "The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
     rounding_suite_widening(Float64)
 end
@@ -175,19 +209,10 @@ end
     end
     @test isempty(O._rounding_declaration_problems(O.DeclaredClass("r", (:x,), (nothing, nothing), (1024, nothing), 3, ("An open row",), "w"),
                                                    fine; open_rows=rows))
-    # every declared row is an open row of the tree's docs/todo.md
-    open_now = O._todo_open_rows()
-    for row in ("Moderate cancellations the rounding triage found",
-                "The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",
-                "The rounding policy's simplification batch",
-                "The drift-kick body with skew content reads beyond the exact bound",
-                "A drift-kick or `:exact` body of many steps moves away from exact with its step count",
-                "A misaligned curved element's frame change rounds beyond the exact bound",
-                "The patch with offsets and angles reads beyond the exact bound at one turn")
-        @testset let row = row
-            @test haskey(open_now, row)
-        end
-    end
+    # every declared row is an open row of the tree's docs/todo.md: checked per declaration, its rows read off the
+    # declaration itself, in rounding_suite_declarations (the declarations' testsets of both files); the hand-copied
+    # list of titles that stood here, one of them named by no declaration since unit U3, is gone (review lead RV-11,
+    # unit F2 of the batch's third session)
     # (7) a failed verification reads red by name, never a skip: a reference whose compiled line keeps Float64 leaves
     r = quiet(() -> O._rounding_read("drift, a narrowed reference", drift, T; turns=1, arms=:cpu,
                                      exact_build=() -> compile_runtime(DriftSpec(L=0.35))))

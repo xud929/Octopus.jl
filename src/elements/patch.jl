@@ -68,18 +68,26 @@ struct Patch{M<:AbstractTrackingMethod,T<:Number} <: AbstractTrackOp
 end
 
 # The declared class (`DeclaredClass`, the rounding reader; docs/design/rounding_simplification.md, section 4.1):
-# a patch with a translation above 0.1 mm together with angles (the guard the kernel's own offsets and angles; the
-# offset rotated by the angles rounds at its own scale onto the transverse coordinates), x and y bounded: the census
-# (unit U0) read the backlog's patch (angles 0.05, offsets up to 0.2 m) B at one turn only, 169 / 171 ulps of y's scale
-# from exact (Float64 / Float32), A at two and three; the class point's 2e-5 m and the mixed line's 2e-6 m read A.
+# a patch whose offset, turned by its angles, moves the frame by more than 1 mm (the guard the kernel's own offsets and
+# angles: the largest offset times the largest angle, compared in the patch's precision; the offset rotated by the
+# angles rounds at its own scale onto the transverse coordinates), x and y bounded. Unit F2 of the rounding
+# simplification batch's third session scanned it (review lead RV-4, small observation (6); `F2/out/scan_*`): offsets
+# from 1e-5 to 0.2 m against angles from 1e-3 to 0.05 rad read A up to a product of 5e-4 m (at most 0.29 of C_A
+# max(envX, 1)) and B from 2e-3 m (0.98 to 1.19; the backlog's patch, 0.2 m by 0.05 rad, 2.5 to 5.1); a transverse
+# offset alone of 1 cm at 0.05 rad reads A. Until then any offset above 0.1 mm with any angle (the census read the
+# backlog's patch B at one turn only, 169 / 171 ulps of y's scale from exact, Float64 / Float32).
+const _DECLARED_PATCH_TURNED_OFFSET = 1.0e-3
 function _declared_class(op::Patch)
+    R = typeof(float(real(op.dx)))
     angle = max(abs(real(op.angle_x)), abs(real(op.angle_y)), abs(real(op.angle_s)))
     offset = max(abs(real(op.dx)), abs(real(op.dy)), abs(real(op.dz)))
-    (iszero(angle) || offset <= _DECLARED_TRANSLATION) && return nothing
-    return DeclaredClass("a patch with offsets above 0.1 mm and angles", (:x, :y), (nothing, nothing), (1024, 1024), 3,
+    R(offset * angle) > R(_DECLARED_PATCH_TURNED_OFFSET) || return nothing
+    return DeclaredClass("a patch whose offset turned by its angles exceeds 1 mm", (:x, :y), (nothing, nothing), (1024, 1024), 3,
                          ("The patch with offsets and angles reads beyond the exact bound at one turn",),
                          "the frame products `W1 x + W2 y + W3 dz` with the rotated offset (the `_patch_map` radicand): " *
-                         "at one turn the offset's rotation rounds at its own scale onto x and y")
+                         "at one turn the offset's rotation rounds at its own scale onto x and y (the backlog's patch, 0.2 m " *
+                         "by 0.05 rad, 169 / 161 ulps of y's scale from exact, Float64 / Float32, on the rounding " *
+                         "simplification batch's third session's tree)")
 end
 
 """

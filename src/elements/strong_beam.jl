@@ -1201,27 +1201,28 @@ mutable struct GaussianStrongBeam{M<:AbstractTrackingMethod,T<:Number,
     last_luminosity::T
 end
 
-# The declared classes of the Gaussian strong beam (`DeclaredClass`, the rounding reader;
-# docs/design/rounding_simplification.md, section 4.2), each in Float64 only (Float32: both arms fit as run, judged by
-# G and X): the near-round B, its guard the kernel's own smallest roundness over the slices' collision points
-# (`_strong_beam_min_eta`) below 0.2, an exact bound on px and py on both arms, CPU against CUDA left to G (the
-# owner's answer 13; the census, unit U0: the host's erfcx 9.05 times the bound at eta 5e-4, 0.52 at 0.2; with
-# unit U3's one Float64-accurate w(z) at most 1.73 times, eta 0.02 over 3 turns). The device's algorithm class it
-# declared beside (the census: CUDA 1.65 to 17.2 times the bound) went with unit U3: both backends evaluate
-# `faddeeva_w_upper_reim`, every beam from eta 0.2 up within G and X with no class (the two-beam line's CUDA arm
-# 0.205 of the bound; docs/history/simplification_batch_s2_2026_12_11_evidence/U3/).
-const _DECLARED_NEAR_ROUND_ETA = 0.2
+# The declared class of the Gaussian strong beam (`DeclaredClass`, the rounding reader;
+# docs/design/rounding_simplification.md, section 4.2), in Float64 only (Float32: both arms fit as run, judged by G and
+# X): the near-round B, its guard the kernel's own smallest roundness over the slices' collision points
+# (`_strong_beam_min_eta`) below 0.08, an exact bound on px and py on both arms, CPU against CUDA left to G (the
+# owner's answer 13). Unit U3 gave both backends one Float64-accurate w(z) and removed the device's algorithm class
+# merged with this one; unit F2 of the batch's third session re-derived the bound by the census's rule on that tree
+# (review lead RV-3, the owner's answer 2 of 2026-12-12; `F2/out/`): over the near-round instances, both arms, every
+# turn up to 3, 400 and 2000 particles, the worst is 145.6 ulps of px's scale from exact (eta just beyond 0.01, 3
+# turns), so 1024, where U1a's 8192 had come from the removed device algorithm's 1029; and moved the guard from 0.2 to
+# the B's onset on eta (review lead RV-4; the scan `F2/out/scan_*`, Float64, 2000 particles: 1.16 to 2.04 of
+# C_A max(envX, 1) up to eta 0.05, 0.98 at 0.07, 0.78 to 0.80 from 0.1 to 0.15, 0.64 at 0.2).
+const _DECLARED_NEAR_ROUND_ETA = 0.08
 function _declared_class(op::GaussianStrongBeam)
     _strong_beam_round(op.thin.moments) && return nothing
-    out = nothing
-    if _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA
-        out = DeclaredClass("a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64",
-                            (:px, :py), (nothing, nothing), (8192, nothing), 3,
-                            ("The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",),
-                            "the Bassetti-Erskine difference `A (w(z1) - B w(z2))` cancels as the beam nears round, and below " *
-                            "the switch's outer edge the near-round series and its blend carry the rest")
-    end
-    return out
+    _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA || return nothing
+    return DeclaredClass("a strong beam nearly round where the kernel evaluates (its roundness eta below 0.08), Float64",
+                         (:px, :py), (nothing, nothing), (1024, nothing), 3,
+                         ("The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",),
+                         "the Bassetti-Erskine difference `A (w(z1) - B w(z2))` cancels as the beam nears round, and below " *
+                         "the switch's outer edge the near-round series and its blend carry the rest (on this tree each " *
+                         "arm at most 145.6 ulps of px's scale from exact; its witness, round at the IP with alpha, a B " *
+                         "at 1.03 of C_A max(envX, 1), stays declared: the owner's answer 2 of 2026-12-12)")
 end
 
 function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},

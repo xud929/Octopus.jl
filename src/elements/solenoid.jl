@@ -447,16 +447,21 @@ function _solenoid_step_angle(op::Solenoid{M,T,N,CURVED}) where {M,T,N,CURVED}
 end
 
 # The declared class (`DeclaredClass`, the rounding reader; docs/design/rounding_simplification.md, section 4.1): the
-# solenoid turning near pi per body step, its guard the kernel's own `_solenoid_step_angle`. The census (unit U0) read
-# the rows at and beyond 3.14 B (226 / 175 ulps of py's scale from exact, Float64 / Float32) and every row at or below
-# 1.1 rad per step A; its onset between was not scanned, so the declaration starts at 3.0 rad per step, the largest
-# angle the per-kind class measured as its own range (96 ulps CPU against CUDA up to 3.0).
-const _DECLARED_SOLENOID_STEP = 3.0
-_declared_class(op::Solenoid) = _solenoid_step_angle(op) >= _DECLARED_SOLENOID_STEP ?
-    DeclaredClass("a solenoid turning 3.0 rad or more per body step (ks d/2)", (:px, :py), (nothing, nothing), (1024, 1024), 3,
-                  ("Moderate cancellations the rounding triage found",),
-                  "the body's rotation by `sincos(kappa L/2)` near pi per step: O(1) intermediates cancel onto px and py " *
-                  "(the census: 226 / 175 ulps of py's scale from exact at the 3.14 rad edge, envX 1.14)") : nothing
+# solenoid turning near pi per body step, its guard the kernel's own `_solenoid_step_angle`, compared in the solenoid's
+# precision. Unit F2 of the rounding simplification batch's third session scanned its onset (review lead RV-4, small
+# observation (5); `F2/out/scan_*`): the B is a band around pi, A at 3.05 rad per step (at most 0.54 of C_A max(envX,
+# 1)), B from 3.1 to 3.15 (1.12 to 3.1) and A again from 3.3 (at most 0.51) up to 6.0; the declaration is that band,
+# within 0.1 rad of pi (until then every angle from 3.0 up).
+const _DECLARED_SOLENOID_PI_BAND = 0.1
+function _declared_class(op::Solenoid)
+    R = typeof(float(real(op.L)))
+    abs(R(_solenoid_step_angle(op)) - R(pi)) <= R(_DECLARED_SOLENOID_PI_BAND) || return nothing
+    return DeclaredClass("a solenoid turning within 0.1 rad of pi per body step (ks d/2)", (:px, :py), (nothing, nothing), (1024, 1024), 3,
+                         ("Moderate cancellations the rounding triage found",),
+                         "the body's rotation by `sincos(kappa L/2)` near pi per step: O(1) intermediates cancel onto px and py " *
+                         "(226 / 175 ulps of py's scale from exact at 3.14 rad per step, Float64 / Float32, on the rounding " *
+                         "simplification batch's third session's tree)")
+end
 
 """
     SolenoidSpec(; L, ks, tracking_method=Symplectic6DMap())

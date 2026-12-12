@@ -116,8 +116,8 @@ function _rounding_declared_members(ops, ::Type{T}) where {T}
     return found
 end
 function _rounding_declared_walk!(found, op, ::Type{T}) where {T}
-    d = _declared_class(op)
-    d !== nothing && _declared_in(d, T) && push!(found, (op, d))
+    d = _declared_for(_declared_class(op), T)   # the causes that bound something in T (review lead RV-13)
+    d !== nothing && push!(found, (op, d))
     inner = op isa Union{MisalignedElement,RefTilted,TurnModulated} ? getfield(op, :inner) : nothing
     if inner isa CompositeLine
         for m in _element_boundary_plan(inner)
@@ -463,7 +463,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
             else
                 for c in _COORDINATE_NAMES
                     q = getfield(cc, c).ulps
-                    db = c in bounded ? _declared_cpu_cuda(declared, T) : nothing
+                    db = c in bounded ? _declared_cpu_cuda(declared, T, c) : nothing
                     if db !== nothing
                         q <= db || push!(violations, "$(tag(t)): CPU against CUDA $(c) $(_rounding_fmt(q)) ulps of its scale exceeds its declared class's $(db) (\"$(join(declared.todo_rows, "\", \""))\")")
                         continue
@@ -490,7 +490,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
             end
             needX(c) = any(getfield(d, c).ulps > CA for (_, d) in arms_d)
             for c in _COORDINATE_NAMES
-                db = c in bounded ? _declared_exact(declared, T) : nothing
+                db = c in bounded ? _declared_exact(declared, T, c) : nothing
                 if db !== nothing
                     for (arm, d) in arms_d
                         q = getfield(d, c).ulps
@@ -633,7 +633,7 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
     cells = String[]
     for (k, c) in enumerate(_COORDINATE_NAMES)
         q = getfield(cc, c).ulps
-        db = (declared !== nothing && c in declared.coordinates) ? _declared_cpu_cuda(declared, T) : nothing
+        db = (declared !== nothing && c in declared.coordinates) ? _declared_cpu_cuda(declared, T, c) : nothing
         if db !== nothing
             push!(cells, "$(c)=$(_rounding_fmt(q)) (declared $(db))")
             q <= db || push!(violations, "$(sentence(c, q)) exceeds its declared class's $(db) (\"$(declared.regime)\", " *
@@ -669,14 +669,28 @@ end
 # ---------------------------------------------------------------------------
 
 """
-    _todo_open_rows(text=read(docs/todo.md)) -> Dict{String,String}
+    _todo_path() -> String
+    _todo_text(path=_todo_path()) -> Union{String,Nothing}
+
+Where the declarations' rows are read from, `docs/todo.md` in the package directory, and its
+text; `nothing` where the file is absent (an installation without its docs: small
+observation (7) of the rounding simplification batch's second session), so that a caller
+skips the rows' tripwire loudly, by name, never reads an absent table as an empty one.
+"""
+_todo_path() = joinpath(pkgdir(@__MODULE__), "docs", "todo.md")
+_todo_text(path::AbstractString=_todo_path()) = isfile(path) ? read(path, String) : nothing
+
+"""
+    _todo_open_rows(text=_todo_text()) -> Union{Dict{String,String},Nothing}
 
 The rows of `docs/todo.md`'s table, title (the first cell, as written) to state (the second
 cell), excluding a row whose state opens with "**closed" (a closed row moves to the archive;
 one left in the table reads closed). A declaration's `todo_rows` must each be a key: a
-declaration cannot outlive its row (the note's section 4.1).
+declaration cannot outlive its row (the note's section 4.1). `nothing` where the text is
+`nothing` (the file absent, `_todo_text`): the rows cannot be read, and the caller says so.
 """
-function _todo_open_rows(text::AbstractString=read(joinpath(pkgdir(@__MODULE__), "docs", "todo.md"), String))
+function _todo_open_rows(text::Union{AbstractString,Nothing}=_todo_text())
+    text === nothing && return nothing
     rows = Dict{String,String}()
     for line in eachline(IOBuffer(text))
         startswith(line, "| ") || continue
@@ -700,11 +714,13 @@ instance per declaration and precision): each of its `todo_rows` an open row of
 `docs/todo.md` (`_todo_open_rows`; a declaration cannot outlive its row), and the witness
 still beyond `C_A(P) x max(envX, 1)` on a coordinate the declaration bounds, as X itself
 would read it (a declaration no longer needed is red, and the reader is seen to fire).
-Empty when the declaration stands.
+Empty when the declaration stands. `open_rows = nothing` (no `docs/todo.md`): the rows are
+not checked here, and the caller names that skip (the suite's declarations testsets print
+it and count it as a skip).
 """
 function _rounding_declaration_problems(declared::DeclaredClass, witness; open_rows=_todo_open_rows())
     problems = String[]
-    for row in declared.todo_rows
+    for row in (open_rows === nothing ? () : declared.todo_rows)
         haskey(open_rows, row) || push!(problems,
             "\"$(declared.regime)\" names the docs/todo.md row \"$(row)\", which is not an open row (closed or missing): " *
             "a declaration cannot outlive its row")
@@ -1019,7 +1035,10 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("curved drift, 0.5 rad per pass", DriftSpec(L=1.0, h=0.5)),
         ("sbend at the 1.2 rad per pass edge", SBendSpec(L=1.0, h=edge_in(1.2), b0=edge_in(1.2))),
         ("sbend beyond the 1.2 rad per pass edge", SBendSpec(L=1.0, h=1.2 * (1 + 1.0e-6), b0=1.2 * (1 + 1.0e-6))),
-        ("sbend just under the quarter-turn edge", SBendSpec(L=1.0, h=prevfloat(_DECLARED_QUARTER_TURN), b0=prevfloat(_DECLARED_QUARTER_TURN))),
+        # (the edge as T holds it: the guard compares in the magnet's precision, small observation (4) of the batch's
+        # second session; the row just under it the next T below it)
+        ("sbend just under the quarter-turn edge", SBendSpec(L=1.0, h=Float64(prevfloat(T(_DECLARED_QUARTER_TURN))),
+                                                            b0=Float64(prevfloat(T(_DECLARED_QUARTER_TURN))))),
         ("sbend at the quarter-turn edge", SBendSpec(L=1.0, h=_DECLARED_QUARTER_TURN, b0=_DECLARED_QUARTER_TURN)),
         ("sbend at the half-turn edge", SBendSpec(L=1.0, h=edge_in(3.14), b0=edge_in(3.14))),
         ("sbend beyond the half-turn edge", SBendSpec(L=1.0, h=3.14 * (1 + 1.0e-6), b0=3.14 * (1 + 1.0e-6))),
@@ -1108,6 +1127,10 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
         ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(3.14))),
         ("solenoid beyond the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=3.14 * (1 + 1.0e-6))),
+        # on each side of the solenoid's declared band, within `_DECLARED_SOLENOID_PI_BAND` of pi per step (unit F2 of
+        # the batch's third session, review lead RV-4)
+        ("solenoid 3.0 rad per body step (under the pi band)", SolenoidSpec(L=2.0, ks=3.0)),
+        ("solenoid 3.3 rad per body step (beyond the pi band)", SolenoidSpec(L=2.0, ks=3.3)),
         # thin kicks and cavities
         ("thin skew+normal quad", ThinQuadrupoleSpec(k1l=0.05, k1sl=0.02)),
         ("rf thick", ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5)),
@@ -1177,6 +1200,10 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("patch", PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01)),
         ("patch beyond the angle edge", PatchSpec(angle_y=0.1 * (1 + 1.0e-6))),
         ("patch beyond the offset edge", PatchSpec(dz=1.0 * (1 + 1.0e-6))),
+        # on each side of the patch's declared edge, its offset turned by its angles above `_DECLARED_PATCH_TURNED_OFFSET`
+        # (unit F2 of the batch's third session, review lead RV-4)
+        ("patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge)", PatchSpec(dz=0.05, angle_x=0.05, angle_y=-0.03, angle_s=0.05)),
+        ("patch offset 0.01 m turned by 0.05 rad (under the 1 mm edge)", PatchSpec(dz=0.01, angle_x=0.05, angle_y=-0.03, angle_s=0.05)),
         ("xy coupling beyond the edge", XYCouplingSpec(r1=0.5 * (1 + 1.0e-6))),
         # the half crossing angle up to 0.05 rad and beyond (plan step 7, the owner's answer of 2026-12-07;
         # SuperKEKB's 41.5 mrad)
@@ -1186,22 +1213,28 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("inverse lorentz boost beyond the 0.03 rad edge", RevLorentzBoostSpec(0.03 * (1 + 1.0e-6))),
         ("inverse lorentz boost at 41.5 mrad (SuperKEKB)", RevLorentzBoostSpec(0.0415)),
         ("inverse lorentz boost beyond the 0.05 rad edge", RevLorentzBoostSpec(0.05 * (1 + 1.0e-6))),
-        # the frame wrappers and lines: a pitched marker on each side of 1 and 10 mrad (`_DECLARED_PITCH_MAX`, the
-        # pitched frame's declaration's guard)
-        ("marker x_offset", MarkerSpec(x_offset=1.0e-4)),
-        ("marker z_offset", MarkerSpec(z_offset=1.0e-3)),
-        ("marker x_pitch", MarkerSpec(x_pitch=1.0e-3)),
-        ("marker y_pitch at the 1 mrad edge", MarkerSpec(y_pitch=edge_in(1.0e-3))),
-        ("marker y_pitch beyond the 1 mrad edge", MarkerSpec(y_pitch=1.0e-3 * (1 + 1.0e-6))),
-        ("marker y_pitch at the 10 mrad edge", MarkerSpec(y_pitch=edge_in(_DECLARED_PITCH_MAX))),
-        ("marker y_pitch beyond the 10 mrad edge", MarkerSpec(y_pitch=_DECLARED_PITCH_MAX * (1 + 1.0e-6))),
-        ("marker roll", MarkerSpec(tilt=1.5)),
+        # the frame wrappers and lines: a misaligned quadrupole, whose map moves every transverse coordinate, so the
+        # frame change runs and the untouched check has no coordinate to hold (a misaligned marker compiles to the
+        # identity it is, unit U5; these rows were markers until the rounding simplification batch's third session, unit
+        # F2, review lead RV-8; a zero-zeta crab dispersion, U5's suggestion, leaves x untouched in exact arithmetic, and
+        # its frame's one-ulp residue there reads red in the untouched check, `F2/out/scan_*`): an offset, a z offset, a
+        # pitch below the pitched frame's declared range, on each side of 1 mrad and at its upper edge
+        # (`_DECLARED_PITCH_MIN`, `_DECLARED_PITCH_MAX`: the frame's pitch SINE, `_frame_pitch_sine`, read in T; beyond
+        # the upper edge the magnet reads B, `_rounding_declaration_beyond_rows`), a roll
+        ("quadrupole x_offset 0.1 mm", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_offset=1.0e-4)),
+        ("quadrupole z_offset 1 mm", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, z_offset=1.0e-3)),
+        ("quadrupole x_pitch below the pitched frame's lower edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_pitch=_DECLARED_PITCH_MIN / 2)),
+        ("quadrupole x_pitch 1 mrad", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_pitch=1.0e-3)),
+        ("quadrupole y_pitch at the 1 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=edge_in(1.0e-3))),
+        ("quadrupole y_pitch beyond the 1 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=1.0e-3 * (1 + 1.0e-6))),
+        ("quadrupole y_pitch at the 10 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=edge_in(_DECLARED_PITCH_MAX))),
+        ("quadrupole roll 1.5", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, tilt=1.5)),
         ("marker ref_tilt", MarkerSpec(ref_tilt=0.01)),
         ("marker ref_tilt 3.0", MarkerSpec(ref_tilt=3.0)),
         ("marker ref_tilt -2.0", MarkerSpec(ref_tilt=-2.0)),
         # lines of several rounding members (fix unit FXB, the review's lead R1-1): judged as lines, by their own runs
         ("line misaligned", BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4)),
-        ("line markers", BeamLine("M", MarkerSpec(), MarkerSpec())),
+        ("line of two zero-zeta crab dispersions", BeamLine("M", CrabDispersionSpec(zeta1=0.0), CrabDispersionSpec(zeta1=0.0))),
         # the cells validation/lattice_cells.jl and the suite judge (`_lattice_cell_specs`)
         ("lattice cell FODO", _lattice_cell_specs(:fodo)),
         ("lattice cell FODO+sext", _lattice_cell_specs(:fodo; sextupole=true)),
@@ -1241,7 +1274,7 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
                                                                            x_offset=edge_in(1.0e-2),
                                                                            y_offset=edge_in(1.0e-2))),
         ("multipole at y_offset 1 cm", MultipoleSpec(L=0.3, k1=0.5, k2=4.0, nst=2, y_offset=edge_in(1.0e-2))),
-        ("marker at x_offset 1 cm", MarkerSpec(x_offset=edge_in(1.0e-2))),
+        ("zero-zeta crab dispersion at x_offset 1 cm", CrabDispersionSpec(zeta1=0.0, x_offset=edge_in(1.0e-2))),
         ("elliptic strong beam at x_offset 1 cm", GaussianStrongBeamSpec(; ns=1, x_offset=edge_in(1.0e-2),
             thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)))),
         ("sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=edge_in(_DECLARED_PITCH_MAX))),
@@ -1275,7 +1308,7 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
     end
     A("faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05", MultipoleSpec(L=1.0, h=0.1, b0=0.0, kn=(0.1, 0.2), nst=4, e1=0.05, e2=0.05))
     # the strong beam across eta (the note's section 4.2; reviewer R's beams)
-    for eta in (0.005, 0.02, 0.05, 0.1, 0.2)
+    for eta in (0.005, 0.02, 0.05, 0.07, 0.1, 0.2)
         A("strong beam near round, eta $(eta)", near_round(eta))
     end
     A("strong beam elliptic 60 x 20 um (eta 0.8)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0,
@@ -1293,15 +1326,16 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
     A("fingerprint sbend_misaligned", SBendSpec(L=1.0, angle=0.1, nst=2, x_offset=1.0e-4, tilt=0.01))
     A("sbend angle 0.1 nst 2, x_offset 1e-4 only", SBendSpec(L=1.0, angle=0.1, nst=2, x_offset=1.0e-4))
     A("sbend angle 0.1 nst 2, tilt 0.01 only", SBendSpec(L=1.0, angle=0.1, nst=2, tilt=0.01))
-    # bodies of many steps (the owner's answer 3)
-    for order in (2, 4), nst in (32, 64)
+    # bodies of many steps (the owner's answer 3), and on each side of the declaration's edges at order 4 (64 steps in
+    # Float64, 32 in Float32; unit F2 of the batch's third session, review lead RV-4)
+    for (order, nst) in ((2, 32), (2, 64), (4, 16), (4, 24), (4, 32), (4, 48), (4, 64))
         A("dk body h 0.1 K0 h nst $(nst) o$(order)", SBendSpec(L=1.0, angle=0.1, nst=nst, integrator_order=order, bend_model=:drift_kick))
     end
     # the pitched frame's and the translation's onsets (the owner's answer 3; on magnets: a misaligned marker is the identity)
     for p in (1.0e-4, 2.0e-4)
         A("sextupole x_pitch $(p)", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=p))
     end
-    for dx in (1.0e-3, 3.0e-3)
+    for dx in (5.0e-4, 1.0e-3, 3.0e-3)
         A("sextupole x_offset $(dx) (the R1-8 sextupole)", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=dx))
         A("octupole x and y offsets $(dx) (the R1-8 octupole)", OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=dx, y_offset=dx))
     end
@@ -1346,5 +1380,31 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
                             "3 unless listed; a row's turns derived by the survival check, `_rounding_survival_turns`): " *
                             join(moved, "; ") * ". A magnet that survives one pass less or more than its row states is a " *
                             "finding: find what moved its survival before re-pinning the row")
+    return out
+end
+
+"""
+    _rounding_declaration_beyond_rows(T) -> Vector{NamedTuple}
+
+The rows beyond a declared class's range that read B by design, in `T`, as
+`_rounding_instances` builds a row (`(label, element, turns, arms, runtime_label,
+aperture)`): a magnet pitched just beyond the pitched frame's upper edge
+(`_DECLARED_PITCH_MAX`, the frame's pitch sine, read in T), which no declaration covers and
+X reads red (category B; a 1 m sextupole 1164 / 1126 ulps of px's scale from exact, a 0.4 m
+quadrupole 761 / 578 of py's, Float64 / Float32, up to 3 turns, 400 particles: unit F2 of
+the rounding simplification batch's third session, `F2/out/beyond_*`). Not rows of the set, whose
+every row reads green: the declarations' testsets read each by name, its declaration absent
+and X naming its B, so the range's upper edge is where X takes over, seen to fire (review
+lead RV-8: the pitched frame's upper outside row; the B beyond 10 mrad is carried by the
+declaration's row, "Moderate cancellations the rounding triage found").
+"""
+function _rounding_declaration_beyond_rows(::Type{T}) where {T<:Union{Float32,Float64}}
+    P(s) = _cross_backend_in_precision(s, T)
+    beyond = asin(_DECLARED_PITCH_MAX) * (1 + 1.0e-4)    # a pitch sine beyond the edge in either precision
+    out = NamedTuple{(:label, :element, :turns, :arms, :runtime_label, :aperture)}[]
+    for (label, spec) in (("quadrupole y_pitch beyond the 10 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=beyond)),
+                          ("sextupole of 1 m pitched beyond the 10 mrad edge", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=beyond)))
+        _rounding_add!(out, label, P(spec))
+    end
     return out
 end

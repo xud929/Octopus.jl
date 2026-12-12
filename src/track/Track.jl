@@ -667,16 +667,19 @@ the 256-bit result within `exact_bound`, in ulps of the element-boundary scale, 
 precision `(Float64, Float32)` (`nothing`: G, resp. X, judges that precision), at every
 turn count up to `turns` (above it the instance is NOT JUDGED, named). The rest of the
 coordinates are judged by G, X and the untouched check as any instance. Each bound is the
-census's worst at every turn count up to `turns` (unit U0, re-read on the reader's tree)
-times four, rounded up to a power of two. `todo_rows` are the titles of the open
-`docs/todo.md` rows that carry the rewrite (a declaration cannot outlive its row: the
-suite's tripwire); `regime` the guard's words and `why` the cancellation or the
-algorithm, both printed in the reader's messages.
+census's worst at every turn count up to `turns` on the tree that states it, over the
+instances inside the guard, times four, rounded up to a power of two. `todo_rows` are the
+titles of the open `docs/todo.md` rows that carry the rewrite (a declaration cannot outlive
+its row: the suite's tripwire); `regime` the guard's words and `why` the cancellation or
+the algorithm, both printed in the reader's messages.
 
 One method of `_declared_class(op)` beside each kind's kernel answers it, its guard
 reading the kernel's own quantity; `nothing` (the default) is undeclared. An op has at most
 one declaration: where two causes overlap the method returns their merge
-(`_merge_declared`), the larger bounds and both rows.
+(`_merge_declared`), which keeps each cause (`causes`; empty for a declaration of one cause)
+and bounds each coordinate by the causes that name it (`_declared_exact(d, T, c)`,
+`_declared_cpu_cuda(d, T, c)`); the reader reads an op's declaration in its precision
+(`_declared_for`), the causes that bound nothing in it left out.
 """
 struct DeclaredClass
     regime::String
@@ -686,6 +689,7 @@ struct DeclaredClass
     turns::Int
     todo_rows::Tuple{Vararg{String}}
     why::String
+    causes::Tuple{Vararg{DeclaredClass}}
     function DeclaredClass(regime::AbstractString, coordinates::Tuple{Vararg{Symbol}},
                            cpu_cuda_bound::NTuple{2,Union{Integer,Nothing}}, exact_bound::NTuple{2,Union{Integer,Nothing}},
                            turns::Integer, todo_rows::Tuple{Vararg{AbstractString}}, why::AbstractString)
@@ -705,7 +709,20 @@ struct DeclaredClass
         turns >= 1 || throw(ArgumentError("DeclaredClass: $(repr(regime)) states $(turns) turns"))
         isempty(todo_rows) && throw(ArgumentError("DeclaredClass: $(repr(regime)) names no docs/todo.md row"))
         return new(String(regime), coordinates, map(b -> b === nothing ? nothing : Int(b), cpu_cuda_bound),
-                   map(b -> b === nothing ? nothing : Int(b), exact_bound), Int(turns), map(String, todo_rows), String(why))
+                   map(b -> b === nothing ? nothing : Int(b), exact_bound), Int(turns), map(String, todo_rows), String(why), ())
+    end
+    # the merge of two or more declarations of one cause each (`_merge_declared`): its fields the summary (the union
+    # of the coordinates, the larger bound in each precision, the smaller turns, every row and text), its causes kept
+    function DeclaredClass(causes::Tuple{Vararg{DeclaredClass}})
+        length(causes) >= 2 && all(c -> isempty(c.causes), causes) && allunique(c.regime for c in causes) ||
+            throw(ArgumentError("DeclaredClass: a merge of $(length(causes)) declarations; give two or more distinct declarations of one cause each"))
+        wider(x, y) = x === nothing ? y : y === nothing ? x : max(x, y)
+        bound(f, i) = reduce(wider, (getfield(c, f)[i] for c in causes))
+        return new(join((c.regime for c in causes), "; and "),
+                   Tuple(unique!(collect(Symbol, Iterators.flatten(c.coordinates for c in causes)))),
+                   (bound(:cpu_cuda_bound, 1), bound(:cpu_cuda_bound, 2)), (bound(:exact_bound, 1), bound(:exact_bound, 2)),
+                   minimum(c.turns for c in causes), Tuple(unique!(collect(String, Iterators.flatten(c.todo_rows for c in causes)))),
+                   join((c.why for c in causes), "; and "), causes)
     end
 end
 
@@ -718,6 +735,45 @@ _declared_cpu_cuda(d::DeclaredClass, ::Type{T}) where {T} = (i = _declared_index
 _declared_exact(d::DeclaredClass, ::Type{T}) where {T} = (i = _declared_index(T); i === nothing ? nothing : d.exact_bound[i])
 """Whether `declared` bounds anything in precision `T` (else the instance is judged as undeclared in `T`)."""
 _declared_in(d::DeclaredClass, ::Type{T}) where {T} = _declared_cpu_cuda(d, T) !== nothing || _declared_exact(d, T) !== nothing
+"""The causes of a declaration (`DeclaredClass`): its own `causes` where it is a merge, itself otherwise."""
+_declared_causes(d::DeclaredClass) = isempty(d.causes) ? (d,) : d.causes
+# the larger of the bounds `bound(cause, T)` of the causes that name coordinate `c`, `nothing` where none does
+function _declared_per_coordinate(bound, d::DeclaredClass, ::Type{T}, c::Symbol) where {T}
+    out = nothing
+    for k in _declared_causes(d)
+        c in k.coordinates || continue
+        b = bound(k, T)
+        b === nothing || (out = out === nothing ? b : max(out, b))
+    end
+    return out
+end
+"""
+    _declared_cpu_cuda(d, T, c), _declared_exact(d, T, c) -> Union{Int,Nothing}
+
+The bound a declaration puts on coordinate `c` in precision `T`, CPU against CUDA or each
+arm from the 256-bit result: the larger of the bounds of the causes that name `c`
+(`_declared_causes`; review lead RV-13 of the rounding simplification batch: a merge bounds a
+coordinate by the causes that act on it, never by one that does not), `nothing` where no
+cause bounds `c` in `T` (G, resp. X, judges it). The two-argument forms are the summary over
+every coordinate.
+"""
+_declared_cpu_cuda(d::DeclaredClass, ::Type{T}, c::Symbol) where {T} = _declared_per_coordinate(_declared_cpu_cuda, d, T, c)
+_declared_exact(d::DeclaredClass, ::Type{T}, c::Symbol) where {T} = _declared_per_coordinate(_declared_exact, d, T, c)
+
+"""
+    _declared_for(d, T) -> Union{Nothing,DeclaredClass}
+
+A declaration as an instance in precision `T` reads it: the causes that bound something in
+`T` (`_declared_in`), merged, `nothing` where none does; a cause that bounds only the other
+precision is neither named nor bounding (review lead RV-13). The rounding reader reads every
+op's declaration through it (`_rounding_declared_members`).
+"""
+_declared_for(::Nothing, ::Type) = nothing
+function _declared_for(d::DeclaredClass, ::Type{T}) where {T}
+    kept = Tuple(k for k in _declared_causes(d) if _declared_in(k, T))
+    return isempty(kept) ? nothing : length(kept) == length(_declared_causes(d)) ? d :
+           length(kept) == 1 ? only(kept) : DeclaredClass(kept)
+end
 
 """
     _declared_class(op) -> Union{Nothing,DeclaredClass}
@@ -731,20 +787,20 @@ _declared_class(::Any) = nothing
 """
     _merge_declared(a, b) -> Union{Nothing,DeclaredClass}
 
-The one declaration of an op where two causes overlap (the note's section 4.1): the union
-of the coordinates, the larger bound in each precision (`nothing` only where both are), the
-smaller `turns`, both rows and both texts.
+The one declaration of an op where two causes overlap (the note's section 4.1): a
+`DeclaredClass` keeping every cause of both (`_declared_causes`, a cause stated twice kept
+once), each coordinate bounded by the causes that name it (`_declared_exact(d, T, c)`,
+`_declared_cpu_cuda(d, T, c)`), its summary fields the union of the coordinates, the larger
+bound in each precision, the smaller `turns`, every row and text.
 """
 _merge_declared(a::Nothing, b) = b
 _merge_declared(a::DeclaredClass, ::Nothing) = a
 function _merge_declared(a::DeclaredClass, b::DeclaredClass)
-    wider(x, y) = x === nothing ? y : y === nothing ? x : max(x, y)
-    return DeclaredClass(a.regime == b.regime ? a.regime : a.regime * "; and " * b.regime,
-                         Tuple(unique!(Symbol[a.coordinates..., b.coordinates...])),
-                         (wider(a.cpu_cuda_bound[1], b.cpu_cuda_bound[1]), wider(a.cpu_cuda_bound[2], b.cpu_cuda_bound[2])),
-                         (wider(a.exact_bound[1], b.exact_bound[1]), wider(a.exact_bound[2], b.exact_bound[2])),
-                         min(a.turns, b.turns), Tuple(unique!(String[a.todo_rows..., b.todo_rows...])),
-                         a.why == b.why ? a.why : a.why * "; and " * b.why)
+    causes = DeclaredClass[]
+    for k in (_declared_causes(a)..., _declared_causes(b)...)
+        any(c -> c.regime == k.regime, causes) || push!(causes, k)
+    end
+    return length(causes) == 1 ? only(causes) : DeclaredClass(Tuple(causes))
 end
 
 """

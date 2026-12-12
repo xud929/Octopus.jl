@@ -264,10 +264,21 @@ _is_identity3(Q::NTuple{9,T}) where {T} =
     Q == (one(T), zero(T), zero(T), zero(T), one(T), zero(T), zero(T), zero(T), one(T))
 
 # The guards of a misalignment frame's declared classes (`_declared_class` below; docs/design/rounding_simplification.md,
-# section 4.1): the transverse offset above which the translation is declared (0.1 mm, the beam's own scale: the
-# census, unit U0, read the frame's translation within X up to it), and the largest pitch the pitched frame's
-# declaration covers (10 mrad, `_frame_pitch_sine`; beyond it G and X judge the frame as any instance).
-const _DECLARED_TRANSLATION = 1.0e-4
+# section 4.1), each compared in the frame's own precision, each edge where unit F2 of the rounding simplification
+# batch's third session measured the B's onset on the guard's own quantity (review lead RV-4; `F2/out/scan_*`, both
+# precisions, 400 and 2000 particles):
+# - the transverse offset above which the translation is declared, 0.5 mm: a sextupole, an octupole, a quadrupole with
+#   fringes and a multipole read A up to 0.5 mm (at most 0.53 of C_A max(envX, 1)), at 1 mm 0.98 to 1.0 (Float64, 2000
+#   particles) and B from 2 mm (up to 2.5); until then 0.1 mm, where the census had read A up to (9 to 10 ulps against
+#   a bound of 4096 just beyond it, RV-4);
+# - the pitch sine above which the pitched frame is declared, 0.1 mrad: A up to 0.1 mrad (at most 0.79), B from 0.2
+#   mrad on a 1 m sextupole and from 0.3 mrad on the rest (1.1 to 1.6); until then any pitch above zero (a 0.1 mrad
+#   pitch read 23 ulps against 8192, RV-4, and a Float32 frame's rounding residue of a pitch fell in it: small
+#   observation (3));
+# - the largest pitch sine the declaration covers, 10 mrad (`_frame_pitch_sine`; beyond it G and X judge the frame as
+#   any instance, and a magnet pitched beyond it reads B: the declarations' testsets read it by name).
+const _DECLARED_TRANSLATION = 5.0e-4
+const _DECLARED_PITCH_MIN = 1.0e-4
 const _DECLARED_PITCH_MAX = 1.0e-2
 
 """
@@ -284,27 +295,34 @@ _frame_pitch_sine(elem::MisalignedElement) =
 # The declared classes of a misalignment frame (`DeclaredClass`, src/track/Track.jl; the rounding reader,
 # src/contracts/rounding_reader.jl; docs/design/rounding_simplification.md, section 4.1), each guard reading the
 # frame's own quantity (the pitch sine `_frame_pitch_sine`, the transverse offset, the roll, the enclosed magnet's
-# curvature), merged with each other and with the enclosed element's (`_merge_declared`). Bounds from the census
-# (unit U0), read per declaration in the adopted metric without the misaligned markers (unit U5 compiles a
-# misalignment on an element with no field and no length to the identity it is; the owner's answer 4 of 2026-12-11):
-# `docs/history/simplification_batch_s2_2026_12_11_evidence/U1a/out/census_bounds.out`.
+# curvature), merged with each other and with the enclosed element's (`_merge_declared`: each coordinate bounded by the
+# causes that name it). Bounds by the census's rule, re-read on the rounding simplification batch's third session's
+# tree by its unit F2 (400 and 2000 particles, both arms, every turn up to 3; `F2/out/`), without the misaligned
+# markers (unit U5 compiles a misalignment on an element with no field and no length to the identity it is; the
+# owner's answer 4 of 2026-12-11). A roll alone on a curved frame turns the s axis (`_frame_pitch_sine` 5e-4 at 0.01
+# rad on a 0.1 rad bend) and so reads in the pitched frame and the misaligned curved element at once, both bounding x
+# by 8192 (its reading, 1191 ulps of x's scale in Float64, 757 in Float32): the kernel's own quantity, kept (small
+# observation (3)).
 function _declared_class(elem::MisalignedElement)
     out = _declared_class(elem.inner)
-    pitch = _frame_pitch_sine(elem)
-    if !iszero(pitch) && pitch <= _DECLARED_PITCH_MAX
+    R = typeof(float(real(first(elem.qin))))         # the frame's own precision: each edge compared as R holds it
+    pitch = R(_frame_pitch_sine(elem))
+    if R(_DECLARED_PITCH_MIN) < pitch <= R(_DECLARED_PITCH_MAX)
         out = _merge_declared(out, DeclaredClass(
-            "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (nothing, nothing), (8192, 8192), 3,
+            "a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)", (:x, :px, :py, :z), (nothing, nothing), (8192, 8192), 3,
             ("Moderate cancellations the rounding triage found",),
-            "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5; the " *
-            "census: a 1 m sextupole pitched by 10 mrad 1454 / 1172 ulps of px's scale from exact)"))
+            "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5; on " *
+            "the rounding simplification batch's third session's tree a 1 m sextupole pitched by 10 mrad 1454 / 1172 " *
+            "ulps of px's scale from exact, Float64 / Float32)"))
     end
-    offset = maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2]))
-    if offset > _DECLARED_TRANSLATION
+    offset = R(maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2])))
+    if offset > R(_DECLARED_TRANSLATION)
         out = _merge_declared(out, DeclaredClass(
-            "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", (:x, :y),
+            "a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)", (:x, :y),
             (nothing, nothing), (4096, 4096), 3, ("Moderate cancellations the rounding triage found",),
             "`x - dx`, the element at the displaced scale, `x + dx`: the exit brings the coordinate back to the beam's " *
-            "scale (rounding_policy.md item 5; the census: an octupole at 1 cm offsets 639 / 761 ulps from exact)"))
+            "scale (rounding_policy.md item 5; on the rounding simplification batch's third session's tree an octupole " *
+            "at 1 cm offsets 639 / 761 ulps from exact, Float64 / Float32)"))
     end
     inner = elem.inner
     if inner isa LatticeMagnet && !iszero(inner.h)
@@ -313,15 +331,17 @@ function _declared_class(elem::MisalignedElement)
         moves && (out = _merge_declared(out, DeclaredClass(
             "a misaligned curved element (any offset or roll of a curved frame)", (:x, :px, :z), (nothing, nothing), (8192, 8192), 3,
             ("A misaligned curved element's frame change rounds beyond the exact bound",),
-            "the frame change around a curved body: an offset alone or a roll alone (the census: a bend with a 0.1 mm " *
-            "offset 2042 ulps of px's scale from exact in Float32, one with a 0.01 rad roll 1081 of x's in Float64)")))
+            "the frame change around a curved body: an offset alone or a roll alone (on the rounding simplification " *
+            "batch's third session's tree a 0.1 rad bend with a 0.1 mm offset 213 / 2041 ulps from exact, Float64 / " *
+            "Float32, one with a 0.01 rad roll 1191 of x's in Float64; the B from a roll of 1e-6 rad and an offset of " *
+            "1e-7 m up, gone again at a 0.3 rad roll in Float64, 16 ulps, so the guard stays any motion: RV-4)")))
         roll = !iszero(elem.qin[2]) || !iszero(elem.qin[4]) || !iszero(elem.qout[2]) || !iszero(elem.qout[4])
         faces = !iszero(inner.e1) || !iszero(inner.e2)
         (roll && faces) && (out = _merge_declared(out, DeclaredClass(
             "a faced curved body in a rolled frame, Float32", (:z,), (nothing, nothing), (nothing, 1024), 3,
             ("Moderate cancellations the rounding triage found",),
-            "the faces' `_rot_xz` radicand on a rolled frame (the census: 132.9 ulps of z's scale from exact in Float32, " *
-            "4.3 in Float64)")))
+            "the faces' `_rot_xz` radicand on a rolled frame (132.9 ulps of z's scale from exact in Float32, 4.3 in " *
+            "Float64, on the rounding simplification batch's third session's tree)")))
     end
     return out
 end
