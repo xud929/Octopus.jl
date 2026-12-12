@@ -33,7 +33,7 @@ Unit U1b was not on `main` when this pass ran; its review is the section "U1b" a
 
 Counts: 3 Major, 6 Minor, 5 Note. Sound (re-verified, section "Checked and found sound"): the warning on every compile
 route, its memo under concurrency and its remedy's cost; UF's faces; the widening on every spec instance of the set;
-the line-member rule's behaviour; the reader's thread-count invariance; every declared instance within its bounds at
+the line-member rule's behaviour; the reader's thread-count invariance; the CUDA arm on the device for every row; every declared instance within its bounds at
 N = 2000 on both arms; the declarations' witnesses beyond C_A(P) max(envX, 1).
 
 ## Major
@@ -389,6 +389,12 @@ N = 2000 on both arms; the declarations' witnesses beyond C_A(P) max(envX, 1).
   witness ratios equal (4.12221 / 3.04959). This covers the scale hook's per-op reduction, the draw seam's scope over
   the worker tasks and the 256-bit runs under `_with_exact_reference`; the suite's own 1-versus-4-worker check of the
   hook did not run on this tree (RV-1).
+- **The reader's CUDA arm runs on the device** (`probes/rv_cuda_arm.jl`, `out/rv_cuda_arm_Float64.out`,
+  `out/rv_cuda_arm_Float32.out`): G compares the arms without asserting what the CUDA arm's run recorded, so each of
+  the 272 `arms = :both` rows per precision was run one turn on 16 particles as the reader runs it, inside an
+  execution audit: 271 per precision record a device launch (`:cuda_fused_launch` or `:cuda_weak_strong_launch`) and
+  no CPU plan; the one other is the phase-space reset, which the probe's single turn cannot run (the class protocol
+  needs two), not a host fallback.
 - **Every instance of the set routes and verifies** on this tree in Float64 (the judge testset's 1096 checks, each
   instance's `r.verified` among them) and in Float32 (1096 of 1096), CUDA active, 400 particles, every instance at its
   turns; the suite's only NAMED sentence in either precision is the phase-space reset's.

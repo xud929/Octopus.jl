@@ -1,0 +1,5 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_cuda_arm.jl Float64; GPU before: ; start 2026-12-12T04:18:17-05:00
+# tree 5872aef9a6ed3813456df626e7747538b3156541, Float64, threads 4
+FLAG class point: phase_space_reset                                                   launches 0, cpu plans 0, CUDA receipts  THREW ArgumentError: _cross_backend_track!: a task-managed phase_space_reset is measured by mutate and restore, which needs at least 2 turns; its class states 1
+# Float64: 272 instances on both arms run, 1 flagged, 3.7 min
+# exit 0 end 2026-12-12T04:24:02-05:00; GPU after: 2589186, julia;
