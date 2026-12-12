@@ -5993,6 +5993,11 @@ const DEFAULT_INACTIVE_ELEMENT_PARAMS = Dict{Tuple{Symbol,Symbol},String}(
     # direction -- it keeps excusing forever, silently.
     (:thin_rf_cavity, :harmon) => "consumed at TASK BIND, not at the bare compile this probe uses: the harmonic number resolves to a frequency against the line's circumference in _bind_survey, and a bare-compiled harmon cavity deliberately refuses to track at all. Effectiveness is pinned instead by the harmon-vs-explicit-frequency ring identity testset",
     (:marker, :tracking_method) => "a marker is the identity under every method",
+    # Since the rounding simplification batch's second session (unit U5, the owner's answer 4) the probe's placement
+    # wrap of a marker is short-circuited (`_misaligned_identity`), and the wrap was where this probe saw the type:
+    # its Float32 frames rounded the coordinates (lattice_machine.jl's expression arm read "declared but not
+    # consumed: marker.numeric_type" without this row).
+    (:marker, :numeric_type) => "the identity map has no arithmetic for a type to reach: a misaligned marker compiles to the bare marker (`_misaligned_identity`), so this probe's move to Float32 cannot reach the map; the type is consumed by the one precision rule (`_required_beam_eltype`: a task refuses a beam of another type by name), pinned by the testset `the marker completes the one precision rule`",
     (:line, :numeric_type) => "the kept-whole composite's own type floor, read by the misalignment wrap (_wrap_numeric_type): with Float64 members the wrap promotes to Float64 whatever the line stores, so this probe's move to Float32 cannot reach the map; it acts only when every member is narrower (a Float32 girder), which the Lattice numeric-type testset pins (machine description stage 2)",
     (:line, :L) => "survey metadata, not tracking input: consumed by the arc-length walkers (s_positions, total_length, aperture_s and the misaligned-parent survey), not by the coordinate map this contract measures — declared by the 2026-08-05 campaign so nested own-state lines survey at their real length",
     # These are consumed, but not through the single deterministic
