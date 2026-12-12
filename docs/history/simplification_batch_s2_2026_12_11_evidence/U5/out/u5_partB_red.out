@@ -1,0 +1,839 @@
+# JULIA_LOAD_PATH=@:<env with ForwardDiff>:@stdlib numactl --cpunodebind=1 --membind=1 jl-U5 --project=. --threads=4 test/run_extracted_testsets.jl "A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)"   (src of the base 7931719, the new test: RED expected)
+# (stack frames removed for size; the test results unchanged)
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5) (elements_tracking.jl) ===
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.01, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (-0.01, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = x_offset 1 cm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1871, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = x_offset 1 cm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1871, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = x_offset 1 cm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1871, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.01, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (-0.01, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = x_offset 1 cm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1871, 4, 6, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = x_offset 1 cm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1871, 4, 6, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = x_offset 1 cm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1871, 4, 6, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0001, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (-0.0001, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = x_offset 0.1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [211, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = x_offset 0.1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [211, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = x_offset 0.1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [211, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0001, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (-0.0001, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = x_offset 0.1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [211, 4, 6, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = x_offset 0.1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [211, 4, 6, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = x_offset 0.1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [211, 4, 6, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (0.9999995000000417, 0.0, 0.0009999998333333417, 0.0, 1.0, 0.0, -0.0009999998333333417, 0.0, 0.9999995000000417), (0.0, 0.0, 0.0), (0.9999995000000417, 0.0, -0.0009999998333333417, 0.0, 1.0, 0.0, 0.0009999998333333417, 0.0, 0.9999995000000417), (0.0, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = x_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [708, 1946, 5, 2, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = x_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [708, 1946, 5, 2, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = x_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [708, 1946, 5, 2, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (0.9999995000000417, 0.0, 0.0009999998333333417, 0.0, 1.0, 0.0, -0.0009999998333333417, 0.0, 0.9999995000000417), (0.0, 0.0, 0.0), (0.9999995000000417, 0.0, -0.0009999998333333417, 0.0, 1.0, 0.0, 0.0009999998333333417, 0.0, 0.9999995000000417), (0.0, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = x_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [708, 1902, 6, 2, 6, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = x_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [708, 1902, 6, 2, 6, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = x_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [708, 1902, 6, 2, 6, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (1.0, 0.0, 0.0, 0.0, 0.9999995000000417, 0.0009999998333333417, 0.0, -0.0009999998333333417, 0.9999995000000417), (0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 0.9999995000000417, -0.0009999998333333417, 0.0, 0.0009999998333333417, 0.9999995000000417), (0.0, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = y_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 661, 1932, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = y_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 661, 1932, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = y_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 661, 1932, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (1.0, 0.0, 0.0, 0.0, 0.9999995000000417, 0.0009999998333333417, 0.0, -0.0009999998333333417, 0.9999995000000417), (0.0, 0.0, 0.0), (1.0, 0.0, 0.0, 0.0, 0.9999995000000417, -0.0009999998333333417, 0.0, 0.0009999998333333417, 0.9999995000000417), (0.0, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = y_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 662, 1920, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = y_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 662, 1920, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = y_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 662, 1920, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.001), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, -0.001)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = z_offset 1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 6, 2, 344, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = z_offset 1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 6, 2, 344, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = z_offset 1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 6, 2, 344, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.001), (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, -0.001)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = z_offset 1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 7, 2, 344, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = z_offset 1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 7, 2, 344, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = z_offset 1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 7, 2, 344, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (0.0707372016677029, -0.9974949866040544, 0.0, 0.9974949866040544, 0.0707372016677029, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (0.0707372016677029, 0.9974949866040544, 0.0, -0.9974949866040544, 0.0707372016677029, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = roll 1.5
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [864, 824, 839, 814, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = roll 1.5
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [864, 824, 839, 814, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = roll 1.5
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [864, 824, 839, 814, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (0.0707372016677029, -0.9974949866040544, 0.0, 0.9974949866040544, 0.0707372016677029, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (0.0707372016677029, 0.9974949866040544, 0.0, -0.9974949866040544, 0.0707372016677029, 0.0, 0.0, 0.0, 1.0), (0.0, 0.0, 0.0)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = roll 1.5
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [670, 654, 675, 676, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = roll 1.5
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [670, 654, 675, 676, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = roll 1.5
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [670, 654, 675, 676, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (0.955336602497322, -0.2955181482298625, 0.0009999978333343417, 0.2955196156211232, 0.9553345784532646, -0.0019999986666669333, -0.00036429660612703513, 0.0022061909065416827, 0.9999975000017083), (0.01, -0.003, 0.002), (0.955336602497322, 0.2955196156211232, -0.00036429660612703513, -0.2955181482298625, 0.9553345784532646, 0.0022061909065416827, 0.0009999978333343417, -0.0019999986666669333, 0.9999975000017083), (-0.008666078584897596, 0.005816772835845335, -0.0020159949743367607)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = all six, bmad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1918, 1991, 1884, 1991, 843, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = all six, bmad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1918, 1991, 1884, 1991, 843, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = all six, bmad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1918, 1991, 1884, 1991, 843, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (0.955336602497322, -0.2955181482298625, 0.0009999978333343417, 0.2955196156211232, 0.9553345784532646, -0.0019999986666669333, -0.00036429660612703513, 0.0022061909065416827, 0.9999975000017083), (0.01, -0.003, 0.002), (0.955336602497322, 0.2955196156211232, -0.00036429660612703513, -0.2955181482298625, 0.9553345784532646, 0.0022061909065416827, 0.0009999978333343417, -0.0019999986666669333, 0.9999975000017083), (-0.008666078584897596, 0.005816772835845335, -0.0020159949743367607)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = all six, bmad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1925, 1993, 1858, 1980, 891, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = all six, bmad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1925, 1993, 1858, 1980, 891, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = all six, bmad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1925, 1993, 1858, 1980, 891, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (0.9553354204174804, -0.2955196156211232, 0.0015463760536786964, 0.2955219695726346, 0.9553345784532646, -0.0016151505917257343, -0.0009999978333343417, 0.0019999986666669333, 0.9999975000017083), (0.01, -0.003, 0.002), (0.9553354204174804, 0.2955219695726346, -0.0009999978333343417, -0.2955196156211232, 0.9553345784532646, 0.0019999986666669333, 0.0015463760536786964, -0.0016151505917257343, 0.9999975000017083), (-0.008664788299790232, 0.005817199894237692, -0.0020203042123153807)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = all six, madx
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1915, 1973, 1873, 1979, 897, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = all six, madx
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1915, 1973, 1873, 1979, 897, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = all six, madx
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1915, 1973, 1873, 1979, 897, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float64}, Float64}(Marker{Symplectic6DMap, Float64}(Symplectic6DMap()), (0.9553354204174804, -0.2955196156211232, 0.0015463760536786964, 0.2955219695726346, 0.9553345784532646, -0.0016151505917257343, -0.0009999978333343417, 0.0019999986666669333, 0.9999975000017083), (0.01, -0.003, 0.002), (0.9553354204174804, 0.2955219695726346, -0.0009999978333343417, -0.2955196156211232, 0.9553345784532646, 0.0019999986666669333, 0.0015463760536786964, -0.0016151505917257343, 0.9999975000017083), (-0.008664788299790232, 0.005817199894237692, -0.0020203042123153807)) isa Marker{Symplectic6DMap, Float64}
+     Context: precision = Float64
+              case = all six, madx
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1897, 1946, 1858, 1972, 882, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float64
+              case = all six, madx
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1897, 1946, 1858, 1972, 882, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float64
+              case = all six, madx
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1897, 1946, 1858, 1972, 882, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.01f0, 0.0f0, 0.0f0), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (-0.01f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = x_offset 1 cm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1841, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = x_offset 1 cm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1841, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = x_offset 1 cm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1841, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.01f0, 0.0f0, 0.0f0), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (-0.01f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = x_offset 1 cm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1842, 4, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = x_offset 1 cm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1842, 4, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = x_offset 1 cm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1842, 4, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0001f0, 0.0f0, 0.0f0), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (-0.0001f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = x_offset 0.1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [205, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = x_offset 0.1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [205, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = x_offset 0.1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [205, 4, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0001f0, 0.0f0, 0.0f0), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (-0.0001f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = x_offset 0.1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [206, 4, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = x_offset 0.1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [206, 4, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = x_offset 0.1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [206, 4, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (0.9999995f0, 0.0f0, 0.0009999999f0, 0.0f0, 1.0f0, 0.0f0, -0.0009999999f0, 0.0f0, 0.9999995f0), (0.0f0, 0.0f0, 0.0f0), (0.9999995f0, 0.0f0, -0.0009999999f0, 0.0f0, 1.0f0, 0.0f0, 0.0009999999f0, 0.0f0, 0.9999995f0), (0.0f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = x_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1238, 1917, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = x_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1238, 1917, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = x_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1238, 1917, 5, 2, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (0.9999995f0, 0.0f0, 0.0009999999f0, 0.0f0, 1.0f0, 0.0f0, -0.0009999999f0, 0.0f0, 0.9999995f0), (0.0f0, 0.0f0, 0.0f0), (0.9999995f0, 0.0f0, -0.0009999999f0, 0.0f0, 1.0f0, 0.0f0, 0.0009999999f0, 0.0f0, 0.9999995f0), (0.0f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = x_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1239, 1909, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = x_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1239, 1909, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = x_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1239, 1909, 6, 3, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 0.9999995f0, 0.0009999999f0, 0.0f0, -0.0009999999f0, 0.9999995f0), (0.0f0, 0.0f0, 0.0f0), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 0.9999995f0, -0.0009999999f0, 0.0f0, 0.0009999999f0, 0.9999995f0), (0.0f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = y_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 1186, 1925, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = y_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 1186, 1925, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = y_pitch 1 mrad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 1186, 1925, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 0.9999995f0, 0.0009999999f0, 0.0f0, -0.0009999999f0, 0.9999995f0), (0.0f0, 0.0f0, 0.0f0), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 0.9999995f0, -0.0009999999f0, 0.0f0, 0.0009999999f0, 0.9999995f0), (0.0f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = y_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [5, 4, 1187, 1917, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = y_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [5, 4, 1187, 1917, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = y_pitch 1 mrad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [5, 4, 1187, 1917, 7, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0f0, 0.0f0, 0.001f0), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0f0, 0.0f0, -0.001f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = z_offset 1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 5, 2, 296, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = z_offset 1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 5, 2, 296, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = z_offset 1 mm
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [4, 4, 5, 2, 296, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0f0, 0.0f0, 0.001f0), (1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0f0, 0.0f0, -0.001f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = z_offset 1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [5, 4, 6, 3, 296, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = z_offset 1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [5, 4, 6, 3, 296, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = z_offset 1 mm
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [5, 4, 6, 3, 296, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (0.0707372f0, -0.997495f0, 0.0f0, 0.997495f0, 0.0707372f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0f0, 0.0f0, 0.0f0), (0.0707372f0, 0.997495f0, 0.0f0, -0.997495f0, 0.0707372f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = roll 1.5
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [850, 894, 898, 898, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = roll 1.5
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [850, 894, 898, 898, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = roll 1.5
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [850, 894, 898, 898, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (0.0707372f0, -0.997495f0, 0.0f0, 0.997495f0, 0.0707372f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0f0, 0.0f0, 0.0f0), (0.0707372f0, 0.997495f0, 0.0f0, -0.997495f0, 0.0707372f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0), (0.0f0, 0.0f0, 0.0f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = roll 1.5
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [656, 729, 734, 689, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = roll 1.5
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [656, 729, 734, 689, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = roll 1.5
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [656, 729, 734, 689, 5, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (0.95533663f0, -0.29551816f0, 0.000999998f0, 0.29551962f0, 0.9553346f0, -0.0019999987f0, -0.00036429666f0, 0.0022061912f0, 0.9999975f0), (0.01f0, -0.003f0, 0.002f0), (0.95533663f0, 0.29551962f0, -0.00036429666f0, -0.29551816f0, 0.9553346f0, 0.0022061912f0, 0.000999998f0, -0.0019999987f0, 0.9999975f0), (-0.0086660795f0, 0.0058167726f0, -0.0020159949f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = all six, bmad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1958, 1972, 1936, 2004, 886, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = all six, bmad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1958, 1972, 1936, 2004, 886, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = all six, bmad
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1958, 1972, 1936, 2004, 886, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  32404.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 34 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+│  [Output was shown above]
+└  
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+Precompiling packages...
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+   7283.2 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+  1 dependency had output during precompilation:
+┌ OctopusForwardDiffExt
+│  [Output was shown above]
+└  
+MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (0.95533663f0, -0.29551816f0, 0.000999998f0, 0.29551962f0, 0.9553346f0, -0.0019999987f0, -0.00036429666f0, 0.0022061912f0, 0.9999975f0), (0.01f0, -0.003f0, 0.002f0), (0.95533663f0, 0.29551962f0, -0.00036429666f0, -0.29551816f0, 0.9553346f0, 0.0022061912f0, 0.000999998f0, -0.0019999987f0, 0.9999975f0), (-0.0086660795f0, 0.0058167726f0, -0.0020159949f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = all six, bmad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1965, 1979, 1946, 2005, 952, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = all six, bmad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1965, 1979, 1946, 2005, 952, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = all six, bmad
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1965, 1979, 1946, 2005, 952, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (0.95533544f0, -0.29551962f0, 0.0015463762f0, 0.29552197f0, 0.9553346f0, -0.0016151507f0, -0.000999998f0, 0.0019999987f0, 0.9999975f0), (0.01f0, -0.003f0, 0.002f0), (0.95533544f0, 0.29552197f0, -0.000999998f0, -0.29551962f0, 0.9553346f0, 0.0019999987f0, 0.0015463762f0, -0.0016151507f0, 0.9999975f0), (-0.008664789f0, 0.0058172f0, -0.002020304f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = all six, madx
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1928, 1968, 1859, 1987, 872, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = all six, madx
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1928, 1968, 1859, 1987, 872, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = all six, madx
+              backend = CPUThreadsExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1928, 1968, 1859, 1987, 872, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:43
+  Expression: op isa O.Marker{Symplectic6DMap, T}
+   Evaluated: MisalignedElement{Marker{Symplectic6DMap, Float32}, Float32}(Marker{Symplectic6DMap, Float32}(Symplectic6DMap()), (0.95533544f0, -0.29551962f0, 0.0015463762f0, 0.29552197f0, 0.9553346f0, -0.0016151507f0, -0.000999998f0, 0.0019999987f0, 0.9999975f0), (0.01f0, -0.003f0, 0.002f0), (0.95533544f0, 0.29552197f0, -0.000999998f0, -0.29551962f0, 0.9553346f0, 0.0019999987f0, 0.0015463762f0, -0.0016151507f0, 0.9999975f0), (-0.008664789f0, 0.0058172f0, -0.002020304f0)) isa Marker{Symplectic6DMap, Float32}
+     Context: precision = Float32
+              case = all six, madx
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1910, 1982, 1860, 1985, 940, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:44
+  Expression: all(iszero, moved)
+     Context: precision = Float32
+              case = all six, madx
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1910, 1982, 1860, 1985, 940, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:45
+  Expression: all(direct)
+     Context: precision = Float32
+              case = all six, madx
+              backend = CUDAExecutionPolicy
+              compiled = MisalignedElement
+              moved = [1910, 1982, 1860, 1985, 940, 0]
+
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5): Error During Test at elements_tracking.jl[A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)]:1
+  Got exception outside of a @test
+  UndefVarError: `_tracks_as_identity` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+Test Summary:                                                                                           | Fail  Error  Total   Time
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5) |   96      1     97  13.4s
+RNG of the outermost testset: Xoshiro(0x35321527d719db14, 0xdc7a4f417dae7cbd, 0x1732f1c0a61f405b, 0xfb1edb7cdfa86556, 0x1c77bc19ac5c586c)
+!!! block failed: A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5) -- Some tests did not pass: 0 passed, 96 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)

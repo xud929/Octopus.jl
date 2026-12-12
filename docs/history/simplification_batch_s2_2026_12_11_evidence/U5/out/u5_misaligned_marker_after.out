@@ -1,0 +1,32 @@
+# numactl --cpunodebind=1 --membind=1 jl-U5 --project=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/treeB --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acbc321961390b94c/docs/history/simplification_batch_s2_2026_12_11_evidence/U5/probes/u5_misaligned_marker.jl    (part B (a copy of the tree: the base plus part B))
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  34174.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+│  [Output was shown above]
+└  
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+marker at x_offset 1 cm Float64 cpu          op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker x_offset 1e-4 Float64 cpu             op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker x_pitch 1e-3 Float64 cpu              op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker y_pitch 1e-3 Float64 cpu              op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker z_offset 1e-3 Float64 cpu             op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker tilt 1.5 Float64 cpu                  op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker all six, madx Float64 cpu             op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker all six, bmad Float64 cpu             op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker at x_offset 1 cm Float32 cpu          op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker x_offset 1e-4 Float32 cpu             op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker x_pitch 1e-3 Float32 cpu              op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker y_pitch 1e-3 Float32 cpu              op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker z_offset 1e-3 Float32 cpu             op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker tilt 1.5 Float32 cpu                  op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker all six, madx Float32 cpu             op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+marker all six, bmad Float32 cpu             op=Marker moved(x,px,y,py,z,pz)=[0, 0, 0, 0, 0, 0] worst_ulps=0.0
+# exit 0, 0 min

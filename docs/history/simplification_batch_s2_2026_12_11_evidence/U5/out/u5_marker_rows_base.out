@@ -1,0 +1,31 @@
+# numactl --cpunodebind=1 --membind=1 jl-U5 --project=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/base_tree --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acbc321961390b94c/docs/history/simplification_batch_s2_2026_12_11_evidence/U5/probes/u5_marker_rows.jl    (the base 7931719)
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+Float64 | marker x_offset                            | op MisalignedElement  | ------ bound 0 turns 3 measured true | a marker: the identity | a transverse translation up to 0.0001 m
+Float64 | marker z_offset                            | op MisalignedElement  | u-u-u- bound 8 turns 3 measured true | a marker: the identity | a misalignment with a longitudinal offset and no pitch or roll
+Float64 | marker x_pitch                             | op MisalignedElement  | uuuuu- bound 2048 turns 3 measured true | a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+Float64 | marker y_pitch at the 1 mrad edge          | op MisalignedElement  | uuuuu- bound 2048 turns 3 measured true | a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+Float64 | marker y_pitch beyond the 1 mrad edge      | op MisalignedElement  | uuuuu- bound 32768 turns 3 measured true | a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+Float64 | marker y_pitch at the 10 mrad edge         | op MisalignedElement  | uuuuu- bound 32768 turns 3 measured true | a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+Float64 | marker y_pitch beyond the 10 mrad edge     | op MisalignedElement  | uuuuu- bound 32768 turns 3 measured false | a marker: the identity | a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime
+Float64 | marker roll                                | op MisalignedElement  | uuuuu- bound 2048 turns 3 measured true | a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+Float64 | marker ref_tilt                            | op RefTilted          | uuuu-- bound 64 turns 3 measured true | a marker: the identity | a design roll (ref_tilt) of any angle
+Float64 | marker ref_tilt 3.0                        | op RefTilted          | uuuu-- bound 64 turns 3 measured true | a marker: the identity | a design roll (ref_tilt) of any angle
+Float64 | marker ref_tilt -2.0                       | op RefTilted          | uuuu-- bound 64 turns 3 measured true | a marker: the identity | a design roll (ref_tilt) of any angle
+Float64 | line markers                               | op CompositeLine      | ------ bound 0 turns 3 measured true | a marker: the identity
+Float64 | marker at x_offset 1 cm                    | op MisalignedElement  | ------ bound 0 turns 3 measured true | a marker: the identity | a transverse translation above 0.0001 and up to 0.01 m
+Float32 | marker x_offset                            | op MisalignedElement  | ------ bound 0 turns 3 measured true | a marker: the identity | a transverse translation up to 0.0001 m
+Float32 | marker z_offset                            | op MisalignedElement  | u-u-u- bound 8 turns 3 measured true | a marker: the identity | a misalignment with a longitudinal offset and no pitch or roll
+Float32 | marker x_pitch                             | op MisalignedElement  | uuuuu- bound 32768 turns 3 measured true | a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+Float32 | marker y_pitch at the 1 mrad edge          | op MisalignedElement  | uuuuu- bound 2048 turns 3 measured true | a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+Float32 | marker y_pitch beyond the 1 mrad edge      | op MisalignedElement  | uuuuu- bound 32768 turns 3 measured true | a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+Float32 | marker y_pitch at the 10 mrad edge         | op MisalignedElement  | uuuuu- bound 32768 turns 3 measured true | a marker: the identity | a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad
+Float32 | marker y_pitch beyond the 10 mrad edge     | op MisalignedElement  | uuuuu- bound 32768 turns 3 measured false | a marker: the identity | a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime
+Float32 | marker roll                                | op MisalignedElement  | uuuuu- bound 2048 turns 3 measured true | a marker: the identity | a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad
+Float32 | marker ref_tilt                            | op RefTilted          | uuuu-- bound 64 turns 3 measured true | a marker: the identity | a design roll (ref_tilt) of any angle
+Float32 | marker ref_tilt 3.0                        | op RefTilted          | uuuu-- bound 64 turns 3 measured true | a marker: the identity | a design roll (ref_tilt) of any angle
+Float32 | marker ref_tilt -2.0                       | op RefTilted          | uuuu-- bound 64 turns 3 measured true | a marker: the identity | a design roll (ref_tilt) of any angle
+Float32 | line markers                               | op CompositeLine      | ------ bound 0 turns 3 measured true | a marker: the identity
+Float32 | marker at x_offset 1 cm                    | op MisalignedElement  | ------ bound 0 turns 3 measured true | a marker: the identity | a transverse translation above 0.0001 and up to 0.01 m
+# exit 0, 0 min

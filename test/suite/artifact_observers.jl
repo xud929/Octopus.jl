@@ -5123,18 +5123,21 @@ end
 
     # The reason a BPM is an observer and not an element: a zero-length element
     # cannot carry a reading offset. The entrance and exit frames cancel, so a
-    # misaligned marker is the identity TO ROUNDING -- the machinery runs and
-    # the map returns each coordinate within one ulp: `(x - dx) + dx == x` is
-    # not an IEEE identity, it holds or misses by one ulp with the operands'
-    # exponents (bitwise on this fixture, one ulp off on 6884 of 20000 random
-    # coordinate sets; 2026-10-18 audit F-218/U35-3, the former `==` rested on
-    # this fixture's rounding). Documented in
-    # docs/theory/bpm_measurement_model.md Sec. 2.
+    # misaligned marker is the identity. Until 2026-12-11 the wrap ran and the
+    # map returned each coordinate within one ulp: `(x - dx) + dx == x` is not
+    # an IEEE identity, it holds or misses by one ulp with the operands'
+    # exponents (one ulp off on 6884 of 20000 random coordinate sets; 2026-10-18
+    # audit F-218/U35-3). Since the simplification batch's second session (unit
+    # U5, the owner's answer 4) the misalignment of an identity with no length
+    # compiles to the bare marker (`_misaligned_identity`), bit for bit; the
+    # offset still lives on the spec, and still reaches no particle. Documented
+    # in docs/theory/bpm_measurement_model.md Sec. 2.
     let u = (3.0e-3, 3.0e-4, -2.0e-3, -2.2e-4, 2.0e-3, 1.1e-3)
         plain = compile_runtime(MarkerSpec())
-        moved = compile_runtime(MarkerSpec(x_offset=1.0e-3, y_offset=-8.0e-4))
-        @test moved isa MisalignedElement          # the wrap really is applied
-        @test all(abs(a - b) <= eps(abs(b)) for (a, b) in zip(moved(u...), plain(u...)))   # and does nothing, to one ulp
+        spec = MarkerSpec(x_offset=1.0e-3, y_offset=-8.0e-4)
+        moved = compile_runtime(spec)
+        @test moved isa Octopus.Marker && getparam(spec, :x_offset) == 1.0e-3   # short-circuited; the offset kept on the spec
+        @test moved(u...) === plain(u...) === u                                   # and does nothing, bit for bit
     end
 
     # Zero errors must return the centroid itself, which is what ties the new

@@ -516,6 +516,39 @@ The `:bmad` branch is Bmad's documented behaviour read from `track_a_bend`, and
 unlike the `:madx` branch it is **not** pinned by a reference case here -- there
 is no Bmad in this repository's validation path, the same position the `:bmad`
 rotation-composition order is already in.
+
+# A misalignment of the identity
+
+A misalignment of an op that declares itself the identity
+(`_tracks_as_identity`: the marker) on a spec with no length and no curvature
+(`L == 0`, `h == 0`) compiles to the op itself, `_misaligned_identity`. In exact
+arithmetic the exit frame change undoes the entrance one, so the map is the
+identity at every offset, pitch and roll in both conventions; the frame
+changes evaluated in floating point did not cancel: the round trip `x - dx`
+then `x + dx` moved x on 1867 of 2000 particles at `x_offset = 1 cm` (Float64,
+CPU), a 1 mrad pitch moved px on 1920, and the cross-backend untouched check
+red on every misaligned marker (`history/simplification_batch_s2_2026_12_11_evidence/U5/`).
+The short-circuit is exact, so it is silent: nothing is lost that a reader
+could observe. The six parameters stay on the spec and in every record (the
+TOML snapshot, the run artifact's machine, the knob wiring: a knob on a
+marker's offset still recompiles at its epoch, to the same identity), the
+survey reads the spec, and Octopus records nothing in an element's own frame
+(a BPM's offset belongs to `BPMObserver`, not to a misaligned marker). Two
+differences from the wrapped form, both the identity's: a particle with no
+real `ps` (`px^2 + py^2 > (1 + pz)^2`), which the frame change's guard killed
+(`_ps_or_dead`), passes the marker as it passes an aligned one, and the next
+element with length judges it; and a signed zero keeps its sign.
+
+A dual, BigFloat or Float32 marker is short-circuited like a Float64 one: the
+untyped form's parameters set the marker's own type (`MarkerSpec(x_offset=d)`
+with a dual `d` compiles a `Marker` in the dual type, which requires a dual
+beam as the wrap did, and the derivative of the identity with respect to its
+offset is exactly zero, as the wrap's `1 - 1` was). Kept wrapped: a wrap whose
+type its parameters widen past the op's (`_wrap_numeric_type`; no marker can
+reach it, since the marker's type is its spec's, but the type of a wrap is
+observable, the beam type a task requires); a misaligned beam line (a girder:
+a `CompositeLine` declares nothing); and every op of a kind with a field, at
+zero or not.
 """
 function _misalignment_wrap(spec, inner; design=nothing)
     # Promoted from the spec, so seeding an alignment parameter with a dual
@@ -544,6 +577,9 @@ function _misalignment_wrap(spec, inner; design=nothing)
     madx = conv === :madx
     L = T(getparam(spec, :L, zero(T)))
     h = T(getparam(spec, :h, zero(T)))
+    # A misaligned identity is the identity (the owner's answer 4, 2026-12-11):
+    # see "A misalignment of the identity" in the docstring.
+    _misaligned_identity(inner, T, L, h) && return inner
     sref = madx ? zero(T) : L / 2          # MAD-X references the entrance
     W = _misalign_matrix(T, xp, yp, tl, madx)
     d = (dx, dy, dz)
@@ -564,3 +600,15 @@ function _misalignment_wrap(spec, inner; design=nothing)
     end
     return MisalignedElement(inner, qin, oin, qout, oout)
 end
+
+"""
+    _misaligned_identity(inner, T, L, h) -> Bool
+
+Whether a misalignment of `inner` is the identity and compiles to `inner`
+(`_misalignment_wrap`, "A misalignment of the identity"): the op declares
+itself the identity (`_tracks_as_identity`), the spec gives no length and no
+curvature, and the wrap would be built in the op's own type `T` (a wrap its
+parameters widen past the op's type is kept: its type is observable).
+"""
+_misaligned_identity(inner, ::Type{T}, L, h) where {T} =
+    _tracks_as_identity(inner) && iszero(L) && iszero(h) && _required_beam_eltype(inner) === T

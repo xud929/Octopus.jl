@@ -6045,12 +6045,12 @@ const DEFAULT_INACTIVE_ELEMENT_PARAMS = Dict{Tuple{Symbol,Symbol},String}(
     # derived from MAP STRUCTURE, not from a bitwise sweep: a mathematically
     # inert conjugation can still move the last bit through the (v - d) + d
     # frame round trip, so a sweep splits hairs the physics does not.
-    (:marker, :x_offset) => "the identity map commutes with every rigid placement: the exit frame change undoes the entrance one exactly",
+    (:marker, :x_offset) => "the identity map commutes with every rigid placement: the exit frame change undoes the entrance one, and a misaligned marker compiles to the bare marker (`_misaligned_identity`, since 2026-12-11), so the sweep reads 0 exactly",
     (:marker, :y_offset) => "identity map; see marker.x_offset",
     (:marker, :z_offset) => "identity map; see marker.x_offset",
-    (:marker, :x_pitch) => "identity map; the rotation conjugation cancels to roundoff",
-    (:marker, :y_pitch) => "identity map; the rotation conjugation cancels to roundoff",
-    (:marker, :tilt) => "identity map; the rotation conjugation cancels to roundoff",
+    (:marker, :x_pitch) => "identity map; see marker.x_offset",
+    (:marker, :y_pitch) => "identity map; see marker.x_offset",
+    (:marker, :tilt) => "identity map; see marker.x_offset",
     (:marker, :ref_tilt) => "identity map; the design-roll conjugation cancels to roundoff",
     # Twelve rows RETIRED (2026-10-18 audit, F-107; fix batch 2, 2026-10-20): the
     # `x_offset`/`y_offset` of thin_dipole, hkicker, vkicker, kicker and
@@ -6089,7 +6089,7 @@ const DEFAULT_INACTIVE_ELEMENT_PARAMS = Dict{Tuple{Symbol,Symbol},String}(
     # The marker's eighth placement parameter, by the same identity-map reason
     # as its seven rows above (F-112): either composition order of a
     # conjugation that cancels is invisible (measured 4.3e-19).
-    (:marker, :misalign_convention) => "identity map; either composition order of a conjugation that cancels exactly is invisible (the marker's placement rows' class)",
+    (:marker, :misalign_convention) => "identity map; either composition order of a conjugation that cancels exactly is invisible (see marker.x_offset)",
 )
 
 """
@@ -6165,8 +6165,9 @@ whose largest movement lies below `weak_evidence_floor` is listed in
 cannot tell physics from roundoff by magnitude alone, and the reader must
 consult structure. The floor is REPORTING, not a verdict (the verdict stays
 `atol`), and no floor could be one: the inert-conjugation roundoff class
-measured on the marker's placement rows is 4e-19..4e-17 at the probe's 1e-3
-coordinates, while genuine physics at the same probe sits as low as 1e-16 for
+measured on the marker's placement rows was 4e-19..4e-17 at the probe's 1e-3
+coordinates (its `ref_tilt` row's still; its misalignment rows read 0 since
+the misaligned marker compiles to the bare one, 2026-12-11), while genuine physics at the same probe sits as low as 1e-16 for
 a fifth-order multipole strength; `1e-12` is the audit's own threshold, five
 orders above the roundoff class and where the suite's smallest pinned physics
 (the thin kinds' misalignment-convention step, 2.2e-12) begins.

@@ -13,9 +13,11 @@ export BPMObserver, bpm_reading, readings
 # THIS IS AN OBSERVER, NOT AN ELEMENT, and that is a decision rather than a
 # convenience. A BPM offset cannot live in a tracking map: `_misalign_frames`
 # builds an entrance map into the body frame and an exit map back to the design
-# frame, so for a zero-length element with an identity body they cancel exactly.
-# A misaligned `MarkerSpec` really is wrapped in a `MisalignedElement` and
-# really does return its input bit for bit. AT hit the same wall and says so in
+# frame, so for a zero-length element with an identity body they cancel exactly
+# (in exact arithmetic; in floating point the round trip moved x by up to 64
+# ulps, so since 2026-12-11 a misaligned `MarkerSpec` compiles to the bare
+# marker, `_misaligned_identity`, and returns its input bit for bit). AT hit
+# the same wall and says so in
 # `bpm_matrices.m`: "position errors introduced by T1,T2 are not visible since
 # the reference orbit is back to nominal."
 #

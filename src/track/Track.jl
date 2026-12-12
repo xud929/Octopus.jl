@@ -131,6 +131,28 @@ the derivation never guesses.
 _required_beam_eltype(op::AbstractTrackOp) = _numeric_type_parameter(typeof(op))
 _required_beam_eltype(op) = nothing
 
+"""
+    _tracks_as_identity(op) -> Bool
+
+Whether the runtime op returns every coordinate it is handed unchanged, bit for
+bit, under every call form (the context-free call, the context call,
+`track_luminous`), for every input: no field, nothing written, nothing judged
+(no loss, no aperture, no record, no draw). `false` unless the runtime type
+declares it beside its own kernel; the one declaration is the marker's
+(`src/elements/thin_elements.jl`), the identity map by kind. A kind whose
+parameters can be a field at zero (a kicker at zero strength, a cavity at zero
+voltage) does not declare it: its kind has a field.
+
+Read by `_misalignment_wrap` (`src/elements/misalignment.jl`), which compiles a
+misalignment of such an op with no length and no curvature to the op itself,
+the identity the frame changes compose to in exact arithmetic (the owner's
+answer 4 at the simplification batch's second session, 2026-12-11). The suite
+holds every declaring type to the claim on a probe set with signed zeros,
+infinities, NaN and a particle with no real `ps` ("A runtime op declaring the
+identity tracks as the identity").
+"""
+_tracks_as_identity(op) = false
+
 # `@generated`: the search over `T.parameters` runs once per concrete type at
 # compile time and the answer is a constant, so the walk that calls this on
 # every element of a compiled line allocates nothing (the runtime loop over

@@ -102,11 +102,15 @@ element with an identity body map the two cancel. Measured:
 | `MarkerSpec()` | `[0.003, 0.0003, -0.002, -0.00022, 0.002, 0.0011]` |
 | `MarkerSpec(x_offset=1e-3, y_offset=-8e-4)` | identical on this input, difference `0.0` |
 
-The misalignment machinery runs — the runtime object really is a
-`MisalignedElement` — and the map is the identity to rounding: `(x - dx) + dx`
-is not an IEEE identity, so each coordinate returns within one ulp (bitwise on
-the input above, one ulp off on about a third of random inputs; the suite pins
-the one-ulp bound, 2026-10-20, after the 2026-10-18 audit's F-218). A BPM built
+Until 2026-12-11 the misalignment machinery ran — the runtime object was a
+`MisalignedElement` — and the map was the identity to rounding: `(x - dx) + dx`
+is not an IEEE identity, so each coordinate returned within one ulp (bitwise on
+the input above, one ulp off on about a third of random inputs; the 2026-10-18
+audit's F-218). Since the rounding simplification batch's second session (unit
+U5, the owner's answer 4) a misalignment of an element that declares itself the
+identity, with no length and no curvature, compiles to the element itself
+(`_misaligned_identity`, `src/elements/misalignment.jl`): the marker above is
+the bare `Marker`, bit for bit, the offset still on its spec. A BPM built
 this way would
 accept an offset, report it in `element_help`, pass metadata validation, and
 read the true orbit. It is the exact failure mode the

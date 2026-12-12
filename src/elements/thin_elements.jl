@@ -52,6 +52,10 @@ Marker(method::AbstractTrackingMethod=Symplectic6DMap()) = Marker{typeof(method)
 @inline (elem::Marker)(x, px, y, py, z, pz) =
     track_particle(elem.method, elem, x, px, y, py, z, pz)
 
+# The identity by kind (`_tracks_as_identity`, src/track/Track.jl): a misalignment
+# of a marker compiles to the marker (`_misalignment_wrap`).
+_tracks_as_identity(::Marker) = true
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
 _cross_backend_rounding(::Marker) = _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0,
     turns=3, regime="a marker: the identity",
@@ -360,7 +364,7 @@ const _THIN_COMMON = (
         _PLACEMENT_PARAMS...,
     )
     example = MarkerSpec()
-    construction_help = "Friendly constructor: MarkerSpec(; tracking_method=Symplectic6DMap()). Takes no physics parameters, because it has none: the map is the identity. Use it to name an interaction point, a survey reference, or a place a diagnostic will live. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form MarkerSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
+    construction_help = "Friendly constructor: MarkerSpec(; tracking_method=Symplectic6DMap()). Takes no physics parameters, because it has none: the map is the identity. Use it to name an interaction point, a survey reference, or a place a diagnostic will live. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx); a marker's misalignment is the identity and compiles to the bare marker, bit for bit, its parameters kept on the spec (a reading offset belongs to BPMObserver). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form MarkerSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
 
 @element_spec begin

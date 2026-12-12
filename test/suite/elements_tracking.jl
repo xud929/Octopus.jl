@@ -4225,8 +4225,11 @@ end
     wc = compile_runtime(ThinCrabCavitySpec{1,Float32}(394.0f6; strengthX=(2.0f-3,), x_offset=1.0e-4,
                                                         phase_noise=(WhiteNoise(1.0e-3; rng_id=4120),)))
     @test wc isa Octopus.MisalignedElement{<:TurnModulated{<:Octopus.ThinCrabCavity{1,Symplectic6DMap,Float32}},Float32}
-    @test compile_runtime(MarkerSpec{Float32}(x_offset=1.0e-4)) isa Octopus.MisalignedElement{<:Octopus.Marker,Float32}
-    @test compile_runtime(MarkerSpec(x_offset=1.0e-4)) isa Octopus.MisalignedElement{<:Octopus.Marker,Float64}
+    # (a misaligned marker is the bare marker of its type since the simplification batch's second session, unit U5:
+    # `_misaligned_identity`; the zero-zeta crab dispersion, an identity of a kind with a field, keeps the wrap)
+    @test compile_runtime(MarkerSpec{Float32}(x_offset=1.0e-4)) isa Octopus.Marker{Symplectic6DMap,Float32}
+    @test compile_runtime(MarkerSpec(x_offset=1.0e-4)) isa Octopus.Marker{Symplectic6DMap,Float64}
+    @test compile_runtime(CrabDispersionSpec{Float32}(zeta1=0.0f0, x_offset=1.0e-4)) isa Octopus.MisalignedElement{<:Any,Float32}
     r_girder = rep32()
     @test (girder isa Exception ? false :
            (execute!(TrackingTask((BeamLine("G32", DriftSpec{Float32}(L=0.5), QuadrupoleSpec{Float32}(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4),);
@@ -4683,9 +4686,9 @@ end
         @test compile_runtime(MarkerSpec()) isa Octopus.Marker{Symplectic6DMap,Float64}
         @test Octopus.Marker() isa Octopus.Marker{Symplectic6DMap,Float64}            # the direct form floors
         w32 = attempt(() -> compile_runtime(MarkerSpec{Float32}(x_offset=1.0e-4, ref_tilt=0.01)))
-        @test w32 isa Octopus.RefTilted{<:Octopus.MisalignedElement{<:Octopus.Marker{Symplectic6DMap,Float32},Float32},Float32}
+        @test w32 isa Octopus.RefTilted{<:Octopus.Marker{Symplectic6DMap,Float32},Float32}   # the misalignment short-circuited (unit U5)
         @test !(w32 isa Exception) && Octopus._required_beam_eltype(w32) === Float32
-        @test compile_runtime(MarkerSpec(x_offset=1.0e-4)) isa Octopus.MisalignedElement{<:Octopus.Marker{Symplectic6DMap,Float64},Float64}
+        @test compile_runtime(MarkerSpec(x_offset=1.0e-4)) isa Octopus.Marker{Symplectic6DMap,Float64}
         @test Octopus._required_beam_eltype(compile_runtime(BeamLine("markers", MarkerSpec(), MarkerSpec()))) === Float64
         @test Octopus._required_beam_eltype(compile_runtime(BeamLine("markers32", MarkerSpec{Float32}(), DriftSpec{Float32}(L=0.5)))) === Float32
         @test Octopus._required_beam_eltype(compile_runtime(BeamLine("mixed", MarkerSpec(), DriftSpec{Float32}(L=0.5)))) === nothing   # the members disagree
@@ -4835,9 +4838,14 @@ end
         @test class_of(Octopus._thin_strong_beam_spec(; kbb=1.0e-8, beta=(0.82, 0.075), sigma=(110.0e-6, 12.0e-6))).ulp_bound == 4096  # elliptic: the Bassetti-Erskine cancellation and the two Faddeeva algorithms (2048 until plan step 6)
         @test mark(class_of(ChromaticityKickSpec(xi=(1.2, -0.8), beta=(0.82, 0.075), zeta=(0.002, -0.001, 0.0, 0.0)))) == "uuuuuu"   # the crab map writes pz
         # the wrappers and lines compose
-        @test mark(class_of(MarkerSpec(x_offset=1.0e-4))) == "------"                           # a translation passes through
-        @test mark(class_of(MarkerSpec(z_offset=1.0e-3))) == "u-u-u-"                           # the face drift reads the momenta
-        @test mark(class_of(MarkerSpec(x_pitch=1.0e-3))) == "uuuuu-" && class_of(MarkerSpec(x_pitch=1.0e-3)).ulp_bound == 2048
+        # (the frames around an identity that keeps its wrap, the zero-zeta crab dispersion: a misaligned marker is
+        # the bare marker since unit U5 of the simplification batch's second session, `_misaligned_identity`)
+        zc(; kw...) = CrabDispersionSpec(; zeta1=0.0, kw...)
+        @test mark(class_of(zc(x_offset=1.0e-4))) == "------"                                  # a translation passes through
+        @test mark(class_of(zc(z_offset=1.0e-3))) == "u-u-u-"                                  # the face drift reads the momenta
+        @test mark(class_of(zc(x_pitch=1.0e-3))) == "uuuuu-" && class_of(zc(x_pitch=1.0e-3)).ulp_bound == 2048
+        @test all(s -> mark(class_of(s)) == "------" && class_of(s).ulp_bound == 0,
+                  (MarkerSpec(x_offset=1.0e-4), MarkerSpec(z_offset=1.0e-3), MarkerSpec(x_pitch=1.0e-3)))   # the identity
         @test mark(class_of(MarkerSpec(ref_tilt=0.01))) == "uuuu--" && class_of(MarkerSpec(ref_tilt=0.01)).ulp_bound == 64
         @test mark(class_of(SBendSpec(L=1.1, angle=0.05, ref_tilt=0.05))) == "uuuuu-" && class_of(SBendSpec(L=1.1, angle=0.05, ref_tilt=0.05)).ulp_bound == 128  # the roll's 64 beside the body's 128
         modulated = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase_noise=(WhiteNoise(1.0e-3; rng_id=Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)),))
@@ -5041,7 +5049,7 @@ end
                      ("a measured line as a tuple", dba, true),
                      ("a BeamLine with a line-level pitch", BeamLine("P", MarkerSpec(), MarkerSpec(); x_pitch=1.0e-3), true),
                      ("a measured line as a Lattice", Lattice(BeamLine("L", dba...)), true),
-                     ("an unmeasured tuple", (MarkerSpec(x_pitch=1.0e-3), DriftSpec(L=0.35)), false),
+                     ("an unmeasured tuple", (CrabDispersionSpec(zeta1=0.0, x_pitch=1.0e-3), DriftSpec(L=0.35)), false),
                      ("R1-1's lens", (ThinQuadrupoleSpec(k1l=100.0, k1sl=0.1), DriftSpec(L=0.01)), false))
             for (label, line, measured) in forms
                 r = validate(ElementTrackingBackendConsistencyContract(; line=line, n_particles=2000, turns=3,
@@ -5220,8 +5228,8 @@ end
         @test mark(Octopus._rounding_written_over(untouched_inner, (:x, :y, :z), 8, "w"; turns=3, regime="f")) == "u-u-u-"
         @test mark(class_of(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), ref_tilt=0.01))) == "uuuuuu"   # F-105: z, pz were :bitwise
         @test mark(class_of(LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), x_pitch=1.0e-3))) == "uuuuuu"  # F-105: pz was :bitwise
-        struct_line =Octopus._cross_backend_rounding((compile_runtime(MarkerSpec(x_pitch=1.0e-3)), compile_runtime(DriftSpec(L=0.35))))
-        @test struct_line.turns == min(class_of(MarkerSpec(x_pitch=1.0e-3)).turns, class_of(DriftSpec(L=0.35)).turns)
+        struct_line =Octopus._cross_backend_rounding((compile_runtime(CrabDispersionSpec(zeta1=0.0, x_pitch=1.0e-3)), compile_runtime(DriftSpec(L=0.35))))
+        @test struct_line.turns == min(class_of(CrabDispersionSpec(zeta1=0.0, x_pitch=1.0e-3)).turns, class_of(DriftSpec(L=0.35)).turns)
         @test occursin(class_of(DriftSpec(L=0.35)).regime, struct_line.regime)
         # Fix unit FXB (the review's lead R1-1): no bound composes over SEVERAL rounding members -- a thin
         # lens of k1l = 100 imaging x onto px, then a 1 cm drift, measured x 512 ulps of its scale against
@@ -5468,7 +5476,7 @@ end
         @test class_of(SBendSpec(L=1.0, h=1.5705, b0=1.5705)).ulp_bound > base_bend.ulp_bound     # R1-3: the per-particle branch near pi/2
         @test class_of(SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)).regime != class_of(SBendSpec(L=1.0, h=2.5, b0=2.5)).regime   # R1-3: 0.75 rad per body step is no quarter turn
         @test class_of(SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)).ulp_bound < class_of(SBendSpec(L=1.0, h=2.5, b0=2.5)).ulp_bound
-        @test class_of(MarkerSpec(y_pitch=1.0e-2)).ulp_bound > class_of(MarkerSpec(y_pitch=1.0e-3)).ulp_bound
+        @test class_of(CrabDispersionSpec(zeta1=0.0, y_pitch=1.0e-2)).ulp_bound > class_of(CrabDispersionSpec(zeta1=0.0, y_pitch=1.0e-3)).ulp_bound
         @test class_of(LorentzBoostSpec(0.1)).regime != class_of(LorentzBoostSpec(0.03)).regime
         @test class_of(RevLorentzBoostSpec(0.1)).regime != class_of(RevLorentzBoostSpec(0.03)).regime
         # Plan step 7 (the owner's answer of 2026-12-07 to plan step 6's question 7), red on e3eb90d: the half
@@ -5487,7 +5495,7 @@ end
         @test class_of(SolenoidSpec(L=2.0, ks=4.0)).regime != class_of(SolenoidSpec(L=2.0, ks=0.35)).regime
         @test class_of(ThinCrabCavitySpec(; frequency=1.0e8, strengthX=ntuple(_ -> 1.0, 9))).regime !=
               class_of(ThinCrabCavitySpec(; frequency=1.0e8, strengthX=(1.0, 0.5))).regime
-        beyond = (MarkerSpec(y_pitch=0.1), LorentzBoostSpec(0.1), RevLorentzBoostSpec(0.1), SBendSpec(L=1.1, angle=0.198, e1=0.7, e2=0.7),
+        beyond = (CrabDispersionSpec(zeta1=0.0, y_pitch=0.1), LorentzBoostSpec(0.1), RevLorentzBoostSpec(0.1), SBendSpec(L=1.1, angle=0.198, e1=0.7, e2=0.7),
                   SBendSpec(L=1.0, h=3.5, b0=3.5), SBendSpec(L=1.0, h=2.5, b0=2.5, e1=0.05), PatchSpec(angle_x=0.5), PatchSpec(dz=2.0),
                   XYCouplingSpec(r1=0.9), SolenoidSpec(L=2.0, ks=4.0), ThinCrabCavitySpec(; frequency=1.0e8, strengthX=ntuple(_ -> 1.0, 9)),
                   ThinCrabCavitySpec(; frequency=1.0e8, strengthX=(150.0,)))
@@ -6454,6 +6462,105 @@ end
             @test all(isequal(g[2], only(Array(a))) for (g, a) in zip(got, coordinate_arrays(alone)))
         end
     end
+end
+@testset "A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)" begin
+    # The owner's answer 4 at the simplification batch's second session (2026-12-11; docs/HANDOFF.md section 8):
+    # the untouched check red only on misaligned markers, the round trip of the two frame changes. On the base
+    # (7931719; history/simplification_batch_s2_2026_12_11_evidence/U5/out/u5_misaligned_marker_base.out) x_offset
+    # = 1 cm moved x on 1867 of 2000 particles in Float64 and 1847 in Float32, a 1 mrad x pitch px on 1920 and 1917,
+    # every case below some. `_misaligned_identity` (src/elements/misalignment.jl) now compiles them to the marker.
+    O = Octopus
+    probe(T) = (T[0.0, -0.0, 1.0e-3, -2.5e-4, T(Inf), NaN, 0.0, nextfloat(zero(T))],
+                T[-0.0, 0.0, 2.0e-4, 1.2, -1.0e-4, 1.0e-5, -T(Inf), 0.0],
+                T[1.0e-3, -0.0, -5.0e-4, 0.0, 1.0e-4, 0.0, NaN, -0.0],
+                T[0.0, 0.0, 1.0e-4, 0.0, -2.0e-5, NaN, 0.0, 0.0],
+                T[2.0e-3, -0.0, -1.0e-3, 0.0, 5.0e-3, 0.0, 0.0, -1.0e-3],
+                T[1.0e-3, 0.0, -5.0e-4, 0.0, 0.0, -0.0, 0.0, 1.0e-4])
+    function random_cols(T, n)
+        rng = Xoshiro(20261211)
+        return Tuple(T[s * randn(rng) for _ in 1:n] for s in (1.0e-3, 1.0e-4, 1.0e-3, 1.0e-4, 1.0e-2, 1.0e-3))
+    end
+    bitwise(a, b) = length(a) == length(b) && all(a[i] === b[i] for i in eachindex(a))
+    cases = (("x_offset 1 cm", (; x_offset=1.0e-2)), ("x_offset 0.1 mm", (; x_offset=1.0e-4)),
+             ("x_pitch 1 mrad", (; x_pitch=1.0e-3)), ("y_pitch 1 mrad", (; y_pitch=1.0e-3)),
+             ("z_offset 1 mm", (; z_offset=1.0e-3)), ("roll 1.5", (; tilt=1.5)),
+             ("all six, bmad", (; x_offset=1.0e-2, y_offset=-3.0e-3, z_offset=2.0e-3, x_pitch=1.0e-3, y_pitch=-2.0e-3, tilt=0.3)),
+             ("all six, madx", (; x_offset=1.0e-2, y_offset=-3.0e-3, z_offset=2.0e-3, x_pitch=1.0e-3, y_pitch=-2.0e-3, tilt=0.3,
+                                misalign_convention=:madx)))
+    backends = CUDA_TESTS_ACTIVE ? (CPUThreadsExecutionPolicy(), CUDAExecutionPolicy()) : (CPUThreadsExecutionPolicy(),)
+    CUDA_TESTS_ACTIVE || @test_skip "CUDA inactive: the device half of the misaligned identity is not exercised"
+    # (a) every coordinate of every particle comes back bit for bit, the direct call and a task on each backend;
+    #     a particle with no real ps (px = 1.2), which the frame change's guard killed, passes as an aligned marker
+    #     lets it pass, and a signed zero keeps its sign.
+    for T in (Float64, Float32), (label, kw) in cases, policy in backends
+        spec = MarkerSpec{T}(; kw...)
+        op = compile_runtime(spec)
+        cols = (random_cols(T, 2000)..., )
+        cols = Tuple(vcat(c, p) for (c, p) in zip(cols, probe(T)))
+        on(c) = policy isa CUDAExecutionPolicy ? Phase6DRep((O.CUDA.CuArray(a) for a in c)...) : Phase6DRep((copy(a) for a in c)...)
+        rep = on(cols)
+        track!(rep, op, 2; policy=policy)
+        policy isa CUDAExecutionPolicy && O.CUDA.synchronize()
+        got = Tuple(Array(a) for a in coordinate_arrays(rep))
+        moved = [count(i -> got[k][i] !== cols[k][i], eachindex(cols[k])) for k in 1:6]
+        direct = [op((cols[k][i] for k in 1:6)...) === Tuple(cols[k][i] for k in 1:6) for i in eachindex(cols[1])]
+        @testset let precision = T, case = label, backend = nameof(typeof(policy)), compiled = nameof(typeof(op)), moved = moved
+            @test op isa O.Marker{Symplectic6DMap,T}
+            @test all(iszero, moved)
+            @test all(direct)
+        end
+    end
+    # (b) the predicate is the op's declaration (`_tracks_as_identity`), never a list of kinds: every declaring
+    #     runtime type is a registered kind's runtime with no length and no curvature in its schema, and its
+    #     registry example is the identity on the probe; the BigFloat and dual forms take the same route.
+    kinds = sort!(collect(keys(O.ELEMENT_META_BY_KIND)))
+    fallback = which(O._tracks_as_identity, Tuple{Any})
+    declaring = [S for S in O._concrete_octopus_subtypes(O.AbstractTrackOp) if which(O._tracks_as_identity, Tuple{S}) !== fallback]
+    runtime_of(k) = (rt = O.ELEMENT_META_BY_KIND[k].runtime_type; rt isa Type ? rt : Union{})   # :line has none
+    declared_kinds = [k for k in kinds if any(S -> runtime_of(k) !== Union{} && runtime_of(k) <: S, declaring)]
+    @testset let declaring = declaring, declared_kinds = declared_kinds
+        @test !isempty(declaring) && length(declared_kinds) >= length(declaring)
+        @test all(S -> any(k -> runtime_of(k) !== Union{} && runtime_of(k) <: S, kinds), declaring)
+        for k in declared_kinds
+            params = keys(O.ELEMENT_META_BY_KIND[k].parameters)
+            op = compile_runtime(example_spec(ElementSpec{k}))
+            p = probe(Float64)
+            @test !(:L in params) && !(:h in params)
+            @test O._tracks_as_identity(op) && all(op((p[c][i] for c in 1:6)...) === Tuple(p[c][i] for c in 1:6) for i in eachindex(p[1]))
+        end
+    end
+    @test compile_runtime(MarkerSpec(x_offset=big"1e-2", x_pitch=big"1e-3")) isa O.Marker{Symplectic6DMap,BigFloat}
+    let d = ForwardDiff.Dual(1.0e-2, 1.0), op = compile_runtime(MarkerSpec(x_offset=d))
+        @test op isa O.Marker && O._required_beam_eltype(op) === typeof(d)          # a dual beam is still required
+        @test ForwardDiff.derivative(u -> compile_runtime(MarkerSpec(x_offset=u))(1.0e-3, 0.0, 0.0, 0.0, 0.0, 0.0)[1], 1.0e-2) == 0.0
+    end
+    # (c) what stays wrapped: a girder (a `CompositeLine` declares nothing, even of markers), a kind with a field
+    #     or a length at zero, and the design roll (not a misalignment: its own wrap, `RefTilted`, kept)
+    @test compile_runtime(BeamLine("U5G", MarkerSpec(), MarkerSpec(); x_offset=1.0e-2)) isa O.MisalignedElement{<:O.CompositeLine}
+    @test compile_runtime(DriftSpec(L=0.0, x_offset=1.0e-2)) isa O.MisalignedElement
+    @test compile_runtime(ThinMultipoleSpec(knl=(0.0,), x_offset=1.0e-2)) isa O.MisalignedElement
+    @test compile_runtime(MarkerSpec(x_offset=1.0e-2, ref_tilt=0.01)) isa O.RefTilted{<:O.Marker}
+    # (d) the parameters stay on the spec and in every record: the TOML snapshot, the knob wiring (a knob on the
+    #     offset recompiles at its epoch, to the same identity), the convention still judged by name
+    m = MarkerSpec(x_offset=1.0e-2, y_pitch=1.0e-3, name="U5M")
+    lat = Lattice(BeamLine("U5L", m))
+    back = getfield(only(line_entries(parse_machine(machine_toml(Machine(lat)))[:U5L].line)), :spec)
+    @test getparam(back, :x_offset) == 1.0e-2 && getparam(back, :y_pitch) == 1.0e-3
+    @test compile_runtime(m) isa O.Marker && getparam(m, :x_offset) == 1.0e-2
+    @knob u5mis.dx = 1.0e-2
+    km = MarkerSpec(x_offset=@knob_expr(u5mis.dx))
+    @test O._has_knob_parameters(km) && compile_runtime(km) isa O.Marker
+    set_knob!("u5mis.dx", 0.0)
+    @test compile_runtime(km) isa O.Marker
+    set_knob!("u5mis.dx", 1.0e-2)
+    let bad = MarkerSpec(x_offset=1.0e-2)
+        set_param!(bad, :misalign_convention, :middle)
+        @test_throws ArgumentError compile_runtime(bad)
+    end
+    # (e) the linear map (`one_turn_matrix`) through a misaligned marker is the aligned line's, bit for bit
+    line(mk) = (compile_runtime(QuadrupoleSpec(L=0.4, k1=0.5)), compile_runtime(mk), compile_runtime(DriftSpec(L=1.0)))
+    @test one_turn_matrix(line(MarkerSpec(x_offset=1.0e-2, x_pitch=1.0e-3, tilt=0.3))).matrix ==
+          one_turn_matrix(line(MarkerSpec())).matrix
 end
 @testset "Pole faces, the boosts' h and the chromatic drift are near their 256-bit results (plan step 8's rewrites)" begin
     # Plan step 8, the row "Rounding-class kernel rewrites: the small-quantity forms" (plan step 6's unit JC,

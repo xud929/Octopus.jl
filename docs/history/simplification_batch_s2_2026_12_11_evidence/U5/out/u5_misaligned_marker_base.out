@@ -1,0 +1,20 @@
+# numactl --cpunodebind=1 --membind=1 jl-U5 --project=. --threads=4 docs/history/simplification_batch_s2_2026_12_11_evidence/U5/probes/u5_misaligned_marker.jl   (tree 7931719, the base)
+Precompiling packages...
+  33462.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+marker at x_offset 1 cm Float64 cpu          op=MisalignedElement moved(x,px,y,py,z,pz)=[1867, 0, 0, 0, 0, 0] worst_ulps=5730.0
+marker x_offset 1e-4 Float64 cpu             op=MisalignedElement moved(x,px,y,py,z,pz)=[225, 0, 0, 0, 0, 0] worst_ulps=414.0
+marker x_pitch 1e-3 Float64 cpu              op=MisalignedElement moved(x,px,y,py,z,pz)=[682, 1920, 0, 0, 0, 0] worst_ulps=97411.0
+marker y_pitch 1e-3 Float64 cpu              op=MisalignedElement moved(x,px,y,py,z,pz)=[0, 0, 687, 1940, 1, 0] worst_ulps=9298.0
+marker z_offset 1e-3 Float64 cpu             op=MisalignedElement moved(x,px,y,py,z,pz)=[2, 0, 2, 0, 294, 0] worst_ulps=57.0
+marker tilt 1.5 Float64 cpu                  op=MisalignedElement moved(x,px,y,py,z,pz)=[768, 793, 784, 787, 0, 0] worst_ulps=695.0
+marker all six, madx Float64 cpu             op=MisalignedElement moved(x,px,y,py,z,pz)=[1924, 1947, 1817, 1967, 833, 0] worst_ulps=90202.0
+marker all six, bmad Float64 cpu             op=MisalignedElement moved(x,px,y,py,z,pz)=[1910, 1966, 1847, 1978, 806, 0] worst_ulps=42246.0
+marker at x_offset 1 cm Float32 cpu          op=MisalignedElement moved(x,px,y,py,z,pz)=[1847, 0, 0, 0, 0, 0] worst_ulps=32299.0
+marker x_offset 1e-4 Float32 cpu             op=MisalignedElement moved(x,px,y,py,z,pz)=[210, 0, 0, 0, 0, 0] worst_ulps=469.0
+marker x_pitch 1e-3 Float32 cpu              op=MisalignedElement moved(x,px,y,py,z,pz)=[1199, 1917, 0, 0, 3, 0] worst_ulps=18567.0
+marker y_pitch 1e-3 Float32 cpu              op=MisalignedElement moved(x,px,y,py,z,pz)=[0, 0, 1164, 1922, 1, 0] worst_ulps=35615.0
+marker z_offset 1e-3 Float32 cpu             op=MisalignedElement moved(x,px,y,py,z,pz)=[2, 0, 1, 0, 234, 0] worst_ulps=55.0
+marker tilt 1.5 Float32 cpu                  op=MisalignedElement moved(x,px,y,py,z,pz)=[818, 798, 814, 809, 0, 0] worst_ulps=555.0
+marker all six, madx Float32 cpu             op=MisalignedElement moved(x,px,y,py,z,pz)=[1906, 1967, 1842, 1956, 827, 0] worst_ulps=91347.0
+marker all six, bmad Float32 cpu             op=MisalignedElement moved(x,px,y,py,z,pz)=[1945, 1954, 1905, 1992, 851, 0] worst_ulps=46271.0
