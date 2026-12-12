@@ -16,7 +16,7 @@ Unit U1b was not on `main` when this pass ran; its review is the section "U1b" a
 
 | id | severity | one line | unit |
 |---|---|---|---|
-| RV-1 | Major | Both rounding suite files are red on `main`: the declarations' tripwire asserts 12 parsed declarations, the tree has 11 since U3 removed the device class; `rounding_float64.jl` then skips its last three testsets (the reader's red witnesses, its constants and scale hook, the coverage tripwire) | U3 / U1a |
+| RV-1 | Major | Both rounding suite files are red on `283465a` (fixed by `f57d577` since): the declarations' tripwire asserts 12 parsed declarations, the tree has 11 since U3 removed the device class; `rounding_float64.jl` then skips its last three testsets (the reader's red witnesses, its constants and scale hook, the coverage tripwire); the same stop hid 81 units of `elements_tracking.jl` from U5 to U1b, 82 of 83 green extracted | U3 / U1a / U5 |
 | RV-2 | Major | The 256-bit reference's verification cannot see a data path narrowed in code: a reference whose BigFloat w(z) goes through the arm's Float64 function verifies, and X then reads a 53,600-ulp defect of the arm as 6.78 ulps | U2 / U1a |
 | RV-3 | Major | The near-round declaration's exact bound, 8192, is 8 times the census's rule on this tree (worst 145.6 ulps at N = 2000 -> 1024), its evidence the removed device algorithm; its witness reads 1.03 of the bound; the skew body's Float32 bound is 2 times the rule after U5 | U1a / U3 / U5 |
 | RV-4 | Minor | Seven of the eleven declarations hold inside instances that read A (5.8 to 64 ulps against bounds of 2048 to 65536): a guard broader than its B hides a future B there up to 97 to 11,400 times the reading | U1a |
@@ -65,6 +65,18 @@ N = 2000 on both arms; the declarations' witnesses beyond C_A(P) max(envX, 1).
   three testsets the Float64 file skipped pass when run extracted on this tree (`test/run_extracted_testsets.jl`, `out/extracted_skipped_testsets.out`: 31, 21 and 1 passes, the hook's
   receipts `:elementwise` at one worker and at four, 4 exits each; R1-1 x 607 ulps red in the turn-end scale; case L
   at 16 cells x 487 red in it), so nothing else is red behind the count, within the extracted runner's limits.
+- The same pattern in `elements_tracking.jl` on `283465a` (`out/suite_elements_tracking.excerpt.out`): the file fails
+  at the old measurement-point testset (line 5201; the four asserts U5's report announced, "every regime has a measured
+  row" and "every regime edge has a measured row on each side", the pitch edges' rows now bare markers) after 27.0 min,
+  and the driver reports "testset units expected: 156; exactly-once violations: 81": since U5 landed (`98fb46f`),
+  every later unit of the file had stopped running on `main`, among them U5's own two testsets, U6's and U7's warning
+  testsets, UF's twins, the 256-bit pins of plan steps 8, 9b and 9d. Run extracted on this tree (the 83 titles after
+  line 5201, `probes/run_unrun_extracted.sh`, ForwardDiff stacked from a scratch environment;
+  `out/elements_tracking_unrun_extracted.out`): 82 pass, the 83rd errors for the extracted runner's known limit (a
+  file-level `TRANSITION_NODES` it does not carry), so nothing was hiding there. U1b removed that testset; its report
+  reads `elements_tracking.jl` ok, 131 units, on its tree.
+- Fixed on `main` after this pass began: the coordinator's `f57d577` makes the floor `!isempty(regimes)` (U1b found the
+  same red independently and reported it).
 - Direction: derive the floor from the witness table (the two `setdiff` checks beside it already hold the parser and
   the table equal; a floor of `length(ROUNDING_DECLARATION_WITNESSES)` or `!isempty` keeps the parser's non-vacuity
   without a hand count); read both rounding files whole on the integrated tree before the session's gate, and record a

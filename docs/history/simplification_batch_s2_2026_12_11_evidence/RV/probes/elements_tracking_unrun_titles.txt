@@ -1,0 +1,83 @@
+A measured line's key holds no concrete tuple of more than 32 members, so the keys of two precisions compare in linear time
+A raw spec with only its required keys compiles with the schema's declared defaults (F-93)
+The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94)
+Dispersion parameters state the canonical convention, the coupling mode declares every value the runtime accepts, the cavity's L meta names the slip's owner (F-97, F-98, F-99)
+The thin kinds refuse a key their shared runtime reads but they do not declare (F-92)
+The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96)
+Linear6DSpec refuses the matrix and the optics form together, and the raw optics form reads its declared and partner defaults (F-165)
+The curved solenoid's gauge function and its derivative are one consistent pair (F-166)
+An unphysical particle dies instead of aborting the run, and a curved drift refuses a quarter turn per step (F-163, F-167)
+An unphysical particle dies in the bend's and the wedge's direct forms instead of aborting the run, on both backends
+A misaligned element's frame change kills an unphysical particle instead of aborting the run, on both backends
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5)
+Pole faces, the boosts' h and the chromatic drift are near their 256-bit results (plan step 8's rewrites)
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK)
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK)
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK)
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2)
+The drift-kick body under the Forest-Ruth integrator is classed by its kick's content and its turn per step (plan step 9b fix unit FXR, R2-1 and R2-5)
+The drift-kick body has a measured regime at integrator order 2, and no drift-kick class covers a beam whose on-axis particle is lost or leaves the survival edge (plan step 9d fix unit FX1, R2-1 and R2-4)
+A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1)
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, its survivors do not (simplification batch unit U6)
+An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6)
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)
+A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD)
+A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2)
+A bend with a stored design tracks on the device within its cross-backend rounding class (plan step 9d unit SD)
+A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8)
+The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF)
+The bend's design excess is cancellation-free at b0 = 2h as well (F-161)
+A weak bend's z is near its 256-bit result: the path-length excess from the in-plane chord (plan step 9b unit WB)
+bend_fringe is PTC's BEND_FRINGE, on by default for the bend kind and off on the straight kinds; the pole-face geometry follows its parameters (F-160)
+bend_fringe_model selects SAD's hard-edge dipole fringe: refused by name, inert without bend_fringe, its map against an independent reference and BBSCL, symplectic (plan step 7 (c))
+bend_fringe_model = :sad carries SAD's soft edge with F_B = 12 FINT HGAP: one extent rule, selected at compile, its map against its generator and BBSCL, symplectic, the reference unmoved (plan step 8)
+The conventions note's SAD cubic carries the code's 1/(1+delta) (F-164)
+Thin elements, markers and RBEND
+Lattice-magnet body schemas are complete (U9-2)
+Curved magnets against straight magnets and coordinate changes
+PTC coverage cannot narrow silently
+PTC rows cannot be lost silently: one dropped row, one malformed row (F-115)
+The luminosity tree reduction's power-of-two guard is enforced
+Element parameters carry their own number type
+RF cavity closes the longitudinal plane
+RF velocity slip closes the full slip factor (F16)
+Accelerating cavity changes the reference exactly (Scope B)
+Reference particle: the cavities take the reference in place of beta0 and gamma0
+Cavity chain composition, single-pass refusal, harmon resolution
+Longitudinal conventions convert exactly
+linear-map friendly constructors promote their element type
+Loss accounting reports itself
+Curved frame x transverse field: every routing is a gradient
+Curved frame x transverse field: every routing is a gradient
+Straight solenoids differentiate, and curved=false means straight
+A dual alignment parameter on a line differentiates like the element's (fix batch 3, F-126)
+The Linear6D symplecticity validator accepts every numeric type it advertises
+The near-round Gauss-Legendre reference has not drifted from its twin
+The elliptical strong-beam kick differentiates
+Wrapped stochastic elements keep their context, shared streams warn, unbound apertures cannot corrupt
+A task re-run on the other backend reallocates its loss record
+PTC consistency
+Lattice cells track and stay symplectic
+Lattice cells track and stay symplectic
+Phase-space and element boundary validation
+The non-finite reporter does not assert what its own scan disproved
+Aperture kills what is outside and nothing else
+An aperture that kills nothing changes nothing
+Aperture loss record, counter and output
+Aperture reconciliation exposes unattributed deaths
+The straight drift's radicand is the source's fusion on both backends (fix batch 3b)
+Curvature is resolved before tracking, not inside the kernel
+Exact solenoid map
+Solenoid with superimposed multipoles
+Solenoid in a curved frame
+TrackingTask owns the loss record
+A Float32 beam with an artifact reuses its loss record across execute! calls
+Finite-difference 6D symplecticity validation
+Weak-strong luminosity is thread-count invariant
+CPU weak-strong strong-beam tracking allocation does not scale with the particle count
+The measured-line table is built outside every frame, whatever frame its first reader is in (plan step 7, the review's lead R1-9)
+Example measurement points: a moved registry example keeps its measured point, of its kind and differing from the example (plan step 8, the owner's answer 14)
+Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3)
+The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3)

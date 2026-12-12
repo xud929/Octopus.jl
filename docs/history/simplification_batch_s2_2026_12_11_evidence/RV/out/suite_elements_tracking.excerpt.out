@@ -1,0 +1,91 @@
+# excerpt of the only=elements_tracking run (full log in the result directory, RV/suite_elements_tracking.log, 182 kB): its header, the driver's progress lines, the four failures with context (the worker's log), and the summary
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking"], julia_args=["--threads=4"])'
+# tree: 9c09dc9af255aeaf76382e032dc2d92f89807d9f (working tree changes outside RV/: 0 paths)
+# start: 2026-12-12T04:30:43-05:00
+# GPU before: 2589186, julia;2594558, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2594683, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2602071, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 2607029)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2607033)
+PARALLEL GATE [5.0 min]: core.jl ended: ok (exit 0) after 5.0 min
+PARALLEL GATE [10.1 min]: running elements_tracking.jl for 10.1 min, in "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form"
+PARALLEL GATE [20.1 min]: running elements_tracking.jl for 20.1 min, in "Cross-backend rounding classes declared per kind and checked by measurement, and the marker completes the one precision rule"
+PARALLEL GATE [27.0 min]: elements_tracking.jl ended: failed (exit 1) after 27.0 min
+every regime has a measured row (derived from the source): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/suite/elements_tracking.jl:5512
+  Expression: isempty(regimes_without_a_row)
+   Evaluated: isempty(["a misalignment with a longitudinal offset and no pitch or roll", "a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime"])
+     Context: regimes_without_a_row = ["a misalignment with a longitudinal offset and no pitch or roll", "a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime"]
+
+Stacktrace:
+ [1] top-level scope
+--
+every regime edge has a measured row on each side (derived from the source): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/suite/elements_tracking.jl:5605
+  Expression: isempty(intersect(inside_regimes, outside_regimes))
+   Evaluated: isempty(["a marker: the identity"])
+     Context: edge = _ROUNDING_EDGE_PITCH
+              inside_regimes = ["a marker: the identity"]
+              outside_regimes = ["a marker: the identity"]
+
+--
+every regime edge has a measured row on each side (derived from the source): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/suite/elements_tracking.jl:5605
+  Expression: isempty(intersect(inside_regimes, outside_regimes))
+   Evaluated: isempty(["a marker: the identity"])
+     Context: edge = _ROUNDING_EDGE_PITCH_MAX
+              inside_regimes = ["a marker: the identity"]
+              outside_regimes = ["a marker: the identity"]
+
+--
+every regime edge has a measured row on each side (derived from the source): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/suite/elements_tracking.jl:5610
+  Expression: isempty(ranges_without_an_edge_row)
+   Evaluated: isempty(["a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad"])
+     Context: ranges_without_an_edge_row = ["a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad"]
+
+Stacktrace:
+ [1] top-level scope
+┌ Info: PARALLEL GATE: a worker did not end cleanly
+│   file = "elements_tracking.jl"
+│   verdict = :failed
+│   exitcode = 1
+│   termsignal = 0
+│   stopped = false
+│   stop_reason = ""
+│   left_processes = false
+│   failed_in = "Cross-backend rounding classes state their measurement point, and the regime guards read the instance"
+│   ended_inside = ""
+│   log = "/tmp/claude-octopus-sb2/RV/tmp/octopus_parallel_gate_xoqTTZ/01_elements_tracking/log.txt"
+└   run_dir = "/tmp/claude-octopus-sb2/RV/tmp/octopus_parallel_gate_xoqTTZ"
+┌ Info: PARALLEL GATE: testset units not reported exactly once
+│   n = 81
+│   first_fifty =
+│    50-element Vector{String}:
+│     "not run: elements_tracking.jl" ⋯ 30 bytes ⋯ "carry their own number type\""
+│     "not run: elements_tracking.jl" ⋯ 23 bytes ⋯ "oses the longitudinal plane\""
+│     ⋮
+└     "not run: elements_tracking.j" ⋯ 94 bytes ⋯ "g the run, on both backends\""
+ERROR: LoadError: Some tests did not pass: 8 passed, 2 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/runtests.jl:449
+===== end of worker log: elements_tracking.jl =====
+
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 27.0 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.0 min    25     0     0      398       0        0       0
+  elements_tracking.jl        failed     27.0 min    49     0     1     7385       4        0       0
+      failed in: Cross-backend rounding classes state their measurement point, and the regime guards read the instance
+  testset units expected: 156; exactly-once violations: 81
+  run directory KEPT for diagnosis: /tmp/claude-octopus-sb2/RV/tmp/octopus_parallel_gate_xoqTTZ
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/runtests.jl:455
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+     Context: file = elements_tracking.jl
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/runtests.jl:451
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/runtests.jl:452 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/test/runtests.jl:455 [inlined]
+# GPU after: 2629375, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# end: 2026-12-12T04:58:31-05:00 exit 1 wall 27 min 48 s
