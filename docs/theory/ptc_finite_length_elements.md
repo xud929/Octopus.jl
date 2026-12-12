@@ -264,5 +264,6 @@ This model excludes cavity fringe fields, Bessel radial corrections,
 radiation, modulation and reference-energy changes. An importer must reject
 requests for these effects or report an explicitly selected inert value;
 it must not silently accept an active unsupported field. CPU checks cannot
-certify CUDA execution: the declared cross-backend rounding bounds still
-require an active-device run when no GPU is available locally.
+certify CUDA execution: the rounding reader's CPU-against-CUDA rule (G,
+`../design/rounding_policy.md`) still requires an active-device run when no
+GPU is available locally.

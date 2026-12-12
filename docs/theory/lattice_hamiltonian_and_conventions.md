@@ -579,8 +579,9 @@ part). The seam with the drift `_body_step` takes at $b_0=0$: $z$'s jump at
 $b_0=10^{-12}$ minus the exact jump went from $3.3\times10^9$ ($h=0$), 171
 ($h=2\times10^{-5}$) and 267 ($h=0.18$, $L=1.1$) ulps of $z$'s scale to 0.95,
 0.97 and 7.7 (Float64). The suite holds the rewrite near exact ("A weak
-bend's z is near its 256-bit result", the class rows at weak angles in
-`_cross_backend_regime_instances`); unit WB's report and the batch record carry
+bend's z is near its 256-bit result", and the weak-angle rows of the rounding
+reader's instance set `_rounding_instances`, judged against their 256-bit
+results by X); unit WB's report and the batch record carry
 the element-level and CPU-against-CUDA numbers.
 
 **The design orbit is formed at compile** (plan step 9d, unit SD). Every
@@ -1025,9 +1026,10 @@ without $K_0$ turns $p_x$ by $\sin\alpha$ for real. Those keep their kernels bit
 for bit (`validation/lattice_magnet_fingerprint.jl`: every case but the
 drift-kick bends and the fused line that holds one).
 
-The cross-backend class is a regime of its own at each integrator order
-(`_DK_ORDER4_BOUND` under the Forest-Ruth integrator, `_DK_ORDER2_BOUND` at
-order 2 since plan step 9d fix unit FX1), measured where the kick is the dipole
+The cross-backend class was a regime of its own at each integrator order
+until the rounding simplification batch (its own bound under the Forest-Ruth
+integrator, and at order 2 since plan step 9d fix unit FX1; as judged since,
+below), measured where the kick is the dipole
 and a normal gradient, $q \le 0.25$ rad per step, $|g|\,\mathrm{hstep}^2 \le 1$
 and the frame turns at most 1.2 rad per pass under Forest-Ruth and 1 rad at
 order 2, UNMEASURED beyond; above $q \approx 0.25$ the point's beam dies within
@@ -1072,13 +1074,14 @@ beam, a small cloud around it: on FX1's grids ($K_0/h$ from 0.5 to 1.5, angle
 order) 921 order-2 and 1130 order-4 drift-kick instances lost their beam within
 three turns, 921 and 667 of them under a measured class, and every one had lost
 that particle or carried it to $\max(|p_x|, |hx|) \ge 0.53$, while every living
-instance kept it finite; the classes are UNMEASURED once it passes 0.4
-(`_ROUNDING_EDGE_DK_DESIGN_DEPARTURE`, read by tracking that particle through the
-magnet for the class's turns, `_dk_design_departure`). And a kick dipole off the
+instance kept it finite; the classes were UNMEASURED once it passed 0.4
+(an edge read by tracking that particle through the magnet for the class's
+turns; since the rounding simplification batch the survival check
+`_lattice_survives`, below). And a kick dipole off the
 frame's curvature with a gradient moves the beam's centre through the gradient:
 CPU against CUDA up to 38432 / 35840 ulps of scale at $K_0 = h/2$ under
-Forest-Ruth on living beams, 27520 / 29952 at order 2, so the regimes hold
-$|h - K_0| \le 0.001\,|h|$ (`_ROUNDING_EDGE_DK_DIPOLE_MISMATCH`), within which they
+Forest-Ruth on living beams, 27520 / 29952 at order 2, so the regimes held
+$|h - K_0| \le 0.001\,|h|$ (an edge of those classes), within which they
 read as at $K_0 = h$. (The `:exact` twins off the curvature read 2048 to 6720 and
 the plain body just outside the window up to 4665 with beams that die: the curved
 body's 128 is no measurement there either, a finding for that class.) With the
@@ -1112,6 +1115,27 @@ the pure dipoles read up to 166 / 178 under Forest-Ruth (angle 1, `nst` 8; at
 1.2 rad per pass 58 / 54 and 88 / 106 in $z$) and 272 at order 2 (angle 1,
 `nst` 2), so they keep the regime's bound, and a normal gradient takes it at any
 strength.
+
+*As judged since the rounding simplification batch* (2026-12-12;
+`../design/rounding_simplification.md`, sections 4 and 6). The classes, bounds
+and edges of the two paragraphs above are plan step 9d's record: the batch
+removed them with every per-kind cross-backend class. A drift-kick body is
+judged as any instance by the rounding reader (`_rounding_read`): G, CPU against
+CUDA within $32\max(\mathrm{env}_T, 1)$, and X, each arm within
+$C_A(P)\max(\mathrm{env}_X, 1)$ of its 256-bit result,
+$C_A(P) = \max(64, 16\sqrt{P})$ for $P$ element passes, every distance in ulps
+of the element-boundary scale; each row of the instance set runs for the turns
+its lattice magnets survive (`_lattice_survives`: five probes, the on-axis
+particle and four at the beam's amplitudes, through the magnet for the turns,
+their largest $|p_x|$, $|p_y|$, $|hx|$, $|hy|$ at most 0.25 and none lost, a
+field-free curved frame exempt), which replaced the design-departure edge. Two causes stay declared B's
+(`DeclaredClass` beside the kernel, `src/elements/lattice_magnets.jl`, each with
+its open `docs/todo.md` row): a kick carrying more than the dipole and a normal
+gradient (a skew gradient, a sextupole), 2048 ulps from exact in both
+precisions, and a curved body with kicks of 32 or more body steps, 4096 / 8192
+from exact (Float64 / Float32) and 4096 CPU against CUDA in Float32, each bound
+the census's worst times four
+(`../history/simplification_batch_s2_2026_12_11_evidence/U1a/out/census_bounds.out`).
 
 ## 6. Fringe fields, as PTC implements them
 
@@ -1649,20 +1673,21 @@ two faces cost 1.92 ns exact and 0.45 ns SAD (BBSCL's whole bend: 2.49 ns,
 `docs/history/bbscl_comparison_2026_11_22.md` section 9.2).
 
 **Numerics.** The $y$ polynomial's literals are integers, so a Float32 magnet
-computes in Float32 (no Float64 promotion on the device). The face's
-cross-backend rounding class is the lattice magnets' (the regime guards read
-the body and the face angles, not the fringe model); its rows in
-`_cross_backend_regime_instances()` carry the measurement. The soft edge's
+computes in Float32 (no Float64 promotion on the device). The face is
+judged as the lattice magnets are (the rounding reader's G and X on its rows of
+the instance set `_rounding_instances`; the lattice magnets' declared classes
+read the body and the face angles, not the fringe model). The soft edge's
 literals are integers too (with `sin` of the face angle in the face's own
-type). Its rows sit in the same classes, measured CPU against CUDA at the
-measurement point in both precisions (2026-12-08, RTX 4500 Ada): worst ulps of
+type). Its rows sat in the same per-kind classes until the rounding simplification
+batch, measured CPU against CUDA at the measurement point in both precisions
+(2026-12-08, RTX 4500 Ada): worst ulps of
 scale 6.0 on a bend, 11132.5 on a bend with 0.1 rad faces and every fringe, 4.0
 on a quadrupole with a dipole in Float64 (6.0, 7725.0, 4.0 in Float32), each
 within a factor 1.3 of its `:exact` twin with the same integrals. Its cubic
-grows as $1/F_B$, so the class is claimed only for extents from
-$1.2\times10^{-9}$ m to 1.2 m ($FG$ from $10^{-10}$ to 0.1), two edges
-(`_ROUNDING_EDGE_SAD_SOFT_MIN`, `_MAX`) with a row on each side; outside them
-it is unmeasured. Below the range the point's beam takes vertical kicks of
+grows as $1/F_B$, so the class was claimed only for extents from
+$1.2\times10^{-9}$ m to 1.2 m ($FG$ from $10^{-10}$ to 0.1), two edges with a
+row on each side; the batch removed the edges, and the rows below the smallest
+and beyond the largest extent stay in the instance set, judged by G and X. Below the range the point's beam takes vertical kicks of
 0.07 at $FG=10^{-11}$ and leaves the physical region at $10^{-12}$, in PTC's
 exact map alike (its cubic is the same term).
 

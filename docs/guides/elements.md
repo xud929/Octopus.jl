@@ -119,53 +119,57 @@ docstrings of public objects.
      both ways and runs every kind's `Float32` form on both backends; a new
      kind that departs from the pattern fails there by name
      (`../current_runtime.md` "Current Backends" carries the measurement).
-   - Cross-backend rounding class (fix I, 2026-10-17): declare
-     `_cross_backend_rounding(::MyElement)` beside the struct, built with
-     `_rounding_class(untouched=..., bitwise=..., ulp=..., ulp_bound=...,
-     ulp_bound_float32=..., turns=..., regime=..., why=...)` (`CrossBackendRounding` in
-     `src/track/Track.jl` states the rule). `turns` and `regime` are required:
-     the measurement point, the number of turns and the instance conditions
-     (a string literal, or a ternary of literals) the bound was measured at
-     (plan step 6). A coordinate the kernel never writes is `:untouched`; one written
-     by single IEEE operations or by arithmetic exact under any FMA fusion is
-     `:bitwise`; anything else -- a fused `a b + c`, a transcendental -- is
-     `:ulp`, with a bound in ulps of the coordinate's scale over the beam (the
-     measurement at the stated point times four, rounded up to a power of
-     two, at least 4) and a `why` naming the operations. Read the instance
-     when the arithmetic depends on it (a drift against a quadrupole, zero
-     coefficients, a damping-only radiation element), and give every regime
-     the method can answer a measured instance: the registry example or a row
-     of `_cross_backend_regime_instances()` (src/contracts/Contracts.jl); the
-     suite reads every `regime` from the source and fails on one no row
-     reaches. A regime that states a range ("up to") is guarded on the
-     parameter the kernel itself uses against a `_ROUNDING_EDGE_*` constant
-     beside the method, with table rows at the edge and just beyond it
-     (tagged `edge = (name, :inside)` and `(name, :outside)`), and beyond the
-     last measured range the method returns the class with `measured=false`,
-     which every reader reports NOT JUDGED (plan step 6, unit FX1); only a
-     row tagged `(name, :outside)` may be unmeasured
-     (`_cross_backend_may_be_unmeasured`). The measurement point's beam is
-     the first n particles of `_contract_default_initial_rep` for every n in
-     `_cross_backend_measured_particles()` (the counts the default readers
-     judge at, up to the point's 10000, `_CROSS_BACKEND_POINT_PARTICLES`;
-     the bound is the worst over every count and turn), and the bound is that
-     measurement times four rounded up to a power of two, which the class
-     testset checks per regime. The point also fixes the RNG state (the
-     element contract's default seed and method, `_cross_backend_point_rng()`)
-     and the precision (plan step 7): every row is measured in Float64 and in
-     Float32 (`_cross_backend_regime_instances(Float32)`, the element built in
-     Float32 by `_cross_backend_in_precision`), and the declaration states a
-     bound for each, `ulp_bound` and `ulp_bound_float32`, each its own
-     precision's measurement times four (a declaration without a Float32 bound
-     is NOT JUDGED for a Float32 beam, and the suite fails a measured row
-     without one). There is no default: a
-     type without a method fails the suite's "Cross-backend rounding classes"
-     testset by name; that testset also tracks the registry example and every
-     table row on both backends for its class's turns and fails a declaration
-     the measurement contradicts, and
-     `validation/tracking_backend_consistency.jl` checks its own instance the
-     same way. Where the two disagree, the measurement wins and the
-     declaration changes.
+   - Cross-backend rounding (the rounding policy, `../design/rounding_policy.md`,
+     as the rounding simplification batch landed it, 2026-12-12;
+     `../design/rounding_simplification.md`, sections 1 to 4): a new kind
+     DECLARES NO CLASS. Its class point (`_example_measurement_point`, read
+     off the registry) and, where its point is frozen, its registry example
+     join the rounding reader's instance set `_rounding_instances(T)` by
+     themselves, in Float64 and Float32, and the suite's two rounding files
+     (`test/suite/rounding_float64.jl`, `rounding_float32.jl`) judge every
+     instance with `_rounding_read` (`src/contracts/rounding_reader.jl`), the
+     constants in `src/track/Track.jl`: the CPU arm twice, bitwise (the
+     determinism claim); G, CPU against CUDA within `_ROUNDING_G` x
+     max(envT, 1) = 32 x max(envT, 1) ulps of each coordinate's scale, envT
+     from eight perturbed CPU runs; X, each arm within `_rounding_C_A(P)` x
+     max(envX, 1) of the instance's 256-bit result (C_A(P) = max(64,
+     16 sqrt(P)) for P element specs times turns; envX the same eight
+     members tracked in 256 bits; beyond `_ROUNDING_X_C` = 1024 a coordinate
+     is category C, named and judged by its observables); and the untouched
+     check, a coordinate the exact map returns bitwise must come back
+     bitwise from each arm. Distances are in ulps of the element-boundary
+     scale (the largest |c| of the reference at the input and every element
+     exit up to the turn read). So the kernel needs a 256-bit route: its
+     runtime struct generic in `T`, the instance built through
+     `_cross_backend_in_precision(spec, BigFloat)` (every parameter rounded
+     through the instance's precision, then widened exactly) and run in
+     `BigFloat` on the CPU by `_cross_backend_exact_reference` inside
+     `_with_exact_reference(T)`. A kind that cannot have one declares why:
+     a `_no_exact_route` method on its spec type or runtime op returning the
+     reason (none does today); the suite's route tripwire runs both ways (a
+     build failing with no declared reason is red, a declared reason whose
+     instance builds and tracks is red too).
+     A `_declared_class(op)` method beside the kernel is for a B only: a
+     cancellation X reads red (a formula losing digits on a well-conditioned
+     problem) that is not rewritten yet. It returns a `DeclaredClass(regime,
+     coordinates, cpu_cuda_bound, exact_bound, turns, todo_rows, why)`
+     (`src/track/Track.jl` states the rule): on the coordinates it bounds, an
+     exact bound and a CPU-against-CUDA bound per precision (`nothing` where X,
+     resp. G, judges), each the measured worst at every turn count up to
+     `turns` times four rounded up to a power of two, its guard reading the
+     kernel's own quantity; `todo_rows` the titles of the OPEN `docs/todo.md`
+     rows that carry the rewrite (a declaration cannot outlive its row). Its
+     tripwires (the suite's rounding files): every `DeclaredClass("...")`
+     regime literal under `src/` has a witness entry in
+     `ROUNDING_DECLARATION_WITNESSES` (`test/suite/common.jl`), an inside
+     instance of the set per precision that still reads beyond
+     C_A(P) max(envX, 1) (a declaration no longer needed is red) and an
+     outside instance the declaration does not cover; its rows are open. A
+     line holding a declared member is not judged by X there, and not by G
+     where the member bounds CPU against CUDA; both are named. Where a new
+     kind's parameters reach a regime its class point does not (a branch, a
+     parameter range within a factor 2 of a declared bound), add the instance
+     to `_rounding_instances` (the note's section 2, the row rule).
 7. Confirm `element_help(MyElementSpec)` and `element_help(:my_element)` give a
    useful summary, and run `validate_element_metadata()`.
 8. Add a testset to the suite (`test/suite/`; element testsets sit in

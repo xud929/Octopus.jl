@@ -408,13 +408,13 @@ most of it, as the A/B of section 3.2 named the faces' radicand.
      per-cut, per-kind-pair or per-line class.
   3. Its measurement point: the lines of `_cuda_split_point_lines(T)` (src/contracts/Contracts.jl; the FODO,
      DBA and TBA cells with a sextupole, the stage-0 cycle x 8, case L at 8 cells, the mixed line; keyed by
-     their compiled values as `_measured_lines` keys a measured line), both precisions, at most
+     their compiled values, `_line_key`), both precisions, at most
      `_CUDA_SPLIT_TURNS` = 20 turns, the point's beam (the first `_CUDA_SPLIT_PARTICLES` = 10000 particles of
      `_contract_default_initial_rep`) and RNG (`_cross_backend_point_rng()`). The registry line of the probe
      (measured at 1 and 3 turns only, below the mixed line's maximum) is not in the point: a split of it is
      a diagnostic. At the point a
      reader judges the class; off it the numbers are a diagnostic, NOT JUDGED, as the cross-backend line
-     rule treats an unmeasured line, because a cut's last-bit difference is amplified by the rest of the
+     rule treated an unmeasured line (a rule the rounding simplification batch removed, 2026-12-12), because a cut's last-bit difference is amplified by the rest of the
      line by a factor no member bound predicts ("A bound in ulps of the output's scale does not compose over
      a line"; the mixed line's cut after the quadrupole reads 64 ulps after one turn and 2299 after
      seventeen). The case is narrow in use: a
@@ -422,8 +422,10 @@ most of it, as the A/B of section 3.2 named the faces' radicand.
      `:auto`; only an explicit form on a fitting line, or a comparison of two segmentations, meets it.
   4. It lives beside the cross-backend classes in `src/track/Track.jl`, the pattern the brief names: the
      bounds and the point's constants, `_cuda_split_bound(T)`, `_cuda_split_at_point(elements; turns, beam,
-     rng)` (the conditions of `_cross_backend_judgement`, turns, beam, RNG and precision, plus the line's
-     membership in the point) and `_cuda_split_judgement(agreement; ...)` (bitwise passes anywhere; at the
+     rng)` (the conditions the cross-backend classes' judgement read, turns, beam, RNG and precision, plus
+     the line's membership in the point; since the rounding simplification batch, 2026-12-12, which removed
+     those classes and their judgement, the split's point check is its own, its 10000 particles the bitwise
+     prefix of `_contract_default_initial_rep`: `../design/rounding_simplification.md`, section 4.3) and `_cuda_split_judgement(agreement; ...)` (bitwise passes anywhere; at the
      point judged against the bound; off it NOT JUDGED with the reasons); the validation instrument of section 5 is its measurement and its
      regression check, and a CUDA-lane suite pin runs its cheapest line (the mixed line's moving cut, two
      turns since the merged tree, where the Float32 cut is bitwise at turn 1; both precisions) against the
@@ -433,7 +435,7 @@ most of it, as the A/B of section 3.2 named the faces' radicand.
      patch and pole face (Q5), and `_rot_xz` is being rewritten in this batch by unit KR, after which the
      class is re-measured on the integrated tree before its bounds are written into the source.
   6. CPU against CUDA is unchanged: a split line is judged by the cross-backend classes as its one-kernel
-     run is.
+     run is (since the rounding simplification batch, by the rounding reader's G and X, as any line).
 
 - **D14 The large-tuple row closes with a launch above the old cap.** The closure test is the stage-0
   fixture of 1024 operations (the refusal probe's eight-kind cycle) through `execute!` under `:auto`, Float32
@@ -445,8 +447,8 @@ most of it, as the A/B of section 3.2 named the faces' radicand.
   not table machinery), the CPU-against-CUDA agreement is held to a bound stated in the test itself, the x4
   rule on a measurement at the point's beam, counts and RNG, every turn count to 3: 175 ulps of scale in
   Float64 (px, 3 turns, 10000 particles) and 48.5 in Float32 (x, 2 turns), so 1024 and 256, with its
-  provenance in the test's comment. A measured-line row of `_cross_backend_regime_instances` was built
-  first and dropped: every reader of the table iterates it, and it cost the backend-consistency script's
+  provenance in the test's comment. A measured-line row of the regime table (src/contracts/Contracts.jl's,
+  removed with the cross-backend classes on 2026-12-12) was built first and dropped: every reader of the table iterates it, and it cost the backend-consistency script's
   gate arm about 4.6 minutes (980 s at load 30 against 704 s with the fixture shrunk to eight members, over
   the arm's 900 s kill; 428 s recorded alone in plan step 7) and the CUDA class testset 3.3 minutes (11m54s
   against 8m21s-8m46s). Its first build also exposed the key defect of section 5 (`_line_key`), which stays
@@ -537,7 +539,7 @@ most of it, as the A/B of section 3.2 named the faces' radicand.
   by name before the launch, every segment checked".
 - **Line keys of long lines.** `_line_key` (src/track/Track.jl) keys a tuple of more than 32 members and an
   array's values as a vector of keys: a 1024-member row's Float32 key meeting its Float64 key in one probe
-  slot of `_measured_lines` compiled Base's recursive tuple `isequal` over 1024 members for 279 s (the
+  slot of the measured-line table (removed with the line rule, 2026-12-12) compiled Base's recursive tuple `isequal` over 1024 members for 279 s (the
   table's first build 372 s, every CPU-only class reader paying it; 143 s after the change). The row was
   then dropped (D14); the change stays, pinned by "A measured line's key holds no concrete tuple of more than
   32 members, ..." (test/suite/elements_tracking.jl, red on the old methods).

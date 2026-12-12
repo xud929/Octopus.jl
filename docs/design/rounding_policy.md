@@ -12,6 +12,35 @@
 > *As first written (kept beside the adoption):* Status: proposed (2026-12-08, the rounding-triage session, plan
 > step 8b); the generic bound of section 6 and the `AGENTS.md` wording of section 8 were PROPOSALS for the owner,
 > adopted only on the owner's word at the next interview.
+>
+> *As landed (the rounding simplification batch, 2026-12-11 and 2026-12-12; design and decisions:
+> [`rounding_simplification.md`](rounding_simplification.md), approved 2026-12-11; records under `../history/`).*
+> Section 7's simplification is done; the adopted text above and below is kept as adopted. What changed, and where:
+> - **One reader** applies the policy to every instance: `_rounding_read` (`src/contracts/rounding_reader.jl`), the
+>   constants in one place (`src/track/Track.jl`: `_ROUNDING_G` 32, `_ROUNDING_C_A_FLOOR` 64, `_ROUNDING_C_A_K` 16,
+>   `_ROUNDING_X_C` 1024, `_ROUNDING_MEMBERS` 8). It judges determinism (the CPU arm twice, bitwise), G (CPU
+>   against CUDA within 32 x max(envT, 1)), X (each arm within C_A(P) x max(envX, 1) of the 256-bit result) and the
+>   coordinates the exact map leaves untouched; envelopes lazy.
+> - **C_A became a function of the passes:** C_A(P) = max(64, 16 sqrt(P)) for P element specs times turns (the
+>   adopted 64 its floor, up to 16 passes; k = 16 from the census's grid), and every distance is in ulps of the
+>   **element-boundary scale** (the largest |c| of the reference at the input and every element exit up to the turn
+>   read), not of the turn's own (the note's sections 1 and 5, question 12). Section 5's item 7, the lens
+>   compositions left NOT JUDGED, is judged and passes; its item 9, case L, passes under C_A(P).
+> - **The per-element classes went** (their table, the regime table, the measurement point and the line rule; the
+>   note's section 4.3), except the B items, each a `DeclaredClass` beside its kernel with an exact bound and a
+>   CPU-against-CUDA bound per precision, its open `../todo.md` row and a witness the suite re-reads, and the strong
+>   beam's device algorithm until one Float64-accurate Faddeeva function runs on both backends. The instance set is
+>   `_rounding_instances(T)`, judged by the suite's two rounding files at 400 particles; the element contract judges G
+>   alone on a caller's line (metrics `:rounding_*`); the CPU stays bitwise for refactors and thread counts, and the
+>   fingerprint harness's CUDA arrays are judged by G per tree, no longer bitwise across trees.
+> - **The 256-bit reference** runs wherever a route exists, which is every instance (`_no_exact_route` declares none),
+>   built from the instance's parameters rounded through its precision (the rounding of the literals to Float32 is
+>   reported by the triage, not judged), and verified in 256 bits before it counts.
+> - **Units:** the first session (2026-12-11) UF (the faces' b0 + kn[1]), U0 (the census), U2 (the 256-bit routes),
+>   U6 (the large-step warning's survival criterion); the second (2026-12-12) U1a (the reader, the declarations, the
+>   instance set, the two suite files), U1b (the removal, the contract's G, the backend scripts), U1c (the triage and
+>   the fingerprint on the reader, the documents), U3 (the strong beam's Float64 algorithm), U5 (the pre-existing
+>   items: the Float32 order-4 coefficients, the misaligned markers as the identity), U7 (the warning at order 2).
 
 ## 1. The principle
 

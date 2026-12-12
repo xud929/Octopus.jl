@@ -82,10 +82,19 @@ A cross-backend, cross-precision or kernel-shape difference is judged by the
 rounding policy ([`../design/rounding_policy.md`](../design/rounding_policy.md)):
 against the exact result (a 256-bit evaluation) and the exact map's one-ulp
 envelope, never against the other backend, since two backends that agree can
-share an error. `validation/rounding_triage.jl` sorts an instance into the
-policy's categories; rounding noise (A) is accepted under the generic bound,
-and only a design signal (a cancellation, a lost digit, a difference that does
-not shrink with precision: B, D, F) is worked, each with a `todo.md` row.
+share an error. One reader applies it, `_rounding_read`
+(`src/contracts/rounding_reader.jl`, the constants in `src/track/Track.jl`): the
+CPU arm bitwise against itself; G, CPU against CUDA within 32 x max(envT, 1)
+ulps of scale; X, each arm within C_A(P) x max(envX, 1) of its 256-bit result;
+the coordinates the exact map leaves untouched bitwise. The suite's two
+rounding files (`rounding_float64.jl`, `rounding_float32.jl`) run it on every
+instance of `_rounding_instances(T)`, the element contract judges G alone on a
+caller's line, and `validation/rounding_triage.jl` sorts each instance into the
+policy's categories beside the reader's verdict. Rounding noise (A) passes the
+generic rules; only a design signal (a cancellation, a lost digit, a difference
+that does not shrink with precision: B, D, F) is worked, each with a `todo.md`
+row, and a B not yet rewritten is declared beside its kernel (`DeclaredClass`,
+`guides/elements.md`) for as long as its row stays open.
 
 Four threads are deliberate: `CPUThreadsExecutionPolicy` takes a serial fast
 path with one worker, so a single-threaded run never exercises the concurrent

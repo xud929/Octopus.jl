@@ -342,10 +342,12 @@ Procedures, one per task class, routed from the Task Routing table in
   triage's results (`validation/rounding_triage.jl`); the adopted generic
   bound (CPU against CUDA within 32 x the in-precision envelope, each backend
   within 64 x the exact envelope of the 256-bit result), the later
-  simplification and the declined `AGENTS.md` wording.
+  simplification and the declined `AGENTS.md` wording; an "as landed" note
+  (2026-12-12) on what the simplification batch changed and where.
 - [`rounding_simplification.md`](design/rounding_simplification.md) — the
-  design note of the rounding policy's simplification batch (proposed
-  2026-12-11): one reader for every instance (CPU against CUDA within 32 x
+  design note of the rounding policy's simplification batch (approved
+  2026-12-11, landed by its units on 2026-12-11 and 2026-12-12, named in its
+  status block): one reader for every instance (CPU against CUDA within 32 x
   the in-precision envelope; each arm within max(64, 16 sqrt(P)) x the exact
   envelope of a 256-bit run built from the parameters rounded through the
   precision; the untouched coordinates bitwise), declared classes only for

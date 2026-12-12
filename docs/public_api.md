@@ -1169,14 +1169,23 @@ beam whose element type differs from an element's is refused when the task
 compiles the line, by name, on both backends and in either direction, with the
 remedy naming the kind's typed form; the marker included (`MarkerSpec{Float32}`
 types its placement frames; fix I, 2026-10-17) (`current_runtime.md`, "Current
-Backends", with the 31-kind measurement). The same section states which
-coordinates of each kind agree bitwise between the CPU and CUDA kernels and
-which agree to a stated number of ulps at a stated number of turns, regime
-and beam (`_cross_backend_rounding`, checked by measurement at that point in
-the suite, by `validation/tracking_backend_consistency.jl` and by
-`ElementTrackingBackendConsistencyContract` across two backends, each judging
-the class only at or below its point and reporting it NOT JUDGED above it or
-outside every measured regime).
+Backends", with the 31-kind measurement). The same section states how the
+CPU and CUDA results of a kind are judged (the rounding policy,
+`design/rounding_policy.md`, as the rounding simplification batch landed it,
+2026-12-12): no kind declares a per-kind class; the rounding reader judges the
+suite's instance set (the CPU arm bitwise against itself; G, CPU against CUDA
+within 32 x max(envT, 1) ulps of each coordinate's scale, envT from eight
+perturbed CPU runs; X, each arm within C_A(P) x max(envX, 1) of its 256-bit
+result; the coordinates the exact map leaves untouched bitwise), and a B not yet
+rewritten keeps a declared class with its open `todo.md` row.
+`ElementTrackingBackendConsistencyContract` judges G alone, on the caller's
+line, beam, turns and seed across two backends (no 256-bit build of a caller's
+line), and reports it in its metrics `:rounding_judged`, `:rounding_violations`,
+`:rounding_diagnostic`, `:rounding_note`, `:rounding_summary` and
+`:rounding_turns` (renamed in that batch with no alias; a line holding a member
+whose declared class bounds CPU against CUDA is NOT JUDGED and named there);
+`validation/tracking_backend_consistency.jl` runs it on every instance of the set
+but the `:cpu` rows.
 
 The strong-strong solvers follow the same rule, one numeric type through a
 collision (the owner's rule of 2026-12-07): a solver's type is defined when it

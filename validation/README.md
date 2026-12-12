@@ -46,8 +46,8 @@ fails the testset by name; a run line on a script with no marker fails as
 stale; an `excluded` line is printed, so an exclusion is a decision on record
 (today the two CUPTI profiler wrappers, `profiling/profile_strong_strong_cuda.jl`
 and `profiling/cuda_device_profile.jl`, which need the external profiler and
-read nothing a gate could assert, and `lattice_magnet_fingerprint.jl`, which
-compares two trees run in separate processes and has no single-tree verdict). The testset also fails by name on a derived
+read nothing a gate could assert, and `lattice_magnet_fingerprint.jl`, whose
+bitwise claim compares two trees run in separate processes; its single-tree G and X verdicts are a refactor's check, run beside that comparison). The testset also fails by name on a derived
 script this section does not list, so the table below cannot drift from the
 derivation. The script's own
 switch for insisting on its CUDA leg is `OCTOPUS_REQUIRE_GPU_CONTRACT=1`
@@ -79,7 +79,7 @@ whole arm:
 | `phase_space_reset_consistency.jl` | 17 particles, 4 trials, both precisions, GPU leg required | 103.4 s (2026-10-29 full gate) |
 | `pic_option_consistency.jl` | GPU, 4 turns, 2000 particles, grid 32, 5 slices, tag `cuda_arm_gate` | 90.2 s |
 | `public_configuration_effectiveness.jl` | the contract's own fixtures, GPU leg required (joined 2026-10-22; measured alone, not under the arm's concurrency) | 209 s |
-| `rounding_triage.jl` | the quick mode (`OCTOPUS_TRIAGE_MODE=quick`: five instances, the `suite` (400) particles, 1 and the class's turns, both precisions, 256-bit references), GPU leg required; verdict `ROUNDING TRIAGE COMPLETE` (every instance measured, every expected 256-bit reference verified, the classifier's self-test passed; a category is a finding, never a failure) | 131 and 148 s, 101.8 and 113.3 s after the package load (two runs, 2026-12-08, the rounding triage's unit TS on `c5b581a` with the script: alone on the GPU, `--check-bounds=yes`, `--threads=4`, package preloaded; most of it the first CUDA and 256-bit compiles) |
+| `rounding_triage.jl` | the quick mode (`OCTOPUS_TRIAGE_MODE=quick`: five instances of the rounding reader's set, the `suite` (400) particles, 1 and the instance's turns, both precisions, 256-bit references, the reader's verdict beside each), GPU leg required; verdict `ROUNDING TRIAGE COMPLETE` (every instance measured, every expected 256-bit reference verified, the classifier's self-test passed; a category and the reader's column are findings, never a failure) | 131 and 148 s, 101.8 and 113.3 s after the package load (two runs, 2026-12-08, the rounding triage's unit TS on `c5b581a` with the script: alone on the GPU, `--check-bounds=yes`, `--threads=4`, package preloaded; most of it the first CUDA and 256-bit compiles); 341.8 s after the package load on 2026-12-12 (unit U1c, the script reading the rounding reader, included from source, the GPU shared, no `--check-bounds`), about 200 s of it building `_rounding_instances` in both precisions |
 | `soft_gaussian_pic_comparison.jl` | 4000 particles, 5 slices, grid 32 | 62.9 s |
 | `strong_strong_diagnostics_benchmark.jl` | 4000 per beam, 12 turns, mode `both` | 91.6 s |
 | `strong_strong_gaussian_backend_consistency.jl` | 1000 particles, 1 turn, GPU leg required | 70.0 s |
@@ -548,47 +548,64 @@ permanent had read 348 of 372 split arms bitwise and 2733.5 / 3173.9 (turn 17), 
 
 ## Rounding Triage (A to F against a 256-bit reference)
 
-`rounding_triage.jl` sorts every cross-backend disagreement Octopus declares into the owner's categories of
-2026-12-08 (`docs/todo.md`, "Rounding triage: few-ulp divergences against design signals"): A rounding-order
-noise, B a cancellation in a formula on a well-conditioned problem, C sensitive physics, D precision or range, E
+`rounding_triage.jl` sorts every instance of the rounding reader's set into the owner's categories of 2026-12-08
+(`docs/todo.md`, "Rounding triage: few-ulp divergences against design signals"): A rounding-order noise, B a
+cancellation in a formula on a well-conditioned problem, C sensitive physics, D precision or range, E
 non-determinism, F a logic difference. It judges each backend against an exact evaluation and the problem's own
-conditioning, never against the other backend, and changes no kernel and no class. The instances: every
-registered kind at its class point (`_example_measurement_point`), the new registry examples of the kinds whose
-point is frozen, every row of `_cross_backend_regime_instances(T)`, and the backlog of the todo row (weak bends,
-the drift-kick body, boosts beyond 0.05 rad, faces beyond 0.5 rad, the exact fringe at large FINT*HGAP, tilted
-faced magnets and a patch, the solenoid|patch|drift and mixed-context lines with their CUDA `SegmentCuts` arms,
-and case L at 1 and 20 turns), each in Float64 and Float32, on the first N particles of
-`_contract_default_initial_rep` at `_cross_backend_point_rng()`.
+conditioning, never against the other backend, prints the rounding reader's own verdict beside each row, and changes
+no kernel and no declaration. Since the rounding simplification batch's second session (2026-12-12, unit U1c;
+`docs/design/rounding_simplification.md`, sections 1 and 9) it reads the reader of `src/contracts/rounding_reader.jl`
+and copies nothing of it: the instances are `_rounding_instances(T)` (the set the suite's two rounding files judge:
+every registered kind's class point, the registry examples of the frozen-point kinds, the kept regime rows, the rows
+the census and the owner's answers added, the triage's backlog, case L at 8 and 32 cells; 274 per precision on
+`82f9806`), each at the row's own turns; the members are `_rounding_member`, the metric `_rounding_distance` in ulps
+of the element-boundary scale, the 256-bit reference `_rounding_exact_run` (the T instance's parameters rounded
+through T, then widened; run inside `_with_exact_reference(T)` with the scale recorded op by op; verified by
+`_verify_exact_reference`: float leaves, a 2^-180 input nudge, a 512-bit rerun on 16 particles), every arm by the
+reader's protocol (`_rounding_series`, a snapshot after each turn); the constants G (32), C_A(P) = max(64, 16 sqrt(P))
+for P element specs times turns, X_C (1024) and the 8 members are Octopus's (`_ROUNDING_G`, `_rounding_C_A`,
+`_ROUNDING_X_C`, `_ROUNDING_MEMBERS`). Its own: REL_D = 0.1 (D's "no digit", relative to the reference's turn-end
+value), T1_WINDOW = 16, T1_FLOOR = 8 and the growth factor 4.
 
-Per instance and precision: the exact reference (the instance and the beam widened to `BigFloat` at 256 bits by
-`_cross_backend_exact_reference`, every stored parameter rounded through the instance's precision first, the same
-tracking protocol inside `_with_exact_reference(T)`, the draw seam; verified by its float leaves, a 2^-180 input
-nudge and a 512-bit rerun on 16 particles; for a Float32 row, the literal problem's reference distance beside it,
-reported only); each backend's distance from it in ulps of the coordinate's scale; CPU against
-CUDA by `_cross_backend_agreement` beside the class bound; two +-1-ulp input envelopes of 8 members, envT (CPU in
-T, the kernel's own rounding included) and envX (the same inputs tracked exactly: the exact map's conditioning,
-which the classification reads, because a cancellation inflates envT as much as the arms); E (each backend twice,
-bitwise); T1 (the Float32 over the Float64 distance, each in its own ulps); T4 (1, the class's turns, 10 and 100
-turns on 400 particles). The rule and its constants are the header's: B where an arm is more than C_A = 64 times
-max(envX, 1) from exact while envX <= 1024, C where envX > 1024, F where T1 leaves [1/16, 16] or one backend alone
-is far, D at a relative error of 0.1 or a particle the reference keeps, E where a backend is not bitwise with
-itself. Every instance has a 256-bit route since 2026-12-11 (the rounding simplification batch, unit U2: the
-strong beams' PSD check as a Cholesky, `faddeeva_w(::Complex{BigFloat})` and the near-round factor; the draw seam,
-which hands a drawing row's reference the arm's draws widened exactly; the turn-table digest over Float64 values;
-the runtime rows' own builder; `ParticleLinear6D` in BigFloat), and the script has no fallback: a build that fails
-is an error by name unless the kind declares `_no_exact_route` (none does). Before, those rows were judged from E,
-envT and CPU-CUDA (the Float32 ones against the instance widened to Float64), and the drawing rows likewise.
+Per instance and precision: each backend's distance from the reference; CPU against CUDA (the reader's G quantity);
+two envelopes run EAGERLY (the reader's are lazy), envT (the members on the CPU in T) and envX (the members in 256
+bits: the exact map's conditioning, which the classification reads, because a cancellation inflates envT as much as
+the arms); E (each backend twice, bitwise); T1 (the Float32 over the Float64 distance, each in its own ulps); T4 (1,
+the row's turns, 10 and 100 turns on 400 particles, case L at 8 cells also 20); for a Float32 row, the literal
+problem's reference distance beside it (the rounding of the Float64 literals to Float32, reported, never judged); for
+the two backlog lines, their CUDA `SegmentCuts` arms. The rule: B where an arm is more than C_A(P) times max(envX, 1)
+from exact while envX <= 1024, C where envX > 1024, F where T1 leaves [1/16, 16] or one backend alone is far, D at a
+relative error of 0.1 or a particle the reference keeps, E where a backend is not bitwise with itself; a declared
+instance reads B where X would, its declaration named beside it. The reader's column is `_rounding_read` on the same
+instance, turns and N (its own CPU runs and reference, the triage's CUDA run as its CUDA arm), green or red by the
+suite's rule (`rounding_suite_judge`, `test/suite/common.jl`), with its NAMED sentences; the full mode runs the
+`:cpu` rows (case L) on both arms, where the suite reads the CPU arm alone. Every instance has a 256-bit route since
+2026-12-11 (unit U2) and the script has no fallback: a build that fails is an error by name unless the kind declares
+`_no_exact_route` (none does). Records written before the reader landed (the turn-end metric) are refused by
+`OCTOPUS_TRIAGE_RECLASSIFY` by name.
 
-    julia --project=. --threads=8 validation/rounding_triage.jl          # the study (OCTOPUS_TRIAGE_OUT=<dir> writes
+    julia --project=. --threads=16 validation/rounding_triage.jl         # the study (OCTOPUS_TRIAGE_OUT=<dir> writes
                                                                           # the table, the TSV and the records)
     OCTOPUS_TRIAGE_MODE=quick OCTOPUS_REQUIRE_GPU_CONTRACT=1 julia --project=. --threads=4 validation/rounding_triage.jl
     OCTOPUS_TRIAGE_RECLASSIFY=<dir>/rounding_triage_records.jls julia --project=. validation/rounding_triage.jl
 
 `OCTOPUS_TRIAGE_GPU_LOCK=<file>` holds a flock around each instance's CUDA work only, so a shared GPU is not held
-through the 256-bit work; `OCTOPUS_TRIAGE_ONLY=<substring>` selects instances. The quick mode (the drift, the faced
-bend and the SuperKEKB boost rows, the 1e-9 rad bend, the registry strong beam; 400 particles; 1 and 3 turns) is
-the gate's CUDA arm: it exits 1 unless every instance measured, every expected 256-bit reference verified and the
-classifier's self-test (a synthetic record of each category) passed; a category is a finding, never a failure.
+through the 256-bit work; `OCTOPUS_TRIAGE_ONLY=<substring>` selects instances. The quick mode (`QUICK_SET`: the class
+points of the drift and the registry strong beam, the faced bend and the SuperKEKB boost rows, the 1e-9 rad bend of
+the backlog; each a label of the set, a name the set no longer holds an error; 400 particles; 1 and 3 turns) is the
+gate's CUDA arm: it exits 1 unless every instance measured, every expected 256-bit reference verified and the
+classifier's self-test (a synthetic record of each category, and C_A(P) on a line) passed; a category is a finding,
+never a failure, and so is the reader's column (the suite's rounding files judge it).
+
+Measured 2026-12-12 (unit U1c, `82f9806`'s source, RTX 4500 Ada shared with another unit's process, `--threads=4`,
+the script included from source): the quick mode classed all 10 rows A, every 256-bit reference verified, the reader
+green on all 10, in 341.8 s after the package load, of which 126.0 s the instances (125.1 s for the whole run on
+2026-12-11) and the rest the instance set's build in both precisions (`_rounding_instances`, 274 rows each; 203.3 s
+by the full run's own line); output `../docs/history/simplification_batch_s2_2026_12_11_evidence/U1c/out/`.
+
+The runs below, from 2026-12-08 to 2026-12-11, were in the earlier form: the per-kind classes' bound beside each row,
+distances in ulps of the TURN-END scale (with a "scale collapsed" note), a flat C_A = 64, the regime rows at
+each class's turns, the class-turn arms by `_cross_backend_track!` in one run.
 
 Measured 2026-12-08 (unit TS of the rounding triage, base `c5b581a`, RTX 4500 Ada, `--threads=8`, N = 2000
 (`gate`), N_LONG = 400, the full mode: 225 instances, 450 rows, 2036 s after the package load; the table, the TSV of
@@ -600,10 +617,10 @@ body (px 2997 / 3131, the split itself: the same bend under `bend_model = :exact
 unit DK composed the drift's turn with the kick's design term: 11.9 / 11.3 from exact, CPU-CUDA 9 / 10; under the Forest-Ruth
 integrator with a gradient or a large turn per step it stays B, 10 to 25 times closer than before, the kicks' design terms left in its
 departure: 474 / 413 from exact at angle 0.1, k1 1, nst 3, 3760 / 3590 at angle 1.2, k1 3, nst 6; a class of its own since fix unit
-FXR, `_DK_ORDER4_BOUND`; since plan step 9d unit O4 the design takes the full kick, formed at compile in 256 bits: 56 / 55 and
+FXR (its order-4 bound); since plan step 9d unit O4 the design takes the full kick, formed at compile in 256 bits: 56 / 55 and
 770 / 1161 over three turns, every grid instance within 67 after one pass, what is left the point's third-turn scale collapse, and
 the bound 8192 / 4096 from 32768, 8192 / 8192 since plan step 9d fix unit FX1, which gave the order-2 body a regime of its own,
-`_DK_ORDER2_BOUND` 8192 / 8192, and both orders a survival edge), a bend turning a quarter or half turn per
+its bound 8192 / 8192, and both orders a survival edge), a bend turning a quarter or half turn per
 pass (5600 to 13700), a pitched frame (150 to 8570), a 1 cm translation (170 to 760), the solenoid near
 pi per step and damping inside a map (77 to 140), a faced bend tilted 0.3 rad in Float32 (z 110; 17 in Float64), the R1-1 and R1-7 lens compositions (430 to 810), and case L at
 3 turns (78 / 154, both backends equally far: CPU-CUDA 41 / 101 ulps against envT 40 / 95 at 1 / 20 turns). The
@@ -692,49 +709,32 @@ Measured 2026-10-16 (N = 10000, 2 turns, CUDA active): CPU/CPU `max_abs_error`
 tolerance), against 5.3e-16 for the same line before the modulated cases
 joined it: the rules add nothing to the agreement class.
 
-After the composed-line contracts the script checks EVERY instance of its
-lines, and every row of the regime table `_cross_backend_regime_instances()`
-(src/contracts/Contracts.jl), alone and for exactly the turns its class states
-(the measurement point, plan step 6; the CUDA leg through
-`ElementTrackingBackendConsistencyContract`, which judges the class there;
-`OCTOPUS_CONTRACT_TURNS` sets the composed-line contracts, which are judged at
-or below their class's turns, and where it differs from a class's turns a
-diagnostic arm that is printed and never the verdict; the classes' point beam
-is the first N particles of `_contract_default_initial_rep` for N one of the
-counts every class is measured at, `_cross_backend_measured_particles()`, so
-the default `OCTOPUS_CONTRACT_N` = `point` (10000) and the gate's `gate`
-(2000) are judged -- the variable takes a count or a default reader's NAME,
-resolved in Octopus (`_cross_backend_particles`), so the gate's run line holds
-no copy of its count (plan step 7) -- and any other N, or a seed other than the
-point's (`OCTOPUS_CONTRACT_SEED`; the RNG state is part of the point since plan
-step 7), withholds the verdict line and says NOT JUDGED (plan step 6, the
-review's lead S1-5: ulps of a coordinate's scale over fewer particles are not
-bounded by those over more); every instance is measured in Float64 and again
-built in Float32 from the point's Float32 beam, judged against its class's own
-Float32 bound (plan step 7, the owner's answer of 2026-12-07 to plan step 6's
-question 9); every CPU/GPU line arm tracking at its class's
-point requires the class JUDGED, the contract's status being its tolerance
-verdict alone (lead S1-1); a regime row built beyond a guard's last measured
-range, only an outside edge row of the table, is reported NOT JUDGED, never
-passed (lead S1-2))
-against the
-kind's declared cross-backend rounding class
-(`_cross_backend_rounding`, `CrossBackendRounding` in `src/track/Track.jl`;
-fix I of the 2026-10-16 neighbour audit, 2026-10-17): the instance is tracked
-on the CPU twice (bitwise in every coordinate, the determinism check) and on
-the CPU against CUDA, and a coordinate the class declares bitwise -- never
-written, or written through single IEEE operations or arithmetic exact under
-any FMA fusion -- must agree to the bit, while a coordinate of the ulp class
-must agree within the declared bound in ulps of the coordinate's scale over
-the beam. The composed line keeps its one tolerance because it mixes every
-kind; the per-kind table is where each declaration meets its measurement, and
-a violation fails the run by name. The script's header states the rule (the
-device fuses `a*b + c` into one FMA where the host rounds twice, and its libm
-differs on transcendentals), `docs/current_runtime.md` "Current Backends"
-carries the resulting table of what is bitwise, and the suite's
-"Cross-backend rounding classes" testset measures the registry examples the
-same way. Measured 2026-10-17 (N = 10000, 2 turns, CUDA active): every
-instance within its class; the printed table is the record.
+After the composed-line contracts the script judges G, the rounding policy's generic rule, on EVERY instance of the
+rounding reader's set `_rounding_instances(T)` (`src/contracts/rounding_reader.jl`) but its `:cpu` rows (case L at 8
+and 32 cells, whose CUDA compile is minutes: X on their CPU arm is the suite's, G on them the rounding triage's full
+mode), each alone, in Float64 and again built in Float32, for the instance's own turns, through
+`ElementTrackingBackendConsistencyContract` at the gate's 2000 particles (`OCTOPUS_CONTRACT_N=gate`, a count or a
+default reader's NAME resolved in Octopus by `_cross_backend_particles`, so the run line holds no copy of a count) and
+the point's RNG state (`_cross_backend_point_rng()`): on every coordinate, CPU against CUDA within `_ROUNDING_G` x
+max(envT, 1) = 32 x max(envT, 1) ulps of the coordinate's scale, envT the largest distance of eight perturbed CPU
+runs (`_rounding_member`: each input coordinate of each particle moved one float) from the unperturbed one, measured
+by the contract on the same beam and run only where some coordinate exceeds 32; a particle lost on one backend only
+is a violation. The contract reports it in `metrics[:rounding_judged]`, `:rounding_violations`,
+`:rounding_diagnostic`, `:rounding_note`, `:rounding_summary` and `:rounding_turns` (renamed with no alias from the
+per-kind classes' keys, `docs/design/rounding_simplification.md` question 10), which the script indexes with no
+default, so a missed rename throws. The script runs no 256-bit reference: X (each arm against its 256-bit result) and
+the untouched check are the suite's two rounding files' (`test/suite/rounding_float64.jl`, `rounding_float32.jl`, the
+same set at 400 particles). The composed line's arms (the multi-turn line, the single-pass cavity line, the reset and
+aperture lines) are judged directly by G on their own runs: no bound composes over a line's members and no table of
+measured lines exists. A line holding a member whose declared class (`DeclaredClass`, `_declared_class`) bounds CPU
+against CUDA in that precision is NOT JUDGED by G and named with the member and its `docs/todo.md` row (the note's
+section 1, item 5); so that the CUDA arm keeps a composed-line G check while the composed line holds the elliptic
+strong beam (the device's Float64 algorithm class, until unit U3's one Faddeeva function lands), its twin without the
+beam runs beside it in Float64. The CPU/CPU arm stays bitwise (the determinism claim). Until 2026-12-12 each kind
+declared a per-kind cross-backend class, judged here at a measurement point (fixed turns, particle counts and seed;
+fix I of the 2026-10-16 neighbour audit, plan steps 6 and 7); the rounding simplification batch removed those
+classes (the note's section 4.3), and `docs/current_runtime.md`, "Current Backends", states the rule that replaced
+them.
 
 The CPU/CPU result is a same-process deterministic repeatability check. For the
 current fused elementwise tracking path, exact zero error is expected because
@@ -2154,10 +2154,12 @@ OCTOPUS_REQUIRE_GPU_CONTRACT=1 julia --project=. validation/lattice_cells.jl
 ```
 
 Overrides: `OCTOPUS_LATTICE_N` (a count or a default reader's name; default
-`contract`, the element contract's 1024, a count the rounding classes are
-measured at, so each cell's class is JUDGED on the CPU/CUDA leg and a class not
-judged there fails the run; 4096 until plan step 7, where it was NOT JUDGED),
-`OCTOPUS_LATTICE_TURNS` (default `class`, each cell's class's turns),
+`contract`, the element contract's 1024; since the rounding simplification
+batch, 2026-12-12, each cell's CPU/CUDA leg is judged by G through the contract,
+CPU against CUDA within 32 x max(envT, 1) on the cell's own beam at any count,
+`metrics[:rounding_judged]` indexed, and a cell not judged fails the run; until
+then the cells' per-kind classes were judged at their measurement point only),
+`OCTOPUS_LATTICE_TURNS` (the turns of each cell's check; the script's header states its default),
 `OCTOPUS_LATTICE_LONG`, and `OCTOPUS_REQUIRE_GPU_CONTRACT=1`, under which a skipped CPU/CUDA leg fails
 the run instead of printing `cpu/cuda skipped` and closing with
 "backend-consistent" (which it did until 2026-10-20; comprehensive audit
@@ -2166,10 +2168,10 @@ arm runs it with the leg required. Outputs `result/lattice_cells.tsv`.
 Derivations for every map:
 `../docs/theory/lattice_hamiltonian_and_conventions.md`.
 
-## Lattice-Magnet Bitwise Fingerprint
+## Lattice-Magnet Fingerprint
 
 `lattice_magnet_fingerprint.jl` holds a change to `LatticeMagnet` against the
-tree before it, bit for bit: every lattice-magnet kind and route (drift
+tree before it: every lattice-magnet kind and route (drift
 straight, curved and with faces; quadrupole, sextupole, sector bend `:exact`
 and `:drift_kick`, combined-function bend at nst 1/2/4 and order 2/4;
 octupole; general multipole; straight-frame, h != b0 and RBEND bends; every
@@ -2179,12 +2181,32 @@ the nst loop at order 4; the explicit `bend_fringe_model = :exact` and a
 new-only `:sad` row), a control set of the shared drift's other callers (the
 PTC cavities and corrector, the thin RF cavity with length, the solenoid) and
 one fused 20-element line, each alone for 3 turns on 4096 particles, CPU and
-CUDA, Float64 and Float32. Run it on each tree in its own process and depot
-(`--project=<tree>`, `run <dir> cuda`), then `compare <dirA> <dirB>` (raw
-arrays: bitwise, or the worst ulps of each coordinate's scale; exit 1 on any
-difference) or `stored <dir>` against the committed digest table
-`lattice_magnet_fingerprint_digests.tsv` (the tree and machine its header
-names; digests are a property of the device as much as of the source). Built by
+CUDA, Float64 and Float32. Two claims since the rounding simplification batch
+(`docs/design/rounding_simplification.md`, section 5 and question 6; this form
+2026-12-12, unit U1c): the CPU arrays are bitwise between the two trees (the
+determinism claim); the CUDA arrays are not a claim across trees (a refactor may
+change a kernel's shape) and each tree's CUDA run is judged by G against that
+tree's CPU run, case by case (CPU against CUDA within 32 x max(envT, 1) ulps of
+each coordinate's scale, envT from eight perturbed CPU runs, `_rounding_member`,
+run only beyond 32), and the fused 20-element line by X on each arm (within
+`_rounding_C_A(20)` = 71.6 x max(envX, 1) ulps of its element-boundary scale
+from its 256-bit result, the reader's reference, verified; the line holds
+members the reader's declarations cover, where the suite's reader names a line's
+X NOT JUDGED, and the harness judges it anyway). Run it on each tree in its own
+process and depot (`--project=<tree>`, `run <dir> cuda`: the arrays, the digests,
+`g_verdicts.tsv`, `x_whole_line.tsv`; exit 1 when G or X fails), then `compare
+<dirA> <dirB>` (raw arrays: bitwise, or the worst ulps of each coordinate's scale;
+exit 1 on any CPU difference, a CUDA difference reported only, each tree's G and X
+summary printed) or `stored <dir>` against the committed digest table
+`lattice_magnet_fingerprint_digests.tsv` (the tree and machine its header names;
+digests are a property of the device as much as of the source; a CUDA digest that
+differs is reported only). Measured 2026-12-12 (unit U1c, `82f9806`'s source, RTX 4500 Ada shared with
+another unit's process, `--threads=4`, 356 s with the package load; output
+`../docs/history/simplification_batch_s2_2026_12_11_evidence/U1c/out/fingerprint_run.out`): G within on all 182
+CUDA cases (the worst 24 ulps of scale against 32, the Float32 `sbend_dk_fringe_faces` in x; envT run on 6, the
+rest at most 32); X on `whole_line` within on both arms, z the worst, 17.5 (CPU) and 14.9 (CUDA) ulps of its
+element-boundary scale in Float64 and 33.6 and 34.4 in Float32 against C_A(20) = 71.6 (envX not needed); `stored`:
+all 360 digests equal to the committed table. Built by
 plan step 7 (a) and its fix unit FXA, where the measured state is recorded: CPU
 bitwise everywhere; on CUDA a straight magnet's drift spells the base's rounding
 (`_straight_body_drift`, `_mul_rn`) and a magnet with a dipole in its exact map
