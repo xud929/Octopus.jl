@@ -129,6 +129,32 @@ function _rounding_declared_walk!(found, op, ::Type{T}) where {T}
     return found
 end
 
+"""
+    _rounding_declared_of(ops, T, nspecs=length(ops)) -> NamedTuple{(:declared, :members)}
+
+THE member rule (the note's section 1, items 3 and 5), read by G (`_rounding_g`) and X
+(`_rounding_read`) alike: the ops' declarations in `T` (`_rounding_declared_members`); an
+instance of one element spec (`nspecs`) compiled to one op that is the only declared op
+found is a declared instance (`declared`, its two bounds replacing G's and X's on its
+coordinates); otherwise every declared op found is a member of a line (`members`): X not
+judged, G NOT JUDGED where a member bounds CPU against CUDA in `T`.
+"""
+function _rounding_declared_of(ops, ::Type{T}, nspecs::Integer=length(ops)) where {T}
+    found = _rounding_declared_members(ops, T)
+    single = nspecs == 1 && length(ops) == 1 && length(found) == 1 && found[1][1] === ops[1]
+    return single ? (declared=found[1][2], members=Tuple{Any,DeclaredClass}[]) : (declared=nothing, members=found)
+end
+
+# The words every reader names a declaration and a line's members by (one text for G and X).
+_rounding_rows_words(d::DeclaredClass) = join(("\"$(r)\"" for r in d.todo_rows), ", ")
+_rounding_member_words(members) =
+    join(("$(nameof(typeof(op))) in \"$(d.regime)\" (docs/todo.md: $(_rounding_rows_words(d)))" for (op, d) in members), "; ")
+_rounding_line_member_reason(members, ::Type{T}) where {T} =
+    "CPU against CUDA: the line holds a member whose declared class bounds CPU against CUDA in $(T): " *
+    _rounding_member_words(members)
+_rounding_above_turns_reason(d::DeclaredClass) =
+    "above its declared class's $(d.turns) turns (\"$(d.regime)\", docs/todo.md: $(_rounding_rows_words(d)))"
+
 # ---------------------------------------------------------------------------
 # The runs
 # ---------------------------------------------------------------------------
@@ -438,10 +464,11 @@ turn by turn with a snapshot at every turn 1..`turns` (the 1-turn judgement the 
 snapshot of the same run, not a second run). Judged at every snapshot:
 
 1. determinism: the CPU arm twice, bitwise;
-2. G (when the CUDA arm runs: `arms === :both` and a `cuda` policy): per coordinate CPU
-   against CUDA over the particles finite on both within `_ROUNDING_G x max(envT, 1)` ulps
-   of the scale, envT run only where the difference exceeds `_ROUNDING_G` (lazy); a particle
-   lost on one backend only is a violation;
+2. G (when the CUDA arm runs: `arms === :both` and a `cuda` policy): `_rounding_g`, the one
+   implementation, at each judged turn, given this reader's scale and its member series: per
+   coordinate CPU against CUDA over the particles finite on both within
+   `_ROUNDING_G x max(envT, 1)` ulps of the scale, envT run only where the difference exceeds
+   `_ROUNDING_G` (lazy); a particle lost on one backend only is a violation;
 3. X, wherever a 256-bit route exists (`_cross_backend_exact_reference`, run and verified
    inside `_with_exact_reference(T)` at 256 bits, `_verify_exact_reference`, red by name on
    a failure): each arm within `C_A(P) x max(envX, 1)`, P = `_rounding_spec_count` x the
@@ -450,11 +477,13 @@ snapshot of the same run, not a second run). Judged at every snapshot:
    reverse) is a violation;
 4. the untouched check where X runs: a coordinate the reference returns bitwise equal to its
    widened input on every particle it keeps must come back bitwise from each arm;
-5. a declared instance (one element spec whose op `_declared_class` declares in `T`): its
-   two bounds on the coordinates it bounds at every turn up to its `turns` (G, X and the
-   untouched check on the rest), NOT JUDGED above them, named; a line holding a declared
-   member: X and the untouched check not judged, named with the member's regime and rows,
-   G NOT JUDGED where the member bounds CPU against CUDA in `T`.
+5. a declared instance and a line's declared members (`_rounding_declared_of`, the one
+   member rule, G's and X's): a declared instance's two bounds on the coordinates it bounds at
+   every turn up to its `turns` (G, X and the untouched check on the rest); above them X and
+   the untouched check NOT JUDGED, named, and G NOT JUDGED where the declaration bounds CPU
+   against CUDA in `T`; a line holding a declared member: X and the untouched check not
+   judged, named with the member's regime and rows, G NOT JUDGED where the member bounds CPU
+   against CUDA in `T`.
 
 Named and never passed: no route (with its declared reason), a C coordinate, a turn with no
 survivor, a turn count the class protocol refuses (a task-managed kind at 1 turn), a
@@ -492,12 +521,10 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
         "(a task-managed kind is measured by mutate and restore, which needs at least 2)")
     P1 = _rounding_spec_count(element)
     ops = _rounding_compiled_ops(element)
-    members = _rounding_declared_members(ops, T)
-    declared = (P1 == 1 && length(ops) == 1 && !isempty(members) && members[1][1] === ops[1]) ? members[1][2] : nothing
-    line_members = P1 > 1 ? members : Tuple{Any,DeclaredClass}[]
-    member_words = join(("$(nameof(typeof(op))) in \"$(d.regime)\" (docs/todo.md: $(join(("\"$(r)\"" for r in d.todo_rows), ", ")))"
-                         for (op, d) in line_members), "; ")
-    g_blocked = any(_declared_cpu_cuda(d, T) !== nothing for (_, d) in line_members)
+    dec = _rounding_declared_of(ops, T, P1)          # the member rule, G's (`_rounding_g`) and X's alike
+    declared = dec.declared
+    line_members = dec.members
+    member_words = _rounding_member_words(line_members)
 
     # ---- the runs
     C1 = _rounding_series(element, cpu, base, turns; rng=rng)
@@ -546,48 +573,33 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
             push!(named, "$(tag(t)): NOT JUDGED: no survivor on the CPU arm")
             continue
         end
-        if declared !== nothing && t > declared.turns
-            push!(named, "$(tag(t)): NOT JUDGED: above its declared class's $(declared.turns) turns (\"$(declared.regime)\")")
-            continue
-        end
+        # above a declared instance's turns its bounds do not hold: X and the untouched check NOT JUDGED; G is judged
+        # by `_rounding_g`, which names the turn NOT JUDGED where the declaration bounds CPU against CUDA in T
+        above = declared !== nothing && t > declared.turns
         r = ref === nothing ? nothing : ref.snaps[t]
         S = ref === nothing ? collect(max.(_rounding_maxabs(base), _rounding_maxabs(c1))) :
                 scale_kind === :turn_end ? collect(_rounding_maxabs(r)) : ref.scale[t]
         P = P1 * t
         CA = _rounding_C_A(P)
         g1 = G1 === nothing ? nothing : G1[t]
-        cc = g1 === nothing ? nothing : _rounding_distance(g1, c1, S, T)
         dc = (r === nothing || !verified) ? nothing : _rounding_distance(c1, r, S, T)
         dg = (dc === nothing || g1 === nothing) ? nothing : _rounding_distance(g1, r, S, T)
         bounded = declared === nothing ? () : declared.coordinates
-        # G
-        envT = nothing
-        if cc !== nothing
-            lost = [(c, getfield(cc, c).lost + getfield(cc, c).gained) for c in _COORDINATE_NAMES if getfield(cc, c).lost + getfield(cc, c).gained > 0]
-            isempty(lost) || push!(violations, "$(tag(t)): CPU against CUDA: a particle lost on one backend only (" *
-                join(("$(c) on $(k)" for (c, k) in lost), ", ") * ")")
-            if g_blocked
-                push!(named, "$(tag(t)): CPU against CUDA NOT JUDGED: the line holds a member whose declared class bounds CPU against CUDA in $(T): $(member_words)")
-            else
-                for c in _COORDINATE_NAMES
-                    q = getfield(cc, c).ulps
-                    db = c in bounded ? _declared_cpu_cuda(declared, T, c) : nothing
-                    if db !== nothing
-                        q <= db || push!(violations, "$(tag(t)): CPU against CUDA $(c) $(_rounding_fmt(q)) ulps of its scale exceeds its declared class's $(db) (\"$(join(declared.todo_rows, "\", \""))\")")
-                        continue
-                    end
-                    q <= _ROUNDING_G && continue
-                    envT === nothing && (envT = [maximum(getfield(_rounding_distance(m[t], c1, S, T), cc_).ulps for m in envT_series()) for cc_ in _COORDINATE_NAMES])
-                    e = envT[findfirst(==(c), _COORDINATE_NAMES)]
-                    q <= _ROUNDING_G * max(e, 1.0) || push!(violations,
-                        "$(tag(t)): CPU against CUDA $(c) $(_rounding_fmt(q)) ulps of its scale exceeds $(_ROUNDING_G) x max(envT $(_rounding_fmt(e)), 1) = " *
-                        "$(_rounding_fmt(_ROUNDING_G * max(e, 1.0))) (envT: $(_ROUNDING_MEMBERS) CPU runs, inputs moved one ulp)")
-                end
-            end
+        # G: the one implementation (`_rounding_g`, the review lead RV-17), at this turn, in this reader's scale, its
+        # members this reader's own series (tracked lazily, once for every turn)
+        g = g1 === nothing ? nothing : _rounding_g(ops, base, c1, g1, nothing; turns=t, label=label, scale=S, nspecs=P1,
+                                                   member_run=m -> envT_series()[m][t])
+        cc = g === nothing ? nothing : g.cc
+        envT = g === nothing ? nothing : g.envT
+        if g !== nothing
+            append!(violations, g.violations)
+            g.reason === nothing || push!(named, "$(tag(t)): G NOT JUDGED: $(g.reason)")
         end
         # X and the untouched check
         envX = nothing
-        if r !== nothing && verified && !isempty(line_members)
+        if r !== nothing && verified && above
+            push!(named, "$(tag(t)): exact check NOT JUDGED (and the untouched check NOT RUN): " * _rounding_above_turns_reason(declared))
+        elseif r !== nothing && verified && !isempty(line_members)
             push!(named, "$(tag(t)): exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member: $(member_words)")
         elseif r !== nothing && verified
             arms_d = dg === nothing ? (("CPU", dc),) : (("CPU", dc), ("CUDA", dg))
@@ -674,69 +686,83 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
 end
 
 # ---------------------------------------------------------------------------
-# G on a caller's own runs: the element contract's rounding judgement
+# G, the generic rule: the one implementation, on the reader's runs and on a caller's
 # ---------------------------------------------------------------------------
 
 """
-    _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns, label="the line")
-        -> NamedTuple{(:judged, :violations, :diagnostic, :note, :summary)}
+    _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns, label="the line", scale=nothing,
+                member_run=nothing, nspecs=length(ops))
+        -> NamedTuple{(:judged, :violations, :diagnostic, :note, :summary, :reason, :cc, :envT)}
 
 G, the generic rule (docs/design/rounding_simplification.md, section 1, item 2; the policy's
-"CPU against CUDA within 32 x max(envT, 1)"), on a caller's own runs: `cpu_rep` and `cuda_rep`
-the CPU and the CUDA arm tracked from `base` over `turns`, `ops` the ops the line compiled to
+"CPU against CUDA within 32 x max(envT, 1)"), on `cpu_rep` and `cuda_rep`, the CPU and the
+CUDA arm tracked from `base` over `turns`, `ops` the ops the line compiled to
 (`_element_boundary_plan` of the task's physics line, or a runtime op alone). Per coordinate
 the CPU-CUDA difference over the particles finite on both (`_rounding_distance`), in ulps in
-`T` of the coordinate's scale, the larger of the input's and the CPU arm's largest |c| (no
-256-bit run records an element-boundary scale here), within `_ROUNDING_G x max(envT, 1)`;
-envT the largest distance from the CPU arm of `_ROUNDING_MEMBERS` CPU runs from the inputs
-moved one ulp (`_rounding_member`; `track_member(rep)` tracks a host rep on the CPU exactly
-as the CPU arm was tracked, its RNG state set inside, and returns it), run only where some
-difference exceeds `_ROUNDING_G` (lazy). A particle lost on one backend only is a violation.
+`T` of the coordinate's scale, within `_ROUNDING_G x max(envT, 1)`; envT the largest distance
+from the CPU arm of `_ROUNDING_MEMBERS` CPU runs from the inputs moved one ulp
+(`_rounding_member`), run only where some difference exceeds `_ROUNDING_G` (lazy). The scale
+is `scale` where given (the rounding reader's element-boundary scale), else the larger of the
+input's and the CPU arm's largest |c| (no 256-bit run records an element-boundary scale on a
+caller's runs). The members: `member_run(m)` where given (the reader's member series at the
+judged turn), else `track_member(rep)`, which tracks a host rep on the CPU exactly as the CPU
+arm was tracked, its RNG state set inside, and returns it.
 
-Declared classes (`DeclaredClass`, `_declared_class`): a line of one op whose declaration
-bounds CPU against CUDA in `T` holds the coordinates it bounds to that bound at or below its
-`turns`, NOT JUDGED above them; a line holding a member whose declaration bounds CPU against
-CUDA in `T` is NOT JUDGED, named with the member and its docs/todo.md rows (the owner's
-answer 15 of 2026-12-11). NOT JUDGED also in a precision other than Float64 and Float32 and
-with no particle finite on both arms. `violations` is the verdict where `judged`; otherwise
-`diagnostic` holds the differences G would have read. The one implementation of G on a
-caller's runs: the element contract (`_contract_rounding_verdict!`), test/suite/cuda.jl's
-readers and validation/tracking_backend_consistency.jl's runtime rows call it; the suite's
-rounding files judge G inside `_rounding_read`, on the element-boundary scale.
+Declared classes (`DeclaredClass`, `_declared_class`; the rule `_rounding_declared_of`, given
+the `nspecs` element specs the ops stand for): a declared instance whose declaration bounds
+CPU against CUDA in `T` holds the coordinates it bounds to that bound at or below its `turns`,
+NOT JUDGED above them; a line holding a member whose declaration bounds CPU against CUDA in
+`T` is NOT JUDGED, named with the member and its docs/todo.md rows (the owner's answer 15 of
+2026-12-11). NOT JUDGED also in a precision other than Float64 and Float32 and with no
+particle finite on both arms. A particle lost on one backend only is a violation wherever
+the beam is compared, its ulps judged or not (a loss is no rounding a declaration bounds):
+then `judged` is true, `violations` names the loss and `reason` the NOT JUDGED of the ulps.
+`violations` is the verdict where `judged`; otherwise `diagnostic` holds the differences G
+would have read. `reason` is `nothing` where the ulps were judged, else why not (the words after the
+note's tag); `cc` the per-coordinate differences (`_rounding_distance`'s rows; `nothing` in
+another precision) and `envT` the members' largest distance per coordinate (`nothing` where
+the members did not run), for a caller's table.
+
+THE one implementation of G (the review lead RV-17): the element contract
+(`_contract_rounding_verdict!`), the rounding reader (`_rounding_read`, at each judged turn
+with its element-boundary scale and its member series), test/suite/cuda.jl's readers and
+validation/tracking_backend_consistency.jl's runtime rows call it.
 """
-function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer, label::AbstractString="the line")
+function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer, label::AbstractString="the line",
+                     scale=nothing, member_run=nothing, nspecs::Integer=length(ops))
     cpu_h = _rounding_host(cpu_rep)
     cuda_h = _rounding_host(cuda_rep)
     T = eltype(coordinate_arrays(cpu_h)[1])
     n = length(coordinate_arrays(cpu_h)[1])
     tag = "$(label) [$(T), $(turns) turn$(turns == 1 ? "" : "s"), $(n) particles]"
-    not_judged(reason, diagnostic=String[], summary="not compared") =
-        (judged=false, violations=String[], diagnostic=diagnostic, note="NOT JUDGED: " * reason, summary=summary)
-    T in _CROSS_BACKEND_POINT_PRECISIONS ||
-        return not_judged("$(tag): a $(T) beam; G holds in $(join(_CROSS_BACKEND_POINT_PRECISIONS, " and "))")
+    T in _CROSS_BACKEND_POINT_PRECISIONS || return (judged=false, violations=String[], diagnostic=String[],
+        note="NOT JUDGED: $(tag): a $(T) beam; G holds in $(join(_CROSS_BACKEND_POINT_PRECISIONS, " and "))",
+        summary="not compared", reason="a $(T) beam; G holds in $(join(_CROSS_BACKEND_POINT_PRECISIONS, " and "))", cc=nothing, envT=nothing)
     base_h = _rounding_host(base)
-    S = collect(max.(_rounding_maxabs(base_h), _rounding_maxabs(cpu_h)))
+    S = scale === nothing ? collect(max.(_rounding_maxabs(base_h), _rounding_maxabs(cpu_h))) : collect(Float64, scale)
     cc = _rounding_distance(cuda_h, cpu_h, S, T)
+    member_rep(m) = member_run === nothing ? track_member(_rounding_member(base_h, m)) : member_run(m)
     sentence(c, q) = "$(tag): CPU against CUDA $(c) $(_rounding_fmt(q)) ulps of its scale"
     measured = [sentence(c, getfield(cc, c).ulps) for c in _COORDINATE_NAMES if getfield(cc, c).ulps > 0]
     differences = join(("$(c)=$(_rounding_fmt(getfield(cc, c).ulps))" for c in _COORDINATE_NAMES), " ")
-    both_finite = count(i -> all(k -> isfinite(coordinate_arrays(cpu_h)[k][i]) && isfinite(coordinate_arrays(cuda_h)[k][i]), 1:6), 1:n)
-    both_finite == 0 && return not_judged("$(tag): no particle is finite on both arms", measured, differences)
-    members = [(op, d) for (op, d) in _rounding_declared_members(collect(ops), T) if _declared_cpu_cuda(d, T) !== nothing]
-    rows_of(d) = join(("\"$(r)\"" for r in d.todo_rows), ", ")
-    declared = (length(ops) == 1 && length(members) == 1 && members[1][1] === first(ops)) ? members[1][2] : nothing
-    if declared === nothing && !isempty(members)
-        words = join(("$(nameof(typeof(op))) in \"$(d.regime)\" (docs/todo.md: $(rows_of(d)))" for (op, d) in members), "; ")
-        return not_judged("$(tag): CPU against CUDA: the line holds a member whose declared class bounds CPU against " *
-                          "CUDA in $(T): $(words)", measured, differences)
-    end
-    declared !== nothing && turns > declared.turns && return not_judged(
-        "$(tag): above its declared class's $(declared.turns) turns (\"$(declared.regime)\", docs/todo.md: $(rows_of(declared)))",
-        measured, differences)
-    violations = String[]
     lost = [(c, getfield(cc, c).lost + getfield(cc, c).gained) for c in _COORDINATE_NAMES if getfield(cc, c).lost + getfield(cc, c).gained > 0]
-    isempty(lost) || push!(violations, "$(tag): CPU against CUDA: a particle lost on one backend only (" *
-                                       join(("$(c) on $(k)" for (c, k) in lost), ", ") * ")")
+    lost_sentences = isempty(lost) ? String[] :
+        ["$(tag): CPU against CUDA: a particle lost on one backend only (" * join(("$(c) on $(k)" for (c, k) in lost), ", ") * ")"]
+    # the ulps not judged, for `why`: NOT JUDGED, unless a particle is lost on one backend only, which stays a violation
+    function unjudged(why)
+        isempty(lost_sentences) && return (judged=false, violations=String[], diagnostic=measured, note="NOT JUDGED: $(tag): " * why,
+                                           summary=differences, reason=why, cc=cc, envT=nothing)
+        return (judged=true, violations=lost_sentences, diagnostic=String[], summary=differences, reason=why, cc=cc, envT=nothing,
+                note="judged: G is violated ($(length(lost_sentences)) sentence(s), $(tag)); its ulps NOT JUDGED: " * why)
+    end
+    both_finite = count(i -> all(k -> isfinite(coordinate_arrays(cpu_h)[k][i]) && isfinite(coordinate_arrays(cuda_h)[k][i]), 1:6), 1:n)
+    both_finite == 0 && return unjudged("no particle is finite on both arms")
+    dec = _rounding_declared_of(ops, T, nspecs)
+    blocking = [(op, d) for (op, d) in dec.members if _declared_cpu_cuda(d, T) !== nothing]
+    isempty(blocking) || return unjudged(_rounding_line_member_reason(blocking, T))
+    declared = (dec.declared !== nothing && _declared_cpu_cuda(dec.declared, T) !== nothing) ? dec.declared : nothing
+    declared !== nothing && turns > declared.turns && return unjudged(_rounding_above_turns_reason(declared))
+    violations = copy(lost_sentences)
     envT = nothing
     cells = String[]
     for (k, c) in enumerate(_COORDINATE_NAMES)
@@ -745,7 +771,7 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
         if db !== nothing
             push!(cells, "$(c)=$(_rounding_fmt(q)) (declared $(db))")
             q <= db || push!(violations, "$(sentence(c, q)) exceeds its declared class's $(db) (\"$(declared.regime)\", " *
-                                         "docs/todo.md: $(rows_of(declared)))")
+                                         "docs/todo.md: $(_rounding_rows_words(declared)))")
             continue
         end
         if q <= _ROUNDING_G
@@ -754,7 +780,7 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
         end
         if envT === nothing
             runs = [begin
-                        d = _rounding_distance(_rounding_host(track_member(_rounding_member(base_h, m))), cpu_h, S, T)
+                        d = _rounding_distance(_rounding_host(member_rep(m)), cpu_h, S, T)
                         [getfield(d, x).ulps for x in _COORDINATE_NAMES]
                     end for m in 1:_ROUNDING_MEMBERS]
             envT = [maximum(run[j] for run in runs) for j in 1:6]
@@ -765,11 +791,12 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
         q <= bound || push!(violations, "$(sentence(c, q)) exceeds $(_ROUNDING_G) x max(envT $(_rounding_fmt(e)), 1) = " *
                                         "$(_rounding_fmt(bound)) (envT: $(_ROUNDING_MEMBERS) CPU runs, inputs moved one ulp)")
     end
-    summary = join(cells, " ") * " [$(T), $(turns) turn(s), scale: the larger of the input's and the last turn's; " *
+    summary = join(cells, " ") * " [$(T), $(turns) turn(s), scale: " *
+              (scale === nothing ? "the larger of the input's and the last turn's" : "the element-boundary scale") * "; " *
               "G = $(_ROUNDING_G) x max(envT, 1)" * (declared === nothing ? "" : "; declared: \"$(declared.regime)\"") * "]"
     note = isempty(violations) ? "judged: within G" * (declared === nothing ? "" : " and its declared class") * " ($(tag))" :
                                  "judged: G is violated ($(length(violations)) sentence(s), $(tag))"
-    return (judged=true, violations=violations, diagnostic=String[], note=note, summary=summary)
+    return (judged=true, violations=violations, diagnostic=String[], note=note, summary=summary, reason=nothing, cc=cc, envT=envT)
 end
 
 # ---------------------------------------------------------------------------

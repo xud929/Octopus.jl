@@ -267,6 +267,36 @@ end
                                      cuda_series=lifted))
     @test any(v -> occursin("CUDA px", v) && occursin("a design signal (category B)", v), r.violations)
     @test any(v -> occursin("CPU against CUDA px", v) && occursin("exceeds 32 x max(envT", v), r.violations)
+    # (10) G has one implementation (the review lead RV-17): the reader judges G through `_rounding_g` at each judged turn,
+    # its scale and its member series passed in, so its G sentences are `_rounding_g`'s on the same runs, word for word;
+    # and a particle lost on one backend only stays red where G's ulps are not judged (a CUDA arm losing every particle
+    # the CPU keeps; a line holding a member whose declaration bounds CPU against CUDA). Red on df4f7f0: `_rounding_g`
+    # took neither a scale nor a member series, and named both losses NOT JUDGED.
+    cpu = O._contract_policy(CPUThreadsBackend)
+    b400 = O._contract_default_initial_rep(O._CROSS_BACKEND_SUITE_PARTICLES, T)   # the reader's beam
+    r = quiet(() -> O._rounding_read("quadrupole, a synthetic CUDA arm px moved 400 ulps", quad, T; turns=2, cuda_series=s -> moved(s, 400, 2)))
+    c = O._rounding_series(quad, cpu, b400, 2)
+    members = [O._rounding_series(quad, cpu, O._rounding_member(b400, m), 2) for m in 1:O._ROUNDING_MEMBERS]
+    for t in 1:2
+        S = [only(row.scale for row in r.rows if row.t == t && row.c === x) for x in O._COORDINATE_NAMES]
+        g = O._rounding_g(O._rounding_compiled_ops(quad), b400, c[t], moved(c, 400, 2)[t], nothing; turns=t,
+                          label="quadrupole, a synthetic CUDA arm px moved 400 ulps", scale=S, member_run=m -> members[m][t])
+        reader_g = [v for v in r.violations if occursin("[$(T), $(t) turn", v) && occursin("CPU against CUDA", v)]
+        @testset let turn = t, g_violations = g.violations, reader_g = reader_g
+            @test g.judged && reader_g == g.violations && (t > 1 || !isempty(g.violations))
+        end
+    end
+    c1 = O._rounding_series(quad, cpu, b400, 1)[1]
+    dead = Phase6DRep((fill(NaN, length(a)) for a in coordinate_arrays(c1))...)
+    gd = O._rounding_g(O._rounding_compiled_ops(quad), b400, c1, dead, nothing; turns=1)
+    @test gd.judged && any(v -> occursin("a particle lost on one backend only", v), gd.violations) &&
+          occursin("no particle is finite on both arms", something(gd.reason, ""))
+    qline = (P(DriftSpec(L=0.5)), P(SBendSpec(L=1.0, h=2.5, b0=2.5)))
+    cq = O._rounding_series(qline, cpu, b400, 1)[1]
+    one_lost = O._rounding_host(cq); one_lost.x[3] = NaN
+    gl = O._rounding_g(O._rounding_compiled_ops(qline), b400, cq, one_lost, nothing; turns=1)
+    @test gl.judged && any(v -> occursin("a particle lost on one backend only", v), gl.violations) &&
+          occursin("holds a member whose declared class bounds CPU against CUDA", something(gl.reason, ""))
 end
 
 @testset "Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)" begin

@@ -1,0 +1,8 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 probes/f1_rv17_member_rule.jl (F1's tree: the RV-17 change, uncommitted, on RV-2 and RV-5); start 2026-12-12T11:41:20-05:00
+Precompiling packages...
+  35126.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+# tree c635477, threads 4
+Float64: 274 rows; declared instances 56, rows with line members 0; rows where a former rule differs: 0
+Float32: 274 rows; declared instances 38, rows with line members 0; rows where a former rule differs: 0
+# exit 0 end 2026-12-12T11:45:31-05:00

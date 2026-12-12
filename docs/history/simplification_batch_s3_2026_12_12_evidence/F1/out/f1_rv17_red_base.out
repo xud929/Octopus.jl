@@ -1,0 +1,5 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=/tmp/claude-octopus-sb3/F1/base_tree (df4f7f0 exported) --threads=4 probes/f1_rv17_red.jl
+# tree exported tree at /tmp/claude-octopus-sb3/F1/base_tree, threads 4
+(a) judged false, violations 0: NOT JUDGED: (a) a quadrupole, the CUDA arm loses every particle [Float64, 1 turn, 400 particles]: no particle is finite on both arms
+(b) judged false, violations 0: NOT JUDGED: (b) a line holding a quarter-turn bend, the CUDA arm loses one particle [Float64, 1 turn, 400 particles]: CPU against CUDA: the line holds a member whose declared class bounds CPU against CUDA in Float64: LatticeMagnet in "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces" (docs/todo.md: "Moderate cancellations the rounding triage found")
+(c) `_rounding_g` takes `scale` and `member_run`: false

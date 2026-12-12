@@ -1,0 +1,29 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 test/run_extracted_testsets.jl <constants> <red witnesses> <the element contract's G> <the stored-design bend on the device> <the emittance radiation on CUDA> (F1's tree: 8430c47 with the RV-17 change); start 2026-12-12T11:48:08-05:00; GPU co-tenants before: pid, process_name 2831804, julia 2832324, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 2851773, julia 2854163, julia
+Precompiling packages...
+   7388.3 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a) (rounding_float64.jl) ===
+  element-boundary scale: receipts [:elementwise, :elementwise] at one worker, [:elementwise, :elementwise] at four; exits 4, 4
+Test Summary:                                                                                                                             | Pass  Total   Time
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a) |   33     33  34.4s
+=== extracted: The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a) (rounding_float64.jl) ===
+  R1-1, today's metric: thin lens k1l 100 then a 1 cm drift (R1-1) [Float64, 1 turn, 400 particles]: CPU x 607.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.11, 1) = 71.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  case L 16 cells, order 4, nst 8 (55.3 s): turn-end scale case L 16 cells order 4 nst 8 [Float64, 1 turn, 400 particles]: CPU x 487.0 ulps of its scale from the 256-bit result exceeds C_A(161) x max(envX 1.3, 1) = 264.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  RV-2, the genuine kick: the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and 2^-40 on 16 particles: 112 of 112 responses above the floor, |log2(ratio) - 140| at most 1.3e-12 (tolerance 9.5e-7; input x, output px), 0 silent; the 512-bit run within 0 of scale
+  RV-2, the narrowed kick: a narrowed data path: an output's response to one input coordinate does not scale with the nudge (the steps 2^-180 and 2^-40 on 16 particles: input x, output px, |log2(ratio) - 140| = inf > 9.5e-7; 16 of 112 judged responses answer the large step and not the small one)
+  RV-5's line: 30 of 400 kept; px's scale 0.0009895939315961277, the survivors' peak 0.0009895939315961277
+Test Summary:                                                                                                                                                                           | Pass  Total     Time
+The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a) |   33     33  3m50.9s
+=== extracted: The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b) (elements_tracking.jl) ===
+  the contract's G on a quadrupole, 64 particles, 2 turns: x=0.5 px=1.0 y=1.0 py=1.0 z=0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+Test Summary:                                                                                                                                                                                                                                  | Pass  Total   Time
+The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b) |   11     11  16.2s
+=== extracted: A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                              | Pass  Total   Time
+A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) |   20     20  33.4s
+=== extracted: Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks within the generic rounding rule G (emittance_interface.jl) ===
+Test Summary:                                                                                                                                 | Pass  Total   Time
+Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks within the generic rounding rule G |   20     20  13.1s
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 end 2026-12-12T11:53:56-05:00; GPU co-tenants after: pid, process_name 2831804, julia 2852086, julia 2855121, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 2856750, julia 2857947, julia 2858313, julia 2858559, julia

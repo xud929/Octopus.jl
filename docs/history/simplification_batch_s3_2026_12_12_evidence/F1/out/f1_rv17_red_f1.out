@@ -1,0 +1,10 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 probes/f1_rv17_red.jl (F1's tree: 8430c47 with the RV-17 change)
+Precompiling packages...
+  36972.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+# tree 8430c47, threads 4
+(a) judged true, violations 1: judged: G is violated (1 sentence(s), (a) a quadrupole, the CUDA arm loses every particle [Float64, 1 turn, 400 particles]); its ulps NOT JUDGED: no particle is finite on both arms
+      RED (a) a quadrupole, the CUDA arm loses every particle [Float64, 1 turn, 400 particles]: CPU against CUDA: a particle lost on one backend only (x on 400, px on 400, y on 400, py on 400, z on 400, pz on 400)
+(b) judged true, violations 1: judged: G is violated (1 sentence(s), (b) a line holding a quarter-turn bend, the CUDA arm loses one particle [Float64, 1 turn, 400 particles]); its ulps NOT JUDGED: CPU against CUDA: the line holds a member whose declared class bounds CPU against CUDA in Float64: LatticeMagnet in "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces" (docs/todo.md: "Moderate cancellations the rounding triage found")
+      RED (b) a line holding a quarter-turn bend, the CUDA arm loses one particle [Float64, 1 turn, 400 particles]: CPU against CUDA: a particle lost on one backend only (x on 1)
+(c) `_rounding_g` takes `scale` and `member_run`: true
