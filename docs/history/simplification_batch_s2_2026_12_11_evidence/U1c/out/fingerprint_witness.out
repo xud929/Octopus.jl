@@ -1,0 +1,15 @@
+# cmd: numactl --cpunodebind=1 --membind=1 jl-U1c --project=. --threads=4 probes/fingerprint_witness.jl <result>/U1c/fp_run <result>/U1c/fp_scratch <82f9806's validation/lattice_magnet_fingerprint.jl>; Sat Dec 12 01:48:18 AM EST 2026
+(1) G on the case quad_nst2_o4, this tree's arrays from /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/fp_run
+  Float64 as recorded: within: worst px 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+  Float64 CUDA px of particle 7 moved 400 ulps of its scale: red as it must be: BEYOND: px 400.0 ulps of scale > 32 x max(envT 7.0, 1) = 224.0
+  Float32 as recorded: within: worst py 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+  Float32 CUDA px of particle 7 moved 400 ulps of its scale: red as it must be: BEYOND: px 399.9 ulps of scale > 32 x max(envT 6.0, 1) = 192.0
+(2) compare
+FINGERPRINT: 359 bitwise, 0 CPU differ, 1 CUDA differ (not a claim), 4 new-only or unsupported
+  this tree's compare, a CUDA array 1 ulp off: exit 0
+FINGERPRINT: 359 bitwise, 1 CPU differ, 0 CUDA differ (not a claim), 4 new-only or unsupported
+  this tree's compare, a CPU array 1 ulp off: exit 1
+  the base's compare (82f9806), a CUDA array 1 ulp off: exit 1
+  the base's compare (82f9806), a CPU array 1 ulp off: exit 1
+FINGERPRINT WITNESS DONE
+# exit 0 end Sat Dec 12 01:48:55 AM EST 2026

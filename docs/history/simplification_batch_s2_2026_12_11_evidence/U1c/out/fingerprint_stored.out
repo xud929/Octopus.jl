@@ -1,0 +1,5 @@
+# cmd: jl-U1c --project=. validation/lattice_magnet_fingerprint.jl stored <result>/U1c/fp_run (the run of out/fingerprint_run.out); Sat Dec 12 01:47:33 AM EST 2026
+G of /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/fp_run: 182 within, 0 beyond or failed
+X whole_line of /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/fp_run: 4 within, 0 beyond or failed
+FINGERPRINT (stored): 360 equal, 0 CPU differ, 0 CUDA differ (not a claim), 4 new-only or unsupported
+# exit 0
