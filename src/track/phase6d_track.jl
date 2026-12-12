@@ -305,9 +305,10 @@ end
 # rounding reader's 256-bit reference, a BigFloat batch takes the elementwise plan, one op
 # per element spec (`_element_boundary_plan`: a line's members expanded, a wrapper -- a
 # misalignment, a design roll, a turn modulation -- kept whole, its frames being the
-# element's), and after every op the largest |c| over the finite particles is folded into
-# the recorder (`_record_element_boundary!`, the reduction on the route's worker tasks,
-# each its own column). The same storage checks as the host plan's: where they fail the
+# element's), and after every op each particle's finite |c| raises its own peak in the
+# recorder (`_record_element_boundary!`, on the route's worker tasks, each particle by the
+# task that owns it; the reader folds the peaks of the particles its reference keeps after
+# the turn). The same storage checks as the host plan's: where they fail the
 # scalar plan runs and its receipt says `:scalar_host`, which the reader reads red by name
 # (the scalar plan fuses the ops and has no element exit). A Float32 or Float64 batch never
 # enters: the eltype test is a constant of the batch's type.
@@ -348,23 +349,21 @@ function _track_cpu_boundary_plan!(rep, elems, turns, policy, ctx)
 	return nothing
 end
 
+# Each particle's peak |c| (`rec.peak[c, i]`) raised to its finite |c| at this exit, on the route's worker tasks, each
+# particle by the one task whose stride holds it (no reduction across workers: the peak is a maximum over the
+# particle's own exits, so the result is the same at any worker count). The reader folds the peaks of the particles
+# its reference keeps after the turn (`_element_boundary_scale`; the simplification batch's review lead RV-5).
 function _record_element_boundary!(rec::_ElementBoundaryScale, arrays, nworkers::Int)
-	size(rec.partial, 2) == nworkers || (rec.partial = zeros(6, nworkers))
-	partial = rec.partial
-	fill!(partial, 0.0)
-	_run_logical_workers(nworkers) do worker, n
-		for k in 1:6
-			a = arrays[k]
-			m = 0.0
-			for i in worker:n:length(a)
-				v = abs(Float64(@inbounds a[i]))
-				(isfinite(v) && v > m) && (m = v)
+	peak = rec.peak
+	n = length(arrays[1])
+	size(peak) == (6, n) || throw(ArgumentError("_record_element_boundary!: the recorder holds a different beam"))
+	_run_logical_workers(nworkers) do worker, nw
+		for i in worker:nw:n
+			for k in 1:6
+				v = abs(Float64(@inbounds arrays[k][i]))
+				(isfinite(v) && v > @inbounds(peak[k, i])) && (@inbounds peak[k, i] = v)
 			end
-			@inbounds partial[k, worker] = m
 		end
-	end
-	for k in 1:6, w in 1:nworkers
-		partial[k, w] > rec.scale[k] && (rec.scale[k] = partial[k, w])
 	end
 	rec.exits += 1
 	return nothing

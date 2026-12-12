@@ -1,0 +1,15 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 probes/f1_rv5_red.jl (F1's tree: df4f7f0 with the RV-2 and RV-5 changes); start 2026-12-12T11:32:12-05:00
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 2833780, pidfile: /tmp/octopus_depots/sb3-F1/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  68472.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 70 seconds. 156 already precompiled.
+# tree df4f7f0, threads 4
+(1) 30 of 400 kept; px: the reader's scale 0.000989594, the survivors' peak 0.000989594, ratio 1
+(1) 30 of 400 kept; py: the reader's scale 0.00236959, the survivors' peak 0.00236959, ratio 1
+    a CUDA arm moving the survivors' px by 200 ulps of their scale: CUDA px 200.3 ulps from exact, CPU against CUDA 200; 2 violations
+      RED RV-5's line, CUDA px + 200 ulps of the survivors' px scale [Float64, 1 turn, 400 particles]: CPU against CUDA px 200.0 ulps of its scale exceeds 32 x max(envT 1.0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED RV-5's line, CUDA px + 200 ulps of the survivors' px scale [Float64, 1 turn, 400 particles]: CUDA px 200.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.789, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+(2) case L, 32 cells (321 elements)    3 turns, 400 particles: the reference's run with the recorder, best of 3: 4.280 s
+(2) faces twin exact, 64 steps         3 turns, 400 particles: the reference's run with the recorder, best of 3: 5.862 s
+(2) RV-5's line                        1 turns, 400 particles: the reference's run with the recorder, best of 3: 0.004 s
+# exit 0 end 2026-12-12T11:35:18-05:00

@@ -806,21 +806,36 @@ end
 """
     _ElementBoundaryScale
 
-The element-boundary scale's recorder (the note's section 1, "The metric"): per
-coordinate the largest |c| over the finite particles at every element exit of the
-256-bit run it is set for, `exits` the number of exits recorded, `partial` the
-per-worker maxima of one exit (the reduction runs on the CPU route's worker tasks, each
-worker its own column, folded after them: thread-count invariant, the largest being
-order-free). Set only by the reader, through `_ELEMENT_BOUNDARY_SCALE`, around the
-reference's run; read by the CPU route (`_track_cpu_boundary_plan!`,
-src/track/phase6d_track.jl).
+The element-boundary scale's recorder (the note's section 1, "The metric"): `peak[c, i]`
+particle `i`'s largest finite |c| at the input and at every element exit of the 256-bit run
+it is set for, `exits` the number of exits recorded. The scale at a judged turn is the
+largest peak over the particles the reference keeps there (`_element_boundary_scale`,
+folded by the reader after the turn), so a particle a later element loses does not set its
+survivors' scale (the simplification batch's review lead RV-5, unit F1 of its third
+session: on a line losing 370 of 400 particles the scale over every particle read 10 times
+the survivors'). Each particle's peak is written by the one worker task that owns it on the
+CPU route (`_record_element_boundary!`), a maximum over its own exits: thread-count
+invariant, with no reduction across workers. Set only by the reader, through
+`_ELEMENT_BOUNDARY_SCALE`, around the reference's run; read by the CPU route
+(`_track_cpu_boundary_plan!`, src/track/phase6d_track.jl).
 """
 mutable struct _ElementBoundaryScale
-    scale::Vector{Float64}
+    peak::Matrix{Float64}
     exits::Int
-    partial::Matrix{Float64}
 end
-_ElementBoundaryScale(seed::AbstractVector{<:Real}) = _ElementBoundaryScale(Float64.(seed), 0, zeros(6, 0))
+_ElementBoundaryScale(rep) = _ElementBoundaryScale(
+    Float64[(v = abs(Float64(coordinate_arrays(rep)[k][i])); isfinite(v) ? v : 0.0)
+            for k in 1:6, i in eachindex(coordinate_arrays(rep)[1])], 0)
+
+"""
+    _element_boundary_scale(rec, kept) -> Vector{Float64}
+
+Per coordinate the largest peak of `rec` (`_ElementBoundaryScale`) over the particles
+`kept` (indices, or a Bool mask): the element-boundary scale at the turn whose survivors
+`kept` lists; 0 where `kept` is empty.
+"""
+_element_boundary_scale(rec::_ElementBoundaryScale, kept) =
+    [maximum((rec.peak[k, i] for i in (kept isa AbstractVector{Bool} ? findall(kept) : kept)); init=0.0) for k in 1:6]
 
 """
     _ELEMENT_BOUNDARY_SCALE
@@ -829,7 +844,7 @@ The scope in which the CPU route records the element-boundary scale of a BigFloa
 (`_ElementBoundaryScale`): `nothing` everywhere but around the 256-bit reference's own run
 (`_rounding_reference_series`, src/contracts/rounding_reader.jl). Inside it a BigFloat
 batch takes the elementwise plan op by op, one op per element spec (a line's members
-expanded, a wrapper kept whole), and the largest |c| is taken after every op; the
+expanded, a wrapper kept whole), and each particle's peak |c| is raised after every op; the
 scalar plan (`_HostLineMap`) fuses the ops and has no element exit, so a run that took it
 records `:scalar_host` in its `:cpu_tracking_plan` receipt and the reader is red by name.
 """

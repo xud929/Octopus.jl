@@ -109,7 +109,7 @@ end
     line = (ThinQuadrupoleSpec{BigFloat}(k1l=-100.0, k1sl=0.1), ThinQuadrupoleSpec{BigFloat}(k1l=100.0))
     inp = O._rounding_widen(O._contract_default_initial_rep(64, Float64), BigFloat)
     function hooked(threads)
-        rec = O._ElementBoundaryScale(collect(O._rounding_maxabs(inp)))
+        rec = O._ElementBoundaryScale(inp)
         audit = O.ExecutionAudit()
         rep = O._rounding_host(inp)
         task = TrackingTask(line; policy=CPUThreadsExecutionPolicy(threads), loss_report=false)
@@ -128,11 +128,14 @@ end
     @test !isempty(plan1) && all(==(:elementwise), plan1) && !isempty(plan4) && all(==(:elementwise), plan4)
     @test rec1.exits == 4 && rec4.exits == 4                        # two specs, two turns
     @test all(isequal(coordinate_arrays(rep1)[k], coordinate_arrays(plain)[k]) for k in 1:6)
-    @test rec1.scale == rec4.scale                                  # thread-count invariant
-    @test all(rec1.scale .>= collect(O._rounding_maxabs(inp))) && all(rec1.scale .>= collect(O._rounding_maxabs(rep1)))
-    @test rec1.scale[4] > 10 * O._rounding_maxabs(rep1)[4]          # R1-7's py passes far above where it ends
+    # each particle's peak, and the scale over the particles kept (all of them here), the same at one worker and at four
+    s1, s4 = O._element_boundary_scale(rec1, O._rounding_kept(rep1)), O._element_boundary_scale(rec4, O._rounding_kept(rep4))
+    @test rec1.peak == rec4.peak && s1 == s4                       # thread-count invariant, particle by particle
+    @test all(s1 .>= collect(O._rounding_maxabs(inp))) && all(s1 .>= collect(O._rounding_maxabs(rep1)))
+    @test s1[4] > 10 * O._rounding_maxabs(rep1)[4]                 # R1-7's py passes far above where it ends
+    @test O._element_boundary_scale(rec1, Int[]) == zeros(6)       # no particle kept: no scale
     # a Float64 batch inside the scope is not routed: the eltype test is a constant of the batch's type
-    let rec = O._ElementBoundaryScale(zeros(6)), r64 = O._contract_default_initial_rep(8, Float64)
+    let r64 = O._contract_default_initial_rep(8, Float64), rec = O._ElementBoundaryScale(r64)
         Base.ScopedValues.with(O._ELEMENT_BOUNDARY_SCALE => rec) do
             execute!(TrackingTask((DriftSpec(L=1.0),); loss_report=false), r64; turns=1)
         end
@@ -243,6 +246,27 @@ end
     @test !r.verified &&
           any(v -> occursin("the 256-bit reference failed its verification: a narrowed data path", v), r.violations)
     @test occursin("each input coordinate nudged alone by 2^-180 and 2^-40", r.reference_check)
+    # (9) the element-boundary scale over the survivors (the review lead RV-5): a thin quadrupole k1l 99, a 1 m drift and a
+    # 1 mm aperture keep 30 of 400 particles; px's scale is the survivors' own peak (px is set by the lens and kept by the
+    # drift and the aperture, so the peak of each survivor is the larger of its input and its turn's end), and a CUDA arm
+    # moving every survivor's px by 200 ulps of that scale reads red under X and G. Red on df4f7f0: the scale counted the
+    # particles the aperture loses (ten times the survivors' in px), and the same arm read 20 ulps, green.
+    witness = (ThinQuadrupoleSpec(k1l=99.0), DriftSpec(L=1.0), ApertureSpec(shape=:rectangle, x_limit=1.0e-3, y_limit=1.0))
+    plain = quiet(() -> O._rounding_read("RV-5's line", witness, T; turns=1, arms=:cpu))
+    in400 = O._contract_default_initial_rep(400, T)
+    out400 = O._rounding_series(witness, O._contract_policy(CPUThreadsBackend), in400, 1)[1]
+    kept = O._rounding_kept(out400)
+    px_survivors = maximum(max(abs(in400.px[i]), abs(out400.px[i])) for i in kept)
+    px_scale = only(row.scale for row in plain.rows if row.t == 1 && row.c === :px)
+    println("  RV-5's line: $(length(kept)) of 400 kept; px's scale $(px_scale), the survivors' peak $(px_survivors)")
+    @test 0 < length(kept) < 400 && isapprox(px_scale, px_survivors; rtol=1.0e-12)
+    shift = 200 * eps(px_scale)
+    lifted(series) = Dict(t => (a = [copy(v) for v in coordinate_arrays(rep)]; a[2] .= ifelse.(isfinite.(a[2]), a[2] .+ shift, a[2]);
+                                Phase6DRep(a...)) for (t, rep) in series)
+    r = quiet(() -> O._rounding_read("RV-5's line, a CUDA arm moving the survivors' px by 200 ulps", witness, T; turns=1,
+                                     cuda_series=lifted))
+    @test any(v -> occursin("CUDA px", v) && occursin("a design signal (category B)", v), r.violations)
+    @test any(v -> occursin("CPU against CUDA px", v) && occursin("exceeds 32 x max(envT", v), r.violations)
 end
 
 @testset "Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)" begin

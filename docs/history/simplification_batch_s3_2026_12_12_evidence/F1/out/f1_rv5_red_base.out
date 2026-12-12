@@ -1,0 +1,21 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=/tmp/claude-octopus-sb3/F1/base_tree (df4f7f0 exported) --threads=4 probes/f1_rv5_red.jl; start 2026-12-12T11:28:59-05:00
+# tree exported tree at /tmp/claude-octopus-sb3/F1/base_tree, threads 4
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+(1) 30 of 400 kept; px: the reader's scale 0.00989434, the survivors' peak 0.000989594, ratio 9.998
+(1) 30 of 400 kept; py: the reader's scale 0.00793213, the survivors' peak 0.00236959, ratio 3.347
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+    a CUDA arm moving the survivors' px by 200 ulps of their scale: CUDA px 25.04 ulps from exact, CPU against CUDA 25; 0 violations
+(2) case L, 32 cells (321 elements)    3 turns, 400 particles: the reference's run with the recorder, best of 3: 4.899 s
+(2) faces twin exact, 64 steps         3 turns, 400 particles: the reference's run with the recorder, best of 3: 5.703 s
+(2) RV-5's line                        1 turns, 400 particles: the reference's run with the recorder, best of 3: 0.003 s
+# exit 0 end 2026-12-12T11:30:55-05:00

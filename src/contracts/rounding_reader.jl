@@ -79,6 +79,8 @@ _rounding_widen(rep, ::Type{W}) where {W} = Phase6DRep((W.(Array(a)) for a in co
 _rounding_prefix(rep, n) = Phase6DRep((Array(a)[1:n] for a in coordinate_arrays(rep))...)
 _rounding_maxabs(rep) = ntuple(k -> maximum((abs(Float64(v)) for v in coordinate_arrays(rep)[k] if isfinite(v)); init=0.0), 6)
 _rounding_alive(rep) = count(i -> all(k -> isfinite(coordinate_arrays(rep)[k][i]), 1:6), eachindex(coordinate_arrays(rep)[1]))
+# the particles a rep keeps (every coordinate finite), by index
+_rounding_kept(rep) = [i for i in eachindex(coordinate_arrays(rep)[1]) if all(k -> isfinite(coordinate_arrays(rep)[k][i]), 1:6)]
 _rounding_task_managed(el) = el isa ElementSpec && _requires_tracking_task(typeof(el))
 
 """
@@ -166,22 +168,29 @@ end
 
 The 256-bit reference's own run (`_rounding_series` in BigFloat on the CPU) with the
 element-boundary scale recorded inside it (`_ELEMENT_BOUNDARY_SCALE`): `snaps[t]` and
-`scale[t]`, the largest |c| over the particles at the input and at every element exit up to
-turn t; `plan_ok` whether every `:cpu_tracking_plan` receipt of the run says `:elementwise`
-(the scalar plan has no element exit) and the recorder saw `ops x turns` exits; `plan` the
-receipts' strategies. A task-managed kind (mutate and restore) takes the larger of its
-input's and its output's scale, unhooked. Call inside `_with_exact_reference(T)` at 256 bits.
+`scale[t]`, the largest |c| at the input and at every element exit up to turn t over the
+particles the reference keeps at turn t (each particle's peak recorded op by op, folded over
+the survivors after the turn: a particle a later element loses does not set its survivors'
+scale, the review lead RV-5); `plan_ok` whether every `:cpu_tracking_plan` receipt of the run
+says `:elementwise` (the scalar plan has no element exit) and the recorder saw `ops x turns`
+exits; `plan` the receipts' strategies. A task-managed kind (mutate and restore) takes, over
+the particles it keeps, the larger of each one's input and output, unhooked. Call inside
+`_with_exact_reference(T)` at 256 bits.
 """
 function _rounding_reference_series(big_el, base, turns::Integer; rng=_cross_backend_point_rng())
     cpu = _contract_policy(CPUThreadsBackend)
     rep = _rounding_widen(base, BigFloat)
-    seed = collect(_rounding_maxabs(rep))
+    rec = _ElementBoundaryScale(rep)
     if _rounding_task_managed(big_el)
         managed = _rounding_series(big_el, cpu, rep, turns; rng=rng)
-        return (snaps=managed, scale=Dict(turns => max.(seed, collect(_rounding_maxabs(managed[turns])))),
+        out = coordinate_arrays(managed[turns])
+        for k in 1:6, i in eachindex(out[k])
+            v = abs(Float64(out[k][i]))
+            (isfinite(v) && v > rec.peak[k, i]) && (rec.peak[k, i] = v)
+        end
+        return (snaps=managed, scale=Dict(turns => _element_boundary_scale(rec, _rounding_kept(managed[turns]))),
                 plan_ok=true, plan=Symbol[:class_protocol], exits=0)
     end
-    rec = _ElementBoundaryScale(seed)
     audit = ExecutionAudit()
     snaps = Dict{Int,Any}()
     scales = Dict{Int,Vector{Float64}}()
@@ -199,7 +208,7 @@ function _rounding_reference_series(big_el, base, turns::Integer; rng=_cross_bac
             for t in 1:turns
                 step!()
                 snaps[t] = _rounding_host(r)
-                scales[t] = copy(rec.scale)
+                scales[t] = _element_boundary_scale(rec, _rounding_kept(snaps[t]))
             end
         end
     end
@@ -373,8 +382,7 @@ _verify_exact_reference(big_el, base, turns::Integer, rebuild; sample=nothing) =
 # and never a particle the reference lost (a lost particle answers nothing; docs/experiences.md, "A probe of 16
 # particles loses none").
 function _rounding_check_sample(last)
-    arrays = coordinate_arrays(last)
-    kept = [i for i in eachindex(arrays[1]) if all(k -> isfinite(arrays[k][i]), 1:6)]
+    kept = _rounding_kept(last)
     isempty(kept) && return Int[]
     return unique(kept[round.(Int, range(1, length(kept); length=min(_NUDGE_PARTICLES, length(kept))))])
 end
