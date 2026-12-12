@@ -1,0 +1,7 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=/tmp/claude-octopus-sb3/F1/base_tree (df4f7f0 exported) --threads=4 probes/f1_round_series.jl
+# tree exported tree at /tmp/claude-octopus-sb3/F1/base_tree, threads 4
+class point: gaussian_strong_beam                            BigFloat calls   3600, q <= 2 in   3600, the truncated m1's largest relative error 2.68e-65 (2^-214.5)
+strong beam chromatic                                        BigFloat calls   1200, q <= 2 in   1200, the truncated m1's largest relative error 3.36e-77 (2^-254.0)
+strong beam chromatic, 3 slices                              BigFloat calls   3600, q <= 2 in   3600, the truncated m1's largest relative error 1.34e-67 (2^-222.1)
+strong beam exact                                            BigFloat calls   1200, q <= 2 in   1200, the truncated m1's largest relative error 4.25e-77 (2^-253.7)
+a round strong beam between drifts (cuda.jl sub-line)        BigFloat calls   1200, q <= 2 in    715, the truncated m1's largest relative error 4.7e-19 (2^-60.9)

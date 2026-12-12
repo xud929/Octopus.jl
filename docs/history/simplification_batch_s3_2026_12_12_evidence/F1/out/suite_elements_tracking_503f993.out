@@ -1,0 +1,344 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking"], julia_args=["--threads=4"])' (tree 503f993, F1 rebased on main f2d2539); start 2026-12-12T14:34:53-05:00; GPU co-tenants: 3076864, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 3082662, julia
+# excerpt (unit F1): the gate's lines, the testset summaries, NAMED / RED lines, the CHECK lines' extremes; the whole log: result/simplification_batch_s3_2026_12_12/F1/suite_elements_tracking.out
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 3087280)
+PARALLEL GATE [0.0 min]: started core.jl (pid 3087284)
+PARALLEL GATE [5.0 min]: core.jl ended: ok (exit 0) after 5.0 min
+PARALLEL GATE [10.0 min]: running elements_tracking.jl for 10.0 min, in "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form"
+PARALLEL GATE [20.0 min]: running elements_tracking.jl for 20.0 min, in "Curved frame x transverse field: every routing is a gradient"
+PARALLEL GATE [22.8 min]: elements_tracking.jl ended: ok (exit 0) after 22.8 min
+===== worker log: core.jl (ok, 5.0 min) =====
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  25.6s
+===== worker log: elements_tracking.jl (ok, 22.8 min) =====
+  core.jl                     ok          5.0 min    26     0     0      406       0        0       0
+  elements_tracking.jl        ok         22.8 min   132     0     0     8022       0        0       0
+  testset units expected: 158; exactly-once violations: 0
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  3.8s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.4s
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m45.5s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.4s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.7s
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.3s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  36.9s
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   27     27  4.8s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                                                                                                       | Pass  Total  Time
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+Test Summary:                                                                                 | Pass  Total  Time
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+Test Summary:                                                                       | Pass  Total  Time
+The element registry's save and restore cover every container a registration writes |   10     10  5.3s
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.1s
+Test Summary:                                                                                       | Pass  Total  Time
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.7s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |   12     12  3.2s
+Test Summary:                                                                                                 | Pass  Total   Time
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.0s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.6s
+Test Summary:                                                                                                                                 | Pass  Total  Time
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.2s
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    9      9  1.8s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.2s
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  25.6s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  12.1s
+Test Summary:                                                                                                | Pass  Total  Time
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+Test Summary:                                                                              | Pass  Total  Time
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+Test Summary:                                | Pass  Total  Time
+Non-symplectic Lorentz method classification |   13     13  1.8s
+Test Summary:                            | Pass  Total  Time
+Linear6D rejects non-symplectic matrices |   17     17  5.6s
+Test Summary:           | Pass  Total   Time
+TrackingTask smoke test |    2      2  19.9s
+Test Summary:                                            | Pass  Total   Time
+The fused route carries luminosity through every wrapper |   20     20  28.1s
+Test Summary:                                                       | Pass  Total  Time
+luminosity_tracking selects the route and both give the same number |   22     22  1.6s
+Test Summary:                                             | Pass  Total  Time
+A wrapped strong beam cannot silently lose its luminosity |   11     11  2.3s
+Test Summary:                                                   | Pass  Total  Time
+TrackingTask records per-turn timings on BOTH of its turn loops |   19     19  5.1s
+Test Summary:                                         | Pass  Total  Time
+TrackingTask absolute turns survive chunked execution |   12     12  3.4s
+Test Summary:                              | Pass  Total  Time
+Lumped radiation method and flag semantics |   18     18  2.3s
+Test Summary:                                       | Pass  Total   Time
+The CUDA LumpedRad route draws from the counter RNG |   13     13  11.6s
+Test Summary:                                  | Pass  Total  Time
+Physical and unsafe weak-strong virtual drifts |   27     27  4.0s
+Test Summary:                      | Pass  Total  Time
+Round Gaussian near-axis stability |   20     20  1.2s
+Test Summary:                  | Pass  Total  Time
+Near-round Gaussian transition |  133    133  2.6s
+Test Summary:                                       | Pass  Total  Time
+Near-round precision support and tracking consumers |   28     28  2.6s
+Test Summary:                                          | Pass  Total  Time
+Weak-strong coupled covariance and longitudinal limits |   19     19  2.1s
+Test Summary:                                                          | Pass  Total  Time
+Virtual drifts: the named three are symplectic, the unsafe two are not |   10     10  1.4s
+Test Summary:                                                                                                     | Pass  Total   Time
+The chromatic composite kicks at the collision point's own S and is symplectic to the dual-Jacobian floor (F-119) |   10     10  23.1s
+Test Summary:                                                                                                                 | Pass  Total  Time
+The exact drift's forward form is cancellation-free: its BigFloat reference and its round trip within the round class (F-120) |    3      3  0.5s
+Test Summary:                                                                                                 | Pass  Total  Time
+hvoffset keys are validated by name and the Float32 Gaussian with hvoffset compiles in Float32 (F-122, F-123) |   12     12  3.6s
+Test Summary:                                                                                                             | Pass  Total  Time
+The strong beam's inert longitudinal components and a degenerate transverse covariance are refused by name (F-124, F-125) |   15     15  1.4s
+Test Summary:                               | Pass  Total  Time
+Conditional 6D Gaussian strong-beam slicing |   13     13  2.7s
+Test Summary:                                                                                                     | Pass  Total  Time
+Strong beam element stage 1 (docs/design/strong_beam_element.md S1-S6): the self-contained GaussianStrongBeamSpec |   61     61  7.1s
+Test Summary:                                                                                                                                                                                     | Pass  Total   Time
+The strong beam's removed spellings are refused by name with their replacement, nothing built, no warning (API cleanup, owner decision 6, 2026-12-05); ns = 1 is the one-slice kernel bit for bit |   67     67  26.6s
+Test Summary:                                                                                                                                                                                                     | Pass  Total     Time
+The :thin_strong_beam kind is the Gaussian strong beam's stored kernel only: a standalone one is refused by name on every route into a line or a task, and it round-trips as the kernel (owner ruling 2026-12-05) |   34     34  2m20.6s
+Test Summary:                                                                                                                                          | Pass  Total  Time
+A flexible-form kernel missing what the constructor derives is refused by name at thin= and at the compile (todo: the knob-given values' survivor (2)) |    5      5  0.4s
+Test Summary:                                                                                                                  | Pass  Total  Time
+Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3 |   26     26  5.8s
+Test Summary:                                                                                                                       | Pass  Total   Time
+The strong beam's momentum dispersion is canonical: the builder forms the physical slope by (D7) and agrees with the Twiss analysis |   19     19  40.6s
+Test Summary:                       | Pass  Total  Time
+Gaussian longitudinal slicing rules |  470    470  1.0s
+Test Summary:   | Pass  Total   Time
+Lattice magnets |   83     83  23.1s
+Test Summary:                  | Pass  Total  Time
+Named magnet strength keywords |   58     58  7.5s
+Test Summary:                    | Pass  Total  Time
+PTC fringe and wedge conventions |   25     25  2.7s
+Test Summary:     | Pass  Total  Time
+Misalignment maps |   28     28  5.9s
+Test Summary:                                                                                        | Pass  Total  Time
+An invalid misalign_convention is refused by name on every route, with or without an alignment error |  111    111  7.8s
+Test Summary:                                                                                                            | Pass  Total   Time
+The patch's own convention is judged from the misalignment's one table at construction and on every route (plan step 5b) |   55     55  14.2s
+Test Summary:                                                       | Pass  Total   Time
+Aperture ids thread through the frame wrappers and kept-whole lines |   49     49  30.6s
+Test Summary:                                                         | Pass  Total   Time
+A straight lattice magnet compiles with no bend map (plan step 7 (a)) |  427    427  39.8s
+Test Summary:                                        | Pass  Total  Time
+The bend map is cancellation-free as b0 goes to zero |   38     38  0.9s
+Test Summary:                                                                          | Pass  Total  Time
+Cancellation-free longitudinal updates for the curved drift, the bend and the solenoid | 1470   1470  1.6s
+Test Summary:                                              | Pass  Total  Time
+Series helpers hold full precision across their crossovers |   26     26  0.3s
+Test Summary:                   | Pass  Total  Time
+ref_tilt rolls the design orbit |   23     23  5.0s
+Test Summary:                                                          | Pass  Total  Time
+A knob-valued ref_tilt resolves at every consumer and follows the knob |   19     19  4.3s
+Test Summary:                                                                                                                                         | Pass  Total     Time
+One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form |  721    721  2m49.7s
+Test Summary:                                                           | Pass  Total   Time
+A Float32 magnet with every fringe computes in Float32 on both backends |   25     25  24.0s
+Test Summary:                                                                                                                                                    | Pass  Total  Time
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) |   46     46  3.5s
+Test Summary:                                                                                                                                | Pass  Total  Time
+The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) |   42     42  0.4s
+Test Summary:                                                                                                              | Pass  Total  Time
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  197    197  0.9s
+Test Summary:                                                                                                                    | Pass  Total  Time
+The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends |   24     24  5.9s
+Test Summary:                                                                                                               | Pass  Total  Time
+Cross-backend agreement counts ulps in the representation's own type, and NaN payloads do not part (2026-10-18 audit F-103) |    4      4  0.4s
+Test Summary:                                                                                                                                                                                                                                  | Pass  Total  Time
+The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b) |   11     11  7.8s
+Test Summary:                                                                                                   | Pass  Total  Time
+Every CPU/device caller of the element contract reads the rounding verdict or says it checks the tolerance only |    3      3  1.0s
+Test Summary:                                                                                 | Pass  Total  Time
+The backends section of current_runtime.md states the rounding rule and points to its readers |   10     10  0.0s
+Test Summary:                                                                                                               | Pass  Total  Time
+A compiled line's key holds no concrete tuple of more than 32 members, so the keys of two precisions compare in linear time |    9      9  9.6s
+Test Summary:                                                                              | Pass  Total  Time
+A raw spec with only its required keys compiles with the schema's declared defaults (F-93) |   17     17  3.6s
+Test Summary:                                                                                | Pass  Total  Time
+The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) |   10     10  1.1s
+Test Summary:                                                                                                                                                                   | Pass  Total  Time
+Dispersion parameters state the canonical convention, the coupling mode declares every value the runtime accepts, the cavity's L meta names the slip's owner (F-97, F-98, F-99) |   49     49  2.5s
+Test Summary:                                                                         | Pass  Total  Time
+The thin kinds refuse a key their shared runtime reads but they do not declare (F-92) |   56     56  0.8s
+Test Summary:                                                                                                          | Pass  Total  Time
+The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96) |   42     42  0.7s
+Test Summary:                                                                                                                         | Pass  Total  Time
+Linear6DSpec refuses the matrix and the optics form together, and the raw optics form reads its declared and partner defaults (F-165) |   13     13  0.6s
+Test Summary:                                                                           | Pass  Total  Time
+The curved solenoid's gauge function and its derivative are one consistent pair (F-166) |    5      5  1.2s
+Test Summary:                                                                                                              | Pass  Total  Time
+An unphysical particle dies instead of aborting the run, and a curved drift refuses a quarter turn per step (F-163, F-167) |   26     26  1.5s
+Test Summary:                                                                                                        | Pass  Total   Time
+An unphysical particle dies in the bend's and the wedge's direct forms instead of aborting the run, on both backends |   70     70  28.9s
+Test Summary:                                                                                                  | Pass  Total  Time
+A misaligned element's frame change kills an unphysical particle instead of aborting the run, on both backends |   20     20  7.2s
+Test Summary:                                                                                           | Pass  Total  Time
+A misalignment of the identity compiles to the identity, bit for bit (simplification batch s2, unit U5) |  113    113  5.4s
+Test Summary:                                                                                             | Pass  Total   Time
+Pole faces, the boosts' h and the chromatic drift are near their 256-bit results (plan step 8's rewrites) |   20     20  22.5s
+Test Summary:                                                                           | Pass  Total   Time
+The drift-kick body is near its 256-bit result on both backends (plan step 9b, unit DK) |   36     36  19.8s
+Test Summary:                                                                                                      | Pass  Total   Time
+The drift-kick body is the plain body's map in exact arithmetic, at both integrator orders (plan step 9b, unit DK) |   33     33  11.7s
+Test Summary:                                                                   | Pass  Total  Time
+The drift-kick body is decided at compile on its regime (plan step 9b, unit DK) |   32     32  2.3s
+Test Summary:                                                                                                                                                            | Pass  Total   Time
+The drift-kick body under the Forest-Ruth integrator is near its 256-bit result, its design taking the full kick (plan step 9d unit O4; plan step 9b fix unit FXR, R1-2) |   48     48  19.9s
+Test Summary:                                                                                                                                                                                                                                                | Pass  Total  Time
+The drift-kick body's declared class is reached by its kick's content beyond the dipole and a normal gradient, on a surviving magnet, and the route is unchanged (plan step 9b fix unit FXR, R2-1 and R2-5; re-pointed by the rounding simplification batch) |   55     55  6.6s
+Test Summary:                                                                                                                                                                                                                                   | Pass  Total  Time
+The drift-kick body's dying instances are seen by the survival check, declare nothing and are judged at the turns they survive (plan step 9d fix unit FX1, R2-1 and R2-4; re-pointed to _lattice_survives by the rounding simplification batch) |   45     45  4.8s
+Test Summary:                                                                                                      | Pass  Total   Time
+A parameter derivative passes the drift-kick route on the route its primal takes (plan step 9b fix unit FXR, R1-1) |  122    122  39.8s
+Test Summary:                                                                                                                                                                                                 | Pass  Total  Time
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, and its two survivors once a probe beyond 0.1 m is lost (simplification batch units U6 and F5) |   31     31  2.3s
+Test Summary:                                                                                                                                                              | Pass  Total  Time
+An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6) |   59     59  5.7s
+Test Summary:                                                                                                                                                                                                                            | Pass  Total  Time
+The large-step warning judges the order-2 drift-kick body too: a probe its twin keeps within 0.1 m warns, FX1's K0 = 1.001 h row whose twin loses it beyond 0.1 m does not, one verdict per order (simplification batch units U7 and F5) |   58     58  2.8s
+Test Summary:                                                                                                                                                                                                   | Pass  Total  Time
+The large-step warning reads a probe lost beyond 0.1 m under both models: a twin that keeps the probe only far off the axis keeps nothing (the owner's answer 4 of 2026-12-12, simplification batch s3 unit F5) |   10     10  1.1s
+Test Summary:                                                                                                                        | Pass  Total  Time
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) |   27     27  0.9s
+Test Summary:                                                                                                              | Pass  Total  Time
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) |   75     75  5.4s
+Test Summary:                                                                                                            | Pass  Total   Time
+A parameter derivative through a stored design, and through b0 = 0 with both signs of the partial (plan step 9d unit SD) |  270    270  14.1s
+Test Summary:                                                                                                                                                                | Pass  Total   Time
+A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) |   35     35  13.1s
+Test Summary:                                                                                              | Pass  Total   Time
+A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) |   20     20  18.6s
+Test Summary:                                                                                | Pass  Total   Time
+A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8) |   12     12  25.0s
+Test Summary:                                                                                                                                                                                                                       | Pass  Total   Time
+The pole faces and the hard-edge dipole fringe read b0 + kn[1], PTC's total bn(1): the :exact and :drift_kick twins agree to their integration, a dual b0 of value 0 reads the Float64 element (the simplification batch's unit UF) |   49     49  20.0s
+Test Summary:                                                            | Pass  Total  Time
+The bend's design excess is cancellation-free at b0 = 2h as well (F-161) |  112    112  0.9s
+Test Summary:                                                                                                     | Pass  Total   Time
+A weak bend's z is near its 256-bit result: the path-length excess from the in-plane chord (plan step 9b unit WB) |  196    196  38.9s
+Test Summary:                                                                                                                                          | Pass  Total  Time
+bend_fringe is PTC's BEND_FRINGE, on by default for the bend kind and off on the straight kinds; the pole-face geometry follows its parameters (F-160) |   29     29  2.5s
+Test Summary:                                                                                                                                                                         | Pass  Total   Time
+bend_fringe_model selects SAD's hard-edge dipole fringe: refused by name, inert without bend_fringe, its map against an independent reference and BBSCL, symplectic (plan step 7 (c)) |  132    132  19.0s
+Test Summary:                                                                                                                                                                                            | Pass  Total  Time
+bend_fringe_model = :sad carries SAD's soft edge with F_B = 12 FINT HGAP: one extent rule, selected at compile, its map against its generator and BBSCL, symplectic, the reference unmoved (plan step 8) |  254    254  7.4s
+Test Summary:                                                           | Pass  Total  Time
+The conventions note's SAD cubic carries the code's 1/(1+delta) (F-164) |    9      9  0.0s
+Test Summary:                    | Pass  Total  Time
+Thin elements, markers and RBEND |  114    114  7.0s
+Test Summary:                                   | Pass  Total  Time
+Lattice-magnet body schemas are complete (U9-2) |   13     13  1.3s
+Test Summary:                                                  | Pass  Total  Time
+Curved magnets against straight magnets and coordinate changes |   13     13  0.6s
+Test Summary:                       | Pass  Total   Time
+PTC coverage cannot narrow silently |    4      4  12.0s
+Test Summary:                                                                | Pass  Total  Time
+PTC rows cannot be lost silently: one dropped row, one malformed row (F-115) |   11     11  0.3s
+Test Summary:                                                  | Pass  Total  Time
+The luminosity tree reduction's power-of-two guard is enforced |   24     24  1.0s
+Test Summary:                                  | Pass  Total  Time
+Element parameters carry their own number type |   33     33  9.3s
+Test Summary:                           | Pass  Total  Time
+RF cavity closes the longitudinal plane |   39     39  1.6s
+Test Summary:                                      | Pass  Total  Time
+RF velocity slip closes the full slip factor (F16) |   40     40  7.5s
+Test Summary:                                               | Pass  Total  Time
+Accelerating cavity changes the reference exactly (Scope B) |   17     17  2.3s
+Test Summary:                                                                    | Pass  Total  Time
+Reference particle: the cavities take the reference in place of beta0 and gamma0 |   66     66  2.7s
+Test Summary:                                                    | Pass  Total  Time
+Cavity chain composition, single-pass refusal, harmon resolution |    9      9  3.9s
+Test Summary:                            | Pass  Total  Time
+Longitudinal conventions convert exactly |  221    221  0.5s
+Test Summary:                                               | Pass  Total   Time
+linear-map friendly constructors promote their element type |   21     21  19.3s
+Test Summary:                  | Pass  Total  Time
+Loss accounting reports itself |   19     19  6.6s
+Test Summary:                                                | Pass  Total   Time
+Curved frame x transverse field: every routing is a gradient |   39     39  37.2s
+Test Summary:                                                     | Pass  Total  Time
+Straight solenoids differentiate, and curved=false means straight |    9      9  2.7s
+Test Summary:                                                                               | Pass  Total  Time
+A dual alignment parameter on a line differentiates like the element's (fix batch 3, F-126) |    9      9  5.5s
+Test Summary:                                                                 | Pass  Total  Time
+The Linear6D symplecticity validator accepts every numeric type it advertises |   15     15  1.9s
+Test Summary:                                                         | Pass  Total  Time
+The near-round Gauss-Legendre reference has not drifted from its twin |    2      2  0.4s
+Test Summary:                                  | Pass  Total  Time
+The elliptical strong-beam kick differentiates |    1      1  3.6s
+Test Summary:                                                                                         | Pass  Total  Time
+Wrapped stochastic elements keep their context, shared streams warn, unbound apertures cannot corrupt |    9      9  2.7s
+Test Summary:                                                  | Pass  Total  Time
+A task re-run on the other backend reallocates its loss record |    5      5  2.2s
+Test Summary:   | Pass  Total  Time
+PTC consistency |   50     50  0.0s
+Test Summary:                           | Pass  Total   Time
+Lattice cells track and stay symplectic |   44     44  16.0s
+Test Summary:                               | Pass  Total  Time
+Phase-space and element boundary validation |    7      7  3.4s
+Test Summary:                                                       | Pass  Total  Time
+The non-finite reporter does not assert what its own scan disproved |    9      9  0.1s
+Test Summary:                                   | Pass  Total  Time
+Aperture kills what is outside and nothing else |   22     22  0.4s
+Test Summary:                                  | Pass  Total     Time
+An aperture that kills nothing changes nothing |   17     17  1m04.2s
+Test Summary:                            | Pass  Total  Time
+Aperture loss record, counter and output |   25     25  1.4s
+Test Summary:                                       | Pass  Total  Time
+Aperture reconciliation exposes unattributed deaths |    5      5  0.2s
+Test Summary:                                                                        | Pass  Total  Time
+The straight drift's radicand is the source's fusion on both backends (fix batch 3b) |    7      7  0.5s
+Test Summary:                                                | Pass  Total  Time
+Curvature is resolved before tracking, not inside the kernel |   12     12  0.6s
+Test Summary:      | Pass  Total  Time
+Exact solenoid map |   17     17  1.7s
+Test Summary:                         | Pass  Total  Time
+Solenoid with superimposed multipoles |   11     11  1.1s
+Test Summary:              | Pass  Total  Time
+Solenoid in a curved frame |   38     38  2.1s
+Test Summary:                     | Pass  Total  Time
+TrackingTask owns the loss record |   20     20  5.1s
+Test Summary:                                                                | Pass  Total  Time
+A Float32 beam with an artifact reuses its loss record across execute! calls |   28     28  4.5s
+Test Summary:                                 | Pass  Total   Time
+Finite-difference 6D symplecticity validation |    3      3  13.3s
+Test Summary:                                    | Pass  Total  Time
+Weak-strong luminosity is thread-count invariant |   10     10  0.6s
+Test Summary:                                                                          | Pass  Total  Time
+CPU weak-strong strong-beam tracking allocation does not scale with the particle count |   10     10  0.6s
+Test Summary:                                                                                                                                                  | Pass  Total  Time
+Example measurement points: a moved registry example keeps its measured point, of its kind and differing from the example (plan step 8, the owner's answer 14) |   66     66  0.5s
+Test Summary:                                                                                                                                            | Pass  Total  Time
+Every runtime type answers its arc length, the spec's own for every registered kind, wrapped and kept whole (plan step 9 part (c), the owner's answer 3) |   58     58  4.0s
+Test Summary:                                                                                                                                                                                                                               | Pass  Total   Time
+The cavity survey after a compiled runtime object: the walk advances by its length, both task kinds; a runtime object with no length ahead of a cavity is refused by name before anything runs (plan step 9 part (c), the owner's answer 3) |   17     17  12.6s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+CHECK lines: 0; silent responses in: 0
+the largest |log2(ratio) - 140| over them:
+the largest 512-bit gap over them:
+# exit 0 end 2026-12-12T14:58:19-05:00; GPU co-tenants: 3093225, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia

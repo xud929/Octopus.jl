@@ -1,0 +1,97 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float32"], julia_args=["--threads=4"])' (tree 14740fd, F1 rebased on main 9c6fba8); start 2026-12-12T12:49:43-05:00; GPU co-tenants: 2912743, julia 2931519, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 2948531, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 2948684, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia
+# excerpt (unit F1): the gate's lines, the testset summaries, NAMED / RED lines, the CHECK lines' extremes; the whole log: result/simplification_batch_s3_2026_12_12/F1/suite_rounding_float32_14740fd.out
+PARALLEL GATE [0.0 min]: started rounding_float32.jl (pid 2962578)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2962581)
+PARALLEL GATE [5.1 min]: core.jl ended: ok (exit 0) after 5.1 min
+PARALLEL GATE [10.0 min]: running rounding_float32.jl for 10.0 min, in "The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [20.0 min]: running rounding_float32.jl for 20.0 min, in "The Float32 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)"
+PARALLEL GATE [20.2 min]: rounding_float32.jl ended: ok (exit 0) after 20.2 min
+===== worker log: core.jl (ok, 5.1 min) =====
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  24.7s
+===== worker log: rounding_float32.jl (ok, 20.2 min) =====
+  core.jl                     ok          5.1 min    26     0     0      406       0        0       0
+  rounding_float32.jl         ok         20.2 min     6     0     0     3117       0        0       0
+  testset units expected: 32; exactly-once violations: 0
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  4.1s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.4s
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m48.7s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.5s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.8s
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.5s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  36.9s
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   27     27  5.0s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                                                                                                       | Pass  Total  Time
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+Test Summary:                                                                                 | Pass  Total  Time
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+Test Summary:                                                                       | Pass  Total  Time
+The element registry's save and restore cover every container a registration writes |   10     10  5.5s
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.2s
+Test Summary:                                                                                       | Pass  Total  Time
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.8s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |   12     12  3.4s
+Test Summary:                                                                                                 | Pass  Total   Time
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.0s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.5s
+Test Summary:                                                                                                                                 | Pass  Total  Time
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.1s
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    9      9  1.8s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.2s
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  24.7s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  12.1s
+Test Summary:                                                                                                | Pass  Total  Time
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+Test Summary:                                                                              | Pass  Total  Time
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+Test Summary:                                                                                                                                                              | Pass  Total      Time
+The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1096   1096  18m39.1s
+Test Summary:                                                                                                                                                                   | Pass  Total   Time
+The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |   53     53  29.0s
+Test Summary:                                                                                                                                                                            | Pass  Total  Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   10     10  4.5s
+Test Summary:                                                                                                                                               | Pass  Total  Time
+Every Float32 instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2; moved here by unit U1b) |  550    550  5.2s
+Test Summary:                                                                                                                                                                                                                                                                                                  | Pass  Total   Time
+The Float32 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) | 1126   1126  34.7s
+Test Summary:                                                                                                                                                                                                  | Pass  Total  Time
+The Float32 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4) |  282    282  2.7s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.1s
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+      NAMED class point: phase_space_reset [Float32, 1 turn, 400 particles]: NOT JUDGED: the class protocol refuses 1 turn (a task-managed kind is measured by mutate and restore, which needs at least 2)
+      NAMED class point: phase_space_reset [Float32, 2 turns, 400 particles]: NOT JUDGED: a task-managed kind is judged at its last turn only (one mutate-and-restore run of 3 turns)
+      NAMED added: case L, BBSCL ring at 32 cells (321 elements) [Float32, 3 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+      NAMED backlog: case L, BBSCL ring at 8 cells (81 elements) [Float32, 3 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+rounding reader, Float32: 16.14 min for the set
+CHECK lines: 274; silent responses in: 0
+the largest |log2(ratio) - 140| over them: 2.1e-8
+the largest 512-bit gap over them: 1.0999999999999999e-73
+# exit 0 end 2026-12-12T13:10:35-05:00; GPU co-tenants: 2975484, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 2981391, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia
