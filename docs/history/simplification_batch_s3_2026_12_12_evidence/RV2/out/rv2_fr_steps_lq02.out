@@ -1,0 +1,14 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_fr_steps.jl b 0.2
+# tree: df4f7f0; start 2026-12-12T11:16:20-05:00; GPU before: 2804035, julia;2806108, julia;2814691, julia;
+(b) case L at 8 cells, order 4, Float32, CPU arm against the 256-bit reference, the worst coordinate per turn
+  tree                               Lq 0.2   nst 1 | verified true, 0 violations | t1    27.7 ulps (py), need  3.08 | t3    99.8 ulps (py), need  6.40 | t10  252.9 ulps (py), need  8.89 | t20  317.0 ulps (py), need  7.87
+  tree                               Lq 0.2   nst 4 | verified true, 0 violations | t1    33.2 ulps (py), need  3.69 | t3    94.6 ulps (py), need  6.07 | t10  234.3 ulps (py), need  8.23 | t20  326.4 ulps (px), need  8.11
+  old set (base kernels)             Lq 0.2   nst 1 | verified true, 0 violations | t1    24.1 ulps (py), need  2.68 | t3   121.6 ulps (py), need  7.80 | t10  286.8 ulps (py), need 10.08 | t20  350.0 ulps (py), need  8.70
+  old set (base kernels)             Lq 0.2   nst 4 | verified true, 0 violations | t1    40.1 ulps (py), need  4.46 | t3   115.4 ulps (py), need  7.40 | t10  337.1 ulps (py), need 11.84 | t20  378.9 ulps (py), need  9.41
+  applied steps consistent           Lq 0.2   nst 1 | verified true, 0 violations | t1    33.2 ulps (px), need  3.69 | t3   112.5 ulps (py), need  7.22 | t10  313.7 ulps (py), need 11.02 | t20  343.9 ulps (py), need  8.54
+  applied steps consistent           Lq 0.2   nst 4 | verified true, 0 violations | t1    40.1 ulps (py), need  4.46 | t3   123.7 ulps (py), need  7.94 | t10  318.7 ulps (py), need 11.20 | t20  357.9 ulps (py), need  8.89
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+elapsed 326.9 s
+# exit 0 end 2026-12-12T11:21:52-05:00; GPU after: 2804035, julia;2815668, julia;2819848, julia;

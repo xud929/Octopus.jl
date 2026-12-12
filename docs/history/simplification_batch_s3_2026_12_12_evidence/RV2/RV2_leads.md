@@ -1,0 +1,232 @@
+# Reviewer RV2: leads on the rounding simplification batch, second review pass (2026-12-12, read-only)
+
+The batch's second independent review (`docs/design/rounding_simplification.md`; scope approved by the owner on
+2026-12-12, `docs/HANDOFF.md` sections 3 and 8: "one reviewer over U3, U5 and the fixes, with the neighbour audit of the
+w(z) (both backends, the ForwardDiff rule, the near-round path) and of the Forest-Ruth helper and the misaligned
+identity"). Format of `docs/comprehensive_audit.md` and of the first pass's
+`../simplification_batch_s2_2026_12_11_evidence/RV/RV_leads.md`: each lead with its id, severity, the note's or brief's
+line and the code anchor, the claim, the reproduction and its output, the suggested direction (never a patch). Probes in
+`probes/`, outputs in `out/` (first lines of each: the command, the pinning, the tree, the GPU's co-tenants). Every Julia
+run through `result/simplification_batch_s3_2026_12_12/bin/jl-RV2` (a depot of its own) by `probes/run_logged.sh`,
+`numactl --cpunodebind=1 --membind=1`, with a scratch environment holding ForwardDiff stacked on the load path; the
+threads each output's first line names. Part 1 (U3 and U5) on tree `df4f7f0`, the session's base; no file outside this
+directory changed. Every `@eval` named below ran in its probe's process only.
+
+## Summary
+
+| id | severity | one line | unit |
+|---|---|---|---|
+| RV2-1 | Minor | The "Float64-accurate" w(z) reads up to 23.5 eps (30.6 at a random point) in Johnson's continued fraction at 20 <= \|z\| < 160 with y above about 20 (his fitted term count 4 or 5), a zone none of U3's grids and no instance of the set reaches; a near-round beam read with particles to 6 sigma reads 23.5 ulps there, 8.4 with one more term (the zone then 1.48 eps) | U3 (pre-existing in both old algorithms) |
+| RV2-2 | Minor | The ForwardDiff rule's dw/dz = -2 z w + 2i/sqrt(pi) cancels as \|z\| grows: 155 to 605 eps at eta >= 0.2, 4.1e3 at eta 0.05, 2.1e5 at eta 0.001; the kick's Jacobian 42 eps of each entry's scale at eta 0.2 and 8.3e4 at eta 0.001, against 28 to 224 eps for the derivative of the approximant itself | U3 (the rule predates it) |
+| RV2-3 | Note | The near-round calibration: the theory note's section on the factors still quotes the old 61.937 / 4.948; after U3 the measured outer conditioning is 40.5 / 2.945, the gate's floor moved to 0.25, and U3's halving trial shows the factor no longer locates the balance the derivation says it does | U3 |
+| RV2-4 | Note | The Forest-Ruth source tripwire sees one spelling (`Upper(_FR_..)` on a line with no backtick): `convert`, `oftype`, a Float64 constant times a T step, a lowercase type expression and the constant inside an expression pass it; src/ holds none today | U5 |
+| RV2-5 | Note | The near-round declaration's B is the w's own 2 to 4 eps amplified by the difference: with the 256-bit w correctly rounded the set's near-round rows read 2.3 to 7 times less (eta 0.02: 144.1 -> 30.6 ulps; worst 43.8, under C_A = 64), so the declaration's bound moves with any change to w (F2's re-derivation, F6's Float32 w) | U3 / F2 |
+
+Counts for part 1: 0 Critical, 0 Major, 2 Minor, 3 Note. Sound (re-verified, "Checked and found sound" below): the
+256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
+validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
+holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
+design's set; the misaligned identity on every route the brief names.
+
+## Minor
+
+### RV2-1 (Minor): Johnson's fraction with his fitted term count is not Float64-accurate at 20 <= |z| < 160
+
+- Note / brief: the owner's answer 8 of the simplification note ("one w(z) accurate to Float64 on both backends");
+  U3's report and `faddeeva_w_upper_reim`'s docstring ("in Float64 at most 4.1 eps on unit M's 2508-point grid ... 6.8
+  on a 120801-point sweep of [0, 60] x [0, 20] and 2.3 on a ring of |z| from 40 to 1e300"); the suite's testset "The
+  Faddeeva function both backends evaluate: one algorithm, Float64-accurate" (`test/suite/elements_tracking.jl:4493`,
+  24 points, bound 8 eps); `docs/todo.md`, "Small observations of the simplification batch's second session", item (10)
+  (U3's account of where the fraction is not machine-precise: near x = 6 with y < 1, and its two shortcuts, "both
+  handled").
+- Code: `src/math/SpecialMath.jl:386-422` (`_faddeeva_w_cf_reim`: `nu = floor(3.9 + 11.398 / (0.08254 x + 0.1421 y +
+  0.2023))`, Johnson's fit, which the Faddeeva package sizes for about 1e-13 relative), reached from
+  `faddeeva_w_upper_reim` (:338) where `y > 7`, or `x > 6` with `y > 1`, ...
+- Claim: on |z| in [5, 3e4) x 91 angles (`out/rv2_w_cf_region.out`, (a)) the function is within 2.8 eps below |z| = 20
+  and from 160 up, but reads up to 10.1 eps in [20, 40) (114 of 1183 points above 4.1), 23.5 eps in [40, 80) (209 of
+  1092 points above 4.1; at (46.3, 44.7), nu = 4) and 4.7 in [80, 160); a random point reads 30.6 eps at (31.2, 53.6)
+  (`out/rv2_w_accuracy_base.out`, (1)). U3's grids miss it: its sweep stops at y = 20 (nu = 5 there), its ring takes
+  |z| = 40 and 100 at its own angles, the suite's 24 points none. It is not U3's regression: the base host's
+  `erfcx(-im z)` computes the same fraction in the Faddeeva package and reads the same 23.47 eps at the same point
+  (`out/rv2_w_cf_terms.out`). One more term (nu + 1) takes the zone to 1.48 eps (nu + 2 and nu + 4 the same), at 14 to
+  25 ns a call there (host, one thread). By U3's own standard (it rejected N = 38 at 9.8 eps) this is the one zone
+  where "one Float64-accurate w" does not hold.
+- What reaches it: |z| is about r / (2 sqrt(eta)) in units of sigma, so the zone is a near-round beam's tails (a
+  particle at 6 sigma sits at |z| 60 for eta = 0.0025). The instance set does not reach it: the reader's beam
+  (`_contract_default_initial_rep`) stays within 1 sigma of the near-round rows' 100 um beam (max |x| / sigma 1.0,
+  |y| / sigma 0.8), so the largest |z| any row hands w is 28.5 (eta 5e-4), 20.1 (eta 0.001), below 15 for eta >= 0.002
+  (`out/rv2_w_instance_reach.out`); every one of the set's 15 Float64 strong-beam rows reads the same to the digit with
+  nu + 1 (`out/rv2_w_nearround_rows.out`; the `@eval` checked to take effect: w at (46.32, 44.73) 23.1 -> 0.27 eps).
+  The same beams made narrow (sigma 100/6 um, the reader's beam then reaching about 6 sigma) read, worst px / py over 3
+  turns in ulps of the element-boundary scale, tree against nu + 1: eta 0.001 23.52 -> 8.41, eta 0.005 11.07 -> 11.07,
+  eta 0.02 10.75 -> 10.75 (`out/rv2_w_reach_rows.out`). The kick on a grid to 12 sigma (`out/rv2_w_cf_region.out`,
+  (b)), in eps of each component's largest |K|, the tree against w correctly rounded: eta 0.001 x 260 / y 292 against
+  63 / 61; eta 0.01 58 / 125 against 15.5 / 15.9; eta 0.05 23 / 62 against 4.7 / 8.6; eta 0.2 11.6 / 27.6 against 2.3 /
+  4.6. Every reading stays inside X's bound (C_A >= 64): nothing is red, and nothing in the suite would see a
+  regression in the zone either.
+- Reproduction: `probes/rv2_w_cf_region.jl`, `probes/rv2_w_cf_terms.jl`, `probes/rv2_w_accuracy.jl`,
+  `probes/rv2_w_instance_reach.jl` with `probes/rv2_cf_plus1.jl`, `probes/rv2_w_nearround_rows.jl`,
+  `probes/rv2_w_reach_rows.jl` (outputs of the same names in `out/`).
+- Direction: give the fraction a term count sized for Float64 (nu + 1 measured here; or a refit of Johnson's
+  constants for about 2 eps), measure it on a grid covering every angle at 20 <= |z| < 160, add a point of the zone
+  (e.g. (46.3, 44.7)) to the suite's testset, and give the instance set one near-round row whose beam reaches the
+  tails (a narrow strong beam, as `rv2_w_reach_rows.jl` builds); F6's Float32 function inherits the question if it
+  keeps the fraction.
+
+### RV2-2 (Minor): the ForwardDiff rule's derivative loses digits as |z| grows
+
+- Brief: "the ForwardDiff rule (a dual argument: which method does it reach, is its derivative the derivative of the
+  function it differentiates, at what accuracy)".
+- Code: `ext/OctopusForwardDiffRules.jl:23-32` (`faddeeva_w(::Complex{Dual})`: the primal `faddeeva_w(zv)`, the
+  derivative `dw = -2 zv w + 2i/sqrt(pi)`), reached by the host kick's `faddeeva_w(z1)` with a dual argument
+  (`src/elements/strong_beam.jl:2003`; `which` names the rule in both precisions, `out/rv2_w_accuracy_base.out`, (3)).
+- Claim: the rule differentiates the exact w, not the function whose value it returns (the primal is U3's
+  approximant), and forms the derivative by a difference that cancels as |z| grows (w ~ i/(sqrt(pi) z), so -2 z w and
+  2i/sqrt(pi) agree to 1/(2 z^2)). Against the exact w'(z) in 256 bits on the beam grid (particles to 12 sigma) the
+  rule reads 155 to 605 eps for eta 0.2 to 0.999, 4.1e3 at eta 0.05 (|z| 22), 1.7e4 at 0.01 (|z| 35), 2.1e5 at 0.001
+  (|z| 64); Float32 the same pattern (2.0e3 eps of Float32 at eta 0.05). A dual pushed through
+  `faddeeva_w_upper_reim` itself (the approximant's own derivative) reads 28 to 224 eps. The kick's 2 x 2 Jacobian by
+  ForwardDiff, in eps of each entry's largest |J| on the grid: 5.8 to 17 for eta >= 0.5, 42 at 0.2, 259 at 0.05, 2.3e3
+  at 0.01, 8.3e4 at 0.001 (Float32: 86 eps at 0.05); with w correctly rounded the Jacobian still reads 5.5e3 at eta
+  0.001 (`out/rv2_w_cf_region.out`, (c)): the formula, not the w. Pre-existing (the rule's primal was `erfcx` before
+  U3); physically small (8.3e4 eps is 1.8e-11 of the Jacobian's scale; linear optics at a closed orbit near z = 0 are
+  untouched); no test states the rule's accuracy.
+- Reproduction: `probes/rv2_w_accuracy.jl` (section (3)), `probes/rv2_w_cf_region.jl` (section (c)).
+- Direction: form w' without the cancellation where |z| is large (from the continued fraction's or the asymptotic
+  form's own derivative, or by pushing the dual through `faddeeva_w_approx_reim`, generic and 224 eps at worst here),
+  or state the rule's accuracy in its comment.
+
+## Note
+
+### RV2-3 (Note): the near-round calibration's numbers and meaning after U3
+
+- Brief: "does U3's floor move from 0.4 to 0.25 in `validation/near_round_gaussian_transition.jl` hide a calibration
+  that no longer means what it says?"
+- Code: `validation/near_round_gaussian_transition.jl:520-540` (the band `0.25 <= observed / nominal <= 2.5`);
+  `src/elements/strong_beam.jl:1727-1741` (`_near_round_conditioning_factor`, 64 / 8); the theory note
+  `docs/theory/near_round_bassetti_erskine_switch.md:791-795` and :1172-1185.
+- Claim: reproduced on this tree (`out/near_round_transition_base.out`, exit 0): observed 40.53 (Float64) and 2.945
+  (Float32), ratios 0.633 and 0.368; at the Float32 outer edge the series' response error is 3.39e-5 against the exact
+  side's 8.79e-6 (the balance the switch is sized for is off by 3.9), in Float64 4.56e-11 against 2.04e-11. The
+  factor is the derivation's C_BE ("balancing the leading covariance-response remainder (3/8)eta^3 against
+  C_BE(T)eps(T)/eta"); with the measured C the balance would move the Float32 outer edge to (2.945/8)^(1/4) = 0.78 of
+  its place, but U3 measured the factor 4 (the edge at 0.84) and found the force error and the outer gap worse
+  (`../simplification_batch_s2_2026_12_11_evidence/U3/out/u3_near_round_calibration.out`): the constant now places
+  the switch where it measures best, not where the derivation's balance puts it, and the band's floor at 0.25 leaves a
+  margin of 1.47 under today's 0.368. The theory note's section on the factors still reads "the dense validation sweep
+  measures effective conditioning factors 61.937 for Float64 and 4.948 for Float32" (the later "Remeasured 2026-12-11"
+  paragraph has the new numbers), and its table's "estimated response error at eta_1" (3.22e-11 / 2.39e-5) is the old
+  evaluator's. Partly in the ledger already (small observations of the second session, item (9)); F6's Float32
+  evaluation moves the Float32 numbers again.
+- Direction: when F6 lands, re-measure and restate the factors as an empirical switch position (or re-derive the
+  balance against what the measurement shows), update the section's numbers, and re-centre the band on the observed
+  ratio rather than lowering its floor again.
+
+### RV2-4 (Note): the Forest-Ruth source tripwire sees one spelling
+
+- Code: `test/suite/elements_tracking.jl:6136-6151` (the testset "The Forest-Ruth coefficients are one set consistent
+  in the working precision, formed in one place": the code lines of src/ matching `(?<![\w.])[A-Z]\w*\(_FR_[DK][12]\)`
+  and holding no backtick must be exactly the helper's two).
+- Claim: run on synthetic code lines (`out/rv2_fr_tripwire.out`), the predicate sees `T(_FR_D2) * hstep` (the base's
+  spelling) and misses `convert(T, _FR_D2)`, `oftype(hstep, _FR_D2)`, `_FR_D2 * hstep` (a Float64 constant times a T
+  step: promotes a Float32 kernel to Float64), `eltype(x)(_FR_D2)`, `T(_FR_A * _FR_D1)`, `T(1 - 2 * _FR_K1)`, and any
+  code line carrying a backticked comment. src/ holds no such site today: its code lines naming `_FR_` are the five
+  constants, the helper's two conversions and three Float64 regime or guard quantities (`rounding_reader.jl:977`,
+  `lattice_magnets.jl:2577` and `:3169`).
+- Direction: derive the tripwire from the helper's callers instead (every order-4 branch, found by the `ORDER == 2`
+  / `integrator_order == 2` split, calls `_forest_ruth_coefficients`), or widen the predicate to any code occurrence of
+  `_FR_[DK][12]` outside the helper and an allow-list of the regime quantities.
+
+### RV2-5 (Note): the near-round declaration's B is the w's own error, amplified
+
+- Note / brief: section 4.2 (the near-round B "declared apart, in Float64", its cause the Faddeeva difference's
+  cancellation); F2's brief (the near-round bound re-derived 8192 -> 1024 from the census's worst 145.6 ulps); the
+  owner's answer 1 to F6 (a Float32-accurate w).
+- Code: `src/elements/strong_beam.jl:1213-1225` (`_declared_class(::GaussianStrongBeam)`, eta below 0.2);
+  `src/math/SpecialMath.jl:334-369` (the Weideman form, 4.1 eps).
+- Claim: the instance set's near-round beams read at N = 2000, 3 turns, CPU arm, worst px / py in ulps of the
+  element-boundary scale, the tree's w against the 256-bit w rounded to Float64 (a correctly rounded w, `@eval`):
+  eta 0.001 101.4 -> 43.8; eta 0.005 132.0 -> 43.0; eta 0.02 144.1 -> 30.6; eta 0.05 89.3 -> 19.5; eta 0.2 59.5 ->
+  10.0; eta 0.5 (undeclared) 35.1 -> 5.1; the same beams at 6 sigma reach 23.5 / 11.1 / 10.8 / 12.8 / 30.6 / 16.4 ->
+  5.0 / 5.9 / 6.1 / 4.6 / 5.6 / 3.6 (`out/rv2_w_reach_rows.out`). Two thirds to six sevenths of every near-round
+  reading is the w's own 2 to 4 eps carried through the difference w(z1) - B w(z2); with a correctly rounded w the worst
+  near-round row reads 43.8 ulps, under C_A = 64 (any envX), so the rows would pass X with no declaration. The
+  cancellation the declaration names is the amplifier; the w's error is what it amplifies.
+- Reproduction: `probes/rv2_w_reach_rows.jl`, `out/rv2_w_reach_rows.out`.
+- Direction: for F2's re-derivation and the declaration's `why`: say that the bound measures the w's accuracy through
+  the difference (and so moves with any change to w, F6's Float32 one included); for the owner, the price of removing
+  the Float64 near-round declaration is a w within about 1 eps where the kick evaluates it (the measured floor here),
+  not a new near-round algorithm.
+
+## Checked and found sound (U3)
+
+- **The 256-bit w on its own switches and on the Float64 function's zone edges** (`probes/rv2_wbig_switches.jl`,
+  `out/rv2_wbig_switches.out`): 256 against 512 bits where the two precisions take different forms (14.08 <= |z| < 19.4,
+  the asymptotic series at 256 and not at 512), across y |z| = 30, at x near 6, 8 and 28 with small y, and at x + y near
+  2e4 and 2e8: at most 0.96 x 2^-256 relative, 680 points.
+- **The Float64 function at its zone edges and in its far field** (`out/rv2_w_accuracy_base.out`, (1)), on grids U3 did
+  not use (log-spaced heights 1e-14 to 2): x in [5.9, 6.1] 3.17 eps (24321 points); x in [7.9, 8.1] 2.79; x in [27.5,
+  28.5] 1.43; y in [6.9, 7.1] 3.20; x in (8, 28] with y in [1e-12, 1e-8] 2.01; x + y within 1e-9 to 10 % of 2e4 and of
+  2e8, 61 splits each, 2.03 and 1.85; |z| from 1e-300 to 1 on 31 angles 4.23. The re-zoning and the shortcuts' moves
+  hold (RV2-1 is the fraction's body, not its edges).
+- **The Float32 function** (Float64 evaluation, rounded): at most 0.49 eps of Float32 on every zone above and 0.48 on
+  the beam's arguments; its kick within 6.5 eps of the largest |K| at every eta from 0.01 to 0.999 (series, blend and
+  elliptic routes).
+- **The near-round validation script** passes on this tree with U3's numbers to the digit (40.532058875113385,
+  2.945426005400283, the Float64 force 8.157838662928076e-12; CUDA parity Float32 2.67e-6, Float64 8.29e-13).
+- **The callers** (`grep -rn faddeeva src ext`): the host kick (`faddeeva_w`), the device kick
+  (`faddeeva_w_upper_reim`), the strong-strong Gaussian solvers through `gaussian_beambeam_kick` and
+  `_gaussian_beambeam_kick_response` (host, `src/tasks/strongstrong/gaussian_pic.jl:1012-1019`) and their CUDA twins
+  (`gaussian_pic_cuda.jl:872-1294`), the BigFloat reference (`faddeeva_w(::Complex{BigFloat})`, never the Float64
+  function), the rule. No caller hands `faddeeva_w_upper_reim` a lower-half-plane argument (the kicks take |x|, |y|).
+- **What the near-round declaration measures**: see RV2-5.
+
+## Checked and found sound (U5)
+
+- **The Forest-Ruth helper's sites**: every order-4 branch calls `_forest_ruth_coefficients` (the generic body,
+  `lattice_magnets.jl:2002`; the drift-kick design `_dk_design`, :2104; the exact bend's step designs
+  `_bend_body_design`, :2196; the drift-kick body, :2531; the PTC finite-length cavities, `ptc_finite_length.jl:639`);
+  the solenoid's multipole splitting is Strang only (`solenoid.jl:402-414`); no other order-4 composition in src/ or
+  ext/ (grep for the constants, `cbrt`, `Yoshida`, `ORDER == 4`, `integrator_order`). The set's exactness (d2 = 1/2 - d1
+  by Sterbenz, k2 = 1 - 2 k1 by the operands' exponents) holds in every binary type with p >= 2 by the docstring's
+  argument; the suite's testset holds it in Float16, Float32, Float64 and BigFloat at 256 and 1024 bits (not re-run
+  here). A dual's and a complex step's set is its value's (the testset).
+- **U5's numbers reproduced** (`out/rv2_fr_steps.out`, (b)): case L, 8 cells, order 4, Float32, need k at 1 / 3 / 10 /
+  20 turns 2.99 / 3.96 / 3.03 / 4.07 on the tree and 3.64 / 8.12 / 6.58 / 20.01 with the old set (`@eval`), U5's
+  after and base to the digit.
+- **The improvement is not case L's power-of-two step alone**: with the quadrupoles at L = 0.37 (k1 L kept) the tree
+  reads 3.00 / 4.50 / 5.12 / 3.64 (nst 4: 3.28 / 4.60 / 3.27 / 4.40) against the old set's 3.34 / 11.29 / 13.30 /
+  17.26, red (4 violations; nst 4: 16.53 at 20 turns). At L = 0.2 the tree reads 3.08 / 6.40 / 8.89 / 7.87 against the
+  old set's 2.68 / 7.80 / 10.08 / 8.70, a growth that is not the coefficients': the reference integrating the arm's own
+  Float32 set (U5's "T-rounded set", `@eval` of the BigFloat helper) reads the same, 3.04 / 6.26 / 8.66 / 7.65 (nst 4:
+  8.22 at 10 turns against the tree's 8.23) (`out/rv2_fr_steps.out`, `out/rv2_fr_steps_lq02.out`,
+  `out/rv2_fr_refset.out`): that lattice (k1 0.9 over 0.2 m) has a residual of its own, outside U5's question.
+- **The applied steps** (`out/rv2_fr_steps.out`, (a)): the kernels apply `c * hstep` rounded in T, so a step's drifts
+  and kicks do not sum to hstep exactly (Float32, 20000 random steps in [0.01, 5]: the drift sum off on 14778, at most
+  0.675 eps, mean -0.0019 eps; the kick sum off on 12095, at most 1.351 eps, mean -0.0053 eps; the old set: means -0.504
+  and -1.003 eps, the systematic bias U5 removed). Forming the applied steps consistently (`d2 = hstep / 2 - d1`,
+  `k2 = hstep - 2 k1`, `@eval` of the order-4 branches and the exact bend's step designs) changes nothing systematic:
+  case L at L = 0.2, need at 10 turns 8.89 (tree) against 11.02 (consistent steps), at 20 turns 7.87 against 8.54
+  (`out/rv2_fr_steps_lq02.out`); single order-4 bends and a quadrupole at L 1 nst 3 / 4 and L 1.3 nst 3, both
+  precisions, within 0.6 to 1.4 times the tree's readings either way (`out/rv2_fr_bends.out`; the drift-kick bodies read
+  identically in both runs, so that `@eval` may not have reached their branch: unverified).
+- **The drift-kick design's set** (the brief: "a design memoized with one set and a kernel using another?"): yes, by
+  U5's measured decision and documented in `_dk_design`'s docstring: a Float32 element's design walks the formation
+  type's set (BigFloat, d1 = `_FR_D1` widened) while its kernel walks the Float32 set; the exact bend's step designs
+  instead take the kernel's own T step lengths (`_bend_body_design`), as its closed-form map requires. The memo's key
+  `(T, f, args)` needs no set (the set is a function of the formation type, which is a function of T); the 256-bit
+  reference's own design and kernel walk one set.
+- **The misaligned identity**: `_misaligned_identity` (`misalignment.jl:532`) is reached from `compile_runtime`'s one
+  wrap chain (`Knowledge.jl:3401`, ref_tilt outside the misalignment outside the turn modulation) and from the beam
+  line's (`beam_line.jl:1347`, a `CompositeLine`, which declares nothing); the convention is judged before it; only
+  `Marker` declares `_tracks_as_identity` and only the `:marker` kind compiles to it (`thin_elements.jl:323`, method
+  `Symplectic6DMap` only). Every code path that special-cases a `MisalignedElement` (the host plan, the CUDA
+  preflight and elementwise route, `track_luminous`, the strong-beam descent, the aperture's context, the arc length,
+  the reference ramp's rebinding) handles the bare marker as any op; nothing records in an element's own frame
+  (the BPM's offset is `BPMObserver`'s); the MAD-X translator has no EALIGN and refuses a marker with length; the
+  parameter-effectiveness contract carries a reason for each of the marker's seven placement parameters and its type
+  (`Contracts.jl:5452-5554`); `ref_tilt` keeps its `RefTilted` wrap (already ledgered, small observations of the second
+  session, item (1)); U5's testset holds the CPU and CUDA bitwise identity, the TOML round trip, the knob recompile,
+  the dual and BigFloat forms and `one_turn_matrix` (read, not re-run). A user sees the parameters on the spec and in
+  every record, and the construction help says the misalignment compiles to the bare marker; the identity is exact,
+  so nothing needs to be loud.

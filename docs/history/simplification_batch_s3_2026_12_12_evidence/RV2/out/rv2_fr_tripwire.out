@@ -1,0 +1,24 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=1 --startup-file=no docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_fr_tripwire.jl /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ab8e4655f3ca958b9
+# tree: df4f7f0; start 2026-12-12T11:19:18-05:00; GPU before: 2804035, julia;2806108, julia;2815668, julia;2819848, julia;
+synthetic code lines the tripwire's predicate sees (true) or misses (false):
+  true  d2 = T(_FR_D2) * hstep                                      the base's spelling
+  false d2 = convert(T, _FR_D2) * hstep                             convert
+  false d2 = oftype(hstep, _FR_D2) * hstep                          oftype
+  false d2 = _FR_D2 * hstep                                         a Float64 constant times a T step (promotes Float32 to Float64)
+  false d2 = eltype(x)(_FR_D2) * hstep                              a lowercase type expression
+  false d2 = T(_FR_A * _FR_D1) * hstep                              the constant inside an expression
+  false k2 = T(1 - 2 * _FR_K1) * hstep                              the helper's formula, the Float64 constant first
+  false d2 = T(_FR_D2) * hstep   # see `_forest_ruth_coefficients`  a backticked comment on the code line
+
+src/ code lines naming _FR_ (comments and docstring lines with a backtick excluded as the testset excludes them):
+  false src/contracts/rounding_reader.jl:977: SBendSpec(L=1.0, angle=0.07 * (1 + 1.0e-5) * 3 / max(abs(_FR_D1), abs(_FR_D2)), nst=3, integrator_order=4,
+  false src/elements/lattice_magnets.jl:28: const _FR_A = 1 - cbrt(2.0)
+  false src/elements/lattice_magnets.jl:29: const _FR_D1 = 0.5 / (1 + _FR_A)
+  false src/elements/lattice_magnets.jl:30: const _FR_D2 = _FR_A * _FR_D1
+  false src/elements/lattice_magnets.jl:31: const _FR_K1 = 1 / (1 + _FR_A)
+  false src/elements/lattice_magnets.jl:32: const _FR_K2 = (_FR_A - 1) * _FR_K1
+  true  src/elements/lattice_magnets.jl:58: d1 = T(_FR_D1)
+  true  src/elements/lattice_magnets.jl:59: k1 = T(_FR_K1)
+  false src/elements/lattice_magnets.jl:2577: return ORDER == 2 ? hstep / 2 : max(abs(_FR_D1), abs(_FR_D2)) * hstep
+  false src/elements/lattice_magnets.jl:3169: scale = order == 2 ? 0.5 : _FR_D1
+# exit 0 end 2026-12-12T11:19:19-05:00; GPU after: 2804035, julia;2806108, julia;2815668, julia;2819848, julia;

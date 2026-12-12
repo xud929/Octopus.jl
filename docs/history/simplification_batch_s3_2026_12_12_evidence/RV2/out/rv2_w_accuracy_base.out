@@ -1,0 +1,115 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=1 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_w_accuracy.jl both
+# tree: df4f7f0; start 2026-12-12T11:06:56-05:00; GPU before:
+Precompiling packages...
+    CUDACore Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/CUDACore/mcKyc_OmnzV.ji.pidfile)
+   1671.1 ms  ✓ CUDACore
+    cuFFT Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/cuFFT/XwQlj_OmnzV.ji.pidfile)
+    cuRAND Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/cuRAND/VLzXk_OmnzV.ji.pidfile)
+    CUPTI Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/CUPTI/OuEGu_OmnzV.ji.pidfile)
+    NVML Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/NVML/P9TkG_OmnzV.ji.pidfile)
+    cuSPARSE Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/cuSPARSE/Dbmja_OmnzV.ji.pidfile)
+    cuBLAS Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/cuBLAS/EI0St_OmnzV.ji.pidfile)
+   4762.1 ms  ✓ cuFFT
+   4771.0 ms  ✓ CUDACore → SpecialFunctionsExt
+   5631.7 ms  ✓ cuRAND
+   6726.4 ms  ✓ NVML
+   7606.8 ms  ✓ CUPTI
+    CUDATools Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/CUDATools/v1A2g_OmnzV.ji.pidfile)
+   8843.9 ms  ✓ cuSPARSE
+  11329.9 ms  ✓ cuBLAS
+    cuSOLVER Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/cuSOLVER/oYUMB_OmnzV.ji.pidfile)
+   9855.9 ms  ✓ cuSOLVER
+  14484.7 ms  ✓ CUDATools
+    CUDA Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/CUDA/oWw5k_OmnzV.ji.pidfile)
+   4964.2 ms  ✓ CUDA
+    AtomixCUDAExt Being precompiled by another process (pid: 2803269, pidfile: /tmp/octopus_depots/sb3-RV2/compiled/v1.12/AtomixCUDAExt/B0Tg4_OmnzV.ji.pidfile)
+   4601.7 ms  ✓ Atomix → AtomixCUDAExt
+Info Given Octopus was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  33084.5 ms  ✓ Octopus
+  13 dependencies successfully precompiled in 69 seconds. 144 already precompiled.
+  2 dependencies had output during precompilation:
+┌ CUDACore → SpecialFunctionsExt
+│  ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│  │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+│  └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+└
+┌ Octopus
+│  [Output was shown above]
+└
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+Precompiling packages...
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+   6295.6 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 6 seconds
+  1 dependency had output during precompilation:
+┌ OctopusForwardDiffExt
+│  [Output was shown above]
+└
+(1) w(z) against the 256-bit w, |w - w_exact| / |w_exact| in eps(Float64)
+  x in [5.9, 6.1] x y in {0, 1e-14 .. 2}       Float64    24321 points  worst    3.172 eps at (x, y) = (6.003, 1.14727)
+  x in [7.9, 8.1] x y in {0, 1e-14 .. 2}       Float64     8181 points  worst    2.794 eps at (x, y) = (8.018, 2.25509e-12)
+  x in [27.5, 28.5] x y in {0, 1e-14 .. 2}     Float64     6161 points  worst    1.432 eps at (x, y) = (27.89, 0.374008)
+  y in [6.9, 7.1] x x in [0, 12]               Float64    12221 points  worst    3.201 eps at (x, y) = (4.8, 7.088)
+  x in (8, 28] x y in {1e-12 .. 1e-8} (the fraction near the axis) Float64     3609 points  worst    2.007 eps at (x, y) = (14.85, 3.16228e-11)
+  x + y = 20000.0 (1 + d), d in +-[1e-9, 0.1], 61 splits Float64     2135 points  worst    2.029 eps at (x, y) = (3000.0003, 17000)
+  x + y = 2.0e8 (1 + d), d in +-[1e-9, 0.1], 61 splits Float64     2135 points  worst    1.853 eps at (x, y) = (9968377.223, 1.89399e+08)
+  |z| in 1e-300 .. 1 on 31 angles              Float64     3751 points  worst    4.234 eps at (x, y) = (0.003123344775, 0.000494689)
+  10000 random points, log |z| in [-3, 3], angle in [0, pi/2] Float64    10000 points  worst   30.648 eps at (x, y) = (31.22410319, 53.6266)
+(2) the strong beam's arguments z1, z2 (w error) and its kick K (in eps(Float64) of the grid's largest |K| per component)
+  eta 0.0001   Float64  series   w(z1, z2) worst   15.928 eps; K: x    3.039, y    2.204 eps of scale
+  eta 0.0003   Float64  blend    w(z1, z2) worst   16.520 eps; K: x   72.992, y  102.180 eps of scale
+  eta 0.001    Float64  elliptic w(z1, z2) worst   25.258 eps; K: x  260.085, y  292.087 eps of scale
+  eta 0.01     Float64  elliptic w(z1, z2) worst    7.199 eps; K: x   58.082, y  124.875 eps of scale
+  eta 0.05     Float64  elliptic w(z1, z2) worst    4.889 eps; K: x   23.323, y   61.615 eps of scale
+  eta 0.2      Float64  elliptic w(z1, z2) worst    5.333 eps; K: x   11.615, y   27.642 eps of scale
+  eta 0.5      Float64  elliptic w(z1, z2) worst    5.362 eps; K: x    8.728, y   20.924 eps of scale
+  eta 0.9      Float64  elliptic w(z1, z2) worst    5.132 eps; K: x    5.839, y    9.089 eps of scale
+  eta 0.99     Float64  elliptic w(z1, z2) worst    4.799 eps; K: x    4.899, y    9.463 eps of scale
+  eta 0.999    Float64  elliptic w(z1, z2) worst    5.345 eps; K: x    4.533, y    8.234 eps of scale
+(3) ForwardDiff, Float64: a Complex{Dual} reaches faddeeva_w(z::Complex{ForwardDiff.Dual{T, V, N}}) where {T, V, N} @ OctopusForwardDiffExt /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ab8e4655f3ca958b9/ext/OctopusForwardDiffRules.jl:23
+  eta 0.001    dw/dz: rule 207868.70 eps (at |z| 63.8), the approximant's own derivative   223.84 eps; kick Jacobian 82534.78 eps of each entry's scale
+  eta 0.01     dw/dz: rule 16654.05 eps (at |z| 34.8), the approximant's own derivative    74.20 eps; kick Jacobian  2280.07 eps of each entry's scale
+  eta 0.05     dw/dz: rule  4137.57 eps (at |z| 22.3), the approximant's own derivative    64.16 eps; kick Jacobian   258.87 eps of each entry's scale
+  eta 0.2      dw/dz: rule   605.35 eps (at |z| 12.5), the approximant's own derivative    68.16 eps; kick Jacobian    42.24 eps of each entry's scale
+  eta 0.5      dw/dz: rule   287.33 eps (at |z| 8.63), the approximant's own derivative    40.71 eps; kick Jacobian    17.01 eps of each entry's scale
+  eta 0.9      dw/dz: rule   179.83 eps (at |z| 8.72), the approximant's own derivative    28.38 eps; kick Jacobian     8.20 eps of each entry's scale
+  eta 0.99     dw/dz: rule   194.46 eps (at |z| 7.81), the approximant's own derivative    29.04 eps; kick Jacobian     6.73 eps of each entry's scale
+  eta 0.999    dw/dz: rule   155.11 eps (at |z| 7.54), the approximant's own derivative    27.58 eps; kick Jacobian     5.84 eps of each entry's scale
+(1) w(z) against the 256-bit w, |w - w_exact| / |w_exact| in eps(Float32)
+  x in [5.9, 6.1] x y in {0, 1e-14 .. 2}       Float32    24321 points  worst    0.354 eps at (x, y) = (6.007999897, 1.99526)
+  x in [7.9, 8.1] x y in {0, 1e-14 .. 2}       Float32     8181 points  worst    0.460 eps at (x, y) = (8.024000168, 1.99526)
+  x in [27.5, 28.5] x y in {0, 1e-14 .. 2}     Float32     6161 points  worst    0.393 eps at (x, y) = (28.43000031, 1.99526)
+  y in [6.9, 7.1] x x in [0, 12]               Float32    12221 points  worst    0.484 eps at (x, y) = (3.700000048, 7.056)
+  x in (8, 28] x y in {1e-12 .. 1e-8} (the fraction near the axis) Float32     3609 points  worst    0.488 eps at (x, y) = (17.85000038, 1e-12)
+  x + y = 20000.0 (1 + d), d in +-[1e-9, 0.1], 61 splits Float32     2135 points  worst    0.487 eps at (x, y) = (1666.66687, 18333.3)
+  x + y = 2.0e8 (1 + d), d in +-[1e-9, 0.1], 61 splits Float32     2135 points  worst    0.395 eps at (x, y) = (117000000, 6.3e+07)
+  |z| in 1e-300 .. 1 on 31 angles              Float32     3751 points  worst    0.266 eps at (x, y) = (0.3090170026, 0.951057)
+  10000 random points, log |z| in [-3, 3], angle in [0, pi/2] Float32    10000 points  worst    0.471 eps at (x, y) = (262.2513123, 82.0274)
+(2) the strong beam's arguments z1, z2 (w error) and its kick K (in eps(Float32) of the grid's largest |K| per component)
+  eta 0.01     Float32  series   w(z1, z2) worst    0.471 eps; K: x    2.242, y    1.877 eps of scale
+  eta 0.03     Float32  blend    w(z1, z2) worst    0.472 eps; K: x    3.682, y    3.937 eps of scale
+  eta 0.05     Float32  elliptic w(z1, z2) worst    0.460 eps; K: x    4.101, y    6.476 eps of scale
+  eta 0.07     Float32  elliptic w(z1, z2) worst    0.458 eps; K: x    3.926, y    5.605 eps of scale
+  eta 0.1      Float32  elliptic w(z1, z2) worst    0.476 eps; K: x    3.338, y    5.037 eps of scale
+  eta 0.2      Float32  elliptic w(z1, z2) worst    0.459 eps; K: x    2.170, y    2.801 eps of scale
+  eta 0.5      Float32  elliptic w(z1, z2) worst    0.481 eps; K: x    1.433, y    2.066 eps of scale
+  eta 0.9      Float32  elliptic w(z1, z2) worst    0.483 eps; K: x    1.518, y    1.549 eps of scale
+  eta 0.99     Float32  elliptic w(z1, z2) worst    0.482 eps; K: x    1.243, y    1.010 eps of scale
+  eta 0.999    Float32  elliptic w(z1, z2) worst    0.473 eps; K: x    1.244, y    0.889 eps of scale
+(3) ForwardDiff, Float32: a Complex{Dual} reaches faddeeva_w(z::Complex{ForwardDiff.Dual{T, V, N}}) where {T, V, N} @ OctopusForwardDiffExt /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ab8e4655f3ca958b9/ext/OctopusForwardDiffRules.jl:23
+  eta 0.05     dw/dz: rule  2049.91 eps (at |z| 27.3), the approximant's own derivative     8.22 eps; kick Jacobian    85.57 eps of each entry's scale
+  eta 0.1      dw/dz: rule   842.68 eps (at |z| 19), the approximant's own derivative     8.29 eps; kick Jacobian    42.03 eps of each entry's scale
+  eta 0.2      dw/dz: rule   478.30 eps (at |z| 14.7), the approximant's own derivative     7.09 eps; kick Jacobian    18.48 eps of each entry's scale
+  eta 0.5      dw/dz: rule   232.08 eps (at |z| 10.2), the approximant's own derivative     8.03 eps; kick Jacobian     8.75 eps of each entry's scale
+  eta 0.9      dw/dz: rule   118.46 eps (at |z| 7.21), the approximant's own derivative     7.81 eps; kick Jacobian     5.20 eps of each entry's scale
+  eta 0.99     dw/dz: rule   131.20 eps (at |z| 6.95), the approximant's own derivative     7.82 eps; kick Jacobian     2.04 eps of each entry's scale
+elapsed 102.2 s
+# exit 0 end 2026-12-12T11:10:00-05:00; GPU after: 2804035, julia;2806108, julia;

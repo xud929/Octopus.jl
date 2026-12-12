@@ -1,0 +1,22 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=1 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_w_cf_region.jl
+# tree: df4f7f0; start 2026-12-12T11:11:33-05:00; GPU before: 2804035, julia;2806108, julia;
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+(a) w(z), Float64, |w - w_exact| / |w_exact| in eps, worst per |z| band over 91 angles
+  |z| in [      5,      10):  1183 points,     0 above 4.1 eps; worst    2.77 eps at (6.126, 2.352), cf, nu 14
+  |z| in [     10,      20):  1183 points,     0 above 4.1 eps; worst    2.50 eps at (9.952, 13.21), cf, nu 7
+  |z| in [     20,      40):  1183 points,   114 above 4.1 eps; worst   10.14 eps at (9.803, 32.07), cf, nu 5
+  |z| in [     40,      80):  1092 points,   209 above 4.1 eps; worst   23.45 eps at (46.32, 44.73), cf, nu 4
+  |z| in [     80,     160):  1183 points,    28 above 4.1 eps; worst    4.70 eps at (73.11, 32.55), cf, nu 4
+  |z| in [    160,     400):  1547 points,     0 above 4.1 eps; worst    1.36 eps at (156.7, 90.45), cf, nu 4
+  |z| in [    400,    1000):  1547 points,     0 above 4.1 eps; worst    1.63 eps at (534.7, 46.78), cf, nu 4
+  |z| in [   1000,    4000):  2275 points,     0 above 4.1 eps; worst    1.70 eps at (1030, 35.97), cf, nu 4
+  |z| in [   4000,   20000):  2730 points,     0 above 4.1 eps; worst    1.76 eps at (735.7, 4172), cf, nu 3
+  |z| in [  20000,   30000):   637 points,     0 above 4.1 eps; worst    1.72 eps at (1.953e+04, 1.419e+04), shortcut, nu 0
+(b), (c) the Float64 kick and its ForwardDiff Jacobian against the 256-bit ones, eps of each component's (entry's) largest |value|
+  eta 0.001  kick x   260.08 / y   292.09 (tree)     63.35 /    61.28 (w correctly rounded);  Jacobian   82534.78 (tree)     5534.78 (w correctly rounded)
+  eta 0.01   kick x    58.08 / y   124.88 (tree)     15.53 /    15.92 (w correctly rounded);  Jacobian    2280.07 (tree)      477.58 (w correctly rounded)
+  eta 0.05   kick x    23.32 / y    61.61 (tree)      4.70 /     8.58 (w correctly rounded);  Jacobian     258.87 (tree)       91.37 (w correctly rounded)
+  eta 0.2    kick x    11.62 / y    27.64 (tree)      2.32 /     4.57 (w correctly rounded);  Jacobian      42.24 (tree)       19.10 (w correctly rounded)
+# exit 0 end 2026-12-12T11:12:02-05:00; GPU after: 2804035, julia;2806108, julia;

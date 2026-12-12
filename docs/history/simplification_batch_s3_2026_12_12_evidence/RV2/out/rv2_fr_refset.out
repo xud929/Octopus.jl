@@ -1,0 +1,9 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_fr_refset.jl
+# tree: df4f7f0; start 2026-12-12T11:23:26-05:00; GPU before: 2804035, julia;2815668, julia;
+  reference with the Float32 set     Lq 0.5   nst 1 | verified true, 0 violations | t1    26.3 ulps (px), need  2.92 | t3    65.4 ulps (py), need  4.20 | t10   87.2 ulps (px), need  3.06 | t20  157.9 ulps (py), need  3.92
+  reference with the Float32 set     Lq 0.2   nst 1 | verified true, 0 violations | t1    27.4 ulps (py), need  3.04 | t3    97.6 ulps (py), need  6.26 | t10  246.5 ulps (py), need  8.66 | t20  307.8 ulps (py), need  7.65
+  reference with the Float32 set     Lq 0.2   nst 4 | verified true, 0 violations | t1    33.2 ulps (py), need  3.69 | t3    94.5 ulps (py), need  6.06 | t10  233.9 ulps (py), need  8.22 | t20  326.0 ulps (px), need  8.10
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-12T11:25:53-05:00; GPU after: 2804035, julia;2815668, julia;2824191, julia;

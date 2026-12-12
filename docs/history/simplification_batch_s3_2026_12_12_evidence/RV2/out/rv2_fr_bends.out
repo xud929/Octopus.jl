@@ -1,0 +1,34 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_fr_bends.jl
+# tree: df4f7f0; start 2026-12-12T11:20:41-05:00; GPU before: 2804035, julia;2815668, julia;2819848, julia;
+  tree                       Float32  exact bend k1 1, L 1, nst 4        verified true  | t1    4.47 (px)  t2    8.28 (px)  t3    6.81 (y) ulps of scale
+  tree                       Float32  exact bend k1 1, L 1, nst 3        verified true  | t1    5.56 (px)  t2    9.18 (px)  t3    8.80 (py) ulps of scale
+  tree                       Float32  exact bend k1 1, L 1.3, nst 3      verified true  | t1    6.24 (px)  t2    6.33 (px)  t3    9.21 (px) ulps of scale
+  tree                       Float32  dk body k1 1, L 1, nst 4           verified true  | t1    9.31 (x)  t2   11.65 (px)  t3   16.36 (px) ulps of scale
+  tree                       Float32  dk body k1 1, L 1, nst 3           verified true  | t1    7.64 (x)  t2    8.02 (px)  t3   10.56 (px) ulps of scale
+  tree                       Float32  dk body k1 1, L 1.3, nst 3         verified true  | t1    4.15 (px)  t2   11.75 (px)  t3   17.10 (px) ulps of scale
+  tree                       Float32  quadrupole k1 1, L 1.3, nst 3      verified true  | t1    3.49 (px)  t2    4.68 (x)  t3    6.57 (px) ulps of scale
+  tree                       Float64  exact bend k1 1, L 1, nst 4        verified true  | t1    5.51 (py)  t2    7.22 (px)  t3    7.59 (px) ulps of scale
+  tree                       Float64  exact bend k1 1, L 1, nst 3        verified true  | t1    4.61 (py)  t2    8.41 (px)  t3    7.62 (y) ulps of scale
+  tree                       Float64  exact bend k1 1, L 1.3, nst 3      verified true  | t1    5.16 (px)  t2    7.07 (px)  t3   10.86 (px) ulps of scale
+  tree                       Float64  dk body k1 1, L 1, nst 4           verified true  | t1    9.83 (x)  t2   11.22 (px)  t3   14.30 (px) ulps of scale
+  tree                       Float64  dk body k1 1, L 1, nst 3           verified true  | t1    6.55 (x)  t2    8.89 (px)  t3   11.87 (px) ulps of scale
+  tree                       Float64  dk body k1 1, L 1.3, nst 3         verified true  | t1    4.56 (py)  t2   13.69 (px)  t3   17.63 (px) ulps of scale
+  tree                       Float64  quadrupole k1 1, L 1.3, nst 3      verified true  | t1    4.07 (px)  t2    6.16 (py)  t3    9.69 (px) ulps of scale
+  applied steps consistent   Float32  exact bend k1 1, L 1, nst 4        verified true  | t1    4.47 (px)  t2    8.28 (px)  t3    6.81 (y) ulps of scale
+  applied steps consistent   Float32  exact bend k1 1, L 1, nst 3        verified true  | t1    7.56 (px)  t2   12.11 (x)  t3   10.38 (px) ulps of scale
+  applied steps consistent   Float32  exact bend k1 1, L 1.3, nst 3      verified true  | t1    4.78 (px)  t2    6.97 (px)  t3    7.89 (px) ulps of scale
+  applied steps consistent   Float32  dk body k1 1, L 1, nst 4           verified true  | t1    9.31 (x)  t2   11.65 (px)  t3   16.36 (px) ulps of scale
+  applied steps consistent   Float32  dk body k1 1, L 1, nst 3           verified true  | t1    7.64 (x)  t2    8.02 (px)  t3   10.56 (px) ulps of scale
+  applied steps consistent   Float32  dk body k1 1, L 1.3, nst 3         verified true  | t1    4.15 (px)  t2   11.75 (px)  t3   17.10 (px) ulps of scale
+  applied steps consistent   Float32  quadrupole k1 1, L 1.3, nst 3      verified true  | t1    3.61 (x)  t2    5.26 (x)  t3    6.42 (px) ulps of scale
+  applied steps consistent   Float64  exact bend k1 1, L 1, nst 4        verified true  | t1    5.51 (py)  t2    7.22 (px)  t3    7.59 (px) ulps of scale
+  applied steps consistent   Float64  exact bend k1 1, L 1, nst 3        verified true  | t1    4.61 (py)  t2    8.41 (px)  t3    7.62 (y) ulps of scale
+  applied steps consistent   Float64  exact bend k1 1, L 1.3, nst 3      verified true  | t1    6.08 (px)  t2    7.17 (px)  t3    9.85 (px) ulps of scale
+  applied steps consistent   Float64  dk body k1 1, L 1, nst 4           verified true  | t1    9.83 (x)  t2   11.22 (px)  t3   14.30 (px) ulps of scale
+  applied steps consistent   Float64  dk body k1 1, L 1, nst 3           verified true  | t1    6.55 (x)  t2    8.89 (px)  t3   11.87 (px) ulps of scale
+  applied steps consistent   Float64  dk body k1 1, L 1.3, nst 3         verified true  | t1    4.56 (py)  t2   13.69 (px)  t3   17.63 (px) ulps of scale
+  applied steps consistent   Float64  quadrupole k1 1, L 1.3, nst 3      verified true  | t1    3.69 (y)  t2    4.36 (z)  t3    6.76 (z) ulps of scale
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-12T11:22:34-05:00; GPU after: 2804035, julia;2815668, julia;

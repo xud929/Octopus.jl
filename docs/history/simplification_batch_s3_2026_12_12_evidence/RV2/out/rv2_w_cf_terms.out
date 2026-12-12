@@ -1,0 +1,15 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=1 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_w_cf_terms.jl
+# tree: df4f7f0; start 2026-12-12T11:14:10-05:00; GPU before: 2804035, julia;2806108, julia;
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+|z| in [20, 160), 49 radii x 91 angles, the continued fraction's zone; worst |w - w_exact| / |w_exact| in eps(Float64)
+  tree (nu)              23.47 eps at (42.26, 48.62)
+  erfcx (base host)      23.47 eps at (42.26, 48.62)
+  nu + 1                  1.48 eps at (34.22, 33.04)
+  nu + 2                  1.48 eps at (34.22, 33.04)
+  nu + 4                  1.48 eps at (34.22, 33.04)
+  cost tree       13.8 ns per call (|z| in [20, 160], host, one thread)
+  cost nu + 2     25.3 ns per call (|z| in [20, 160], host, one thread)
+  cost nu + 4     30.4 ns per call (|z| in [20, 160], host, one thread)
+# exit 0 end 2026-12-12T11:14:18-05:00; GPU after: 2804035, julia;2806108, julia;
