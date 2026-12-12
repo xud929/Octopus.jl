@@ -146,7 +146,8 @@ table_turns = max(turns, 16)
 #   - "both arms ran on <backend>" (the contract's): every arm here is CPU against CUDA.
 # Until unit F3 the per-instance arm printed and counted a NOT JUDGED instance of any reason and passed it.
 const _ACCEPTED_NOT_JUDGED = "the line holds a member whose declared class bounds CPU against CUDA"
-occursin(_ACCEPTED_NOT_JUDGED, read(joinpath(pkgdir(Octopus), "src", "contracts", "rounding_reader.jl"), String)) ||
+# (the script's own tree: run as a script, Octopus is included from src/ and `pkgdir` names no package)
+occursin(_ACCEPTED_NOT_JUDGED, read(joinpath(@__DIR__, "..", "src", "contracts", "rounding_reader.jl"), String)) ||
     error("the accepted NOT JUDGED reason \"$(_ACCEPTED_NOT_JUDGED)\" is no longer a phrase of _rounding_g " *
           "(src/contracts/rounding_reader.jl): re-read G's reasons and this script's acceptance together")
 _not_judged_accepted(note) = occursin(_ACCEPTED_NOT_JUDGED, note)

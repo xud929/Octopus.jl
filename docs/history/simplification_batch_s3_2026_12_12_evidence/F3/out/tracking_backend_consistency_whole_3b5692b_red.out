@@ -1,0 +1,24 @@
+# OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_CONTRACT_N=gate numactl --cpunodebind=1 --membind=1 jl-F3 --project=. --threads=4 validation/tracking_backend_consistency.jl
+# tree: 3b5692b, status: 0 changed path(s); start 2026-12-12T11:50:43-05:00; GPU co-tenants before: 2831804, julia;2832324, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2852086, julia;2853924, julia;2855121, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2856750, julia;2858559, julia;
+ERROR: LoadError: MethodError: no method matching joinpath(::Nothing, ::String, ::String, ::String)
+The function `joinpath` exists, but no method is defined for this combination of argument types.
+
+Closest candidates are:
+  joinpath(!Matched::Base.Filesystem.DirEntry, ::Any...)
+   @ Base file.jl:1071
+  joinpath(!Matched::AbstractString...)
+   @ Base path.jl:346
+  joinpath(!Matched::Union{Tuple, AbstractVector})
+   @ Base path.jl:324
+
+Stacktrace:
+ [1] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1e5467b5ee67e158/validation/tracking_backend_consistency.jl:149
+ [2] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [3] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [4] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1e5467b5ee67e158/validation/tracking_backend_consistency.jl:149
+# exit 1 end 2026-12-12T11:51:32-05:00, 0 min; GPU co-tenants after: 2831804, julia;2852086, julia;2853924, julia;2855121, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2856750, julia;2858816, julia;2858559, julia;
