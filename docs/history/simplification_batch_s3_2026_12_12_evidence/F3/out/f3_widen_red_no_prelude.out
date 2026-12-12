@@ -1,0 +1,99 @@
+# cd /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree; numactl --cpunodebind=1 --membind=1 jl-F3 --project=. --threads=4 test/run_extracted_testsets.jl <2 titles>
+#   title: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+#   title: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+# tree: df4f7f0 (git archive) + F3's test/suite/common.jl and elements_tracking.jl; start 2026-12-12T11:17:32-05:00
+Precompiling packages...
+  38067.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+Precompiling packages...
+   8978.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) (rounding_float32.jl) ===
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Error During Test at rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:1
+  Got exception outside of a @test
+  UndefVarError: `_widening_kept_fields` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty
+      @ ./Base_compiler.jl:47 [inlined]
+    [2] _widening_off_T!(acc::Vector{String}, x::Symplectic6DMap, path::String, ::Type{Float32}, depth::Int64)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:620
+    [3] (::var"#_widening_off_T!##0#_widening_off_T!##1"{Float32, Vector{String}, String, Int64})(::Pair{Symbol, Any})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:614
+    [4] foreach(f::var"#_widening_off_T!##0#_widening_off_T!##1"{Float32, Vector{String}, String, Int64}, itr::Dict{Symbol, Any})
+      @ Base ./abstractarray.jl:3188
+    [5] _widening_off_T!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:614 [inlined]
+    [6] _widening_off_T!(acc::Vector{String}, x::ElementSpec{:chromaticity_kick}, path::String, ::Type{Float32})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:608
+    [7] rounding_suite_widened_spec(::Type{Float32})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:686
+    [8] rounding_suite_widening(::Type{Float32})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+    [9] top-level scope
+      @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [11] macro expansion
+      @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+   [12] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [13] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/run_extracted_testsets.jl:125
+   [14] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [15] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [16] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                                                            | Pass  Error  Total     Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   10      1     11  3m10.0s
+RNG of the outermost testset: Xoshiro(0x12d25d48c665ea1b, 0x1ac1719eb19d64f1, 0xf66e22e6d2557441, 0x31d04bfe95326bf9, 0x8fef749d0b4a5202)
+!!! block failed: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) -- Some tests did not pass: 10 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) (rounding_float64.jl) ===
+The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Error During Test at rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:1
+  Got exception outside of a @test
+  UndefVarError: `_widening_kept_fields` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty
+      @ ./Base_compiler.jl:47 [inlined]
+    [2] _widening_off_T!(acc::Vector{String}, x::Symplectic6DMap, path::String, ::Type{Float64}, depth::Int64)
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:620
+    [3] (::var"#_widening_off_T!##0#_widening_off_T!##1"{Float64, Vector{String}, String, Int64})(::Pair{Symbol, Any})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:614
+    [4] foreach(f::var"#_widening_off_T!##0#_widening_off_T!##1"{Float64, Vector{String}, String, Int64}, itr::Dict{Symbol, Any})
+      @ Base ./abstractarray.jl:3188
+    [5] _widening_off_T!
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:614 [inlined]
+    [6] _widening_off_T!(acc::Vector{String}, x::ElementSpec{:chromaticity_kick}, path::String, ::Type{Float64})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:608
+    [7] rounding_suite_widened_spec(::Type{Float64})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:686
+    [8] rounding_suite_widening(::Type{Float64})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+    [9] top-level scope
+      @ rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [11] macro expansion
+      @ rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+   [12] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [13] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/run_extracted_testsets.jl:125
+   [14] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [15] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [16] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                                                            | Pass  Error  Total     Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |    7      1      8  1m03.9s
+RNG of the outermost testset: Xoshiro(0x12d25d48c665ea1b, 0x1ac1719eb19d64f1, 0xf66e22e6d2557441, 0x31d04bfe95326bf9, 0x8fef749d0b4a5202)
+!!! block failed: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) -- Some tests did not pass: 7 passed, 0 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+  FAILED: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+# exit 1 end 2026-12-12T11:22:47-05:00

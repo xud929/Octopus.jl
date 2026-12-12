@@ -1,0 +1,48 @@
+# numactl --cpunodebind=1 --membind=1 jl-F3 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F3/probes/f3_widen.jl (F3's fixed tree: df4f7f0 + the working tree's RV-6 and RV-10 changes); start 2026-12-12T11:27:22-05:00
+Precompiling packages...
+  36920.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+# tree df4f7f0, threads 4, pinning: numactl --cpunodebind=1 --membind=1
+# (1) Float64: 270 spec instances, 0 with a float in the widened spec that Float64 cannot represent
+# (2) Float64: the types the widening's recursion hands its fallback x -> x (count, holds a float, first path):
+      Bool                            93  none   spec.is_damping
+      ChromaticDrift                   4  none   spec.thin.virtual_drift
+      ExactHamiltonianDrift            3  none   spec.thin.virtual_drift
+      HirataParaxialDrift             30  none   spec.thin.virtual_drift
+      Int64                          744  none   spec.form
+      NonSymplectic6DMap              21  none   spec.tracking_method
+      Nothing                        233  none   spec.slice_center
+      Radiation6DMap                   6  none   spec.tracking_method
+      String                           8  none   spec.name
+      Symbol                         335  none   spec.shape
+      Symplectic6DMap                 34  none   spec.tracking_method
+      UInt64                           8  none   spec.rng_id
+      WeakStrongBeamBeamMap           74  none   spec.tracking_method
+      XYCouplingMode                   3  none   spec.mode
+# (1) Float32: 270 spec instances, 0 with a float in the widened spec that Float32 cannot represent
+# (2) Float32: the types the widening's recursion hands its fallback x -> x (count, holds a float, first path):
+      Bool                            93  none   spec.is_damping
+      ChromaticDrift                   4  none   spec.thin.virtual_drift
+      ExactHamiltonianDrift            3  none   spec.thin.virtual_drift
+      HirataParaxialDrift             30  none   spec.thin.virtual_drift
+      Int64                          744  none   spec.form
+      NonSymplectic6DMap              21  none   spec.tracking_method
+      Nothing                        233  none   spec.slice_center
+      Radiation6DMap                   6  none   spec.tracking_method
+      String                           8  none   spec.name
+      Symbol                         335  none   spec.shape
+      Symplectic6DMap                 34  none   spec.tracking_method
+      UInt64                           8  none   spec.rng_id
+      WeakStrongBeamBeamMap           74  none   spec.tracking_method
+      XYCouplingMode                   3  none   spec.mode
+CASE crab cavity, SpectralNoise phase and strength: widened-spec floats Float32 cannot represent: 0; declared kept fields: SpectralNoise at ref.phase_noise[1]: (:sigma, :band, :lb, :ub, :f_rev) | SpectralNoise at ref.strength_noise[1]: (:sigma, :band, :lb, :ub, :f_rev)
+      compiled table 1: BigFloat entries 64, 0 of them not Float32 values; 0 differ from the arm's entry widened (largest relative 0)
+      compiled table 2: BigFloat entries 64, 0 of them not Float32 values; 0 differ from the arm's entry widened (largest relative 0)
+CASE rf cavity, SpectralNoise strength: widened-spec floats Float32 cannot represent: 0; declared kept fields: SpectralNoise at ref.strength_noise: (:sigma, :band, :lb, :ub, :f_rev)
+      compiled table 1: BigFloat entries 64, 0 of them not Float32 values; 0 differ from the arm's entry widened (largest relative 0)
+CASE quadrupole, k1 the knob expression 0.3 * 4: widened-spec floats Float32 cannot represent: 0
+      compiled reference against the literal twin's (k1 = 1.2): 19 float leaves, 0 differ
+(4) pink, 64 turns: the Float32 table from sigma and band as given against from both rounded through Float32 first: 35 of 64 entries differ
+(4) flat, 64 turns: the Float32 table from sigma and band as given against from both rounded through Float32 first: 16 of 64 entries differ
+(4) flat 2^16 turns, band 1e-3..0.3, 65536 turns: the Float32 table from sigma and band as given against from both rounded through Float32 first: 17358 of 65536 entries differ
+# exit 0 end 2026-12-12T11:31:26-05:00

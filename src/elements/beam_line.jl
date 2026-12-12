@@ -1586,7 +1586,13 @@ function _knob_value_sites!(out, site, label, v::ElementSpec)
     return nothing
 end
 
-# The widening through T of the 256-bit reference (`_widen_through`, src/contracts/Contracts.jl).
-_widen_through(::Type{S}, e::LineEntry) where {S} =
-    LineEntry(_widen_through(S, getfield(e, :spec)), copy(getfield(e, :path)), copy(getfield(e, :tags)),
-              Dict{Symbol,Any}(k => _widen_through(S, v) for (k, v) in getfield(e, :overrides)))
+# The widening through T of the 256-bit reference (`_widen_through`, src/contracts/Contracts.jl). An override on a
+# knob resolves as the placement's compile resolves it (`resolve_knobs` of the merged spec: `_resolve_knob_value`, a
+# flag by the flag rule) before it is rounded through `S` (lead RV-6 of the rounding simplification batch's first review).
+function _widen_through(::Type{S}, e::LineEntry) where {S}
+    spec = getfield(e, :spec)
+    resolved(k, v) = _param_has_knob(v) && spec isa ElementSpec ?
+        _resolve_knob_value(kind(spec), k, v, () -> "the placement $(entry_path(e)), the knob expression $(string(v)) on $(k)") : v
+    return LineEntry(_widen_through(S, spec), copy(getfield(e, :path)), copy(getfield(e, :tags)),
+                     Dict{Symbol,Any}(k => _widen_through(S, resolved(k, v)) for (k, v) in getfield(e, :overrides)))
+end

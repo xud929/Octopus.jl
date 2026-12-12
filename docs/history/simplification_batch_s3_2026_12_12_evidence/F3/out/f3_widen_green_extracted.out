@@ -1,0 +1,27 @@
+# numactl --cpunodebind=1 --membind=1 jl-F3 --project=. --threads=4 test/run_extracted_testsets.jl <2 titles>
+#   title: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+#   title: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+# tree: HEAD df4f7f0, working-tree diff vs HEAD:  5 files changed, 234 insertions(+), 17 deletions(-); start 2026-12-12T11:12:37-05:00
+Precompiling packages...
+  33339.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 35 seconds. 156 already precompiled.
+Precompiling packages...
+   7521.7 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) (rounding_float32.jl) ===
+  the widened spec in Float32: 270 spec instances of the set walked, every float a Float32 value but the declared fields
+  crab cavity, SpectralNoise on phase and strength [Float32]: widened-spec floats off Float32: 0; tables 2, entries off the arm's: [0, 0]
+  rf cavity, SpectralNoise on strength [Float32]: widened-spec floats off Float32: 0; tables 1, entries off the arm's: [0]
+  quadrupole, k1 the knob expression 0.3 * 4 [Float32]: widened-spec floats off Float32: 0; tables 0, entries off the arm's: Any[]
+Test Summary:                                                                                                                                                                            | Pass  Total     Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   24     24  2m43.9s
+=== extracted: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) (rounding_float64.jl) ===
+  the widened spec in Float64: 270 spec instances of the set walked, every float a Float64 value but the declared fields
+  crab cavity, SpectralNoise on phase and strength [Float64]: widened-spec floats off Float64: 0; tables 2, entries off the arm's: [0, 0]
+  rf cavity, SpectralNoise on strength [Float64]: widened-spec floats off Float64: 0; tables 1, entries off the arm's: [0]
+  quadrupole, k1 the knob expression 0.3 * 4 [Float64]: widened-spec floats off Float64: 0; tables 0, entries off the arm's: Any[]
+Test Summary:                                                                                                                                                                            | Pass  Total     Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   21     21  1m07.6s
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 end 2026-12-12T11:17:22-05:00

@@ -2465,8 +2465,20 @@ placements' overrides, a turn table's entries (`TurnTable{BigFloat}`, its
 (`WhiteNoise{BigFloat}`, `PinkNoise{BigFloat}`: converted at use, `T(sigma)`,
 so a stored Float64 would be a narrow leaf of the compiled reference), a
 constant or array particle-tune source (to BigFloat for the same reason), an
-`Irrational` (to its value in `T`). Integers (counts, seeds, stream ids),
-functions and knob expressions are kept. So the reference runs the arm's
+`Irrational` (to its value in `T`), a knob expression (resolved as the arm's
+compile resolves it, `resolve_knobs`, a flag by the flag rule, then rounded
+through `T`: the knob values in force when the reference is built, the arm's
+when both are built in one call; a placement's override on a knob the same
+way). A `SpectralNoise` is kept: its floats (`sigma`, the band) are the
+synthesis's inputs, which the arm's compile reads in Float64 whatever `T`
+(`_widening_kept_fields` declares them), and its TABLE, the parameter the
+arm runs, is synthesised at the reference's compile in the arm's type through
+the draw seam and widened exactly (`_resolve_turn_rule`'s BigFloat method,
+src/elements/turn_modulated.jl), so the reference runs the arm's table to the
+bit; rounding the inputs through `T` instead would synthesise another table
+(lead RV-6 of the batch's first review; unit F3's probe `f3_widen.jl`, its
+part (4)). Integers (counts, seeds, stream ids) and functions are kept. So
+the reference runs the arm's
 parameters and the distance it measures is the arithmetic of `T` alone; the
 rounding of the literals to `T` is the physics of choosing `T`, which the
 rounding triage reports as a column (the distance between this reference
@@ -2494,7 +2506,14 @@ reference (unit U0's census, `U0/out/c3_fr_coeff.out`; after the fix,
 
 A parameterized type this does not widen stays narrow in the compiled
 reference and is red by name at the reference's leaf check (every float leaf
-a BigFloat; `_verify_exact_reference`, src/contracts/rounding_reader.jl). The build
+a BigFloat; `_verify_exact_reference`, src/contracts/rounding_reader.jl). A
+value rounded nowhere but widened (a Float64 left a Float64 that `T` cannot
+represent, such as a knob literal before lead RV-6's fix, which the compile
+then widens) passes that check; the suite's tripwire on the SPEC catches it:
+every float of the widened spec of every instance of the set, at any depth, a
+value of `T` but the fields a type declares read in Float64
+(`_widening_kept_fields`), and every value the widening hands its fallback
+`x -> x` free of floats (`rounding_suite_widening`, test/suite/common.jl). The build
 runs, and the reference runs, inside `_with_exact_reference`, which sets the
 draw seam.
 """
@@ -2533,17 +2552,37 @@ turn rules (src/elements/turn_modulated.jl), the particle-tune sources
 (src/elements/particle_tunes.jl).
 """
 _widen_through(::Type, x) = x
+# The arm's compile resolves a knob expression to a Float64 (`resolve_knobs`) and converts it to `T`; the
+# reference does the same through `S` (lead RV-6). A spec's own parameters resolve through `resolve_knobs`
+# (the flag rule included), a placement's override through `_resolve_knob_value` (its method,
+# src/elements/beam_line.jl); this method serves a knob expression met anywhere else.
+_widen_through(::Type{S}, x::AbstractKnobExpression) where {S} = _widen_through(S, _resolve_knob_param(x))
 _widen_through(::Type{S}, x::AbstractFloat) where {S<:Union{Float32,Float64}} = oftype(x, S(x))
 _widen_through(::Type{S}, x::Irrational) where {S<:Union{Float32,Float64}} = Float64(S(x))
 _widen_through(::Type{S}, x::Tuple) where {S} = map(v -> _widen_through(S, v), x)
 _widen_through(::Type{S}, x::NamedTuple) where {S} = map(v -> _widen_through(S, v), x)
 _widen_through(::Type{S}, x::AbstractArray) where {S} = map(v -> _widen_through(S, v), x)
 function _widen_through(::Type{S}, spec::ElementSpec{K}) where {S,K}
-    params = Dict{Symbol,Any}(k => (k === :numeric_type ? v : _widen_through(S, v)) for (k, v) in getfield(spec, :params))
+    # the knob expressions resolved first, as the arm's compile resolves them (a nested spec with its parent)
+    resolved = resolve_knobs(spec)
+    params = Dict{Symbol,Any}(k => (k === :numeric_type ? v : _widen_through(S, v)) for (k, v) in getfield(resolved, :params))
     haskey(params, :entries) && (params[:entries] = LineEntry[_widen_through(S, e) for e in params[:entries]])
     return ElementSpec{K}(params)
 end
 _widen_big(::Type{S}, x::AbstractFloat) where {S} = BigFloat(_widen_through(S, x))
+
+"""
+    _widening_kept_fields(x) -> Tuple{Vararg{Symbol}}
+
+Declared, not inferred: the fields of `x` whose floats the widening through `T` keeps as they
+are (`_widen_through`), because the arm's compile reads them in Float64 whatever `T` (so
+rounding them through `T` would build the reference from other inputs than the arm's), each
+with its reason beside the method. Empty by default. The suite's tripwire on the widened spec
+(`rounding_suite_widening`, test/suite/common.jl) skips exactly these fields and holds every
+other float of the spec a value of `T`. One method today: `SpectralNoise`
+(src/elements/turn_modulated.jl).
+"""
+_widening_kept_fields(x) = ()
 
 """
     _with_exact_reference(f, T) -> f()

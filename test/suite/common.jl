@@ -708,6 +708,145 @@ function rounding_suite_widening(::Type{T}) where {T}
             @test isempty(narrow)
         end
     end
+    rounding_suite_widened_spec(T)
+    return nothing
+end
+
+# The tripwire on the widened SPEC (lead RV-6 of the batch's first review; unit F3 of its third session): the leaf
+# check above sees a compiled reference's leaves BigFloat, so a value rounded nowhere and then widened passes it (a
+# SpectralNoise table synthesised in Float64 for a Float32 arm, a knob literal: 64 of 64 entries and one strength off
+# the arm's on 3 Float32 cases, F3/out/f3_widen_base.out). Here every float of the widened spec of every spec instance
+# of the set, at any depth (a struct's fields included), is a value of T, but the fields a type declares read in
+# Float64 by the arm's compile (`_widening_kept_fields`, src); every value the widening's recursion hands its fallback
+# `x -> x` holds no float (a type with a float field and no method is red by name); and three cases outside the set,
+# RV's, compile a reference whose tables are the arm's widened entry by entry and whose knob quadrupole is its literal
+# twin's leaf by leaf. Red on df4f7f0 for each case (F3/out/f3_widen_red.out).
+const _WIDENING_OPAQUE = Union{Module,Function,DataType,UnionAll,Symbol,AbstractString,Task,IO,Type}
+function _widening_off_T!(acc, x, path, ::Type{T}, depth=0) where {T}
+    depth > 24 && (push!(acc, "$(path): deeper than 24 levels, unread"); return acc)
+    if x isa AbstractFloat
+        (isfinite(x) && T(x) != x) && push!(acc, "$(path) = $(x) ($(typeof(x))) is not a $(T) value")
+    elseif x isa Complex
+        _widening_off_T!(acc, real(x), path * ".re", T, depth + 1); _widening_off_T!(acc, imag(x), path * ".im", T, depth + 1)
+    elseif x isa ElementSpec
+        foreach(((k, v),) -> _widening_off_T!(acc, v, "$(path).$(k)", T, depth + 1), getfield(x, :params))
+    elseif x isa Union{Tuple,NamedTuple,AbstractArray}
+        foreach(((i, v),) -> _widening_off_T!(acc, v, "$(path)[$(i)]", T, depth + 1), pairs(x))
+    elseif x isa AbstractDict
+        foreach(((k, v),) -> _widening_off_T!(acc, v, "$(path)[$(repr(k))]", T, depth + 1), x)
+    elseif !(x isa _WIDENING_OPAQUE || x isa Number || x === nothing) && isstructtype(typeof(x))
+        kept = Octopus._widening_kept_fields(x)
+        for f in fieldnames(typeof(x))
+            (f in kept || !isdefined(x, f)) && continue
+            _widening_off_T!(acc, getfield(x, f), "$(path).$(f)", T, depth + 1)
+        end
+    end
+    return acc
+end
+function _widening_has_float(x, depth=0)
+    depth > 24 && return true
+    x isa Union{AbstractFloat,Complex} && return true
+    x isa ElementSpec && return any(v -> _widening_has_float(v, depth + 1), values(getfield(x, :params)))
+    x isa Union{Tuple,NamedTuple,AbstractArray} && return any(v -> _widening_has_float(v, depth + 1), x)
+    x isa AbstractDict && return any(v -> _widening_has_float(v, depth + 1), values(x))
+    (x isa _WIDENING_OPAQUE || x isa Number || x === nothing || !isstructtype(typeof(x))) && return false
+    return any(f -> isdefined(x, f) && _widening_has_float(getfield(x, f), depth + 1), fieldnames(typeof(x)))
+end
+function _widening_fallback_floats!(acc, ::Type{S}, x, path) where {S}
+    if which(Octopus._widen_through, Tuple{Type{S},typeof(x)}) == which(Octopus._widen_through, Tuple{Type{S},Any})
+        _widening_has_float(x) && push!(acc, "$(path): a $(typeof(x)) reaches the widening's fallback x -> x and holds a float")
+    elseif x isa ElementSpec
+        for (k, v) in getfield(x, :params)
+            k === :numeric_type || _widening_fallback_floats!(acc, S, v, "$(path).$(k)")
+        end
+    elseif x isa Octopus.LineEntry
+        _widening_fallback_floats!(acc, S, getfield(x, :spec), path * ".spec")
+        foreach(((k, v),) -> _widening_fallback_floats!(acc, S, v, "$(path).overrides.$(k)"), getfield(x, :overrides))
+    elseif x isa Union{Tuple,NamedTuple,AbstractArray} && !(x isa AbstractArray{<:AbstractFloat})
+        foreach(((i, v),) -> _widening_fallback_floats!(acc, S, v, "$(path)[$(i)]"), pairs(x))
+    end
+    return acc
+end
+function _widening_tables(x, acc=Any[], depth=0)
+    depth > 16 && return acc
+    if x isa TurnTable
+        push!(acc, x)
+    elseif x isa Union{Tuple,NamedTuple,AbstractArray}
+        foreach(v -> _widening_tables(v, acc, depth + 1), x)
+    elseif !(x isa _WIDENING_OPAQUE || x isa Number || x === nothing) && isstructtype(typeof(x))
+        foreach(f -> isdefined(x, f) && _widening_tables(getfield(x, f), acc, depth + 1), fieldnames(typeof(x)))
+    end
+    return acc
+end
+function _widening_float_leaves(x, acc=BigFloat[], depth=0)
+    depth > 16 && return acc
+    if x isa AbstractFloat
+        push!(acc, BigFloat(x))
+    elseif x isa Union{Tuple,NamedTuple,AbstractArray}
+        foreach(v -> _widening_float_leaves(v, acc, depth + 1), x)
+    elseif !(x isa _WIDENING_OPAQUE || x isa Number || x === nothing) && isstructtype(typeof(x))
+        foreach(f -> isdefined(x, f) && _widening_float_leaves(getfield(x, f), acc, depth + 1), fieldnames(typeof(x)))
+    end
+    return acc
+end
+function rounding_suite_widened_spec(::Type{T}) where {T}
+    O = Octopus
+    widened(el) = O._with_exact_reference(T) do
+        setprecision(BigFloat, 256) do
+            O._cross_backend_exact_reference(el, T)
+        end
+    end
+    # (1) every spec instance of the set
+    nspec = 0
+    for r in rounding_suite_instances(T)
+        r.element isa O.AbstractTrackOp && continue
+        nspec += 1
+        off = _widening_off_T!(String[], widened(r.element), "ref", T)
+        fallback = String[]
+        for e in (r.element isa Tuple ? r.element : (r.element,))
+            _widening_fallback_floats!(fallback, O._widening_source_type(e), e, "spec")
+        end
+        isempty(off) && isempty(fallback) && continue
+        @testset let row = r.label, T = T
+            @test isempty(off)
+            @test isempty(fallback)
+        end
+    end
+    println("  the widened spec in $(T): $(nspec) spec instances of the set walked, every float a $(T) value but the declared fields")
+    @test nspec > 0
+    # (2) RV's cases, built in T: SpectralNoise on a crab cavity's phase and strength and on an RF cavity's strength
+    # (its table synthesised in T at the reference's compile, through the draw seam), a quadrupole whose k1 is a knob
+    # expression (resolved and rounded through T)
+    rule(sigma, spectrum) = Logging.with_logger(Logging.NullLogger()) do
+        SpectralNoise(sigma, (1.0e-3, 0.3), spectrum; turns=64)
+    end
+    crab = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.1,), phase_noise=(rule(1.0e-3, :pink),),
+                                 strength_noise=(rule(3.0e-2, :flat),))
+    rf = ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6), strength_noise=rule(3.0e-2, :flat))
+    quad = QuadrupoleSpec(L=0.3, k1=knob_expression("0.3 * 4"))
+    literal = QuadrupoleSpec(L=0.3, k1=1.2)
+    for (label, spec, ntables) in (("crab cavity, SpectralNoise on phase and strength", crab, 2),
+                                   ("rf cavity, SpectralNoise on strength", rf, 1), ("quadrupole, k1 the knob expression 0.3 * 4", quad, 0))
+        arm = O._cross_backend_in_precision(spec, T)
+        off = _widening_off_T!(String[], widened(arm), "ref", T)
+        fallback = _widening_fallback_floats!(String[], T, arm, "spec")
+        ref_ops, ref_lit = O._with_exact_reference(T) do
+            setprecision(BigFloat, 256) do
+                (O._rounding_compiled_ops(O._cross_backend_exact_reference(arm, T)),
+                 O._rounding_compiled_ops(O._cross_backend_exact_reference(O._cross_backend_in_precision(literal, T), T)))
+            end
+        end
+        ref_tables, arm_tables = _widening_tables(ref_ops), _widening_tables(O._rounding_compiled_ops(arm))
+        differ = [count(k -> tr.offsets[k] != BigFloat(ta.offsets[k]), eachindex(ta.offsets)) for (tr, ta) in zip(ref_tables, arm_tables)]
+        @testset let case = label, T = T
+            @test isempty(off)
+            @test isempty(fallback)
+            @test length(ref_tables) == length(arm_tables) == ntables
+            @test all(t -> eltype(t.offsets) === BigFloat, ref_tables) && all(==(0), differ)
+            spec === quad && @test _widening_float_leaves(only(ref_ops)) == _widening_float_leaves(only(ref_lit))
+        end
+        println("  $(label) [$(T)]: widened-spec floats off $(T): $(length(off)); tables $(length(ref_tables)), entries off the arm's: $(differ)")
+    end
     return nothing
 end
 

@@ -947,11 +947,27 @@ function _resolve_turn_rule(rule::TurnTable, slot::Integer, ::Type{T}) where {T}
         "other data; build a new TurnTable from the changed data instead of editing offsets"))
     return rule
 end
-function _resolve_turn_rule(rule::SpectralNoise, slot::Integer, ::Type{T}) where {T}
+_resolve_turn_rule(rule::SpectralNoise, slot::Integer, ::Type{T}) where {T} = _spectral_resolved(rule, slot, T)
+function _spectral_resolved(rule::SpectralNoise, slot::Integer, ::Type{T}) where {T}
     seed = global_rng_seed()
     table = _spectral_table("SpectralNoise", rule.label => rule.S, rule.sigma, rule.band, rule.turns,
                             seed, rule.rng_id, slot, rule.f_rev, rule.amplitudes, T, nothing, false)
     return TurnTable{T}(table.offsets, table.digest, table.name, seed)
+end
+# The 256-bit reference's table (lead RV-6 of the rounding simplification batch's first review): inside the draw
+# seam (`_DRAW_SHADOW`, set by `_with_exact_reference` only) a BigFloat compile resolves the rule to the table its
+# arm in `S` resolves to, synthesised in `S` (the Float64 synthesis converted to `S`, as the arm's compile does) and
+# widened exactly, so the reference runs the arm's table to the bit, as a drawing rule draws the arm's numbers; the
+# rule itself is kept by the widening (`_widening_kept_fields`). Until this method a BigFloat compile widened the
+# Float64 synthesis, not the Float32 table: on a Float32 cavity 64 of 64 entries differed from the arm's, up to 5.3e-8
+# relative (`F3/out/f3_widen_base.out`). Outside the seam a BigFloat cavity's table is the Float64 synthesis widened,
+# as before.
+function _resolve_turn_rule(rule::SpectralNoise, slot::Integer, ::Type{BigFloat})
+    S = _DRAW_SHADOW[]
+    S === nothing && return _spectral_resolved(rule, slot, BigFloat)
+    arm = _spectral_resolved(rule, slot, S)
+    offsets = BigFloat[BigFloat(v) for v in arm.offsets]
+    return TurnTable{BigFloat}(offsets, _turn_table_digest(offsets), arm.name, arm.resolved_seed)
 end
 _resolve_turn_rules(rules::NTuple{K,Any}, first_slot::Integer, ::Type{T}) where {K,T} =
     ntuple(i -> _resolve_turn_rule(rules[i], first_slot + i - 1, T), Val(K))
@@ -2190,4 +2206,11 @@ function _widen_through(::Type{S}, t::TurnTable) where {S}
     return TurnTable{BigFloat}(offsets, _turn_table_digest(offsets), t.name, t.resolved_seed)
 end
 _widen_through(::Type{S}, r::WhiteNoise) where {S} = WhiteNoise{BigFloat}(_widen_big(S, r.sigma), r.rng_id)
+# A `SpectralNoise` is kept whole: its floats are the synthesis's inputs, read in Float64 by the arm's compile whatever
+# its type (`_spectral_plan`: `Float64(sigma)`, the band in Float64, the bins chosen from it), and its table, the
+# parameter the arm runs, is synthesised in the arm's type at the reference's compile (`_resolve_turn_rule`'s BigFloat
+# method). Rounding the inputs through Float32 would synthesise another table: 16 to 35 of 64 entries, and 17358 of
+# 65536, differ from the arm's (`F3/out/f3_widen_base.out`, part (4)); the band's edges also choose the bins.
+_widen_through(::Type{S}, r::SpectralNoise) where {S} = r
+_widening_kept_fields(::SpectralNoise) = (:sigma, :band, :lb, :ub, :f_rev)
 _widen_through(::Type{S}, r::PinkNoise) where {S} = PinkNoise{BigFloat}(_widen_big(S, r.sigma), r.rng_id, r.octaves)

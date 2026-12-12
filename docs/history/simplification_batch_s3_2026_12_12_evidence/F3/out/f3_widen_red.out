@@ -1,0 +1,308 @@
+# cd /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree; numactl --cpunodebind=1 --membind=1 jl-F3 --project=. --threads=4 test/run_extracted_testsets.jl <2 titles>
+#   title: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+#   title: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+# tree: df4f7f0 (git archive) + F3's test/suite/common.jl and elements_tracking.jl; OCTOPUS_EXTRACT_PRELUDE=F3/probes/red_prelude_kept_fields.jl; start 2026-12-12T11:22:59-05:00
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1e5467b5ee67e158/docs/history/simplification_batch_s3_2026_12_12_evidence/F3/probes/red_prelude_kept_fields.jl ===
+=== extracted: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) (rounding_float32.jl) ===
+  the widened spec in Float32: 270 spec instances of the set walked, every float a Float32 value but the declared fields
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:724
+  Expression: isempty(off)
+   Evaluated: isempty(["ref.phase_noise[1].sigma = 0.001 (Float64) is not a Float32 value", "ref.phase_noise[1].band[1] = 0.001 (Float64) is not a Float32 value", "ref.phase_noise[1].band[2] = 0.3 (Float64) is not a Float32 value", "ref.phase_noise[1].lb = 0.001 (Float64) is not a Float32 value", "ref.phase_noise[1].ub = 0.3 (Float64) is not a Float32 value", "ref.strength_noise[1].sigma = 0.03 (Float64) is not a Float32 value", "ref.strength_noise[1].band[1] = 0.001 (Float64) is not a Float32 value", "ref.strength_noise[1].band[2] = 0.3 (Float64) is not a Float32 value", "ref.strength_noise[1].lb = 0.001 (Float64) is not a Float32 value", "ref.strength_noise[1].ub = 0.3 (Float64) is not a Float32 value"])
+     Context: case = crab cavity, SpectralNoise on phase and strength
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:724 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725
+  Expression: isempty(fallback)
+   Evaluated: isempty(["spec.phase_noise[1]: a SpectralNoise{typeof(Octopus._spectral_pink)} reaches the widening's fallback x -> x and holds a float", "spec.strength_noise[1]: a SpectralNoise{typeof(Octopus._spectral_flat)} reaches the widening's fallback x -> x and holds a float"])
+     Context: case = crab cavity, SpectralNoise on phase and strength
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:727
+  Expression: all((t->begin
+                #= /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:727 =#
+                eltype(t.offsets) === BigFloat
+            end), ref_tables) && all((==)(0), differ)
+     Context: case = crab cavity, SpectralNoise on phase and strength
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:727 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+  crab cavity, SpectralNoise on phase and strength [Float32]: widened-spec floats off Float32: 10; tables 2, entries off the arm's: [64, 64]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:724
+  Expression: isempty(off)
+   Evaluated: isempty(["ref.strength_noise.sigma = 0.03 (Float64) is not a Float32 value", "ref.strength_noise.band[1] = 0.001 (Float64) is not a Float32 value", "ref.strength_noise.band[2] = 0.3 (Float64) is not a Float32 value", "ref.strength_noise.lb = 0.001 (Float64) is not a Float32 value", "ref.strength_noise.ub = 0.3 (Float64) is not a Float32 value"])
+     Context: case = rf cavity, SpectralNoise on strength
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:724 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725
+  Expression: isempty(fallback)
+   Evaluated: isempty(["spec.strength_noise: a SpectralNoise{typeof(Octopus._spectral_flat)} reaches the widening's fallback x -> x and holds a float"])
+     Context: case = rf cavity, SpectralNoise on strength
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:727
+  Expression: all((t->begin
+                #= /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:727 =#
+                eltype(t.offsets) === BigFloat
+            end), ref_tables) && all((==)(0), differ)
+     Context: case = rf cavity, SpectralNoise on strength
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:727 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+  rf cavity, SpectralNoise on strength [Float32]: widened-spec floats off Float32: 5; tables 1, entries off the arm's: [64]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:724
+  Expression: isempty(off)
+   Evaluated: isempty(["ref.kn[2].args[1].value = 0.3 (Float64) is not a Float32 value"])
+     Context: case = quadrupole, k1 the knob expression 0.3 * 4
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:724 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725
+  Expression: isempty(fallback)
+   Evaluated: isempty(["spec.kn[2]: a KnobCall reaches the widening's fallback x -> x and holds a float"])
+     Context: case = quadrupole, k1 the knob expression 0.3 * 4
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:728
+  Expression: _widening_float_leaves(only(ref_ops)) == _widening_float_leaves(only(ref_lit))
+   Evaluated: BigFloat[0.300000011920928955078125, 0.0, 0.0, 0.0, 1.1999999999999999555910790149937383830547332763671875, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0] == BigFloat[0.300000011920928955078125, 0.0, 0.0, 0.0, 1.2000000476837158203125, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0]
+     Context: case = quadrupole, k1 the knob expression 0.3 * 4
+              T = Float32
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:728 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float32})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float32.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+  quadrupole, k1 the knob expression 0.3 * 4 [Float32]: widened-spec floats off Float32: 1; tables 0, entries off the arm's: Any[]
+Test Summary:                                                                                                                                                                            | Pass  Fail  Total     Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   15     9     24  2m53.3s
+RNG of the outermost testset: Xoshiro(0x2eda24dd124524b4, 0x5217ad674c6492c4, 0x98806310b2b5ed20, 0xaf2fb996e92a9eb2, 0xe9f12f86d52ad57e)
+!!! block failed: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) -- Some tests did not pass: 15 passed, 9 failed, 0 errored, 0 broken.
+=== extracted: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) (rounding_float64.jl) ===
+  the widened spec in Float64: 270 spec instances of the set walked, every float a Float64 value but the declared fields
+The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725
+  Expression: isempty(fallback)
+   Evaluated: isempty(["spec.phase_noise[1]: a SpectralNoise{typeof(Octopus._spectral_pink)} reaches the widening's fallback x -> x and holds a float", "spec.strength_noise[1]: a SpectralNoise{typeof(Octopus._spectral_flat)} reaches the widening's fallback x -> x and holds a float"])
+     Context: case = crab cavity, SpectralNoise on phase and strength
+              T = Float64
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+  crab cavity, SpectralNoise on phase and strength [Float64]: widened-spec floats off Float64: 0; tables 2, entries off the arm's: [0, 0]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725
+  Expression: isempty(fallback)
+   Evaluated: isempty(["spec.strength_noise: a SpectralNoise{typeof(Octopus._spectral_flat)} reaches the widening's fallback x -> x and holds a float"])
+     Context: case = rf cavity, SpectralNoise on strength
+              T = Float64
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+  rf cavity, SpectralNoise on strength [Float64]: widened-spec floats off Float64: 0; tables 1, entries off the arm's: [0]
+The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725
+  Expression: isempty(fallback)
+   Evaluated: isempty(["spec.kn[2]: a KnobCall reaches the widening's fallback x -> x and holds a float"])
+     Context: case = quadrupole, k1 the knob expression 0.3 * 4
+              T = Float64
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:725 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_widened_spec(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:723
+ [5] rounding_suite_widening(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/base_tree/test/suite/common.jl:593
+ [6] top-level scope
+   @ rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2
+ [7] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [8] macro expansion
+   @ rounding_float64.jl[The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)]:2 [inlined]
+  quadrupole, k1 the knob expression 0.3 * 4 [Float64]: widened-spec floats off Float64: 0; tables 0, entries off the arm's: Any[]
+Test Summary:                                                                                                                                                                            | Pass  Fail  Total     Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   18     3     21  1m05.8s
+RNG of the outermost testset: Xoshiro(0x2eda24dd124524b4, 0x5217ad674c6492c4, 0x98806310b2b5ed20, 0xaf2fb996e92a9eb2, 0xe9f12f86d52ad57e)
+!!! block failed: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) -- Some tests did not pass: 18 passed, 3 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+  FAILED: The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)
+# exit 1 end 2026-12-12T11:27:10-05:00
