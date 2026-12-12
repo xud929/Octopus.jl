@@ -1,0 +1,55 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV2 --project=<17e596e (git merge-tree of F1's c403476 and F3's 04d766f, both on main 4fde59f: a preview of the integrated tree, before the coordinator lands F3) exported> --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float32"], julia_args=["--threads=4"])'
+# tree: 17e596e (git merge-tree of F1's c403476 and F3's 04d766f, both on main 4fde59f: a preview of the integrated tree, before the coordinator lands F3); NUMA node 1; start 2026-12-12T15:44:37-05:00
+# GPU before:
+Test Summary:                                                                                                                 | Pass  Total  Time
+=== PARALLEL GATE: 2 suite files, at most 8 workers at a time, lane=full ===
+PARALLEL GATE [0.0 min]: started rounding_float32.jl (pid 3147616)
+PARALLEL GATE [0.0 min]: started core.jl (pid 3147619)
+PARALLEL GATE [4.8 min]: core.jl ended: ok (exit 0) after 4.8 min
+PARALLEL GATE [10.0 min]: running rounding_float32.jl for 10.0 min, in "The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [20.0 min]: running rounding_float32.jl for 20.0 min, in "The Float32 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)"
+PARALLEL GATE [20.4 min]: rounding_float32.jl ended: ok (exit 0) after 20.4 min
+Test Summary:        | Pass  Total  Time
+Test Summary:          | Pass  Total     Time
+Test Summary:                                 | Pass  Total  Time
+Test Summary:                                           | Pass  Total  Time
+Test Summary:              | Pass  Total  Time
+Test Summary:                                | Pass  Total  Time
+Test Summary:                                              | Pass  Total   Time
+Test Summary:                                                         | Pass  Total  Time
+Test Summary:                                                | Pass  Total  Time
+Test Summary:                                                                                                       | Pass  Total  Time
+Test Summary:                                                                                 | Pass  Total  Time
+Test Summary:                                                                       | Pass  Total  Time
+Test Summary:                                                                                      | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total  Time
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                 | Pass  Total   Time
+Test Summary:                             | Pass  Total  Time
+Test Summary:                                                                      | Pass  Total  Time
+Test Summary:                                                                                                                                 | Pass  Total  Time
+Test Summary:                                                  | Pass  Total  Time
+Test Summary:                                            | Pass  Total  Time
+Test Summary:                        | Pass  Total  Time
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  24.5s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+Test Summary:                                                                                                | Pass  Total  Time
+Test Summary:                                                                              | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+Test Summary:                                                                                                                                                              | Pass  Total      Time
+Test Summary:                                                                                                                                                                   | Pass  Total   Time
+Test Summary:                                                                                                                                                                            | Pass  Total   Time
+Test Summary:                                                                                                                                               | Pass  Total  Time
+Test Summary:                                                                                                                                                                                                                                                                                                  | Pass  Total   Time
+Test Summary:                                                                                                                                                                                                  | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 20.4 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  testset units expected: 32; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.6s
+Test Summary:                                                 | Pass  Total  Time
+     Testing Octopus tests passed
+# exit 0; GPU after: 3150540, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;; end 2026-12-12T16:05:38-05:00

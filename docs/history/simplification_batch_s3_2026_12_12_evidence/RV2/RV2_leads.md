@@ -35,6 +35,12 @@ Counts: 0 Critical, 2 Major, 4 Minor, 7 Note (RV2-7 to RV2-13 from part 2; RV2-1
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
 design's set; the misaligned identity on every route the brief names.
+Part 2 (the fix units, on `main` as each landed, all six by `e50a223`): F1 resolves RV2-8 and its nudge still catches
+RV2-6's band witness; F3's widening and knob fix read sound; F4's pins and stream ids sound (RV2-11 a test-structure
+Note); F5's warning sound (RV2-7 a Note); F6's Float32 w confirmed on every claim RV2 measured (RV2-13 small edges);
+F2's merge, bounds tripwire and declarations' tests sound, its narrowed guards RV2-9 (Major), its findings (1) to (3)
+checked (RV2-12 from (3)). The integrated tree's rounding files: Float64 ok (10 units, 3384 passed, 0 exactly-once
+violations); Float32 ok (6 units, 3269 passed, 0 exactly-once violations); the section at the end.
 
 ## Major
 
@@ -93,7 +99,8 @@ design's set; the misaligned identity on every route the brief names.
   (e.g. (46.3, 44.7)) to the suite's testset; in the same change re-calibrate the Float64 near-round factor on the
   fixed w (the script's band is red otherwise) and re-read the near-round declaration (RV2-5) and the theory note's
   section 10 (RV2-3); give the instance set one near-round row whose beam reaches the tails (a narrow strong beam, as
-  `rv2_w_reach_rows.jl` builds); F6's Float32 function inherits the question if it keeps the fraction.
+  `rv2_w_reach_rows.jl` builds). F6's Float32 function (landed) does not use the fraction (the asymptotic series above
+  |z| = 6, at most 0.488 eps on RV2's grids): the lead is Float64's alone, unchanged on `main` `e50a223`.
 
 ## Minor
 
@@ -385,6 +392,11 @@ design's set; the misaligned identity on every route the brief names.
   the declared-member NOT JUDGED, the phrase checked against the reader's source read relative to the script): the
   phrase is still `_rounding_g`'s on F1's tip (`503f993`, `rounding_reader.jl:153`), so the two units agree; the
   check reads the phrase anywhere in the file, not in `_rounding_g` itself, a narrow tripwire of RV2-4's kind.
+- **Landed on `main` as `1ef3091e`..`869b036d` (evidence `287bcf6a`, report `e50a223a`).** `git range-diff` of the
+  tip RV2 read (`a665205`, on `f2d2539`) against the rebase the coordinator landed (`04d766f`, on `4fde59f`): all five
+  patches equal, so the readings above stand; the integrated tree's rounding files (below) carry them. F3's own
+  remaining items (its report): the phrase copied, not derived from `_rounding_line_member_reason` (the narrow spot
+  above); `turn_modulation.jl`, `contracts_metadata.jl` and `lattice_machine.jl` not run on its last tree.
 
 ### F4 (`2fe320c` turns pinned, `79be284` stream ids, `90c7709` the kick fingerprint; read on F4's branch)
 
@@ -709,8 +721,13 @@ the manifests, is that one comment alone, so these are the integrated tree's rea
 |---|---|---|---|---|---|---|
 | rounding_float64.jl | ok | 10 | 3384 | 0 / 0 / 0 | 22.5 (the judge 15.5 for 284 instances, CUDA active) | 36 with core.jl / 0 |
 | core.jl beside it | ok | 26 | 406 | 0 / 0 / 0 | 4.8 | |
+| rounding_float32.jl | ok | 6 | 3269 | 0 / 0 / 0 | 20.4 (the judge 16.2 for 284 instances, CUDA active) | 32 with core.jl / 0 |
+| core.jl beside it | ok | 26 | 406 | 0 / 0 / 0 | 4.8 | |
 
 The judge read 284 Float64 instances (2 on the CPU arm alone), none RED and none THREW; the only named sentences are
 the phase-space reset's two (the protocol's turn rules) and the two case-L rings' "CPU against CUDA NOT RUN" (their
 `:cpu` arm, now named by F1). The per-file counts against the earlier trees: F2's tree 3314 (10 units), F1's `503f993`
 3370; the 14 more here come with F3's commits (the only difference in the rounding files' code).
+In Float32 the same: 284 instances (2 on the CPU arm alone), none RED and none THREW, the same four named sentences;
+F1's `c403476` read 3255, as did F2's tree; 14 more here, F3's. Not run by RV2 on the integrated tree:
+`elements_tracking.jl`, the backend script, every other suite file, the gate (the coordinator's, after these leads).
