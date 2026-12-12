@@ -1,0 +1,67 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_near_round_cf_plus1.jl /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ab8e4655f3ca958b9/validation/near_round_gaussian_transition.jl
+# tree: 30cd252; start 2026-12-12T11:49:44-05:00; GPU before: 2831804, julia;2832324, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2852086, julia;2853924, julia;2855121, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+ERROR: LoadError: near-round outer conditioning factor drifted from its calibration: Float64 observed 3.8381032011065885 against nominal 64.0
+Stacktrace:
+ [1] error(s::String)
+   @ Base ./error.jl:44
+ [2] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ab8e4655f3ca958b9/validation/near_round_gaussian_transition.jl:538
+ [3] eval(m::Module, e::Any)
+   @ Core ./boot.jl:489
+ [4] include_string(mapexpr::typeof(identity), mod::Module, code::String, filename::String)
+   @ Base ./loading.jl:2870
+ [5] include_string(m::Module, txt::String, fname::String)
+   @ Base ./loading.jl:2880
+ [6] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ab8e4655f3ca958b9/docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_near_round_cf_plus1.jl:11
+ [7] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [8] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [9] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ab8e4655f3ca958b9/validation/near_round_gaussian_transition.jl:461
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-ab8e4655f3ca958b9/docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_near_round_cf_plus1.jl:11
+faddeeva fraction: nu + 1 (rv2_cf_plus1.jl)
+Near-round Gaussian transition validation
+Float32
+  nominal conditioning factor = 8.0
+  eta interval = [0.019966973, 0.039933946]
+  max force relative error = 5.479682906508171e-6
+  max response relative error = 0.003064171132477767
+  max force natural-scale error = 1.1852304616962992e-6
+  max response natural-scale error = 1.1554600344477974e-5
+  transition-only max force relative error = 5.479682906508171e-6
+  transition-only max response relative error = 0.003064171132477767
+  transition-only max force natural-scale error = 1.1852304616962992e-6
+  transition-only max response natural-scale error = 1.1554600344477974e-5
+  outer series response natural-scale error = 3.385166966331234e-5
+  outer exact response natural-scale error = 8.79257315748203e-6
+  observed outer conditioning factor = 2.945426005400283
+  max core-gradient relative error = 1.1920928955078125e-7
+  inner endpoint continuity = (force_value_gap = 8.67495698942993e-7, response_value_gap = 6.3084864542663445e-6, force_derivative_gap = 8.97194802824267e-5, response_derivative_gap = 0.0013104386829864568, force_value_gap_natural = 7.784341506128894e-7, response_value_gap_natural = 6.9510363278929e-7, force_derivative_gap_natural = 7.952251681189882e-5, response_derivative_gap_natural = 7.800014419343178e-5)
+  outer endpoint continuity = (force_value_gap = 1.672607780487622e-5, response_value_gap = 0.004000387203013913, force_derivative_gap = 0.001547416991643604, response_derivative_gap = 0.6087185648358221, force_value_gap_natural = 2.9310246953155243e-6, response_value_gap_natural = 2.4999876688971766e-5, force_derivative_gap_natural = 0.000271689134449563, response_derivative_gap_natural = 0.004582945512986898)
+Float64
+  nominal conditioning factor = 64.0
+  eta interval = [0.00022060595791255979, 0.00044121191582511957]
+  max force relative error = 8.157838662928076e-12
+  max response relative error = 3.631531550994662e-9
+  max force natural-scale error = 8.155221325968611e-14
+  max response natural-scale error = 1.2085528678586802e-11
+  transition-only max force relative error = 8.157838662928076e-12
+  transition-only max response relative error = 3.631531550994662e-9
+  transition-only max force natural-scale error = 8.155221325968611e-14
+  transition-only max response natural-scale error = 1.2085528678586802e-11
+  outer series response natural-scale error = 4.555074229675791e-11
+  outer exact response natural-scale error = 1.9315663933451053e-12
+  observed outer conditioning factor = 3.8381032011065885
+  max core-gradient relative error = 2.220446049250313e-16
+  inner endpoint continuity = (force_value_gap = 1.7700977028003473e-15, response_value_gap = 9.446484888571137e-13, force_derivative_gap = 1.994761797972746e-13, response_derivative_gap = 9.260122352652835e-12, force_value_gap_natural = 1.577923392343183e-15, response_value_gap_natural = 1.0235750533041807e-14, force_derivative_gap_natural = 1.568190011225021e-13, response_derivative_gap_natural = 1.613647159204585e-13)
+  outer endpoint continuity = (force_value_gap = 7.051141138952058e-14, response_value_gap = 7.483894402355095e-9, force_derivative_gap = 9.681366569553606e-12, response_derivative_gap = 7.420776242290163e-7, force_value_gap_natural = 1.236619138798342e-14, response_value_gap_natural = 5.932311309001792e-12, force_derivative_gap_natural = 1.6985068696673332e-12, response_derivative_gap_natural = 7.089799369728962e-10)
+  6D symplectic residual = 3.640508172697565e-10
+CUDA parity Float32: max relative error = 2.6733734907223174e-6, max natural-scale error = 2.7861983836015732e-6
+CUDA parity Float64: max relative error = 8.285953329822588e-13, max natural-scale error = 1.1540533167986587e-12
+# exit 1 end 2026-12-12T11:50:30-05:00; GPU after: 2831804, julia;2832324, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2852086, julia;2853924, julia;2855121, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2858559, julia;

@@ -16,22 +16,22 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 
 | id | severity | one line | unit |
 |---|---|---|---|
-| RV2-1 | Minor | The "Float64-accurate" w(z) reads up to 23.5 eps (30.6 at a random point) in Johnson's continued fraction at 20 <= \|z\| < 160 with y above about 20 (his fitted term count 4 or 5), a zone none of U3's grids and no instance of the set reaches; a near-round beam read with particles to 6 sigma reads 23.5 ulps there, 8.4 with one more term (the zone then 1.48 eps) | U3 (pre-existing in both old algorithms) |
+| RV2-1 | Major | The "Float64-accurate" w(z) reads up to 23.5 eps (30.6 at a random point) in Johnson's continued fraction at 20 <= \|z\| < 160 with y above about 20 (his fitted term count 4 or 5), a zone none of U3's grids and no instance of the set reaches, and the zone the near-round Float64 switch evaluates at its outer edge: with one more term (the zone then 1.48 eps) the validation's observed Float64 conditioning factor falls from 40.53 to 3.84 (its outer exact response error 2.04e-11 -> 1.93e-12), so the factor 64 calibrates the fraction's truncation, and the script's floor turns red; a near-round beam read to 6 sigma reads 23.5 -> 8.4 ulps | U3 (pre-existing in both old algorithms) |
 | RV2-2 | Minor | The ForwardDiff rule's dw/dz = -2 z w + 2i/sqrt(pi) cancels as \|z\| grows: 155 to 605 eps at eta >= 0.2, 4.1e3 at eta 0.05, 2.1e5 at eta 0.001; the kick's Jacobian 42 eps of each entry's scale at eta 0.2 and 8.3e4 at eta 0.001, against 28 to 224 eps for the derivative of the approximant itself | U3 (the rule predates it) |
-| RV2-3 | Note | The near-round calibration: the theory note's section on the factors still quotes the old 61.937 / 4.948; after U3 the measured outer conditioning is 40.5 / 2.945, the gate's floor moved to 0.25, and U3's halving trial shows the factor no longer locates the balance the derivation says it does | U3 |
+| RV2-3 | Note | The near-round calibration: the theory note's section on the factors still quotes the old 61.937 / 4.948; after U3 the measured outer conditioning is 40.5 / 2.945, the gate's floor moved to 0.25, and U3's halving trial shows the Float32 factor no longer locates the balance the derivation says it does (the Float64 one is RV2-1's truncation) | U3 |
 | RV2-4 | Note | The Forest-Ruth source tripwire sees one spelling (`Upper(_FR_..)` on a line with no backtick): `convert`, `oftype`, a Float64 constant times a T step, a lowercase type expression and the constant inside an expression pass it; src/ holds none today | U5 |
 | RV2-5 | Note | The near-round declaration's B is the w's own 2 to 4 eps amplified by the difference: with the 256-bit w correctly rounded the set's near-round rows read 2.3 to 7 times less (eta 0.02: 144.1 -> 30.6 ulps; worst 43.8, under C_A = 64), so the declaration's bound moves with any change to w (F2's re-derivation, F6's Float32 w) | U3 / F2 |
 | RV2-6 | Note | On the base the reference's verification runs on the beam's first 16 particles and a reference narrowed on a branch none of them reaches verifies while X passes the arm's defect there (150.8 ulps red -> 11.84 green); F1's spread sample (`c635477`) reaches the beam's extent and catches the branch-narrowed witnesses tried; a branch reached by fewer particles than the sample's spacing stays possible in principle | U1a / F1 |
 
-Counts for part 1: 0 Critical, 0 Major, 2 Minor, 4 Note (RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
+Counts for part 1: 0 Critical, 1 Major, 1 Minor, 4 Note (RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
 design's set; the misaligned identity on every route the brief names.
 
-## Minor
+## Major
 
-### RV2-1 (Minor): Johnson's fraction with his fitted term count is not Float64-accurate at 20 <= |z| < 160
+### RV2-1 (Major): Johnson's fraction with his fitted term count is not Float64-accurate at 20 <= |z| < 160, where the near-round switch evaluates
 
 - Note / brief: the owner's answer 8 of the simplification note ("one w(z) accurate to Float64 on both backends");
   U3's report and `faddeeva_w_upper_reim`'s docstring ("in Float64 at most 4.1 eps on unit M's 2508-point grid ... 6.8
@@ -63,16 +63,32 @@ design's set; the misaligned identity on every route the brief names.
   eta 0.02 10.75 -> 10.75 (`out/rv2_w_reach_rows.out`). The kick on a grid to 12 sigma (`out/rv2_w_cf_region.out`,
   (b)), in eps of each component's largest |K|, the tree against w correctly rounded: eta 0.001 x 260 / y 292 against
   63 / 61; eta 0.01 58 / 125 against 15.5 / 15.9; eta 0.05 23 / 62 against 4.7 / 8.6; eta 0.2 11.6 / 27.6 against 2.3 /
-  4.6. Every reading stays inside X's bound (C_A >= 64): nothing is red, and nothing in the suite would see a
-  regression in the zone either.
+  4.6. Every reading stays inside X's bound (C_A >= 64): nothing in the instance set is red, and nothing in it would
+  see a regression in the zone either.
+- Where it matters: the near-round switch. In Float64 the elliptic (exact) side of the blend runs at eta 2.2e-4 to
+  4.4e-4, where |z| is 24 to 34 per sigma of the particle's radius: the fraction's zone. `validation/near_round_gaussian_
+  transition.jl` run with nu + 1 (`probes/rv2_near_round_cf_plus1.jl`, the fraction redefined before the script's main
+  block; `out/near_round_transition_cf_plus1.out`) against the tree (`out/near_round_transition_base.out`), Float64: the
+  outer exact response natural-scale error 2.04e-11 -> 1.93e-12, the observed outer conditioning factor 40.53 ->
+  3.84, the max response relative error 1.24e-8 -> 3.63e-9 (natural-scale 2.22e-11 -> 1.21e-11); the max force
+  relative error 8.157838662928076e-12 and the CUDA parity unchanged; the outer series response error 4.56e-11 now
+  23.6 times the exact side's. The script then exits 1: "near-round outer conditioning factor drifted from its
+  calibration: Float64 observed 3.8381032011065885 against nominal 64.0" (ratio 0.06 under the 0.25 floor). So the
+  Float64 factor 64 ("conservative rounded calibration values", the theory note; U3's remeasured 40.53) calibrates
+  Johnson's truncation, not the Faddeeva difference's conditioning the derivation balances: by the note's own
+  balance the outer edge would sit at (3.84/64)^(1/4) = 0.49 of its place, the series' (3/8) eta^3 remainder there 8
+  times smaller. The Float32 numbers do not move (2.945, its rounding dominates).
 - Reproduction: `probes/rv2_w_cf_region.jl`, `probes/rv2_w_cf_terms.jl`, `probes/rv2_w_accuracy.jl`,
   `probes/rv2_w_instance_reach.jl` with `probes/rv2_cf_plus1.jl`, `probes/rv2_w_nearround_rows.jl`,
-  `probes/rv2_w_reach_rows.jl` (outputs of the same names in `out/`).
+  `probes/rv2_w_reach_rows.jl`, `probes/rv2_near_round_cf_plus1.jl` (outputs of the same names in `out/`).
 - Direction: give the fraction a term count sized for Float64 (nu + 1 measured here; or a refit of Johnson's
   constants for about 2 eps), measure it on a grid covering every angle at 20 <= |z| < 160, add a point of the zone
-  (e.g. (46.3, 44.7)) to the suite's testset, and give the instance set one near-round row whose beam reaches the
-  tails (a narrow strong beam, as `rv2_w_reach_rows.jl` builds); F6's Float32 function inherits the question if it
-  keeps the fraction.
+  (e.g. (46.3, 44.7)) to the suite's testset; in the same change re-calibrate the Float64 near-round factor on the
+  fixed w (the script's band is red otherwise) and re-read the near-round declaration (RV2-5) and the theory note's
+  section 10 (RV2-3); give the instance set one near-round row whose beam reaches the tails (a narrow strong beam, as
+  `rv2_w_reach_rows.jl` builds); F6's Float32 function inherits the question if it keeps the fraction.
+
+## Minor
 
 ### RV2-2 (Minor): the ForwardDiff rule's derivative loses digits as |z| grows
 
@@ -118,7 +134,8 @@ design's set; the misaligned identity on every route the brief names.
   measures effective conditioning factors 61.937 for Float64 and 4.948 for Float32" (the later "Remeasured 2026-12-11"
   paragraph has the new numbers), and its table's "estimated response error at eta_1" (3.22e-11 / 2.39e-5) is the old
   evaluator's. Partly in the ledger already (small observations of the second session, item (9)); F6's Float32
-  evaluation moves the Float32 numbers again.
+  evaluation moves the Float32 numbers again. The Float64 factor's measured value is not the difference's
+  conditioning but the continued fraction's truncation: with one more term it reads 3.84 and the band is red (RV2-1).
 - Direction: when F6 lands, re-measure and restate the factors as an empirical switch position (or re-derive the
   balance against what the measurement shows), update the section's numbers, and re-centre the band on the observed
   ratio rather than lowering its floor again.
@@ -275,3 +292,40 @@ design's set; the misaligned identity on every route the brief names.
   returns every coordinate bit for bit the aligned line's (`probes/rv2_misaligned_line.jl`,
   `out/rv2_misaligned_line.out`). A user sees the parameters on the spec and in every record, and the construction help
   says the misalignment compiles to the bare marker; the identity is exact, so nothing needs to be loud.
+
+## Part 2: the fix units (reviewed on their commits as they appear, before integration where so marked)
+
+### F3 (`1e7495d` the widening, `37d19bc` MPFR's caches; read on F3's branch, before integration)
+
+- **RV-6, the widening reaches SpectralNoise tables and knob expressions**: the first pass's own probe re-run on F3's
+  tree exported (`probes/rv2_widen.jl`, a copy of `RV/probes/rv_widen.jl` with the tree read from the environment;
+  `out/rv2_widen_f3.out`) against RV's base output: the set's 270 Float32 spec instances 0 float leaves off Float32
+  (as before); the crab cavity's two SpectralNoise tables 64 + 64 entries off the arm's widened entry -> 0 and 0, the
+  RF cavity's 64 -> 0, the knob quadrupole's compiled reference 1 leaf off its literal twin's (3.97e-8) -> 0, every
+  reference verified with 0 violations in both precisions (CPU distances 2.07 / 2.08, 3.4 / 5.01, 2.48 / 2.16 ulps).
+  The SpectralNoise rule's sigma, band and lb stay Float64 leaves of the reference's spec: by F3's decision (the arm's
+  compile reads them in Float64 whatever T; `_widening_kept_fields` declares them), which the suite's spec tripwire
+  exempts by declaration. A knob expression is resolved at the reference's build with the knob values then in force
+  (documented in `_widen_through`'s docstring): a reference built at another moment than its arm, with a knob moved
+  between, would differ; the reader builds both in one call.
+- **RV-10, MPFR's caches**: read. The warm at load (3.4 ms, 4096 bits) guards a formation that reads MPFR's constants;
+  F3 measured that none does today (every cache at 0 bits after 194 formations on the base), so the change is a guard,
+  as its docstring says; its test reads the four caches in a fresh process.
+
+### F4 (`2fe320c` turns pinned, `79be284` stream ids, `90c7709` the kick fingerprint; read on F4's branch)
+
+- Read: the turns table (14 rows, the same in both precisions; a derived value off its pin throws at the build, the
+  survival check scoped through `_ROUNDING_SURVIVAL` for the test), the stream-id table (six fixed ids in a band
+  "round" in ASCII, claimed per class; a second claim by another class warns through `claim_rng_id!`, it does not
+  refuse), the fingerprint accounting (every one of the ten moved BR lines reproduced bitwise with the host's old w put
+  back: U3's alone). No probe of mine yet; re-read on the integrated tree.
+
+### F1 (`c635477` the verification, `8430c47` the scale over survivors; read on F1's branch)
+
+- **RV-2, the per-coordinate nudge**: RV2-6 above (the spread sample reaches the beam's extent; the band witness is
+  caught). The check's response test needs the narrowed term's share of the response above about 2^-20 (7e-7) to be
+  seen; a narrowed term whose derivative share is below that changes the value by less as well (F1's three uncaught
+  `_ps_or_dead` rows read as genuine).
+- **RV-5, the scale over the survivors**: read: each particle's peak |c| written by the worker task that owns it, folded
+  over the particles the reference keeps at the judged turn; the task-managed branch folds each kept particle's input
+  and output; an empty survivor set gives a zero scale, which `_rounding_distance` handles (its constants testset).

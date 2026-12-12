@@ -1,0 +1,46 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=1 validation/faddeeva_bigfloat.jl
+# tree: 30cd252; start 2026-12-12T11:47:09-05:00; GPU before: 2831804, julia;2832324, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2843581, julia;2851773, julia;2854163, julia;
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+FADDEEVA BIGFLOAT CHECK, Julia 1.12.4, source included
+
+== (a) 256 bits on unit M's 2508-point grid, against Taylor's series at 1024 bits ==
+  asymptotic            499 points  max relative difference 7.651e-78 = 2^-256.2 at z = (12.000, 8.297)
+  continued_fraction   1158 points  max relative difference 8.069e-78 = 2^-256.1 at z = (3.250, 7.585)
+  dawson                851 points  max relative difference 8.254e-78 = 2^-256.1 at z = (8.750, 0.100)
+  points: 2508
+
+== (b) across every switch, at 256 and 512 bits ==
+  p = 256 (reference 1024 bits): 40 points, max relative difference 6.390e-78 = 2^-256.4, |z| = R_A - 1e-9, arg 0.3 [continued_fraction] at (13.45092381907251, 4.160858327976641)
+  p = 512 (reference 2048 bits): 40 points, max relative difference 5.832e-155 = 2^-512.4, lower half plane [lower] at (0.3, -0.2)
+
+== (c) cost of one call at 256 bits, microseconds (median of 5 after a warm-up) ==
+  point                 form                 this method   unit M's w_big   ratio
+  (    0.10,   0.05)   dawson                    100.2            157.2     1.57
+  (    1.00,   0.50)   dawson                    229.6            361.6     1.57
+  (    3.00,   1.00)   dawson                    387.7            690.6     1.78
+  (    5.00,   0.00)   dawson                    257.7            688.4     2.67
+  (    5.00,   2.00)   dawson                    579.7           1006.2     1.74
+  (    4.00,   4.00)   dawson                    565.6            800.7     1.42
+  (    2.00,   5.00)   dawson                    781.3           1094.9     1.40
+  (    8.00,   0.10)   dawson                    706.5           1705.8     2.41
+  (    8.00,   3.00)   dawson                    886.7           1897.3     2.14
+  (    8.00,   8.00)   continued_fraction        690.3           2882.2     4.18
+  (    3.00,   8.00)   continued_fraction        831.0           2356.8     2.84
+  (   10.00,   0.50)   dawson                   1064.0           2883.2     2.71
+  (   10.00,   5.00)   continued_fraction        868.7           3570.4     4.11
+  (   12.00,   0.10)   dawson                   1370.5           3250.1     2.37
+  (   12.00,   3.00)   continued_fraction        726.9           3424.1     4.71
+  (   10.00,   8.00)   continued_fraction        474.3           3271.1     6.90
+  (    6.00,  12.00)   continued_fraction        381.4           4152.1    10.89
+  (   13.90,   0.50)   dawson                   1086.8           4077.1     3.75
+  (   13.00,   5.00)   continued_fraction        517.9           4200.7     8.11
+  (   10.00,   9.90)   continued_fraction        381.8           5049.5    13.23
+  (    1.00,  13.90)   continued_fraction        546.2           4621.0     8.46
+  (   20.00,   5.00)   asymptotic                196.1            197.8     1.01
+  ( 1000.00,  10.00)   asymptotic                 51.4             49.7     0.97
+  (1000000.00,   1.00)   asymptotic                 30.7             28.9     0.94
+
+FADDEEVA BIGFLOAT CHECK PASSED
+# exit 0 end 2026-12-12T11:48:29-05:00; GPU after: 2831804, julia;2832324, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2851773, julia;2852086, julia;2853924, julia;
