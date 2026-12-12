@@ -333,8 +333,17 @@ function measure(row, ::Type{T}, base, base_long) where {T}
     single_pass = !task_managed && !(el isa O.AbstractTrackOp) && TrackingTask(el isa Tuple ? el : (el,)).has_accelerating_cavity
     single_pass && (long_list = [1]; push!(rec[:notes], "single-pass (an accelerating cavity): T4 at 1 turn only"))
     rec[:long_list] = long_list
-    shared = NLONG == NPART                        # the T4 series is the main runs' own
-    tmain = shared && !isempty(long_list) ? max(ct, maximum(long_list)) : ct
+    # the T4 series is the main runs' own where it lies within them (the quick mode), else runs of its own, which a
+    # window the task refuses (a turn table shorter than 100 turns) stops by name, noted, as the series alone
+    shared = NLONG == NPART && (isempty(long_list) || maximum(long_list) <= ct)
+    tmain = ct
+    long_runs(f, what) = try
+        f()
+    catch err
+        err isa ArgumentError || rethrow()
+        push!(rec[:notes], "T4 not run$(what): " * short(err))
+        nothing
+    end
     # ---- CUDA first, under the lock (every row, the `:cpu` ones included: G on them is this study's)
     gpu = nothing
     if GPU !== nothing
@@ -342,7 +351,8 @@ function measure(row, ::Type{T}, base, base_long) where {T}
             gpu = with_gpu_lock() do
                 g1 = series(el, GPU, base, tmain)
                 g2 = series(el, GPU, base, ct)
-                gs = (shared || isempty(long_list)) ? g1 : series(el, GPU, base_long, maximum(long_list))
+                gs = (shared || isempty(long_list)) ? g1 :
+                     long_runs(() -> series(el, GPU, base_long, maximum(long_list)), " on CUDA")
                 splits = Any[]
                 for cuts in get(SPLITS, row.label, Vector{Int}[])
                     sp = CUDAExecutionPolicy(launch=CUDALaunchConfig(segments=SegmentCuts(cuts...)))
@@ -360,7 +370,7 @@ function measure(row, ::Type{T}, base, base_long) where {T}
     try
         c1 = series(el, CPU, base, tmain)
         c2 = series(el, CPU, base, ct)
-        cs = (shared || isempty(long_list)) ? c1 : series(el, CPU, base_long, maximum(long_list))
+        cs = (shared || isempty(long_list)) ? c1 : long_runs(() -> series(el, CPU, base_long, maximum(long_list)), "")
     catch err
         rec[:error] = "CPU: " * short(err)
         return rec
@@ -419,7 +429,7 @@ function measure(row, ::Type{T}, base, base_long) where {T}
         lost = [c for c in COORDS if getfield(cc, c).lost + getfield(cc, c).gained > 0]
         isempty(lost) || push!(rec[:notes], "a particle lost on one backend only in " * join(string.(lost), ", "))
     end
-    # ---- T3: the envelopes (eager), envT's member runs to `tmain` so T4 reads them when shared
+    # ---- T3: the envelopes (eager), envT's member runs to the instance's turns (T4 reads them when shared)
     members = [O._rounding_member(base, m) for m in 1:MEMBERS]
     envT_runs = [series(el, CPU, pb, tmain) for pb in members]
     rec[:envT] = maxenv([distance(m[ct], c1[ct], S, T) for m in envT_runs])
@@ -445,9 +455,10 @@ function measure(row, ::Type{T}, base, base_long) where {T}
             end
         end
     end
-    # ---- T4: the series
-    if !isempty(long_list)
+    # ---- T4: the series (none where the task refused its window on the CPU, noted above)
+    if !isempty(long_list) && cs !== nothing
         tlong = maximum(long_list)
+        gs = gpu === nothing ? nothing : gpu.series
         ref_long = nothing
         if ref !== nothing && rec[:ref_ok]
             ref_long = shared ? ref : try
@@ -459,15 +470,15 @@ function measure(row, ::Type{T}, base, base_long) where {T}
                 nothing
             end
         end
-        env_long = shared ? envT_runs : [series(el, CPU, O._rounding_member(base_long, m), tlong) for m in 1:MEMBERS]
+        env_long = shared ? envT_runs : long_runs(() -> [series(el, CPU, O._rounding_member(base_long, m), tlong) for m in 1:MEMBERS], " (envT)")
         rows = Dict{Int,Any}()
         for t in long_list
             Sl = ref_long === nothing ? max.(maxabs(base_long), maxabs(cs[t])) : ref_long.scale[t]
             r = Dict{Symbol,Any}()
             ref_long === nothing || (r[:d_cpu] = nt_ulps(distance(cs[t], ref_long.snaps[t], Sl, T)))
-            ref_long === nothing || gpu === nothing || (r[:d_gpu] = nt_ulps(distance(gpu.series[t], ref_long.snaps[t], Sl, T)))
-            r[:envT] = maxenv([distance(m[t], cs[t], Sl, T) for m in env_long])
-            gpu === nothing || (r[:cc] = nt_ulps(distance(gpu.series[t], cs[t], Sl, T)))
+            ref_long === nothing || gs === nothing || (r[:d_gpu] = nt_ulps(distance(gs[t], ref_long.snaps[t], Sl, T)))
+            env_long === nothing || (r[:envT] = maxenv([distance(m[t], cs[t], Sl, T) for m in env_long]))
+            gs === nothing || (r[:cc] = nt_ulps(distance(gs[t], cs[t], Sl, T)))
             rows[t] = r
         end
         rec[:series] = rows

@@ -1,0 +1,39 @@
+# cmd: env OCTOPUS_TRIAGE_MODE=full OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_TRIAGE_ONLY=modulated OCTOPUS_TRIAGE_OUT=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_modulated_out numactl --cpunodebind=1 --membind=1 jl-U1c --project=. --threads=8 validation/rounding_triage.jl (HEAD a0ab35c plus the working tree's validation/rounding_triage.jl); start Sat Dec 12 02:12:46 AM EST 2026
+# GPU before: 2471334, julia, 258 MiB;2503271, julia, 492 MiB;
+ROUNDING TRIAGE mode=full N=2000 N_LONG=400 members=8 bits=256 threads=8 gpu=NVIDIA RTX 4500 Ada Generation source=included rng=(seed = 0x00000000075bcd15, method = :philox)
+constants (Octopus's): G=32.0 C_A(P)=max(64, 16 sqrt(P)) X_C=1024.0 members=8; the triage's: REL_D=0.1 T1_WINDOW=16.0 T1_FLOOR=8.0 GROWTH=4.0; metric element_boundary; classifier self-test passed (A, B, C, D, E, F, a one-sided F, C_A(P))
+the instance set `_rounding_instances` built in both precisions in 196.2 s
+instances: 2 (class point 0, example 0, row 2, added 0, backlog 0), of the set's 274 in Float64 and 274 in Float32
+  1 rf modulated                                                   Float64 t=3 P=3 C_A=64 cpu=4.54 pz gpu=4.54 pz cc=1 pz envT=3 z envX=1.02 pz T1=1 -> A  reader green  (44.5 s)
+  1 rf modulated                                                   Float32 t=3 P=3 C_A=64 cpu=4.16 pz gpu=4.16 pz cc=1 z envT=2 z envX=1.02 pz T1=1 -> A  reader green  (11.3 s)
+  2 crab modulated                                                 Float64 t=3 P=3 C_A=64 cpu=1.36 px gpu=1.36 px cc=1 px envT=2 px envX=1.01 px T1=1 -> A  reader green  (9.7 s)
+  2 crab modulated                                                 Float32 t=3 P=3 C_A=64 cpu=1.49 pz gpu=1.49 pz cc=1 px envT=3 px envX=1.01 px T1=1 -> A  reader green  (7.7 s)
+
+SUMMARY
+  Float64: A 2; the reader: green 2, red 0, not read 0
+  Float32: A 2; the reader: green 2, red 0, not read 0
+  generic-bound data (the A rows with a 256-bit reference or none, every turn count measured; a point whose envT exceeds X_C is sensitive at that turn count (C there) and left out, counted; per precision and turn count: largest envT, largest CPU-CUDA, largest CPU-CUDA / max(envT, 1) and its instance):
+    Float64  turns 1    points 1    (left out 0) envT 2          CPU-CUDA 1          ratio 0.5    (crab modulated)
+    Float64  turns 3    points 3    (left out 0) envT 3          CPU-CUDA 1          ratio 0.5    (rf modulated)
+    Float64  turns 10   points 1    (left out 0) envT 3          CPU-CUDA 1          ratio 0.5    (crab modulated)
+    Float64  turns 100  points 1    (left out 0) envT 4          CPU-CUDA 2          ratio 0.571  (crab modulated)
+    Float32  turns 1    points 1    (left out 0) envT 2          CPU-CUDA 1          ratio 0.5    (crab modulated)
+    Float32  turns 3    points 3    (left out 0) envT 3          CPU-CUDA 1          ratio 0.5    (rf modulated)
+    Float32  turns 10   points 1    (left out 0) envT 3          CPU-CUDA 1          ratio 0.5    (crab modulated)
+    Float32  turns 100  points 1    (left out 0) envT 4          CPU-CUDA 2          ratio 0.571  (crab modulated)
+    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 6 of 6 points; beyond: 
+    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 6 of 6 points; beyond: 
+  d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): 2^1: 2, 2^3: 2
+  the A rows closest to C_A(P) (d / (C_A(P) max(envX, 1)), the eight largest):
+    0.0695  rf modulated [Float64]
+    0.0637  rf modulated [Float32]
+    0.0232  crab modulated [Float32]
+    0.021  crab modulated [Float64]
+  B, D, F and growth (the design signals; a declared instance's B is its declaration's, named beside it):
+  the reader's red rows:
+  no 256-bit reference:
+wrote /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_modulated_out/rounding_triage_table.md and /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_modulated_out/rounding_triage.tsv
+runtime: 277.4 s after the package load
+ROUNDING TRIAGE COMPLETE: 4 instance-precision rows classified (A 4), every 256-bit reference verified; the reader: green 4, red 0
+# GPU after: 2471334, julia, 258 MiB;2503271, julia, 502 MiB;2508450, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 246 MiB;
+# exit 0 end Sat Dec 12 02:18:41 AM EST 2026
