@@ -1,0 +1,8 @@
+# thin coupled exact (fused): a = /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/fp_41d30e9.jls, b = /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/fp_df4f7f0.jls
+x   scale 4.05 (median |v| 0.000271); largest change 6.341e-12 at particle 250: a 4.05004826241802 b 4.050048262411679
+px  scale 1.893 (median |v| 0.9765); largest change 1.532e-14 at particle 3796: a -1.129884765758816 b -1.1298847657588313
+y   scale 1.535 (median |v| 0.0008876); largest change 2.41e-12 at particle 250: a 1.5345688248987992 b 1.5345688248963891
+py  scale 3.211 (median |v| 2.402); largest change 6.128e-14 at particle 1489: a 2.7804858314519105 b 2.780485831451972
+z   scale 4.332 (median |v| 0.0006367); largest change 6.783e-12 at particle 250: a 4.331563225220524 b 4.331563225213741
+pz  scale 2.881 (median |v| 1.715); largest change 8.482e-14 at particle 1489: a 2.456419261101711 b 2.4564192611017956
+the five particles of largest |x|: [250, 1417, 3800, 3239, 811]; their x [4.05004826241802, -2.0404380385571526, 0.5912460522497459, -0.17544391613560134, 0.1326246828356166]; pz [0.9999393185908911, 1.0002390252273734, 0.998381016610031, 1.0050658922459723, 0.9933425760957032]

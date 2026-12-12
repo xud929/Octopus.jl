@@ -1,0 +1,15 @@
+# OCT_ROOT=/tmp/claude-octopus-sb3/F4/tree_41d30e9 numactl --cpunodebind=1 --membind=1 jl-F4 --startup-file=no --project=/tmp/claude-octopus-sb3/F4/tree_41d30e9 --threads=4 /tmp/claude-octopus-sb3/F4/tree_41d30e9/validation/strong_beam_kick_fingerprint.jl
+# tree 41d30e9 (worktree HEAD df4f7f0); pinning NUMA node 1; start 2026-12-12T11:04:08-05:00
+TREE /tmp/claude-octopus-sb3/F4/tree_41d30e9
+BR thin hirata angled           fused 0x3c2539886fc466cc  elementwise 0x3c2539886fc466cc  lum 3.550937949750742e10  type ThinStrongBeam
+BR thin coupled exact           fused 0xb0ed31628311d819  elementwise 0xb0ed31628311d819  lum 3.5301099624536644e10  type ThinStrongBeam
+BR gsb hirata angled            fused 0x4b7f7c4427139cef  elementwise 0x4b7f7c4427139cef  lum 4.661739812804119e7  type GaussianStrongBeam
+BR gsb chromatic                fused 0xd27a44bcd0b51c7c  elementwise 0xd27a44bcd0b51c7c  lum 4.7661109698232986e7  type GaussianStrongBeam
+BR gsb exact                    fused 0x0ddf72a3c55f31cc  elementwise 0x0ddf72a3c55f31cc  lum 3.413143103000644  type GaussianStrongBeam
+BR gsb exact coupled            fused 0xd7b18939b4ee94e7  elementwise 0xd7b18939b4ee94e7  lum 2.5319677880537766e6  type GaussianStrongBeam
+BR gsb 6x6 covariance hirata    fused 0xb0954daa5a1f7bb1  elementwise 0xb0954daa5a1f7bb1  lum 6.055149097243364e7  type GaussianStrongBeam
+BR gsb unsafe paraxial-frozen   fused 0xd1be3017925fab6d  elementwise 0xd1be3017925fab6d  lum 3.411384211292839e7  type GaussianStrongBeam
+BR gsb unsafe chromatic-frozen  fused 0x0cbbea631bfe3e1b  elementwise 0x0cbbea631bfe3e1b  lum 5.3969750758757584e7  type GaussianStrongBeam
+BR gsb hirata hvoffset          fused 0x3ca913c3d4dc0d11  elementwise 0x3ca913c3d4dc0d11  lum 8.94014392777566e8  type GaussianStrongBeam
+BR DONE
+# exit 0 end 2026-12-12T11:05:20-05:00

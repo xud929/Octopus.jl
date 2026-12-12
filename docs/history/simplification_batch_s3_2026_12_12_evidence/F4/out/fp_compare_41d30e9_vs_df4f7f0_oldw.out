@@ -1,0 +1,33 @@
+# numactl --cpunodebind=1 --membind=1 jl-F4 --startup-file=no fp_compare.jl fp_41d30e9.jls fp_df4f7f0_oldw.jls; 2026-12-12T11:09:57-05:00
+# a = /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/fp_41d30e9.jls
+# b = /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/fp_df4f7f0_oldw.jls
+gsb 6x6 covariance hirata    fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb 6x6 covariance hirata    elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb 6x6 covariance hirata    luminosity 6.055149097243364e7 -> 6.055149097243364e7, relative change 0
+gsb chromatic                fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb chromatic                elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb chromatic                luminosity 4.7661109698232986e7 -> 4.7661109698232986e7, relative change 0
+gsb exact                    fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb exact                    elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb exact                    luminosity 3.413143103000644 -> 3.413143103000644, relative change 0
+gsb exact coupled            fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb exact coupled            elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb exact coupled            luminosity 2.5319677880537766e6 -> 2.5319677880537766e6, relative change 0
+gsb hirata angled            fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb hirata angled            elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb hirata angled            luminosity 4.661739812804119e7 -> 4.661739812804119e7, relative change 0
+gsb hirata hvoffset          fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb hirata hvoffset          elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb hirata hvoffset          luminosity 8.94014392777566e8 -> 8.94014392777566e8, relative change 0
+gsb unsafe chromatic-frozen  fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb unsafe chromatic-frozen  elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb unsafe chromatic-frozen  luminosity 5.3969750758757584e7 -> 5.3969750758757584e7, relative change 0
+gsb unsafe paraxial-frozen   fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb unsafe paraxial-frozen   elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+gsb unsafe paraxial-frozen   luminosity 3.411384211292839e7 -> 3.411384211292839e7, relative change 0
+thin coupled exact           fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+thin coupled exact           elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+thin coupled exact           luminosity 3.5301099624536644e10 -> 3.5301099624536644e10, relative change 0
+thin hirata angled           fused       particles moved    0 of 4000; largest relative change 0; no coordinate moved
+thin hirata angled           elementwise particles moved    0 of 4000; largest relative change 0; no coordinate moved
+thin hirata angled           luminosity 3.550937949750742e10 -> 3.550937949750742e10, relative change 0
