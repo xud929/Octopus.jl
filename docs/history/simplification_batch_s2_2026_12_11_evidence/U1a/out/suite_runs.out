@@ -29,3 +29,63 @@ Parallel gate: every worker ran its file to the end under this process's setting
   Expression: isempty(mism)
 # GPU after: 2233683, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
 # end: 2026-12-11T22:52:46-05:00 exit 1 wall 37 min 17 s
+== f64_run2
+# numactl --cpunodebind=0 --membind=0 jl-U1a --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float64"], julia_args=["--threads=4"])'
+# tree: 52d907c6fb7b6bc7e13a2512f54981e1c8322933 (plus the working tree's changes: 0 paths)
+# start: 2026-12-11T22:52:56-05:00
+# GPU before: 2233683, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 17.3 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.5 min    25     0     0      398       0        0       0
+  rounding_float64.jl         failed     17.3 min     0     0     1     1094       2        0       0
+      failed in: The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)
+  testset units expected: 30; exactly-once violations: 4
+  run directory KEPT for diagnosis: /tmp/claude-octopus-sb2/U1a/tmp/octopus_parallel_gate_iIiLNp
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/test/runtests.jl:455
+rounding reader, Float64: 14.54 min for the set
+# GPU after: 2257125, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2267176, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2270527, julia;
+# end: 2026-12-11T23:11:39-05:00 exit 1 wall 18 min 43 s
+== f32_run1
+# numactl --cpunodebind=0 --membind=0 jl-U1a --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float32"], julia_args=["--threads=4"])'
+# tree: 7ab0e1e6642ab5e6108780c1888a7f048a846c4e (plus the working tree's changes: 0 paths)
+# start: 2026-12-11T23:25:27-05:00
+# GPU before: 2257125, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2274728, julia;
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 16.5 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.8 min    25     0     0      398       0        0       0
+  rounding_float32.jl         failed     16.4 min     0     0     1     1094       2        0       0
+      failed in: The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)
+  testset units expected: 27; exactly-once violations: 1
+  run directory KEPT for diagnosis: /tmp/claude-octopus-sb2/U1a/tmp/octopus_parallel_gate_dKvX8b
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/test/runtests.jl:455
+rounding reader, Float32: 13.83 min for the set
+# GPU after: 2296333, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2296507, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# end: 2026-12-11T23:43:15-05:00 exit 1 wall 17 min 48 s
+== cuda_run1
+# numactl --cpunodebind=0 --membind=0 jl-U1a --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=cuda"], julia_args=["--threads=4"])'
+# tree: 7ab0e1e6642ab5e6108780c1888a7f048a846c4e (plus the working tree's changes: 0 paths)
+# start: 2026-12-11T23:43:24-05:00
+# GPU before: 2296333, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2296507, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 12.2 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.8 min    25     0     0      398       0        0       0
+  cuda.jl                     ok         12.1 min    25     0     0      928       0        0       0
+  testset units expected: 50; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.3s
+# GPU after: 2296333, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# end: 2026-12-11T23:56:13-05:00 exit 0 wall 12 min 49 s
+== elements_tracking_run2
+# numactl --cpunodebind=0 --membind=0 jl-U1a --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking"], julia_args=["--threads=4"])'
+# tree: 7ab0e1e6642ab5e6108780c1888a7f048a846c4e (plus the working tree's changes: 1 paths)
+# start: 2026-12-11T23:56:24-05:00
+# GPU before: 2296333, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 34.4 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.9 min    25     0     0      398       0        0       0
+  elements_tracking.jl        ok         34.3 min   128     0     0    10436       0        0       0
+  testset units expected: 153; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+# GPU after: 2349664, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# end: 2026-12-12T00:31:25-05:00 exit 0 wall 35 min 1 s
