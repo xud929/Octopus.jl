@@ -4,8 +4,9 @@
 # untouched check, the declared classes), the declarations' tripwires, and the reader's own red witnesses. A worker of
 # its own beside rounding_float32.jl, so the measurement runs beside the gate's critical path (the note's section 10).
 # CUDA active: the CUDA arm runs on every row but the `:cpu` ones; on a host with no GPU (CI) the CPU halves run and the
-# CUDA halves skip loudly. Built by the batch's unit U1a beside the per-kind class testsets of elements_tracking.jl,
-# which the next unit removes.
+# CUDA halves skip loudly. Built by the batch's unit U1a; the per-kind class testsets of elements_tracking.jl it
+# replaced were removed by unit U1b, which moved unit U2's no-route tripwire and widening testset in here (their
+# Float64 halves; the Float32 halves are in rounding_float32.jl).
 
 @testset "The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)" begin
     rounding_suite_judge(Float64)
@@ -13,6 +14,14 @@ end
 
 @testset "The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)" begin
     rounding_suite_declarations(Float64)
+end
+
+@testset "The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
+    rounding_suite_widening(Float64)
+end
+
+@testset "Every Float64 instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
+    rounding_suite_routes(Float64)
 end
 
 @testset "The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)" begin
@@ -127,7 +136,7 @@ end
     r = quiet(() -> O._rounding_read("drift, a synthetic CUDA arm px moved one ulp", drift, T; turns=1, cuda_series=s -> moved(s, 1, 2)))
     @test any(v -> occursin("CUDA moved px, which the exact map leaves untouched (1 particles", v) && !occursin("inf ulp", v), r.violations)
     # (3) R1-1 reads red in today's metric (the scale at the turn's end) and A in the adopted one (the element boundary)
-    r11 = only(x for x in O._cross_backend_regime_instances(T) if x.label == "thin lens k1l 100 then a 1 cm drift (R1-1)")
+    r11 = only(x for x in rounding_suite_instances(T) if x.label == "thin lens k1l 100 then a 1 cm drift (R1-1)")
     today = quiet(() -> O._rounding_read(r11.label, r11.element, T; turns=3, arms=:cpu, scale=:turn_end))
     adopted = quiet(() -> O._rounding_read(r11.label, r11.element, T; turns=3, arms=:cpu))
     println("  R1-1, today's metric: ", isempty(today.violations) ? "none" : first(today.violations))
@@ -147,7 +156,7 @@ end
     @test isempty(boundary.violations) && boundary.verified
     # (5) a stale declaration (its witness inside C_A(P) max(envX, 1)) reads red: the bend AT the quarter-turn edge lies
     # inside the quarter-turn declaration and reads A
-    edge = only(x for x in O._cross_backend_regime_instances(T) if x.label == "sbend at the quarter-turn edge")
+    edge = only(x for x in rounding_suite_instances(T) if x.label == "sbend at the quarter-turn edge")
     w = quiet(() -> O._rounding_read(edge.label, edge.element, T; turns=3, arms=:cpu, witness=true))
     @test w.declared !== nothing && w.witness.ratio < 1
     @test any(p -> occursin("a stale declaration", p), O._rounding_declaration_problems(w.declared, w.witness))

@@ -1512,21 +1512,13 @@ end
 # every turn by `realize` with exactly `base`'s type, so the two agree.
 _required_beam_eltype(w::TurnModulated) = _required_beam_eltype(w.base)
 
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl): the
-# nominal element's. `inner` is realised from `base` on the host with the same
-# values for both backends, so a rule changes WHAT is kicked, not which
-# coordinates the kernel writes or through which functions (the device fuses
-# `i kcc z + phase` once the realised phase is nonzero -- the same coordinates).
-# The key of a measured line (`_line_key`, src/track/Track.jl): the nominal element and the rule, not `inner`,
+# The key of a compiled line (`_line_key`, the CUDA split class's key, src/track/Track.jl): the nominal element and the rule, not `inner`,
 # which the task realises anew every turn (fix unit FXB).
 _line_key(w::TurnModulated) = (TurnModulated, _line_key(w.base), _line_key(w.rule), _line_key(w.dependence))
 
 # The declared class (`DeclaredClass`, the rounding reader): the nominal element's, read on `base` (the guards read the
 # nominal parameters; the realised `inner` moves every turn).
 _declared_class(w::TurnModulated) = _declared_class(w.base)
-
-_cross_backend_rounding(w::TurnModulated) = _rounding_through(_cross_backend_rounding(w.base),
-    "the turn-modulation wrap realises the element on the host, identically for both backends, so the classes are the nominal element's")
 
 # The forwards MisalignedElement defines, plus the context-aware call whose
 # absence on that wrapper once dropped the context of a wrapped stochastic

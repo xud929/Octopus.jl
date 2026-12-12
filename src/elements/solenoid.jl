@@ -432,21 +432,13 @@ end
 @inline (elem::Solenoid)(x, px, y, py, z, pz) =
     track_particle(elem.method, elem, x, px, y, py, z, pz)
 
-# The regime edge of the solenoid's cross-backend rounding class (plan step 6,
-# unit FX1; the review's lead R1-5): the rotation angle per body step,
-# `|ks| d / 2`, `d` the body map's own length (the whole length straight
-# without multipoles, `L / nst` curved, `L / (2 nst)` in the Strang loop with
-# multipoles). Measured on 10000 particles over 3 turns: 14 ulps of scale at
-# the registry example of 7def736 (0.35, the kind's measurement point since plan step 8 moved the example to
-# 2.18e-3, `_example_measurement_point`), 120 at 1.1 per step with multipoles, 88 at
-# pi/2, at most 96 up to 3.0, 131 at the edge (3.14).
-const _ROUNDING_EDGE_SOLENOID_STEP = 3.14
-
 """
     _solenoid_step_angle(op::Solenoid) -> Real
 
-The rotation angle `|ks| d / 2` of the solenoid's longest body map: the
-quantity its cross-backend rounding class is guarded on.
+The rotation angle `|ks| d / 2` of the solenoid's longest body map (`d` the
+body map's own length: the whole length straight without multipoles, `L / nst`
+curved, `L / (2 nst)` in the Strang loop with multipoles): the quantity its
+declared class is guarded on (`_declared_class`).
 """
 function _solenoid_step_angle(op::Solenoid{M,T,N,CURVED}) where {M,T,N,CURVED}
     L = abs(real(op.L))
@@ -465,18 +457,6 @@ _declared_class(op::Solenoid) = _solenoid_step_angle(op) >= _DECLARED_SOLENOID_S
                   ("Moderate cancellations the rounding triage found",),
                   "the body's rotation by `sincos(kappa L/2)` near pi per step: O(1) intermediates cancel onto px and py " *
                   "(the census: 226 / 175 ulps of py's scale from exact at the 3.14 rad edge, envX 1.14)") : nothing
-
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
-function _cross_backend_rounding(op::Solenoid)
-    _solenoid_step_angle(op) <= _ROUNDING_EDGE_SOLENOID_STEP &&
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1024, ulp_bound_float32=1024,
-            turns=3, regime="a solenoid turning up to 3.14 rad per body step (ks d/2)",
-            why="the body's `sincos(kappa L/2)`, kappa = ks/ps per particle, on each backend's libm, the fused edge shift `px + k y` and the rotation products (on 10000 particles over 3 turns: 14 ulps of scale at ks L/2 = 0.35, 120 at 1.1 per step with multipoles, at most 96 up to 3.0, 131 at 3.14; the bound is the widest times four, rounded up); z is the path-length excess formed from the kinetic momenta with an explicit fma on both backends (fix batch 3 unit K, 2026-10-17; it was `z + L (1 - (1+pz)/ps)`, an eps(1) L class) and measures bitwise; pz is never written")
-    return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=1024,
-        turns=3, regime="a solenoid turning more than 3.14 rad per body step: outside every measured regime",
-        measured=false,
-        why="a solenoid beyond the largest measured rotation per body step (3.14 rad): not claimed; pz is never written")
-end
 
 """
     SolenoidSpec(; L, ks, tracking_method=Symplectic6DMap())

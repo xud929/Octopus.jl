@@ -20,11 +20,11 @@ Error metric
   that is symplectic once but not stably so. Measured **on momentum**: cells
   containing bends have dispersion, so an off-momentum particle oscillates about
   the dispersion orbit and the on-axis invariant is not conserved for it;
-- `max|coordinate|` between CPU and CUDA tracking of the same particles, and the
-  cell's declared cross-backend rounding class (`CrossBackendRounding`), JUDGED:
-  the leg runs at the classes' measurement point (the element contract's
-  default particle count, a measured one, no more turns than the class states,
-  the point's seed), and a class not judged there fails the run.
+- `max|coordinate|` between CPU and CUDA tracking of the same particles, and G,
+  the rounding policy's generic rule, JUDGED by the element contract on its own
+  runs (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's
+  scale, envT measured there; docs/design/rounding_simplification.md,
+  section 1): a cell whose G is not judged, or is violated, fails the run.
 
 Cells
 -----
@@ -48,16 +48,11 @@ Run
 Environment
 -----------
     OCTOPUS_LATTICE_N       particles for the backend comparison: a count or the
-                            name of a default reader of the rounding classes,
-                            resolved in Octopus (`_cross_backend_particles`);
-                            default `contract`, the element contract's default
-                            (1024), a measured count, so the CPU/CUDA leg judges
-                            each cell's class (the owner's answer of 2026-12-07
-                            to plan step 6's question 9b; 4096 until then, where
-                            the class was NOT JUDGED)
-    OCTOPUS_LATTICE_TURNS   turns for the backend comparison (default `class`:
-                            each cell's class's turns, `_tracked_rounding_class`;
-                            4 until plan step 7, above every class's point)
+                            name of a CPU/CUDA reader, resolved in Octopus
+                            (`_cross_backend_particles`); default `contract`,
+                            the element contract's default (1024)
+    OCTOPUS_LATTICE_TURNS   turns for the backend comparison (default 3, the
+                            cells' turns in the rounding instance set)
     OCTOPUS_LATTICE_LONG    turns for the invariant-drift check (default 2000)
     OCTOPUS_REQUIRE_GPU_CONTRACT=1
                             the CPU/CUDA leg must RUN: a skipped CUDA contract
@@ -90,18 +85,17 @@ using LinearAlgebra
 using Printf
 
 const N = Octopus._cross_backend_particles(get(ENV, "OCTOPUS_LATTICE_N", "contract"))
-const TURNS_SETTING = strip(get(ENV, "OCTOPUS_LATTICE_TURNS", "class"))
-# The backend comparison's turns for a cell: its class's (the point) unless a count is given.
-cell_turns(cell) = TURNS_SETTING == "class" ? Octopus._tracked_rounding_class(cell).turns : parse(Int, TURNS_SETTING)
+const TURNS_SETTING = strip(get(ENV, "OCTOPUS_LATTICE_TURNS", "3"))
+# The backend comparison's turns (G is judged on the contract's own runs at any turn count).
+const TURNS = parse(Int, TURNS_SETTING)
 const LONG = parse(Int, get(ENV, "OCTOPUS_LATTICE_LONG", "2000"))
 # the cells' magnets' settings, read off the one source for the header (`Octopus._lattice_cell_specs`)
 const NST = first(Octopus._lattice_cell_specs(:fodo)).params[:nst]
 const ORDER = first(Octopus._lattice_cell_specs(:fodo)).params[:integrator_order]
 
 # The cells are built in ONE place, `Octopus._lattice_cell_specs` (nst 4, integrator order 4 on every
-# magnet), so the cells this script judges on the CPU/CUDA leg are the rows the regime table measures as
-# lines (`_cross_backend_regime_instances`, fix unit FXB: a line of several rounding members is judged only
-# where a row measures it). Compiled here into runtime tuples for the scan, the Jacobian and the tracking.
+# magnet), the source the rounding instance set's cell rows read too (`_rounding_instances`). Compiled here
+# into runtime tuples for the scan, the Jacobian and the tracking.
 cell_of(name, point; sextupole=false) = map(compile_runtime, Octopus._lattice_cell_specs(name, point; sextupole=sextupole))
 
 "FODO cell: focusing quad, drift, defocusing quad, drift."
@@ -202,15 +196,15 @@ end
 @printf("stable working points: FODO kq=%.2f | DBA kf=%.2f kd=%.2f | TBA kf=%.2f kd=%.2f\n\n",
         fodo_k[1], dba_k[1], dba_k[2], tba_k[1], tba_k[2])
 
-# The scan must find the working points the regime table measures the cells at
-# (`Octopus._LATTICE_CELL_WORKING_POINTS`): the cells' rounding classes are measured as lines there, and a
-# cell at another point is a line no row measures (NOT JUDGED). A moved scan fails here by name.
+# The cells are judged at the working points the scan finds. G judges any line on its own runs, so a moved
+# scan is no failure (until the rounding simplification batch the cells' measured line bounds held only at
+# `Octopus._LATTICE_CELL_WORKING_POINTS`, and a moved scan failed here); it is said, since the rounding
+# instance set's cell rows stay at those points.
 scanned = (fodo=(kq=fodo_k[1],), dba=(kf=dba_k[1], kd=dba_k[2]), tba=(kf=tba_k[1], kd=tba_k[2]))
-scanned == Octopus._LATTICE_CELL_WORKING_POINTS || error(
-    "the stability scan found $(scanned), not the working points the cells are measured at as rows of the " *
-    "rounding-class table, Octopus._LATTICE_CELL_WORKING_POINTS = $(Octopus._LATTICE_CELL_WORKING_POINTS): " *
-    "re-measure the cells' rows (_cross_backend_regime_instances, line_bound) at the new points")
-const POINTS = Octopus._LATTICE_CELL_WORKING_POINTS
+scanned == Octopus._LATTICE_CELL_WORKING_POINTS ||
+    println("note: the scan's working points differ from the instance set's cells (Octopus._LATTICE_CELL_WORKING_POINTS = ",
+            Octopus._LATTICE_CELL_WORKING_POINTS, ")\n")
+const POINTS = scanned
 const CELLS = (
     ("FODO", cell_of(:fodo, POINTS.fodo)),
     ("FODO+sext", with_sextupole(:fodo, POINTS.fodo)),
@@ -238,15 +232,12 @@ end
 
 println("\nCPU/CUDA consistency (ElementTrackingBackendConsistencyContract)")
 backend_rows = Tuple[]
-# What this arm checks: the stated tolerance (atol = rtol = 1e-10 on CPU/CUDA, 1e-12 on CPU/CPU) AND the
-# cell's cross-backend rounding class, which the contract judges at the class's point (plan step 7, the
-# owner's answer of 2026-12-07 to plan step 6's question 9b): this script's defaults put the leg there (the
-# element contract's default particle count, a measured one; each cell's class's turns; the point's seed,
-# the contract's default), so the class must come back JUDGED (`metrics[:rounding_class_judged]`) and
-# within its bound, or the run fails; a run outside the point (another count or more turns given in the
-# environment) says NOT JUDGED and checks the stated tolerance only.
+# What this arm checks: the stated tolerance (atol = rtol = 1e-10 on CPU/CUDA, 1e-12 on CPU/CPU) AND G, which
+# the contract judges on its own runs: the CPU/CUDA leg must come back JUDGED (`metrics[:rounding_judged]`,
+# indexed with no default, so a missed rename throws) and within G, or the run fails (a violation already
+# fails the contract's status).
 for (name, cell) in CELLS
-    nturns = cell_turns(cell)
+    nturns = TURNS
     cpu = validate(ElementTrackingBackendConsistencyContract(;
         line=cell, n_particles=N, turns=nturns,
         backend_a=CPUThreadsBackend, backend_b=CPUThreadsBackend,
@@ -256,17 +247,16 @@ for (name, cell) in CELLS
         backend_a=CPUThreadsBackend, backend_b=CUDABackend,
         atol=1.0e-10, rtol=1.0e-10))
     gd = get(gpu.metrics, :max_abs_error, NaN)
-    judged = get(gpu.metrics, :rounding_class_judged, false)
-    class = Octopus._tracked_rounding_class(cell)
-    at_point = nturns <= class.turns && N in Octopus._cross_backend_measured_particles()
-    @printf("  %-10s cpu/cpu %-8s  cpu/cuda %-8s  max|Δ| = %s  turns = %d  (rounding class %s)\n",
+    judged = gpu.status === :skipped ? false : gpu.metrics[:rounding_judged]
+    @printf("  %-10s cpu/cpu %-8s  cpu/cuda %-8s  max|Δ| = %s  turns = %d  (G %s)\n",
             name, cpu.status, gpu.status,
             gpu.status === :skipped ? "n/a" : @sprintf("%.3e", gd), nturns,
-            gpu.status === :skipped ? "n/a" : judged ? "JUDGED: " * gpu.metrics[:rounding_class_summary] :
-                                                  "NOT JUDGED: " * get(gpu.metrics, :rounding_class_note, ""))
-    gpu.status === :skipped || !at_point || judged || error(
-        "cell $(name): the CPU/CUDA leg ran at its rounding class's point ($(N) particles, $(nturns) turn(s), " *
-        "the class measured at $(class.turns)) but the class was NOT JUDGED: " * get(gpu.metrics, :rounding_class_note, ""))
+            gpu.status === :skipped ? "n/a" : judged ? "JUDGED: " * gpu.metrics[:rounding_summary] :
+                                                  "NOT JUDGED: " * gpu.metrics[:rounding_note])
+    gpu.status === :skipped || judged || error(
+        "cell $(name): the CPU/CUDA leg's G was NOT JUDGED: " * gpu.metrics[:rounding_note])
+    gpu.status === :skipped || isempty(gpu.metrics[:rounding_violations]) || error(
+        "cell $(name): the CPU/CUDA leg violates G: " * join(gpu.metrics[:rounding_violations], "; "))
     push!(backend_rows, (name, string(cpu.status), string(gpu.status), gd))
 end
 
@@ -327,4 +317,5 @@ end
 cuda_legs_ran = all(b -> b[3] == "passed", backend_rows)
 println("all cells gated: symplectic, linearly stable, invariant-conserving, ",
         "and backend-consistent ", cuda_legs_ran ? "on CPU/CPU and CPU/CUDA" :
-        "on CPU/CPU (the CPU/CUDA leg was skipped: no device)", " to the stated tolerance")
+        "on CPU/CPU (the CPU/CUDA leg was skipped: no device)", " to the stated tolerance",
+        cuda_legs_ran ? " and within the generic rounding rule G" : "")

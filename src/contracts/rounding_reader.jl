@@ -2,8 +2,8 @@
 # arm against its 256-bit reference (X), the coordinates the exact map leaves untouched, and
 # the declared classes (docs/design/rounding_simplification.md, sections 1, 2, 4.1 and 5; the
 # rounding policy, docs/design/rounding_policy.md, as adopted 2026-12-08 with the owner's
-# answers of 2026-12-11). Built beside the per-kind classes (`CrossBackendRounding`), which the
-# batch's next unit removes (the note's section 4.3).
+# answers of 2026-12-11). It replaced the per-kind classes of plan steps 6 to 9d, removed by the
+# batch's unit U1b with the machinery that judged them (the note's section 4.3).
 #
 # Why here, in src/contracts/, included after the tasks: the reader is a contract-layer
 # judgement (the element contract's G is its subset, and the contract, the suite's two
@@ -564,6 +564,105 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
 end
 
 # ---------------------------------------------------------------------------
+# G on a caller's own runs: the element contract's rounding judgement
+# ---------------------------------------------------------------------------
+
+"""
+    _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns, label="the line")
+        -> NamedTuple{(:judged, :violations, :diagnostic, :note, :summary)}
+
+G, the generic rule (docs/design/rounding_simplification.md, section 1, item 2; the policy's
+"CPU against CUDA within 32 x max(envT, 1)"), on a caller's own runs: `cpu_rep` and `cuda_rep`
+the CPU and the CUDA arm tracked from `base` over `turns`, `ops` the ops the line compiled to
+(`_element_boundary_plan` of the task's physics line, or a runtime op alone). Per coordinate
+the CPU-CUDA difference over the particles finite on both (`_rounding_distance`), in ulps in
+`T` of the coordinate's scale, the larger of the input's and the CPU arm's largest |c| (no
+256-bit run records an element-boundary scale here), within `_ROUNDING_G x max(envT, 1)`;
+envT the largest distance from the CPU arm of `_ROUNDING_MEMBERS` CPU runs from the inputs
+moved one ulp (`_rounding_member`; `track_member(rep)` tracks a host rep on the CPU exactly
+as the CPU arm was tracked, its RNG state set inside, and returns it), run only where some
+difference exceeds `_ROUNDING_G` (lazy). A particle lost on one backend only is a violation.
+
+Declared classes (`DeclaredClass`, `_declared_class`): a line of one op whose declaration
+bounds CPU against CUDA in `T` holds the coordinates it bounds to that bound at or below its
+`turns`, NOT JUDGED above them; a line holding a member whose declaration bounds CPU against
+CUDA in `T` is NOT JUDGED, named with the member and its docs/todo.md rows (the owner's
+answer 15 of 2026-12-11). NOT JUDGED also in a precision other than Float64 and Float32 and
+with no particle finite on both arms. `violations` is the verdict where `judged`; otherwise
+`diagnostic` holds the differences G would have read. The one implementation of G on a
+caller's runs: the element contract (`_contract_rounding_verdict!`), test/suite/cuda.jl's
+readers and validation/tracking_backend_consistency.jl's runtime rows call it; the suite's
+rounding files judge G inside `_rounding_read`, on the element-boundary scale.
+"""
+function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer, label::AbstractString="the line")
+    cpu_h = _rounding_host(cpu_rep)
+    cuda_h = _rounding_host(cuda_rep)
+    T = eltype(coordinate_arrays(cpu_h)[1])
+    n = length(coordinate_arrays(cpu_h)[1])
+    tag = "$(label) [$(T), $(turns) turn$(turns == 1 ? "" : "s"), $(n) particles]"
+    not_judged(reason, diagnostic=String[], summary="not compared") =
+        (judged=false, violations=String[], diagnostic=diagnostic, note="NOT JUDGED: " * reason, summary=summary)
+    T in _CROSS_BACKEND_POINT_PRECISIONS ||
+        return not_judged("$(tag): a $(T) beam; G holds in $(join(_CROSS_BACKEND_POINT_PRECISIONS, " and "))")
+    base_h = _rounding_host(base)
+    S = collect(max.(_rounding_maxabs(base_h), _rounding_maxabs(cpu_h)))
+    cc = _rounding_distance(cuda_h, cpu_h, S, T)
+    sentence(c, q) = "$(tag): CPU against CUDA $(c) $(_rounding_fmt(q)) ulps of its scale"
+    measured = [sentence(c, getfield(cc, c).ulps) for c in _COORDINATE_NAMES if getfield(cc, c).ulps > 0]
+    differences = join(("$(c)=$(_rounding_fmt(getfield(cc, c).ulps))" for c in _COORDINATE_NAMES), " ")
+    both_finite = count(i -> all(k -> isfinite(coordinate_arrays(cpu_h)[k][i]) && isfinite(coordinate_arrays(cuda_h)[k][i]), 1:6), 1:n)
+    both_finite == 0 && return not_judged("$(tag): no particle is finite on both arms", measured, differences)
+    members = [(op, d) for (op, d) in _rounding_declared_members(collect(ops), T) if _declared_cpu_cuda(d, T) !== nothing]
+    rows_of(d) = join(("\"$(r)\"" for r in d.todo_rows), ", ")
+    declared = (length(ops) == 1 && length(members) == 1 && members[1][1] === first(ops)) ? members[1][2] : nothing
+    if declared === nothing && !isempty(members)
+        words = join(("$(nameof(typeof(op))) in \"$(d.regime)\" (docs/todo.md: $(rows_of(d)))" for (op, d) in members), "; ")
+        return not_judged("$(tag): CPU against CUDA: the line holds a member whose declared class bounds CPU against " *
+                          "CUDA in $(T): $(words)", measured, differences)
+    end
+    declared !== nothing && turns > declared.turns && return not_judged(
+        "$(tag): above its declared class's $(declared.turns) turns (\"$(declared.regime)\", docs/todo.md: $(rows_of(declared)))",
+        measured, differences)
+    violations = String[]
+    lost = [(c, getfield(cc, c).lost + getfield(cc, c).gained) for c in _COORDINATE_NAMES if getfield(cc, c).lost + getfield(cc, c).gained > 0]
+    isempty(lost) || push!(violations, "$(tag): CPU against CUDA: a particle lost on one backend only (" *
+                                       join(("$(c) on $(k)" for (c, k) in lost), ", ") * ")")
+    envT = nothing
+    cells = String[]
+    for (k, c) in enumerate(_COORDINATE_NAMES)
+        q = getfield(cc, c).ulps
+        db = (declared !== nothing && c in declared.coordinates) ? _declared_cpu_cuda(declared, T) : nothing
+        if db !== nothing
+            push!(cells, "$(c)=$(_rounding_fmt(q)) (declared $(db))")
+            q <= db || push!(violations, "$(sentence(c, q)) exceeds its declared class's $(db) (\"$(declared.regime)\", " *
+                                         "docs/todo.md: $(rows_of(declared)))")
+            continue
+        end
+        if q <= _ROUNDING_G
+            push!(cells, "$(c)=$(_rounding_fmt(q))")
+            continue
+        end
+        if envT === nothing
+            runs = [begin
+                        d = _rounding_distance(_rounding_host(track_member(_rounding_member(base_h, m))), cpu_h, S, T)
+                        [getfield(d, x).ulps for x in _COORDINATE_NAMES]
+                    end for m in 1:_ROUNDING_MEMBERS]
+            envT = [maximum(run[j] for run in runs) for j in 1:6]
+        end
+        e = envT[k]
+        bound = _ROUNDING_G * max(e, 1.0)
+        push!(cells, "$(c)=$(_rounding_fmt(q)) (envT $(_rounding_fmt(e)), bound $(_rounding_fmt(bound)))")
+        q <= bound || push!(violations, "$(sentence(c, q)) exceeds $(_ROUNDING_G) x max(envT $(_rounding_fmt(e)), 1) = " *
+                                        "$(_rounding_fmt(bound)) (envT: $(_ROUNDING_MEMBERS) CPU runs, inputs moved one ulp)")
+    end
+    summary = join(cells, " ") * " [$(T), $(turns) turn(s), scale: the larger of the input's and the last turn's; " *
+              "G = $(_ROUNDING_G) x max(envT, 1)" * (declared === nothing ? "" : "; declared: \"$(declared.regime)\"") * "]"
+    note = isempty(violations) ? "judged: within G" * (declared === nothing ? "" : " and its declared class") * " ($(tag))" :
+                                 "judged: G is violated ($(length(violations)) sentence(s), $(tag))"
+    return (judged=true, violations=violations, diagnostic=String[], note=note, summary=summary)
+end
+
+# ---------------------------------------------------------------------------
 # The declarations' rows: docs/todo.md's open rows
 # ---------------------------------------------------------------------------
 
@@ -620,22 +719,6 @@ end
 # ---------------------------------------------------------------------------
 
 """
-    _ROUNDING_KEPT_EDGES
-
-The edges of the regime table (`_cross_backend_regime_instances`) whose INSIDE rows the
-instance set keeps (the row rule of docs/design/rounding_simplification.md, section 2, as
-the census applied it: unit U0, `U0/out/rowrule.out`, 166 of 194 rows per precision): the
-edges that survive as the guards of declared classes, and `_ROUNDING_EDGE_BEND_PASS`, whose
-outside row read within a factor 2 of its bound. Every other edge's pair collapses to its
-outside row (the 28 rows the census collapsed, the same in both precisions). The batch's
-next unit moves the kept rows into `_rounding_instances` when it removes the old table.
-"""
-const _ROUNDING_KEPT_EDGES = (:_ROUNDING_EDGE_QUARTER_TURN, :_ROUNDING_EDGE_HALF_TURN, :_ROUNDING_EDGE_PITCH,
-    :_ROUNDING_EDGE_PITCH_MAX, :_ROUNDING_EDGE_TRANSLATION, :_ROUNDING_EDGE_TRANSLATION_MAX,
-    :_ROUNDING_EDGE_SOLENOID_STEP, :_ROUNDING_EDGE_NEAR_ROUND_ETA, :_ROUNDING_EDGE_DK_EXTRA_CONTENT,
-    :_ROUNDING_EDGE_BEND_PASS)
-
-"""
     _rounding_case_l(T, ncell; order=2, nst=1) -> Tuple
 
 Case L, the BBSCL ring of `_cuda_split_point_lines` (a thin RF cavity and `ncell` cells of
@@ -660,7 +743,7 @@ function _rounding_case_l(::Type{T}, ncell::Integer; order::Integer=2, nst::Inte
     return (rf, ntuple(i -> (qf, sf, d18, bend, d20, qd, sd, d18, bend, d20)[mod1(i, 10)], 10 * ncell)...)
 end
 
-# A stored kernel tracked inside its owner as one slice (the class testset's rule, from `ElementMeta.stored_kernel_of`).
+# A stored kernel tracked inside its owner as one slice (from `ElementMeta.stored_kernel_of`).
 function _rounding_owned(kind::Symbol, spec)
     owner = ELEMENT_META_BY_KIND[kind].stored_kernel_of
     owner === nothing && return spec
@@ -711,15 +794,17 @@ end
     _rounding_instances(T) -> Vector{NamedTuple{(:label, :element, :turns, :arms, :runtime_label, :aperture)}}
 
 THE instance set the suite's rounding files judge (docs/design/rounding_simplification.md,
-section 2), in `T` (Float64 or Float32), built beside the regime table it is derived from:
+section 2), in `T` (Float64 or Float32), and the backend-consistency script's CUDA arm
+judges by G through the element contract (every row but the `:cpu` ones):
 
 - every registered kind's class point (`_example_measurement_point`, a stored kernel inside
   its owner as one slice), read off the registry, labelled `class point: <kind>`, and the
-  registry example of each kind
-  whose point is frozen (`_FROZEN_EXAMPLE_POINTS`), labelled `example: <kind>`;
-- the regime table's rows the row rule keeps (`_ROUNDING_KEPT_EDGES`: an inside edge row of
-  any other edge collapses to its outside row), a runtime row with its label for its
-  256-bit build;
+  registry example of each kind whose point is frozen (`_FROZEN_EXAMPLE_POINTS`), labelled
+  `example: <kind>`;
+- the measured rows of plan steps 6 to 9d the row rule keeps (unit U0, `U0/out/rowrule.out`:
+  166 rows per precision; an edge's inside row is kept only where the edge survives as a
+  declared class's guard or read within a factor 2 of its bound), a runtime row with its
+  label for its 256-bit build (`_cross_backend_runtime_rows`);
 - the rows the census and the owner's answers add (`added: ...`): the strong long magnets,
   the faces' twins with b0 and kn[1], the strong beam across eta, the drift-kick dipoles off
   h, the exact sector bends, the fingerprint's misaligned bend and its decomposition, the
@@ -728,10 +813,14 @@ section 2), in `T` (Float64 or Float32), built beside the regime table it is der
 - the rounding triage's backlog rows (`backlog: ...`), case L at 8 cells among them.
 
 Each row `(label, element, turns, arms, runtime_label, aperture)`: `turns` the largest count
-up to 3 at which every lattice magnet it holds survives (`_rounding_survival_turns`; the
-backend-consistency script's composed line 2, its beam's, the census's), `arms` `:both` or
-`:cpu` (case L: X on the CPU arm alone, its CUDA compile is minutes), `aperture` whether the
+up to the row's stated turns (3, or 2 for the backend-consistency script's composed line, its
+beam's, the census's) at which every lattice magnet it holds survives
+(`_rounding_survival_turns`), 1 for a line holding an accelerating cavity; `arms` `:both` or
+`:cpu` (case L: X on the CPU arm alone, its CUDA compile is minutes); `aperture` whether the
 instance holds an aperture (its beam's losses are its own: exempt from the survivors check).
+Every row is built in `T`: a spec through `_cross_backend_in_precision` (a line with its
+members), a runtime row from its spec in `T`, a turn table in `T`; the Float32 set is the
+Float64 set label for label.
 """
 function _rounding_instances(::Type{T}) where {T<:Union{Float32,Float64}}
     P(s) = _cross_backend_in_precision(s, T)
@@ -742,10 +831,314 @@ function _rounding_instances(::Type{T}) where {T<:Union{Float32,Float64}}
     for k in sort!(collect(keys(_FROZEN_EXAMPLE_POINTS)))
         _rounding_add!(out, "example: $(k)", P(_rounding_owned(k, ELEMENT_META_BY_KIND[k].example)))
     end
-    for r in _cross_backend_regime_instances(T)
-        (r.edge !== nothing && r.edge[2] === :inside && !(r.edge[1] in _ROUNDING_KEPT_EDGES)) && continue
-        _rounding_add!(out, r.label, r.element; runtime_label=r.element isa AbstractTrackOp ? r.label : nothing,
-                       stated=r.label == "the backend-consistency script's composed line" ? 2 : 3)
+    # A value at an edge as T holds it: the largest T at or below it (in Float64 the value itself), so a Float32 row
+    # rounded above the value does not leave the range it stands for.
+    edge_in(e) = (t = T(e); Float64(t) > e ? Float64(prevfloat(t)) : e)
+    # The defocusing gradient of an order-2 drift-kick sector body (angle 0.3, nst 4) whose survival check over 3
+    # turns (`_lattice_survives`) lies just beyond `_LATTICE_SURVIVAL_THRESHOLD`, bisected on the row as built in T
+    # (it grows with |k1| there).
+    function survival_edge_k1()
+        surv(k1) = _lattice_survives(compile_runtime(P(SBendSpec(L=1.0, angle=0.3, k1=k1, nst=4, bend_model=:drift_kick))), 3)
+        target = _LATTICE_SURVIVAL_THRESHOLD * (1 + 1.0e-4)
+        lo, hi = -1.0, -4.0
+        (surv(lo) < target < surv(hi)) || error("survival_edge_k1: the bracket (-1, -4) no longer holds the threshold $(target)")
+        for _ in 1:60
+            mid = (lo + hi) / 2
+            surv(mid) <= target ? (lo = mid) : (hi = mid)
+        end
+        return hi
+    end
+    zpz_map = [1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0; 0 0 0 0 1.0 -20.0; 0 0 0 0 0 1.0]
+    coupled = transverse_covariance(; beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))
+    coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
+    maps = (; beta=(0.7, 0.9, 1.1), alpha=(0.2, -0.1, 0.05), zeta=(0.01, -0.02, 0.03, -0.04),
+              eta=(0.05, -0.06, 0.07, -0.08), R=(0.01, 0.02, -0.015, 0.005))
+    # a nearly round beam of roundness `eta` (beta (1, 1), alpha 0: eta the same at every S)
+    near_round(eta; kw...) = GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0),
+        sigma=(100.0e-6 * sqrt((1 + eta) / (1 - eta)), 100.0e-6), kw...))
+    fresh_id() = _unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)
+    rows = Any[
+        # lattice magnets: the straight drift at two lengths, the curved frame, the fringes, the faces
+        ("drift L=0.35", DriftSpec(L=0.35)),
+        ("drift L=100", DriftSpec(L=100.0)),
+        ("drift curved", DriftSpec(L=0.35, h=0.02)),
+        ("quad fringe+offset", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4, x_offset=1.0e-4)),
+        ("sext tilt", SextupoleSpec(L=0.25, k2=6.0, nst=2, tilt=0.01)),
+        ("sbend fringe ref_tilt", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02, e2=0.015, fringe=:all, nst=2, ref_tilt=0.05)),
+        ("sbend pole faces 0.1", SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1, nst=4)),
+        ("sbend quarter turn (F-162)", SBendSpec(L=1.0, h=2.5, b0=2.5)),
+        ("quad pole face, no dipole (F-162)", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1)),
+        ("quad pole face with dipole", QuadrupoleSpec(L=0.3, k1=1.2, kn=(0.1,), e1=0.1)),
+        ("quad pole face, dipole 1e-9 (R1-4)", QuadrupoleSpec(L=0.3, k1=1.2, kn=(1.0e-9,), e1=0.1)),
+        ("quad pole faces 0.5, every fringe", QuadrupoleSpec(L=0.4, k1=0.8, e1=0.5, e2=0.5, fringe=:all, nst=2)),
+        # pole faces with the soft-edge quadrupole fringe RUNNING between the two face maps (va, vs != 0; plan step 8's
+        # review lead R1-8, fix unit FX-KR: until its momentum update between the face maps was an increment the
+        # backends parted 70 to 650 times further here than with that fringe the identity)
+        ("quad pole faces 0.49/0.45, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.49, e2=0.45, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+        ("skew quad pole faces 0.3, every fringe, soft edge", QuadrupoleSpec(L=0.3, kn=(0.0, 1.2), ks=(0.0, 0.3), e1=0.3, e2=0.3, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+        ("sbend k1 pole faces 0.1, every fringe, soft edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
+        ("sbend stepped, 0.75 rad per body step (R1-3)", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)),
+        # SAD's hard-edge dipole fringe (plan step 7 (c), `bend_fringe_model = :sad`) on a bend, a faced bend and a
+        # straight magnet with a dipole
+        ("sbend, SAD fringe", SBendSpec(L=1.1, angle=0.198, bend_fringe_model=:sad)),
+        ("sbend, SAD fringe, pole faces 0.1, every fringe",
+         SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, nst=2, bend_fringe_model=:sad)),
+        ("quad with a dipole, SAD fringe",
+         QuadrupoleSpec(L=0.4, k1=0.8, kn=(0.05,), nst=2, bend_fringe=true, bend_fringe_model=:sad)),
+        # SAD's soft edge beside its hard edge (plan step 8: `:sad` with fint*hgap, F_B = 12 FINT HGAP), and its extent
+        # below 1.2e-9 m and above 1.2 m, beyond the extents plan step 8 measured
+        ("sbend, SAD fringe with a soft edge",
+         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=0.03, fint2=0.5, hgap2=0.03, bend_fringe_model=:sad)),
+        ("sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe",
+         SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, nst=2, fint1=0.5, hgap1=0.03, fint2=0.5, hgap2=0.03,
+                   bend_fringe_model=:sad)),
+        ("quad with a dipole, SAD fringe with a soft edge",
+         QuadrupoleSpec(L=0.4, k1=0.8, kn=(0.05,), nst=2, bend_fringe=true, fint1=0.5, hgap1=0.03, bend_fringe_model=:sad)),
+        ("sbend, SAD soft edge below its smallest measured extent",
+         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=1.2e-9 / 6 * (1 - 1.0e-6), fint2=0.5,
+                   hgap2=1.2e-9 / 6 * (1 - 1.0e-6), bend_fringe_model=:sad)),
+        ("sbend, SAD soft edge beyond its largest measured extent",
+         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=1.2 / 6 * (1 + 1.0e-6), fint2=0.5,
+                   hgap2=1.2 / 6 * (1 + 1.0e-6), bend_fringe_model=:sad)),
+        # a body turning a quarter turn per body step WITH pole faces (the review's lead S1-2)
+        ("sbend quarter turn with pole faces", SBendSpec(L=1.0, h=2.5, b0=2.5, e1=0.05)),
+        # the bends' turn per pass and per body step on each side of the values plan step 6 (FX1) measured: 1.2 rad per
+        # pass, the quarter turn per body step (`_DECLARED_QUARTER_TURN`, the declaration's guard) and the half turn;
+        # the face angle beyond 0.1 and 0.5 rad
+        ("curved drift, 0.5 rad per pass", DriftSpec(L=1.0, h=0.5)),
+        ("sbend at the 1.2 rad per pass edge", SBendSpec(L=1.0, h=edge_in(1.2), b0=edge_in(1.2))),
+        ("sbend beyond the 1.2 rad per pass edge", SBendSpec(L=1.0, h=1.2 * (1 + 1.0e-6), b0=1.2 * (1 + 1.0e-6))),
+        ("sbend just under the quarter-turn edge", SBendSpec(L=1.0, h=prevfloat(_DECLARED_QUARTER_TURN), b0=prevfloat(_DECLARED_QUARTER_TURN))),
+        ("sbend at the quarter-turn edge", SBendSpec(L=1.0, h=_DECLARED_QUARTER_TURN, b0=_DECLARED_QUARTER_TURN)),
+        ("sbend at the half-turn edge", SBendSpec(L=1.0, h=edge_in(3.14), b0=edge_in(3.14))),
+        ("sbend beyond the half-turn edge", SBendSpec(L=1.0, h=3.14 * (1 + 1.0e-6), b0=3.14 * (1 + 1.0e-6))),
+        ("sbend fringes, faces beyond the 0.1 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1 * (1 + 1.0e-6), e2=0.1, fringe=:all, nst=2)),
+        ("sbend fringes, faces beyond the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.5 * (1 + 1.0e-6), e2=0.5, fringe=:all, nst=2)),
+        # a FIELD-FREE magnet with pole faces (no field sets px's scale; the review's lead S1-3): a drift, whose pair
+        # is left out at compile where it is the identity in exact arithmetic (`_face_pair_is_identity`, plan step
+        # 8), and a bend of angle 1e-9 beyond 0.5 rad
+        ("drift, both pole faces at 0.1 rad (the pair left out)", DriftSpec(L=0.5, e1=edge_in(0.1), e2=edge_in(0.1))),
+        ("drift, an entry pole face at 0.5 rad (the pair left out)", DriftSpec(L=0.5, e1=edge_in(0.5))),
+        ("bend of angle 1e-9, a pole face beyond the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=0.5 * (1 + 1.0e-6))),
+        # Plan step 9b unit DK: the drift-kick body (`bend_model = :drift_kick`; the curved drift's turn composed with
+        # the kick's design term, `_dk_design`), the rounding triage's instance (each backend 3000 ulps of scale from
+        # its 256-bit result before the rewrite), the body alone, a weaker (0.00125 rad) and a stronger (0.5 rad) turn
+        # per body step, integrator order 4, the curved potential, and both sides of the route's K0 switch
+        # (`_DK_ROUTE_KAPPA`)
+        ("drift-kick body, faces 0.05 and fint (the triage's instance)",
+         SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick, e1=0.05, e2=0.05, fint1=0.5, hgap1=0.02)),
+        ("drift-kick body", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)),
+        ("drift-kick body, 0.00125 rad per body step", SBendSpec(L=1.0, angle=0.01, nst=4, bend_model=:drift_kick)),
+        ("drift-kick body, 0.5 rad per body step", SBendSpec(L=1.0, angle=1.0, nst=1, bend_model=:drift_kick)),
+        ("drift-kick body, integrator order 4", SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick combined-function body", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=4, bend_model=:drift_kick)),
+        ("curved multipole, K0 at h/2 (the drift-kick body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.05,), nst=4)),
+        ("curved multipole, K0 under h/2 (the plain body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.0499,), nst=4)),
+        # Plan step 9b, unit WB: the body's path-length excess where its chord form acts at weak fields (the rounding
+        # triage's weak bend, `dphi / b0`, 282 to 2.69e6 ulps of z's scale from exact before), without pole faces:
+        # sector bends of 1e-5, 1e-7 and 1e-9 rad, a straight-frame bend of b0 = 2e-9, and a weak curved frame on
+        # both sides of `_lattice_bend`'s switch |b0| = |h|/2 (the departure form and the frame-arc form)
+        ("sbend angle 1e-5, no pole faces", SBendSpec(L=0.5, angle=1.0e-5)),
+        ("sbend angle 1e-7, no pole faces", SBendSpec(L=0.5, angle=1.0e-7)),
+        ("sbend angle 1e-9, no pole faces", SBendSpec(L=0.5, angle=1.0e-9)),
+        ("straight-frame bend b0 2e-9", SBendSpec(L=0.5, h=0.0, b0=2.0e-9)),
+        ("weak curved frame h 2e-5, b0 1.1e-5 (departure form)", SBendSpec(L=0.5, h=2.0e-5, b0=1.1e-5)),
+        ("weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)", SBendSpec(L=0.5, h=2.0e-5, b0=0.9e-5)),
+        # Plan step 9b fix unit FXR (the review's lead R1-3): where unit WB's chord form acted hardest, a STRAIGHT
+        # magnet with a dipole component at a moderate b0 (on 76e8c4a z 218 / 183 ulps of scale from its 256-bit
+        # result on both backends, Float64 / Float32)
+        ("straight quadrupole with b0 0.01, order 4 (the chord form)", QuadrupoleSpec(L=0.4, k1=1.7, b0=0.01, nst=4, integrator_order=4)),
+        ("straight sextupole with b0 -0.02, order 4 (the chord form)", SextupoleSpec(L=0.3, k2=5.0, b0=-0.02, nst=3, integrator_order=4)),
+        # Plan step 9b fix unit FXR (the review's lead R1-2): the drift-kick body under the Forest-Ruth integrator, the
+        # review's instance (k1 1.0, nst 3)
+        ("drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        # the second review pass (R2-1): a kick carrying more than the dipole and a normal gradient (a skew gradient,
+        # a sextupole), the declared class's inside rows (`_declared_class(::LatticeMagnet)`)
+        ("drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step",
+         SBendSpec(L=1.0, angle=0.3, k1s=1.0, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick body under Forest-Ruth with a sextupole k2 5", SBendSpec(L=1.0, angle=0.1, k2=5.0, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        # (R2-5) the dipole alone beyond 0.07 rad per body step (|h| times the Forest-Ruth drift _FR_D1 hstep, at nst
+        # 3: angle = 3 turn / _FR_D1), and the measured grid's worst (k1 3, nst 6, at 1.2 rad per pass)
+        ("drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge",
+         SBendSpec(L=1.0, angle=0.07 * (1 + 1.0e-5) * 3 / max(abs(_FR_D1), abs(_FR_D2)), nst=3, integrator_order=4,
+                   bend_model=:drift_kick)),
+        ("drift-kick body under Forest-Ruth, k1 0.3, nst 3", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)",
+         SBendSpec(L=1.0, h=edge_in(1.2), b0=edge_in(1.2), k1=3.0, nst=6, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge",
+         SBendSpec(L=1.0, h=edge_in(1.2), b0=edge_in(1.2), nst=2, integrator_order=4, bend_model=:drift_kick)),
+        ("drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge",
+         SBendSpec(L=1.0, h=1.2 * (1 + 1.0e-6), b0=1.2 * (1 + 1.0e-6), nst=2, integrator_order=4,
+                   bend_model=:drift_kick)),
+        # q = |k1 + h K0| |h| hstep^3 at angle 0.3 in one step: k1 = q / 0.3 - 0.09, just beyond 0.25 rad per step
+        ("drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge",
+         SBendSpec(L=1.0, angle=0.3, k1=0.25 * (1 + 1.0e-5) / 0.3 - 0.09, nst=1, integrator_order=4, bend_model=:drift_kick)),
+        # |k1 + h K0| hstep^2 at angle 0.03 in one step: k1 = focusing - 0.0009, just beyond 1
+        ("drift-kick body under Forest-Ruth, its step focusing beyond the edge 1",
+         SBendSpec(L=1.0, angle=0.03, k1=1.0 * (1 + 1.0e-5) - 0.0009, nst=1, integrator_order=4, bend_model=:drift_kick)),
+        # Plan step 9d fix unit FX1 (the second review pass's leads R2-1 and R2-4): the order-2 drift-kick body, R2-1's
+        # instance, its kick dipole just beyond 0.001 h off the frame's curvature (under Forest-Ruth, k1 1, h 0.1),
+        # beyond 1 rad per pass, the dipole alone beyond 0.05 rad per body step, and a defocusing gradient just beyond
+        # the survival check's threshold at 3 turns (`survival_edge_k1`, bisected on `_lattice_survives` in the row's
+        # precision: the instance's turns are those it survives, `_rounding_survival_turns`)
+        ("drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)", SBendSpec(L=1.0, angle=0.3, k1=1.0, nst=6, bend_model=:drift_kick)),
+        ("drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge",
+         MultipoleSpec(L=1.0, h=0.1, kn=(0.1 * (1 - 0.001 * (1 + 1.0e-3)), 1.0), nst=3, integrator_order=4)),
+        ("drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge",
+         SBendSpec(L=1.0, h=1.0 * (1 + 1.0e-6), b0=1.0 * (1 + 1.0e-6), k1=0.3, nst=4,
+                   bend_model=:drift_kick)),
+        # the dipole alone at order 2 turns |h| hstep / 2 per body step: at nst 3, angle = 6 turn
+        ("drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge",
+         SBendSpec(L=1.0, angle=0.05 * (1 + 1.0e-5) * 6, nst=3, bend_model=:drift_kick)),
+        ("drift-kick body at order 2, just beyond the survival threshold at 3 turns",
+         SBendSpec(L=1.0, angle=0.3, k1=survival_edge_k1(), nst=4, bend_model=:drift_kick)),
+        ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
+        ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
+        ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(3.14))),
+        ("solenoid beyond the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=3.14 * (1 + 1.0e-6))),
+        # thin kicks and cavities
+        ("thin skew+normal quad", ThinQuadrupoleSpec(k1l=0.05, k1sl=0.02)),
+        ("rf thick", ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5)),
+        # a lone cavity in a task is surveyed by its own length (R1-2); the BARE kernels, reachable through `track!`
+        # on a compiled op, are their own rows
+        ("rf zero voltage, thin", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV)),
+        ("rf zero voltage, thick", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5)),
+        _cross_backend_runtime_rows(P, 100.0)...,
+        ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
+                                          phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:16]; name="regime_rf_phase"),
+                                          strength_noise=WhiteNoise(5.0e-3; rng_id=fresh_id()))),
+        ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
+                                                 phase_noise=(WhiteNoise(2.0e-3; rng_id=fresh_id()), nothing))),
+        ("thin crab beyond the harmonic edge", ThinCrabCavitySpec(; frequency=1.0e8, strengthX=ntuple(i -> 1.0 / i, 8 + 1))),
+        ("thin crab beyond the strength edge", ThinCrabCavitySpec(; frequency=1.0e8, strengthX=(100.0 * (1 + 1.0e-6), 0.0))),
+        ("accelerating cavity thick", ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=1.0e9, mc2=EMASS_EV, L=0.5)),
+        ("accelerating cavity zero voltage, thin", ThinAcceleratingCavitySpec(1.3e9; voltage=0.0, e0=1.0e9, mc2=EMASS_EV)),
+        ("accelerating cavity zero voltage, thick", ThinAcceleratingCavitySpec(1.3e9; voltage=0.0, e0=1.0e9, mc2=EMASS_EV, L=0.5)),
+        ("corrector zero length", CorrectorSpec(L=0.0, hkick=0.002, vkick=-0.001)),
+        ("ptc cavity zero length", RFCavitySpec(L=0.0, frequency=197.0e6, strength=0.003, phase=0.2, gamma0=3.2)),
+        ("ptc crab cavity zero length", CrabCavitySpec(L=0.0, frequency=197.0e6, strengthX=0.002, strengthY=-0.001, gamma0=3.2)),
+        # radiation: excitation, the maps, the identity
+        ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2)),
+        ("radiation exciting in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2, maps...)),
+        ("radiation damping in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), is_excitation=false, maps...)),
+        ("radiation neither", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), is_damping=false, is_excitation=false)),
+        # strong beams: the virtual drifts, the elliptic beam, beams round at the IP only
+        ("strong beam chromatic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()))),
+        ("strong beam chromatic, 3 slices", GaussianStrongBeamSpec(; thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()),
+                                                                ns=3, sigz=7.0e-3, slice_method=:equal_area)),
+        ("strong beam elliptic chromatic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6),
+                                                 virtual_drift=ChromaticDrift()))),
+        ("strong beam exact", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ExactHamiltonianDrift()))),
+        ("strong beam elliptic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)))),
+        ("strong beam elliptic exact", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6),
+                                                 virtual_drift=ExactHamiltonianDrift()))),
+        ("strong beam round at IP, alpha (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4)))),
+        ("strong beam round at IP, beta (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 0.1), sigma=(1.0e-4, 1.0e-4)))),
+        ("strong beam round at IP, x-py (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, covariance=coupled))),
+        # nearly round beams (plan step 7; the owner's answer of 2026-12-07 to plan step 6's question 7): the kernel's
+        # roundness eta on each side of 0.01, the series blend, the drifts
+        ("strong beam near round, eta 0.002", near_round(0.002)),
+        ("strong beam near round at the 0.01 eta edge", near_round(0.01 * (1 - 1.0e-9))),
+        ("strong beam near round beyond the 0.01 eta edge", near_round(0.01 * (1 + 1.0e-6))),
+        ("strong beam near round, eta 0.001", near_round(0.001)),
+        ("strong beam near round, eta 5e-4", near_round(5.0e-4)),
+        ("strong beam near round, eta 3e-4 (the series blend)", near_round(3.0e-4)),
+        ("strong beam near round, eta 0.002, exact drift", near_round(0.002; virtual_drift=ExactHamiltonianDrift())),
+        ("strong beam near round, eta 0.002, chromatic drift", near_round(0.002; virtual_drift=ChromaticDrift())),
+        ("strong beam round at IP, 3 slices (F-118)",
+         GaussianStrongBeamSpec(; thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4)),
+                                ns=3, sigz=7.0e-3, slice_method=:equal_area)),
+        # linear maps
+        ("chromaticity kick with zeta", ChromaticityKickSpec(xi=(1.2, -0.8), beta=(0.82, 0.075), alpha=(0.01, -0.02),
+                                                             zeta=(0.002, -0.001, 0.0, 0.0), eta=(0.001, 0.0, -0.001, 0.0),
+                                                             R=(0.001, -0.0005, 0.0003, 0.0007))),
+        ("linear6d z-pz row", Linear6DSpec(matrix=zpz_map)),
+        ("linear6d particle tunes", Linear6DSpec(; beta1=(0.82, 0.075, 91.0), beta2=(0.8, 0.072, 90.0), alpha1=(0.01, -0.02, 0.0),
+                                                 alpha2=(0.0, 0.0, 0.0), dmu=(0.08, 0.12, 0.02),
+                                                 particle_tunes=(nux=0.0127, nuz=-0.0031))),
+        ("crab dispersion zero", CrabDispersionSpec(zeta1=0.0)),
+        ("momentum dispersion zero", MomentumDispersionSpec(eta1=0.0)),
+        ("patch", PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01)),
+        ("patch beyond the angle edge", PatchSpec(angle_y=0.1 * (1 + 1.0e-6))),
+        ("patch beyond the offset edge", PatchSpec(dz=1.0 * (1 + 1.0e-6))),
+        ("xy coupling beyond the edge", XYCouplingSpec(r1=0.5 * (1 + 1.0e-6))),
+        # the half crossing angle up to 0.05 rad and beyond (plan step 7, the owner's answer of 2026-12-07;
+        # SuperKEKB's 41.5 mrad)
+        ("lorentz boost beyond the 0.03 rad edge", LorentzBoostSpec(0.03 * (1 + 1.0e-6))),
+        ("lorentz boost at 41.5 mrad (SuperKEKB)", LorentzBoostSpec(0.0415)),
+        ("lorentz boost beyond the 0.05 rad edge", LorentzBoostSpec(0.05 * (1 + 1.0e-6))),
+        ("inverse lorentz boost beyond the 0.03 rad edge", RevLorentzBoostSpec(0.03 * (1 + 1.0e-6))),
+        ("inverse lorentz boost at 41.5 mrad (SuperKEKB)", RevLorentzBoostSpec(0.0415)),
+        ("inverse lorentz boost beyond the 0.05 rad edge", RevLorentzBoostSpec(0.05 * (1 + 1.0e-6))),
+        # the frame wrappers and lines: a pitched marker on each side of 1 and 10 mrad (`_DECLARED_PITCH_MAX`, the
+        # pitched frame's declaration's guard)
+        ("marker x_offset", MarkerSpec(x_offset=1.0e-4)),
+        ("marker z_offset", MarkerSpec(z_offset=1.0e-3)),
+        ("marker x_pitch", MarkerSpec(x_pitch=1.0e-3)),
+        ("marker y_pitch at the 1 mrad edge", MarkerSpec(y_pitch=edge_in(1.0e-3))),
+        ("marker y_pitch beyond the 1 mrad edge", MarkerSpec(y_pitch=1.0e-3 * (1 + 1.0e-6))),
+        ("marker y_pitch at the 10 mrad edge", MarkerSpec(y_pitch=edge_in(_DECLARED_PITCH_MAX))),
+        ("marker y_pitch beyond the 10 mrad edge", MarkerSpec(y_pitch=_DECLARED_PITCH_MAX * (1 + 1.0e-6))),
+        ("marker roll", MarkerSpec(tilt=1.5)),
+        ("marker ref_tilt", MarkerSpec(ref_tilt=0.01)),
+        ("marker ref_tilt 3.0", MarkerSpec(ref_tilt=3.0)),
+        ("marker ref_tilt -2.0", MarkerSpec(ref_tilt=-2.0)),
+        # lines of several rounding members (fix unit FXB, the review's lead R1-1): judged as lines, by their own runs
+        ("line misaligned", BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4)),
+        ("line markers", BeamLine("M", MarkerSpec(), MarkerSpec())),
+        # the cells validation/lattice_cells.jl and the suite judge (`_lattice_cell_specs`)
+        ("lattice cell FODO", _lattice_cell_specs(:fodo)),
+        ("lattice cell FODO+sext", _lattice_cell_specs(:fodo; sextupole=true)),
+        ("lattice cell DBA", _lattice_cell_specs(:dba)),
+        ("lattice cell DBA+sext", _lattice_cell_specs(:dba; sextupole=true)),
+        ("lattice cell TBA", _lattice_cell_specs(:tba)),
+        ("lattice cell TBA+sext", _lattice_cell_specs(:tba; sextupole=true)),
+        # the lines test/suite/cuda.jl's CPU/CUDA readers judge (`_cross_backend_strong_beam_line`: the wrapped-beam
+        # table's two sub-lines, the two-beam attribution) and the backend-consistency script's composed line, judged
+        # at 2 turns (its beam's, the census's)
+        ("a round strong beam between drifts (cuda.jl sub-line)", _cross_backend_strong_beam_line(:round_between_drifts)),
+        ("an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)",
+         _cross_backend_strong_beam_line(:elliptic_between_drifts)),
+        ("two strong beams in one misaligned line (cuda.jl attribution)", _cross_backend_strong_beam_line(:two_beams)),
+        ("the backend-consistency script's composed line", _cross_backend_composed_line(T), 2),
+        # the review's counterexample (R1-1): a thin lens imaging x onto px, then a 1 cm drift (x 512 ulps of its
+        # turn-end scale against a summed 24 of its members)
+        ("thin lens k1l 100 then a 1 cm drift (R1-1)", (ThinQuadrupoleSpec(k1l=100.0, k1sl=0.1), DriftSpec(L=0.01))),
+        # the review's R1-7: a rounding lens (k1l = -100 with a skew part) and an exact one (+100) bringing px back to
+        # its scale
+        ("thin lens -100 with skew, then an exact +100 lens (R1-7)", (ThinQuadrupoleSpec(k1l=-100.0, k1sl=0.1),
+                                                                      ThinQuadrupoleSpec(k1l=100.0))),
+        # the transverse translation (fix unit FXE, the review's lead R1-8): the magnets whose field leaves the
+        # displaced coordinate nearly unchanged (sextupole, octupole), at 0.1 mm (`_DECLARED_TRANSLATION`, the
+        # translation's declaration's guard) and just beyond it
+        ("sextupole translated at the 0.0001 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=edge_in(_DECLARED_TRANSLATION),
+                                                                    y_offset=edge_in(_DECLARED_TRANSLATION))),
+        ("octupole translated at the 0.0001 m edge", OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=edge_in(_DECLARED_TRANSLATION),
+                                                                  y_offset=edge_in(_DECLARED_TRANSLATION))),
+        ("sextupole translated beyond the 0.0001 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=_DECLARED_TRANSLATION * (1 + 1.0e-6))),
+        # translations up to 1 cm (the coordinator's follow-up of fix unit FXE): R1-8's two counterexamples, every
+        # kind the translated rows cover there, a 10 mrad pitch on a 1 m sextupole (a 5 mm pivot shift), and beyond
+        ("sextupole at x_offset 1 cm (R1-8)", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=edge_in(1.0e-2))),
+        ("octupole at x and y offsets 1 cm (R1-8)", OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=edge_in(1.0e-2),
+                                                                 y_offset=edge_in(1.0e-2))),
+        ("quadrupole with fringes at x and y offsets 1 cm", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4,
+                                                                           x_offset=edge_in(1.0e-2),
+                                                                           y_offset=edge_in(1.0e-2))),
+        ("multipole at y_offset 1 cm", MultipoleSpec(L=0.3, k1=0.5, k2=4.0, nst=2, y_offset=edge_in(1.0e-2))),
+        ("marker at x_offset 1 cm", MarkerSpec(x_offset=edge_in(1.0e-2))),
+        ("elliptic strong beam at x_offset 1 cm", GaussianStrongBeamSpec(; ns=1, x_offset=edge_in(1.0e-2),
+            thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)))),
+        ("sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=edge_in(_DECLARED_PITCH_MAX))),
+        ("sextupole translated beyond the 0.01 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=1.0e-2 * (1 + 1.0e-6))),
+        # a PITCHED frame carrying an offset (the coordinator's follow-up of fix unit FXE): a 0.5 mrad pitch on a
+        # 0.25 m sextupole (6.25e-5 m at its ends), and the same magnet pitched by 1 mrad at 1 cm
+        ("pitched sextupole inside the 0.0001 m offset edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=5.0e-4)),
+        ("pitched sextupole at x_offset 1 cm", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=1.0e-3, x_offset=1.0e-2)),
+        ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
+    ]
+    for r in rows
+        el = r[2] isa ElementSpec ? P(r[2]) : r[2] isa Tuple ? map(P, r[2]) : r[2]
+        _rounding_add!(out, r[1], el; runtime_label=el isa AbstractTrackOp ? r[1] : nothing, stated=length(r) >= 3 ? r[3] : 3)
     end
     A(label, spec) = _rounding_add!(out, "added: " * label, P(spec))
     # the strong long magnets (the note's section 6.2; at 2 passes, the owner's answer 5)
@@ -764,8 +1157,6 @@ function _rounding_instances(::Type{T}) where {T<:Union{Float32,Float64}}
     end
     A("faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05", MultipoleSpec(L=1.0, h=0.1, b0=0.0, kn=(0.1, 0.2), nst=4, e1=0.05, e2=0.05))
     # the strong beam across eta (the note's section 4.2; reviewer R's beams)
-    near_round(eta) = GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0),
-        sigma=(100.0e-6 * sqrt((1 + eta) / (1 - eta)), 100.0e-6)))
     for eta in (0.005, 0.02, 0.05, 0.1, 0.2)
         A("strong beam near round, eta $(eta)", near_round(eta))
     end

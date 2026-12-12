@@ -263,28 +263,12 @@ end
 _is_identity3(Q::NTuple{9,T}) where {T} =
     Q == (one(T), zero(T), zero(T), zero(T), one(T), zero(T), zero(T), zero(T), one(T))
 
-# The regime edges of a pitched frame's cross-backend rounding class (plan
-# step 6, unit FX1; the review's lead R1-5): the frame's PITCH, read as the
-# kernel's own quantity, the largest longitudinal mixing entry of the two
-# frame matrices (`_frame_pitch_sine`: the sine of the angle the frame turns
-# the s axis by, which the exit face's O(sin) momentum term cancels back out).
-# Measured on 10000 particles over 3 turns: 224 and 448 ulps of px's and py's
-# scale at x and y pitches of 1 mrad; 1792 and 3584 at 10 mrad, 5497 at 10.1
-# mrad; 13335 at 30 mrad and 51273 at 0.1 rad, beyond the last range.
-# The transverse offset a translation's class is measured up to (fix unit FXE, the review's lead R1-8): the
-# largest the measured rows reach (0.1 mm, the beam's own scale), with rows at it and beyond it.
-const _ROUNDING_EDGE_TRANSLATION = 1.0e-4
-# The second measured range, up to 1 cm (alignment errors of 0.1-1 mm and a pitch up to 10 mrad on a magnet of
-# up to 1 m, the practical range the owner accepted): the bound the enclosed element's class must reach there,
-# (Float64, Float32), its rows' measurement times four (`_cross_backend_regime_instances`; measured on the RTX 4500
-# Ada over every turn count up to 3 and every measured particle count, /tmp/claude-octopus-plan7/RC/logs/fxe_far.log):
-# at 1 cm the octupole (x and y) 256 ulps of y's scale in both precisions, the sextupole 128, the multipole 64 / 96,
-# the quadrupole with fringes 48 / 80, the strong beam 3, the marker bitwise (a 10 mrad pitch on a 1 m sextupole, a
-# 5 mm pivot shift, 887 / 894.5 against its pitch class's 32768); 4 x 256 = 1024.
-const _ROUNDING_EDGE_TRANSLATION_MAX = 1.0e-2
-const _TRANSLATION_FAR_BOUND = (1024, 1024)
-const _ROUNDING_EDGE_PITCH = 1.0e-3
-const _ROUNDING_EDGE_PITCH_MAX = 1.0e-2
+# The guards of a misalignment frame's declared classes (`_declared_class` below; docs/design/rounding_simplification.md,
+# section 4.1): the transverse offset above which the translation is declared (0.1 mm, the beam's own scale: the
+# census, unit U0, read the frame's translation within X up to it), and the largest pitch the pitched frame's
+# declaration covers (10 mrad, `_frame_pitch_sine`; beyond it G and X judge the frame as any instance).
+const _DECLARED_TRANSLATION = 1.0e-4
+const _DECLARED_PITCH_MAX = 1.0e-2
 
 """
     _frame_pitch_sine(elem::MisalignedElement) -> Real
@@ -292,41 +276,10 @@ const _ROUNDING_EDGE_PITCH_MAX = 1.0e-2
 The largest longitudinal mixing entry, `|Q13|, |Q23|, |Q31|, |Q32|`, of the
 entry and exit frame matrices: the sine of the angle the frame change turns
 the s axis by (a roll alone mixes none of them). The quantity the pitched
-frame's cross-backend rounding class is guarded on.
+frame's declared class is guarded on (`_declared_class`).
 """
 _frame_pitch_sine(elem::MisalignedElement) =
     maximum(abs(real(Q[i])) for Q in (elem.qin, elem.qout) for i in (3, 6, 7, 8))
-
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
-# derived from the enclosed element's and from what the two frame changes do;
-# a pitched frame by its pitch's measured range (beyond the last, unmeasured).
-function _cross_backend_rounding(elem::MisalignedElement)
-    # the inner class read inside this frame (a line inside it is keyed with it, `_LINE_FRAME`)
-    inner = _in_line_frame(() -> _cross_backend_rounding(elem.inner), (MisalignedElement, elem.qin, elem.oin, elem.qout, elem.oout))
-    frame = _misaligned_frame_class(elem, inner)
-    # The transverse offset is a regime of its own on EVERY frame that carries one, whatever else the frame does
-    # (fix unit FXE, the review's lead R1-8 and the coordinator's follow-up): the translation is exact, but the
-    # element rounds at the displaced beam's scale and the exit brings the coordinate back to the beam's (a
-    # sextupole at x_offset = 1e-2 measured x 128 ulps of its scale against 64, an octupole at 1e-2 in x and y,
-    # y 256), so an offset is measured up to the offset the measured rows reach and is UNMEASURED beyond it.
-    offset = maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2]))
-    iszero(offset) && return frame
-    offset <= _ROUNDING_EDGE_TRANSLATION &&
-        return _rounding_through(frame, "the frame's transverse offset, measured with the beam displaced by up to 0.0001 m";
-                                 regime="a transverse translation up to 0.0001 m")
-    # The second range, alignment errors and the pivot shift of a pitched magnet (0.1 to 10 mm; the
-    # coordinator's follow-up, as the crossing angle's second range): its own measured bound, which the
-    # enclosed element's must reach (`_TRANSLATION_FAR_BOUND`)
-    offset <= _ROUNDING_EDGE_TRANSLATION_MAX &&
-        return _rounding_through(frame, "the frame's transverse offset above 0.1 mm: the element rounds at the displaced " *
-                                        "beam's scale and the exit brings the coordinate back to the beam's, measured " *
-                                        "up to 0.01 m (`_TRANSLATION_FAR_BOUND`)";
-                                 regime="a transverse translation above 0.0001 and up to 0.01 m",
-                                 bound_floor=_TRANSLATION_FAR_BOUND)
-    return _rounding_through(frame,
-        "a transverse offset beyond the largest measured (0.01 m): the element rounds at the displaced beam's scale, not claimed";
-        regime="a transverse translation beyond 0.01 m: outside every measured regime", measured=false)
-end
 
 # The declared classes of a misalignment frame (`DeclaredClass`, src/track/Track.jl; the rounding reader,
 # src/contracts/rounding_reader.jl; docs/design/rounding_simplification.md, section 4.1), each guard reading the
@@ -338,7 +291,7 @@ end
 function _declared_class(elem::MisalignedElement)
     out = _declared_class(elem.inner)
     pitch = _frame_pitch_sine(elem)
-    if !iszero(pitch) && pitch <= _ROUNDING_EDGE_PITCH_MAX
+    if !iszero(pitch) && pitch <= _DECLARED_PITCH_MAX
         out = _merge_declared(out, DeclaredClass(
             "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (nothing, nothing), (8192, 8192), 3,
             ("Moderate cancellations the rounding triage found",),
@@ -346,7 +299,7 @@ function _declared_class(elem::MisalignedElement)
             "census: a 1 m sextupole pitched by 10 mrad 1454 / 1172 ulps of px's scale from exact)"))
     end
     offset = maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2]))
-    if offset > _ROUNDING_EDGE_TRANSLATION
+    if offset > _DECLARED_TRANSLATION
         out = _merge_declared(out, DeclaredClass(
             "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", (:x, :y),
             (nothing, nothing), (4096, 4096), 3, ("Moderate cancellations the rounding triage found",),
@@ -371,40 +324,6 @@ function _declared_class(elem::MisalignedElement)
             "4.3 in Float64)")))
     end
     return out
-end
-
-"""
-    _misaligned_frame_class(elem, inner) -> CrossBackendRounding
-
-The class of a misalignment frame around the enclosed element's class `inner`,
-by what the frame's rotation and longitudinal offset do (a pure transverse
-translation passes the inner class through; its offset's regime, like every
-frame's, is the caller's, `_ROUNDING_EDGE_TRANSLATION`).
-"""
-function _misaligned_frame_class(elem::MisalignedElement, inner::CrossBackendRounding)
-    translation = _is_identity3(elem.qin) && _is_identity3(elem.qout)
-    if translation && iszero(elem.oin[3]) && iszero(elem.oout[3])
-        return _rounding_through(inner,
-            "the misalignment is a transverse translation, `x - ox` in and `x + ox` out, single operations exact on both backends")
-    elseif translation
-        return _rounding_written_over(inner, (:x, :y, :z), 8, inner.why *
-            "; the longitudinal offset drifts onto the displaced face, `x + ds qx/qz` and `z - ds (1+pz)/qz`, which read the momenta (bitwise on 1e5 particles around a marker, declared ulp as a written chain)";
-            turns=3, regime="a misalignment with a longitudinal offset and no pitch or roll", ulp_bound_float32=4)
-    end
-    pitch = _frame_pitch_sine(elem)
-    growth = " The bound holds at the stated turns only: a 1 mrad x pitch measured 95.5, 671.5, 1951.5 and 6431.5 at 1, 10, 30 and 100 turns (400 particles), the amplification of the tracked motion (2026-10-18 audit F-100; no per-turn growth model, owner decision 2026-10-24)"
-    pitch <= sin(_ROUNDING_EDGE_PITCH) &&
-        return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 2048, inner.why *
-            "; the pitched or rolled frame change `Q1 a_x + Q4 a_y + Q7 a_z` fuses on the device, and a pitch cancels an O(sin) momentum term back out at the exit face (224 and 448 ulps of px's and py's scale over 3 turns on 10000 particles for x and y pitches of 1 mrad, 6 for a roll of any angle); pz is never written by a frame change." * growth;
-            turns=3, regime="a rolled misalignment, or a pitched one with the s axis turned by up to 1 mrad", ulp_bound_float32=2048)
-    pitch <= sin(_ROUNDING_EDGE_PITCH_MAX) &&
-        return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 32768, inner.why *
-            "; the pitched frame change as up to 1 mrad, the cancelled O(sin) momentum term growing with the pitch: 1792 and 3584 ulps of px's and py's scale over 3 turns on 10000 particles at 10 mrad, 5497 at 10.1 mrad (the measured neighbourhood of the edge: the count is not monotone in the pitch); pz is never written by a frame change." * growth;
-            turns=3, regime="a pitched misalignment with the s axis turned by more than 1 and up to 10 mrad", ulp_bound_float32=32768)
-    return _rounding_written_over(inner, (:x, :px, :y, :py, :z), 32768, inner.why *
-        "; a pitch beyond the last measured range (10 mrad): 13335 ulps of py's scale at 30 mrad and 51273 at 0.1 rad seen, not claimed";
-        turns=3, regime="a pitched misalignment with the s axis turned by more than 10 mrad: outside every measured regime",
-        measured=false)
 end
 
 """

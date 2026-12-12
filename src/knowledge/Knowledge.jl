@@ -1237,29 +1237,13 @@ function MyElement(spec::ElementSpec{:my_element},
     return MyElement(method, T(param(spec, :strength)))
 end
 
-# The cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
-# per coordinate, whether the CPU and CUDA kernels agree bitwise (never written,
-# or written by arithmetic exact under any FMA fusion) or within a stated
-# number of ulps of the coordinate's scale, and why, with the measurement point:
-# the turns and the regime (the instance conditions) the bound was measured at,
-# and a bound per precision of the point (`ulp_bound` in Float64,
-# `ulp_bound_float32` in Float32, each measured x 4 to a power of two; a
-# declaration with no Float32 bound is NOT JUDGED for a Float32 beam).
-# No default: a kind without a method is refused by name, and the suite
-# measures every declaration at its point. A regime that states a range is
-# guarded on the parameter the kernel uses, with rows at the edge in
-# `_cross_backend_regime_instances()`; beyond the last measured range the class
-# is `measured=false`, which every reader reports NOT JUDGED.
-const _ROUNDING_EDGE_MY_ELEMENT = 0.1
-function _cross_backend_rounding(op::MyElement)
-    abs(op.strength) <= _ROUNDING_EDGE_MY_ELEMENT && return _rounding_class(
-        untouched=(:x, :y, :z, :pz), ulp=(:px, :py), ulp_bound=8, ulp_bound_float32=8,
-        turns=3, regime="a thin kick of strength up to 0.1",
-        why="the kick `px - strength x` fuses on the device and rounds twice on the host")
-    return _rounding_class(untouched=(:x, :y, :z, :pz), ulp=(:px, :py), ulp_bound=8,
-        turns=3, regime="a thin kick of strength beyond 0.1: outside every measured regime",
-        measured=false, why="beyond the measured strength: not claimed")
-end
+# No rounding declaration: a new kind declares no class. The suite's rounding
+# files judge its registry example (its `class point` row of
+# `_rounding_instances`) by the one reader, `_rounding_read`: CPU against CUDA
+# (G), each arm against its 256-bit reference (X) and the coordinates the exact
+# map leaves untouched. A `_declared_class` method is added only for a design
+# signal (category B) with its open `docs/todo.md` row, and a `_no_exact_route`
+# method only where the kind has no 256-bit route, with its reason.
 
 # The design arc length the task's arc walks advance by (`_runtime_arc_length`,
 # src/elements/runtime_arc_length.jl, where every runtime type's answer lives):
@@ -1299,7 +1283,7 @@ Validation checklist:
 - use `DataType[]` for contracts until real validation implementations exist;
 - declare `TwissDispersionAnalysis` on every kind whose `tracking_methods` contain `Symplectic6DMap` and not `NonSymplectic6DMap` (the suite's set tripwires derive that set and fail on a kind that departs from it); use `PlaceholderAnalysis` only for kinds that have no analysis;
 - the numeric type follows ONE rule for every kind (owner decision 2026-10-16): the compile constructor builds the runtime in `numeric_type(spec)`, the promotion of the stored parameters over a `Float64` floor for an untyped friendly constructor (a `Float32` input gives a `Float64` element, a dual or complex input widens it, nothing narrows) and the stored `numeric_type` for the `Spec{T}` form -- which every kind has, so every kind can sit in a `Float32` line; the typed form stores `_typed_spec_params(T; ...)` (floating-point inputs as `T`, `numeric_type = T`) and the untyped form routes `numeric_type=T` to it, storing no type itself (an untyped form that builds through its typed one drops the stored type again with `_floor_form`, so a dual or BigFloat placed later by a knob or a placement override still widens the element); declare the schema entry by splicing `_PLACEMENT_PARAMS...` (or `numeric_type=_PLACEMENT_PARAMS.numeric_type`); the runtime struct carries `T<:Number` as its one numeric type parameter, from which `_required_beam_eltype` (`src/track/Track.jl`) derives the beam element type the kind requires, so a task refuses a beam of another type by name; the suite pins the derived set against the registry;
-- declare the cross-backend rounding class on the runtime type (`_cross_backend_rounding`, `CrossBackendRounding` in `src/track/Track.jl`): for each of the six coordinates `:untouched`, `:bitwise` (written by single IEEE operations or arithmetic exact under any FMA fusion) or `:ulp` with a bound in ulps of the coordinate's scale and a `why` naming the operations; the device fuses `a b + c` into one FMA and its libm differs from the host's on transcendentals, so anything else is `:ulp`; state the measurement point, `turns` and `regime` (required keywords: the number of turns and the instance conditions the bound was measured at, a string literal or a ternary of literals), and where the method answers several regimes (a guard reading the instance with the quantity the kernel itself uses) give each regime a measured instance, the registry example or a row of `_cross_backend_regime_instances()` (src/contracts/Contracts.jl); a regime that states a range ("up to") is guarded on that parameter against a `_ROUNDING_EDGE_*` constant, with table rows at the edge and just beyond it tagged with the constant's name, and beyond the last measured range the method returns the class with `measured=false` (every reader reports it NOT JUDGED); the bound is the measurement at the point (every turn count up to 3, the first n particles of `_contract_default_initial_rep` for every n in `_cross_backend_measured_particles()`, up to `_CROSS_BACKEND_POINT_PARTICLES` = 10000) times four, rounded up to a power of two, at least 4, which the class testset checks per regime; only a table row tagged `(name, :outside)` may be unmeasured; there is no default, and the suite's "Cross-backend rounding classes" testsets derive the set of types that must declare, derive every regime from the source and require a row reaching it, and measure every row at its class's turns against its declaration (the measurement wins);
+- declare no rounding class: the suite's rounding files (`test/suite/rounding_float64.jl`, `rounding_float32.jl`) judge every kind's registry example, its `class point` row of `_rounding_instances`, by the one reader (`_rounding_read`, `src/contracts/rounding_reader.jl`; `docs/design/rounding_simplification.md`, section 1): CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale (G), each arm within C_A(P) x max(envX, 1) of the 256-bit reference (X), and the coordinates the exact map leaves untouched bitwise; add a `_declared_class` method (`DeclaredClass`, `src/track/Track.jl`) beside the kernel only for a design signal X reads (category B), its guard reading the kernel's own quantity, each of its `todo_rows` an open `docs/todo.md` row, and a witness row in the instance set (the suite's declaration tripwires); add a `_no_exact_route` method (`src/contracts/Contracts.jl`) only where the kind has no 256-bit route, returning its reason (the no-route tripwire runs both ways);
 - declare the placement keys by splicing `_PLACEMENT_PARAMS...`, or through `_placement_param(:key; meaning=...)` where the kind has more to say about one: `validate_element_metadata` holds every placement entry to the table's unit, default and alternatives, compares EVERY declared default (the example's or not) with the map omitting the parameter compiles to, requires a Symbol or type default to lie within its `alternatives`, and refuses empty descriptions, keywords, meanings and construction help (F-168, F-171, F-172);
 - declare every parameter's value class, `ParamMeta(; type=Real, ...)` (R8d, batch B, 2026-11-26): `Real` for a number that may be a knob expression, `Integer` for a count, `Bool`, `Symbol` for an enum, `AbstractString`, `Type`, `AbstractTrackingMethod`, `Tuple{Vararg{Real}}` for a strength or optics tuple, `Union{Nothing, T}` where the stored value may be `nothing`, an object type for a rule or a record, `Any` only for a deliberately polymorphic parameter; the validator refuses an undeclared one and holds the default, the alternatives and the example's stored value to the declaration, the snapshot codec coerces by it, and `element_help` prints it;
 - declare `rng_consumer = :class` on a kind whose schema declares `rng_id`, and only on such a kind (`validate_element_metadata` holds the equivalence): the flexible form `ElementSpec{kind}(params)` -- the snapshot reader's, the knob resolve's and the override routes' way in -- claims an explicit id under that class in the process registry, as the friendly constructor's `claim_rng_id!` does (R8b, 2026-11-26); the kind's own stored id (auto-assigned for `rng_id = 0`) passes every rebuild silently;

@@ -361,8 +361,8 @@ end
 # precision each, each a worker of its own; docs/design/rounding_simplification.md, section 10): every
 # instance of `_rounding_instances(T)` read by `_rounding_read` at the suite's 400 particles, turn by turn
 # up to the instance's turns, CUDA active (the `:cpu` rows on the CPU arm alone); on a host with no GPU
-# (CI) the CPU halves run and the CUDA halves skip loudly. Built by the batch's unit U1a beside the
-# per-kind class testset in elements_tracking.jl, which the next unit removes.
+# (CI) the CPU halves run and the CUDA halves skip loudly. Built by the batch's unit U1a; the per-kind
+# class testset of elements_tracking.jl it replaced was removed by unit U1b.
 # ---------------------------------------------------------------------------
 # The instance set of one precision, built once per process (its compile is most of its 1 to 2 minutes).
 const _ROUNDING_SUITE_INSTANCES = Dict{DataType,Any}()
@@ -519,4 +519,146 @@ function rounding_suite_declarations(::Type{T}) where {T}
         end
     end
     return nothing
+end
+
+# ---------------------------------------------------------------------------
+# Unit U2's two 256-bit testsets, moved into the rounding files by unit U1b (one precision each): the widening
+# through T and the no-route tripwire over the instance set.
+# ---------------------------------------------------------------------------
+# The widening through T (`_cross_backend_in_precision(element, BigFloat)`, the owner's question 11 of the rounding
+# simplification batch): a T instance's parameters rounded through T, then widened exactly (`BigFloat(T(p))`), rule
+# parameters, sources and table entries included, so the reference solves the arm's problem. Red on 3962dce: the
+# Float32 instance's reference kept the Float64 literals (a drift's L 0.35 the literal, 1.7e-8 relative from
+# Float32(0.35)), and the leaf check failed on the rows below (they had no route at all: the turn table, the draws,
+# ParticleLinear6D's refusal; with unit M's seams, a WhiteNoise sigma and a particle-tune source stayed Float64
+# leaves, M/m2_n2000.out, M/m3_particle_tunes.out).
+function rounding_suite_widening(::Type{T}) where {T}
+    O = Octopus
+    setprecision(BigFloat, 256) do
+        d = compile_runtime(O._cross_backend_in_precision(O._cross_backend_in_precision(DriftSpec(L=0.35), T), BigFloat))
+        @test d.L isa BigFloat && d.L == BigFloat(T(0.35))
+        s = QuadrupoleSpec(L=0.35, k1=1.2)
+        if T === Float64
+            # the Float64 conversion is the element itself, and a widened Float64 value is unchanged
+            @test O._cross_backend_in_precision(s, Float64) === s
+            @test O._widen_through(Float64, (0.1, [0.2, 0.3])) == (0.1, [0.2, 0.3])
+        else
+            # the Float32 conversion is unchanged; rules, tables and an Irrational rounded through T and widened;
+            # integers kept
+            @test getfield(O._cross_backend_in_precision(s, Float32), :params) == getfield(O._with_numeric_type(s, Float32), :params)
+            @test getparam(O._cross_backend_in_precision(O._cross_backend_in_precision(s, Float32), BigFloat), :kn) ===
+                  (0.0, Float64(Float32(1.2)))
+            w = O._widen_through(Float32, WhiteNoise(5.0e-3; rng_id=9_121_101))
+            @test w isa WhiteNoise{BigFloat} && w.sigma == BigFloat(Float32(5.0e-3)) && w.rng_id == UInt64(9_121_101)
+            t = O._widen_through(Float32, TurnTable(Float32[0.1, -0.2]; name="u2"))
+            @test t isa TurnTable{BigFloat} && t.offsets == BigFloat.(Float32[0.1, -0.2]) && t.name == "u2"
+            @test O._widen_through(Float32, pi) === Float64(Float32(pi)) && O._widen_through(Float32, 7) === 7
+        end
+    end
+    # The leaf check (every float leaf of the compiled reference a BigFloat), the triage's first verification, on the
+    # rows whose rule parameters or sources are read at use: a parameterized type the widening misses is red here.
+    function narrow_leaves!(acc, x, path, depth=0)
+        depth > 14 && return acc
+        if x isa AbstractFloat
+            x isa BigFloat || push!(acc, "$(typeof(x)) at $(path)")
+        elseif x isa AbstractArray{<:AbstractFloat}
+            eltype(x) === BigFloat || push!(acc, "$(eltype(x)) at $(path)")
+        elseif x isa Union{Tuple,NamedTuple,AbstractArray}
+            for (i, v) in pairs(x)
+                narrow_leaves!(acc, v, path * "[$(i)]", depth + 1)
+            end
+        elseif isstructtype(typeof(x)) && !(x isa Union{Module,Function,DataType,Symbol,AbstractString,Task,IO})
+            for f in fieldnames(typeof(x))
+                isdefined(x, f) && narrow_leaves!(acc, getfield(x, f), path * "." * string(f), depth + 1)
+            end
+        end
+        return acc
+    end
+    rows = Dict(r.label => r.element for r in rounding_suite_instances(T))
+    for label in ("rf modulated", "crab modulated", "linear6d particle tunes", "the backend-consistency script's composed line")
+        narrow = O._with_exact_reference(T) do
+            setprecision(BigFloat, 256) do
+                big_el = O._cross_backend_exact_reference(rows[label], T)
+                line = O._physics_line(O._runtime_entries(TrackingTask(big_el isa Tuple ? big_el : (big_el,))))
+                narrow_leaves!(String[], line, "line")
+            end
+        end
+        @testset let row = label, T = T
+            @test isempty(narrow)
+        end
+    end
+    return nothing
+end
+
+# The no-route tripwire, both ways (`_no_exact_route`; the note's section 3), over the instance set in T
+# (`_rounding_instances`, a runtime row by its own builder): the reference built (`_cross_backend_exact_reference`)
+# and tracked one turn (two for a task-managed kind, which measures by mutate and restore) on two particles inside
+# the draw seam (`_with_exact_reference`). A build that fails with no declared reason is red by name, a declared
+# reason whose build runs is red (stale), and every method declaring one is reached by an instance. Red on 3962dce:
+# 36 instance-precisions had no route and no declaration (the strong beams, the drawing rows, the turn-table cavity,
+# the runtime rows, the particle tunes; the note's section 3). The suite's judgement verifies the same references
+# further (`_verify_exact_reference`, `rounding_suite_judge`).
+function rounding_suite_routes(::Type{T}) where {T}
+    O = Octopus
+    policy = O._contract_policy(CPUThreadsBackend)
+    # one turn (an accelerating line is single-pass); two for a task-managed kind (mutate and restore)
+    turns(el) = el isa ElementSpec && O._requires_tracking_task(typeof(el)) ? 2 : 1
+    function route(el, label)
+        try
+            O._with_exact_reference(T) do
+                setprecision(BigFloat, 256) do
+                    big_el = O._cross_backend_exact_reference(el, T; label=label)
+                    rep = Phase6DRep((BigFloat.(a) for a in coordinate_arrays(O._contract_default_initial_rep(2, T)))...)
+                    Logging.with_logger(Logging.NullLogger()) do
+                        O._cross_backend_track!(rep, big_el, policy, turns(el))
+                    end
+                end
+            end
+            return nothing
+        catch err
+            return first(sprint(showerror, err), 300)
+        end
+    end
+    instances = rounding_suite_instances(T)
+    declared_reached = Set{Any}()
+    for inst in instances
+        declared = O._no_exact_route(inst.element)
+        failure = route(inst.element, inst.runtime_label)
+        declared === nothing || push!(declared_reached, typeof(inst.element))
+        @testset let instance = inst.label, T = T, failure = failure, declared = declared
+            @test failure === nothing || declared !== nothing          # no route and no declared reason: red by name
+            @test declared === nothing || failure !== nothing          # a stale declaration
+        end
+    end
+    @test length(instances) >= length(O.ELEMENT_META_BY_KIND)
+    # every declaring method (beyond the routed default and the tuple and line walks) is reached by an instance
+    structural = (Any, Tuple, ElementSpec{:line})
+    declaring = [m.sig.parameters[2] for m in methods(O._no_exact_route) if !(m.sig.parameters[2] in structural)]
+    for S in declaring
+        @testset let declaring_method = S
+            @test any(t -> t <: S, declared_reached)
+        end
+    end
+    # the witness: an element with no route and no declaration is what the first test reads as red (a runtime op
+    # handed without its row's label is built by its row, not converted)
+    op = compile_runtime(DriftSpec{T}(L=1.0))
+    @test route(op, nothing) !== nothing && O._no_exact_route(op) === nothing
+    return nothing
+end
+
+# G (the rounding policy's generic rule) on a test's own CPU and CUDA runs of `line` (what a `TrackingTask` takes)
+# from `input` over `turns`, the global RNG at `rng` before each arm: `Octopus._rounding_g`, the element contract's
+# one implementation, envT measured on the same line, turns and RNG state from inputs moved one ulp, lazily
+# (docs/design/rounding_simplification.md, section 1, item 2). `track_member(rep)`, when given, tracks a host rep on
+# the CPU as the test's CPU arm did (default: a fresh CPU task, `turns` turns).
+function rounding_g_on_runs(line, input, cpu_out, cuda_out; turns::Integer, rng=Octopus._cross_backend_point_rng(),
+                            label="the line", track_member=nothing)
+    O = Octopus
+    ops = O._element_boundary_plan(O._physics_line(O._runtime_entries(TrackingTask(line))))
+    member = track_member !== nothing ? track_member : rep -> begin
+        set_global_rng!(seed=rng.seed, method=rng.method)
+        execute!(TrackingTask(line; policy=CPUThreadsExecutionPolicy()), rep; turns=turns)
+        rep
+    end
+    return O._rounding_g(ops, input, cpu_out, cuda_out, member; turns=turns, label=label)
 end

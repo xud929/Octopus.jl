@@ -443,30 +443,6 @@ end
 @inline (cavity::ThinCrabCavity)(x0, px0, y0, py0, z0, pz0) =
     track_particle(cavity.method, cavity, x0, px0, y0, py0, z0, pz0)
 
-# The regime edges of the thin crab cavity's cross-backend rounding class
-# (plan step 6, unit FX1; the review's lead R1-5; the registry example's
-# strengths of 1.0 -- the kind's measurement point since plan step 8 moved the
-# example to the EIC crab pair, `_example_measurement_point` -- already lay
-# beyond the old "up to 2e-3"): the harmonic
-# count N and the largest strength. Measured on 10000 particles over 3 turns:
-# at most 3 ulps of scale for strengths from 1e-5 to 100 with one or two
-# harmonics, 4 with eight.
-const _ROUNDING_EDGE_CRAB_HARMONICS = 8
-const _ROUNDING_EDGE_CRAB_STRENGTH = 100.0
-
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
-function _cross_backend_rounding(op::ThinCrabCavity{N}) where {N}
-    strength = maximum(abs(real(v)) for v in (op.strengthX..., op.strengthY...); init=0.0)
-    N <= _ROUNDING_EDGE_CRAB_HARMONICS && strength <= _ROUNDING_EDGE_CRAB_STRENGTH &&
-        return _rounding_class(untouched=(:x, :y, :z), ulp=(:px, :py, :pz), ulp_bound=16, ulp_bound_float32=16,
-            turns=3, regime="a thin crab cavity of up to 8 harmonics with strengths up to 100",
-            why="`sin` and `cos` of `i kcc z + phase_i` on each backend's libm, the device fusing `i kcc z + phase` into one FMA once the phase is nonzero, and the harmonic sums `dpx -= sx s/(i kcc)`, `dpz -= (sx x + sy y) c` (8.6% of 1e5 particles part in px and py, 6.5% in pz; on 10000 particles over 3 turns at most 3 ulps of scale for strengths 1e-5 to 100, 4 with eight harmonics); x, y, z are never written")
-    return _rounding_class(untouched=(:x, :y, :z), ulp=(:px, :py, :pz), ulp_bound=16,
-        turns=3, regime="a thin crab cavity of more than 8 harmonics or a strength beyond 100: outside every measured regime",
-        measured=false,
-        why="a thin crab cavity beyond the measured harmonic count (8) or strength (100): not claimed; x, y, z are never written")
-end
-
 function _harmonic_tuple(::Val{N}, values, ::Type{T}) where {N,T}
     if values === () || length(values) == 0
         return ntuple(_ -> zero(T), N)

@@ -1190,6 +1190,75 @@ end
     end
     @test bad(Vector{UInt8}("q\approx0.25")) && bad(Vector{UInt8}("x\r\ny")) && !bad(Vector{UInt8}("a\tb\nc"))
 end
+@testset "The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext" begin
+    # The rounding simplification batch (docs/design/rounding_simplification.md, section 4.3, "What keeps a removed
+    # thing from coming back"; unit U1b, 2026-12-12) removed the per-kind cross-backend rounding classes and the
+    # machinery that judged them at a measurement point; the one reader (`_rounding_read`), the declared classes
+    # (`DeclaredClass`) and the element contract's G replaced them. This sweep reads every text file under the
+    # code directories (comments count: a comment naming a removed helper points a reader at nothing) and names each
+    # occurrence of a removed symbol, of an old regime edge's prefix and of the contract's old metric keys (their
+    # prefix, which the name of the removed constructor does not match: all eight keys, judged, violations, note,
+    # summary, diagnostic, turns, regime and measured). docs/ is not read: its history is a frozen record. The sweep
+    # skips its own lines, located by this testset's title. Red on 82f9806 (every removed symbol in use); shown able
+    # to fail on synthetic text below.
+    removed = ["CrossBackendRounding", "_rounding_class", "_rounding_written_over", "_rounding_through",
+               "_check_rounding_class", "_check_rounding_bound", "_ROUNDING_CLASSES", "_bitwise_coordinates",
+               "_ulp_coordinates", "_untouched_coordinates", "_all_bitwise", "_composed_regime",
+               "_cross_backend_rounding", "_tracked_rounding_class", "_cross_backend_judgement",
+               "_cross_backend_violations", "_cross_backend_bound", "_cross_backend_summary",
+               "_cross_backend_measured_particles", "_cross_backend_measured_turns", "_cross_backend_may_be_unmeasured",
+               "_within_cross_backend_point_beam", "_MEASURED_LINES", "_MEASURED_LINES_LOCK", "_measured_lines",
+               "_LINE_RECORDER", "_LINE_FRAME", "_in_line_frame", "line_bound", "_cross_backend_regime_instances",
+               "_ROUNDING_KEPT_EDGES", "dk_departure_k1", "_dk_design_departure", "_lattice_body_rounding",
+               "_misaligned_frame_class", "_sad_soft_edge_unmeasured", "_dk_dipole_mismatch", "_dk_design_term",
+               "_dk_step_focusing", "_dk_kick_design_gradient", "_thin_kick_rounds_alike", "_virtual_drift_writes_z",
+               "_FACE_BOUND", "_FACE_BOUND_FLOAT32", "_DK_ORDER4_BOUND", "_DK_ORDER4_BOUND_FLOAT32", "_DK_ORDER2_BOUND",
+               "_DK_ORDER2_BOUND_FLOAT32", "_DK_ORDER4_WHY", "_DK_ORDER2_WHY", "_TRANSLATION_FAR_BOUND",
+               "_NEAR_ROUND_STRONG_BEAM_BOUND", "_NEAR_ROUND_STRONG_BEAM_BOUND_FLOAT32", "_ELLIPTIC_STRONG_BEAM_BOUND",
+               "_ELLIPTIC_STRONG_BEAM_BOUND_FLOAT32", "_ELLIPTIC_STRONG_BEAM_WHY", "_NEAR_ROUND_STRONG_BEAM_WHY",
+               "_CHROMATIC_DRIFT_NOTE", "_contract_rounding_class_verdict!"]
+    # a whole identifier (Julia's identifier characters around it), a prefix, a substring
+    patterns = vcat([(name, Regex("(?<![A-Za-z0-9_!])" * replace(name, "!" => "\\!") * "(?![A-Za-z0-9_!])"))
+                     for name in removed],
+                    [("the regime edges' prefix _ROUNDING_EDGE_", r"_ROUNDING_EDGE_"),
+                     ("the old metric keys' prefix rounding_class_", r"rounding_class_")])
+    title = "The removed rounding machinery stays removed"
+    function hits(text::AbstractString, path::AbstractString)
+        found = String[]
+        lines = split(text, '\n')
+        own = occursin("@testset \"" * title, text) ?
+            (s = findfirst(l -> occursin("@testset \"" * title, l), lines);
+             e = findnext(==("end"), lines, s); s:e) : 1:0
+        for (i, line) in enumerate(lines), (name, rx) in patterns
+            i in own && continue
+            occursin(rx, line) && push!(found, "$(path):$(i): $(name)")
+        end
+        return found
+    end
+    root = pkgdir(Octopus)
+    offenders = String[]
+    nfiles = 0
+    for dir in ("src", "test", "validation", "profiling", "examples", "ext"), (d, _, fs) in walkdir(joinpath(root, dir)), f in fs
+        any(e -> endswith(f, e), (".jl", ".md", ".toml", ".sh", ".py", ".txt", ".tsv")) || continue
+        nfiles += 1
+        append!(offenders, hits(read(joinpath(d, f), String), relpath(joinpath(d, f), root)))
+    end
+    @test nfiles > 300
+    @testset let occurrences_of_removed_rounding_machinery = offenders
+        @test isempty(occurrences_of_removed_rounding_machinery)
+    end
+    # the sweep fires: a reintroduced symbol, a regime edge, an old metric key, a comment naming a removed helper;
+    # and it passes what stays (the reader, the declared classes, the agreement, the CUDA split class)
+    @test !isempty(hits("Octopus._cross_backend_rounding(op)", "x.jl"))
+    @test !isempty(hits("const _ROUNDING_EDGE_FACE = 0.1", "x.jl"))
+    @test !isempty(hits("get(r.metrics, :rounding_class_violations, String[])", "x.jl"))
+    @test !isempty(hits("# read through `_tracked_rounding_class`", "x.jl"))
+    @test !isempty(hits("x = _rounding_class(untouched=(:x,))", "x.jl"))
+    @test isempty(hits("_rounding_read(label, el, Float64; turns=3); _declared_class(op); DeclaredClass(...); " *
+                       "_cross_backend_agreement(a, b); _cuda_split_at_point(line; turns, beam, rng); " *
+                       "metrics[:rounding_judged]; _rounding_instances(T); _contract_rounding_verdict!", "x.jl"))
+end
+
 @testset "The documented configuration-status vocabulary is the real one" begin
     # 2026-08-05_b audit, U12-12. The public `configuration_report` docstring
     # listed six statuses in prose and two were wrong: `:library_managed` exists

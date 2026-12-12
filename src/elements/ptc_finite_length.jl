@@ -661,32 +661,6 @@ end
 @inline (op::Union{Corrector,RFCavity,CrabCavity})(x, px, y, py, z, pz) =
     track_particle(op.method, op, x, px, y, py, z, pz)
 
-function _cross_backend_rounding(op::Corrector)
-    iszero(op.L) && return _rounding_class(untouched=(:x, :y, :z, :pz),
-        bitwise=(:px, :py), ulp_bound_float32=0, turns=3, regime="a zero-length corrector", why="one integrated steering addition in each momentum")
-    return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=64, ulp_bound_float32=16,
-        turns=3, regime="a distributed corrector",
-        why="exact square-root drifts composed with distributed steering; fused products can round differently")
-end
-
-function _cross_backend_rounding(op::RFCavity)
-    iszero(op.L) && return _rounding_class(untouched=(:x, :px, :y, :py, :z),
-        ulp=(:pz,), ulp_bound=8, ulp_bound_float32=8, turns=3, regime="a zero-length PTC cavity", why="one sinusoidal momentum kick and its phase products")
-    return _rounding_class(untouched=(:px, :py), ulp=(:x, :y, :z, :pz), ulp_bound=64, ulp_bound_float32=32,
-        turns=3, regime="a distributed PTC cavity",
-        why="distributed sinusoidal kicks, square-root drifts and accumulated local reference phase")
-end
-
-function _cross_backend_rounding(op::CrabCavity)
-    iszero(op.L) && return _rounding_class(untouched=(:x, :y, :z),
-        ulp=(:px, :py, :pz), ulp_bound=16, ulp_bound_float32=8,
-        turns=3, regime="a zero-length PTC crab cavity",
-        why="sin/cos RF dipole kick and its coupled longitudinal products")
-    return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=128, ulp_bound_float32=32,
-        turns=3, regime="a distributed PTC crab cavity",
-        why="distributed coupled RF dipole kicks, square-root drifts and local reference phase")
-end
-
 const _PTC_SPLIT_SCHEMA = (
     L=ParamMeta(type=Real, default=0, unit="m", meaning="nonnegative physical length; the integrated field is uniformly distributed, with a single canonical kick at L=0"),
     nst=ParamMeta(type=Integer, default=1, meaning="positive number of distributed-field integration slices; inactive in the exact L=0 kick limit"),

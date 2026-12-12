@@ -350,19 +350,20 @@ end
     err = try PICPoissonSolver(green_type=:lattice2); nothing catch e; e end
     @test err isa ArgumentError && occursin(":integrated or :standard or :lattice", err.msg)
 end
-@testset "CUDA surveyed cavity matches CPU within its derived rounding class" begin
+@testset "CUDA surveyed cavity matches CPU within the generic rounding rule G, and its dead cavity leaves five coordinates untouched" begin
     # The slip-corrected kick is a new branch reachable from the fused CUDA
     # kernels (AGENTS.md: every branch must compile as device IR), and the
     # backend-consistency validation compiles its cavity BARE, so without
     # this pin the surveyed branch would never build as device code in the
-    # suite. WHAT THE PIN MAY CLAIM IS DERIVED, not observed: from the line's
-    # cross-backend rounding class (`_cross_backend_rounding`,
-    # src/track/Track.jl; fix I of the 2026-10-16 crab-noise neighbour
-    # audit). The RF kick's pz goes through `sin` on each backend's libm and
-    # its z through the kicked velocity, the drift's `x + px/ps0 L` fuses on
-    # the device, and the coupling row `z - 0.2 C pz` of the Linear6D fuses
-    # too, so z and pz are of the ulp class here and the one-pass comparison
-    # is the class's bound, not `===`. This testset was titled "bit for bit"
+    # suite. WHAT THE PIN MAY CLAIM IS DERIVED, not observed: the RF kick's pz
+    # goes through `sin` on each backend's libm and its z through the kicked
+    # velocity, the drift's `x + px/ps0 L` fuses on the device, and the
+    # coupling row `z - 0.2 C pz` of the Linear6D fuses too, so z and pz may
+    # part in the last bits and the one-pass comparison is G, the rounding
+    # policy's generic rule (CPU against CUDA within 32 x max(envT, 1) ulps of
+    # each coordinate's scale, envT measured on the same line; the line's
+    # per-kind class until the rounding simplification batch; fix I of the
+    # 2026-10-16 crab-noise neighbour audit), not `===`. This testset was titled "bit for bit"
     # and pinned the first pass bitwise: true of z alone, by the fixture (one
     # particle starting with every momentum zero, so the fused coupling row
     # is exact), and of pz only until the kick's `sin` parts the backends
@@ -371,9 +372,9 @@ end
     # 16 ulp: a 1-ulp step per kick accumulating as a random walk over 64
     # turns stays within sqrt(64) = 8 ulp, doubled; a wrong slip constant
     # moves z by the shift itself, C (beta/beta0 - 1) ~ 1e-5, which is 1e14
-    # ulp. Both bounds are per-particle ulp distances on the one tracked
-    # particle, whose z and pz are far from zero, so the scale-based bound of
-    # the class (ulps of the coordinate's scale over a beam) coincides with it.
+    # ulp. The 16 is a per-particle ulp distance on the one tracked particle,
+    # whose z and pz are far from zero, so it coincides with ulps of scale;
+    # G judges the 64-turn run too.
     if Octopus._HAS_CUDA && Octopus.CUDA.functional()
         C = 100.0
         m = [1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0;
@@ -381,18 +382,7 @@ end
         specs = (DriftSpec(L=C), Linear6DSpec(matrix=m),
                  ThinRFCavitySpec(2.99792458e6; voltage=1.0e6, e0=2.5e9,
                                   mc2=PMASS_EV))
-        # The class the pin consults, derived from the compiled line: z and pz
-        # of the ulp class (the premise of the bound below is asserted, so a
-        # future kernel that made them bitwise would move this pin to `===`
-        # by failing here first).
-        # Read through THE reader of what a task tracks (`_tracked_rounding_class`,
-        # the compiled, survey-bound line; plan step 6, review lead R1-2). This
-        # one-particle run lies outside every class's measurement point (its
-        # beam is not the point's), so the class is not JUDGED here: its bound
-        # is this test's own derived per-particle tolerance, argued above.
-        line_class = Octopus._tracked_rounding_class(specs)
-        @test line_class.z === :ulp && line_class.pz === :ulp
-        @test line_class.ulp_bound >= 4
+        input() = Phase6DRep([0.0], [0.0], [0.0], [0.0], [1.0e-3], [0.0])
         function zrun(arr, specs)
             t = TrackingTask(specs)
             rep = Phase6DRep(arr([0.0]), arr([0.0]), arr([0.0]), arr([0.0]),
@@ -405,14 +395,18 @@ end
             return first, (Array(rep.z)[1], Array(rep.pz)[1])
         end
         ulps(a, b) = abs(a - b) / eps(max(abs(a), abs(b)))
+        # G on one pass and on the 64-turn run, from the test's own arms (`rounding_g_on_runs`, envT measured on the
+        # same line and turns): the arms' coordinates as 1-particle beams
+        as_rep(t) = Phase6DRep([0.0], [0.0], [0.0], [0.0], [t[1]], [t[2]])
+        g_of(specs, first_or_run, turns) = rounding_g_on_runs(specs, input(), as_rep(first_or_run[1]), as_rep(first_or_run[2]);
+                                                              turns=turns, label="the surveyed cavity's ring")
         first_cpu, run_cpu = zrun(identity, specs)
         first_gpu, run_gpu = zrun(Octopus.CUDA.CuArray, specs)
-        # One pass: within the line's declared class (z and pz are of the ulp
-        # class, so `===` is not a claim the class supports).
-        @testset let first_z_ulp = ulps(first_cpu[1], first_gpu[1]),
-                     first_pz_ulp = ulps(first_cpu[2], first_gpu[2]), bound = line_class.ulp_bound
-            @test first_z_ulp <= bound
-            @test first_pz_ulp <= bound
+        for (turns, pair) in ((1, (first_cpu, first_gpu)), (64, (run_cpu, run_gpu)))
+            g = g_of(specs, pair, turns)
+            @testset let turns = turns, g_summary = g.summary
+                @test g.judged && isempty(g.violations)
+            end
         end
         @testset let z_ulp = ulps(run_cpu[1], run_gpu[1]), pz_ulp = ulps(run_cpu[2], run_gpu[2])
             @test z_ulp <= 16
@@ -423,12 +417,14 @@ end
         # s = 100 m, so the second compiles survey-bound (ds_turn = 70) and its
         # kick is the slip shift alone -- the branch order the fix changed,
         # compiled here as device IR (the fused launch refuses an InvalidIRError)
-        # and held to the LINE's derived class on one pass and to the live
-        # ring's 64-turn bound: the dead cavity writes z once more per turn, by
+        # and held to G on one pass and to the live ring's 64-turn bound: the
+        # dead cavity writes z once more per turn, by
         # an ulp of a shift (70 m x 0.14 x 2e-6 of momentum amplitude, 2e-5)
         # that is a few per cent of z's ulp, so the random walk's 16 stands.
-        # The dead cavity's class and
-        # the line's are read off the task-compiled line, not the bare one.
+        # The dead cavity is read off the task-compiled line, not the bare one:
+        # on the CPU it leaves x, px, y, py and pz bitwise (its slip writes z
+        # alone), a structural claim the rounding files' untouched check makes
+        # on every instance from the exact map.
         specs_off = (DriftSpec(L=30.0),
                      ThinRFCavitySpec(2.99792458e6; voltage=1.0e6, e0=2.5e9, mc2=PMASS_EV),
                      DriftSpec(L=70.0), Linear6DSpec(matrix=m),
@@ -436,16 +432,17 @@ end
         line_off = Octopus._physics_line(Octopus._runtime_entries(TrackingTask(specs_off)))
         cav_off = line_off[end]
         @test cav_off isa Octopus.ThinRFCavity && iszero(cav_off.strength) && cav_off.ds_turn == 70.0
-        cav_off_class = Octopus._tracked_rounding_class(cav_off)
-        @test cav_off_class.z === :ulp && cav_off_class.pz === :untouched && cav_off_class.x === :untouched
-        line_off_class = Octopus._tracked_rounding_class(specs_off)
-        @test line_off_class.z === :ulp && line_off_class.pz === :ulp
+        let spread = Octopus._contract_default_initial_rep(400, Float64), dead = Octopus._rounding_host(spread)
+            track!(dead, (cav_off,), 1; policy=CPUThreadsExecutionPolicy())
+            @test all(isequal(coordinate_arrays(dead)[k], coordinate_arrays(spread)[k]) for k in (1, 2, 3, 4, 6))
+            @test coordinate_arrays(dead)[5] != coordinate_arrays(spread)[5]           # the slip moves z
+        end
         first_cpu_off, run_cpu_off = zrun(identity, specs_off)
         first_gpu_off, run_gpu_off = zrun(Octopus.CUDA.CuArray, specs_off)
-        @testset let first_z_ulp = ulps(first_cpu_off[1], first_gpu_off[1]),
-                     first_pz_ulp = ulps(first_cpu_off[2], first_gpu_off[2]), bound = line_off_class.ulp_bound
-            @test first_z_ulp <= bound
-            @test first_pz_ulp <= bound
+        let g = g_of(specs_off, (first_cpu_off, first_gpu_off), 1)
+            @testset let g_summary = g.summary
+                @test g.judged && isempty(g.violations)
+            end
         end
         @testset let z_ulp = ulps(run_cpu_off[1], run_gpu_off[1]), pz_ulp = ulps(run_cpu_off[2], run_gpu_off[2])
             @test z_ulp <= 16
@@ -455,7 +452,7 @@ end
         @test_broken false      # visible in the summary, unlike a silent skip
     end
 end
-@testset "CUDA tracks a wrapped strong beam elementwise and matches CPU within its declared rounding class" begin
+@testset "CUDA tracks a wrapped strong beam elementwise and matches CPU within the generic rounding rule G" begin
     # Fix M, 2026-10-18, the todo row "Misaligned strong beam on CUDA is a
     # `KernelError`" (found 2026-10-12 in the turn-modulation review). A strong
     # beam is lifted out of the fused CUDA launch by `_requires_cuda_elementwise`
@@ -471,18 +468,17 @@ end
     # lifted frame or turn-modulation wrapper launches the whole wrapper with
     # the beams inside it as isbits device views
     # (`_track_cuda_wrapped_strong_beam!`, src/track/strong_beam_track.jl).
-    # WHAT THE PIN MAY CLAIM IS DERIVED, not observed: each shape's
-    # cross-backend rounding class (`_cross_backend_rounding`, src/track/Track.jl)
-    # is the bound its CPU/CUDA comparison is held to, exactly as the per-kind
-    # arm of validation/tracking_backend_consistency.jl and part (d) of
-    # "Cross-backend rounding classes declared per kind and checked by
-    # measurement" hold theirs. The elliptic beam between drifts over three
-    # turns exceeds the LINE rule's bound on the flat line too (3007 ulps of
-    # px's scale against 2048, bitwise identical to the sub-line's CUDA result
-    # on the pre-existing path), the kick's gradient amplifying the libm and
-    # FMA differences turn over turn, so the kept-whole sub-line pin uses the
-    # round beam (class 8, measured 2-3) and the elliptic beam rides the
-    # misaligned shapes, which hold (66-630 ulps); see the fix M report.
+    # WHAT THE PIN MAY CLAIM IS DERIVED, not observed: each shape's CPU/CUDA
+    # comparison is held to G, the rounding policy's generic rule, on its own
+    # runs (`rounding_g_on_runs`, the element contract's one implementation:
+    # CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's
+    # scale, envT measured on the same line, turns and draws), as the
+    # backend-consistency script holds every instance of the rounding set
+    # (until the rounding simplification batch, each shape's per-kind class).
+    # Every shape is JUDGED: since one w(z) serves both backends (the batch's
+    # unit U3) no strong beam declares a CPU-CUDA bound, so no shape is a line
+    # holding a member so declared (which G would name NOT JUDGED, the owner's
+    # answer 15 of 2026-12-11), the elliptic beam between drifts included.
     eye = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
     # The thin kind's own wrapped route (its public constructor was removed in the API cleanup:
     # the internal builder), the Gaussian in its self-contained form.
@@ -559,31 +555,19 @@ end
                    Octopus._cross_backend_strong_beam_line(:round_between_drifts), Octopus.CompositeLine),
                   ("misaligned sub-line, elliptic beam between drifts",
                    Octopus._cross_backend_strong_beam_line(:elliptic_between_drifts), Octopus.MisalignedElement))
-        println("wrapped strong beams on CUDA, 400 particles, 3 turns, CPU against CUDA (measured B or ulps of scale / declared):")
+        println("wrapped strong beams on CUDA, 400 particles, 3 turns, CPU against CUDA (G on the test's runs):")
         for (label, spec, W) in shapes
             elem = compile_runtime(spec)
-            # The class of the line the task tracks, judged by the one rule
-            # (`_tracked_rounding_class`, `_cross_backend_judgement`; plan step
-            # 6, review leads R1-1, R1-2, R1-8): the beam is the point's at a
-            # measured count (`_CROSS_BACKEND_SUITE_PARTICLES` = 400 particles of
-            # `_contract_default_initial_rep`; lead S1-5) and 3 turns is at or
-            # below every class's point, so each shape must come back JUDGED.
-            class = Octopus._tracked_rounding_class((spec,))
             dev1 = devrep()
             track!(dev1, (elem,), 1; policy=CUDAExecutionPolicy())
             CU.synchronize()
             host, _ = tracked(spec, CPUThreadsExecutionPolicy(), 3)
             dev, audit = tracked(spec, CUDAExecutionPolicy(), 3)
-            agreement = Octopus._cross_backend_agreement(host, dev)
-            println("    ", rpad(label, 52), Octopus._cross_backend_summary(class, agreement))
+            g = rounding_g_on_runs((spec,), hostrep(), host, dev; turns=3, rng=point_rng, label=label)
+            println("    ", rpad(label, 52), g.judged ? g.summary : g.note)
             launches = filter(r -> r.consumer === :cuda_weak_strong_launch, execution_receipts(audit))
-            @testset let case = label, judgement = Octopus._cross_backend_judgement(class, agreement; turns=3,
-                                                                                     beam=hostrep(), rng=point_rng, label=label),
-                         violations = judgement.violations
-                # The two sub-lines (drifts around a beam) are lines of several rounding members, judged since
-                # fix unit FXB because the regime table measures them as rows: they are built there
-                # (`_cross_backend_strong_beam_line`), so the line judged here is the line measured.
-                @test judgement.judged
+            @testset let case = label, note = g.note, violations = g.violations
+                @test g.judged
                 @test elem isa W
                 @test Octopus._requires_cuda_elementwise(elem) && Octopus._requires_cuda_elementwise(elem, ctx0)
                 @test all(all(isfinite, a) for a in coords(dev1))
@@ -637,7 +621,7 @@ end
         # beam reads ulp-class coordinates, so rtol = 1e-12 (measured 1.3e-16
         # and 1.2e-14). The first beam sees the translated, untouched bunch, so
         # its number is the lone misaligned beam's to the bit.
-        two = Octopus._cross_backend_strong_beam_line(:two_beams)   # the regime table's measured row (fix unit FXB)
+        two = Octopus._cross_backend_strong_beam_line(:two_beams)   # a row of the rounding instance set
         elem2 = compile_runtime(two)
         rep2 = devrep()
         at_point_rng!()
@@ -661,14 +645,14 @@ end
         for k in 1:2
             @test isapprox(beams2[k].last_luminosity, cpu_beams[k].last_luminosity; rtol=1.0e-12)
         end
-        @testset let judgement = Octopus._cross_backend_judgement(
-                         Octopus._tracked_rounding_class(elem2),
-                         Octopus._cross_backend_agreement(hrep2, rep2); turns=1, beam=hostrep(),
-                         rng=point_rng, label="two beams, one misaligned sub-line")
-            # two beams and a drift in one sub-line: a line of several rounding members, judged because the regime
-            # table measures it as a row (fix unit FXB)
-            @test judgement.judged
-            @test isempty(judgement.violations)
+        # G on these runs (the task's fused CPU route and the bare CUDA launch, one turn): judged, since one w(z)
+        # serves both backends (the batch's unit U3; until then the two elliptic beams were members whose declared
+        # algorithm class bounded CPU against CUDA in Float64, and G named the line NOT JUDGED)
+        g2 = rounding_g_on_runs((two,), hostrep(), hrep2, rep2; turns=1, rng=point_rng, label="two beams, one misaligned sub-line")
+        println("    two beams, one misaligned sub-line: ", g2.judged ? g2.summary : g2.note)
+        @testset let note = g2.note, violations = g2.violations
+            @test g2.judged
+            @test isempty(g2.violations)
         end
         # (e) The sibling the single-element entry closes: a bare beam NOT in a
         # tuple through the keyword `track!` (the context-taking policy method)
@@ -1648,12 +1632,12 @@ end
     # operations, refused until plan step 8 ("35.242 KiB exceeds the 31.996 KiB limit" in Float32, 66.242 in
     # Float64), launches under `segments = :auto` in 2 segments (Float32) and 3 (Float64), every segment
     # within the limit, the turn advanced, and its coordinates held against the CPU's (the large-line host
-    # plan) to a bound stated here, not a row of the regime table (the coordinator's decision of 2026-12-08:
+    # plan) to a bound stated here, not a row of the then regime table (the coordinator's decision of 2026-12-08:
     # a row cost every reader of the table, the gate's CUDA arm and the class testset minutes for one
     # fixture; the owner's direction: a fixture's few-ulp agreement is a stated tolerance). The bound is the
     # x4 rule on the measurement of 2026-12-08 (tree 7def736 + unit SG's phase 2, NVIDIA RTX 4500 Ada; the
-    # fixture as below, CPU threads against CUDA `:auto`, every turn count 1 to 3, the counts of
-    # `_cross_backend_measured_particles()`, the point's beam and RNG; script and log unit SG's
+    # fixture as below, CPU threads against CUDA `:auto`, every turn count 1 to 3, the counts the per-kind
+    # classes were measured at then (400, 1024, 2000, 10000), the point's beam and RNG; script and log unit SG's
     # /tmp/claude-octopus-plan8/SG/p2/d14_measure.jl and .log): the worst coordinate 175 ulps of its scale in
     # Float64 (px, 3 turns, 10000 particles) and 48.5 in Float32 (x, 2 turns, 10000), so 1024 and 256. This
     # check runs inside that point: one turn, the suite's count, the point's RNG.

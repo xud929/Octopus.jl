@@ -69,20 +69,6 @@ end
 # angle measured (the census, unit U0), so it declares nothing of its own.
 _declared_class(elem::RefTilted) = _declared_class(elem.inner)
 
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
-# the roll writes the four transverse coordinates around the enclosed element.
-function _cross_backend_rounding(elem::RefTilted)
-    # the inner class read inside this frame (a line inside it is keyed with it, `_LINE_FRAME`; fix unit FXE)
-    inner = _in_line_frame(() -> _cross_backend_rounding(elem.inner), (RefTilted, elem.c, elem.s))
-    # No range: the kernel holds the roll as `c = cos psi`, `s = sin psi`, and
-    # every angle is one point of that circle; measured at 0.01, 0.05, 0.5,
-    # 1.2, pi/2, 3.0 and -2.0 rad (the review's lead R1-5 found the old "up to
-    # 0.05 rad" unguarded and the measurement flat; plan step 6, unit FX1).
-    return _rounding_written_over(inner, (:x, :px, :y, :py), 64, inner.why *
-        "; the design roll `c x + s y`, `c y - s x` in and out fuses on the device (39% of 1e5 particles part in each transverse coordinate at a 10 mrad roll; at most 9 ulps of scale over 3 turns on 10000 particles around a marker, at any angle measured); the roll does not write z and pz, which keep the inner's class only where it leaves them untouched (the line rule)";
-        turns=3, regime="a design roll (ref_tilt) of any angle", ulp_bound_float32=32)
-end
-
 """
 Rotate the transverse coordinates and momenta by `-psi`, given `c = cos psi` and
 `s = sin psi`. Pass `-s` to rotate by `+psi`.

@@ -3,7 +3,8 @@
 # whose parameters are rounded through Float32, the untouched check, the declared classes) and the declarations'
 # tripwires in Float32. A worker of its own beside rounding_float64.jl, which holds the reader's own red witnesses.
 # CUDA active: the CUDA arm runs on every row but the `:cpu` ones; on a host with no GPU (CI) the CPU halves run and the
-# CUDA halves skip loudly. Built by the batch's unit U1a.
+# CUDA halves skip loudly. Built by the batch's unit U1a; unit U1b moved unit U2's no-route tripwire and widening
+# testset in here (their Float32 halves; the Float64 halves are in rounding_float64.jl).
 
 @testset "The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)" begin
     rounding_suite_judge(Float32)
@@ -11,4 +12,12 @@ end
 
 @testset "The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)" begin
     rounding_suite_declarations(Float32)
+end
+
+@testset "The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
+    rounding_suite_widening(Float32)
+end
+
+@testset "Every Float32 instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
+    rounding_suite_routes(Float32)
 end

@@ -56,11 +56,6 @@ Marker(method::AbstractTrackingMethod=Symplectic6DMap()) = Marker{typeof(method)
 # of a marker compiles to the marker (`_misalignment_wrap`).
 _tracks_as_identity(::Marker) = true
 
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
-_cross_backend_rounding(::Marker) = _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0,
-    turns=3, regime="a marker: the identity",
-    why="the identity: nothing is written")
-
 # `T<:Number` rather than `T<:AbstractFloat`: a dual number is `<:Real` and a
 # truncated power series is `<:Number`, so the tighter bound refuses a parameter
 # derivative outright. Float64 still satisfies it, so nothing else changes.
@@ -102,34 +97,6 @@ end
 
 @inline (elem::ThinMultipole)(x, px, y, py, z, pz) =
     track_particle(elem.method, elem, x, px, y, py, z, pz)
-
-"""
-    _thin_kick_rounds_alike(knl, ksl) -> Bool
-
-Whether `_lattice_kick` at unit length in a straight frame is exact under any
-FMA fusion the device may choose: only dipole and quadrupole content (indices
-1 and 2), normal OR skew at each order but not both. Then every product in the
-recurrence meets an exact zero or a factor of one (`(tr x - ti y)/1` with
-`ti = 0`, `kn tr - ks ti` with one of the two zero, `L g ar` with
-`L = g = 1`), and `px - ar`, `px + hkick` are single operations, so CPU and
-CUDA agree bitwise. Measured on 1e5 particles (fix I, 2026-10-17): 0 part for a
-thin quadrupole, a thin dipole and the kickers; 27 for a thin sextupole, 11401
-for a quadrupole with both `k1l` and `k1sl`.
-"""
-_thin_kick_rounds_alike(knl::NTuple{N,T}, ksl::NTuple{N,T}) where {N,T} =
-    all(i -> i <= 2 ? !(!iszero(knl[i]) && !iszero(ksl[i])) : (iszero(knl[i]) && iszero(ksl[i])), 1:N)
-
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
-# the content decides.
-function _cross_backend_rounding(op::ThinMultipole)
-    _thin_kick_rounds_alike(op.knl, op.ksl) && return _rounding_class(
-        untouched=(:x, :y, :z, :pz), bitwise=(:px, :py), ulp_bound_float32=0,
-        turns=3, regime="thin dipole or quadrupole content, normal or skew at each order, and steering",
-        why="a thin dipole or quadrupole kick (normal or skew, not both at one order) plus a steering kick is exact under any fusion: every product in the kick recurrence meets an exact zero or a factor of one, and `px - knl x`, `px + hkick` are single operations (bitwise on 1e5 particles)")
-    return _rounding_class(untouched=(:x, :y, :z, :pz), ulp=(:px, :py), ulp_bound=16, ulp_bound_float32=16,
-        turns=3, regime="thin content from the sextupole order up, or normal and skew at one order",
-        why="the kick recurrence `(tr x - ti y)/n` from the sextupole order up, and `kn tr - ks ti` with both strengths set, fuse on the device where the host rounds twice (27 and 11401 of 1e5 particles part in px for a thin sextupole and a normal-plus-skew quadrupole; 3 ulps of scale over 3 turns on 10000 particles, 1 on 400, so 16 since plan step 6 moved the point's beam to 10000); x, y, z, pz are never written")
-end
 
 """
     _THIN_RUNTIME_KEYS

@@ -2304,6 +2304,14 @@ end
     off_beam = judge(small; b=Octopus._contract_default_initial_rep(1000, Float64))
     @test !off_beam.judged && occursin("outside the measurement point's beam", off_beam.note)
     @test Octopus._cuda_split_at_point(mixed; turns=1, beam=beam, rng=rng).at_point
+    # the split's own beam check (the rounding simplification batch, unit U1b: until then it read the per-kind rounding
+    # classes' point-beam check, removed with them): exactly `_CUDA_SPLIT_PARTICLES` particles, each bitwise the point
+    # beam's, in a measured precision; a prefix, a nudged beam or another type lies off the point
+    @test Octopus._cuda_split_point_beam_holds(beam) && Octopus._cuda_split_point_beam_holds(Octopus._cuda_split_point_beam(Float32))
+    @test !Octopus._cuda_split_point_beam_holds(Octopus._contract_default_initial_rep(Octopus._CUDA_SPLIT_PARTICLES - 1, Float64))
+    @test !Octopus._cuda_split_point_beam_holds(nudged(a -> a .+ 8 .* eps.(a)))
+    @test !Octopus._cuda_split_point_beam_holds(Phase6DRep((Float16.(a) for a in coordinate_arrays(beam))...))
+    @test !Octopus._cuda_split_at_point(mixed; turns=1, beam=Octopus._contract_default_initial_rep(2000, Float64), rng=rng).at_point
 end
 if _lane_gate("Physics contracts")
 @testset "Physics contracts" begin

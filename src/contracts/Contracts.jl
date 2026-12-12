@@ -72,39 +72,35 @@ fields), and `metrics[:bitwise]` records whether the two runs agreed to the
 bit, which the suite pins for the CPU/CPU case (measured 0.0 on the
 2026-10-18 audit's re-run; F-50).
 
-Across two DIFFERENT backends the contract also judges the declared
-cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl) of
-the line it TRACKED -- the compiled, survey-bound line of the task it ran,
-whatever form `line` takes (a spec, a tuple, a `BeamLine` with its line-level
-placement, a `Lattice`; `_tracked_rounding_class`) -- by the one rule every
-reader of a class calls (`_cross_backend_judgement`): the class is judged AT
-OR BELOW its measurement point, that is when `turns <= class.turns`, the beam
-tracked from is the point's beam at a count the classes were measured at (the
-default beam, `initial_rep = nothing`, with `n_particles` one of
-`_cross_backend_measured_particles()` -- the default 1024 is one -- or an
-`initial_rep` equal to the first particles of that count, in Float64 or in
-Float32, `_CROSS_BACKEND_POINT_PARTICLES`; a Float32 line is judged against
-its class's own Float32 bound, `_cross_backend_bound`), `seed` and
-`rng_method` are the defaults (the point's RNG state,
-`_cross_backend_point_rng`) and the instance lies inside a measured regime. Then a coordinate declared bitwise must agree to the bit and a
-ulp-class one within the declared bound in ulps of its scale
-(`_cross_backend_violations`), and a violation fails the contract by name
-beside the `atol`/`rtol` verdict (plan step 6; owner decision 2026-10-24,
-option 1a). Above the point -- more turns, another particle count, another seed, another
-beam -- or outside every measured regime the class is NOT JUDGED, which is
-never a pass OF THE CLASS: `metrics[:rounding_class_judged]` is `false`, the
-measurement is recorded as a diagnostic (`:rounding_class_diagnostic`) and the
-message says NOT JUDGED and, with `:rounding_class_note`, which side of the
-point the run stood on. A NOT JUDGED class does not change `status` or
-`passed`: they are then the `atol`/`rtol` verdict alone, as they were before
-the classes were judged (a run at 4 turns lies legitimately outside a 3-turn
-class, and its tolerance verdict is not withheld for that). So a caller that
-stands for the rounding class reads `metrics[:rounding_class_judged]` where it
-tracks at the point, and a caller that reads only the status checks the stated
-tolerance only (plan step 6, the review's lead S1-1). The metrics name the
-class's `turns`, `regime`, `measured` and the per-coordinate summary. The measured instances of every regime are
-`_cross_backend_regime_instances()`, which `validation/tracking_backend_consistency.jl`
-runs through this contract one by one at each class's turns.
+Across two DIFFERENT backends (a CPU arm and a CUDA arm) the contract also
+judges G, the rounding policy's generic rule
+(docs/design/rounding_simplification.md, section 1, item 2;
+`_contract_rounding_verdict!`), on its own runs of the line it TRACKED (the
+compiled, survey-bound line of the task it ran, whatever form `line` takes: a
+spec, a tuple, a `BeamLine` with its line-level placement, a `Lattice`): per
+coordinate the CPU-CUDA difference within `_ROUNDING_G x max(envT, 1)` ulps of
+the coordinate's scale in the beam's precision (Float64 or Float32), the scale
+the larger of the input's and the last turn's largest |c|, envT measured by the
+contract (eight CPU runs from inputs moved one ulp, only where a difference
+exceeds 32), on whatever beam, turns and RNG state the caller gives: no
+measurement point. It never runs the 256-bit exact check (X) or the untouched
+check, which need a 256-bit build of the line (the suite's rounding files run
+them on the instance set, `_rounding_instances`; the owner's answer 3 of
+2026-12-11). A violation fails the contract by name beside the `atol`/`rtol`
+verdict. A line of one op whose declared class (`DeclaredClass`) bounds CPU
+against CUDA in that precision holds the coordinates it bounds to that bound at
+or below its turns; a line holding a member of such a class, more turns than a
+declared op's, one backend twice, another precision, or no particle finite on
+both arms is NOT JUDGED, named (with the member and its `docs/todo.md` rows),
+which is never a pass of G: `metrics[:rounding_judged]` is `false`, the
+differences are recorded as `:rounding_diagnostic`, and `status` and `passed`
+are the `atol`/`rtol` verdict alone (plan step 6's review lead S1-1). So a
+caller that stands for the rounding rule reads `metrics[:rounding_judged]`,
+and a caller that reads only the status checks the stated tolerance only. The
+metrics: `:rounding_judged`, `:rounding_turns`, `:rounding_summary`,
+`:rounding_note`, and `:rounding_violations` or `:rounding_diagnostic`.
+`validation/tracking_backend_consistency.jl` runs every instance of
+`_rounding_instances` but the `:cpu` rows through this contract.
 """
 Base.@kwdef struct ElementTrackingBackendConsistencyContract <: AbstractBackendConsistencyContract
     line
@@ -1918,104 +1914,78 @@ function validate(contract::ElementTrackingBackendConsistencyContract; kwargs...
     message = ok ?
         "Tracking backends agree within tolerance." :
         "Tracking backends disagree beyond tolerance."
-    class_ok, class_note = _contract_rounding_class_verdict!(metrics, contract, task_a, base, rep_a, rep_b)
-    message *= class_note
-    return ContractResult(ok && class_ok, message; residual=metrics[:max_abs_error], metrics=metrics)
+    rounding_ok, rounding_note = _contract_rounding_verdict!(metrics, contract, task_a, base, rep_a, rep_b)
+    message *= rounding_note
+    return ContractResult(ok && rounding_ok, message; residual=metrics[:max_abs_error], metrics=metrics)
 end
 
 """
-    _contract_rounding_class_verdict!(metrics, contract, task, base, rep_a, rep_b) -> (ok, note)
+    _contract_rounding_verdict!(metrics, contract, task, base, rep_a, rep_b) -> (ok, note)
 
-The element backend-consistency contract's judgement of the declared
-cross-backend rounding class (`CrossBackendRounding`) of the line `task`
-TRACKED (`_tracked_rounding_class`: the compiled, survey-bound line, whatever
-form `contract.line` took), by the one rule every reader calls
-(`_cross_backend_judgement`): across two different backends, at or below the
-class's point (`contract.turns <= class.turns`, `base` the point's beam at a
-measured count, the class measured) the violations decide `ok`; above it, or
-across one backend, the class is not judged and `ok` is `true` -- NOT JUDGED is
-never a pass of the class (`:rounding_class_judged` is `false`, the note says
-NOT JUDGED) and leaves the contract's status to its `atol`/`rtol` verdict (the
-review's lead S1-1) -- the measurement is recorded as a diagnostic and `note`
-says why. Records `:rounding_class_judged`,
-`:rounding_class_turns`, `:rounding_class_regime`, `:rounding_class_measured`,
-`:rounding_class_summary`, `:rounding_class_note` and
-`:rounding_class_violations` (or `:rounding_class_diagnostic`).
+The element backend-consistency contract's rounding judgement: G, the generic rule, on the
+contract's own runs (`_rounding_g`: per coordinate the CPU-CUDA difference within
+`_ROUNDING_G x max(envT, 1)` ulps of the coordinate's scale, the larger of the input's and the
+last turn's, envT measured here from eight CPU runs of the same line, turns and RNG state from
+inputs moved one ulp, only where a difference exceeds 32; a declared op held to its declared
+CPU-CUDA bound, a line holding a member so declared NOT JUDGED, named), and never X or the
+untouched check (a caller's line needs no 256-bit build: the owner's answer 3 of 2026-12-11).
+Not judged either where both arms run on one backend.
+
+NOT JUDGED is never a pass of G and leaves the contract's status to its `atol`/`rtol` verdict
+(plan step 6's review lead S1-1): a caller that stands for the rounding rule reads
+`metrics[:rounding_judged]`. Every call records `:rounding_judged` (Bool), `:rounding_turns`
+(the turns judged, the contract's), `:rounding_summary` (per coordinate the difference, envT
+where it ran, and the bound), `:rounding_note`, and `:rounding_violations` (when judged) or
+`:rounding_diagnostic` (when not: the differences G would have read, each a sentence). They
+replaced the per-kind classes' metrics (the old prefix is named in test/suite/core.jl's removal
+tripwire) with no alias (the owner's answer 10 of 2026-12-11).
 """
-function _contract_rounding_class_verdict!(metrics, contract, task, base, rep_a, rep_b)
-    metrics[:rounding_class_judged] = false
-    contract.backend_a === contract.backend_b && return true, ""
-    class = _tracked_rounding_class(task)
-    agreement = _cross_backend_agreement(rep_a, rep_b)
-    judgement = _cross_backend_judgement(class, agreement; turns=contract.turns, beam=base,
-                                         rng=(seed=contract.seed, method=contract.rng_method), label="the line")
-    metrics[:rounding_class_turns] = class.turns
-    metrics[:rounding_class_regime] = class.regime
-    metrics[:rounding_class_measured] = class.measured
-    metrics[:rounding_class_summary] = _cross_backend_summary(class, agreement)
-    metrics[:rounding_class_note] = judgement.note
-    if !judgement.judged
-        metrics[:rounding_class_diagnostic] = judgement.violations
-        return true, " The declared cross-backend rounding class is " * judgement.note * "."
+function _contract_rounding_verdict!(metrics, contract, task, base, rep_a, rep_b)
+    metrics[:rounding_turns] = contract.turns
+    g = if contract.backend_a === contract.backend_b
+        (judged=false, violations=String[], diagnostic=String[], summary="not compared",
+         note="NOT JUDGED: both arms ran on $(nameof(contract.backend_a)); G compares a CPU arm against a CUDA arm")
+    else
+        cpu_is_a = contract.backend_a === CPUThreadsBackend
+        cached = task.runtime_entries_cache[]
+        ops = _element_boundary_plan(_physics_line(cached === nothing ? _runtime_entries(task) : cached[1]))
+        member(rep) = begin
+            old_seed, old_method = global_rng_seed(), global_rng_method()
+            try
+                set_global_rng!(seed=contract.seed, method=contract.rng_method)
+                execute!(TrackingTask(contract.line; policy=_contract_policy(CPUThreadsBackend)), rep; turns=contract.turns)
+            finally
+                set_global_rng!(seed=old_seed, method=old_method)
+            end
+            rep
+        end
+        _rounding_g(ops, base, cpu_is_a ? rep_a : rep_b, cpu_is_a ? rep_b : rep_a, member; turns=contract.turns)
     end
-    metrics[:rounding_class_judged] = true
-    metrics[:rounding_class_violations] = judgement.violations
-    isempty(judgement.violations) &&
-        return true, " Within the declared cross-backend rounding class at or below its point ($(class.turns) turn(s))."
-    return false, " The declared cross-backend rounding class is violated at or below its point " *
-                  "($(class.turns) turn(s)): " * join(judgement.violations, "; ")
+    metrics[:rounding_judged] = g.judged
+    metrics[:rounding_note] = g.note
+    metrics[:rounding_summary] = g.summary
+    if !g.judged
+        metrics[:rounding_diagnostic] = g.diagnostic
+        return true, contract.backend_a === contract.backend_b ? "" : " G " * g.note * "."
+    end
+    metrics[:rounding_violations] = g.violations
+    isempty(g.violations) && return true, " Within the generic rounding rule G (CPU against CUDA within $(_ROUNDING_G) x " *
+                                          "max(envT, 1) ulps of each coordinate's scale)."
+    return false, " The generic rounding rule G is violated: " * join(g.violations, "; ")
 end
-
-"""
-    _tracked_rounding_class(task_or_element) -> CrossBackendRounding
-
-THE reader of the cross-backend rounding class of what is TRACKED (plan step
-6, the review's leads R1-1 and R1-2), called by the suite's class testset,
-`validation/tracking_backend_consistency.jl` and
-`ElementTrackingBackendConsistencyContract` alike: for a `TrackingTask`, the
-class of its compiled, survey-bound physics line (`_runtime_entries`, read
-from the task's cache when it has tracked, so the class is that of the very
-entries it ran: the line-level placement of a `BeamLine` kept, a lone cavity's
-survey bound); for any line form `TrackingTask` accepts (a spec, a tuple, a
-`BeamLine`, a `Lattice`), the class of the task it builds; for a runtime op,
-which a task cannot be handed and `track!` tracks bare, the op's own class.
-"""
-function _tracked_rounding_class(line)
-    # (no `::TrackingTask` signature: this file is included before src/tasks/)
-    line isa AbstractTrackOp && return _cross_backend_rounding(line)
-    task = line isa TrackingTask ? line : TrackingTask(line)
-    cached = task.runtime_entries_cache[]
-    entries = cached === nothing ? _runtime_entries(task) : cached[1]
-    return _cross_backend_rounding(_physics_line(entries))
-end
-
-"""
-    _cross_backend_measured_turns(element, class) -> UnitRange{Int}
-
-The turn counts a class is MEASURED at: every count from the tracking
-protocol's first (1; 2 for a task-managed kind, `_cross_backend_track!`) up to
-the class's `turns`. A class is judged at or below its point
-(`_cross_backend_judgement`), and the difference in ulps of a coordinate's
-scale is not monotone in the turns -- the scale itself moves with the phase
-advance: a bend turning just under 1.56 rad per turn measured px 152.5 ulps of
-its scale at 2 turns against 64 and within it at 3 (plan step 6, FX1) -- so
-the measurement behind a bound covers every turn count it is judged at.
-"""
-_cross_backend_measured_turns(element, class) =
-    ((element isa ElementSpec && _requires_tracking_task(typeof(element))) ? 2 : 1):class.turns
 
 """
     _cross_backend_track!(rep, element, policy, turns) -> rep
 
-The one tracking protocol of a cross-backend class measurement (the suite's
-class testset and the backend-consistency script's per-kind arm): a runtime op
-through `track!`; a task-managed kind (a phase-space reset) in a task, one
-turn, every coordinate changed, then `turns - 1` more, after which it must
-have restored its captured state (a reset alone would measure an identity;
-the protocol needs `turns >= 2`, refused by name otherwise, so a class is
-never measured at a turn count it does not state -- the review's lead R1-9);
-anything else through a `TrackingTask` for exactly `turns` turns. The caller
-sets the RNG state before each backend.
+The one tracking protocol of a single run of an instance (the rounding reader's
+task-managed kinds and its reference's verification, `_rounding_read`, and the
+backend-consistency script): a runtime op through `track!`; a task-managed kind
+(a phase-space reset) in a task, one turn, every coordinate changed, then
+`turns - 1` more, after which it must have restored its captured state (a reset
+alone would measure an identity; the protocol needs `turns >= 2`, refused by
+name otherwise -- plan step 6's review lead R1-9); anything else through a
+`TrackingTask` for exactly `turns` turns. The caller sets the RNG state before
+each backend.
 """
 function _cross_backend_track!(rep, element, policy, turns::Integer)
     if element isa AbstractTrackOp
@@ -2042,12 +2012,12 @@ end
 """
     _cross_backend_runtime_rows(P, survey) -> NTuple{4,Tuple{String,AbstractTrackOp}}
 
-The regime table's four runtime rows (the bare RF cavity kernels, thin and
-thick, reachable through `track!` on a compiled op, and the same cavities
-surveyed by `survey` metres), `(label, op)` in the table's order, each the
-`compile_runtime` of its spec mapped by `P` (the table's
-`_cross_backend_in_precision(., T)`). The one builder of these rows: the
-table calls it in `T`, and their 256-bit reference
+The instance set's four runtime rows (`_rounding_instances`: the bare RF
+cavity kernels, thin and thick, reachable through `track!` on a compiled op,
+and the same cavities surveyed by `survey` metres), `(label, op)` in the set's
+order, each the `compile_runtime` of its spec mapped by `P` (the set's
+`_cross_backend_in_precision(., T)`). The one builder of these rows: the set
+calls it in `T`, and their 256-bit reference
 (`_cross_backend_runtime_reference`) calls it with the widening through `T`.
 """
 function _cross_backend_runtime_rows(P, survey)
@@ -2073,518 +2043,19 @@ function _cross_backend_runtime_reference(label::AbstractString, ::Type{T}) wher
     for (l, op) in _cross_backend_runtime_rows(P, Float64(T(100.0)))
         l == label && return op
     end
-    throw(ArgumentError("_cross_backend_runtime_reference: $(repr(label)) is no runtime row of the regime table"))
-end
-
-"""
-    _cross_backend_regime_instances(T=Float64) -> Vector{NamedTuple{(:label, :element, :edge, :line_bound)}}
-
-THE table of measured instances beyond the registry examples, one source for
-the suite's class testset, `validation/tracking_backend_consistency.jl` and
-`ElementTrackingBackendConsistencyContract` (plan step 6; owner decision
-2026-10-24, option 1a). Each row is a `label` and an `element`: a spec (or a
-`BeamLine`) tracked through a `TrackingTask`, or a runtime op tracked by
-`track!` where no spec reaches the regime (a surveyed cavity at zero voltage:
-a task binds a lone cavity's survey to its own length). Every row is measured
-CPU against CUDA at its class's `turns` (`CrossBackendRounding`) against its
-declaration. Together with the registry examples the rows reach every
-`regime` a `_cross_backend_rounding` method can return: the suite reads the
-regimes from the source through the parser and fails on one no row reaches.
-The rows that carry a REGIME GUARD's instance (2026-10-18 audit F-162, F-118,
-the radiation element's coupled dispersive class) are the measurement behind
-that guard's bound. A guard that reads a range (plan step 6, unit FX1; the
-review's leads R1-3, R1-4, R1-5) has its limit in a `_ROUNDING_EDGE_*`
-constant beside its method, and the table carries two rows built from it,
-tagged `edge = (name, :inside)` (the range the limit closes, at the limit, or
-just under it for a strict edge) and `edge = (name, :outside)` (just past it:
-the next range, or the UNMEASURED class beyond the last); the suite derives
-the constants through the parser and requires both rows for each, on two
-different regimes. Every other row has `edge = nothing`. Only an outside row
-may carry an UNMEASURED class (`_cross_backend_may_be_unmeasured`). A row
-that measures a LINE of several rounding members carries `line_bound =
-(Float64, Float32)`, its own measurement times four, which the line rule
-reads for that line (`_measured_lines`; fix unit FXB, the review's lead R1-1);
-`line_bound = :not_measured` keeps a line no measurement covers as a row that
-must read NOT JUDGED; every other row has `line_bound = nothing`.
-
-`T`, a precision of the measurement point (`_CROSS_BACKEND_POINT_PRECISIONS`;
-the owner's answer of 2026-12-07 to plan step 6's question 9), builds every
-row in that type: a spec through `_cross_backend_in_precision` (a line with
-its members), a runtime row from its spec in `T`, a turn table in `T`. The
-Float64 table is the rows as written, untouched; the Float32 table is the same
-rows, label for label, so every regime measured in Float64 is measured in
-Float32 by the same instance.
-"""
-function _cross_backend_regime_instances(::Type{T}=Float64) where {T<:AbstractFloat}
-    T in _CROSS_BACKEND_POINT_PRECISIONS || throw(ArgumentError(
-        "_cross_backend_regime_instances: $(T) is no precision of the measurement point " *
-        "($(join(_CROSS_BACKEND_POINT_PRECISIONS, ", ")))"))
-    P(spec) = _cross_backend_in_precision(spec, T)
-    # An inside edge row's value as T holds it: the largest T at or below the edge (in Float64 the edge
-    # itself), so a Float32 row rounded above its edge does not leave the range it stands for.
-    edge_in(e) = (t = T(e); Float64(t) > e ? Float64(prevfloat(t)) : e)
-    # The defocusing gradient of an order-2 drift-kick sector body (angle 0.3, nst 4) whose on-axis particle's largest
-    # |px| or |h x| over the class's three turns is `target` (`_dk_design_departure`, the survival edge's quantity;
-    # plan step 9d fix unit FX1), bisected on the row as built in T: the departure grows with |k1| there (px 0.099 at
-    # k1 -2, 0.325 at -3, 0.9 at -4, lost beyond -5), so the row lands on the side of its edge it is built for in
-    # each precision.
-    function dk_departure_k1(target)
-        dep(k1) = _dk_design_departure(compile_runtime(P(SBendSpec(L=1.0, angle=0.3, k1=k1, nst=4, bend_model=:drift_kick))), 3)
-        lo, hi = -2.0, -4.0
-        (dep(lo) < target < dep(hi)) || error("dk_departure_k1: the bracket (-2, -4) no longer holds the departure $(target)")
-        for _ in 1:60
-            mid = (lo + hi) / 2
-            dep(mid) <= target ? (lo = mid) : (hi = mid)
-        end
-        return target < _ROUNDING_EDGE_DK_DESIGN_DEPARTURE ? lo : hi
-    end
-    zpz_map = [1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0; 0 0 0 0 1.0 -20.0; 0 0 0 0 0 1.0]
-    coupled = transverse_covariance(; beta=(1.0, 1.0), sigma=(1.0e-4, 1.0e-4))
-    coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
-    maps = (; beta=(0.7, 0.9, 1.1), alpha=(0.2, -0.1, 0.05), zeta=(0.01, -0.02, 0.03, -0.04),
-              eta=(0.05, -0.06, 0.07, -0.08), R=(0.01, 0.02, -0.015, 0.005))
-    # a nearly round beam of roundness `eta` (beta (1, 1), alpha 0: eta the same at every S)
-    near_round(eta; kw...) = GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0),
-        sigma=(100.0e-6 * sqrt((1 + eta) / (1 - eta)), 100.0e-6), kw...))
-    fresh_id() = _unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)
-    rows = Any[
-        # lattice magnets: the straight drift at two lengths, the curved frame, the fringes, the faces
-        ("drift L=0.35", DriftSpec(L=0.35)),
-        ("drift L=100", DriftSpec(L=100.0)),
-        ("drift curved", DriftSpec(L=0.35, h=0.02)),
-        ("quad fringe+offset", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4, x_offset=1.0e-4)),
-        ("sext tilt", SextupoleSpec(L=0.25, k2=6.0, nst=2, tilt=0.01)),
-        ("sbend fringe ref_tilt", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.02, e2=0.015, fringe=:all, nst=2, ref_tilt=0.05)),
-        ("sbend pole faces 0.1", SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1, nst=4)),
-        ("sbend quarter turn (F-162)", SBendSpec(L=1.0, h=2.5, b0=2.5)),
-        ("quad pole face, no dipole (F-162)", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.1)),
-        ("quad pole face with dipole", QuadrupoleSpec(L=0.3, k1=1.2, kn=(0.1,), e1=0.1)),
-        ("quad pole face, dipole 1e-9 (R1-4)", QuadrupoleSpec(L=0.3, k1=1.2, kn=(1.0e-9,), e1=0.1)),
-        ("quad pole faces 0.5, every fringe", QuadrupoleSpec(L=0.4, k1=0.8, e1=0.5, e2=0.5, fringe=:all, nst=2)),
-        # the face classes with the soft-edge quadrupole fringe RUNNING between the two face maps (va, vs != 0;
-        # plan step 8's review lead R1-8, fix unit FX-KR: every face row above has va = vs = 0, where that fringe
-        # is the identity; with it running the face classes were violated 70-650x until its momentum update
-        # between the face maps was written as an increment)
-        ("quad pole faces at the 0.1 rad edge, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE),
-                                                                                          fringe=:all, va=0.03, vs=1.0e-4, nst=2), (:_ROUNDING_EDGE_FACE, :inside)),
-        ("quad pole faces 0.49/0.45, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=0.49, e2=0.45, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
-        ("skew quad pole faces 0.3, every fringe, soft edge", QuadrupoleSpec(L=0.3, kn=(0.0, 1.2), ks=(0.0, 0.3), e1=0.3, e2=0.3, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
-        ("quad pole faces at the 0.5 rad edge, every fringe, soft edge", QuadrupoleSpec(L=0.3, k1=1.2, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=0.45,
-                                                                                          fringe=:all, va=0.03, vs=1.0e-4, nst=2), (:_ROUNDING_EDGE_FACE_MAX, :inside)),
-        ("sbend k1 pole faces at the 0.5 rad edge, every fringe, soft edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=edge_in(_ROUNDING_EDGE_FACE_MAX),
-                                                                                          fringe=:all, va=0.03, vs=1.0e-4, nst=2), (:_ROUNDING_EDGE_FACE_MAX, :inside)),
-        ("sbend k1 pole faces 0.1, every fringe, soft edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
-        ("sbend stepped, 0.75 rad per body step (R1-3)", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)),
-        # SAD's hard-edge dipole fringe (plan step 7 (c), `bend_fringe_model = :sad`): its face
-        # map is no regime of its own (the guards read the body and the face angles, not the
-        # model), so its rows sit in the classes they reach, a bend's, a faced bend's and a
-        # straight magnet's with a dipole, and are measured there
-        ("sbend, SAD fringe", SBendSpec(L=1.1, angle=0.198, bend_fringe_model=:sad)),
-        ("sbend, SAD fringe, pole faces 0.1, every fringe",
-         SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, nst=2, bend_fringe_model=:sad)),
-        ("quad with a dipole, SAD fringe",
-         QuadrupoleSpec(L=0.4, k1=0.8, kn=(0.05,), nst=2, bend_fringe=true, bend_fringe_model=:sad)),
-        # SAD's soft edge beside its hard edge (plan step 8: `:sad` with fint*hgap, F_B = 12 FINT HGAP): no
-        # regime of its own inside its measured extents, so its rows sit in the classes they reach, and two
-        # edges bound the extents measured (`_ROUNDING_EDGE_SAD_SOFT_MIN`, `_MAX`; `_sad_soft_edge_unmeasured`)
-        ("sbend, SAD fringe with a soft edge",
-         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=0.03, fint2=0.5, hgap2=0.03, bend_fringe_model=:sad)),
-        ("sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe",
-         SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, nst=2, fint1=0.5, hgap1=0.03, fint2=0.5, hgap2=0.03,
-                   bend_fringe_model=:sad)),
-        ("quad with a dipole, SAD fringe with a soft edge",
-         QuadrupoleSpec(L=0.4, k1=0.8, kn=(0.05,), nst=2, bend_fringe=true, fint1=0.5, hgap1=0.03, bend_fringe_model=:sad)),
-        ("sbend, SAD soft edge at its smallest measured extent",
-         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=_ROUNDING_EDGE_SAD_SOFT_MIN / 6 * (1 + 1.0e-6), fint2=0.5,
-                   hgap2=_ROUNDING_EDGE_SAD_SOFT_MIN / 6 * (1 + 1.0e-6), bend_fringe_model=:sad), (:_ROUNDING_EDGE_SAD_SOFT_MIN, :inside)),
-        ("sbend, SAD soft edge below its smallest measured extent",
-         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=_ROUNDING_EDGE_SAD_SOFT_MIN / 6 * (1 - 1.0e-6), fint2=0.5,
-                   hgap2=_ROUNDING_EDGE_SAD_SOFT_MIN / 6 * (1 - 1.0e-6), bend_fringe_model=:sad), (:_ROUNDING_EDGE_SAD_SOFT_MIN, :outside)),
-        ("sbend, SAD soft edge at its largest measured extent",
-         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=_ROUNDING_EDGE_SAD_SOFT_MAX / 6 * (1 - 1.0e-6), fint2=0.5,
-                   hgap2=_ROUNDING_EDGE_SAD_SOFT_MAX / 6 * (1 - 1.0e-6), bend_fringe_model=:sad), (:_ROUNDING_EDGE_SAD_SOFT_MAX, :inside)),
-        ("sbend, SAD soft edge beyond its largest measured extent",
-         SBendSpec(L=1.1, angle=0.198, fint1=0.5, hgap1=_ROUNDING_EDGE_SAD_SOFT_MAX / 6 * (1 + 1.0e-6), fint2=0.5,
-                   hgap2=_ROUNDING_EDGE_SAD_SOFT_MAX / 6 * (1 + 1.0e-6), bend_fringe_model=:sad), (:_ROUNDING_EDGE_SAD_SOFT_MAX, :outside)),
-        # beyond the quarter-turn edge WITH pole faces: the unmeasured pair (an outside row of that edge, the
-        # only rows that may be unmeasured: `_cross_backend_may_be_unmeasured`; the review's lead S1-2)
-        ("sbend quarter turn with pole faces", SBendSpec(L=1.0, h=2.5, b0=2.5, e1=0.05), (:_ROUNDING_EDGE_QUARTER_TURN, :outside)),
-        # the regime edges (plan step 6, FX1): built from the guards' constants, both sides of each
-        ("curved drift, 0.5 rad per pass", DriftSpec(L=1.0, h=0.5)),
-        ("sbend at the 1.2 rad per pass edge", SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_BEND_PASS), b0=edge_in(_ROUNDING_EDGE_BEND_PASS)),
-         (:_ROUNDING_EDGE_BEND_PASS, :inside)),
-        ("sbend beyond the 1.2 rad per pass edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_BEND_PASS * (1 + 1.0e-6), b0=_ROUNDING_EDGE_BEND_PASS * (1 + 1.0e-6)),
-         (:_ROUNDING_EDGE_BEND_PASS, :outside)),
-        ("sbend just under the quarter-turn edge", SBendSpec(L=1.0, h=prevfloat(_ROUNDING_EDGE_QUARTER_TURN), b0=prevfloat(_ROUNDING_EDGE_QUARTER_TURN)),
-         (:_ROUNDING_EDGE_QUARTER_TURN, :inside)),
-        ("sbend at the quarter-turn edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_QUARTER_TURN, b0=_ROUNDING_EDGE_QUARTER_TURN),
-         (:_ROUNDING_EDGE_QUARTER_TURN, :outside)),
-        ("sbend at the half-turn edge", SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_HALF_TURN), b0=edge_in(_ROUNDING_EDGE_HALF_TURN)),
-         (:_ROUNDING_EDGE_HALF_TURN, :inside)),
-        ("sbend beyond the half-turn edge", SBendSpec(L=1.0, h=_ROUNDING_EDGE_HALF_TURN * (1 + 1.0e-6), b0=_ROUNDING_EDGE_HALF_TURN * (1 + 1.0e-6)),
-         (:_ROUNDING_EDGE_HALF_TURN, :outside)),
-        ("sbend fringes, faces at the 0.1 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE), fringe=:all, nst=2),
-         (:_ROUNDING_EDGE_FACE, :inside)),
-        ("sbend fringes, faces beyond the 0.1 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE * (1 + 1.0e-6), e2=_ROUNDING_EDGE_FACE, fringe=:all, nst=2),
-         (:_ROUNDING_EDGE_FACE, :outside)),
-        ("sbend fringes, faces at the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=edge_in(_ROUNDING_EDGE_FACE_MAX), fringe=:all, nst=2),
-         (:_ROUNDING_EDGE_FACE_MAX, :inside)),
-        ("sbend fringes, faces beyond the 0.5 rad edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6), e2=_ROUNDING_EDGE_FACE_MAX, fringe=:all, nst=2),
-         (:_ROUNDING_EDGE_FACE_MAX, :outside)),
-        # the face classes' worst instance until plan step 8, a FIELD-FREE magnet (no field sets px's
-        # scale; the review's lead S1-3): a bend of angle 1e-9 at each face edge. A drift with pole faces
-        # was one too; since plan step 8 its pole-face pair, the identity in exact arithmetic, is left out
-        # at compile (`_face_pair_is_identity`), so its rows are the straight drift's and no edge's.
-        ("drift, both pole faces at 0.1 rad (the pair left out)", DriftSpec(L=0.5, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE))),
-        ("bend of angle 1e-9, pole faces at the 0.1 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=edge_in(_ROUNDING_EDGE_FACE), e2=edge_in(_ROUNDING_EDGE_FACE)),
-         (:_ROUNDING_EDGE_FACE, :inside)),
-        ("drift, an entry pole face at 0.5 rad (the pair left out)", DriftSpec(L=0.5, e1=edge_in(_ROUNDING_EDGE_FACE_MAX))),
-        ("bend of angle 1e-9, pole faces at the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=edge_in(_ROUNDING_EDGE_FACE_MAX), e2=edge_in(_ROUNDING_EDGE_FACE_MAX)),
-         (:_ROUNDING_EDGE_FACE_MAX, :inside)),
-        ("bend of angle 1e-9, a pole face beyond the 0.5 rad edge", SBendSpec(L=0.5, angle=1.0e-9, e1=_ROUNDING_EDGE_FACE_MAX * (1 + 1.0e-6)),
-         (:_ROUNDING_EDGE_FACE_MAX, :outside)),
-        # Plan step 9b unit DK: the drift-kick body (`bend_model = :drift_kick`; `BEND = :drift_kick`, the curved
-        # drift's turn composed with the kick's design term, `_dk_design`), which no row ran until the rounding
-        # triage found the curved body's and the faces' class of 128 violated at its point (CPU-CUDA px 607 / 788,
-        # each backend 3000 ulps of scale from its 256-bit result, before the rewrite): the triage's instance, the
-        # body alone, a weaker (0.00125 rad) and a stronger (0.5 rad) turn per body step, integrator order 4, the
-        # curved potential, and both sides of the route's K0 switch (`_DK_ROUTE_KAPPA`: a route between two
-        # accurate bodies inside one class, not a class edge). Measured after the rewrite in the classes they
-        # read (the faces' and the curved body's 128, Float64 and Float32). Since plan step 9d fix unit FX1 (the
-        # second review pass's lead R2-1) the order-2 body has a regime of its own (`_DK_ORDER2_BOUND`): the
-        # combined-function row reads it, and the pure dipole at 0.5 rad per body step (its kicks' design term 1
-        # rad per step) is beyond its design-term edge, an outside row there.
-        ("drift-kick body, faces 0.05 and fint (the triage's instance)",
-         SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick, e1=0.05, e2=0.05, fint1=0.5, hgap1=0.02)),
-        ("drift-kick body", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)),
-        ("drift-kick body, 0.00125 rad per body step", SBendSpec(L=1.0, angle=0.01, nst=4, bend_model=:drift_kick)),
-        ("drift-kick body, 0.5 rad per body step", SBendSpec(L=1.0, angle=1.0, nst=1, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_DESIGN_TERM, :outside)),
-        ("drift-kick body, integrator order 4", SBendSpec(L=1.0, angle=0.1, nst=3, integrator_order=4, bend_model=:drift_kick)),
-        ("drift-kick combined-function body", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=4, bend_model=:drift_kick)),
-        ("curved multipole, K0 at h/2 (the drift-kick body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.05,), nst=4)),
-        ("curved multipole, K0 under h/2 (the plain body)", MultipoleSpec(L=1.0, h=0.1, kn=(0.0499,), nst=4)),
-        # Plan step 9b, unit WB: the body's path-length excess where its chord form acts at weak fields (the
-        # rounding triage's weak bend, `dphi / b0`, 282 to 2.69e6 ulps of z's scale from exact before; its
-        # Float32 class violated at 1e-5 rad), without pole faces (the faced 1e-9 rows are above): sector
-        # bends of 1e-5, 1e-7 and 1e-9 rad, a straight-frame bend of b0 = 2e-9, and a weak curved frame on
-        # both sides of `_lattice_bend`'s switch |b0| = |h|/2 (the departure form and the frame-arc form).
-        ("sbend angle 1e-5, no pole faces", SBendSpec(L=0.5, angle=1.0e-5)),
-        ("sbend angle 1e-7, no pole faces", SBendSpec(L=0.5, angle=1.0e-7)),
-        ("sbend angle 1e-9, no pole faces", SBendSpec(L=0.5, angle=1.0e-9)),
-        ("straight-frame bend b0 2e-9", SBendSpec(L=0.5, h=0.0, b0=2.0e-9)),
-        ("weak curved frame h 2e-5, b0 1.1e-5 (departure form)", SBendSpec(L=0.5, h=2.0e-5, b0=1.1e-5)),
-        ("weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)", SBendSpec(L=0.5, h=2.0e-5, b0=0.9e-5)),
-        # Plan step 9b fix unit FXR (the review's lead R1-3): where unit WB's chord form acted hardest, a STRAIGHT
-        # magnet with a dipole component at a moderate b0 (the curved body's class: `curved` reads b0). No row ran
-        # one until now, and on 76e8c4a the quadrupole's class was violated there, CPU against CUDA z 687 / 728
-        # ulps of scale (Float64 / Float32) against 128, z 218 / 183 from its 256-bit result on both backends.
-        ("straight quadrupole with b0 0.01, order 4 (the chord form)", QuadrupoleSpec(L=0.4, k1=1.7, b0=0.01, nst=4, integrator_order=4)),
-        ("straight sextupole with b0 -0.02, order 4 (the chord form)", SextupoleSpec(L=0.3, k2=5.0, b0=-0.02, nst=3, integrator_order=4)),
-        # Plan step 9b fix unit FXR (the review's lead R1-2): the drift-kick body under the Forest-Ruth integrator, a
-        # regime of its own (`_DK_ORDER4_BOUND`; the kicks' design terms stay in the departure): the review's instance
-        # (k1 1.0, nst 3: CPU-CUDA px 390 / 432 against the curved body's 128, which it read until now), k1 0.3, the
-        # measured grid's worst (k1 3, nst 6, at the 1.2 rad per pass edge), a pure dipole at 0.6 rad per step (z 176
-        # against 128 in Float64), and each side of the three edges of its range (`_ROUNDING_EDGE_DK_DESIGN_TERM`,
-        # `_ROUNDING_EDGE_DK_STEP_FOCUSING`, `_ROUNDING_EDGE_BEND_PASS`), built from the constants with a relative margin
-        # of 1e-6 inside and 1e-5 outside (the guard reads a product of the precision's fields). Plan step 9d unit O4:
-        # the design takes the full kick, so the kicks' design terms no longer round in the departure; the rows read
-        # (CPU-CUDA, every count, Float64 / Float32) the review's instance 67 / 88.5, k1 0.3 11 / 11, the grid's worst
-        # row 1136 / 960 (the point's third-turn scale collapse, where no kernel holding its state in the precision
-        # reaches 128), the pure dipole at 0.6 rad per step z 88 / 100, each edge's inside row at most 59, the regime's
-        # bound 8192 / 4096 then, 8192 / 8192 since fix unit FX1's grid (`_DK_ORDER4_BOUND`, `_DK_ORDER4_WHY`).
-        ("drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)", SBendSpec(L=1.0, angle=0.1, k1=1.0, nst=3, integrator_order=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :inside)),
-        # the second review pass (R2-1): content beyond the dipole and a normal gradient is UNMEASURED: a skew
-        # gradient (its design terms in y and py; k1s 6 to 10 turn the map sensitive) and a sextupole. A row whose
-        # point's beam dies (k2 100 at 0.4 rad per step) cannot stand here: every row's contract status is read,
-        # and a dead beam fails it even CPU against CPU (validation/tracking_backend_consistency.jl, fix unit FXR's
-        # second task); the suite holds that instance UNMEASURED by name instead.
-        ("drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step",
-         SBendSpec(L=1.0, angle=0.3, k1s=1.0, nst=3, integrator_order=4, bend_model=:drift_kick), (:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :outside)),
-        ("drift-kick body under Forest-Ruth with a sextupole k2 5", SBendSpec(L=1.0, angle=0.1, k2=5.0, nst=3, integrator_order=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_EXTRA_CONTENT, :outside)),
-        # (R2-5) the dipole alone keeps the curved body's class up to 0.07 rad per body step (|h| times the
-        # Forest-Ruth drift _FR_D1 hstep, at nst 3: angle = 3 turn / _FR_D1), the regime's bound above it
-        ("drift-kick pure dipole under Forest-Ruth at the 0.07 rad per body step edge",
-         SBendSpec(L=1.0, angle=_ROUNDING_EDGE_DK_DIPOLE_TURN * (1 - 1.0e-6) * 3 / max(abs(_FR_D1), abs(_FR_D2)), nst=3, integrator_order=4,
-                   bend_model=:drift_kick), (:_ROUNDING_EDGE_DK_DIPOLE_TURN, :inside)),
-        ("drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge",
-         SBendSpec(L=1.0, angle=_ROUNDING_EDGE_DK_DIPOLE_TURN * (1 + 1.0e-5) * 3 / max(abs(_FR_D1), abs(_FR_D2)), nst=3, integrator_order=4,
-                   bend_model=:drift_kick), (:_ROUNDING_EDGE_DK_DIPOLE_TURN, :outside)),
-        ("drift-kick body under Forest-Ruth, k1 0.3, nst 3", SBendSpec(L=1.0, angle=0.1, k1=0.3, nst=3, integrator_order=4, bend_model=:drift_kick)),
-        ("drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)",
-         SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_BEND_PASS), b0=edge_in(_ROUNDING_EDGE_BEND_PASS), k1=3.0, nst=6, integrator_order=4, bend_model=:drift_kick)),
-        ("drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge",
-         SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_BEND_PASS), b0=edge_in(_ROUNDING_EDGE_BEND_PASS), nst=2, integrator_order=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_BEND_PASS, :inside)),
-        ("drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge",
-         SBendSpec(L=1.0, h=_ROUNDING_EDGE_BEND_PASS * (1 + 1.0e-6), b0=_ROUNDING_EDGE_BEND_PASS * (1 + 1.0e-6), nst=2, integrator_order=4,
-                   bend_model=:drift_kick), (:_ROUNDING_EDGE_BEND_PASS, :outside)),
-        # q = |k1 + h K0| |h| hstep^3 at angle 0.3 in one step: k1 = q / 0.3 - 0.09
-        ("drift-kick body under Forest-Ruth, its design term at the 0.25 rad per step edge",
-         SBendSpec(L=1.0, angle=0.3, k1=_ROUNDING_EDGE_DK_DESIGN_TERM * (1 - 1.0e-6) / 0.3 - 0.09, nst=1, integrator_order=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_DESIGN_TERM, :inside)),
-        ("drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge",
-         SBendSpec(L=1.0, angle=0.3, k1=_ROUNDING_EDGE_DK_DESIGN_TERM * (1 + 1.0e-5) / 0.3 - 0.09, nst=1, integrator_order=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_DESIGN_TERM, :outside)),
-        # |k1 + h K0| hstep^2 at angle 0.03 in one step: k1 = focusing - 0.0009
-        ("drift-kick body under Forest-Ruth, its step focusing at the edge 1",
-         SBendSpec(L=1.0, angle=0.03, k1=_ROUNDING_EDGE_DK_STEP_FOCUSING * (1 - 1.0e-6) - 0.0009, nst=1, integrator_order=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :inside)),
-        ("drift-kick body under Forest-Ruth, its step focusing beyond the edge 1",
-         SBendSpec(L=1.0, angle=0.03, k1=_ROUNDING_EDGE_DK_STEP_FOCUSING * (1 + 1.0e-5) - 0.0009, nst=1, integrator_order=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :outside)),
-        # Plan step 9d fix unit FX1 (the second review pass's leads R2-1 and R2-4): the order-2 drift-kick body's
-        # regime (`_DK_ORDER2_BOUND`) and the two edges every drift-kick class reads. R2-1's instance (CPU-CUDA px
-        # 680 / 944 against the curved body's 128 it read until FX1), the order-2 grid's worst (angle 0.3, nst 4,
-        # k1 1, K0 at the 0.001 h mismatch edge: 1408 / 1728), each side of the order-2 edges (the turn per pass,
-        # the dipole alone's turn per body step; the design term and the step focusing inside, their outside rows
-        # above), each side of the kick dipole's mismatch edge (under Forest-Ruth, k1 1, h 0.1), and each side of
-        # the survival edge: the defocusing gradient at which the on-axis particle's largest px or h x over the class's
-        # three turns reaches 0.4 (`dk_departure_k1`, bisected in the row's precision; the beam lives on both
-        # sides, it dies near px 0.9 at k1 -4 and beyond).
-        ("drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)", SBendSpec(L=1.0, angle=0.3, k1=1.0, nst=6, bend_model=:drift_kick)),
-        ("drift-kick body at order 2, k1 1, nst 4, its kick dipole at the 0.001 h mismatch edge (the order-2 grid's worst)",
-         MultipoleSpec(L=1.0, h=0.3, kn=(0.3 * (1 + _ROUNDING_EDGE_DK_DIPOLE_MISMATCH * (1 - 1.0e-3)), 1.0), nst=4),
-         (:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :inside)),
-        ("drift-kick body under Forest-Ruth, k1 1, its kick dipole at the 0.001 h mismatch edge",
-         MultipoleSpec(L=1.0, h=0.1, kn=(0.1 * (1 - _ROUNDING_EDGE_DK_DIPOLE_MISMATCH * (1 - 1.0e-3)), 1.0), nst=3, integrator_order=4),
-         (:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :inside)),
-        ("drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge",
-         MultipoleSpec(L=1.0, h=0.1, kn=(0.1 * (1 - _ROUNDING_EDGE_DK_DIPOLE_MISMATCH * (1 + 1.0e-3)), 1.0), nst=3, integrator_order=4),
-         (:_ROUNDING_EDGE_DK_DIPOLE_MISMATCH, :outside)),
-        ("drift-kick body at order 2, k1 0.3, nst 4, at the 1 rad per pass edge",
-         SBendSpec(L=1.0, h=edge_in(_ROUNDING_EDGE_DK_ORDER2_PASS), b0=edge_in(_ROUNDING_EDGE_DK_ORDER2_PASS), k1=0.3, nst=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_ORDER2_PASS, :inside)),
-        ("drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge",
-         SBendSpec(L=1.0, h=_ROUNDING_EDGE_DK_ORDER2_PASS * (1 + 1.0e-6), b0=_ROUNDING_EDGE_DK_ORDER2_PASS * (1 + 1.0e-6), k1=0.3, nst=4,
-                   bend_model=:drift_kick), (:_ROUNDING_EDGE_DK_ORDER2_PASS, :outside)),
-        # the dipole alone at order 2 turns |h| hstep / 2 per body step: at nst 3, angle = 6 turn
-        ("drift-kick pure dipole at order 2 at the 0.05 rad per body step edge",
-         SBendSpec(L=1.0, angle=_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN * (1 - 1.0e-6) * 6, nst=3, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN, :inside)),
-        ("drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge",
-         SBendSpec(L=1.0, angle=_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN * (1 + 1.0e-5) * 6, nst=3, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_ORDER2_DIPOLE_TURN, :outside)),
-        ("drift-kick body at order 2, its design term at the 0.25 rad per step edge",
-         SBendSpec(L=1.0, angle=0.3, k1=_ROUNDING_EDGE_DK_DESIGN_TERM * (1 - 1.0e-6) / 0.3 - 0.09, nst=1, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_DESIGN_TERM, :inside)),
-        ("drift-kick body at order 2, its step focusing at the edge 1",
-         SBendSpec(L=1.0, angle=0.03, k1=_ROUNDING_EDGE_DK_STEP_FOCUSING * (1 - 1.0e-6) - 0.0009, nst=1, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_STEP_FOCUSING, :inside)),
-        ("drift-kick body at order 2, its on-axis particle at the 0.4 survival edge",
-         SBendSpec(L=1.0, angle=0.3, k1=dk_departure_k1(_ROUNDING_EDGE_DK_DESIGN_DEPARTURE * (1 - 1.0e-4)), nst=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_DESIGN_DEPARTURE, :inside)),
-        ("drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge",
-         SBendSpec(L=1.0, angle=0.3, k1=dk_departure_k1(_ROUNDING_EDGE_DK_DESIGN_DEPARTURE * (1 + 1.0e-4)), nst=4, bend_model=:drift_kick),
-         (:_ROUNDING_EDGE_DK_DESIGN_DEPARTURE, :outside)),
-        ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
-        ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
-        ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(_ROUNDING_EDGE_SOLENOID_STEP)),
-         (:_ROUNDING_EDGE_SOLENOID_STEP, :inside)),
-        ("solenoid beyond the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=_ROUNDING_EDGE_SOLENOID_STEP * (1 + 1.0e-6)),
-         (:_ROUNDING_EDGE_SOLENOID_STEP, :outside)),
-        # thin kicks and cavities
-        ("thin skew+normal quad", ThinQuadrupoleSpec(k1l=0.05, k1sl=0.02)),
-        ("rf thick", ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5)),
-        # a lone cavity in a task is surveyed by its own length (the task's class, R1-2); the BARE
-        # kernels, reachable through `track!` on a compiled op, are their own rows
-        ("rf zero voltage, thin", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV)),
-        ("rf zero voltage, thick", ThinRFCavitySpec(400.8e6; voltage=0.0, e0=275.0e9, mc2=PMASS_EV, L=0.5)),
-        _cross_backend_runtime_rows(P, 100.0)...,
-        ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
-                                          phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:16]; name="regime_rf_phase"),
-                                          strength_noise=WhiteNoise(5.0e-3; rng_id=fresh_id()))),
-        ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
-                                                 phase_noise=(WhiteNoise(2.0e-3; rng_id=fresh_id()), nothing))),
-        ("thin crab at the harmonic edge", ThinCrabCavitySpec(; frequency=1.0e8, strengthX=ntuple(i -> 1.0 / i, _ROUNDING_EDGE_CRAB_HARMONICS),
-                                                             strengthY=ntuple(i -> 0.5 / i, _ROUNDING_EDGE_CRAB_HARMONICS),
-                                                             phase=ntuple(i -> 0.1 * i, _ROUNDING_EDGE_CRAB_HARMONICS)),
-         (:_ROUNDING_EDGE_CRAB_HARMONICS, :inside)),
-        ("thin crab beyond the harmonic edge", ThinCrabCavitySpec(; frequency=1.0e8, strengthX=ntuple(i -> 1.0 / i, _ROUNDING_EDGE_CRAB_HARMONICS + 1)),
-         (:_ROUNDING_EDGE_CRAB_HARMONICS, :outside)),
-        ("thin crab at the strength edge", ThinCrabCavitySpec(; frequency=1.0e8, strengthX=(_ROUNDING_EDGE_CRAB_STRENGTH, 0.5 * _ROUNDING_EDGE_CRAB_STRENGTH),
-                                                             strengthY=(0.25 * _ROUNDING_EDGE_CRAB_STRENGTH, 0.0), phase=(0.0, 0.1)),
-         (:_ROUNDING_EDGE_CRAB_STRENGTH, :inside)),
-        ("thin crab beyond the strength edge", ThinCrabCavitySpec(; frequency=1.0e8, strengthX=(_ROUNDING_EDGE_CRAB_STRENGTH * (1 + 1.0e-6), 0.0)),
-         (:_ROUNDING_EDGE_CRAB_STRENGTH, :outside)),
-        ("accelerating cavity thick", ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=1.0e9, mc2=EMASS_EV, L=0.5)),
-        ("accelerating cavity zero voltage, thin", ThinAcceleratingCavitySpec(1.3e9; voltage=0.0, e0=1.0e9, mc2=EMASS_EV)),
-        ("accelerating cavity zero voltage, thick", ThinAcceleratingCavitySpec(1.3e9; voltage=0.0, e0=1.0e9, mc2=EMASS_EV, L=0.5)),
-        ("corrector zero length", CorrectorSpec(L=0.0, hkick=0.002, vkick=-0.001)),
-        ("ptc cavity zero length", RFCavitySpec(L=0.0, frequency=197.0e6, strength=0.003, phase=0.2, gamma0=3.2)),
-        ("ptc crab cavity zero length", CrabCavitySpec(L=0.0, frequency=197.0e6, strengthX=0.002, strengthY=-0.001, gamma0=3.2)),
-        # radiation: excitation, the maps (the regime guard), the identity
-        ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2)),
-        ("radiation exciting in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2, maps...)),
-        ("radiation damping in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), is_excitation=false, maps...)),
-        ("radiation neither", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), is_damping=false, is_excitation=false)),
-        # strong beams: the virtual drifts, the elliptic beam, beams round at the IP only (the regime guard)
-        ("strong beam chromatic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()))),
-        ("strong beam chromatic, 3 slices", GaussianStrongBeamSpec(; thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()),
-                                                                ns=3, sigz=7.0e-3, slice_method=:equal_area)),
-        ("strong beam elliptic chromatic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6),
-                                                 virtual_drift=ChromaticDrift()))),
-        ("strong beam exact", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ExactHamiltonianDrift()))),
-        ("strong beam elliptic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)))),
-        ("strong beam elliptic exact", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6),
-                                                 virtual_drift=ExactHamiltonianDrift()))),
-        ("strong beam round at IP, alpha (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4)))),
-        ("strong beam round at IP, beta (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 0.1), sigma=(1.0e-4, 1.0e-4)))),
-        ("strong beam round at IP, x-py (F-118)", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, covariance=coupled))),
-        # nearly round beams (plan step 7; the owner's answer of 2026-12-07 to plan step 6's question 7):
-        # the regime edge on the kernel's roundness eta, both sides, the series blend, the drifts
-        ("strong beam near round, eta 0.002", near_round(0.002)),
-        ("strong beam near round at the 0.01 eta edge", near_round(_ROUNDING_EDGE_NEAR_ROUND_ETA * (1 - 1.0e-9)),
-         (:_ROUNDING_EDGE_NEAR_ROUND_ETA, :inside)),
-        ("strong beam near round beyond the 0.01 eta edge", near_round(_ROUNDING_EDGE_NEAR_ROUND_ETA * (1 + 1.0e-6)),
-         (:_ROUNDING_EDGE_NEAR_ROUND_ETA, :outside)),
-        ("strong beam near round, eta 0.001", near_round(0.001)),
-        ("strong beam near round, eta 5e-4", near_round(5.0e-4)),
-        ("strong beam near round, eta 3e-4 (the series blend)", near_round(3.0e-4)),
-        ("strong beam near round, eta 0.002, exact drift", near_round(0.002; virtual_drift=ExactHamiltonianDrift())),
-        ("strong beam near round, eta 0.002, chromatic drift", near_round(0.002; virtual_drift=ChromaticDrift())),
-        ("strong beam round at IP, 3 slices (F-118)",
-         GaussianStrongBeamSpec(; thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), alpha=(0.5, 0.0), sigma=(1.0e-4, 1.0e-4)),
-                                ns=3, sigz=7.0e-3, slice_method=:equal_area)),
-        # linear maps
-        ("chromaticity kick with zeta", ChromaticityKickSpec(xi=(1.2, -0.8), beta=(0.82, 0.075), alpha=(0.01, -0.02),
-                                                             zeta=(0.002, -0.001, 0.0, 0.0), eta=(0.001, 0.0, -0.001, 0.0),
-                                                             R=(0.001, -0.0005, 0.0003, 0.0007))),
-        ("linear6d z-pz row", Linear6DSpec(matrix=zpz_map)),
-        ("linear6d particle tunes", Linear6DSpec(; beta1=(0.82, 0.075, 91.0), beta2=(0.8, 0.072, 90.0), alpha1=(0.01, -0.02, 0.0),
-                                                 alpha2=(0.0, 0.0, 0.0), dmu=(0.08, 0.12, 0.02),
-                                                 particle_tunes=(nux=0.0127, nuz=-0.0031))),
-        ("crab dispersion zero", CrabDispersionSpec(zeta1=0.0)),
-        ("momentum dispersion zero", MomentumDispersionSpec(eta1=0.0)),
-        ("patch", PatchSpec(dx=1.0e-5, dz=2.0e-5, angle_x=1.0e-4, angle_s=0.01)),
-        ("patch at the angle edge", PatchSpec(angle_x=edge_in(_ROUNDING_EDGE_PATCH_ANGLE), angle_y=edge_in(_ROUNDING_EDGE_PATCH_ANGLE), angle_s=edge_in(_ROUNDING_EDGE_PATCH_ANGLE)),
-         (:_ROUNDING_EDGE_PATCH_ANGLE, :inside)),
-        ("patch beyond the angle edge", PatchSpec(angle_y=_ROUNDING_EDGE_PATCH_ANGLE * (1 + 1.0e-6)), (:_ROUNDING_EDGE_PATCH_ANGLE, :outside)),
-        ("patch at the offset edge", PatchSpec(dx=edge_in(_ROUNDING_EDGE_PATCH_OFFSET), dy=edge_in(_ROUNDING_EDGE_PATCH_OFFSET), dz=edge_in(_ROUNDING_EDGE_PATCH_OFFSET)),
-         (:_ROUNDING_EDGE_PATCH_OFFSET, :inside)),
-        ("patch beyond the offset edge", PatchSpec(dz=_ROUNDING_EDGE_PATCH_OFFSET * (1 + 1.0e-6)), (:_ROUNDING_EDGE_PATCH_OFFSET, :outside)),
-        ("xy coupling at the edge", XYCouplingSpec(r1=edge_in(_ROUNDING_EDGE_XY_COUPLING), r2=-edge_in(_ROUNDING_EDGE_XY_COUPLING), r3=edge_in(_ROUNDING_EDGE_XY_COUPLING), r4=edge_in(_ROUNDING_EDGE_XY_COUPLING)),
-         (:_ROUNDING_EDGE_XY_COUPLING, :inside)),
-        ("xy coupling beyond the edge", XYCouplingSpec(r1=_ROUNDING_EDGE_XY_COUPLING * (1 + 1.0e-6)), (:_ROUNDING_EDGE_XY_COUPLING, :outside)),
-        # the half crossing angle in two measured ranges (plan step 7: up to 0.05 rad, the owner's
-        # answer of 2026-12-07; SuperKEKB's 41.5 mrad inside the second)
-        ("lorentz boost at the 0.03 rad edge", LorentzBoostSpec(edge_in(_ROUNDING_EDGE_BOOST)), (:_ROUNDING_EDGE_BOOST, :inside)),
-        ("lorentz boost beyond the 0.03 rad edge", LorentzBoostSpec(_ROUNDING_EDGE_BOOST * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST, :outside)),
-        ("lorentz boost at 41.5 mrad (SuperKEKB)", LorentzBoostSpec(0.0415)),
-        ("lorentz boost at the 0.05 rad edge", LorentzBoostSpec(edge_in(_ROUNDING_EDGE_BOOST_MAX)), (:_ROUNDING_EDGE_BOOST_MAX, :inside)),
-        ("lorentz boost beyond the 0.05 rad edge", LorentzBoostSpec(_ROUNDING_EDGE_BOOST_MAX * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST_MAX, :outside)),
-        ("inverse lorentz boost at the 0.03 rad edge", RevLorentzBoostSpec(edge_in(_ROUNDING_EDGE_BOOST)), (:_ROUNDING_EDGE_BOOST, :inside)),
-        ("inverse lorentz boost beyond the 0.03 rad edge", RevLorentzBoostSpec(_ROUNDING_EDGE_BOOST * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST, :outside)),
-        ("inverse lorentz boost at 41.5 mrad (SuperKEKB)", RevLorentzBoostSpec(0.0415)),
-        ("inverse lorentz boost at the 0.05 rad edge", RevLorentzBoostSpec(edge_in(_ROUNDING_EDGE_BOOST_MAX)), (:_ROUNDING_EDGE_BOOST_MAX, :inside)),
-        ("inverse lorentz boost beyond the 0.05 rad edge", RevLorentzBoostSpec(_ROUNDING_EDGE_BOOST_MAX * (1 + 1.0e-6)), (:_ROUNDING_EDGE_BOOST_MAX, :outside)),
-        # the frame wrappers and lines
-        ("marker x_offset", MarkerSpec(x_offset=1.0e-4)),
-        ("marker z_offset", MarkerSpec(z_offset=1.0e-3)),
-        ("marker x_pitch", MarkerSpec(x_pitch=1.0e-3)),
-        ("marker y_pitch at the 1 mrad edge", MarkerSpec(y_pitch=edge_in(_ROUNDING_EDGE_PITCH)), (:_ROUNDING_EDGE_PITCH, :inside)),
-        ("marker y_pitch beyond the 1 mrad edge", MarkerSpec(y_pitch=_ROUNDING_EDGE_PITCH * (1 + 1.0e-6)), (:_ROUNDING_EDGE_PITCH, :outside)),
-        ("marker y_pitch at the 10 mrad edge", MarkerSpec(y_pitch=edge_in(_ROUNDING_EDGE_PITCH_MAX)), (:_ROUNDING_EDGE_PITCH_MAX, :inside)),
-        ("marker y_pitch beyond the 10 mrad edge", MarkerSpec(y_pitch=_ROUNDING_EDGE_PITCH_MAX * (1 + 1.0e-6)), (:_ROUNDING_EDGE_PITCH_MAX, :outside)),
-        ("marker roll", MarkerSpec(tilt=1.5)),
-        ("marker ref_tilt", MarkerSpec(ref_tilt=0.01)),
-        ("marker ref_tilt 3.0", MarkerSpec(ref_tilt=3.0)),
-        ("marker ref_tilt -2.0", MarkerSpec(ref_tilt=-2.0)),
-        # A line of several rounding members is measured only as a line (fix unit FXB, the review's lead
-        # R1-1): `line_bound`, its measurement times four in (Float64, Float32), the fourth entry. Measured
-        # 2026-12-07 (RTX 4500 Ada, every turn count up to 3 and every measured count, the worst ulps of a
-        # coordinate's scale; /tmp/claude-octopus-plan7/RC/logs/fxb_lines.log), Float64 / Float32:
-        # line misaligned 5 / 6; FODO 20 / 22; FODO+sext 44 / 48; DBA 235 / 259 (px at 2 turns: its scale
-        # passes near its smallest there); DBA+sext 141 / 139; TBA 115 / 97; TBA+sext 55 / 55.
-        ("line misaligned", BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2); x_offset=1.0e-4), nothing,
-         (32, 32)),
-        ("line markers", BeamLine("M", MarkerSpec(), MarkerSpec())),
-        # the cells validation/lattice_cells.jl and the suite judge (`_lattice_cell_specs`)
-        ("lattice cell FODO", _lattice_cell_specs(:fodo), nothing, (128, 128)),
-        ("lattice cell FODO+sext", _lattice_cell_specs(:fodo; sextupole=true), nothing, (256, 256)),
-        ("lattice cell DBA", _lattice_cell_specs(:dba), nothing, (1024, 2048)),
-        ("lattice cell DBA+sext", _lattice_cell_specs(:dba; sextupole=true), nothing, (1024, 1024)),
-        ("lattice cell TBA", _lattice_cell_specs(:tba), nothing, (512, 512)),
-        ("lattice cell TBA+sext", _lattice_cell_specs(:tba; sextupole=true), nothing, (256, 256)),
-        # the lines test/suite/cuda.jl's CPU/CUDA readers judge (the wrapped-beam table's two sub-lines, the
-        # two-beam attribution) and the backend-consistency script's composed line: measured as rows, so the
-        # readers JUDGED before fix unit FXB stay JUDGED (the coordinator's ruling); cuda.jl builds its lines
-        # from these rows (`_cross_backend_strong_beam_line`). Measured 2026-12-07 as the rows above
-        # (/tmp/claude-octopus-plan7/RC/logs/fxb_lines2.log), Float64 / Float32: round between drifts 4 / 4;
-        # elliptic between drifts 914.8 / 18.6; two beams 1427.2 / 34.1; the composed line 516 / 40.
-        ("a round strong beam between drifts (cuda.jl sub-line)", _cross_backend_strong_beam_line(:round_between_drifts),
-         nothing, (16, 16)),
-        ("an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)",
-         _cross_backend_strong_beam_line(:elliptic_between_drifts), nothing, (4096, 128)),
-        ("two strong beams in one misaligned line (cuda.jl attribution)", _cross_backend_strong_beam_line(:two_beams),
-         nothing, (8192, 256)),
-        ("the backend-consistency script's composed line", _cross_backend_composed_line(T), nothing, (4096, 256)),
-        # the review's counterexample (R1-1): a thin lens imaging x onto px, then a 1 cm drift; x measured 512
-        # ulps of its scale against a summed 24 -- a line nobody measures, which must read NOT JUDGED
-        ("thin lens k1l 100 then a 1 cm drift (R1-1)", (ThinQuadrupoleSpec(k1l=100.0, k1sl=0.1), DriftSpec(L=0.01)),
-         nothing, :not_measured),
-        # the review's R1-7: a ulp-class lens (k1l = -100 with a skew part) and an EXACT one (+100) bringing px back
-        # to its scale; px measured 512 to 768 ulps against the rounding member's 16 -- a line no row measures
-        ("thin lens -100 with skew, then an exact +100 lens (R1-7)", (ThinQuadrupoleSpec(k1l=-100.0, k1sl=0.1),
-                                                                      ThinQuadrupoleSpec(k1l=100.0)), nothing, :not_measured),
-        # the transverse translation's first edge (fix unit FXE, the review's lead R1-8): the magnets whose field
-        # leaves the displaced coordinate nearly unchanged (sextupole, octupole), at the edge and just beyond it
-        ("sextupole translated at the 0.0001 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION),
-                                                                    y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION)),
-         (:_ROUNDING_EDGE_TRANSLATION, :inside)),
-        ("octupole translated at the 0.0001 m edge", OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION),
-                                                                  y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION)),
-         (:_ROUNDING_EDGE_TRANSLATION, :inside)),
-        ("sextupole translated beyond the 0.0001 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=_ROUNDING_EDGE_TRANSLATION * (1 + 1.0e-6)),
-         (:_ROUNDING_EDGE_TRANSLATION, :outside)),
-        # the second range, up to 1 cm (the coordinator's follow-up of fix unit FXE): R1-8's two counterexamples
-        # (x 128 and y 256 against 64) at its edge, judged within its own bound, and every kind the translated
-        # rows cover there, and a 10 mrad pitch on a 1 m sextupole (a 5 mm pivot shift); beyond 1 cm unmeasured
-        ("sextupole at x_offset 1 cm (R1-8)", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)),
-         (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
-        ("octupole at x and y offsets 1 cm (R1-8)", OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX),
-                                                                 y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)),
-         (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
-        ("quadrupole with fringes at x and y offsets 1 cm", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, fringe=:all, va=0.03, vs=1.0e-4,
-                                                                           x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX),
-                                                                           y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)),
-         (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
-        ("multipole at y_offset 1 cm", MultipoleSpec(L=0.3, k1=0.5, k2=4.0, nst=2, y_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)),
-         (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
-        ("marker at x_offset 1 cm", MarkerSpec(x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX)), (:_ROUNDING_EDGE_TRANSLATION_MAX, :inside)),
-        ("elliptic strong beam at x_offset 1 cm", GaussianStrongBeamSpec(; ns=1, x_offset=edge_in(_ROUNDING_EDGE_TRANSLATION_MAX),
-            thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)))),
-        ("sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=edge_in(_ROUNDING_EDGE_PITCH_MAX))),
-        ("sextupole translated beyond the 0.01 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=_ROUNDING_EDGE_TRANSLATION_MAX * (1 + 1.0e-6)),
-         (:_ROUNDING_EDGE_TRANSLATION_MAX, :outside)),
-        # a PITCHED frame carrying an offset takes the same edge (the coordinator's follow-up of fix unit FXE): the
-        # frame's entry and exit displacements (the pivot's L/2 sin(pitch) included) read against it -- inside, a
-        # 0.5 mrad pitch on a 0.25 m sextupole (6.25e-5 m); beyond, the same magnet pitched by 1 mrad at 1 cm
-        ("pitched sextupole inside the 0.0001 m offset edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=5.0e-4),
-         (:_ROUNDING_EDGE_TRANSLATION, :inside)),
-        ("pitched sextupole at x_offset 1 cm", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=1.0e-3, x_offset=1.0e-2),
-         (:_ROUNDING_EDGE_TRANSLATION_MAX, :outside)),     # 1 cm plus the pivot's 0.125 mm: beyond
-        ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
-    ]
-    convert_element(e) = e isa ElementSpec ? P(e) : e isa Tuple ? map(P, e) : e
-    return [(label=String(first(r)), element=convert_element(r[2]), edge=length(r) >= 3 ? r[3] : nothing,
-             line_bound=length(r) >= 4 ? r[4] : nothing)
-            for r in rows]
+    throw(ArgumentError("_cross_backend_runtime_reference: $(repr(label)) is no runtime row of the instance set"))
 end
 
 """
     _cross_backend_composed_line(T=Float64; table_turns=16) -> Tuple
 
 The composed line of `validation/tracking_backend_consistency.jl` (one source:
-the script builds its line here, the regime table measures it as a row), every
+the script builds its line here, the instance set holds it as the row "the
+backend-consistency script's composed line", `_rounding_instances`), every
 registered kind's instance in one line, the two modulated cavities' turn tables
 `table_turns` long and in `T` (the script's `max(OCTOPUS_CONTRACT_TURNS, 16)`;
 16 at its default), each member built in `T` (`_cross_backend_in_precision`).
-A line of many rounding members, judged only as the measured row "the
-backend-consistency script's composed line" (fix unit FXB, the review's lead
-R1-1; the coordinator's ruling that a reader JUDGED before stays JUDGED).
+A line of many rounding members, judged as a line by its own runs.
 """
 function _cross_backend_composed_line(::Type{T}=Float64; table_turns::Integer=16) where {T<:AbstractFloat}
     line = (
@@ -2759,7 +2230,7 @@ end
     _cross_backend_strong_beam_line(which) -> ElementSpec{:line}
 
 The strong-beam lines test/suite/cuda.jl's CPU/CUDA readers judge, one source
-for those readers and the regime table's rows (fix unit FXB): `:round_between_drifts`
+for those readers and the instance set's rows (fix unit FXB): `:round_between_drifts`
 (a round one-slice beam between two 0.5 m drifts), `:elliptic_between_drifts`
 (the 110 by 12 um beam between them, the line offset by 0.1 mm) and
 `:two_beams` (two elliptic one-slice beams, kbb 1e-8 and 2e-8, around a 0.3 m
@@ -2785,9 +2256,9 @@ end
 
 The quadrupole strengths of the FODO, DBA and TBA cells of
 `validation/lattice_cells.jl`, the points its stability scan finds (the script
-checks its scan against these and fails by name if they part): the cells are
-rows of `_cross_backend_regime_instances` measured as lines, so the cells the
-script judges are these.
+judges its cells at the scanned points and says so if they part from these):
+the cells of the instance set (`_rounding_instances`) and the suite are built
+here.
 """
 const _LATTICE_CELL_WORKING_POINTS = (fodo=(kq=1.6,), dba=(kf=1.5, kd=-1.1), tba=(kf=0.9, kd=-1.0))
 
@@ -2796,7 +2267,7 @@ const _LATTICE_CELL_WORKING_POINTS = (fodo=(kq=1.6,), dba=(kf=1.5, kd=-1.1), tba
 
 The specs of a lattice cell of `validation/lattice_cells.jl`, in order, nst 4
 and integrator order 4 on every magnet (the ONE source of the cells: the script
-builds its scan and its cells here, the regime table its measured rows):
+builds its scan and its cells here, the instance set its rows):
 `:fodo` (focus, drift, defocus, drift; `kq`), `:dba` (a double-bend achromat
 wrapped in defocusing quadrupoles; `kf`, `kd`), `:tba` (a triple-bend
 achromat; `kf`, `kd`), with a chromatic sextupole appended when `sextupole`.
@@ -2947,7 +2418,7 @@ The stage-0 fixture of 1024 operations (the eight-kind cycle of
 the large-tuple row's closure test (docs/design/gpu_line_segments.md, D14),
 launched above the old one-kernel cap in two segments (Float32) and three
 (Float64) under `segments = :auto`, its CPU-against-CUDA agreement held to a
-bound stated in the test (test/suite/cuda.jl), not a row of the regime table.
+bound stated in the test (test/suite/cuda.jl), not a row of the instance set.
 """
 function _cuda_split_stage0_fixture(::Type{T}) where {T<:AbstractFloat}
     cycle = (DriftSpec{T}(L=0.01), ThinQuadrupoleSpec{T}(k1l=1e-5), ThinSextupoleSpec{T}(k2l=1e-5),
@@ -2960,8 +2431,7 @@ end
     _cross_backend_in_precision(element, T) -> element
 
 `element` built in the precision `T` for a cross-backend measurement in that
-precision (`_cross_backend_regime_instances(T)`, the class testset's registry
-examples): a spec with `numeric_type = T` (`_with_numeric_type`; the Gaussian
+precision (the instance set, `_rounding_instances(T)`): a spec with `numeric_type = T` (`_with_numeric_type`; the Gaussian
 compiles its thin in its own type), a line with its members converted the same
 way, its placements and its own keywords kept. In Float64 the element itself,
 untouched (the rows as written). A runtime op or a turn table is built in `T`
@@ -3129,7 +2599,7 @@ end
 The 256-bit reference's build of an instance built in `T` (Float32 or
 Float64): a spec (a line with its members) or a tuple of specs through
 `_cross_backend_in_precision(., BigFloat)`, the widening through `T`; a
-runtime row of the regime table through its own builder
+runtime row of the instance set through its own builder
 (`_cross_backend_runtime_reference(label, T)`, `label` the row's). Any other
 runtime op is refused by name (it is built by its row). Call it, and track
 what it returns, inside `_with_exact_reference(T)` (the draw seam). A kind
@@ -3153,11 +2623,10 @@ runtime op, returning the reason; a tuple or a line has no route when a member
 has none. No kind declares one today (2026-12-11: every instance of the
 rounding triage's and the census's set routes and verifies). The suite's
 tripwire ("Every instance has a 256-bit route or declares why",
-`test/suite/elements_tracking.jl`) runs both ways over the derived instance
-list (the registry's kinds at their measurement points, the frozen
-examples, the regime table, both precisions): a build that fails with no
-declared reason is red by name, and a declared reason whose instance builds
-and tracks is red too (a stale declaration).
+`test/suite/rounding_float64.jl` and `rounding_float32.jl`, one precision each)
+runs both ways over the instance set (`_rounding_instances`): a build that
+fails with no declared reason is red by name, and a declared reason whose
+instance builds and tracks is red too (a stale declaration).
 """
 _no_exact_route(element) = nothing
 _no_exact_route(element::Tuple) = _first_no_exact_route(element)
@@ -3174,36 +2643,18 @@ function _first_no_exact_route(members::Tuple)
 end
 
 """
-    _cross_backend_may_be_unmeasured(row) -> Bool
-
-Whether a row of `_cross_backend_regime_instances()` may carry an UNMEASURED
-class (`measured = false`, reported NOT JUDGED): only a row built beyond a
-regime edge, tagged `edge = (name, :outside)`, or a line kept as a regression
-row that no measurement covers, tagged `line_bound = :not_measured` (fix unit
-FXB, the review's lead R1-1: a line of several rounding members is NOT JUDGED
-unless a row measures it). A registry example (not a row:
-pass `nothing`) or any other row must be measured, so a regime that loses its
-measurement (an edge constant lowered under a row, a guard that misplaces an
-instance) fails by name rather than turning a verdict into a printed NOT
-JUDGED (plan step 6, the review's lead S1-2). The one rule of the suite's class
-testset and `validation/tracking_backend_consistency.jl`.
-"""
-_cross_backend_may_be_unmeasured(row) = row !== nothing &&
-    ((row.edge !== nothing && row.edge[2] === :outside) || get(row, :line_bound, nothing) === :not_measured)
-
-"""
     _example_measurement_point(kind::Symbol) -> spec
 
 The instance the registry's example-derived MEASUREMENTS of a kind are taken
-at: its cross-backend rounding class, measured and pinned by the suite's class
-testsets ("Cross-backend rounding classes ..."), and the element-parameter
-effectiveness contract's probe of a kind without a curated one
+at: its row of the rounding reader's instance set (`_rounding_instances`, the
+`class point: <kind>` rows), and the element-parameter effectiveness
+contract's probe of a kind without a curated one
 (`_effectiveness_probe`). It is the kind's registry example, except for a kind
 whose example moved to machine values in plan step 8 (the owner's answer 14
 of 2026-12-08: registry examples physically sensible at a typical beam), where
 it is the example as it stood at `7def736`, rebuilt here by the same
-constructor call (`_FROZEN_EXAMPLE_POINTS`). The classes, their bounds and the
-regime coverage were measured there (plan steps 6 and 7, CUDA active), and the
+constructor call (`_FROZEN_EXAMPLE_POINTS`). The per-kind rounding classes of
+plan steps 6 and 7 were measured there (CUDA active), and the
 effectiveness contract's deviations were taken there, so the move leaves
 every measurement valid rather than moving it silently (at the machine values
 some keys would move the map below roundoff: the thin crab cavity's

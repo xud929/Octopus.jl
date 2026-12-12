@@ -282,7 +282,7 @@ struct LumpedRad{M<:AbstractTrackingMethod,T<:Number} <: AbstractTrackOp
 end
 
 # The declared class (`DeclaredClass`, the rounding reader; docs/design/rounding_simplification.md, section 4.1):
-# damping only, inside dispersion or coupling maps (the guard the per-kind class's: the method and flags damp, do not
+# damping only, inside dispersion or coupling maps (the guard: the method and flags damp, do not
 # excite, and a map is not the identity), py bounded (the census, unit U0: 215.9 / 218.7 ulps of py's scale from
 # exact, Float64 / Float32, envX up to 2.86).
 function _declared_class(op::LumpedRad)
@@ -296,33 +296,6 @@ function _declared_class(op::LumpedRad)
                          ("Moderate cancellations the rounding triage found",),
                          "the maps carry z, of scale 1e-3, into px and py, of scale 1e-5, and take it out again after the " *
                          "damping, so one ulp of the mixed z term is tens of ulps of py")
-end
-
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
-# the instance decides -- the method and the flags select damping and
-# excitation, and the dispersion and coupling maps around them may be identities.
-function _cross_backend_rounding(op::LumpedRad)
-    excites = op.is_excitation && !(op.method isa Damping6DMap)
-    damps = op.is_damping && !(op.method isa Diffusion6DMap)
-    plain = all(iszero, (op.zeta.zeta1, op.zeta.zeta2, op.zeta.zeta3, op.zeta.zeta4,
-                         op.eta.eta1, op.eta.eta2, op.eta.eta3, op.eta.eta4,
-                         op.coupling.r1, op.coupling.r2, op.coupling.r3, op.coupling.r4))
-    excites && return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=16, ulp_bound_float32=16,
-        turns=3, regime="an exciting radiation element, with or without dispersion and coupling maps",
-        why="stochastic excitation: the counter RNG's Box-Muller draws `sqrt(-2 log u) cos(theta)`, `sin(theta)` on each backend's libm (13-15% of draws differ, at most 3 ulp) scaled into every coordinate (2.5 ulps of scale over 3 turns on 10000 particles, 2 on 400, with or without the maps)")
-    damps && plain && return _rounding_class(bitwise=_COORDINATE_NAMES, ulp_bound_float32=0,
-        turns=3, regime="damping only, with identity dispersion and coupling maps",
-        why="damping only: one multiply by exp(-1/tau) per coordinate, the constant formed on the host, with identity dispersion and coupling maps around it (`x + 0 z` is exact under any fusion)")
-    # The regime guard of the coupled, dispersive, damping-only element (the
-    # `docs/todo.md` row of 2026-12-02, folded into plan step 6): 8 was
-    # declared here and py measured 27.5 (API migration stage 3's probe);
-    # measured at the stated point, 78 ulps of py's scale.
-    damps && return _rounding_class(ulp=_COORDINATE_NAMES, ulp_bound=512, ulp_bound_float32=512,
-        turns=3, regime="damping only inside dispersion or coupling maps",
-        why="damping inside dispersion or coupling maps: the fused sums `x + zeta z`, `g (x + r4 y - r2 py)` the device rounds once and the host twice, and the maps carry z, of scale 1e-3, into py and px, of scale 1e-5, and take it out again after the damping, so one ulp of the mixed z term is tens of ulps of py (40 and 78 ulps of px's and py's scale over 3 turns, 67 at 1 turn, on 400 particles of the coupled dispersive instance of `_cross_backend_regime_instances`, 18 and 60 on 10000; 2.0 without the maps)")
-    return _rounding_class(untouched=_COORDINATE_NAMES, ulp_bound_float32=0,
-        turns=3, regime="neither damping nor excitation: the identity",
-        why="neither damping nor excitation applies under this method and these flags: the identity")
 end
 
 # A mismatched beam is refused at compile by name (`_required_beam_eltype`,

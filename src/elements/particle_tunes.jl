@@ -328,7 +328,7 @@ struct ParticleLinear6D{M<:AbstractTrackingMethod,T<:Number,S,V} <: AbstractTrac
 end
 
 _particle_tunes_bound(op::ParticleLinear6D) = op.tunes[1] !== nothing
-# The key of a measured line (`_line_key`, src/track/Track.jl): everything but the per-particle tunes and
+# The key of a compiled line (`_line_key`, the CUDA split class's key, src/track/Track.jl): everything but the per-particle tunes and
 # rotations and the index offset a task binds when it starts (on the backend and rank it runs on): state.
 _line_key(op::ParticleLinear6D) = (typeof(op).name.wrapper, _line_key(op.method), op.A, op.inv_A, op.nominal_tunes,
                                    _line_key(op.source), op.rng_id)
@@ -557,10 +557,6 @@ end
 @inline track_particle(::Symplectic6DMap, ::ParticleLinear6D, x, px, y, py, z, pz) =
     throw(ArgumentError(_PARTICLE_TUNES_TASK_REQUIRED))
 Base.Matrix(::ParticleLinear6D) = throw(ArgumentError(_PARTICLE_TUNES_TASK_REQUIRED))
-
-_cross_backend_rounding(::ParticleLinear6D) = _rounding_class(bitwise=_COORDINATE_NAMES, ulp_bound_float32=0,
-    turns=3, regime="a Linear6D with particle tunes",
-    why="shared normalization and frozen rotation coefficients are prepared on the host; every device/host matrix sum and rotation uses explicit IEEE fma with the same order")
 
 function _element_metadata_probe(spec::ElementSpec{:linear6d}, coordinates)
     getparam(spec, :particle_tunes, nothing) === nothing &&

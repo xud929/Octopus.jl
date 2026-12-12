@@ -641,7 +641,6 @@ end
                         (Octopus._check_turn_window, 1), (Octopus._turn_modulation_provenance!, 2),
                         (Octopus._turn_modulation_columns!, 2), (Octopus._each_modulated, 2),
                         (Octopus._check_beam_eltype, 1), (Octopus._required_beam_eltype, 1),
-                        (Octopus._cross_backend_rounding, 1),
                         # The CUDA elementwise predicate (fix M, 2026-10-18): a wrapper
                         # without it hands a strong beam inside it to the fused launch as
                         # a kernel argument, which the mutable element fails; the sibling

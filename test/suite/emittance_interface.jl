@@ -682,7 +682,7 @@ end
     @test compile_runtime(rad(variant)).is_excitation
 end
 
-@testset "Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks inside its rounding class" begin
+@testset "Emittance interface: on CUDA an emit beam is the CPU beam bit for bit and an emit radiation element tracks within the generic rounding rule G" begin
     if CUDA_TESTS_ACTIVE
         # The counter path draws, standardizes and normalizes on the host for either backend (F-189), so the
         # device beam is the host beam bit for bit, for any emit and any Twiss; only the
@@ -698,25 +698,31 @@ end
                 @test map(Array, coordinate_arrays(gpu)) == map(Array, coordinate_arrays(cpu))
             end
         end
-        # The exciting radiation element's declared class (`_cross_backend_rounding`), read from the
-        # declaration rather than copied (8 ulps of each coordinate's scale until plan step 6 FX1 re-declared
-        # it at the 10000-particle point, 16): the counter RNG's Box-Muller draws rounding on each backend's
-        # libm; with and without the dispersion and coupling maps.
+        # The exciting radiation element on both backends within G, the rounding policy's generic rule: CPU
+        # against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale, envT measured on the same element
+        # and draws (`_rounding_g`, the element contract's one implementation; docs/design/rounding_simplification.md,
+        # section 1). The counter RNG's Box-Muller draws round on each backend's libm; with and without the
+        # dispersion and coupling maps. Until the rounding simplification batch the tolerance was the element's
+        # per-kind class bound in T (16 ulps of each coordinate's scale since plan step 6 FX1).
         flat = _EI_RAD_FLAT
-        for T in (Float64, Float32), kw in ((; flat...), (; damping_turns=flat.damping_turns, beta=flat.beta, alpha=flat.alpha))
+        for T in (Float64, Float32), (maps, kw) in (("with maps", (; flat...)),
+                                                     ("without maps", (; damping_turns=flat.damping_turns, beta=flat.beta, alpha=flat.alpha)))
             op = compile_runtime(LumpedRadSpec{T}(; kw..., emit=(2.0e-6, 3.0e-7, 4.0e-6)))
             @test op.is_excitation
-            host = _ei_track((op,), _ei_rep(4096, T), 3)
-            device = _ei_track((op,), Phase6DRep(map(a -> Octopus.CUDA.CuArray(a), coordinate_arrays(_ei_rep(4096, T)))...), 3;
-                               policy=CUDAExecutionPolicy())
-            bound = Octopus._cross_backend_bound(Octopus._cross_backend_rounding(op), T)   # the bound in T (plan step 7)
-            @test bound >= 8
-            for k in 1:6
-                @test maximum(abs.(device[k] .- host[k])) <= bound * eps(maximum(max.(abs.(device[k]), abs.(host[k]))))
+            input = _ei_rep(4096, T)
+            host = Phase6DRep(map(copy, coordinate_arrays(input))...)
+            track!(host, (op,), 3; policy=CPUThreadsExecutionPolicy())
+            device = Phase6DRep(map(a -> Octopus.CUDA.CuArray(a), coordinate_arrays(input))...)
+            track!(device, (op,), 3; policy=CUDAExecutionPolicy())
+            member(rep) = (track!(rep, (op,), 3; policy=CPUThreadsExecutionPolicy()); rep)
+            g = Octopus._rounding_g((op,), input, host, device, member; turns=3, label="an exciting radiation element, $(maps)")
+            @testset let T = T, maps = maps, g_summary = g.summary
+                @test g.judged && isempty(g.violations)
+                @test any(k -> Array(coordinate_arrays(device)[k]) != coordinate_arrays(input)[k], 1:6)   # it tracked
             end
         end
     else
-        @info "CUDA SKIP: the emittance interface's CUDA arm (beam bitwise, radiation rounding class) needs a visible CUDA device"
+        @info "CUDA SKIP: the emittance interface's CUDA arm (beam bitwise, radiation within G) needs a visible CUDA device"
         @test_skip false
     end
 end

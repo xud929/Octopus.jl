@@ -67,15 +67,6 @@ struct Patch{M<:AbstractTrackingMethod,T<:Number} <: AbstractTrackOp
     madx::Bool               # composition order; false = :bmad, as for misalignments
 end
 
-# The regime edges of the patch's cross-backend rounding class (plan step 6,
-# unit FX1; the review's lead R1-5; the registry example's 12.5 mrad already
-# lay beyond the old "up to 1e-2"): the largest of the three angles and the
-# largest offset (dx, dy, dz, t_offset). Measured on 10000 particles over 3
-# turns: at most 5 ulps of scale with angles up to 0.1 rad, 7 with offsets up
-# to 1 m; 39 at an angle of 0.5 rad, beyond the edge.
-const _ROUNDING_EDGE_PATCH_ANGLE = 0.1
-const _ROUNDING_EDGE_PATCH_OFFSET = 1.0
-
 # The declared class (`DeclaredClass`, the rounding reader; docs/design/rounding_simplification.md, section 4.1):
 # a patch with a translation above 0.1 mm together with angles (the guard the kernel's own offsets and angles; the
 # offset rotated by the angles rounds at its own scale onto the transverse coordinates), x and y bounded: the census
@@ -84,25 +75,11 @@ const _ROUNDING_EDGE_PATCH_OFFSET = 1.0
 function _declared_class(op::Patch)
     angle = max(abs(real(op.angle_x)), abs(real(op.angle_y)), abs(real(op.angle_s)))
     offset = max(abs(real(op.dx)), abs(real(op.dy)), abs(real(op.dz)))
-    (iszero(angle) || offset <= _ROUNDING_EDGE_TRANSLATION) && return nothing
+    (iszero(angle) || offset <= _DECLARED_TRANSLATION) && return nothing
     return DeclaredClass("a patch with offsets above 0.1 mm and angles", (:x, :y), (nothing, nothing), (1024, 1024), 3,
                          ("The patch with offsets and angles reads beyond the exact bound at one turn",),
                          "the frame products `W1 x + W2 y + W3 dz` with the rotated offset (the `_patch_map` radicand): " *
                          "at one turn the offset's rotation rounds at its own scale onto x and y")
-end
-
-# Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
-function _cross_backend_rounding(op::Patch)
-    angle = max(abs(real(op.angle_x)), abs(real(op.angle_y)), abs(real(op.angle_s)))
-    offset = max(abs(real(op.dx)), abs(real(op.dy)), abs(real(op.dz)), abs(real(op.t_offset)))
-    angle <= _ROUNDING_EDGE_PATCH_ANGLE && offset <= _ROUNDING_EDGE_PATCH_OFFSET &&
-        return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=32, ulp_bound_float32=16,
-            turns=3, regime="a patch with angles up to 0.1 rad and offsets up to 1 m",
-            why="the rotation `_patch_rotation` from `sin`/`cos` of the angles, evaluated per particle on each backend's libm, and the fused frame products `W1 x + W2 y + W3 dz` (33% of 1e5 particles part in py for a rotation about x); z through the face drift and the reference excess (on 10000 particles over 3 turns at most 5 ulps of scale up to 0.1 rad, 7 with a 1 m offset); pz is never written")
-    return _rounding_class(untouched=(:pz,), ulp=(:x, :px, :y, :py, :z), ulp_bound=32,
-        turns=3, regime="a patch with an angle beyond 0.1 rad or an offset beyond 1 m: outside every measured regime",
-        measured=false,
-        why="a patch beyond the measured angles (0.1 rad) or offsets (1 m): 39 ulps of x's scale at an angle of 0.5 rad seen, not claimed; pz is never written")
 end
 
 """
