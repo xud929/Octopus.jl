@@ -333,3 +333,22 @@ design's set; the misaligned identity on every route the brief names.
 - **RV-5, the scale over the survivors**: read: each particle's peak |c| written by the worker task that owns it, folded
   over the particles the reference keeps at the judged turn; the task-managed branch folds each kept particle's input
   and output; an empty survivor set gives a zero scale, which `_rounding_distance` handles (its constants testset).
+- **RV-17, one G** (`50a0be3`, read): the reader calls `_rounding_g` at each judged turn with its scale and its member
+  series; the member rule, the NOT JUDGED texts and the loss rule live once. Its line-member phrase ("the line holds a
+  member whose declared class bounds CPU against CUDA in <T>") still contains F3's accepted phrase
+  (`validation/tracking_backend_consistency.jl`, `_ACCEPTED_NOT_JUDGED`, checked against the reader's source at the
+  script's start, `f7f306f`): the two units' changes agree. A particle lost on one backend only is now red where it
+  was NOT JUDGED (no particle finite on both arms; a line holding a CPU-CUDA member): an acceptance change F1 lists the
+  probing tests for.
+
+### F5 (`84ed696`, the warning's loss at 0.1 m; read on F5's branch)
+
+- Read: `_DK_SURVIVAL_LOSS = 0.1`, `_dk_survival_lost` for both models, the message and the docstring's single-magnet
+  limit naming the open row; adopted by the owner's rule with the truth at the same 0.1 m (off-axis survivals 212 -> 0,
+  silent losses 431 -> 14, none added, false alarms 0 -> 0), and reported against the 1 m truth (168 losses silent there,
+  all off-axis twins; 520 of 5164 magnets kept within 1 m now warn). Blast radius as run: `only=elements_tracking`
+  and `only=core` whole, the fingerprint, the triage's quick mode, the ESR and HSR compiles; not run: the rounding files
+  (two of their rows, "drift-kick body, 0.5 rad per body step" and "... its design term beyond the 0.25 rad per step
+  edge", now log the warning at build, which the suite's NullLogger hides) and `contracts_metadata.jl`, whose
+  effectiveness contract perturbs `bend_model` to `:drift_kick` on example specs (no test there reads a warning; grep):
+  the gate covers both.
