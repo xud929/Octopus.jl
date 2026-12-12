@@ -129,8 +129,8 @@ single run, at its turns only):
   turns and N, its CUDA arm the triage's own CUDA run (`cuda_series`), judged by
   the suite's rule (`rounding_suite_judge` in test/suite/common.jl): green when
   the row's turns are at least 1, the reference verified (or the kind declares
-  no route), no violation, and the CPU arm's beam alive at every judged turn (an
-  aperture row exempt); red otherwise, with the reader's first violation; its
+  no route), no violation, and the CPU arm's beam alive at every judged turn (the
+  losses an aperture stopped exempt); red otherwise, with the reader's first violation; its
   NAMED (NOT JUDGED, NOT RUN) count beside it, every sentence in the TSV
   (`reader_violation`, `reader_named`). It is the reader's own runs (a second CPU
   pair and its own 256-bit reference: the triage's records are not passed to
@@ -495,11 +495,11 @@ function measure(row, ::Type{T}, base, base_long) where {T}
         rec[:error] = "the rounding reader threw: " * short(err)
         return rec
     end
-    dying = row.aperture ? Int[] : sort!([t for (t, a) in rd.alive if a != rd.n])
+    dying = sort!([t for (t, l) in rd.losses if l.dead > l.stopped])   # losses no aperture stopped (the suite's rule)
     reasons = String[]
     row.turns >= 1 || push!(reasons, "the row's turns are $(row.turns)")
     (rd.verified || declared !== nothing) || push!(reasons, "the reference did not verify")
-    isempty(dying) || push!(reasons, "the CPU arm's beam loses particles at turns $(dying)")
+    isempty(dying) || push!(reasons, "the CPU arm's beam loses particles no aperture stopped at turns $(dying)")
     append!(reasons, rd.violations)
     rec[:reader] = isempty(reasons) ? "green" : "red"
     rec[:reader_reasons] = reasons

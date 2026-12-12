@@ -160,31 +160,37 @@ _rounding_above_turns_reason(d::DeclaredClass) =
 # ---------------------------------------------------------------------------
 
 """
-    _rounding_series(element, policy, rep, turns; rng) -> Dict{Int,Phase6DRep}
+    _rounding_series(element, policy, rep, turns; rng, losses=nothing) -> Dict{Int,Phase6DRep}
 
 The reader's protocol (the triage's T4 series): one turn at a time on one task (`track!`
 for a runtime op), a host snapshot after each turn 1..`turns`; a task-managed kind (a
 phase-space reset) by the class protocol's single run (`_cross_backend_track!`, mutate and
-restore), its snapshot at `turns` only. The global RNG at `rng` before the run.
+restore), its snapshot at `turns` only. The global RNG at `rng` before the run. `losses`, a
+Dict when given, receives at each snapshot's turn the particles gone (`dead`, every
+coordinate not finite) and those an aperture stopped (`stopped`, the task's loss record:
+`loss_report = false` skips only the task's reconciliation and report, not the record), so a
+reader tells a loss to an aperture from any other (the review lead RV-9); a runtime op
+through `track!` and a task-managed kind have no record (`stopped` 0).
 """
-function _rounding_series(el, policy, rep, turns::Integer; rng=_cross_backend_point_rng())
+function _rounding_series(el, policy, rep, turns::Integer; rng=_cross_backend_point_rng(), losses=nothing)
     r = policy isa CUDAExecutionPolicy ? _contract_rep_for_backend(rep, CUDABackend) : _rounding_host(rep)
     set_global_rng!(seed=rng.seed, method=rng.method)
     snaps = Dict{Int,Any}()
+    gone(snap) = length(coordinate_arrays(snap)[1]) - _rounding_alive(snap)
     if _rounding_task_managed(el)
         _cross_backend_track!(r, el, policy, turns)
         snaps[turns] = _rounding_host(r)
+        losses === nothing || (losses[turns] = (dead=gone(snaps[turns]), stopped=0))
         return snaps
     end
-    step! = if el isa AbstractTrackOp
-        () -> track!(r, (el,), 1; policy=policy)
-    else
-        task = TrackingTask(el isa Tuple ? el : (el,); policy=policy, loss_report=false)
-        () -> execute!(task, r; turns=1)
-    end
+    task = el isa AbstractTrackOp ? nothing : TrackingTask(el isa Tuple ? el : (el,); policy=policy, loss_report=false)
     for t in 1:turns
-        step!()
+        task === nothing ? track!(r, (el,), 1; policy=policy) : execute!(task, r; turns=1)
         snaps[t] = _rounding_host(r)
+        if losses !== nothing
+            record = task === nothing ? nothing : loss_record(task)
+            losses[t] = (dead=gone(snaps[t]), stopped=record === nothing ? 0 : Int(sum(loss_counts(record); init=0)))
+        end
     end
     return snaps
 end
@@ -486,8 +492,12 @@ snapshot of the same run, not a second run). Judged at every snapshot:
    against CUDA in `T`.
 
 Named and never passed: no route (with its declared reason), a C coordinate, a turn with no
-survivor, a turn count the class protocol refuses (a task-managed kind at 1 turn), a
-declared member, a declared instance above its turns, the CUDA arm not run.
+survivor, a turn count the class protocol refuses (a task-managed kind at 1 turn) and every
+other turn a task-managed kind is not read at (its last only), a declared member, a declared
+instance above its turns, the CUDA arm not run (none on the host, or a `:cpu` row). A read in
+which the CPU arm keeps no particle at any turn it reads judged nothing and is red by name
+("nothing judged"). Each arm's losses against the 256-bit reference's are compared wherever
+a verified reference runs, X judged or not.
 
 The scale is the element-boundary scale of the reference's own run (`S_c(t)`, recorded by
 the CPU route's elementwise plan; the reader asserts the plan from the run's receipts) for
@@ -500,7 +510,11 @@ or `nothing`), `members` (a line's declared members), `rows` (per turn and coord
 numbers), `declared_worst` (per turn the worst distance and CPU-CUDA difference over the
 declaration's coordinates, for its bounds' re-reading), and with `witness = true` the
 `witness` reading: the largest `d / (C_A(P) max(envX, 1))` over the declaration's bounded
-coordinates, envX run for it (the stale-declaration tripwire, the note's section 4.1).
+coordinates, envX run for it (the stale-declaration tripwire, the note's section 4.1);
+`verified` and `reference_check` (the reference's verification and its numbers,
+`_exact_reference_check`), `no_route` (the kind's declared reason, or `nothing`), `losses`
+(per turn of the CPU arm's series the particles gone and those an aperture stopped,
+`_rounding_series`), `judged_turns` (the turns judged at all).
 """
 function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Integer, arms::Symbol=:both,
                         n::Integer=_CROSS_BACKEND_SUITE_PARTICLES, cuda=nothing, runtime_label=nothing,
@@ -517,8 +531,15 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
     tag(t) = "$(label) [$(T), $(t) turn$(t == 1 ? "" : "s"), $(n) particles]"
     task_managed = _rounding_task_managed(element)
     judged = task_managed ? [turns] : collect(1:turns)
-    task_managed && turns > 1 && push!(named, "$(tag(1)): NOT JUDGED: the class protocol refuses 1 turn " *
-        "(a task-managed kind is measured by mutate and restore, which needs at least 2)")
+    # every turn not judged is named (the review lead RV-12): a task-managed kind is read at its last turn only
+    if task_managed
+        turns > 1 && push!(named, "$(tag(1)): NOT JUDGED: the class protocol refuses 1 turn " *
+            "(a task-managed kind is measured by mutate and restore, which needs at least 2)")
+        for t in 2:(turns - 1)
+            push!(named, "$(tag(t)): NOT JUDGED: a task-managed kind is judged at its last turn only (one mutate-and-restore " *
+                "run of $(turns) turns)")
+        end
+    end
     P1 = _rounding_spec_count(element)
     ops = _rounding_compiled_ops(element)
     dec = _rounding_declared_of(ops, T, P1)          # the member rule, G's (`_rounding_g`) and X's alike
@@ -527,17 +548,23 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
     member_words = _rounding_member_words(line_members)
 
     # ---- the runs
-    C1 = _rounding_series(element, cpu, base, turns; rng=rng)
+    losses = Dict{Int,Any}()
+    C1 = _rounding_series(element, cpu, base, turns; rng=rng, losses=losses)
     C2 = _rounding_series(element, cpu, base, turns; rng=rng)
     G1 = nothing
     if cuda_series !== nothing
         G1 = cuda_series(C1)
-    elseif arms === :both
-        if cuda === nothing
-            push!(named, "$(tag(turns)): CPU against CUDA NOT RUN: no CUDA arm (the CUDA half skips loudly)")
-        else
-            G1 = _rounding_series(element, cuda, base, turns; rng=rng)
-        end
+    elseif arms === :cpu
+        push!(named, "$(tag(turns)): CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)")
+    elseif cuda === nothing
+        push!(named, "$(tag(turns)): CPU against CUDA NOT RUN: no CUDA arm (the CUDA half skips loudly)")
+    else
+        G1 = _rounding_series(element, cuda, base, turns; rng=rng)
+    end
+    # the CPU arm's losses an aperture stopped, noted (the suite's survivors check exempts these alone)
+    for t in sort!(collect(keys(losses)))
+        losses[t].stopped > 0 && push!(notes, "$(tag(t)): the CPU arm's beam: $(losses[t].stopped) particles stopped by an " *
+                                              "aperture ($(losses[t].dead) gone in all)")
     end
     reason = _no_exact_route(element)
     exact = reason === nothing ? _rounding_exact_run(element, T, base, turns, runtime_label, rng, exact_build) :
@@ -564,6 +591,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
     alive = Dict{Int,Int}()
     declared_worst = Dict{Int,NamedTuple}()
     witness_reading = (ratio=0.0, coordinate=:none, turn=0, arm="none", envX=0.0, ulps=0.0)
+    judged_turns = Int[]
     for t in judged
         c1, c2 = C1[t], C2[t]
         alive[t] = _rounding_alive(c1)
@@ -573,6 +601,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
             push!(named, "$(tag(t)): NOT JUDGED: no survivor on the CPU arm")
             continue
         end
+        push!(judged_turns, t)
         # above a declared instance's turns its bounds do not hold: X and the untouched check NOT JUDGED; G is judged
         # by `_rounding_g`, which names the turn NOT JUDGED where the declaration bounds CPU against CUDA in T
         above = declared !== nothing && t > declared.turns
@@ -595,6 +624,15 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
             append!(violations, g.violations)
             g.reason === nothing || push!(named, "$(tag(t)): G NOT JUDGED: $(g.reason)")
         end
+        # each arm's losses against the reference's: compared wherever a verified reference runs, X judged or not (a
+        # line holding a declared member, above a declared instance's turns: a loss is no rounding a declaration bounds;
+        # the review lead RV-9)
+        arms_d = dc === nothing ? () : dg === nothing ? (("CPU", dc),) : (("CPU", dc), ("CUDA", dg))
+        for (arm, d) in arms_d
+            lost = [(c, getfield(d, c).lost, getfield(d, c).gained) for c in _COORDINATE_NAMES if getfield(d, c).lost + getfield(d, c).gained > 0]
+            isempty(lost) || push!(violations, "$(tag(t)): $(arm) loses or keeps particles the 256-bit reference does not (" *
+                join(("$(c): $(l) lost, $(g) kept" for (c, l, g) in lost), "; ") * ")")
+        end
         # X and the untouched check
         envX = nothing
         if r !== nothing && verified && above
@@ -602,12 +640,6 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
         elseif r !== nothing && verified && !isempty(line_members)
             push!(named, "$(tag(t)): exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member: $(member_words)")
         elseif r !== nothing && verified
-            arms_d = dg === nothing ? (("CPU", dc),) : (("CPU", dc), ("CUDA", dg))
-            for (arm, d) in arms_d
-                lost = [(c, getfield(d, c).lost, getfield(d, c).gained) for c in _COORDINATE_NAMES if getfield(d, c).lost + getfield(d, c).gained > 0]
-                isempty(lost) || push!(violations, "$(tag(t)): $(arm) loses or keeps particles the 256-bit reference does not (" *
-                    join(("$(c): $(l) lost, $(g) kept" for (c, l, g) in lost), "; ") * ")")
-            end
             needX(c) = any(getfield(d, c).ulps > CA for (_, d) in arms_d)
             for c in _COORDINATE_NAMES
                 db = c in bounded ? _declared_exact(declared, T, c) : nothing
@@ -680,9 +712,13 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
                          envT=envT === nothing ? NaN : envT[k], envX=envX === nothing ? NaN : envX[k]))
         end
     end
+    # a read with no particle the CPU arm keeps at any turn it reads judged nothing: never a pass (the review lead RV-9)
+    isempty(judged_turns) && push!(violations, "$(tag(turns)): nothing judged: the CPU arm keeps no particle at any turn " *
+                                               "the reader reads ($(join(judged, ", "))), so no rounding was compared")
     return (label=String(label), T=T, n=n, turns=turns, violations=violations, named=named, notes=notes, alive=alive,
             declared=declared, members=line_members, rows=rows, declared_worst=declared_worst, witness=witness_reading,
-            verified=verified, reference=ref === nothing ? :none : :big256, reference_check=exact.check)
+            verified=verified, reference=ref === nothing ? :none : :big256, reference_check=exact.check,
+            losses=losses, judged_turns=judged_turns, no_route=reason)
 end
 
 # ---------------------------------------------------------------------------
@@ -1065,7 +1101,8 @@ beam's, the census's) at which every lattice magnet it holds survives
 row's pinned turns (`_ROUNDING_ROW_TURNS`, 3 unless listed; a row whose derived turns moved
 makes the build throw, naming it, its pinned and its derived turns); `arms` `:both` or
 `:cpu` (case L: X on the CPU arm alone, its CUDA compile is minutes); `aperture` whether the
-instance holds an aperture (its beam's losses are its own: exempt from the survivors check).
+instance holds an aperture (the survivors check exempts the losses an aperture stops, read from
+the task's loss record, not the row).
 Every row is built in `T`: a spec through `_cross_backend_in_precision` (a line with its
 members), a runtime row from its spec in `T`, a turn table in `T`; the Float32 set is the
 Float64 set label for label.

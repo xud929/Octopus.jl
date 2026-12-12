@@ -1,0 +1,24 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 probes/f1_rv9_red.jl (F1's tree: 50a0be3 with the RV-9 and RV-12 change)
+Precompiling packages...
+  40465.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 42 seconds. 156 already precompiled.
+# tree 50a0be3, threads 4
+(a) an aperture keeping every particle, then a lens turning some past the plane: the suite's rule RED; violations 0, named 1
+      RED the CPU arm's beam loses particles at turns [1] (no aperture stopped them)
+      NAMED (a) [Float64, 1 turn, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+(b) a drift and a 1 nm aperture: the suite's rule RED; violations 2, named 3
+      RED the reference did not verify
+      RED (b) [Float64, 2 turns, 400 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      RED (b) [Float64, 2 turns, 400 particles]: nothing judged: the CPU arm keeps no particle at any turn the reader reads (1, 2), so no rounding was compared
+      NAMED (b) [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+      NAMED (b) [Float64, 1 turn, 400 particles]: NOT JUDGED: no survivor on the CPU arm
+      NAMED (b) [Float64, 2 turns, 400 particles]: NOT JUDGED: no survivor on the CPU arm
+(c) a line holding a quarter-turn bend, a synthetic CUDA arm losing one particle: the suite's rule RED; violations 2, named 2
+      RED (c) [Float64, 1 turn, 400 particles]: CPU against CUDA: a particle lost on one backend only (x on 1, px on 1, y on 1, py on 1, z on 1, pz on 1)
+      RED (c) [Float64, 1 turn, 400 particles]: CUDA loses or keeps particles the 256-bit reference does not (x: 1 lost, 0 kept; px: 1 lost, 0 kept; y: 1 lost, 0 kept; py: 1 lost, 0 kept; z: 1 lost, 0 kept; pz: 1 lost, 0 kept)
+      NAMED (c) [Float64, 1 turn, 400 particles]: G NOT JUDGED: CPU against CUDA: the line holds a member whose declared class bounds CPU against CUDA in Float64: LatticeMagnet in "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or with
+      NAMED (c) [Float64, 1 turn, 400 particles]: exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member: LatticeMagnet in "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces" (docs
+(d) the phase-space reset's class point, 3 turns, the CPU arm alone: the suite's rule GREEN; violations 0, named 3
+      NAMED (d) [Float64, 1 turn, 400 particles]: NOT JUDGED: the class protocol refuses 1 turn (a task-managed kind is measured by mutate and restore, which needs at least 2)
+      NAMED (d) [Float64, 2 turns, 400 particles]: NOT JUDGED: a task-managed kind is judged at its last turn only (one mutate-and-restore run of 3 turns)
+      NAMED (d) [Float64, 3 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)

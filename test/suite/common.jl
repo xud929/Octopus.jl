@@ -408,7 +408,8 @@ function rounding_suite_judge(::Type{T}) where {T}
             continue
         end
         _ROUNDING_SUITE_READS[(T, inst.label)] = r
-        dying = inst.aperture ? Int[] : sort!([t for (t, a) in r.alive if a != r.n])
+        # losses no aperture stopped (the task's loss record; the review lead RV-9: an aperture row was exempt whole)
+        dying = sort!([t for (t, l) in r.losses if l.dead > l.stopped])
         println("  ", rpad(inst.label, 70), " ", T, " ", inst.turns, " turns ", round(time() - t0; digits=1), " s",
                 r.declared === nothing ? "" : " [declared: $(r.declared.regime)]",
                 isempty(r.members) ? "" : " [declared members: $(length(r.members))]")
@@ -423,11 +424,11 @@ function rounding_suite_judge(::Type{T}) where {T}
                     join(("t$(t) ($(round(v.d; sigdigits=4)), $(round(v.cc; sigdigits=4)))" for (t, v) in sort!(collect(r.declared_worst); by=first)), ", "),
                     "; bounds exact $(r.declared.exact_bound[k]), CPU-CUDA $(r.declared.cpu_cuda_bound[k])")
         end
-        isempty(dying) || println("      RED the CPU arm's beam loses particles at turns $(dying): a dying instance is a red row of the table")
+        isempty(dying) || println("      RED the CPU arm's beam loses particles no aperture stopped at turns $(dying): a dying instance is a red row of the table")
         @testset let instance = inst.label, T = T
             @test inst.turns >= 1                 # a lattice magnet of the row survives at least one pass
             @test r.verified                      # every instance of the set routes and verifies in 256 bits
-            @test isempty(dying)                  # the CPU arm's own beam alive over the row's turns (aperture rows exempt)
+            @test isempty(dying)                  # the CPU arm's own beam alive over the row's turns (an aperture's losses exempt)
             @test isempty(r.violations)
         end
     end

@@ -297,6 +297,40 @@ end
     gl = O._rounding_g(O._rounding_compiled_ops(qline), b400, cq, one_lost, nothing; turns=1)
     @test gl.judged && any(v -> occursin("a particle lost on one backend only", v), gl.violations) &&
           occursin("holds a member whose declared class bounds CPU against CUDA", something(gl.reason, ""))
+    # (11) nothing passes unjudged and unnamed (the review leads RV-9 and RV-12). Red on df4f7f0: the reader recorded no
+    # loss attribution (the suite exempted an aperture row's every loss), a beam killed whole read no violation, a line
+    # holding a declared member skipped the arms' loss comparison with the reference, a task-managed kind's middle turn
+    # and a `:cpu` row's G went unnamed.
+    # (a) the losses an aperture stops are told from any other by the task's loss record: RV-5's line loses 370 to its
+    #     aperture; an aperture keeping every particle before a lens that turns some past the plane, lost in the drift
+    #     after it, loses none to the aperture
+    rw = quiet(() -> O._rounding_read("RV-5's line", witness, T; turns=1, arms=:cpu))
+    @test rw.losses[1].dead == rw.losses[1].stopped > 0
+    lensloss = (ApertureSpec(shape=:rectangle, x_limit=1.0, y_limit=1.0), ThinQuadrupoleSpec(k1l=2.0e4), DriftSpec(L=1.0))
+    rl = quiet(() -> O._rounding_read("an aperture keeping every particle, then a lens turning some past the plane", lensloss, T;
+                                      turns=1, arms=:cpu))
+    println("  RV-9: RV-5's line loses $(rw.losses[1].dead), $(rw.losses[1].stopped) to its aperture; the lens line loses ",
+            "$(rl.losses[1].dead), $(rl.losses[1].stopped) to its aperture")
+    @test rl.losses[1].dead > 0 && rl.losses[1].stopped == 0
+    # (b) a beam an aperture kills whole: every turn named, and the read red by name, nothing judged
+    killed = (DriftSpec(L=0.1), ApertureSpec(shape=:ellipse, x_limit=1.0e-9, y_limit=1.0e-9))
+    rk = quiet(() -> O._rounding_read("a drift and a 1 nm aperture", killed, T; turns=2, arms=:cpu))
+    @test isempty(rk.judged_turns) && any(v -> occursin("nothing judged", v), rk.violations)
+    @test count(v -> occursin("NOT JUDGED: no survivor on the CPU arm", v), rk.named) == 2
+    @test rk.losses[2].dead == rk.losses[2].stopped == O._CROSS_BACKEND_SUITE_PARTICLES
+    # (c) a line holding a declared member still compares each arm's losses with the reference's (X not judged there)
+    lose3(series) = Dict(t => (a = [copy(v) for v in coordinate_arrays(rep)]; foreach(v -> v[3] = NaN, a); Phase6DRep(a...))
+                         for (t, rep) in series)
+    rq = quiet(() -> O._rounding_read("a line holding a quarter-turn bend, a CUDA arm losing one particle", qline, T; turns=1,
+                                      cuda_series=lose3))
+    @test any(v -> occursin("CUDA loses or keeps particles the 256-bit reference does not", v), rq.violations)
+    @test any(v -> occursin("exact check NOT JUDGED", v) && occursin("the line holds a declared member", v), rq.named)
+    # (d) a task-managed kind read at its last turn names every other turn; (e) a `:cpu` row names its G NOT RUN
+    psr = only(x for x in rounding_suite_instances(T) if x.label == "class point: phase_space_reset")
+    rp = quiet(() -> O._rounding_read(psr.label, psr.element, T; turns=3, arms=:cpu))
+    @test [t for t in 1:3 if any(v -> occursin("[$(T), $(t) turn", v) && occursin("NOT JUDGED", v), rp.named)] == [1, 2]
+    @test rp.judged_turns == [3]
+    @test any(v -> occursin("CPU against CUDA NOT RUN: the row runs the CPU arm alone", v), rp.named)
 end
 
 @testset "Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)" begin
