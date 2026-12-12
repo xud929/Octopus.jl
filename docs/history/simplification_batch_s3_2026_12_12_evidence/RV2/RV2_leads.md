@@ -22,8 +22,9 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-4 | Note | The Forest-Ruth source tripwire sees one spelling (`Upper(_FR_..)` on a line with no backtick): `convert`, `oftype`, a Float64 constant times a T step, a lowercase type expression and the constant inside an expression pass it; src/ holds none today | U5 |
 | RV2-5 | Note | The near-round declaration's B is the w's own 2 to 4 eps amplified by the difference: with the 256-bit w correctly rounded the set's near-round rows read 2.3 to 7 times less (eta 0.02: 144.1 -> 30.6 ulps; worst 43.8, under C_A = 64), so the declaration's bound moves with any change to w (F2's re-derivation, F6's Float32 w) | U3 / F2 |
 | RV2-6 | Note | On the base the reference's verification runs on the beam's first 16 particles and a reference narrowed on a branch none of them reaches verifies while X passes the arm's defect there (150.8 ulps red -> 11.84 green); F1's spread sample (`c635477`) reaches the beam's extent and catches the branch-narrowed witnesses tried; a branch reached by fewer particles than the sample's spacing stays possible in principle | U1a / F1 |
+| RV2-7 | Note | (F5, measured on `b576193`) Under the 0.1 m loss rule the large-step warning's remedy for a rectangular drift-kick bend at order 2 grows with angle and length (nst 13 to 62 on L 1 and 2 m, 0.6 to 1.7 rad; 2 to 4 for the sector bend) and passes the search's 64 on L 3 m from 1.3 to 1.7 rad ("no nst up to 64", 7 of 45 magnets), falling again from 1.8 rad where the twin loses the probe itself: loud, but no nst helps there | F5 |
 
-Counts for part 1: 0 Critical, 1 Major, 1 Minor, 4 Note (RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
+Counts: 0 Critical, 1 Major, 1 Minor, 5 Note (RV2-7 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
@@ -352,3 +353,21 @@ design's set; the misaligned identity on every route the brief names.
   edge", now log the warning at build, which the suite's NullLogger hides) and `contracts_metadata.jl`, whose
   effectiveness contract perturbs `bend_model` to `:drift_kick` on example specs (no test there reads a warning; grep):
   the gate covers both.
+- **F5's neighbour audit, measured on `main` `b576193` (F5 integrated)** (`probes/rv2_warn.jl`, the first pass's
+  `rv_warn.jl` with parts (4) and (5) added, `out/rv2_warn_f5.out`; `probes/rv2_warn_rect.jl`, `out/rv2_warn_rect.out`):
+  (1) every compile route warns once with its remedy (nst 3 for the 1.5 rad order-2 sector bend at nst 1): compile,
+  memo hit, a TrackingTask, a `:line` spec, the Float32 build, the 256-bit reference's build, a knob recompile, a MAD-X
+  translation; (2) the verdict memo under 8 concurrent tasks: 48 of 48 verdicts equal to the serial ones, 48 entries;
+  (3) 384 fresh compiles of the first pass's grid: 139 warned (99 at 1 m), none without a remedy up to 64, median 550
+  us (the slowest, 0.35 to 1.04 s, the first compiles of their types); 200 distinct warned magnets cold in 0.27 s;
+  (4) the remedy where the rule moves it most: rectangular drift-kick bends (faces of half the angle) at order 2 name
+  nst 13 to 62 on L 1 and 2 m from 0.6 to 1.7 rad (L 2 m, 1.5 rad: 62, fresh compile 8.6 to 9.0 ms, a repeat 36 to 40
+  us, F5's numbers), their sector twins 2 to 4; order 4 names 5 to 12. On L 3 m the remedy passes the search's 64:
+  1.3 to 1.7 rad warn with "no nst up to 64" (7 of 45 magnets on the finer grid; the message says so). The remedy falls
+  again from 1.8 rad (9 to 16), where the `:exact` twin loses the probe itself by pass 6 to 11: not monotonic in the
+  angle. In every one of these the drift-kick body takes the probe beyond 0.1 m at pass 1 while the twin keeps it 30
+  passes. (5) The two instance-table rows that now warn ("drift-kick body, 0.5 rad per body step", turns 1; "drift-kick
+  body under Forest-Ruth, its design term beyond the 0.25 rad per step edge", turns 3) log one warning each at the
+  set's build in each precision, the Float32 row's text carrying the Float32 h (0.30000001192092896); their turns are
+  the survival check's, unchanged. No lead: the warning stays loud where no nst helps; the size of the rectangular
+  bends' remedy at order 2 is F5's own surprise, here bounded (a Note for the owner's later ring-level check).

@@ -1,0 +1,148 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_warn.jl
+# tree: 3c18bfd; start 2026-12-12T12:04:19-05:00; GPU before: 2831804, julia;2855121, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2856750, julia;2866724, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2869954, julia;2870617, julia;
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  36627.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+│  [Output was shown above]
+└
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# loss rule: 0.1 m; threads 4
+(1) compile_runtime, Float64                                       ran; large-step warnings 1 (remedy nst 3)
+(1) compile_runtime again (memo hit)                               ran; large-step warnings 1 (remedy nst 3)
+(1) compile_runtime of the magnet 1.5001 (the next route's)        ran; large-step warnings 1 (remedy nst 3)
+loss summary: 4 of 4 particles lost (0 live)
+  (unattributed)          4
+(1) a TrackingTask of (drift, magnet 1.5001, drift), executed one turn ran; large-step warnings 1 (remedy nst 3)
+(1) compile_runtime of the magnet 1.5002 (the next route's)        ran; large-step warnings 1 (remedy nst 3)
+loss summary: 4 of 4 particles lost (0 live)
+  (unattributed)          4
+(1) a :line spec holding magnet 1.5002, executed one turn          ran; large-step warnings 1 (remedy nst 3)
+(1) the Float32 build                                              ran; large-step warnings 1 (remedy nst 3)
+(1) the 256-bit reference build                                    ran; large-step warnings 1 (remedy nst 3)
+(1) a knob recompile (angle a knob, set to 1.5005)                 ran; large-step warnings 1 (remedy nst 3)
+(1) a MAD-X translation (SBEND l=1 angle=1.5006, nst 1)            ran; large-step warnings 1 (remedy nst 3)
+(2) 48 magnets (40 warned serially): concurrent verdicts equal to serial on 48; the verdict memo holds 48 entries
+(3) 384 fresh compiles: 139 warned, 0 with no remedy up to 64; median 550 us, slowest:
+       1038969 us  multipole angle/h 0.4 nst 1 order 2 kn (0.4004, -3.0): warns true lost 2 twin 6 remedy 7
+        879756 us  multipole angle/h 0.4 nst 1 order 4 kn (0.4004, -3.0): warns true lost 2 twin 8 remedy 3
+        515704 us  multipole angle/h 0.4 nst 1 order 2 kn (0.4004, 0.0): warns true lost 5 twin 0 remedy 2
+        453578 us  multipole angle/h 0.4 nst 1 order 4 kn (0.4004, 0.0): warns false lost 0 twin 0 remedy nothing
+        452216 us  multipole angle/h 0.8 nst 1 order 4 kn (0.8008, 0.0): warns true lost 1 twin 0 remedy 2
+        388057 us  multipole angle/h 0.8 nst 1 order 4 kn (0.8008, 1.0): warns true lost 1 twin 9 remedy 2
+        382490 us  multipole angle/h 1.2 nst 1 order 2 kn (1.2011999999999998, 1.0): warns true lost 1 twin 8 remedy 2
+        354806 us  multipole angle/h 1.4 nst 1 order 2 kn (1.4013999999999998, 0.0): warns true lost 1 twin 0 remedy 3
+(3) a line of 200 distinct magnets of 1.4 rad in one step, order 4, cold: 200 warned, 0.27 s
+(4) order 2 L 1.0 angle 0.8 nst 1 rectangular warns, remedy 19             fresh      3180 us, repeat     62 us
+(4) order 2 L 1.0 angle 0.8 nst 1 sector      warns, remedy 2              fresh       542 us, repeat     40 us
+(4) order 2 L 1.0 angle 0.8 nst 2 rectangular warns, remedy 19             fresh      2658 us, repeat     38 us
+(4) order 2 L 1.0 angle 0.8 nst 2 sector      silent                       fresh     29611 us, repeat    110 us
+(4) order 2 L 1.0 angle 0.8 nst 4 rectangular warns, remedy 19             fresh      2416 us, repeat     42 us
+(4) order 2 L 1.0 angle 0.8 nst 4 sector      silent                       fresh       219 us, repeat     24 us
+(4) order 2 L 1.0 angle 1.2 nst 1 rectangular warns, remedy 32             fresh      4790 us, repeat     45 us
+(4) order 2 L 1.0 angle 1.2 nst 1 sector      warns, remedy 2              fresh       331 us, repeat     23 us
+(4) order 2 L 1.0 angle 1.2 nst 2 rectangular warns, remedy 32             fresh      4605 us, repeat     38 us
+(4) order 2 L 1.0 angle 1.2 nst 2 sector      silent                       fresh       178 us, repeat     21 us
+(4) order 2 L 1.0 angle 1.2 nst 4 rectangular warns, remedy 32             fresh      4034 us, repeat     38 us
+(4) order 2 L 1.0 angle 1.2 nst 4 sector      silent                       fresh       177 us, repeat     21 us
+(4) order 2 L 1.0 angle 1.5 nst 1 rectangular warns, remedy 42             fresh      5843 us, repeat     46 us
+(4) order 2 L 1.0 angle 1.5 nst 1 sector      warns, remedy 3              fresh       569 us, repeat     38 us
+(4) order 2 L 1.0 angle 1.5 nst 2 rectangular warns, remedy 42             fresh      6319 us, repeat     45 us
+(4) order 2 L 1.0 angle 1.5 nst 2 sector      warns, remedy 3              fresh       332 us, repeat     22 us
+(4) order 2 L 1.0 angle 1.5 nst 4 rectangular warns, remedy 42             fresh      5980 us, repeat     36 us
+(4) order 2 L 1.0 angle 1.5 nst 4 sector      silent                       fresh       187 us, repeat     22 us
+(4) order 2 L 1.0 angle 2.0 nst 1 rectangular warns, remedy 5              fresh       540 us, repeat     24 us
+(4) order 2 L 1.0 angle 2.0 nst 1 sector      warns, remedy 3              fresh       359 us, repeat     20 us
+(4) order 2 L 1.0 angle 2.0 nst 2 rectangular warns, remedy 5              fresh       474 us, repeat     22 us
+(4) order 2 L 1.0 angle 2.0 nst 2 sector      warns, remedy 3              fresh       312 us, repeat     22 us
+(4) order 2 L 1.0 angle 2.0 nst 4 rectangular warns, remedy 5              fresh       262 us, repeat     22 us
+(4) order 2 L 1.0 angle 2.0 nst 4 sector      silent                       fresh       169 us, repeat     20 us
+(4) order 2 L 2.0 angle 0.8 nst 1 rectangular warns, remedy 27             fresh      3603 us, repeat     30 us
+(4) order 2 L 2.0 angle 0.8 nst 1 sector      warns, remedy 3              fresh       433 us, repeat     20 us
+(4) order 2 L 2.0 angle 0.8 nst 2 rectangular warns, remedy 27             fresh      3386 us, repeat     30 us
+(4) order 2 L 2.0 angle 0.8 nst 2 sector      warns, remedy 3              fresh       304 us, repeat     20 us
+(4) order 2 L 2.0 angle 0.8 nst 4 rectangular warns, remedy 27             fresh      3402 us, repeat     30 us
+(4) order 2 L 2.0 angle 0.8 nst 4 sector      silent                       fresh       210 us, repeat     20 us
+(4) order 2 L 2.0 angle 1.2 nst 1 rectangular warns, remedy 47             fresh      7680 us, repeat     38 us
+(4) order 2 L 2.0 angle 1.2 nst 1 sector      warns, remedy 3              fresh       477 us, repeat     22 us
+(4) order 2 L 2.0 angle 1.2 nst 2 rectangular warns, remedy 47             fresh     24139 us, repeat     75 us
+(4) order 2 L 2.0 angle 1.2 nst 2 sector      warns, remedy 3              fresh       343 us, repeat     28 us
+(4) order 2 L 2.0 angle 1.2 nst 4 rectangular warns, remedy 47             fresh      6373 us, repeat     40 us
+(4) order 2 L 2.0 angle 1.2 nst 4 sector      silent                       fresh       172 us, repeat     20 us
+(4) order 2 L 2.0 angle 1.5 nst 1 rectangular warns, remedy 62             fresh      9014 us, repeat     40 us
+(4) order 2 L 2.0 angle 1.5 nst 1 sector      warns, remedy 4              fresh       519 us, repeat     19 us
+(4) order 2 L 2.0 angle 1.5 nst 2 rectangular warns, remedy 62             fresh      8930 us, repeat     37 us
+(4) order 2 L 2.0 angle 1.5 nst 2 sector      warns, remedy 4              fresh       402 us, repeat     20 us
+(4) order 2 L 2.0 angle 1.5 nst 4 rectangular warns, remedy 62             fresh      8646 us, repeat     36 us
+(4) order 2 L 2.0 angle 1.5 nst 4 sector      silent                       fresh       172 us, repeat     20 us
+(4) order 2 L 2.0 angle 2.0 nst 1 rectangular warns, remedy 9              fresh       831 us, repeat     21 us
+(4) order 2 L 2.0 angle 2.0 nst 1 sector      warns, remedy 4              fresh       432 us, repeat     19 us
+(4) order 2 L 2.0 angle 2.0 nst 2 rectangular warns, remedy 9              fresh       783 us, repeat     23 us
+(4) order 2 L 2.0 angle 2.0 nst 2 sector      warns, remedy 4              fresh       390 us, repeat     20 us
+(4) order 2 L 2.0 angle 2.0 nst 4 rectangular warns, remedy 9              fresh       577 us, repeat     21 us
+(4) order 2 L 2.0 angle 2.0 nst 4 sector      silent                       fresh       162 us, repeat     19 us
+(4) order 4 L 1.0 angle 0.8 nst 1 rectangular warns, remedy 5              fresh    805987 us, repeat    152 us
+(4) order 4 L 1.0 angle 0.8 nst 1 sector      warns, remedy 2              fresh       636 us, repeat     34 us
+(4) order 4 L 1.0 angle 0.8 nst 2 rectangular warns, remedy 5              fresh    241579 us, repeat    164 us
+(4) order 4 L 1.0 angle 0.8 nst 2 sector      silent                       fresh     28063 us, repeat    103 us
+(4) order 4 L 1.0 angle 0.8 nst 4 rectangular warns, remedy 5              fresh       636 us, repeat     32 us
+(4) order 4 L 1.0 angle 0.8 nst 4 sector      silent                       fresh       283 us, repeat     21 us
+(4) order 4 L 1.0 angle 1.2 nst 1 rectangular warns, remedy 8              fresh      1679 us, repeat     31 us
+(4) order 4 L 1.0 angle 1.2 nst 1 sector      warns, remedy 3              fresh       545 us, repeat     19 us
+(4) order 4 L 1.0 angle 1.2 nst 2 rectangular warns, remedy 8              fresh      1533 us, repeat     27 us
+(4) order 4 L 1.0 angle 1.2 nst 2 sector      warns, remedy 3              fresh       459 us, repeat     20 us
+(4) order 4 L 1.0 angle 1.2 nst 4 rectangular warns, remedy 8              fresh      1110 us, repeat     23 us
+(4) order 4 L 1.0 angle 1.2 nst 4 sector      silent                       fresh       253 us, repeat     19 us
+(4) order 4 L 1.0 angle 1.5 nst 1 rectangular warns, remedy 11             fresh      2289 us, repeat     35 us
+(4) order 4 L 1.0 angle 1.5 nst 1 sector      warns, remedy 3              fresh       529 us, repeat     19 us
+(4) order 4 L 1.0 angle 1.5 nst 2 rectangular warns, remedy 11             fresh      2205 us, repeat     32 us
+(4) order 4 L 1.0 angle 1.5 nst 2 sector      warns, remedy 3              fresh       472 us, repeat     20 us
+(4) order 4 L 1.0 angle 1.5 nst 4 rectangular warns, remedy 11             fresh      1758 us, repeat     28 us
+(4) order 4 L 1.0 angle 1.5 nst 4 sector      silent                       fresh       257 us, repeat     19 us
+(4) order 4 L 1.0 angle 2.0 nst 1 rectangular warns, remedy 5              fresh       729 us, repeat     24 us
+(4) order 4 L 1.0 angle 2.0 nst 1 sector      warns, remedy 4              fresh       579 us, repeat     19 us
+(4) order 4 L 1.0 angle 2.0 nst 2 rectangular warns, remedy 5              fresh       645 us, repeat     20 us
+(4) order 4 L 1.0 angle 2.0 nst 2 sector      warns, remedy 4              fresh       524 us, repeat     20 us
+(4) order 4 L 1.0 angle 2.0 nst 4 rectangular warns, remedy 5              fresh       421 us, repeat     22 us
+(4) order 4 L 1.0 angle 2.0 nst 4 sector      silent                       fresh       250 us, repeat     19 us
+(4) order 4 L 2.0 angle 0.8 nst 1 rectangular warns, remedy 6              fresh      1242 us, repeat     22 us
+(4) order 4 L 2.0 angle 0.8 nst 1 sector      warns, remedy 2              fresh       397 us, repeat     19 us
+(4) order 4 L 2.0 angle 0.8 nst 2 rectangular warns, remedy 6              fresh      1100 us, repeat     22 us
+(4) order 4 L 2.0 angle 0.8 nst 2 sector      silent                       fresh       282 us, repeat     19 us
+(4) order 4 L 2.0 angle 0.8 nst 4 rectangular warns, remedy 6              fresh       694 us, repeat     20 us
+(4) order 4 L 2.0 angle 0.8 nst 4 sector      silent                       fresh       271 us, repeat     20 us
+(4) order 4 L 2.0 angle 1.2 nst 1 rectangular warns, remedy 9              fresh      1833 us, repeat     28 us
+(4) order 4 L 2.0 angle 1.2 nst 1 sector      warns, remedy 3              fresh       539 us, repeat     25 us
+(4) order 4 L 2.0 angle 1.2 nst 2 rectangular warns, remedy 9              fresh     18234 us, repeat     65 us
+(4) order 4 L 2.0 angle 1.2 nst 2 sector      warns, remedy 3              fresh       475 us, repeat     23 us
+(4) order 4 L 2.0 angle 1.2 nst 4 rectangular warns, remedy 9              fresh      1309 us, repeat     28 us
+(4) order 4 L 2.0 angle 1.2 nst 4 sector      silent                       fresh       249 us, repeat     20 us
+(4) order 4 L 2.0 angle 1.5 nst 1 rectangular warns, remedy 12             fresh      2463 us, repeat     35 us
+(4) order 4 L 2.0 angle 1.5 nst 1 sector      warns, remedy 3              fresh       523 us, repeat     19 us
+(4) order 4 L 2.0 angle 1.5 nst 2 rectangular warns, remedy 12             fresh      2359 us, repeat     33 us
+(4) order 4 L 2.0 angle 1.5 nst 2 sector      warns, remedy 3              fresh       473 us, repeat     20 us
+(4) order 4 L 2.0 angle 1.5 nst 4 rectangular warns, remedy 12             fresh      2011 us, repeat     28 us
+(4) order 4 L 2.0 angle 1.5 nst 4 sector      silent                       fresh       278 us, repeat     19 us
+(4) order 4 L 2.0 angle 2.0 nst 1 rectangular warns, remedy 6              fresh       870 us, repeat     23 us
+(4) order 4 L 2.0 angle 2.0 nst 1 sector      warns, remedy 4              fresh       572 us, repeat     19 us
+(4) order 4 L 2.0 angle 2.0 nst 2 rectangular warns, remedy 6              fresh       806 us, repeat     21 us
+(4) order 4 L 2.0 angle 2.0 nst 2 sector      warns, remedy 4              fresh       511 us, repeat     19 us
+(4) order 4 L 2.0 angle 2.0 nst 4 rectangular warns, remedy 6              fresh       580 us, repeat     22 us
+(4) order 4 L 2.0 angle 2.0 nst 4 sector      silent                       fresh       254 us, repeat     19 us
+(4) 96 magnets: 76 warned, 0 with no remedy up to 64, the largest remedy 62, the slowest fresh compile 806.0 ms
+(5) Float64  drift-kick body, 0.5 rad per body step                                               turns 1; large-step warnings at the set's build: 2
+(5) Float64  drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge turns 3; large-step warnings at the set's build: 2
+      ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or
+      ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick dipole K0 = 0.3, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 10 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or n
+(5) Float32  drift-kick body, 0.5 rad per body step                                               turns 1; large-step warnings at the set's build: 2
+(5) Float32  drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge turns 3; large-step warnings at the set's build: 2
+      ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or
+      ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, b0 = 0.0, kick dipole K0 = 0.30000001192092896, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 10 (the large-step survival criterion: lost within 30 passes, lost mea
+# exit 0 end 2026-12-12T12:06:23-05:00; GPU after: 2831804, julia;2855121, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2856750, julia;2866724, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2869954, julia;2870617, julia;
