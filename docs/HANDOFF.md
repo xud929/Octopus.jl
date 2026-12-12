@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-12 by the rounding simplification batch's second session
+**Status: approved** (with changes to questions 1 and 3, 2026-12-12; section 8). Written 2026-12-12 by the rounding simplification batch's second session
 ([record](history/simplification_batch_s2_2026_12_11.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -140,5 +140,26 @@ approval, asked together in one interview (the record's section 7 and the rows h
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved with changes, 2026-12-12** (the owner's answers at the interview of the simplification batch's third
+session, one interview, after section 1 was verified with no difference: `main` level with `origin/main` at `2d2b1ed`
+after a fetch, the tree clean, the main checkout and `paper-cpc` the only worktrees, no job of the session's running,
+the GPU idle; CI run 527 of `2d2b1ed` read green before the questions, 62 min 58 s, the rounding files 12.9 and 12.2
+min on the runner against the 18.9 and 16.9 the minutes table still holds, `elements_tracking.jl` 21.9 against run
+526's 22.5). Questions 1 and 3 were answered against the recommendation:
+
+1. **The Float32 strong beam on the GPU:** a Float32-accurate algorithm in Float32 arithmetic (not the recommended
+   Float64 evaluation). The third session looks for a w(z) accurate to Float32 in Float32 arithmetic, a design and a
+   measurement (accuracy against the 256-bit w over the strong beam's domain, the near-round path included; the Float32
+   GPU turn's cost against 5.57 and 24.0 ns), and lands it if it holds; the Float64 evaluation stays until then.
+2. **The two wide declared bounds (RV-3):** as recommended: both re-derived by the rule (the near-round 8192 -> 1024,
+   the skew body's Float32 2048 -> 1024), a B reading 1.03 to 1.75 of the bound kept declared.
+3. **A ring-level check of the drift-kick step:** a ring-level comparison (tunes or survival against the `:exact` ring)
+   designed as a later analysis, the row kept open for it (not the recommended documentation alone).
+4. **The warning's loss rule:** as recommended: C3o measured with a chamber-like loss amplitude (0.1 m) for both models
+   in this session, adopted if it removes the off-axis survivals without new silent losses, documented otherwise.
+5. **Scope and setup:** as recommended (sections 3 and 4): fix units F1 to F4 (F1 xhigh, F2 to F4 high), each in an
+   agent worktree and a depot of its own, integrated by cherry-pick; the second review pass (xhigh) with its neighbour
+   audit; the housekeeping; the coordinator at xhigh; the full gate, CUDA active, on the session's final tree.
+6. **The push:** once that gate is green, push without asking again; the units' worktrees and branches retired once
+   their commits are integrated. A red gate is recorded and not pushed.
+7. **The Perlmutter harness:** not yet run; carried.
