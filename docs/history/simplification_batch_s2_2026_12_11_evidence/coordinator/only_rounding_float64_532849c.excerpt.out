@@ -1,0 +1,15 @@
+# jl-CO --project=. --threads=4 Pkg.test only=rounding_float64, numactl node 0, tree 532849c, start 2026-12-12T10:12:07Z, GPU apps: 2640124
+# excerpt: the driver's PARALLEL GATE lines, the accounting table and the verdict
+     Testing Octopus
+=== PARALLEL GATE: 2 suite files, at most 8 workers at a time, lane=full ===
+PARALLEL GATE [0.0 min]: started rounding_float64.jl (pid 2650499)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2650502)
+PARALLEL GATE [4.8 min]: core.jl ended: ok (exit 0) after 4.8 min
+PARALLEL GATE [10.0 min]: running rounding_float64.jl for 10.0 min, in "The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [18.9 min]: rounding_float64.jl ended: ok (exit 0) after 18.9 min
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 18.9 min ===
+  core.jl                     ok          4.8 min    26     0     0      406       0        0       0
+  rounding_float64.jl         ok         18.9 min     8     0     0     1775       0        0       0
+  testset units expected: 34; exactly-once violations: 0
+     Testing Octopus tests passed
+EXIT 0 2026-12-12T10:31:36Z

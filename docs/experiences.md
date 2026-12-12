@@ -4461,6 +4461,71 @@ warming MPFR's constants at that precision on the main thread; a BigFloat run th
   895 of 2000 to its aperture, and the first BigFloat w(z) threw on the lost particles' NaN. A check of a route's
   arithmetic runs at least once on a beam that loses particles.
 
+## A file that stops at its first failing unit hides every unit after it
+
+The rounding simplification batch's second session (2026-12-11 and 12, record
+[`history/simplification_batch_s2_2026_12_11.md`](history/simplification_batch_s2_2026_12_11.md)) had three units' "green" rest on testsets that never ran. A suite file
+stops at its first failing top-level testset, and the accounting names the rest "not run": unit U3 ran both rounding
+files on its tree, saw them red only on the misaligned-marker rows (a known red, another unit's), and reported the
+declarations' witness and outside rows green; that testset sat after the red one and never ran, and it held a
+hand-copied count (`length(regimes) >= 12`) that U3's own removal of a declaration had just made false. The same early
+stop hid 81 of 156 `elements_tracking.jl` units for most of the session behind four announced reds of a testset
+another unit was about to remove. The reviewer found both (lead RV-1). **How to apply:** a known red in a file is not a
+license to read its later units as green: read the accounting's "exactly-once violations" and name the units it lists
+as not run; when a unit's change touches a testset placed after a known red, run that testset extracted; and a
+tripwire's floor is derived from what it checks (here the witness table already tied every regime), never a count.
+
+## A unit that removes one of two merged causes re-reads the declaration that remains
+
+Unit U1a derived the near-round strong beam's declared bound (8192) from 1029 ulps read while the device algorithm's
+declaration was merged into the same op; unit U3 then replaced the device's w(z) and removed that declaration, and the
+near-round bound stayed, eight times what the rule gives on the new tree (worst 145.6 ulps, rule 1024), its witness at
+1.03 of the exact bound (lead RV-3). A bound measured with two causes acting is the larger cause's. **How to apply:** a
+unit whose change removes a cause, or moves a kernel a declaration reaches, re-reads every declaration on the ops it
+touches by the declarations' own rule, and its report lists each with its old and new bound.
+
+## A stored design is of the design's size: an eps change in its integrator shows whole
+
+Unit U5 made the Float32 order-4 integrator's Forest-Ruth coefficients consistent in T. Forming the bends' stored
+designs with the element's own rounded set made the Float32 drift-kick pins three to five times worse in one pass (k1
+1.0 at nst 3: 41.5 ulps of scale against 7.82): the design orbit is of order the bend angle while the beam is of order
+1e-4, so an eps(Float32) change in the design's step lengths lands on the beam undivided. Forming the design with the
+working type's consistent set in 256 bits gave 7.64. **How to apply:** a quantity computed once at compile and
+subtracted from a small beam is judged at the beam's scale: form it exactly (in 256 bits, with the coefficients the
+kernel will use) and measure a change to it on the beam's coordinates, not on the design's.
+
+## A verification that nudges every input at once cannot see a narrowed term
+
+The 256-bit reference counts only when verified: every leaf a BigFloat, a 2^-180 relative nudge of the inputs moving
+the output by less than 2^-100, a 512-bit run agreeing. A reference whose BigFloat w(z) went through the arm's Float64
+function passed all three (lead RV-2): the identity part of each coordinate carries the nudge, so a term that responds
+with exactly zero is hidden under it, and the 512-bit run shares the same code. The reviewer's trial separates them: one
+input coordinate at a time, nudged at two sizes 2^140 apart, each output's response compared with the other's (genuine:
+|log2(ratio) - 140| <= 2.4e-10; narrowed: 10.6 to 13.1). **How to apply:** a precision check perturbs one input at a time
+and checks the response's linearity, not only its size; a check that shares code with what it checks inherits its
+defects.
+
+## Small lessons of the rounding simplification batch's second session
+
+- **A subagent's report is its final message.** The harness refuses a subagent's write of a report file under `/tmp`;
+  the coordinator saves the final message beside the unit's evidence.
+- **A wait loop for a run the unit later stopped never ends.** Unit U3 stopped a suite run to rebase and left three
+  shells polling its log for the run's last line; as with the first session's U6, the coordinator stopped them.
+- **A tree copied under the main checkout reads the main repository's git.** Unit U5 ran suites from copies under
+  `result/`; when `main` moved mid-run the suite's accounting reported a commit mismatch with every row green.
+- **`muladd` folded at compile and fused at run time can differ by one ulp.** Unit U3's literal-argument test of the
+  Horner steps read one ulp off the run-time value; `fma` gives one result in every context.
+- **A top-level `for` loop runs in the world age it started in.** Unit U3's first cost probes redefined a method inside
+  such a loop and measured the original under every variant's name (equal hashes): `@eval` and `invokelatest`, or one
+  process per variant.
+- **Accuracy in Float32 bought with Float64 arithmetic costs several times on a consumer GPU.** Unit U3's Float32 w(z)
+  evaluated in Float64 kept Float32 within the exact check and made a Float32 strong-beam turn 4.3 times slower on the RTX
+  4500 Ada (Float64 unchanged): measure each precision's device cost before choosing the evaluation precision, and give
+  the owner the trade.
+- **`only=` names a suite file without `.jl`, and a suite run reads the working tree.** The coordinator's first check of
+  the rounding files exited at once on `only=rounding_float64.jl`; an unindexed document added to `docs/` while a suite
+  runs turns its architecture check red, and a commit mid-run its accounting: draft in scratch, commit between runs.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

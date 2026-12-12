@@ -1005,6 +1005,14 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   artifact's mesh cells, Float32 judged in the rounding classes, the
   dispersion's a-posteriori error, the PTC cavities' voltage route); the
   review's three passes and five fix units, the gate, the owner's questions.
+- [`simplification_batch_s2_2026_12_11.md`](history/simplification_batch_s2_2026_12_11.md) —
+  the rounding simplification batch's second session (2026-12-11 and 12): the owner's answers (the Forest-Ruth
+  coefficients fixed in the kernel, the warning at order 2, the census's regimes declared, the misaligned identity, the
+  survival threshold), CI run 526; unit U1 in three (U1a the reader, its declared classes and instance set and the two
+  rounding suite files; U1b the per-kind classes removed and the contract's G; U1c the triage, the fingerprint and the
+  documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
+  consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
+  the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
 - [`simplification_batch_s1_2026_12_11.md`](history/simplification_batch_s1_2026_12_11.md) —
   the rounding simplification batch's first session (2026-12-11): the owner's answers (every default of the note's
   fifteen questions), CI run 525; unit UF (the pole faces and the dipole fringe read b0 + kn[1], PTC's total), unit U0's
