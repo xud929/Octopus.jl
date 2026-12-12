@@ -692,7 +692,11 @@ function main()
         return
     end
     t_set = time()
-    sets = Dict(T => Logging.with_logger(() -> O._rounding_instances(T), Logging.NullLogger()) for T in PRECISIONS)
+    # The quick mode (the gate's CUDA arm) builds its named rows alone (`labels=`, unit U1b's filter: each row as the
+    # whole set builds it, an unknown label refused by name), not the 274 per precision (166 to 203 s of first compile,
+    # unit U1c); the full mode builds the whole set and checks every name list against it.
+    sets = Dict(T => Logging.with_logger(() -> QUICK ? O._rounding_instances(T; labels=collect(keys(QUICK_SET))) :
+                                                O._rounding_instances(T), Logging.NullLogger()) for T in PRECISIONS)
     println("the instance set `_rounding_instances` built in both precisions in ", round(time() - t_set; digits=1), " s")
     labels = String[]
     for T in PRECISIONS, r in sets[T]
@@ -703,13 +707,13 @@ function main()
         isempty(only_here) || println("not in the $(T) set (measured in the other precision alone): ", join(only_here, "; "))
     end
     require_labels("QUICK_SET", keys(QUICK_SET), labels)
-    require_labels("SPLITS", keys(SPLITS), labels)
-    require_labels("EXTRA_TURNS", keys(EXTRA_TURNS), labels)
+    QUICK || require_labels("SPLITS", keys(SPLITS), labels)         # full-mode lists: read against the whole set
+    QUICK || require_labels("EXTRA_TURNS", keys(EXTRA_TURNS), labels)
     QUICK && (labels = [l for l in labels if haskey(QUICK_SET, l)])
     QUICK && any(r -> r.label in labels && r.arms === :cpu, sets[Float64]) && error("rounding triage: QUICK_SET holds a `:cpu` row")
     isempty(ONLY) || (labels = [l for l in labels if occursin(ONLY, l)])
     println("instances: ", length(labels), " (", join(("$(g) $(count(l -> group_of(l) == g, labels))" for g in GROUPS), ", "),
-            "), of the set's ", join(("$(length(sets[T])) in $(T)" for T in PRECISIONS), " and "))
+            "), of ", QUICK ? "the quick set's rows built alone, " : "the set's ", join(("$(length(sets[T])) in $(T)" for T in PRECISIONS), " and "))
     bases = Dict(T => O._contract_default_initial_rep(NPART, T) for T in PRECISIONS)
     bases_long = Dict(T => O._contract_default_initial_rep(NLONG, T) for T in PRECISIONS)
     old_seed, old_method = global_rng_seed(), global_rng_method()

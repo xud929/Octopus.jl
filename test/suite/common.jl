@@ -483,7 +483,10 @@ function rounding_suite_declarations(::Type{T}) where {T}
     O = Octopus
     i = T === Float64 ? 1 : 2
     regimes = rounding_declared_regimes()
-    @test length(regimes) >= 12                            # the parser read the declarations
+    # the parser read the declarations: no hand-copied count (unit U3's removal of the device declaration left a
+    # stale `>= 12` here, 2026-12-12); the two checks below tie every parsed regime to the witness table and back,
+    # so a parser that reads nothing leaves every witness entry stale, red by name
+    @test !isempty(regimes)
     @testset let unwitnessed = setdiff(regimes, keys(ROUNDING_DECLARATION_WITNESSES))
         @test isempty(unwitnessed)                         # a declaration with no witness is red by name
     end
