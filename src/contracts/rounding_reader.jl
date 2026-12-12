@@ -768,17 +768,29 @@ function _rounding_magnets(ops)
 end
 
 """
+    _ROUNDING_SURVIVAL
+
+The survival check the instance set's turns are derived with (`_rounding_survival_turns`):
+`_lattice_survives`. A test scopes another one (`Base.ScopedValues.with`) to show that a
+magnet surviving one pass less, or one more, moves its row off its pinned turns
+(`_ROUNDING_ROW_TURNS`) and the set's build red by name (the first review pass's lead RV-14).
+"""
+const _ROUNDING_SURVIVAL = Base.ScopedValues.ScopedValue{Function}(_lattice_survives)
+
+"""
     _rounding_survival_turns(element, stated=3) -> Int
 
 The largest turn count up to `stated` at which every lattice magnet the instance holds
-survives (`_lattice_survives <= _LATTICE_SURVIVAL_THRESHOLD`), a field-free curved frame
-exempt (`_lattice_survival_exempt`): the instance table's turns (the owner's answer 5 of
-2026-12-11; the census's `U0/out/table_turns_025.out`); 0 when a magnet fails at one pass.
+survives (`_lattice_survives <= _LATTICE_SURVIVAL_THRESHOLD`, through `_ROUNDING_SURVIVAL`),
+a field-free curved frame exempt (`_lattice_survival_exempt`): the instance table's turns
+(the owner's answer 5 of 2026-12-11; the census's `U0/out/table_turns_025.out`), each
+pinned (`_ROUNDING_ROW_TURNS`); 0 when a magnet fails at one pass.
 """
 function _rounding_survival_turns(el, stated::Integer=3)
     magnets = [m for m in _rounding_magnets(_rounding_compiled_ops(el)) if !_lattice_survival_exempt(m)]
+    survives = _ROUNDING_SURVIVAL[]
     for t in stated:-1:1
-        all(m -> _lattice_survives(m, t) <= _LATTICE_SURVIVAL_THRESHOLD, magnets) && return t
+        all(m -> survives(m, t) <= _LATTICE_SURVIVAL_THRESHOLD, magnets) && return t
     end
     return 0
 end
@@ -789,6 +801,61 @@ function _rounding_add!(out, label, el; arms::Symbol=:both, runtime_label=nothin
     single_pass = !(el isa AbstractTrackOp) && TrackingTask(el isa Tuple ? el : (el,)).has_accelerating_cavity
     push!(out, (label=String(label), element=el, turns=_rounding_survival_turns(el, single_pass ? 1 : stated), arms=arms,
                 runtime_label=runtime_label, aperture=any(op -> op isa Aperture, _rounding_compiled_ops(el))))
+    return out
+end
+
+"""
+    _ROUNDING_ROW_TURNS
+
+The instance set's turns, pinned (the note's section 2, "the table's (3 unless stated)"; the
+first review pass's lead RV-14): every row whose turns are not 3, by label, in both precisions;
+a row not listed runs 3 turns. A row's turns are DERIVED at build (`_rounding_survival_turns`:
+the largest count up to its stated turns, 3 or the row's own, 1 for a line holding an
+accelerating cavity, at which every lattice magnet it holds survives) and asserted equal to
+this value (`_rounding_turns_problems`), so a magnet surviving one pass less or one more than
+its row's turns makes the set's build red by name instead of moving the row's turns silently.
+Values read on df4f7f0 (`docs/history/simplification_batch_s3_2026_12_12_evidence/F4/`).
+"""
+const _ROUNDING_ROW_TURNS = Dict{String,Int}(
+    # a line holding an accelerating cavity: one pass (the task refuses a second traversal)
+    "class point: thin_accelerating_cavity" => 1,
+    "example: thin_accelerating_cavity" => 1,
+    "accelerating cavity thick" => 1,
+    "accelerating cavity zero voltage, thin" => 1,
+    "accelerating cavity zero voltage, thick" => 1,
+    # stated: the backend-consistency script's composed line at its beam's 2 turns
+    "the backend-consistency script's composed line" => 2,
+    # the survival check: the magnets' last surviving pass below 3
+    "drift-kick body, 0.5 rad per body step" => 1,
+    "drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge" => 2,
+    "drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge" => 2,
+    "drift-kick body at order 2, just beyond the survival threshold at 3 turns" => 2,
+    "added: strong long magnet dk o4 L2.5 k1 2.5 nst8" => 2,
+    "added: strong long magnet dk o2 L2.5 k1 2.5 nst8" => 2,
+    "added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8" => 2,
+    "added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8" => 2,
+)
+
+"""
+    _rounding_turns_problems(rows; whole) -> Vector{String}
+
+Each row of the instance set whose derived turns differ from its pinned turns
+(`_ROUNDING_ROW_TURNS`, 3 for a row the table does not list), in words; and, for a `whole`
+set, each label of the table the set does not hold (a renamed row leaves no stale pin).
+Empty when every row holds.
+"""
+function _rounding_turns_problems(rows; whole::Bool)
+    out = String[]
+    for r in rows
+        pinned = get(_ROUNDING_ROW_TURNS, r.label, 3)
+        r.turns == pinned || push!(out, "$(repr(r.label)) pinned at $(pinned) turns, derived $(r.turns)")
+    end
+    if whole
+        held = Set(r.label for r in rows)
+        for label in sort!(collect(setdiff(keys(_ROUNDING_ROW_TURNS), held)))
+            push!(out, "_ROUNDING_ROW_TURNS names $(repr(label)), which the set does not hold")
+        end
+    end
     return out
 end
 
@@ -817,7 +884,9 @@ judges by G through the element contract (every row but the `:cpu` ones):
 Each row `(label, element, turns, arms, runtime_label, aperture)`: `turns` the largest count
 up to the row's stated turns (3, or 2 for the backend-consistency script's composed line, its
 beam's, the census's) at which every lattice magnet it holds survives
-(`_rounding_survival_turns`), 1 for a line holding an accelerating cavity; `arms` `:both` or
+(`_rounding_survival_turns`), 1 for a line holding an accelerating cavity, and equal to the
+row's pinned turns (`_ROUNDING_ROW_TURNS`, 3 unless listed; a row whose derived turns moved
+makes the build throw, naming it, its pinned and its derived turns); `arms` `:both` or
 `:cpu` (case L: X on the CPU arm alone, its CUDA compile is minutes); `aperture` whether the
 instance holds an aperture (its beam's losses are its own: exempt from the survivors check).
 Every row is built in `T`: a spec through `_cross_backend_in_precision` (a line with its
@@ -1239,5 +1308,11 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         isempty(unknown) || throw(ArgumentError("_rounding_instances: the set in $(T) holds no row labelled " *
                                                 join(repr.(unknown), ", ")))
     end
+    # every row's turns are its pinned turns (lead RV-14): a moved survival is red by name, never a quieter row
+    moved = _rounding_turns_problems(out; whole=wanted === nothing)
+    isempty(moved) || error("_rounding_instances: the set in $(T) does not hold its pinned turns (`_ROUNDING_ROW_TURNS`, " *
+                            "3 unless listed; a row's turns derived by the survival check, `_rounding_survival_turns`): " *
+                            join(moved, "; ") * ". A magnet that survives one pass less or more than its row states is a " *
+                            "finding: find what moved its survival before re-pinning the row")
     return out
 end

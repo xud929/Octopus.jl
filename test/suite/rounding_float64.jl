@@ -219,3 +219,7 @@ end
         @test isempty(unreached)
     end
 end
+
+@testset "The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)" begin
+    rounding_suite_turns(Float64)
+end

@@ -1,0 +1,10 @@
+# (cd /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree) numactl --cpunodebind=1 --membind=1 jl-F4 --project=. --threads=4 /tmp/claude-octopus-sb3/F4/probes/f4_shorten.jl; tree df4f7f0 (git archive); NUMA node 1; start 2026-12-12T11:11:14-05:00
+Precompiling packages...
+  33211.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 35 seconds. 156 already precompiled.
+# tree /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree, threads 4
+Float64: the row's turns before the defect 2; the defect: Inf at pass 2, 0.003237684457887701 at pass 1 (a top-level loop runs in the world it started in: every call after the method through invokelatest)
+Float64: BUILT GREEN with the defect, the row's turns 1 (moved silently from 2)
+Float32: the row's turns before the defect 2; the defect: Inf at pass 2, 0.003237685654312372 at pass 1 (a top-level loop runs in the world it started in: every call after the method through invokelatest)
+Float32: BUILT GREEN with the defect, the row's turns 1 (moved silently from 2)
+# end 2026-12-12T11:12:31-05:00

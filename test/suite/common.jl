@@ -675,6 +675,39 @@ function rounding_suite_labels(::Type{T}) where {T}
     return nothing
 end
 
+# The instance set's turns pinned (the first review pass's lead RV-14, unit F4 of the third session): each row's turns
+# are its stated value (`_ROUNDING_ROW_TURNS`, 3 for a row it does not list), the derived value (the survival check,
+# `_rounding_survival_turns`) asserted equal at build time; a magnet surviving one pass less than its row's turns, or
+# one more where the row stops below its stated turns, makes the build red by name (the row, its pinned and its derived
+# turns). The survival check is scoped through `_ROUNDING_SURVIVAL`. Red on df4f7f0 (the turns derived and pinned
+# nowhere: a shortened survival lowered the row's turns and the build stayed green).
+function rounding_suite_turns(::Type{T}) where {T}
+    O = Octopus
+    set = rounding_suite_instances(T)
+    table = O._ROUNDING_ROW_TURNS
+    for r in set
+        @testset let row = r.label, T = T
+            @test r.turns == get(table, r.label, 3) >= 1
+        end
+    end
+    @test issubset(keys(table), Set(r.label for r in set)) && all(!=(3), values(table))
+    build(label, survives) = Base.ScopedValues.with(O._ROUNDING_SURVIVAL => survives) do
+        Logging.with_logger(() -> O._rounding_instances(T; labels=[label]), Logging.NullLogger())
+    end
+    cut(n) = (m, t) -> t >= n ? Inf : O._lattice_survives(m, t)      # every magnet dies at pass n
+    long = "added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8"
+    point = "class point: quadrupole"
+    @test only(build(long, O._lattice_survives)).turns == table[long] == 2
+    @test only(build(point, O._lattice_survives)).turns == 3
+    @test_throws "\"$(long)\" pinned at 2 turns, derived 1" build(long, cut(2))     # one pass less
+    @test_throws "\"$(point)\" pinned at 3 turns, derived 2" build(point, cut(3))
+    @test_throws "\"$(long)\" pinned at 2 turns, derived 3" build(long, (m, t) -> 0.0)   # one pass more
+    # a row stopped by its stated turns or by a single pass is pinned there whatever its magnets survive
+    @test only(build("the backend-consistency script's composed line", (m, t) -> 0.0)).turns == 2
+    @test only(build("accelerating cavity thick", (m, t) -> 0.0)).turns == 1
+    return nothing
+end
+
 # G (the rounding policy's generic rule) on a test's own CPU and CUDA runs of `line` (what a `TrackingTask` takes)
 # from `input` over `turns`, the global RNG at `rng` before each arm: `Octopus._rounding_g`, the element contract's
 # one implementation, envT measured on the same line, turns and RNG state from inputs moved one ulp, lazily

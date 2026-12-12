@@ -1,0 +1,5 @@
+# the four testset titles unit F4 added or retitled (sourced by the run scripts)
+L64="The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)"
+T64="The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)"
+L32="The Float32 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)"
+T32="The Float32 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)"

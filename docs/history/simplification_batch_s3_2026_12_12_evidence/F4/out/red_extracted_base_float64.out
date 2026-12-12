@@ -1,0 +1,373 @@
+# (cd /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree) OCTOPUS_EXTRACT_PRELUDE=red_prelude.jl numactl --cpunodebind=1 --membind=1 jl-F4 --project=. --threads=4 test/run_extracted_testsets.jl The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4); tree df4f7f0 (git archive) + F4's three test files; NUMA node 1; start 2026-12-12T11:13:51-05:00
+Precompiling packages...
+   7328.2 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /tmp/claude-octopus-sb3/F4/probes/red_prelude.jl ===
+=== extracted: The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) (rounding_float64.jl) ===
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((TurnModulated, (ThinRFCavity{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0001, 4.128814693244813, 0.0, 0.0, 0.9999499987499375, 100.0, 0.0)), (Octopus.RFCavityNoise{TurnTable{Float64}, WhiteNoise{Float64}}, ((TurnTable{Float64}, ((Vector{Float64}, (16,), Any[0.006180339887498949, -0.016180339887498948, -0.016180339887498948, 0.006180339887498945, 0.02, 0.0061803398874989545, -0.016180339887498944, -0.016180339887498955, 0.006180339887498941, 0.02, 0.006180339887498993, -0.016180339887498944, -0.016180339887498955, 0.006180339887498935, 0.02, 0.006180339887498963]), 0xecbddc332d70f5a2, \"regime_rf_phase\", nothing)), (WhiteNoise{Float64}, (0.005, 0x00000000000f4451)))), nothing),)" == "((TurnModulated, (ThinRFCavity{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0001, 4.128814693244813, 0.0, 0.0, 0.9999499987499375, 100.0, 0.0)), (Octopus.RFCavityNoise{TurnTable{Float64}, WhiteNoise{Float64}}, ((TurnTable{Float64}, ((Vector{Float64}, (16,), Any[0.006180339887498949, -0.016180339887498948, -0.016180339887498948, 0.006180339887498945, 0.02, 0.0061803398874989545, -0.016180339887498944, -0.016180339887498955, 0.006180339887498941, 0.02, 0.006180339887498993, -0.016180339887498944, -0.016180339887498955, 0.006180339887498935, 0.02, 0.006180339887498963]), 0xecbddc332d70f5a2, \"regime_rf_phase\", nothing)), (WhiteNoise{Float64}, (0.005, 0x00000000000f4240)))), nothing),)"
+     Context: row = rf modulated
+              T = Float64
+              built = alone
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:684
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((TurnModulated, (ThinCrabCavity{2, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 4.128814693244813, (1.0e-5, -2.0e-6), (3.0e-6, 0.0), (0.0, 0.2))), (Octopus.CrabCavityNoise{Tuple{WhiteNoise{Float64}, Nothing}, Tuple{Nothing, Nothing}}, (((WhiteNoise{Float64}, (0.002, 0x00000000000f4456)), nothing), (nothing, nothing))), nothing),)" == "((TurnModulated, (ThinCrabCavity{2, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 4.128814693244813, (1.0e-5, -2.0e-6), (3.0e-6, 0.0), (0.0, 0.2))), (Octopus.CrabCavityNoise{Tuple{WhiteNoise{Float64}, Nothing}, Tuple{Nothing, Nothing}}, (((WhiteNoise{Float64}, (0.002, 0x00000000000f4241)), nothing), (nothing, nothing))), nothing),)"
+     Context: row = crab modulated
+              T = Float64
+              built = alone
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:684
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, true, (0.999000499833375, 0.999000499833375, 0.9980019986673331), (4.469900818437623e-6, 4.469900818437623e-6, -0.0, 3.5759206547500986e-6, 3.5759206547500986e-6, -0.0, 0.0006318236032318299, 0.0006318236032318299, -0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0, XY_MODEA)), 0x000000000000023a)),)" == "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, true, (0.999000499833375, 0.999000499833375, 0.9980019986673331), (4.469900818437623e-6, 4.469900818437623e-6, -0.0, 3.5759206547500986e-6, 3.5759206547500986e-6, -0.0, 0.0006318236032318299, 0.0006318236032318299, -0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0, XY_MODEA)), 0x0000000000000001)),)"
+     Context: row = radiation exciting
+              T = Float64
+              built = alone
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:684
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, true, (0.9048374180359595, 0.951229424500714, 0.9672161004820059), (3.562140828847348e-5, 5.0887726126390694e-5, -1.017754522527814e-5, 2.3412314539850026e-5, 2.6013682822055584e-5, 2.6013682822055585e-6, 0.002663499886713354, 0.002421363533375776, -0.00012106817666878881), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, -0.02, 0.03, -0.04)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.05, -0.06, 0.07, -0.08)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, 0.02, -0.015, 0.005, XY_MODEA)), 0x000000000000023f)),)" == "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, true, (0.9048374180359595, 0.951229424500714, 0.9672161004820059), (3.562140828847348e-5, 5.0887726126390694e-5, -1.017754522527814e-5, 2.3412314539850026e-5, 2.6013682822055584e-5, 2.6013682822055585e-6, 0.002663499886713354, 0.002421363533375776, -0.00012106817666878881), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, -0.02, 0.03, -0.04)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.05, -0.06, 0.07, -0.08)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, 0.02, -0.015, 0.005, XY_MODEA)), 0x0000000000000002)),)"
+     Context: row = radiation exciting in maps
+              T = Float64
+              built = alone
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:684
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, false, (0.9048374180359595, 0.951229424500714, 0.9672161004820059), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, -0.02, 0.03, -0.04)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.05, -0.06, 0.07, -0.08)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, 0.02, -0.015, 0.005, XY_MODEA)), 0x0000000000000244)),)" == "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, false, (0.9048374180359595, 0.951229424500714, 0.9672161004820059), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, -0.02, 0.03, -0.04)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.05, -0.06, 0.07, -0.08)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, 0.02, -0.015, 0.005, XY_MODEA)), 0x0000000000000003)),)"
+     Context: row = radiation damping in maps
+              T = Float64
+              built = alone
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:684
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), false, false, (0.999000499833375, 0.999000499833375, 0.9980019986673331), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0, XY_MODEA)), 0x0000000000000249)),)" == "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), false, false, (0.999000499833375, 0.999000499833375, 0.9980019986673331), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0, XY_MODEA)), 0x0000000000000004)),)"
+     Context: row = radiation neither
+              T = Float64
+              built = alone
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:686 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:684
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((TurnModulated, (ThinRFCavity{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0001, 4.128814693244813, 0.0, 0.0, 0.9999499987499375, 100.0, 0.0)), (Octopus.RFCavityNoise{TurnTable{Float64}, WhiteNoise{Float64}}, ((TurnTable{Float64}, ((Vector{Float64}, (16,), Any[0.006180339887498949, -0.016180339887498948, -0.016180339887498948, 0.006180339887498945, 0.02, 0.0061803398874989545, -0.016180339887498944, -0.016180339887498955, 0.006180339887498941, 0.02, 0.006180339887498993, -0.016180339887498944, -0.016180339887498955, 0.006180339887498935, 0.02, 0.006180339887498963]), 0xecbddc332d70f5a2, \"regime_rf_phase\", nothing)), (WhiteNoise{Float64}, (0.005, 0x00000000000f4691)))), nothing),)" == "((TurnModulated, (ThinRFCavity{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0001, 4.128814693244813, 0.0, 0.0, 0.9999499987499375, 100.0, 0.0)), (Octopus.RFCavityNoise{TurnTable{Float64}, WhiteNoise{Float64}}, ((TurnTable{Float64}, ((Vector{Float64}, (16,), Any[0.006180339887498949, -0.016180339887498948, -0.016180339887498948, 0.006180339887498945, 0.02, 0.0061803398874989545, -0.016180339887498944, -0.016180339887498955, 0.006180339887498941, 0.02, 0.006180339887498993, -0.016180339887498944, -0.016180339887498955, 0.006180339887498935, 0.02, 0.006180339887498963]), 0xecbddc332d70f5a2, \"regime_rf_phase\", nothing)), (WhiteNoise{Float64}, (0.005, 0x00000000000f4240)))), nothing),)"
+     Context: row = rf modulated
+              T = Float64
+              built = a second whole build
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:692
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((TurnModulated, (ThinCrabCavity{2, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 4.128814693244813, (1.0e-5, -2.0e-6), (3.0e-6, 0.0), (0.0, 0.2))), (Octopus.CrabCavityNoise{Tuple{WhiteNoise{Float64}, Nothing}, Tuple{Nothing, Nothing}}, (((WhiteNoise{Float64}, (0.002, 0x00000000000f4692)), nothing), (nothing, nothing))), nothing),)" == "((TurnModulated, (ThinCrabCavity{2, Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 4.128814693244813, (1.0e-5, -2.0e-6), (3.0e-6, 0.0), (0.0, 0.2))), (Octopus.CrabCavityNoise{Tuple{WhiteNoise{Float64}, Nothing}, Tuple{Nothing, Nothing}}, (((WhiteNoise{Float64}, (0.002, 0x00000000000f4241)), nothing), (nothing, nothing))), nothing),)"
+     Context: row = crab modulated
+              T = Float64
+              built = a second whole build
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:692
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, true, (0.999000499833375, 0.999000499833375, 0.9980019986673331), (4.469900818437623e-6, 4.469900818437623e-6, -0.0, 3.5759206547500986e-6, 3.5759206547500986e-6, -0.0, 0.0006318236032318299, 0.0006318236032318299, -0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0, XY_MODEA)), 0x0000000000000452)),)" == "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, true, (0.999000499833375, 0.999000499833375, 0.9980019986673331), (4.469900818437623e-6, 4.469900818437623e-6, -0.0, 3.5759206547500986e-6, 3.5759206547500986e-6, -0.0, 0.0006318236032318299, 0.0006318236032318299, -0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0, XY_MODEA)), 0x0000000000000001)),)"
+     Context: row = radiation exciting
+              T = Float64
+              built = a second whole build
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:692
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, true, (0.9048374180359595, 0.951229424500714, 0.9672161004820059), (3.562140828847348e-5, 5.0887726126390694e-5, -1.017754522527814e-5, 2.3412314539850026e-5, 2.6013682822055584e-5, 2.6013682822055585e-6, 0.002663499886713354, 0.002421363533375776, -0.00012106817666878881), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, -0.02, 0.03, -0.04)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.05, -0.06, 0.07, -0.08)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, 0.02, -0.015, 0.005, XY_MODEA)), 0x0000000000000453)),)" == "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, true, (0.9048374180359595, 0.951229424500714, 0.9672161004820059), (3.562140828847348e-5, 5.0887726126390694e-5, -1.017754522527814e-5, 2.3412314539850026e-5, 2.6013682822055584e-5, 2.6013682822055585e-6, 0.002663499886713354, 0.002421363533375776, -0.00012106817666878881), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, -0.02, 0.03, -0.04)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.05, -0.06, 0.07, -0.08)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, 0.02, -0.015, 0.005, XY_MODEA)), 0x0000000000000002)),)"
+     Context: row = radiation exciting in maps
+              T = Float64
+              built = a second whole build
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:692
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, false, (0.9048374180359595, 0.951229424500714, 0.9672161004820059), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, -0.02, 0.03, -0.04)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.05, -0.06, 0.07, -0.08)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, 0.02, -0.015, 0.005, XY_MODEA)), 0x0000000000000454)),)" == "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), true, false, (0.9048374180359595, 0.951229424500714, 0.9672161004820059), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, -0.02, 0.03, -0.04)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.05, -0.06, 0.07, -0.08)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.01, 0.02, -0.015, 0.005, XY_MODEA)), 0x0000000000000003)),)"
+     Context: row = radiation damping in maps
+              T = Float64
+              built = a second whole build
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:692
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694
+  Expression: key(a) == keys_set[b.label]
+   Evaluated: "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), false, false, (0.999000499833375, 0.999000499833375, 0.9980019986673331), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0, XY_MODEA)), 0x0000000000000455)),)" == "((LumpedRad{Radiation6DMap, Float64}, ((Radiation6DMap, ()), false, false, (0.999000499833375, 0.999000499833375, 0.9980019986673331), (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0), (CrabDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (MomentumDispersion{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0)), (XYCoupling{Symplectic6DMap, Float64}, ((Symplectic6DMap, ()), 0.0, 0.0, 0.0, 0.0, XY_MODEA)), 0x0000000000000004)),)"
+     Context: row = radiation neither
+              T = Float64
+              built = a second whole build
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:694 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:692
+ [5] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:700
+  Expression: !(isempty(ids)) && (issubset(keys(ids), Set((r.label for r = set))) && allunique(values(ids)))
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] rounding_suite_labels(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:700
+ [3] top-level scope
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ rounding_float64.jl[The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)]:2 [inlined]
+Test Summary:                                                                                                                                                                                                                                                                                                  | Pass  Fail  Total     Time
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) | 1101    13   1114  2m41.9s
+RNG of the outermost testset: Xoshiro(0x62161fb5ece016d5, 0x3c5b1aa2e5d6a024, 0x9d30ef2fd9a7a737, 0x738311c68a8eec76, 0x51b197fba892b28e)
+!!! block failed: The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) -- Some tests did not pass: 1101 passed, 13 failed, 0 errored, 0 broken.
+=== extracted: The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4) (rounding_float64.jl) ===
+The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:738
+  Expression: build(long, cut(2))
+    Expected: "added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8" pinned at 2 turns, derived 1
+  No exception thrown
+
+Stacktrace:
+ [1] rounding_suite_turns(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:738
+ [2] top-level scope
+   @ rounding_float64.jl[The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)]:2
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] macro expansion
+   @ rounding_float64.jl[The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)]:2 [inlined]
+ [5] eval(m::Module, e::Any)
+   @ Core ./boot.jl:489
+ [6] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/run_extracted_testsets.jl:125
+ [7] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [8] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [9] _start()
+   @ Base ./client.jl:550
+The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:739
+  Expression: build(point, cut(3))
+    Expected: "class point: quadrupole" pinned at 3 turns, derived 2
+  No exception thrown
+
+Stacktrace:
+ [1] rounding_suite_turns(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:739
+ [2] top-level scope
+   @ rounding_float64.jl[The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)]:2
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] macro expansion
+   @ rounding_float64.jl[The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)]:2 [inlined]
+ [5] eval(m::Module, e::Any)
+   @ Core ./boot.jl:489
+ [6] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/run_extracted_testsets.jl:125
+ [7] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [8] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [9] _start()
+   @ Base ./client.jl:550
+The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:740
+  Expression: build(long, ((m, t)->begin
+            #= /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:740 =#
+            0.0
+        end))
+    Expected: "added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8" pinned at 2 turns, derived 3
+  No exception thrown
+
+Stacktrace:
+ [1] rounding_suite_turns(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/suite/common.jl:740
+ [2] top-level scope
+   @ rounding_float64.jl[The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)]:2
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] macro expansion
+   @ rounding_float64.jl[The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)]:2 [inlined]
+ [5] eval(m::Module, e::Any)
+   @ Core ./boot.jl:489
+ [6] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F4/base_tree/test/run_extracted_testsets.jl:125
+ [7] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [8] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [9] _start()
+   @ Base ./client.jl:550
+Test Summary:                                                                                                                                                                                                  | Pass  Fail  Total  Time
+The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4) |  279     3    282  2.6s
+RNG of the outermost testset: Xoshiro(0x62161fb5ece016d5, 0x3c5b1aa2e5d6a024, 0x9d30ef2fd9a7a737, 0x738311c68a8eec76, 0x51b197fba892b28e)
+!!! block failed: The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4) -- Some tests did not pass: 279 passed, 3 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session)
+  FAILED: The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)
+# end 2026-12-12T11:16:54-05:00

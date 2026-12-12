@@ -25,3 +25,7 @@ end
 @testset "The Float32 instance set builds the rows a caller names alone, each as the whole set builds it, an unknown label refused by name (the rounding simplification batch, unit U1b)" begin
     rounding_suite_labels(Float32)
 end
+
+@testset "The Float32 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4)" begin
+    rounding_suite_turns(Float32)
+end
