@@ -1,0 +1,67 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_guard_edges2.jl
+# tree: 128b617; start 2026-12-12T12:15:58-05:00; GPU before: 2831804, julia;2869954, julia;2894048, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2897558, julia;
+  Float64  many steps: exact sbend L 3 angle 0.3 k1 1, nst 48, o4           declared false verified true  violations 2 | worst   649.49 ulps (px, t3) (355 s)
+      RED many steps: exact sbend L 3 angle 0.3 k1 1, nst 48, o4 [Float64, 2 turns, 2000 particles]: CPU x 79.6 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.744, 1) = 64.0: a design signal (category B): rewrite the formula fr
+      RED many steps: exact sbend L 3 angle 0.3 k1 1, nst 48, o4 [Float64, 3 turns, 2000 particles]: CPU px 649.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.86, 1) = 119.0: a design signal (category B): rewrite the formula
+  Float64  many steps: exact sbend L 3 angle 0.3 k1 1, nst 60, o4           declared false verified true  violations 1 | worst   726.80 ulps (px, t3) (397 s)
+      RED many steps: exact sbend L 3 angle 0.3 k1 1, nst 60, o4 [Float64, 3 turns, 2000 particles]: CPU px 727.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.86, 1) = 119.0: a design signal (category B): rewrite the formula
+  Float64  many steps: dk body L 2 angle 0.2 k1 0.5, nst 56, o2             declared true  verified true  violations 0 | worst    56.03 ulps (px, t3) (17 s)
+      declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+  Float64  many steps: dk body L 2 angle 0.2 k2 5, nst 60, o4               declared true  verified true  violations 0 | worst    65.42 ulps (px, t2) (37 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole); and a curved body with kicks of 32 or more body
+  Float32  many steps: exact sbend L 3 angle 0.3 k1 1, nst 20, o4           declared false verified true  violations 1 | worst   502.67 ulps (px, t3) (146 s)
+      RED many steps: exact sbend L 3 angle 0.3 k1 1, nst 20, o4 [Float32, 3 turns, 2000 particles]: CPU px 503.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.87, 1) = 120.0: a design signal (category B): rewrite the formula
+  Float32  many steps: dk body L 2 angle 0.2 k2 5, nst 22, o4               declared true  verified true  violations 0 | worst    51.20 ulps (px, t2) (11 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float64  skew: dk body L 1 angle 0.3 k1s 0.025, nst 3, o4                 declared true  verified true  violations 0 | worst    79.06 ulps (py, t2) (8 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float32  skew: dk body L 1 angle 0.3 k1s 0.025, nst 3, o4                 declared true  verified true  violations 0 | worst    86.11 ulps (py, t2) (4 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float64  skew: dk body L 2 angle 0.5 k1s 0.02 k1 1, nst 4, o4             declared true  verified true  violations 0 | worst    21.85 ulps (px, t3) (3 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float32  skew: dk body L 2 angle 0.5 k1s 0.02 k1 1, nst 4, o4             declared true  verified true  violations 0 | worst    23.23 ulps (x, t2) (3 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float64  skew: dk body L 1 angle 0.3 k1s 1, nst 3, o2                     declared true  verified true  violations 0 | worst    11.74 ulps (x, t3) (1 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float32  skew: dk body L 1 angle 0.3 k1s 1, nst 3, o2                     declared true  verified true  violations 0 | worst     9.29 ulps (x, t3) (3 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float64  skew: dk body L 1 angle 0.3 k2s 20, nst 3, o2                    declared true  verified true  violations 0 | worst     7.26 ulps (px, t3) (8 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float32  skew: dk body L 1 angle 0.3 k2s 20, nst 3, o2                    declared true  verified true  violations 0 | worst     7.60 ulps (px, t3) (3 s)
+      declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+  Float64  solenoid L 2 ks 3.0 (3.0 rad per step)                           declared true  verified true  violations 0 | worst    40.43 ulps (py, t3) (6 s)
+      declared: a solenoid turning 3.0 rad or more per body step (ks d/2)
+  Float32  solenoid L 2 ks 3.0 (3.0 rad per step)                           declared true  verified true  violations 0 | worst    25.90 ulps (py, t3) (2 s)
+      declared: a solenoid turning 3.0 rad or more per body step (ks d/2)
+  Float64  solenoid L 2 ks 3.27 (3.27 rad per step)                         declared true  verified true  violations 0 | worst    47.08 ulps (px, t3) (0 s)
+      declared: a solenoid turning 3.0 rad or more per body step (ks d/2)
+  Float32  solenoid L 2 ks 3.27 (3.27 rad per step)                         declared true  verified true  violations 0 | worst    31.97 ulps (py, t1) (0 s)
+      declared: a solenoid turning 3.0 rad or more per body step (ks d/2)
+  Float64  solenoid L 6 ks 1.0 nst 1 (3.0 rad per step)                     declared true  verified true  violations 0 | worst    36.73 ulps (py, t3) (0 s)
+      declared: a solenoid turning 3.0 rad or more per body step (ks d/2)
+  Float32  solenoid L 6 ks 1.0 nst 1 (3.0 rad per step)                     declared true  verified true  violations 0 | worst    21.96 ulps (py, t3) (0 s)
+      declared: a solenoid turning 3.0 rad or more per body step (ks d/2)
+  Float64  solenoid L 0.5 ks 12.0 kn (0, 0.2) nst 1 (3.0 rad per step)      declared false verified true  violations 0 | worst    49.05 ulps (py, t2) (3 s)
+  Float32  solenoid L 0.5 ks 12.0 kn (0, 0.2) nst 1 (3.0 rad per step)      declared false verified true  violations 0 | worst    51.44 ulps (py, t1) (2 s)
+  Float64  solenoid L 0.5 ks 13.08 kn (0, 0.2) nst 1 (3.27 rad per step)    declared false verified true  violations 0 | worst    62.99 ulps (py, t3) (0 s)
+  Float32  solenoid L 0.5 ks 13.08 kn (0, 0.2) nst 1 (3.27 rad per step)    declared false verified true  violations 0 | worst    65.52 ulps (py, t3) (1 s)
+  Float64  patch: dz 0.018, angle_x 0.05 (0.9 mm)                           declared true  verified true  violations 0 | worst    26.19 ulps (y, t1) (6 s)
+      declared: a patch with offsets above 0.1 mm and angles
+  Float32  patch: dz 0.018, angle_x 0.05 (0.9 mm)                           declared true  verified true  violations 0 | worst    24.79 ulps (y, t1) (2 s)
+      declared: a patch with offsets above 0.1 mm and angles
+  Float64  patch: dx 0.09, angle_s 0.01 (0.9 mm)                            declared true  verified true  violations 0 | worst     2.49 ulps (px, t3) (0 s)
+      declared: a patch with offsets above 0.1 mm and angles
+  Float32  patch: dx 0.09, angle_s 0.01 (0.9 mm)                            declared true  verified true  violations 0 | worst     2.81 ulps (px, t3) (0 s)
+      declared: a patch with offsets above 0.1 mm and angles
+  Float64  patch: dz 0.09, angle_y 0.01, angle_x 0.008 (0.9 mm)             declared true  verified true  violations 0 | worst    28.67 ulps (y, t1) (0 s)
+      declared: a patch with offsets above 0.1 mm and angles
+  Float32  patch: dz 0.09, angle_y 0.01, angle_x 0.008 (0.9 mm)             declared true  verified true  violations 0 | worst    28.37 ulps (y, t1) (0 s)
+      declared: a patch with offsets above 0.1 mm and angles
+  Float64  patch: dx 0.03, dy 0.03, dz 0.03, angles 0.03 (0.9 mm)           declared true  verified true  violations 0 | worst     3.62 ulps (px, t2) (0 s)
+      declared: a patch with offsets above 0.1 mm and angles
+  Float32  patch: dx 0.03, dy 0.03, dz 0.03, angles 0.03 (0.9 mm)           declared true  verified true  violations 0 | worst     2.51 ulps (py, t2) (0 s)
+      declared: a patch with offsets above 0.1 mm and angles
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-12T12:33:06-05:00; GPU after: 2912743, julia;2913856, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2914482, julia;2921127, julia;2923814, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2928724, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2931519, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

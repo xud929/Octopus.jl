@@ -24,9 +24,10 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-6 | Note | On the base the reference's verification runs on the beam's first 16 particles and a reference narrowed on a branch none of them reaches verifies while X passes the arm's defect there (150.8 ulps red -> 11.84 green); F1's spread sample (`c635477`) reaches the beam's extent and catches the branch-narrowed witnesses tried; a branch reached by fewer particles than the sample's spacing stays possible in principle | U1a / F1 |
 | RV2-7 | Note | (F5, measured on `b576193`) Under the 0.1 m loss rule the large-step warning's remedy for a rectangular drift-kick bend at order 2 grows with angle and length (nst 13 to 62 on L 1 and 2 m, 0.6 to 1.7 rad; 2 to 4 for the sector bend) and passes the search's 64 on L 3 m from 1.3 to 1.7 rad ("no nst up to 64", 7 of 45 magnets), falling again from 1.8 rad where the twin loses the probe itself: loud, but no nst helps there | F5 |
 | RV2-8 | Minor | (the integration of F1 and F2) F2's per-coordinate declared bound edits the reader's G and `_rounding_g`'s `db` lines on the base; F1's `50a0be3` moved G into `_rounding_g`, whose line still reads the two-argument summary bound (and X's line and the walk too): a resolution that keeps it passes every test (F2's merge testset reads X's notes only) while G bounds a coordinate by a cause that does not name it | F1 / F2 |
-| RV2-9 | Major | (F2, `2818aee`) Three narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans did not use: a 3 m quadrupole pitched 0.7e-4 in x and y reads z 551 ulps against 66.3, a 2 m sextupole pitched 5e-5 173 against 64, a near-round beam at eta 0.085 90.5 against 80.2, a Float32 octupole offset 0.45 mm 77.6 against 76.0: red on F2's tree, declared and green on the base; the pitched B is not monotonic in the pitch | F2 |
+| RV2-9 | Major | (F2, `2818aee` = `1782a0b` rebased) Four narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans did not use: a 3 m quadrupole pitched 0.7e-4 in x and y reads z 551 ulps against 66.3, a 2 m sextupole pitched 5e-5 173 against 64, a near-round beam at eta 0.085 90.5 against 80.2, a Float32 octupole offset 0.45 mm 77.6 against 76.0, a drift-kick body of skew content 0.025 py 79.1 / 86.1 against 67.6 (Float64 / Float32): red on F2's tree, declared and green on the base; the pitched B is not monotonic in the pitch; the many-steps, solenoid and patch edges read green on the instances tried | F2 |
+| RV2-10 | Minor | (pre-existing; `main` `9c6fba8`) Every lattice-magnet declaration is gated on survival at 3 turns while a row's turns are the survival check's (F4 pins 14 rows below 3): an `:exact` sbend of nst 48 surviving 2 turns reads x 79.6 ulps against 64 at its 2 turns, undeclared and RED; with the gate alone bypassed the many-steps cause declares it, green. No set row red today | U0 / F4 |
 
-Counts: 0 Critical, 2 Major, 2 Minor, 5 Note (RV2-7 to RV2-9 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
+Counts: 0 Critical, 2 Major, 3 Minor, 5 Note (RV2-7 to RV2-10 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
@@ -115,6 +116,36 @@ design's set; the misaligned identity on every route the brief names.
 - Direction: form w' without the cancellation where |z| is large (from the continued fraction's or the asymptotic
   form's own derivative, or by pushing the dual through `faddeeva_w_approx_reim`, generic and 224 eps at worst here),
   or state the rule's accuracy in its comment.
+
+### RV2-10 (Minor, pre-existing; measured on `main` `9c6fba8` and on F2's `2818aee`): a magnet surviving fewer than 3 turns has no declaration at the turns it is read
+
+- Note: section 6.3 (the survival check: "a declared bound never reads over a dying beam") and the owner's answer 5 of
+  2026-12-11 (an instance's turns are the largest count up to 3 it survives); F4's turns table (`fbcf4e4`), which pins
+  14 rows per precision below 3 turns.
+- Code: `src/elements/lattice_magnets.jl:2672`,
+  `_lattice_survives_declared(op::LatticeMagnet) = _lattice_survives(op, 3) <= _LATTICE_SURVIVAL_THRESHOLD`, read
+  first by every lattice-magnet declaration (`_declared_class`, :2688, `_lattice_survives_declared(op) || return
+  nothing`); `src/contracts/rounding_reader.jl:789` (`_rounding_survival_turns`: the row's turns are the largest t <= 3
+  with `_lattice_survives(m, t) <= 0.25`), and the reader judges those turns (`test/suite/common.jl:385`,
+  `turns=max(inst.turns, 1)`).
+- Claim: the declaration's gate reads survival at 3 turns whatever turns the instance is read at, so a magnet whose
+  row stops at 2 (or 1) turns can never carry a declaration, and a B it shows in the turns it survives is red with the
+  reader's "rewrite the formula ..., or declare" while declaring is impossible by construction. Measured on an `:exact`
+  sbend (L 3, angle 0.3, k1 1, nst 48, order 4, Float64; `probes/rv2_survival_gate.jl`,
+  `out/rv2_survival_gate_base.out`, `main` `9c6fba8`, CPU arm, N = 2000): `_lattice_survives` 0.0008 / 0.0161 / 0.326
+  at turns 1 / 2 / 3, derived turns 2; no declaration as built; read at its 2 turns, RED: x 79.6 ulps against C_A(2)
+  max(envX 0.744, 1) = 64. With the gate alone bypassed (`@eval` of `_lattice_survives_declared` returning true, this
+  process only) the many-steps cause declares it (`_DECLARED_MANY_STEPS` 32 on the base) and the same reading is
+  green (x 44.7 / 79.6, px 77.7 / 81.6 ulps at t1 / t2, against 4096). On F2's tree the instance is undeclared twice
+  over (the gate, and nst 48 below F2's Float64 edge of 64; `out/rv2_guard_edges2_f2.out` and `_base.out`, the first
+  row, both RED). No row of the set is red today: the 14 rows below 3 turns pass X undeclared (the suite's rounding
+  files, F4's report), so the gap shows only when a row's B lies in the turns it survives. The two consumers of the
+  survival check also read it through different routes: the turns through F4's `_ROUNDING_SURVIVAL` hook, the gate and
+  the survival-edge row's bisection (`rounding_reader.jl:952`) through `_lattice_survives` directly.
+- Direction: gate a declaration on survival over the turns the reader judges (the reader knows them; the gate could
+  take them, or `_declared_class` could be asked at the row's turns), keeping "a bound never reads over a dying beam";
+  or state in the note's section 6.3 that a magnet surviving fewer than 3 turns is judged by X alone, so its B must be
+  within C_A or the row removed; and read the survival through one route.
 
 ## Note
 
@@ -326,6 +357,22 @@ design's set; the misaligned identity on every route the brief names.
   "round" in ASCII, claimed per class; a second claim by another class warns through `claim_rng_id!`, it does not
   refuse), the fingerprint accounting (every one of the ten moved BR lines reproduced bitwise with the host's old w put
   back: U3's alone). No probe of mine yet; re-read on the integrated tree.
+- **Landed on `main` as `fbcf4e4`, `11374c9`, `2aa53f5`, `8b6807e` (report `9c6fba8`); read there.** The pins against
+  F2's set before integration (`probes/rv2_f2_f4_turns.jl` on F2's `2818aee` exported, F4's table copied from `fbcf4e4`;
+  `out/rv2_f2_f4_turns.out`): F2's set holds 284 rows per precision (274 + F2's ten), 14 of them below 3 turns in each
+  precision, every one at F4's pin; no row off its pin, no pinned label and no stream-id label missing. F2's rows draw
+  nothing (no noise rule, no radiation; grep of its diff), so the stream-id table needs no new entry, and F4's
+  "every row built alone equals the whole set's" testset iterates the set, not a count of 274 (`test/suite/common.jl`,
+  `rounding_suite_labels`; the 274 appears in comments only). `git merge-tree` of F2's commit onto `main` `9c6fba8`
+  lists no conflict; F2's rebased `1782a0b` equals `2818aee` by `git range-diff` save F4's lines in context.
+- The stream ids: `claim_rng_id!` records the id under the registry's lock and stays silent for the same class (the
+  reproducibility handle), so the Float64 and Float32 builds and a rebuild claim each id once; the two `:turn_rule` rows
+  hold distinct ids; a sharing warning would need another explicit claim of an id in the "round" band (none in `src/`
+  or `test/`, grep) or the automatic counter to reach 8.2e18. Sound.
+- The survival hook: `_ROUNDING_SURVIVAL` feeds `_rounding_survival_turns` only; the declarations' gate
+  (`_lattice_survives_declared`, `src/elements/lattice_magnets.jl:2672`) and the survival-edge row's bisection
+  (`survival_edge_k1`, `src/contracts/rounding_reader.jl:952`) call `_lattice_survives` directly, at 3 turns. For F4's
+  test this is harmless (it reads turns only); the two consumers reading survival at different turn counts is RV2-10.
 
 ### F1 (`c635477` the verification, `8430c47` the scale over survivors; read on F1's branch)
 
@@ -391,8 +438,8 @@ design's set; the misaligned identity on every route the brief names.
   returns nothing in the judging paths, and the merge testset gains a G line (a merged declaration with different
   CPU-CUDA bounds per coordinate, `_rounding_g` on synthetic arms reading the smaller one).
 
-- **RV2-9 (Major, F2): three narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans
-  did not use.** Note: section 4.1 ("its guard reads the kernel's own quantity"); F2's brief item 2 ("move the edge to
+- **RV2-9 (Major, F2): four narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans
+  did not use** (the skew edge's instance added after the first commit of this lead). Note: section 4.1 ("its guard reads the kernel's own quantity"); F2's brief item 2 ("move the edge to
   [the B's onset]; where the onset cannot be separated from A (a B that comes and goes with the parameters), keep the
   edge and state the factor"); `docs/experiences.md`, "A B lives in a parameter range, not in a branch". Code: F2's
   `2818aee`, the pitched frame's guard (a pitch sine above 1e-4, `src/elements/misalignment.jl`), the translation's
@@ -406,6 +453,7 @@ design's set; the misaligned identity on every route the brief names.
   | sextupole L 2 k2 6, x_pitch 5e-5, Float64 | yes, 173 ulps (z) | no: RED, z 116 / 173 against 64 |
   | near round eta 0.085, Float64 | yes, 90.5 ulps (py) | no: RED, py 90.5 against 80.2 (envX 1.25) |
   | octupole L 0.5 k3 300, offset 0.45 mm in x and y, Float32 | yes, 77.6 ulps (y) | no: RED, y 77.6 against 76.0 (envX 1.19) |
+  | drift-kick body L 1, angle 0.3, k1s 0.025 (skew content under F2's 0.03), nst 3, order 4, Float64 / Float32 | yes, 79.1 / 86.1 ulps (py, t2) | no: RED, py 79.1 / 86.1 against 67.6 (envX 1.06) |
 
   The other 24 readings of the probe (both precisions) are green on both trees; F2's scans measured the pitched frame's
   onset on two sextupoles (L 0.25 and 1) and a quadrupole (L 0.4) only, where 1e-4 reads A at 0.78 to 0.80 and 2e-4 B
@@ -418,5 +466,18 @@ design's set; the misaligned identity on every route the brief names.
 - Direction: for the pitched frame and the translation, keep the base's edges (any pitch up to 1e-2; translations above
   0.1 mm) and state the factor in the `why`, as the brief's alternative says, or find a guard quantity that scales with
   the B (the length and the strength enter); for the near round, move the edge to where the scan's ratio falls clearly
-  below 1 (0.1 read 0.78) and re-read 0.085 to 0.1 on both arms at N = 2000; add a row just outside each kept edge on a
-  long magnet (the 3 m quadrupole) so the set sees the next narrowing.
+  below 1 (0.1 read 0.78) and re-read 0.085 to 0.1 on both arms at N = 2000; for the skew content, the same choice as
+  the pitch (the base's "any skew content" with its factor, or a quantity carrying the body's length and angle); add a
+  row just outside each kept edge on a long magnet (the 3 m quadrupole) so the set sees the next narrowing.
+- The other moved guards, read the same way (`probes/rv2_guard_edges2.jl`; `out/rv2_guard_edges2_f2.out` on F2's tree,
+  `out/rv2_guard_edges2_base.out` on `main` (started on `b576193`, the worktree rebased onto `9c6fba8` while it ran;
+  neither touches a declaration)): the skew edge's instance in the table above (the row added there, red in both
+  precisions; a second skew body, L 2, angle 0.5, k1s 0.02 with k1 1, nst 4, reads 21.9 / 23.2 ulps, green: the skew B
+  depends on the magnet as the pitched one does); the many-steps edge (64 in Float64, 24 in Float32): undeclared on F2
+  and green on drift-kick bodies of nst 56 (order 2, 56.0 ulps) and 60 (k2 5, order 4, 65.4 ulps at t2, near its 67.6)
+  in Float64 and nst 22 in Float32 (51.2); the `:exact` sbend at nst 48 / 60 (Float64) and 20 (Float32) is red on both
+  trees, undeclared on both by the survival gate (RV2-10; at nst 60 and nst 20 only at t3, beyond its 2 surviving
+  turns); the solenoid's band (within 0.1 rad of pi): 3.0 and 3.27 rad per step, with and without a normal
+  quadrupole, undeclared on F2, every reading at most 65.5 ulps, green in both precisions; the patch's 1 mm edge: four
+  patches at 0.9 mm, undeclared on F2, at most 28.7 ulps, green. Every reading other than those named is equal on the
+  two trees (the declarations change verdicts, not the tracking).
