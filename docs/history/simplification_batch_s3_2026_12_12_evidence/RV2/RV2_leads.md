@@ -532,7 +532,9 @@ design's set; the misaligned identity on every route the brief names.
   |---|---|---|---|---|---|---|---|---|
   | fraction of the bound | 0.95 | 1.20 | 1.41 | 0.93 | 1.80 | 1.39 | 1.19 | 0.89 |
 
-  (nst 56: six violations, px 151 ulps against 84.2 at t3.) Stronger and longer bodies read B from nst 48, one from 40
+  At the suite's N = 400, on `main` with F2 integrated (`out/rv2_many_steps_fine_main_n400.out`, the probe's N an
+  argument): 1.15 / 1.34 / 0.88 / 1.60 / 1.20 / 1.42 / 1.06 at nst 50 to 62, six of seven red.
+  (nst 56 at N = 2000: six violations, px 151 ulps against 84.2 at t3.) Stronger and longer bodies read B from nst 48, one from 40
   (fractions at nst 40 / 48 / 56): L 2, 0.2 rad, k2 5: 0.73 / 1.19 / 1.58; k2 10: 0.80 / 1.12 / 1.65; L 2, 0.4 rad,
   k1 0.5: 0.81 / 1.23 / 1.54; L 3, 0.3 rad, k1 0.2: 1.05 / 1.52 / 0.91. Each is declared from nst 32 (bound 4096) and
   green on the base. The B is not monotonic in the step count (A at 54 and 62 between B's; the k2 5 body read A at nst
