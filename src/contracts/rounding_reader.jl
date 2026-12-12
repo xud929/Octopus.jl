@@ -273,15 +273,16 @@ end
 
 The per-coordinate nudge of the 256-bit reference's verification (`_exact_reference_check`;
 the simplification batch's review lead RV-2, unit F1 of its third session): each input
-coordinate alone moved by the relative steps `2^_NUDGE_STEPS[1]` and `2^_NUDGE_STEPS[2]` on
-`_NUDGE_PARTICLES` particles the reference keeps, and every output coordinate's response to
-the large step required to be `2^(_NUDGE_STEPS[2] - _NUDGE_STEPS[1])` times its response to
-the small one within `|log2(ratio) - 140| <= _NUDGE_TOLERANCE`, wherever the small step's
-expected response stands at least `2^_NUDGE_FLOOR` above `2^-precision` of the output
-coordinate's scale (below that the 256-bit rounding of the output hides it). A data path
-computed in 256 bits is linear to the large step's nonlinearity (about 2^-40 relative) at both
-steps; a term narrowed to Float64 answers the large step and not the small one, so the
-response it carries is missing from the small one. The numbers were measured on every
+coordinate alone moved by the relative step `2^_NUDGE_STEPS[1]` and, both ways, by
+`2^_NUDGE_STEPS[2]` on `_NUDGE_PARTICLES` particles the reference keeps, and every output
+coordinate's response to the large step (the central difference, half the two runs' gap) required
+to be `2^(_NUDGE_STEPS[2] - _NUDGE_STEPS[1])` times its response to the small one within
+`|log2(ratio) - 140| <= _NUDGE_TOLERANCE`, wherever the small step's expected response stands at
+least `2^_NUDGE_FLOOR` above `2^-precision` of the output coordinate's scale (below that the
+256-bit rounding of the output hides it). A data path computed in 256 bits is linear at both
+steps, the central difference to the large step's second order; a term narrowed to Float64
+answers the large step and not the small one, so the response it carries is missing from the
+small one. The numbers were measured on every
 instance of the set in both precisions and on narrowed references
 (`docs/history/simplification_batch_s3_2026_12_12_evidence/F1/`): see the evidence's
 report for the distribution and the margin.
@@ -298,7 +299,8 @@ The three checks that a 256-bit reference ran in 256 bits (the triage's `verify_
 until the rounding simplification batch moved it here; the note's section 1, item 3), each
 with its numbers: every float leaf of the compiled line a BigFloat (`leaves`, the narrow ones
 with a path each); the per-coordinate nudge (`nudge`, `_NUDGE_STEPS`: each input coordinate
-alone at two steps, every output's response scaling with the step; `pairs` the responses
+alone at a small step and both ways at a large one, every output's response scaling with the
+step; `pairs` the responses
 compared, `judged` those above the floor, `worst` the largest `|log2(ratio) - 140|` with
 `at` its input and output coordinate, `silent` the judged pairs answering the large step and
 not the small one or with the other sign); a 512-bit run (`rebuild()` called at 512 bits, the
@@ -347,17 +349,20 @@ function _exact_reference_check(big_el, base, turns::Integer, rebuild; sample=no
                  maximum(v -> isfinite(v) ? abs(Float64(v)) : 0.0, a_out[j]; init=0.0)) for j in 1:6]
         bits = precision(BigFloat)
         for k in 1:6
-            runs = map(_NUDGE_STEPS) do e
+            # the small step one way, the large step both ways: the large step's response is the central difference, so
+            # the map's curvature enters it at the step's second order, not its first (a phase-sensitive map, a thin crab
+            # cavity at 50 THz, read 1.0e-6 one-sided against the tolerance 2^-20, exactly 2^140 both ways; unit F1's census2)
+            runs = map(((small, 1), (large, 1), (large, -1))) do (e, sgn)
                 arrays = [copy(a) for a in a_in]
-                arrays[k] = map(v -> v * (1 + big(2.0)^e), arrays[k])
+                arrays[k] = map(v -> v * (1 + sgn * big(2.0)^e), arrays[k])
                 coordinate_arrays(tracked(big_el, Phase6DRep(arrays...)))
             end
             for j in 1:6
                 S[j] == 0 && continue
                 for i in eachindex(a_out[j])
-                    v0, vs, vl = a_out[j][i], runs[1][j][i], runs[2][j][i]
-                    (isfinite(v0) && isfinite(vs) && isfinite(vl)) || continue
-                    db = vl - v0
+                    v0, vs, vp, vm = a_out[j][i], runs[1][j][i], runs[2][j][i], runs[3][j][i]
+                    (isfinite(v0) && isfinite(vs) && isfinite(vp) && isfinite(vm)) || continue
+                    db = (vp - vm) / 2
                     iszero(db) && continue
                     pairs += 1
                     # the small step's expected response, in bits above 2^-bits of the output's scale
@@ -374,7 +379,7 @@ function _exact_reference_check(big_el, base, turns::Integer, rebuild; sample=no
                                        "$(length(idx)) particles: nothing verified")
         worst <= _NUDGE_TOLERANCE || push!(problems,
             "a narrowed data path: an output's response to one input coordinate does not scale with the nudge (" *
-            "the steps 2^$(small) and 2^$(large) on $(length(idx)) particles: $(at), |log2(ratio) - $(expected)| = " *
+            "the steps 2^$(small) and +-2^$(large) on $(length(idx)) particles: $(at), |log2(ratio) - $(expected)| = " *
             "$(_rounding_fmt(worst)) > $(_rounding_fmt(_NUDGE_TOLERANCE)); $(silent) of $(judged) judged responses " *
             "answer the large step and not the small one)")
         r512 = setprecision(BigFloat, 512) do
@@ -392,7 +397,7 @@ function _exact_reference_check(big_el, base, turns::Integer, rebuild; sample=no
     end
     nudge = (particles=length(idx), pairs=pairs, judged=judged, worst=worst, at=at, silent=silent)
     sentence = "the 256-bit reference: float leaves " * (isempty(narrow) ? "BigFloat" : "NOT all BigFloat") *
-               "; each input coordinate nudged alone by 2^$(small) and 2^$(large) on $(length(idx)) particles: " *
+               "; each input coordinate nudged alone by 2^$(small) and by +-2^$(large) on $(length(idx)) particles: " *
                "$(judged) of $(pairs) responses above the floor, |log2(ratio) - $(expected)| at most " *
                "$(_rounding_fmt(worst)) (tolerance $(_rounding_fmt(_NUDGE_TOLERANCE)); $(at)), $(silent) silent; " *
                "the 512-bit run within $(_rounding_fmt(gap)) of scale"

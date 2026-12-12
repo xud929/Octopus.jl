@@ -1,0 +1,29 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 probes/f1_rv7_category_c.jl (F1's tree: 7bf8f4e with the large step taken both ways, uncommitted)
+Precompiling packages...
+  40545.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 42 seconds. 156 already precompiled.
+# tree 7bf8f4e, threads 4
+Float64 crab 1.0e12 Hz: verified true, violations 0, named 0: x d 0 envX NaN; px d 0.775 envX NaN; y d 0 envX NaN; py d 0 envX NaN; z d 0 envX NaN; pz d 0.495 envX NaN
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 144 of 144 responses above the floor, |log2(ratio) - 140| at most 0 (tolerance 9.5e-7; none), 0 silent; the 512-bit run within 6.900000000000001e-78 of scale
+Float64 crab 1.0e13 Hz: verified true, violations 0, named 0: x d 0 envX NaN; px d 0.686 envX NaN; y d 0 envX NaN; py d 0 envX NaN; z d 0 envX NaN; pz d 0.492 envX NaN
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 144 of 144 responses above the floor, |log2(ratio) - 140| at most 0 (tolerance 9.5e-7; none), 0 silent; the 512-bit run within 8.1e-78 of scale
+Float64 crab 5.0e13 Hz: verified true, violations 0, named 0: x d 0 envX NaN; px d 0.766 envX NaN; y d 0 envX NaN; py d 0 envX NaN; z d 0 envX NaN; pz d 1.24 envX NaN
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 144 of 144 responses above the floor, |log2(ratio) - 140| at most 0 (tolerance 9.5e-7; none), 0 silent; the 512-bit run within 2.4e-77 of scale
+Float64 rf strength 1e-2 at 1.0e13 Hz: verified true, violations 0, named 1: x d 0 envX 1; px d 0 envX 1; y d 0 envX 1; py d 0 envX 1; z d 2.44 envX 1; pz d 3.99e+03 envX 2.1e+03
+      NAMED rf strength 1e-2 at 1.0e13 Hz [Float64, 1 turn, 400 particles]: pz's exact map is sensitive (envX 2100.0 > X_C = 1024): category C, judged by its observables, NOT JUDGED in ulps
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 128 of 128 responses above the floor, |log2(ratio) - 140| at most 7.9e-11 (tolerance 9.5e-7; input pz, output z), 0 silent; the 512-bit run within 5.0e-74 of scale
+Float64 rf strength 1e-2 at 1.0e14 Hz: verified true, violations 0, named 1: x d 0 envX 1; px d 0 envX 1; y d 0 envX 1; py d 0 envX 1; z d 2.18 envX 1; pz d 4.56e+04 envX 2.1e+04
+      NAMED rf strength 1e-2 at 1.0e14 Hz [Float64, 1 turn, 400 particles]: pz's exact map is sensitive (envX 21000.0 > X_C = 1024): category C, judged by its observables, NOT JUDGED in ulps
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 128 of 128 responses above the floor, |log2(ratio) - 140| at most 6.0e-11 (tolerance 9.5e-7; input pz, output z), 0 silent; the 512-bit run within 7.8e-73 of scale
+Float32 crab 1.0e12 Hz: verified true, violations 0, named 0: x d 0 envX NaN; px d 0.808 envX NaN; y d 0 envX NaN; py d 0 envX NaN; z d 0 envX NaN; pz d 0.461 envX NaN
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 144 of 144 responses above the floor, |log2(ratio) - 140| at most 0 (tolerance 9.5e-7; none), 0 silent; the 512-bit run within 7.5e-78 of scale
+Float32 crab 1.0e13 Hz: verified true, violations 0, named 0: x d 0 envX NaN; px d 0.622 envX NaN; y d 0 envX NaN; py d 0 envX NaN; z d 0 envX NaN; pz d 0.509 envX NaN
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 144 of 144 responses above the floor, |log2(ratio) - 140| at most 0 (tolerance 9.5e-7; none), 0 silent; the 512-bit run within 8.3e-78 of scale
+Float32 crab 5.0e13 Hz: verified true, violations 0, named 0: x d 0 envX NaN; px d 0.726 envX NaN; y d 0 envX NaN; py d 0 envX NaN; z d 0 envX NaN; pz d 1.53 envX NaN
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 144 of 144 responses above the floor, |log2(ratio) - 140| at most 0 (tolerance 9.5e-7; none), 0 silent; the 512-bit run within 1.3e-77 of scale
+Float32 rf strength 1e-2 at 1.0e13 Hz: verified true, violations 0, named 1: x d 0 envX 1; px d 0 envX 1; y d 0 envX 1; py d 0 envX 1; z d 1.5 envX 1; pz d 2.3e+03 envX 2.1e+03
+      NAMED rf strength 1e-2 at 1.0e13 Hz [Float32, 1 turn, 400 particles]: pz's exact map is sensitive (envX 2100.0 > X_C = 1024): category C, judged by its observables, NOT JUDGED in ulps
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 128 of 128 responses above the floor, |log2(ratio) - 140| at most 8.0e-11 (tolerance 9.5e-7; input pz, output z), 0 silent; the 512-bit run within 1.8e-74 of scale
+Float32 rf strength 1e-2 at 1.0e14 Hz: verified true, violations 0, named 1: x d 0 envX 1; px d 0 envX 1; y d 0 envX 1; py d 0 envX 1; z d 1.92 envX 1; pz d 3.93e+04 envX 2.1e+04
+      NAMED rf strength 1e-2 at 1.0e14 Hz [Float32, 1 turn, 400 particles]: pz's exact map is sensitive (envX 21000.0 > X_C = 1024): category C, judged by its observables, NOT JUDGED in ulps
+      CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 128 of 128 responses above the floor, |log2(ratio) - 140| at most 3.4e-11 (tolerance 9.5e-7; input pz, output z), 0 silent; the 512-bit run within 2.7e-73 of scale

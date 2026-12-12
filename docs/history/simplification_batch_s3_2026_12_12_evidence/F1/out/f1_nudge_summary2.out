@@ -1,0 +1,522 @@
+# python3 -I probes/f1_nudge_summary2.py out/census2_genuine_Float64.out out/census2_genuine_Float32.out out/census2_nonlinear_Float64.out out/census2_nonlinear_Float32.out out/census2_w_Float64.out out/census2_asin_Float64.out out/census2_ps_Float64.out (the census on df4f7f0 exported)
+== census2_genuine_Float64.out: 274 rows
+   floor  0: 97712 judged pairs over 274 rows; largest dev 0.841 (sbend angle 1e-7, no pole faces); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 59 / 28 / 7
+   floor 16: 97476 judged pairs over 274 rows; largest dev 3.75e-05 (sbend angle 1e-7, no pole faces); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 59 / 28 / 0
+   floor 24: 97073 judged pairs over 274 rows; largest dev 5.81e-06 (added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 58 / 1 / 0
+   floor 32: 96070 judged pairs over 274 rows; largest dev 1.06e-08 (elliptic strong beam at x_offset 1 cm); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 10 / 0 / 0
+   floor 48: 86995 judged pairs over 274 rows; largest dev 2.42e-11 (sbend quarter turn (F-162)); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 64: 50819 judged pairs over 274 rows; largest dev 0 (class point: aperture); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   the one-sided large step at floor 32: largest dev 1.06e-08 (elliptic strong beam at x_offset 1 cm); rows above 2^-20: 0
+   floor 32, rows by floor(log2(largest dev)): 0: 77, -46: 13, -45: 11, -44: 8, -43: 13, -42: 9, -41: 14, -40: 11, -39: 10, -38: 10, -37: 9, -36: 6, -35: 8, -34: 8, -33: 15, -32: 22, -31: 20, -30: 7, -28: 1, -27: 2
+   floor 32, the largest eight: elliptic strong beam at x_offset 1 cm 1.06e-08 (minbad 23.1); curved drift, 0.5 rad per pass 7.73e-09 (minbad 22.3); added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 5.66e-09 (minbad Inf); sbend at the half-turn edge 1.43e-09 (minbad Inf); bend of angle 1e-9, a pole face beyond the 0.5 rad edge 1.13e-09 (minbad Inf); sbend beyond the half-turn edge 1.1e-09 (minbad Inf); rf zero voltage, thick 1.06e-09 (minbad Inf); rf bare, zero voltage, thick 1.06e-09 (minbad Inf)
+   times: nudge + 512-bit 83.8 s, the current check 27.8 s, the reference runs 447.9 s; slowest: added: case L, BBSCL ring at 32 cells (321 elements) 7.0 s; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 5.9 s; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 5.1 s; example: gaussian_strong_beam 4.8 s; class point: gaussian_strong_beam 2.4 s
+   the current check: 274 verified, 0 not
+== census2_genuine_Float32.out: 274 rows
+   floor  0: 97712 judged pairs over 274 rows; largest dev inf (sbend angle 1e-7, no pole faces); rows with no judged pair 0; rows with a silent pair 2; rows above 2^-30 / 2^-20 / 2^-10: 52 / 30 / 7
+   floor 16: 97476 judged pairs over 274 rows; largest dev 5.07e-05 (added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 52 / 30 / 0
+   floor 24: 97073 judged pairs over 274 rows; largest dev 5.49e-06 (added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 51 / 1 / 0
+   floor 32: 96070 judged pairs over 274 rows; largest dev 2.15e-08 (elliptic strong beam at x_offset 1 cm); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 7 / 0 / 0
+   floor 48: 86995 judged pairs over 274 rows; largest dev 3.09e-11 (sbend quarter turn (F-162)); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 64: 50821 judged pairs over 274 rows; largest dev 0 (class point: aperture); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   the one-sided large step at floor 32: largest dev 2.15e-08 (elliptic strong beam at x_offset 1 cm); rows above 2^-20: 0
+   floor 32, rows by floor(log2(largest dev)): 0: 78, -46: 15, -45: 5, -44: 5, -43: 18, -42: 9, -41: 16, -40: 13, -39: 6, -38: 9, -37: 9, -36: 6, -35: 8, -34: 9, -33: 9, -32: 30, -31: 22, -30: 4, -29: 1, -27: 1, -26: 1
+   floor 32, the largest eight: elliptic strong beam at x_offset 1 cm 2.15e-08 (minbad 23.1); curved drift, 0.5 rad per pass 1.37e-08 (minbad 22.3); added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 2.83e-09 (minbad Inf); bend of angle 1e-9, a pole face beyond the 0.5 rad edge 1.72e-09 (minbad 21.6); added: sextupole x_pitch 0.0002 1.7e-09 (minbad Inf); drift L=0.35 1.11e-09 (minbad Inf); sextupole translated at the 0.0001 m edge 9.93e-10 (minbad Inf); added: octupole x and y offsets 0.001 (the R1-8 octupole) 9.21e-10 (minbad Inf)
+   times: nudge + 512-bit 85.2 s, the current check 29.4 s, the reference runs 453.6 s; slowest: added: case L, BBSCL ring at 32 cells (321 elements) 7.2 s; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 5.4 s; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 5.3 s; example: gaussian_strong_beam 4.9 s; class point: gaussian_strong_beam 2.9 s
+   the current check: 274 verified, 0 not
+== census2_nonlinear_Float64.out: 9 rows
+   floor  0: 1232 judged pairs over 9 rows; largest dev 7.92e-11 (nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 16: 1232 judged pairs over 9 rows; largest dev 7.92e-11 (nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 24: 1232 judged pairs over 9 rows; largest dev 7.92e-11 (nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 32: 1232 judged pairs over 9 rows; largest dev 7.92e-11 (nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 48: 1166 judged pairs over 9 rows; largest dev 0 (nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 64: 1065 judged pairs over 9 rows; largest dev 0 (nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   the one-sided large step at floor 32: largest dev 1.04e-06 (nonlinear: thin crab cavity strength 1e-3 at 5.0e13 Hz); rows above 2^-20: 2
+   floor 32, rows by floor(log2(largest dev)): 0: 4, -45: 1, -38: 1, -36: 1, -34: 2
+   floor 32, the largest eight: nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz 7.92e-11 (minbad Inf); nonlinear: thin rf cavity strength 1e-2 at 1.0e14 Hz 6.05e-11 (minbad Inf); nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz 1.58e-11 (minbad Inf); nonlinear: thin rf cavity strength 1e-2 at 1.0e12 Hz 5.31e-12 (minbad Inf); nonlinear: thin crab cavity strength 1e-3 at 1.0e9 Hz 5.68e-14 (minbad Inf); nonlinear: thin crab cavity strength 1e-3 at 1.0e12 Hz 0 (minbad Inf); nonlinear: thin crab cavity strength 1e-3 at 1.0e13 Hz 0 (minbad Inf); nonlinear: thin crab cavity strength 1e-3 at 5.0e13 Hz 0 (minbad Inf)
+   times: nudge + 512-bit 0.4 s, the current check 0.3 s, the reference runs 11.3 s; slowest: nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz 0.3 s; nonlinear: thin crab cavity strength 1e-3 at 1.0e9 Hz 0.1 s; nonlinear: thin rf cavity strength 1e-2 at 1.0e12 Hz 0.0 s; nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz 0.0 s; nonlinear: thin rf cavity strength 1e-2 at 1.0e14 Hz 0.0 s
+   the current check: 9 verified, 0 not
+   rows (floor 32: judged, largest dev, silent | current check | narrowed calls):
+      nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz                                         128  1.58e-11   0 | verified | None
+      nonlinear: thin rf cavity strength 1e-2 at 1.0e12 Hz                                        128  5.31e-12   0 | verified | None
+      nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz                                        128  7.92e-11   0 | verified | None
+      nonlinear: thin rf cavity strength 1e-2 at 1.0e14 Hz                                        128  6.05e-11   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 1.0e9 Hz                                       144  5.68e-14   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 1.0e12 Hz                                      144         0   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 1.0e13 Hz                                      144         0   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 5.0e13 Hz                                      144         0   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 1.0e14 Hz                                      144         0   0 | verified | None
+== census2_nonlinear_Float32.out: 9 rows
+   floor  0: 1232 judged pairs over 9 rows; largest dev 7.99e-11 (nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 16: 1232 judged pairs over 9 rows; largest dev 7.99e-11 (nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 24: 1232 judged pairs over 9 rows; largest dev 7.99e-11 (nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 32: 1232 judged pairs over 9 rows; largest dev 7.99e-11 (nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 48: 1166 judged pairs over 9 rows; largest dev 0 (nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   floor 64: 1065 judged pairs over 9 rows; largest dev 0 (nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 0 / 0 / 0
+   the one-sided large step at floor 32: largest dev 9.71e-07 (nonlinear: thin crab cavity strength 1e-3 at 5.0e13 Hz); rows above 2^-20: 2
+   floor 32, rows by floor(log2(largest dev)): 0: 4, -46: 1, -38: 1, -37: 1, -35: 1, -34: 1
+   floor 32, the largest eight: nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz 7.99e-11 (minbad Inf); nonlinear: thin rf cavity strength 1e-2 at 1.0e14 Hz 3.39e-11 (minbad Inf); nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz 1.06e-11 (minbad Inf); nonlinear: thin rf cavity strength 1e-2 at 1.0e12 Hz 6.62e-12 (minbad Inf); nonlinear: thin crab cavity strength 1e-3 at 1.0e9 Hz 2.84e-14 (minbad Inf); nonlinear: thin crab cavity strength 1e-3 at 1.0e12 Hz 0 (minbad Inf); nonlinear: thin crab cavity strength 1e-3 at 1.0e13 Hz 0 (minbad Inf); nonlinear: thin crab cavity strength 1e-3 at 5.0e13 Hz 0 (minbad Inf)
+   times: nudge + 512-bit 0.4 s, the current check 0.3 s, the reference runs 11.2 s; slowest: nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz 0.3 s; nonlinear: thin crab cavity strength 1e-3 at 1.0e9 Hz 0.1 s; nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz 0.0 s; nonlinear: thin rf cavity strength 1e-2 at 1.0e12 Hz 0.0 s; nonlinear: thin rf cavity strength 1e-2 at 1.0e14 Hz 0.0 s
+   the current check: 9 verified, 0 not
+   rows (floor 32: judged, largest dev, silent | current check | narrowed calls):
+      nonlinear: thin rf cavity strength 1e-2 at 1.0e9 Hz                                         128  1.06e-11   0 | verified | None
+      nonlinear: thin rf cavity strength 1e-2 at 1.0e12 Hz                                        128  6.62e-12   0 | verified | None
+      nonlinear: thin rf cavity strength 1e-2 at 1.0e13 Hz                                        128  7.99e-11   0 | verified | None
+      nonlinear: thin rf cavity strength 1e-2 at 1.0e14 Hz                                        128  3.39e-11   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 1.0e9 Hz                                       144  2.84e-14   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 1.0e12 Hz                                      144         0   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 1.0e13 Hz                                      144         0   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 5.0e13 Hz                                      144         0   0 | verified | None
+      nonlinear: thin crab cavity strength 1e-3 at 1.0e14 Hz                                      144         0   0 | verified | None
+== census2_w_Float64.out: 29 rows
+   floor  0: 13832 judged pairs over 29 rows; largest dev inf (strong beam elliptic chromatic); rows with no judged pair 0; rows with a silent pair 25; rows above 2^-30 / 2^-20 / 2^-10: 25 / 25 / 25
+   floor 16: 13826 judged pairs over 29 rows; largest dev inf (strong beam elliptic chromatic); rows with no judged pair 0; rows with a silent pair 25; rows above 2^-30 / 2^-20 / 2^-10: 25 / 25 / 25
+   floor 24: 13809 judged pairs over 29 rows; largest dev inf (strong beam elliptic chromatic); rows with no judged pair 0; rows with a silent pair 25; rows above 2^-30 / 2^-20 / 2^-10: 25 / 25 / 25
+   floor 32: 13766 judged pairs over 29 rows; largest dev inf (strong beam elliptic chromatic); rows with no judged pair 0; rows with a silent pair 25; rows above 2^-30 / 2^-20 / 2^-10: 25 / 25 / 25
+   floor 48: 13069 judged pairs over 29 rows; largest dev inf (strong beam elliptic chromatic); rows with no judged pair 0; rows with a silent pair 25; rows above 2^-30 / 2^-20 / 2^-10: 25 / 25 / 25
+   floor 64: 7211 judged pairs over 29 rows; largest dev inf (strong beam elliptic chromatic); rows with no judged pair 0; rows with a silent pair 25; rows above 2^-30 / 2^-20 / 2^-10: 25 / 25 / 25
+   the one-sided large step at floor 32: largest dev inf (strong beam elliptic chromatic); rows above 2^-20: 25
+   floor 32, rows by floor(log2(largest dev)): -45: 1, -42: 2, -40: 1, inf: 25
+   floor 32, the largest eight: strong beam elliptic chromatic inf (minbad 12.6); strong beam elliptic inf (minbad 22.5); strong beam elliptic exact inf (minbad 12.6); strong beam round at IP, alpha (F-118) inf (minbad 51.9); strong beam round at IP, beta (F-118) inf (minbad 48.7); strong beam round at IP, x-py (F-118) inf (minbad 47); strong beam near round, eta 0.002 inf (minbad 46.6); strong beam near round at the 0.01 eta edge inf (minbad 47.2)
+   times: nudge + 512-bit 4.2 s, the current check 1.3 s, the reference runs 33.9 s; slowest: strong beam chromatic 0.5 s; a round strong beam between drifts (cuda.jl sub-line) 0.3 s; strong beam chromatic, 3 slices 0.3 s; strong beam exact 0.3 s; two strong beams in one misaligned line (cuda.jl attribution) 0.2 s
+   the current check: 29 verified, 0 not
+   rows reaching the narrowed function: 25 of 29; caught at floor 32 above 2^-30 / 2^-20 / 2^-10: 25 / 25 / 25; reached and missed at 2^-20: 0; not reached and marked: 0
+   caught rows: the smallest largest-dev inf, silent pairs in 25 of 25
+   rows (floor 32: judged, largest dev, silent | current check | narrowed calls):
+      strong beam chromatic                                                                       576  1.51e-12   0 | verified | 0
+      strong beam chromatic, 3 slices                                                             576  5.68e-14   0 | verified | 0
+      strong beam elliptic chromatic                                                              556       inf 158 | verified | 4608
+      strong beam exact                                                                           576  3.98e-13   0 | verified | 0
+      strong beam elliptic                                                                        427       inf 129 | verified | 4608
+      strong beam elliptic exact                                                                  563       inf 151 | verified | 4608
+      strong beam round at IP, alpha (F-118)                                                      432       inf 141 | verified | 4608
+      strong beam round at IP, beta (F-118)                                                       432       inf 171 | verified | 4608
+      strong beam round at IP, x-py (F-118)                                                       432       inf 157 | verified | 4608
+      strong beam near round, eta 0.002                                                           432       inf 110 | verified | 4608
+      strong beam near round at the 0.01 eta edge                                                 432       inf 115 | verified | 4608
+      strong beam near round beyond the 0.01 eta edge                                             432       inf 105 | verified | 4608
+      strong beam near round, eta 0.001                                                           432       inf 114 | verified | 4608
+      strong beam near round, eta 5e-4                                                            432       inf 113 | verified | 4608
+      strong beam near round, eta 3e-4 (the series blend)                                         432       inf  99 | verified | 4608
+      strong beam near round, eta 0.002, exact drift                                              574       inf  95 | verified | 4608
+      strong beam near round, eta 0.002, chromatic drift                                          574       inf 120 | verified | 4608
+      strong beam round at IP, 3 slices (F-118)                                                   432       inf 150 | verified | 13824
+      a round strong beam between drifts (cuda.jl sub-line)                                       576  2.84e-13   0 | verified | 0
+      an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)                       576       inf 209 | verified | 4608
+      two strong beams in one misaligned line (cuda.jl attribution)                               575       inf 211 | verified | 9216
+      elliptic strong beam at x_offset 1 cm                                                       336       inf 136 | verified | 4608
+      added: strong beam near round, eta 0.005                                                    432       inf 114 | verified | 4608
+      added: strong beam near round, eta 0.02                                                     432       inf 111 | verified | 4608
+      added: strong beam near round, eta 0.05                                                     432       inf 103 | verified | 4608
+      added: strong beam near round, eta 0.1                                                      432       inf  98 | verified | 4608
+      added: strong beam near round, eta 0.2                                                      432       inf 108 | verified | 4608
+      added: strong beam elliptic 60 x 20 um (eta 0.8)                                            432       inf 162 | verified | 4608
+      added: strong beam flat 200 x 3 um                                                          369       inf 139 | verified | 4608
+== census2_asin_Float64.out: 102 rows
+   floor  0: 42896 judged pairs over 102 rows; largest dev inf (sbend quarter turn (F-162)); rows with no judged pair 0; rows with a silent pair 4; rows above 2^-30 / 2^-20 / 2^-10: 22 / 15 / 11
+   floor 16: 42673 judged pairs over 102 rows; largest dev inf (sbend quarter turn (F-162)); rows with no judged pair 0; rows with a silent pair 4; rows above 2^-30 / 2^-20 / 2^-10: 22 / 15 / 4
+   floor 24: 42416 judged pairs over 102 rows; largest dev inf (sbend quarter turn (F-162)); rows with no judged pair 0; rows with a silent pair 4; rows above 2^-30 / 2^-20 / 2^-10: 21 / 5 / 4
+   floor 32: 42039 judged pairs over 102 rows; largest dev inf (sbend quarter turn (F-162)); rows with no judged pair 0; rows with a silent pair 4; rows above 2^-30 / 2^-20 / 2^-10: 7 / 4 / 4
+   floor 48: 39390 judged pairs over 102 rows; largest dev inf (sbend quarter turn (F-162)); rows with no judged pair 0; rows with a silent pair 4; rows above 2^-30 / 2^-20 / 2^-10: 4 / 4 / 4
+   floor 64: 22470 judged pairs over 102 rows; largest dev 0.0314 (sbend quarter turn with pole faces); rows with no judged pair 0; rows with a silent pair 0; rows above 2^-30 / 2^-20 / 2^-10: 4 / 4 / 1
+   the one-sided large step at floor 32: largest dev inf (sbend quarter turn (F-162)); rows above 2^-20: 4
+   floor 32, rows by floor(log2(largest dev)): 0: 22, -46: 11, -45: 7, -44: 4, -43: 9, -42: 3, -41: 7, -40: 4, -39: 5, -38: 2, -37: 6, -36: 1, -35: 1, -34: 1, -33: 6, -32: 3, -31: 3, -30: 1, -28: 1, -27: 1, inf: 4
+   floor 32, the largest eight: sbend quarter turn (F-162) inf (minbad 52.6); sbend quarter turn with pole faces inf (minbad 44.8); sbend at the half-turn edge inf (minbad 42.6); sbend beyond the half-turn edge inf (minbad 42.6); curved drift, 0.5 rad per pass 7.73e-09 (minbad 22.3); added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 5.66e-09 (minbad Inf); bend of angle 1e-9, a pole face beyond the 0.5 rad edge 1.13e-09 (minbad Inf); weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form) 7.02e-10 (minbad 7.37)
+   times: nudge + 512-bit 49.8 s, the current check 19.0 s, the reference runs 313.3 s; slowest: added: case L, BBSCL ring at 32 cells (321 elements) 7.1 s; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 5.1 s; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 5.0 s; the backend-consistency script's composed line 2.3 s; added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 1.8 s
+   the current check: 102 verified, 0 not
+   rows reaching the narrowed function: 4 of 102; caught at floor 32 above 2^-30 / 2^-20 / 2^-10: 4 / 4 / 4; reached and missed at 2^-20: 0; not reached and marked: 0
+   caught rows: the smallest largest-dev inf, silent pairs in 4 of 4
+   rows (floor 32: judged, largest dev, silent | current check | narrowed calls):
+      class point: multipole                                                                      432  1.44e-11   0 | verified | 0
+      class point: sbend                                                                          432  5.68e-14   0 | verified | 0
+      class point: thin_multipole                                                                 160         0   0 | verified | 0
+      example: multipole                                                                          429  8.15e-11   0 | verified | 0
+      example: sbend                                                                              432  2.27e-12   0 | verified | 0
+      drift curved                                                                                298  1.62e-10   0 | verified | 0
+      sbend fringe ref_tilt                                                                       432         0   0 | verified | 0
+      sbend pole faces 0.1                                                                        432  1.14e-13   0 | verified | 0
+      sbend quarter turn (F-162)                                                                  432       inf  25 | verified | 4608
+      quad pole faces 0.5, every fringe                                                           432  1.25e-11   0 | verified | 0
+      quad pole faces 0.49/0.45, every fringe, soft edge                                          432  3.38e-12   0 | verified | 0
+      skew quad pole faces 0.3, every fringe, soft edge                                           432  1.94e-11   0 | verified | 0
+      sbend k1 pole faces 0.1, every fringe, soft edge                                            432         0   0 | verified | 0
+      sbend stepped, 0.75 rad per body step (R1-3)                                                432         0   0 | verified | 0
+      sbend, SAD fringe                                                                           432  2.84e-14   0 | verified | 0
+      sbend, SAD fringe, pole faces 0.1, every fringe                                             432         0   0 | verified | 0
+      sbend, SAD fringe with a soft edge                                                          432         0   0 | verified | 0
+      sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe                            432         0   0 | verified | 0
+      sbend, SAD soft edge below its smallest measured extent                                     432         0   0 | verified | 0
+      sbend, SAD soft edge beyond its largest measured extent                                     432  2.84e-14   0 | verified | 0
+      sbend quarter turn with pole faces                                                          432       inf  15 | verified | 4608
+      curved drift, 0.5 rad per pass                                                              291  7.73e-09   0 | verified | 0
+      sbend at the 1.2 rad per pass edge                                                          432  8.53e-14   0 | verified | 0
+      sbend beyond the 1.2 rad per pass edge                                                      432  2.84e-13   0 | verified | 0
+      sbend just under the quarter-turn edge                                                      432  2.84e-14   0 | verified | 0
+      sbend at the quarter-turn edge                                                              432  1.42e-13   0 | verified | 0
+      sbend at the half-turn edge                                                                 432       inf  24 | verified | 4608
+      sbend beyond the half-turn edge                                                             432       inf  24 | verified | 4608
+      sbend fringes, faces beyond the 0.1 rad edge                                                432         0   0 | verified | 0
+      sbend fringes, faces beyond the 0.5 rad edge                                                432         0   0 | verified | 0
+      drift, both pole faces at 0.1 rad (the pair left out)                                       239  2.15e-10   0 | verified | 0
+      bend of angle 1e-9, a pole face beyond the 0.5 rad edge                                     356  1.13e-09   0 | verified | 0
+      drift-kick body, faces 0.05 and fint (the triage's instance)                                432  1.73e-12   0 | verified | 0
+      drift-kick body                                                                             432  2.84e-14   0 | verified | 0
+      drift-kick body, 0.00125 rad per body step                                                  432  7.28e-12   0 | verified | 0
+      drift-kick body, 0.5 rad per body step                                                      432  1.05e-12   0 | verified | 0
+      drift-kick body, integrator order 4                                                         432  5.68e-14   0 | verified | 0
+      drift-kick combined-function body                                                           432  5.68e-14   0 | verified | 0
+      curved multipole, K0 at h/2 (the drift-kick body)                                           320   3.2e-11   0 | verified | 0
+      curved multipole, K0 under h/2 (the plain body)                                             320  1.26e-11   0 | verified | 0
+      sbend angle 1e-5, no pole faces                                                             381  2.19e-10   0 | verified | 0
+      sbend angle 1e-7, no pole faces                                                             344  4.08e-10   0 | verified | 0
+      sbend angle 1e-9, no pole faces                                                             273  4.86e-10   0 | verified | 0
+      straight-frame bend b0 2e-9                                                                 241  4.25e-10   0 | verified | 0
+      weak curved frame h 2e-5, b0 1.1e-5 (departure form)                                        379   1.4e-10   0 | verified | 0
+      weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)                                        378  7.02e-10   0 | verified | 0
+      drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)                                     432  5.68e-14   0 | verified | 0
+      drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step              432         0   0 | verified | 0
+      drift-kick body under Forest-Ruth with a sextupole k2 5                                     432         0   0 | verified | 0
+      drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge             432  5.68e-14   0 | verified | 0
+      drift-kick body under Forest-Ruth, k1 0.3, nst 3                                            432  2.84e-14   0 | verified | 0
+      drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's w  432  1.71e-13   0 | verified | 0
+      drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge    432  1.96e-12   0 | verified | 0
+      drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge                  432  9.46e-12   0 | verified | 0
+      drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge        432  8.53e-14   0 | verified | 0
+      drift-kick body under Forest-Ruth, its step focusing beyond the edge 1                      432  2.84e-14   0 | verified | 0
+      drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)                          432  2.84e-14   0 | verified | 0
+      drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge   432  2.27e-13   0 | verified | 0
+      drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge                   432  3.13e-12   0 | verified | 0
+      drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge                    432  5.68e-14   0 | verified | 0
+      drift-kick body at order 2, just beyond the survival threshold at 3 turns                   432  1.42e-12   0 | verified | 0
+      lattice cell FODO                                                                           432  1.97e-10   0 | verified | 0
+      lattice cell FODO+sext                                                                      432  4.35e-12   0 | verified | 0
+      lattice cell DBA                                                                            432  2.84e-14   0 | verified | 0
+      lattice cell DBA+sext                                                                       432         0   0 | verified | 0
+      lattice cell TBA                                                                            432  5.68e-14   0 | verified | 0
+      lattice cell TBA+sext                                                                       432         0   0 | verified | 0
+      the backend-consistency script's composed line                                              576         0   0 | verified | 0
+      multipole at y_offset 1 cm                                                                  432  2.84e-14   0 | verified | 0
+      added: strong long magnet dk o4 L2.5 k1 2.5 nst8                                            432         0   0 | verified | 0
+      added: strong long magnet dk o2 L2.5 k1 2.5 nst8                                            432         0   0 | verified | 0
+      added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off      304  4.26e-13   0 | verified | 0
+      added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe of  312  5.66e-09   0 | verified | 0
+      added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe   432  8.24e-13   0 | verified | 0
+      added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fr  432  6.25e-13   0 | verified | 0
+      added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05                  432  2.84e-14   0 | verified | 0
+      added: dk pure dipole o2 angle 0.01 nst 8                                                   432  5.74e-12   0 | verified | 0
+      added: dk pure dipole o4 angle 0.01 nst 6                                                   432  1.22e-11   0 | verified | 0
+      added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h                                       320  1.42e-13   0 | verified | 0
+      added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h                                       320  2.27e-13   0 | verified | 0
+      added: exact sector bend angle 1.0                                                          432  5.97e-13   0 | verified | 0
+      added: exact sector bend angle 1.0 nst 3 order 4                                            432  5.97e-13   0 | verified | 0
+      added: fingerprint sbend_misaligned                                                         432         0   0 | verified | 0
+      added: sbend angle 0.1 nst 2, x_offset 1e-4 only                                            432  2.84e-14   0 | verified | 0
+      added: sbend angle 0.1 nst 2, tilt 0.01 only                                                432         0   0 | verified | 0
+      added: dk body h 0.1 K0 h nst 32 o2                                                         432  8.53e-14   0 | verified | 0
+      added: dk body h 0.1 K0 h nst 64 o2                                                         432  1.42e-13   0 | verified | 0
+      added: dk body h 0.1 K0 h nst 32 o4                                                         432  1.42e-13   0 | verified | 0
+      added: dk body h 0.1 K0 h nst 64 o4                                                         432  3.98e-13   0 | verified | 0
+      added: case L, BBSCL ring at 32 cells (321 elements)                                        576  5.68e-13   0 | verified | 0
+      backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)                                    381  2.19e-10   0 | verified | 0
+      backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)                                    344  4.08e-10   0 | verified | 0
+      backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)                                    273  4.86e-10   0 | verified | 0
+      backlog: drift-kick body with faces and fint                                                432  1.73e-12   0 | verified | 0
+      backlog: quad pole faces 0.7, every fringe, soft edge                                       432   3.1e-12   0 | verified | 0
+      backlog: sbend k1 pole faces 0.7, every fringe, soft edge                                   432         0   0 | verified | 0
+      backlog: exact fringe, faces 0.05, FINT*HGAP 0.01                                           416   5.4e-13   0 | verified | 0
+      backlog: exact fringe, faces 0.05, FINT*HGAP 0.05                                           416  8.53e-14   0 | verified | 0
+      backlog: exact fringe, faces 0.05, FINT*HGAP 0.2                                            416  1.14e-13   0 | verified | 0
+      backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)                                   432         0   0 | verified | 0
+      backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context)                432         0   0 | verified | 0
+      backlog: case L, BBSCL ring at 8 cells (81 elements)                                        576   5.4e-13   0 | verified | 0
+== census2_ps_Float64.out: 274 rows
+   floor  0: 95746 judged pairs over 274 rows; largest dev inf (class point: corrector); rows with no judged pair 0; rows with a silent pair 173; rows above 2^-30 / 2^-20 / 2^-10: 195 / 191 / 189
+   floor 16: 95498 judged pairs over 274 rows; largest dev inf (class point: corrector); rows with no judged pair 0; rows with a silent pair 173; rows above 2^-30 / 2^-20 / 2^-10: 195 / 191 / 189
+   floor 24: 95105 judged pairs over 274 rows; largest dev inf (class point: corrector); rows with no judged pair 0; rows with a silent pair 173; rows above 2^-30 / 2^-20 / 2^-10: 195 / 190 / 189
+   floor 32: 94084 judged pairs over 274 rows; largest dev inf (class point: corrector); rows with no judged pair 0; rows with a silent pair 173; rows above 2^-30 / 2^-20 / 2^-10: 192 / 190 / 189
+   floor 48: 86735 judged pairs over 274 rows; largest dev inf (class point: corrector); rows with no judged pair 0; rows with a silent pair 171; rows above 2^-30 / 2^-20 / 2^-10: 182 / 182 / 181
+   floor 64: 50908 judged pairs over 274 rows; largest dev inf (class point: corrector); rows with no judged pair 0; rows with a silent pair 58; rows above 2^-30 / 2^-20 / 2^-10: 138 / 135 / 125
+   the one-sided large step at floor 32: largest dev inf (class point: corrector); rows above 2^-20: 190
+   floor 32, rows by floor(log2(largest dev)): 0: 58, -46: 1, -45: 2, -44: 1, -43: 2, -42: 3, -41: 7, -40: 4, -39: 4, -35: 1, -34: 3, -33: 1, -32: 1, -30: 1, -27: 1, -14: 1, -9: 1, -8: 1, -6: 1, -4: 2, -3: 1, 1: 4, inf: 173
+   floor 32, the largest eight: class point: corrector inf (minbad 51.2); class point: crab_cavity inf (minbad 43.3); class point: drift inf (minbad 33); class point: line inf (minbad 40.7); class point: multipole inf (minbad 36.7); class point: octupole inf (minbad 20.7); class point: patch inf (minbad 28.6); class point: quadrupole inf (minbad 38.6)
+   times: nudge + 512-bit 83.5 s, the current check 28.8 s, the reference runs 484.6 s; slowest: added: case L, BBSCL ring at 32 cells (321 elements) 6.9 s; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 5.2 s; added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 5.0 s; example: gaussian_strong_beam 4.9 s; class point: gaussian_strong_beam 2.9 s
+   the current check: 274 verified, 0 not
+   rows reaching the narrowed function: 193 of 274; caught at floor 32 above 2^-30 / 2^-20 / 2^-10: 191 / 190 / 189; reached and missed at 2^-20: 3; not reached and marked: 0
+      MISSED strong beam elliptic chromatic: calls 2304, largest dev 6.17e-11 (at floor 0: 6.17e-11)
+      MISSED strong beam near round, eta 0.002, chromatic drift: calls 2304, largest dev 4.61e-11 (at floor 0: 4.61e-11)
+      MISSED elliptic strong beam at x_offset 1 cm: calls 4608, largest dev 1.06e-08 (at floor 0: 1.59e-05)
+   caught rows: the smallest largest-dev 6.96e-05, silent pairs in 173 of 190
+   rows (floor 32: judged, largest dev, silent | current check | narrowed calls):
+      class point: aperture                                                                        96         0   0 | verified | 0
+      class point: chromaticity_kick                                                              288         0   0 | verified | 0
+      class point: corrector                                                                      206       inf  30 | verified | 9216
+      class point: crab_cavity                                                                    568       inf  31 | verified | 9216
+      class point: crab_dispersion                                                                128         0   0 | verified | 0
+      class point: drift                                                                          203       inf  28 | verified | 2304
+      class point: gaussian_strong_beam                                                           432  2.84e-14   0 | verified | 0
+      class point: hkicker                                                                         96         0   0 | verified | 0
+      class point: kicker                                                                          96         0   0 | verified | 0
+      class point: line                                                                           298       inf  58 | verified | 9216
+      class point: linear6d                                                                        96         0   0 | verified | 0
+      class point: lorentz_boost                                                                  324      1.09   0 | verified | 2304
+      class point: lumped_radiation                                                                96         0   0 | verified | 0
+      class point: marker                                                                          96         0   0 | verified | 0
+      class point: momentum_dispersion                                                            128         0   0 | verified | 0
+      class point: multipole                                                                      426       inf  58 | verified | 4608
+      class point: octupole                                                                       391       inf  58 | verified | 4608
+      class point: patch                                                                          245       inf  49 | verified | 2304
+      class point: phase_space_reset                                                               96         0   0 | verified | 0
+      class point: quadrupole                                                                     298       inf  58 | verified | 4608
+      class point: rev_lorentz_boost                                                              326       inf  25 | verified | 2304
+      class point: rf_cavity                                                                      281       inf  58 | verified | 9216
+      class point: sbend                                                                          432       inf  15 | verified | 16154
+      class point: sextupole                                                                      421       inf  56 | verified | 4608
+      class point: solenoid                                                                       428       inf  60 | verified | 2304
+      class point: thin_accelerating_cavity                                                       126  9.66e-11   0 | verified | 0
+      class point: thin_crab_cavity                                                               176         0   0 | verified | 0
+      class point: thin_dipole                                                                     96         0   0 | verified | 0
+      class point: thin_multipole                                                                 160         0   0 | verified | 0
+      class point: thin_quadrupole                                                                128         0   0 | verified | 0
+      class point: thin_rf_cavity                                                                 118  1.01e-09   0 | verified | 0
+      class point: thin_sextupole                                                                 160         0   0 | verified | 0
+      class point: thin_strong_beam                                                               432  7.11e-13   0 | verified | 0
+      class point: vkicker                                                                         96         0   0 | verified | 0
+      class point: xy_coupling                                                                    128         0   0 | verified | 0
+      example: corrector                                                                          208       inf  32 | verified | 9216
+      example: crab_cavity                                                                        334       inf  25 | verified | 9216
+      example: crab_dispersion                                                                    128         0   0 | verified | 0
+      example: gaussian_strong_beam                                                               432  5.68e-14   0 | verified | 0
+      example: line                                                                               304       inf  64 | verified | 9216
+      example: multipole                                                                          425       inf  60 | verified | 4608
+      example: octupole                                                                           394       inf  59 | verified | 4608
+      example: quadrupole                                                                         300       inf  60 | verified | 4608
+      example: rf_cavity                                                                          258       inf  34 | verified | 9216
+      example: sbend                                                                              432       inf  15 | verified | 16154
+      example: sextupole                                                                          426       inf  60 | verified | 4608
+      example: solenoid                                                                           424       inf  56 | verified | 2304
+      example: thin_accelerating_cavity                                                           124  8.94e-11   0 | verified | 0
+      example: thin_crab_cavity                                                                   143  1.96e-10   0 | verified | 0
+      example: thin_strong_beam                                                                   432  3.41e-13   0 | verified | 0
+      drift L=0.35                                                                                203       inf  28 | verified | 2304
+      drift L=100                                                                                 204       inf  28 | verified | 2304
+      drift curved                                                                                268       inf  33 | verified | 2304
+      quad fringe+offset                                                                          432       inf  29 | verified | 13824
+      sext tilt                                                                                   426       inf  60 | verified | 13824
+      sbend fringe ref_tilt                                                                       432     0.027   0 | verified | 50714
+      sbend pole faces 0.1                                                                        432       inf  12 | verified | 29978
+      sbend quarter turn (F-162)                                                                  432       inf  14 | verified | 16154
+      quad pole face, no dipole (F-162)                                                           428       inf  66 | verified | 9216
+      quad pole face with dipole                                                                  432       inf  66 | verified | 11520
+      quad pole face, dipole 1e-9 (R1-4)                                                          428       inf  66 | verified | 11520
+      quad pole faces 0.5, every fringe                                                           432       inf  50 | verified | 18432
+      quad pole faces 0.49/0.45, every fringe, soft edge                                          432       inf  69 | verified | 18432
+      skew quad pole faces 0.3, every fringe, soft edge                                           432       inf  54 | verified | 18432
+      sbend k1 pole faces 0.1, every fringe, soft edge                                            432       inf   1 | verified | 50714
+      sbend stepped, 0.75 rad per body step (R1-3)                                                432       inf   1 | verified | 36890
+      sbend, SAD fringe                                                                           432       inf  15 | verified | 11546
+      sbend, SAD fringe, pole faces 0.1, every fringe                                             432       inf   1 | verified | 46106
+      quad with a dipole, SAD fringe                                                              402       inf  50 | verified | 13824
+      sbend, SAD fringe with a soft edge                                                          432       inf  14 | verified | 11546
+      sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe                            432       inf   1 | verified | 46106
+      quad with a dipole, SAD fringe with a soft edge                                             405       inf   7 | verified | 13824
+      sbend, SAD soft edge below its smallest measured extent                                     432       inf   4 | verified | 11546
+      sbend, SAD soft edge beyond its largest measured extent                                     432       inf   3 | verified | 11546
+      sbend quarter turn with pole faces                                                          432       inf  27 | verified | 23066
+      curved drift, 0.5 rad per pass                                                              270       inf  45 | verified | 2304
+      sbend at the 1.2 rad per pass edge                                                          432      2.22   0 | verified | 16154
+      sbend beyond the 1.2 rad per pass edge                                                      432      2.81   0 | verified | 16154
+      sbend just under the quarter-turn edge                                                      432    0.0933   0 | verified | 16154
+      sbend at the quarter-turn edge                                                              432    0.0933   0 | verified | 16154
+      sbend at the half-turn edge                                                                 432       inf  15 | verified | 16154
+      sbend beyond the half-turn edge                                                             432       inf  15 | verified | 16154
+      sbend fringes, faces beyond the 0.1 rad edge                                                432       inf   1 | verified | 50714
+      sbend fringes, faces beyond the 0.5 rad edge                                                432       inf   2 | verified | 50714
+      drift, both pole faces at 0.1 rad (the pair left out)                                       203       inf  28 | verified | 2304
+      drift, an entry pole face at 0.5 rad (the pair left out)                                    203       inf  28 | verified | 2304
+      bend of angle 1e-9, a pole face beyond the 0.5 rad edge                                     338       inf  39 | verified | 23066
+      drift-kick body, faces 0.05 and fint (the triage's instance)                                432       inf  17 | verified | 41472
+      drift-kick body                                                                             432       inf  16 | verified | 27648
+      drift-kick body, 0.00125 rad per body step                                                  432       inf  19 | verified | 27648
+      drift-kick body, 0.5 rad per body step                                                      432       inf  15 | verified | 4608
+      drift-kick body, integrator order 4                                                         432       inf  16 | verified | 36864
+      drift-kick combined-function body                                                           432       inf  32 | verified | 27648
+      curved multipole, K0 at h/2 (the drift-kick body)                                           320       inf  16 | verified | 18432
+      curved multipole, K0 under h/2 (the plain body)                                             288       inf  47 | verified | 18432
+      sbend angle 1e-5, no pole faces                                                             380       inf  23 | verified | 16154
+      sbend angle 1e-7, no pole faces                                                             343       inf  15 | verified | 16154
+      sbend angle 1e-9, no pole faces                                                             238       inf  14 | verified | 16154
+      straight-frame bend b0 2e-9                                                                 207       inf  30 | verified | 16154
+      weak curved frame h 2e-5, b0 1.1e-5 (departure form)                                        376       inf  20 | verified | 16154
+      weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)                                        377       inf  22 | verified | 16154
+      straight quadrupole with b0 0.01, order 4 (the chord form)                                  370       inf  72 | verified | 110644
+      straight sextupole with b0 -0.02, order 4 (the chord form)                                  432       inf  64 | verified | 82996
+      drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)                                     432       inf  41 | verified | 36864
+      drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step              432   0.00707   0 | verified | 36864
+      drift-kick body under Forest-Ruth with a sextupole k2 5                                     432       inf   1 | verified | 36864
+      drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge             432       inf  16 | verified | 36864
+      drift-kick body under Forest-Ruth, k1 0.3, nst 3                                            432       inf  32 | verified | 36864
+      drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's w  432       inf  53 | verified | 64512
+      drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge    432       inf  24 | verified | 18432
+      drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge                  432       inf  29 | verified | 18432
+      drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge        432       inf  49 | verified | 18432
+      drift-kick body under Forest-Ruth, its step focusing beyond the edge 1                      432       inf  34 | verified | 18432
+      drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)                          432       inf  43 | verified | 36864
+      drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge   432       inf  37 | verified | 27648
+      drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge                   432       inf   5 | verified | 27648
+      drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge                    432       inf  16 | verified | 23040
+      drift-kick body at order 2, just beyond the survival threshold at 3 turns                   432       inf  17 | verified | 18432
+      solenoid kn                                                                                 428       inf  60 | verified | 9216
+      solenoid kn, 1.1 rad per body step                                                          432       inf  64 | verified | 9216
+      solenoid at the 3.14 rad per step edge                                                      428       inf  60 | verified | 2304
+      solenoid beyond the 3.14 rad per step edge                                                  428       inf  60 | verified | 2304
+      thin skew+normal quad                                                                       160         0   0 | verified | 0
+      rf thick                                                                                    262       inf  38 | verified | 4608
+      rf zero voltage, thin                                                                        96         0   0 | verified | 0
+      rf zero voltage, thick                                                                      204       inf  28 | verified | 4608
+      rf bare, zero voltage, thin                                                                  96         0   0 | verified | 0
+      rf bare, zero voltage, thick                                                                203       inf  28 | verified | 4608
+      rf surveyed, zero voltage, thin                                                             112         0   0 | verified | 0
+      rf surveyed, zero voltage, thick                                                            204       inf  28 | verified | 4608
+      rf modulated                                                                                124  4.07e-10   0 | verified | 0
+      crab modulated                                                                              176  1.42e-13   0 | verified | 0
+      thin crab beyond the harmonic edge                                                          144         0   0 | verified | 0
+      thin crab beyond the strength edge                                                          144         0   0 | verified | 0
+      accelerating cavity thick                                                                   281       inf  60 | verified | 1536
+      accelerating cavity zero voltage, thin                                                       96         0   0 | verified | 0
+      accelerating cavity zero voltage, thick                                                     200       inf  28 | verified | 1536
+      corrector zero length                                                                        96         0   0 | verified | 0
+      ptc cavity zero length                                                                      112         0   0 | verified | 0
+      ptc crab cavity zero length                                                                 176  1.42e-13   0 | verified | 0
+      radiation exciting                                                                           96         0   0 | verified | 0
+      radiation exciting in maps                                                                  480         0   0 | verified | 0
+      radiation damping in maps                                                                   480         0   0 | verified | 0
+      radiation neither                                                                            96         0   0 | verified | 0
+      strong beam chromatic                                                                       576  6.96e-05   0 | verified | 2304
+      strong beam chromatic, 3 slices                                                             576   0.00236   0 | verified | 6912
+      strong beam elliptic chromatic                                                              576  6.17e-11   0 | verified | 2304
+      strong beam exact                                                                           576       inf   9 | verified | 2304
+      strong beam elliptic                                                                        432  8.53e-14   0 | verified | 0
+      strong beam elliptic exact                                                                  576       inf  24 | verified | 2304
+      strong beam round at IP, alpha (F-118)                                                      432  1.65e-12   0 | verified | 0
+      strong beam round at IP, beta (F-118)                                                       432  5.97e-13   0 | verified | 0
+      strong beam round at IP, x-py (F-118)                                                       432  7.39e-13   0 | verified | 0
+      strong beam near round, eta 0.002                                                           432  5.97e-13   0 | verified | 0
+      strong beam near round at the 0.01 eta edge                                                 432  1.02e-12   0 | verified | 0
+      strong beam near round beyond the 0.01 eta edge                                             432  7.67e-13   0 | verified | 0
+      strong beam near round, eta 0.001                                                           432  9.38e-13   0 | verified | 0
+      strong beam near round, eta 5e-4                                                            432  1.02e-12   0 | verified | 0
+      strong beam near round, eta 3e-4 (the series blend)                                         432  4.83e-13   0 | verified | 0
+      strong beam near round, eta 0.002, exact drift                                              574       inf  27 | verified | 2304
+      strong beam near round, eta 0.002, chromatic drift                                          574  4.61e-11   0 | verified | 2304
+      strong beam round at IP, 3 slices (F-118)                                                   432  5.68e-14   0 | verified | 0
+      chromaticity kick with zeta                                                                 576   2.7e-12   0 | verified | 0
+      linear6d z-pz row                                                                           112         0   0 | verified | 0
+      linear6d particle tunes                                                                     192         0   0 | verified | 0
+      crab dispersion zero                                                                         96         0   0 | verified | 0
+      momentum dispersion zero                                                                     96         0   0 | verified | 0
+      patch                                                                                       346       inf  60 | verified | 2304
+      patch beyond the angle edge                                                                 262       inf  49 | verified | 2304
+      patch beyond the offset edge                                                                203       inf  28 | verified | 2304
+      xy coupling beyond the edge                                                                 128         0   0 | verified | 0
+      lorentz boost beyond the 0.03 rad edge                                                      324      2.48   0 | verified | 2304
+      lorentz boost at 41.5 mrad (SuperKEKB)                                                      334      1.35   0 | verified | 2304
+      lorentz boost beyond the 0.05 rad edge                                                      338      1.16   0 | verified | 2304
+      inverse lorentz boost beyond the 0.03 rad edge                                              324       inf  24 | verified | 2304
+      inverse lorentz boost at 41.5 mrad (SuperKEKB)                                              332       inf  24 | verified | 2304
+      inverse lorentz boost beyond the 0.05 rad edge                                              334       inf  22 | verified | 2304
+      marker x_offset                                                                              96         0   0 | verified | 0
+      marker z_offset                                                                              96         0   0 | verified | 0
+      marker x_pitch                                                                               96         0   0 | verified | 0
+      marker y_pitch at the 1 mrad edge                                                            96         0   0 | verified | 0
+      marker y_pitch beyond the 1 mrad edge                                                        96         0   0 | verified | 0
+      marker y_pitch at the 10 mrad edge                                                           96         0   0 | verified | 0
+      marker y_pitch beyond the 10 mrad edge                                                       96         0   0 | verified | 0
+      marker roll                                                                                  96         0   0 | verified | 0
+      marker ref_tilt                                                                              96         0   0 | verified | 0
+      marker ref_tilt 3.0                                                                          96         0   0 | verified | 0
+      marker ref_tilt -2.0                                                                         96         0   0 | verified | 0
+      line misaligned                                                                             300       inf  60 | verified | 16128
+      line markers                                                                                 96         0   0 | verified | 0
+      lattice cell FODO                                                                           304       inf  64 | verified | 78336
+      lattice cell FODO+sext                                                                      432       inf  64 | verified | 115200
+      lattice cell DBA                                                                            432       inf  29 | verified | 152116
+      lattice cell DBA+sext                                                                       432       inf   1 | verified | 188980
+      lattice cell TBA                                                                            432       inf  28 | verified | 209742
+      lattice cell TBA+sext                                                                       432       inf   1 | verified | 246606
+      a round strong beam between drifts (cuda.jl sub-line)                                       572       inf  27 | verified | 4608
+      an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)                       574       inf  32 | verified | 9216
+      two strong beams in one misaligned line (cuda.jl attribution)                               573       inf  30 | verified | 6912
+      the backend-consistency script's composed line                                              576       inf   1 | verified | 101402
+      thin lens k1l 100 then a 1 cm drift (R1-1)                                                  432       inf  65 | verified | 2304
+      thin lens -100 with skew, then an exact +100 lens (R1-7)                                    128         0   0 | verified | 0
+      sextupole translated at the 0.0001 m edge                                                   426       inf  60 | verified | 13824
+      octupole translated at the 0.0001 m edge                                                    389       inf  57 | verified | 13824
+      sextupole translated beyond the 0.0001 m edge                                               432       inf  64 | verified | 13824
+      sextupole at x_offset 1 cm (R1-8)                                                           428       inf  60 | verified | 13824
+      octupole at x and y offsets 1 cm (R1-8)                                                     427       inf  60 | verified | 13824
+      quadrupole with fringes at x and y offsets 1 cm                                             432       inf  31 | verified | 13824
+      multipole at y_offset 1 cm                                                                  432       inf  64 | verified | 13824
+      marker at x_offset 1 cm                                                                      96         0   0 | verified | 0
+      elliptic strong beam at x_offset 1 cm                                                       426  1.06e-08   0 | verified | 4608
+      sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)                                    432       inf  71 | verified | 13824
+      sextupole translated beyond the 0.01 m edge                                                 428       inf  60 | verified | 13824
+      pitched sextupole inside the 0.0001 m offset edge                                           426       inf  69 | verified | 13824
+      pitched sextupole at x_offset 1 cm                                                          432       inf  67 | verified | 13824
+      aperture killing                                                                             96         0   0 | verified | 0
+      added: strong long magnet dk o4 L2.5 k1 2.5 nst8                                            432       inf  46 | verified | 49152
+      added: strong long magnet dk o2 L2.5 k1 2.5 nst8                                            432       inf  42 | verified | 24576
+      added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8                               432       inf  44 | verified | 147508
+      added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8                           368       inf 128 | verified | 49152
+      added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off      315       inf  16 | verified | 1783350
+      added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe of  316       inf  16 | verified | 603648
+      added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe   432       inf  16 | verified | 1792564
+      added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fr  432       inf  16 | verified | 612864
+      added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05                  432       inf  17 | verified | 32256
+      added: strong beam near round, eta 0.005                                                    432  2.19e-12   0 | verified | 0
+      added: strong beam near round, eta 0.02                                                     432  4.83e-13   0 | verified | 0
+      added: strong beam near round, eta 0.05                                                     432  4.26e-13   0 | verified | 0
+      added: strong beam near round, eta 0.1                                                      432  2.22e-12   0 | verified | 0
+      added: strong beam near round, eta 0.2                                                      432  2.33e-12   0 | verified | 0
+      added: strong beam elliptic 60 x 20 um (eta 0.8)                                            432         0   0 | verified | 0
+      added: strong beam flat 200 x 3 um                                                          432  3.41e-13   0 | verified | 0
+      added: dk pure dipole o2 angle 0.01 nst 8                                                   432       inf  19 | verified | 46080
+      added: dk pure dipole o4 angle 0.01 nst 6                                                   432       inf  19 | verified | 64512
+      added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h                                       320       inf  19 | verified | 36864
+      added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h                                       320       inf  18 | verified | 55296
+      added: exact sector bend angle 1.0                                                          432       inf  15 | verified | 16154
+      added: exact sector bend angle 1.0 nst 3 order 4                                            432       inf  15 | verified | 16154
+      added: fingerprint sbend_misaligned                                                         432       inf  13 | verified | 20762
+      added: sbend angle 0.1 nst 2, x_offset 1e-4 only                                            432       inf  15 | verified | 20762
+      added: sbend angle 0.1 nst 2, tilt 0.01 only                                                432       inf  11 | verified | 20762
+      added: dk body h 0.1 K0 h nst 32 o2                                                         432       inf  16 | verified | 156672
+      added: dk body h 0.1 K0 h nst 64 o2                                                         432       inf  16 | verified | 304128
+      added: dk body h 0.1 K0 h nst 32 o4                                                         432       inf  16 | verified | 304128
+      added: dk body h 0.1 K0 h nst 64 o4                                                         432       inf  16 | verified | 599040
+      added: sextupole x_pitch 0.0001                                                             430       inf  68 | verified | 13824
+      added: sextupole x_pitch 0.0002                                                             427       inf  64 | verified | 13824
+      added: sextupole x_offset 0.001 (the R1-8 sextupole)                                        426       inf  60 | verified | 13824
+      added: octupole x and y offsets 0.001 (the R1-8 octupole)                                   425       inf  64 | verified | 13824
+      added: sextupole x_offset 0.003 (the R1-8 sextupole)                                        432       inf  64 | verified | 13824
+      added: octupole x and y offsets 0.003 (the R1-8 octupole)                                   425       inf  60 | verified | 13824
+      added: case L, BBSCL ring at 32 cells (321 elements)                                        576       inf   1 | verified | 1918592
+      backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)                                    380       inf  23 | verified | 16154
+      backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)                                    343       inf  15 | verified | 16154
+      backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)                                    238       inf  14 | verified | 16154
+      backlog: drift-kick body with faces and fint                                                432       inf  17 | verified | 41472
+      backlog: lorentz boost 0.06                                                                 339      1.09   0 | verified | 2304
+      backlog: inverse lorentz boost 0.06                                                         335       inf  22 | verified | 2304
+      backlog: lorentz boost 0.1                                                                  344      1.09   0 | verified | 2304
+      backlog: inverse lorentz boost 0.1                                                          340       inf  22 | verified | 2304
+      backlog: lorentz boost 0.3                                                                  347      1.09   0 | verified | 2304
+      backlog: inverse lorentz boost 0.3                                                          346       inf  23 | verified | 2304
+      backlog: quad pole faces 0.7, every fringe, soft edge                                       432       inf  66 | verified | 18432
+      backlog: sbend k1 pole faces 0.7, every fringe, soft edge                                   432       inf   1 | verified | 50714
+      backlog: drift, an entry pole face at 0.7                                                   203       inf  28 | verified | 2304
+      backlog: exact fringe, faces 0.05, FINT*HGAP 0.01                                           431       inf  15 | verified | 29978
+      backlog: exact fringe, faces 0.05, FINT*HGAP 0.05                                           431       inf  15 | verified | 29978
+      backlog: exact fringe, faces 0.05, FINT*HGAP 0.2                                            431       inf  15 | verified | 29978
+      backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)                                   432       inf   8 | verified | 34586
+      backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)                                     432       inf  73 | verified | 13824
+      backlog: patch angles 0.05 with offsets (_patch_map radicand)                               364       inf  64 | verified | 2304
+      backlog: solenoid | patch | drift (the split residual)                                      432       inf  79 | verified | 6912
+      backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context)                432     0.247   0 | verified | 66842
+      backlog: case L, BBSCL ring at 8 cells (81 elements)                                        576       3.8   0 | verified | 479648

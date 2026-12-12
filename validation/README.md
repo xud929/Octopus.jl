@@ -561,7 +561,7 @@ the census and the owner's answers added, the triage's backlog, case L at 8 and 
 `82f9806`), each at the row's own turns; the members are `_rounding_member`, the metric `_rounding_distance` in ulps
 of the element-boundary scale, the 256-bit reference `_rounding_exact_run` (the T instance's parameters rounded
 through T, then widened; run inside `_with_exact_reference(T)` with the scale recorded op by op; verified by
-`_exact_reference_check`: float leaves, each input coordinate nudged alone at 2^-180 and 2^-40 with every output's
+`_exact_reference_check`: float leaves, each input coordinate nudged alone at 2^-180 and at +-2^-40 with every output's
 response scaling with the step, a 512-bit rerun on 16 particles the reference keeps), every arm by the
 reader's protocol (`_rounding_series`, a snapshot after each turn); the constants G (32), C_A(P) = max(64, 16 sqrt(P))
 for P element specs times turns, X_C (1024) and the 8 members are Octopus's (`_ROUNDING_G`, `_rounding_C_A`,

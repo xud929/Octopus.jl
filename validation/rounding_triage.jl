@@ -84,7 +84,7 @@ single run, at its turns only):
   inside `_with_exact_reference(T)` with the element-boundary scale recorded op
   by op inside its run, `_rounding_reference_series`; verified by
   `_exact_reference_check`: every float leaf a BigFloat, each input coordinate
-  nudged alone by 2^-180 and 2^-40 on 16 particles the reference keeps, every
+  nudged alone by 2^-180 and by +-2^-40 on 16 particles the reference keeps, every
   output's response scaling with the step (`_NUDGE_TOLERANCE`; a narrowed data
   path does not), a 512-bit run on the same particles within 2^-100 of scale,
   the numbers in the TSV's `ref_check`; the run's plan asserted elementwise). A failed

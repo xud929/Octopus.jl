@@ -245,7 +245,7 @@ end
                                      arms=:cpu, exact_build=() -> kick(BigFloat; narrowed=true)))
     @test !r.verified &&
           any(v -> occursin("the 256-bit reference failed its verification: a narrowed data path", v), r.violations)
-    @test occursin("each input coordinate nudged alone by 2^-180 and 2^-40", r.reference_check)
+    @test occursin("each input coordinate nudged alone by 2^-180 and by +-2^-40", r.reference_check)
     # (9) the element-boundary scale over the survivors (the review lead RV-5): a thin quadrupole k1l 99, a 1 m drift and a
     # 1 mm aperture keep 30 of 400 particles; px's scale is the survivors' own peak (px is set by the lens and kept by the
     # drift and the aperture, so the peak of each survivor is the larger of its input and its turn's end), and a CUDA arm
