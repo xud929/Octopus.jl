@@ -87,7 +87,7 @@ single run, at its turns only):
   nudged alone by 2^-180 and by +-2^-40 on 16 particles the reference keeps, every
   output's response scaling with the step (`_NUDGE_TOLERANCE`; a narrowed data
   path does not), a 512-bit run on the same particles within 2^-100 of scale,
-  the numbers in the TSV's `ref_check`; the run's plan asserted elementwise). A failed
+  the numbers printed per row (CHECK) and in the TSV (`reference_check`); the run's plan asserted elementwise). A failed
   verification is a failure of the run by name. An instance whose kind declares
   `_no_exact_route` is not built (the reader's rule) and is marked "no ref".
 - The metric: every distance in ulps, in T, of the coordinate's ELEMENT-BOUNDARY
@@ -806,6 +806,7 @@ function print_row(j, rec)
                      rec[:T1] === nothing ? "-" : fmt(rec[:T1]), rec[:category] * (isempty(rec[:flags]) ? "" : " +" * join(rec[:flags], "+")),
                      reader_text(rec), rec[:seconds]))
     isempty(rec[:reason]) || println("      ", rec[:reason])
+    haskey(rec, :ref_check) && println("      CHECK ", rec[:ref_check])   # the reference's verification, its numbers
     foreach(v -> println("      READER RED ", v), get(rec, :reader_reasons, String[]))
     foreach(v -> println("      READER NAMED ", v), get(rec, :reader_named, String[]))
 end
@@ -970,6 +971,7 @@ function write_outputs(recs)
                     haskey(row, :cc) && line(t, "series_cpu_cuda_ulps", row[:cc])
                 end
             end
+            haskey(r, :ref_check) && text("reference_check", r[:ref_check])
             foreach(s -> text("reader_violation", s), get(r, :reader_reasons, String[]))
             foreach(s -> text("reader_named", s), get(r, :reader_named, String[]))
         end
