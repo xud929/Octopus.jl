@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-11 by the rounding simplification batch's first session
+**Status: approved** (as recommended, 2026-12-11; section 8). Written 2026-12-11 by the rounding simplification batch's first session
 ([record](history/simplification_batch_s1_2026_12_11.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -119,5 +119,27 @@ owner at approval, asked together in one interview (the record's section 7 and t
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved as recommended, 2026-12-11** (the owner's answers at the interview of the simplification batch's second
+session, one interview, after section 1 was verified with no difference: `main` level with `origin/main` at `448dc3a`
+after a fetch, the tree clean, the main checkout and `paper-cpc` the only worktrees, no job of the session's running,
+the GPU idle; CI run 526 of `448dc3a` read green before the questions, 52 min 30 s, `elements_tracking.jl` 22.5 min
+against run 525's 20.8, so U2's tripwire added 1.7 min on the runner, not the 4.5 measured locally):
+
+1. **The Float32 order-4 Forest-Ruth coefficients:** the kernel fix. The kernel forms a set of coefficients consistent
+   in T; every Float32 order-4 result moves by about the rounding of its coefficients and the fingerprint's Float32
+   order-4 arrays are re-recorded; unit U5.
+2. **The order-2 drift-kick body's silent losses:** widen the warning to order 2 with the same criterion C3o, its false
+   alarms and cost measured at order 2 first; a small unit of its own (U7, high, CPU).
+3. **The census's B regimes beyond the note's list:** each a `DeclaredClass` with its own row in unit U1; a rewrite
+   later.
+4. **The untouched check's reds on misaligned markers:** short-circuit a misalignment on an element with no field and
+   no length at compile, the identity it is.
+5. **The survival check:** the threshold 0.25 with its two exemptions (a field-free curved frame judged on its beam, an
+   aperture row exempt) and the strong long magnets at 2 passes in the instance table.
+6. **Scope and setup:** as recommended (section 4): U1 (xhigh, the main CPU node) with U3 (high, the GPU) and U5 (high)
+   in parallel, U7 beside them; each unit in an agent worktree and a depot of its own, integrated by cherry-pick; one
+   reviewer at xhigh over UF, U6, U2 and U1 with the neighbour audit of the routes and the warning, after U1 lands; the
+   coordinator at xhigh; the full gate, CUDA active, on the session's final tree.
+7. **The push:** once that gate is green, push without asking again; the units' worktrees and branches retired once
+   their commits are integrated. A red gate is recorded and not pushed.
+8. **The Perlmutter harness:** not yet run; carried.
