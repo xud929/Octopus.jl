@@ -83,9 +83,11 @@ single run, at its turns only):
   `_cross_backend_exact_reference`, a runtime row by its label; run in 256 bits
   inside `_with_exact_reference(T)` with the element-boundary scale recorded op
   by op inside its run, `_rounding_reference_series`; verified by
-  `_verify_exact_reference`: every float leaf a BigFloat, a 2^-180 nudge of the
-  inputs moving the output by less than 2^-100, a 512-bit run on 16 particles
-  within 2^-100 of scale; the run's plan asserted elementwise). A failed
+  `_exact_reference_check`: every float leaf a BigFloat, each input coordinate
+  nudged alone by 2^-180 and 2^-40 on 16 particles the reference keeps, every
+  output's response scaling with the step (`_NUDGE_TOLERANCE`; a narrowed data
+  path does not), a 512-bit run on the same particles within 2^-100 of scale,
+  the numbers in the TSV's `ref_check`; the run's plan asserted elementwise). A failed
   verification is a failure of the run by name. An instance whose kind declares
   `_no_exact_route` is not built (the reader's rule) and is marked "no ref".
 - The metric: every distance in ulps, in T, of the coordinate's ELEMENT-BOUNDARY
@@ -406,8 +408,8 @@ function measure(row, ::Type{T}, base, base_long) where {T}
         end
         rec[:ref] = :big256
         rec[:ref_ok] = ex.verified
-        rec[:ref_check] = ex.verified ? "256-bit verified (_verify_exact_reference; the scale recorded op by op, plan $(unique(ex.ref.plan)))" :
-                          ex.problem
+        rec[:ref_check] = ex.verified ? "256-bit verified (_exact_reference_check: $(ex.check); the scale recorded op by op, plan $(unique(ex.ref.plan)))" :
+                          ex.problem * " (" * ex.check * ")"
     end
     ref = ex === nothing ? nothing : ex.ref
     scale_at(t, arm) = ref === nothing ? max.(maxabs(base), maxabs(arm)) : ref.scale[t]

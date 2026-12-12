@@ -1,0 +1,8 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=/tmp/claude-octopus-sb3/F1/base_tree (df4f7f0 exported) --threads=4 probes/f1_rv2_red.jl
+# tree exported tree at /tmp/claude-octopus-sb3/F1/base_tree, threads 4
+narrowed = false: _verify_exact_reference: verified
+narrowed = false: verified false
+  RED a thin kick, narrowed = false [Float64, 1 turn, 400 particles]: the element-boundary scale was not recorded op by op (the run's :cpu_tracking_plan receipts [:scalar_host], 0 element exits for 1 ops x 1 turns)
+narrowed = true: _verify_exact_reference: verified
+narrowed = true: verified false
+  RED a thin kick, narrowed = true [Float64, 1 turn, 400 particles]: the element-boundary scale was not recorded op by op (the run's :cpu_tracking_plan receipts [:scalar_host], 0 element exits for 1 ops x 1 turns)

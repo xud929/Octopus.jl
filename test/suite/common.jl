@@ -364,6 +364,17 @@ end
 # (CI) the CPU halves run and the CUDA halves skip loudly. Built by the batch's unit U1a; the per-kind
 # class testset of elements_tracking.jl it replaced was removed by unit U1b.
 # ---------------------------------------------------------------------------
+# The reader's test kinds (runtime ops of the suite, so no registered kind carries them; the CPU arm alone, through
+# `track!`): a thin kick px -= k x^3 whose x is read through Float64 when `N` (the narrowing a Float64-grade helper
+# inside a 256-bit data path would be; rounding_float64.jl's red witness of the review lead RV-2).
+struct RoundingNudgeKick{K,N} <: Octopus.AbstractTrackOp
+    k::K
+end
+@inline function (op::RoundingNudgeKick{K,N})(x, px, y, py, z, pz) where {K,N}
+    xs = N ? oftype(x, Float64(x)) : x
+    return (x, px - op.k * xs * xs * xs, y, py, z, pz)
+end
+
 # The instance set of one precision, built once per process (its compile is most of its 1 to 2 minutes).
 const _ROUNDING_SUITE_INSTANCES = Dict{DataType,Any}()
 rounding_suite_instances(::Type{T}) where {T} =
@@ -401,6 +412,7 @@ function rounding_suite_judge(::Type{T}) where {T}
         println("  ", rpad(inst.label, 70), " ", T, " ", inst.turns, " turns ", round(time() - t0; digits=1), " s",
                 r.declared === nothing ? "" : " [declared: $(r.declared.regime)]",
                 isempty(r.members) ? "" : " [declared members: $(length(r.members))]")
+        println("      CHECK ", r.reference_check)   # the reference's verification, its numbers (the nudge, the 512-bit gap)
         foreach(v -> println("      NAMED ", v), r.named)
         foreach(v -> println("      RED ", v), r.violations)
         # a declared instance's re-reading on this tree: the worst of either arm from exact and of CPU against CUDA over

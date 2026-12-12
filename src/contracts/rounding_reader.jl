@@ -228,19 +228,54 @@ function _rounding_float_leaves!(acc::Dict{DataType,String}, x, path::String, de
 end
 
 """
-    _verify_exact_reference(big_el, base, turns, rebuild) -> Union{Nothing,String}
+    _NUDGE_STEPS, _NUDGE_FLOOR, _NUDGE_TOLERANCE, _NUDGE_PARTICLES
+
+The per-coordinate nudge of the 256-bit reference's verification (`_exact_reference_check`;
+the simplification batch's review lead RV-2, unit F1 of its third session): each input
+coordinate alone moved by the relative steps `2^_NUDGE_STEPS[1]` and `2^_NUDGE_STEPS[2]` on
+`_NUDGE_PARTICLES` particles the reference keeps, and every output coordinate's response to
+the large step required to be `2^(_NUDGE_STEPS[2] - _NUDGE_STEPS[1])` times its response to
+the small one within `|log2(ratio) - 140| <= _NUDGE_TOLERANCE`, wherever the small step's
+expected response stands at least `2^_NUDGE_FLOOR` above `2^-precision` of the output
+coordinate's scale (below that the 256-bit rounding of the output hides it). A data path
+computed in 256 bits is linear to the large step's nonlinearity (about 2^-40 relative) at both
+steps; a term narrowed to Float64 answers the large step and not the small one, so the
+response it carries is missing from the small one. The numbers were measured on every
+instance of the set in both precisions and on narrowed references
+(`docs/history/simplification_batch_s3_2026_12_12_evidence/F1/`): see the evidence's
+report for the distribution and the margin.
+"""
+const _NUDGE_STEPS = (-180, -40)
+const _NUDGE_FLOOR = 32
+const _NUDGE_TOLERANCE = 2.0^-20
+const _NUDGE_PARTICLES = 16
+
+"""
+    _exact_reference_check(big_el, base, turns, rebuild; sample=nothing) -> NamedTuple
 
 The three checks that a 256-bit reference ran in 256 bits (the triage's `verify_reference!`
-until the rounding simplification batch moved it here; the note's section 1, item 3),
-`nothing` when all pass, else the failures in words: every float leaf of the compiled line a
-BigFloat; a 2^-180 relative change of the inputs (16 particles) moving the output by less
-than 2^-100 relative (a narrowed data path moves it by 0 or by at least 2^-53); a 512-bit run
-(`rebuild()` called at 512 bits, the reference rebuilt from the T instance) agreeing with the
-256-bit one on 16 particles to below 2^-100 of each coordinate's scale. Call inside
-`_with_exact_reference(T)` at 256 bits. A failure is red by name in every reader, never a
-skipped check.
+until the rounding simplification batch moved it here; the note's section 1, item 3), each
+with its numbers: every float leaf of the compiled line a BigFloat (`leaves`, the narrow ones
+with a path each); the per-coordinate nudge (`nudge`, `_NUDGE_STEPS`: each input coordinate
+alone at two steps, every output's response scaling with the step; `pairs` the responses
+compared, `judged` those above the floor, `worst` the largest `|log2(ratio) - 140|` with
+`at` its input and output coordinate, `silent` the judged pairs answering the large step and
+not the small one or with the other sign); a 512-bit run (`rebuild()` called at 512 bits, the
+reference rebuilt from the T instance) agreeing with the 256-bit one to below 2^-100 of each
+coordinate's scale (`gap`). `sample` the particles of `base` the nudge and the 512-bit run
+take (the reader's: `_NUDGE_PARTICLES` the reference keeps at its last turn, spread over the
+beam), the first `_NUDGE_PARTICLES` by default. `problem` is `nothing` when all pass, else the
+failures in words (a nudge failure reads "a narrowed data path"; an empty sample or no
+response above the floor reads "nothing verified"); `sentence` states the numbers either way,
+for a log. Call inside `_with_exact_reference(T)` at 256 bits. A failure is red by name in
+every reader, never a skipped check.
+
+Until RV-2 the nudge moved every input coordinate together by 2^-180 and required the output
+to move by less than 2^-100: a narrowed term's zero response hid under the identity part's
+(`docs/experiences.md`, "A verification that nudges every input at once cannot see a
+narrowed term").
 """
-function _verify_exact_reference(big_el, base, turns::Integer, rebuild)
+function _exact_reference_check(big_el, base, turns::Integer, rebuild; sample=nothing)
     cpu = _contract_policy(CPUThreadsBackend)
     problems = String[]
     leaves = try
@@ -252,33 +287,96 @@ function _verify_exact_reference(big_el, base, turns::Integer, rebuild)
     end
     narrow = sort!([string(t, " at ", p) for (t, p) in leaves if t !== BigFloat])
     isempty(narrow) || push!(problems, "float leaves not BigFloat: " * join(narrow, "; "))
-    n = min(16, length(coordinate_arrays(base)[1]))
-    b16 = _rounding_widen(_rounding_prefix(base, n), BigFloat)
-    tracked(el, rep) = (r = _rounding_host(rep); set_global_rng!(seed=_cross_backend_point_rng().seed,
-                        method=_cross_backend_point_rng().method); _cross_backend_track!(r, el, cpu, turns); r)
-    r0 = tracked(big_el, b16)
-    nudged = Phase6DRep((map(v -> v * (1 + big(2.0)^-180), a) for a in coordinate_arrays(b16))...)
-    r1 = tracked(big_el, nudged)
-    moved = 0.0
-    for (a, b) in zip(coordinate_arrays(r0), coordinate_arrays(r1)), i in eachindex(a)
-        (isfinite(a[i]) && isfinite(b[i]) && a[i] != 0) || continue
-        moved = max(moved, Float64(abs(b[i] - a[i]) / abs(a[i])))
-    end
-    moved < 2.0^-100 || push!(problems, "a 2^-180 input change moved the output by $(moved) relative (a narrowed data path)")
-    r512 = setprecision(BigFloat, 512) do
-        tracked(rebuild(), _rounding_widen(b16, BigFloat))
-    end
-    gap = 0.0
-    for (a, b) in zip(coordinate_arrays(r0), coordinate_arrays(r512))
-        sc = maximum(v -> isfinite(v) ? abs(Float64(v)) : 0.0, a; init=0.0)
-        sc == 0 && continue
-        for i in eachindex(a)
-            (isfinite(a[i]) && isfinite(b[i])) || continue
-            gap = max(gap, Float64(abs(b[i] - a[i])) / sc)
+    ntotal = length(coordinate_arrays(base)[1])
+    idx = sample === nothing ? collect(1:min(_NUDGE_PARTICLES, ntotal)) : collect(Int, sample)
+    b = _rounding_widen(Phase6DRep((Array(a)[idx] for a in coordinate_arrays(base))...), BigFloat)
+    rng = _cross_backend_point_rng()
+    tracked(el, rep) = (r = _rounding_host(rep); set_global_rng!(seed=rng.seed, method=rng.method);
+                        _cross_backend_track!(r, el, cpu, turns); r)
+    small, large = _NUDGE_STEPS
+    expected = large - small
+    pairs = 0; judged = 0; worst = 0.0; silent = 0; at = "none"
+    gap = NaN
+    if isempty(idx)
+        push!(problems, "the per-coordinate nudge has no particle the reference keeps: nothing verified")
+    else
+        r0 = tracked(big_el, b)
+        a_in, a_out = coordinate_arrays(b), coordinate_arrays(r0)
+        S = [max(maximum(v -> isfinite(v) ? abs(Float64(v)) : 0.0, a_in[j]; init=0.0),
+                 maximum(v -> isfinite(v) ? abs(Float64(v)) : 0.0, a_out[j]; init=0.0)) for j in 1:6]
+        bits = precision(BigFloat)
+        for k in 1:6
+            runs = map(_NUDGE_STEPS) do e
+                arrays = [copy(a) for a in a_in]
+                arrays[k] = map(v -> v * (1 + big(2.0)^e), arrays[k])
+                coordinate_arrays(tracked(big_el, Phase6DRep(arrays...)))
+            end
+            for j in 1:6
+                S[j] == 0 && continue
+                for i in eachindex(a_out[j])
+                    v0, vs, vl = a_out[j][i], runs[1][j][i], runs[2][j][i]
+                    (isfinite(v0) && isfinite(vs) && isfinite(vl)) || continue
+                    db = vl - v0
+                    iszero(db) && continue
+                    pairs += 1
+                    # the small step's expected response, in bits above 2^-bits of the output's scale
+                    Float64(log2(abs(db) / S[j])) - expected + bits >= _NUDGE_FLOOR || continue
+                    judged += 1
+                    da = vs - v0
+                    dev = (iszero(da) || sign(da) != sign(db)) ? Inf : abs(Float64(log2(db / da)) - expected)
+                    isinf(dev) && (silent += 1)
+                    dev > worst && (worst = dev; at = "input $(_COORDINATE_NAMES[k]), output $(_COORDINATE_NAMES[j])")
+                end
+            end
         end
+        judged == 0 && push!(problems, "the per-coordinate nudge found no response above the 256-bit floor on " *
+                                       "$(length(idx)) particles: nothing verified")
+        worst <= _NUDGE_TOLERANCE || push!(problems,
+            "a narrowed data path: an output's response to one input coordinate does not scale with the nudge (" *
+            "the steps 2^$(small) and 2^$(large) on $(length(idx)) particles: $(at), |log2(ratio) - $(expected)| = " *
+            "$(_rounding_fmt(worst)) > $(_rounding_fmt(_NUDGE_TOLERANCE)); $(silent) of $(judged) judged responses " *
+            "answer the large step and not the small one)")
+        r512 = setprecision(BigFloat, 512) do
+            tracked(rebuild(), _rounding_widen(b, BigFloat))
+        end
+        gap = 0.0
+        for (j, (x, y)) in enumerate(zip(a_out, coordinate_arrays(r512)))
+            S[j] == 0 && continue
+            for i in eachindex(x)
+                (isfinite(x[i]) && isfinite(y[i])) || continue
+                gap = max(gap, Float64(abs(y[i] - x[i])) / S[j])
+            end
+        end
+        gap < 2.0^-100 || push!(problems, "the 512-bit run differs by $(_rounding_fmt(gap)) of scale")
     end
-    gap < 2.0^-100 || push!(problems, "the 512-bit run differs by $(gap) of scale")
-    return isempty(problems) ? nothing : join(problems, "; ")
+    nudge = (particles=length(idx), pairs=pairs, judged=judged, worst=worst, at=at, silent=silent)
+    sentence = "the 256-bit reference: float leaves " * (isempty(narrow) ? "BigFloat" : "NOT all BigFloat") *
+               "; each input coordinate nudged alone by 2^$(small) and 2^$(large) on $(length(idx)) particles: " *
+               "$(judged) of $(pairs) responses above the floor, |log2(ratio) - $(expected)| at most " *
+               "$(_rounding_fmt(worst)) (tolerance $(_rounding_fmt(_NUDGE_TOLERANCE)); $(at)), $(silent) silent; " *
+               "the 512-bit run within $(_rounding_fmt(gap)) of scale"
+    return (problem=isempty(problems) ? nothing : join(problems, "; "), leaves=narrow, nudge=nudge, gap=gap,
+            sentence=sentence)
+end
+
+"""
+    _verify_exact_reference(big_el, base, turns, rebuild; sample=nothing) -> Union{Nothing,String}
+
+`_exact_reference_check`'s verdict alone: `nothing` when the reference verified, else its
+failures in words (the fingerprint harness's form).
+"""
+_verify_exact_reference(big_el, base, turns::Integer, rebuild; sample=nothing) =
+    _exact_reference_check(big_el, base, turns, rebuild; sample=sample).problem
+
+# The reader's sample for the reference's checks: `_NUDGE_PARTICLES` of the particles the 256-bit run keeps at its
+# last turn, spread over the beam (the first and the last kept among them), so the nudge reaches the beam's extent
+# and never a particle the reference lost (a lost particle answers nothing; docs/experiences.md, "A probe of 16
+# particles loses none").
+function _rounding_check_sample(last)
+    arrays = coordinate_arrays(last)
+    kept = [i for i in eachindex(arrays[1]) if all(k -> isfinite(arrays[k][i]), 1:6)]
+    isempty(kept) && return Int[]
+    return unique(kept[round.(Int, range(1, length(kept); length=min(_NUDGE_PARTICLES, length(kept))))])
 end
 
 # ---------------------------------------------------------------------------
@@ -304,15 +402,17 @@ function _rounding_exact_inner(element, ::Type{T}, base, turns, runtime_label, r
         (ok=false, el="the 256-bit reference failed to build with no declared reason (`_no_exact_route`): " *
                       first(sprint(showerror, err), 300))
     end
-    built.ok || return (big_el=nothing, ref=nothing, verified=false, problem=built.el)
+    built.ok || return (big_el=nothing, ref=nothing, verified=false, problem=built.el, check="not built")
     ref = _rounding_reference_series(built.el, base, turns; rng=rng)
-    problem = _verify_exact_reference(built.el, base, turns, rebuild)
-    problem === nothing || return (big_el=built.el, ref=ref, verified=false,
-                                   problem="the 256-bit reference failed its verification: $(problem)")
+    check = _exact_reference_check(built.el, base, turns, rebuild; sample=_rounding_check_sample(ref.snaps[turns]))
+    check.problem === nothing || return (big_el=built.el, ref=ref, verified=false,
+                                         problem="the 256-bit reference failed its verification: $(check.problem)",
+                                         check=check.sentence)
     ref.plan_ok || return (big_el=built.el, ref=ref, verified=false,
         problem="the element-boundary scale was not recorded op by op (the run's :cpu_tracking_plan receipts " *
-                "$(ref.plan), $(ref.exits) element exits for $(get(ref, :ops, 0)) ops x $(turns) turns)")
-    return (big_el=built.el, ref=ref, verified=true, problem=nothing)
+                "$(ref.plan), $(ref.exits) element exits for $(get(ref, :ops, 0)) ops x $(turns) turns)",
+        check=check.sentence)
+    return (big_el=built.el, ref=ref, verified=true, problem=nothing, check=check.sentence)
 end
 
 _rounding_fmt(v) = v isa Integer ? string(v) : isnan(v) ? "nan" : isinf(v) ? "inf" : v == 0 ? "0" :
@@ -406,7 +506,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
     end
     reason = _no_exact_route(element)
     exact = reason === nothing ? _rounding_exact_run(element, T, base, turns, runtime_label, rng, exact_build) :
-                                 (big_el=nothing, ref=nothing, verified=false, problem=nothing)
+                                 (big_el=nothing, ref=nothing, verified=false, problem=nothing, check="NOT RUN: no 256-bit route")
     reason === nothing || push!(named, "$(tag(turns)): exact check NOT RUN: no 256-bit route ($(reason))")
     exact.problem === nothing || push!(violations, "$(tag(turns)): $(exact.problem)")
     big_el = exact.big_el
@@ -562,7 +662,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
     end
     return (label=String(label), T=T, n=n, turns=turns, violations=violations, named=named, notes=notes, alive=alive,
             declared=declared, members=line_members, rows=rows, declared_worst=declared_worst, witness=witness_reading,
-            verified=verified, reference=ref === nothing ? :none : :big256)
+            verified=verified, reference=ref === nothing ? :none : :big256, reference_check=exact.check)
 end
 
 # ---------------------------------------------------------------------------

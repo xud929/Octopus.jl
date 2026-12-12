@@ -1,0 +1,10 @@
+# numactl --cpunodebind=0 --membind=0 jl-F1 --project=. --threads=4 probes/f1_rv2_red.jl (F1's tree: df4f7f0 with the RV-2 change)
+# tree df4f7f0, threads 4
+narrowed = false: _verify_exact_reference: verified
+narrowed = false: verified false
+  CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and 2^-40 on 16 particles: 112 of 112 responses above the floor, |log2(ratio) - 140| at most 1.3e-12 (tolerance 9.5e-7; input x, output px), 0 silent; the 512-bit run within 0 of scale
+  RED a thin kick, narrowed = false [Float64, 1 turn, 400 particles]: the element-boundary scale was not recorded op by op (the run's :cpu_tracking_plan receipts [:scalar_host], 0 element exits for 1 ops x 1 turns)
+narrowed = true: _verify_exact_reference: a narrowed data path: an output's response to one input coordinate does not scale with the nudge (the steps 2^-180 and 2^-40 on 16 particles: input x, output px, |log2(ratio) - 140| = inf > 9.5e-7; 16 of 112 judged responses answer the large step and not the small one)
+narrowed = true: verified false
+  CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and 2^-40 on 16 particles: 112 of 112 responses above the floor, |log2(ratio) - 140| at most inf (tolerance 9.5e-7; input x, output px), 16 silent; the 512-bit run within 0 of scale
+  RED a thin kick, narrowed = true [Float64, 1 turn, 400 particles]: the 256-bit reference failed its verification: a narrowed data path: an output's response to one input coordinate does not scale with the nudge (the steps 2^-180 and 2^-40 on 16 particles: input x, output px, |log2(ratio) - 140| = inf > 9.5e-7; 16 of 112 judged responses answer the large step and not the small one)

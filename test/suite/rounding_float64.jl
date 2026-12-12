@@ -72,6 +72,10 @@ end
     let defs = [f for f in _src_jl_files() if occursin(r"^const _ROUNDING_(G|C_A_FLOOR|C_A_K|X_C|MEMBERS) ="m, read(f, String))]
         @test length(defs) == 1 && endswith(only(defs), joinpath("track", "Track.jl"))
     end
+    # the reference's per-coordinate nudge (review lead RV-2; its numbers measured on every instance of the set in both
+    # precisions, docs/history/simplification_batch_s3_2026_12_12_evidence/F1/): the steps, the floor above the 256-bit
+    # rounding of the output's scale, the tolerance on |log2(ratio) - 140|, the particles
+    @test (O._NUDGE_STEPS, O._NUDGE_FLOOR, O._NUDGE_TOLERANCE, O._NUDGE_PARTICLES) == ((-180, -40), 32, 2.0^-20, 16)
     # the metric: the difference formed in BigFloat, ulps in the precision passed, a zero scale
     a = Phase6DRep([1.0f0], [0.0f0], [0.0f0], [0.0f0], [0.0f0], [0.0f0])
     r = Phase6DRep(BigFloat[nextfloat(1.0f0)], BigFloat[0], BigFloat[0], BigFloat[0], BigFloat[0], BigFloat[0])
@@ -217,6 +221,28 @@ end
     r = quiet(() -> O._rounding_read("drift, a narrowed reference", drift, T; turns=1, arms=:cpu,
                                      exact_build=() -> compile_runtime(DriftSpec(L=0.35))))
     @test !r.verified && any(v -> occursin("the 256-bit reference failed its verification: float leaves not BigFloat", v), r.violations)
+    # (8) a data path narrowed in CODE (the simplification batch's review lead RV-2): a thin kick whose 256-bit run reads
+    # x through Float64 has every leaf a BigFloat and a 512-bit run sharing the narrowing, and the nudge of every input
+    # together could not see it; the per-coordinate nudge reads it red by name (its responses to x answer 2^-40 and not
+    # 2^-180), its genuine twin verified within the tolerance, the numbers in the reader's output. Red on df4f7f0: the
+    # reader verified the narrowed kick.
+    kick(::Type{K}; narrowed::Bool) where {K} = RoundingNudgeKick{K,narrowed}(K(2.0e7))
+    base400 = O._contract_default_initial_rep(400, T)
+    checks = O._with_exact_reference(T) do
+        setprecision(BigFloat, 256) do
+            [O._exact_reference_check(kick(BigFloat; narrowed=nw), base400, 1, () -> kick(BigFloat; narrowed=nw)) for nw in (false, true)]
+        end
+    end
+    println("  RV-2, the genuine kick: ", checks[1].sentence)
+    println("  RV-2, the narrowed kick: ", something(checks[2].problem, "verified"))
+    @test checks[1].problem === nothing && checks[1].nudge.judged > 0 && checks[1].nudge.worst <= O._NUDGE_TOLERANCE
+    @test occursin("a narrowed data path", something(checks[2].problem, "")) && checks[2].nudge.silent > 0
+    @test isempty(checks[2].leaves) && checks[2].gap < 2.0^-100      # the leaf check and the 512-bit run cannot see it
+    r = quiet(() -> O._rounding_read("a thin kick whose 256-bit run reads x through Float64", kick(T; narrowed=true), T; turns=1,
+                                     arms=:cpu, exact_build=() -> kick(BigFloat; narrowed=true)))
+    @test !r.verified &&
+          any(v -> occursin("the 256-bit reference failed its verification: a narrowed data path", v), r.violations)
+    @test occursin("each input coordinate nudged alone by 2^-180 and 2^-40", r.reference_check)
 end
 
 @testset "Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)" begin
