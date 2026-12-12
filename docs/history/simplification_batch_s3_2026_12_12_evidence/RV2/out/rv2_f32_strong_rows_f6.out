@@ -1,0 +1,38 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=<F6's SpecialMath.jl (byte-identical to its commit 7cb584a) on df4f7f0, the snapshot of 13:28 exported> --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_f32_strong_rows.jl 2000 Float32
+# tree: F6's SpecialMath.jl (byte-identical to its commit 7cb584a) on df4f7f0, the snapshot of 13:28; start 2026-12-12T14:30:19-05:00; GPU before: 3064790, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3069120, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3076864, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# Float32: 30 strong-beam rows of 274, N 2000, CUDA active
+  strong beam chromatic                                                    Float32 verified true  violations 0 declared false worst px/py     5.31 ulps, X ratio at most 0.083 (52 s)
+  strong beam chromatic, 3 slices                                          Float32 verified true  violations 0 declared false worst px/py     6.66 ulps, X ratio at most 0.104 (2 s)
+  strong beam elliptic chromatic                                           Float32 verified true  violations 0 declared false worst px/py     5.70 ulps, X ratio at most 0.089 (2 s)
+  strong beam exact                                                        Float32 verified true  violations 0 declared false worst px/py     5.15 ulps, X ratio at most 0.080 (11 s)
+  strong beam elliptic                                                     Float32 verified true  violations 0 declared false worst px/py     5.75 ulps, X ratio at most 0.090 (13 s)
+  strong beam elliptic exact                                               Float32 verified true  violations 0 declared false worst px/py     5.70 ulps, X ratio at most 0.089 (2 s)
+  strong beam round at IP, alpha (F-118)                                   Float32 verified true  violations 0 declared false worst px/py     5.22 ulps, X ratio at most 0.081 (3 s)
+  strong beam round at IP, beta (F-118)                                    Float32 verified true  violations 0 declared false worst px/py     4.72 ulps, X ratio at most 0.074 (2 s)
+  strong beam round at IP, x-py (F-118)                                    Float32 verified true  violations 0 declared false worst px/py     5.88 ulps, X ratio at most 0.092 (19 s)
+  strong beam near round, eta 0.002                                        Float32 verified true  violations 0 declared false worst px/py     5.37 ulps, X ratio at most 0.084 (3 s)
+  strong beam near round at the 0.01 eta edge                              Float32 verified true  violations 0 declared false worst px/py     5.29 ulps, X ratio at most 0.083 (3 s)
+  strong beam near round beyond the 0.01 eta edge                          Float32 verified true  violations 0 declared false worst px/py     5.29 ulps, X ratio at most 0.083 (3 s)
+  strong beam near round, eta 0.001                                        Float32 verified true  violations 0 declared false worst px/py     5.55 ulps, X ratio at most 0.087 (2 s)
+  strong beam near round, eta 5e-4                                         Float32 verified true  violations 0 declared false worst px/py     5.00 ulps, X ratio at most 0.078 (2 s)
+  strong beam near round, eta 3e-4 (the series blend)                      Float32 verified true  violations 0 declared false worst px/py     5.42 ulps, X ratio at most 0.085 (1 s)
+  strong beam near round, eta 0.002, exact drift                           Float32 verified true  violations 0 declared false worst px/py     4.81 ulps, X ratio at most 0.075 (2 s)
+  strong beam near round, eta 0.002, chromatic drift                       Float32 verified true  violations 0 declared false worst px/py     4.81 ulps, X ratio at most 0.075 (2 s)
+  strong beam round at IP, 3 slices (F-118)                                Float32 verified true  violations 0 declared false worst px/py     4.24 ulps, X ratio at most 0.066 (7 s)
+  a round strong beam between drifts (cuda.jl sub-line)                    Float32 verified true  violations 0 declared false worst px/py     3.38 ulps, X ratio at most 0.053 (8 s)
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)    Float32 verified true  violations 0 declared false worst px/py     3.78 ulps, X ratio at most 0.059 (10 s)
+  two strong beams in one misaligned line (cuda.jl attribution)            Float32 verified true  violations 0 declared false worst px/py     7.12 ulps, X ratio at most 0.111 (15 s)
+  the backend-consistency script's composed line                           Float32 verified true  violations 0 declared false worst px/py    20.51 ulps, X ratio at most 0.151 (85 s)
+  elliptic strong beam at x_offset 1 cm                                    Float32 verified true  violations 0 declared true  worst px/py     1.92 ulps, X ratio at most 0.030 (7 s)
+  added: strong beam near round, eta 0.005                                 Float32 verified true  violations 0 declared false worst px/py     4.63 ulps, X ratio at most 0.072 (4 s)
+  added: strong beam near round, eta 0.02                                  Float32 verified true  violations 0 declared false worst px/py     5.79 ulps, X ratio at most 0.090 (2 s)
+  added: strong beam near round, eta 0.05                                  Float32 verified true  violations 0 declared false worst px/py    15.35 ulps, X ratio at most 0.240 (2 s)
+  added: strong beam near round, eta 0.1                                   Float32 verified true  violations 0 declared false worst px/py    11.39 ulps, X ratio at most 0.178 (1 s)
+  added: strong beam near round, eta 0.2                                   Float32 verified true  violations 0 declared false worst px/py     9.39 ulps, X ratio at most 0.147 (1 s)
+  added: strong beam elliptic 60 x 20 um (eta 0.8)                         Float32 verified true  violations 0 declared false worst px/py     3.78 ulps, X ratio at most 0.059 (2 s)
+  added: strong beam flat 200 x 3 um                                       Float32 verified true  violations 0 declared false worst px/py     4.36 ulps, X ratio at most 0.068 (2 s)
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# worst X ratio 0.240 at added: strong beam near round, eta 0.05
+# exit 0 end 2026-12-12T14:37:02-05:00; GPU after: 3087280, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

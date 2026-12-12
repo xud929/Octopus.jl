@@ -622,12 +622,19 @@ equals the one RV2-9 read (`git range-diff`), so RV2-9 to RV2-11 stand on `main`
   scale, or the declared cause stating its CPU-against-CUDA bound, as the quarter turn's does), rather than an
   estimator whose zero is a sampling event; at least, name envT 0 next to a cc of many ulps as suspect.
 
-### F6 (the Float32 w(z) in Float32 arithmetic; previewed on F6's working tree, then read on its commit `7cb584a`)
+### F6 (the Float32 w(z) in Float32 arithmetic; previewed on F6's working tree, read on its commit `7cb584a`, landed as `61bf9e7`)
 
 - Tree: a copy of F6's worktree taken at 13:28 (`df4f7f0` with F6's `src/math/SpecialMath.jl`, its only source change
   then), `/tmp/claude-octopus-sb3/RV2/f6snap`; the outputs' headers name it. F6's commit `7cb584a` (its branch, on
   `f2d2539`): its `src/math/SpecialMath.jl` byte-identical to the snapshot's (`diff`), so every reading below is the
   commit's; `docs/public_api.md` updated in the commit (the old sentence noted below is gone).
+- Landed on `main` as `61bf9e7` (report `4fde59f`): its `src/math/SpecialMath.jl` differs from `7cb584a`'s by one
+  docstring paragraph (the cost, a third timing run), no code. Re-read on `main`: the device IR
+  (`out/rv2_device_ir_main_f6.out`) as on the snapshot (Float32 w and kick 0 double operations, the approx kernel's 2,
+  Float64 unchanged at 105 / 275 / 1378 / 2444). The set's 30 Float32 strong-beam rows (`probes/rv2_f32_strong_rows.jl
+  2000 Float32`, both arms, CUDA active, on the snapshot's tree, whose source is the commit's; `out/rv2_f32_strong_rows_f6.out`
+  against `out/rv2_f32_strong_rows_base.out`): every verdict and every row's worst px / py identical to the Float64
+  evaluation's (eta 0.05: 15.35 ulps on both), the largest X ratio 0.240 (eta 0.05), as F6 reports.
 - Accuracy on RV2's own grids (`probes/rv2_w_accuracy.jl Float32`, `out/rv2_w_accuracy_f6snap.out`): every grid of
   part 1 at most 0.488 eps of Float32 (the zone edges, the near-axis fraction, the far field to 2e8, tiny |z|, 10000
   random points), the strong beam's z1, z2 at eta 0.01 to 0.999 at most 0.483, and the kick's error per component
