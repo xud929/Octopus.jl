@@ -535,3 +535,38 @@ design's set; the misaligned identity on every route the brief names.
   (1 to 16), so the tripwire reads every cause's bound today. It checks one side (the stated bound at most twice the
   rule from the suite's own reading); a bound below the reading is the judge's red. Sound; no coverage tripwire states
   "every cause has a declared instance", which this probe is.
+
+### F6 (the Float32 w(z) in Float32 arithmetic; previewed on F6's uncommitted working tree, to re-read when it lands)
+
+- Tree: a copy of F6's worktree taken at 13:28 (`df4f7f0` with F6's `src/math/SpecialMath.jl`, its only source change
+  then), `/tmp/claude-octopus-sb3/RV2/f6snap`; the outputs' headers name it. Not yet F6's commit: re-run on landing.
+- Accuracy on RV2's own grids (`probes/rv2_w_accuracy.jl Float32`, `out/rv2_w_accuracy_f6snap.out`): every grid of
+  part 1 at most 0.488 eps of Float32 (the zone edges, the near-axis fraction, the far field to 2e8, tiny |z|, 10000
+  random points), the strong beam's z1, z2 at eta 0.01 to 0.999 at most 0.483, and the kick's error per component
+  the same as the Float64 evaluation rounded (2.2 to 6.5 eps of scale at eta 0.01 to 0.1): a correctly rounded w gives
+  the same values, as F6 claims. On points those grids lack (`probes/rv2_w32_edges.jl`, `out/rv2_w32_edges_f6snap.out`):
+  the switch circle |z| = 6 (1 +- d) on 181 angles over the whole upper half plane 0.428; 10000 random points with
+  x < 0 0.469 (their mirror the same); the huge-argument switch at 2^62 and up to floatmax 4.37 at worst, at floatmax
+  on the diagonal (w subnormal, as F6 states for |z| 1e38).
+- Device IR (`probes/rv2_device_ir.jl`, `out/rv2_device_ir_f6snap.out`, against `out/rv2_device_ir_base.out`): the
+  Float32 `faddeeva_w_upper_reim` 0 double operations (105 and 2 fpext on the base), the Float32 device kick and its
+  response 0 (420 and 8 on the base), no dynamic call, the device equal to the host on the probe's points. The Float32
+  `faddeeva_w_approx_reim` kernel holds two: `fmul double %x, 0x3BF921FB54442D19` (pi 2^-64) and its `fptrunc`, twice,
+  the large-argument reduction of the device's Float32 sin and cos in the reflection's `exp(-z^2)` below the real
+  axis (`probes/rv2_w32_approx_ir.jl`, `out/rv2_w32_approx_ir_f6snap.out`); there the device differs from the host by
+  up to 2 ulps of |w| (17 of 20 points bitwise), the two backends' exp, sin and cos. The kick never takes that branch
+  (it takes absolute coordinates). F6's docstring says "no Float64 operation" of the Float32 algorithm, true of
+  `faddeeva_w_upper_reim`; for `faddeeva_w_approx_reim` it is true on the host, not quite on the device.
+- Below the real axis (`faddeeva_w(::Complex{Float32})`, the reflection): 9.26 eps at worst on 1071 points (x in
+  [0, 5], -y in [1e-3, 3]; 235 above 0.5), against 0.488 for the Float64 method rounded on the same points; F6's
+  docstring states it (36 eps on its 294 points). `docs/public_api.md:1965` still says a Float32 argument "is
+  evaluated in Float64 and rounded (within 0.5 eps of Float32)" on the snapshot's tree: to check on landing.
+- Edge values (`out/rv2_w32_edges_f6snap.out`, (e)), Float32 against the Float64 method rounded: `(Inf, Inf)` gives
+  (0, 0) where the Float64 path gives (NaN, NaN), while the asymptotic branch's comment says "w's limit, 0 (as the
+  Float64 path's shortcut gives)"; `(-Inf, 1)` the sign of a zero; on the real axis just inside |z| = 6 the Float32
+  Weideman form's real part is -7.96e-11 where w's is 2.5e-16 (0.014 eps of |w|: within the claim, but of the wrong
+  sign). It does not show in the kick: Ky on the axis y = 0 (zero in exact arithmetic, the two real parts cancelling)
+  reads at most 6.6 / 4.7 / 3.3 / 2.8 / 2.0 eps of Float32 of the largest |Kx| at eta 0.05 / 0.1 / 0.2 / 0.5 / 0.9
+  over x to 12 sigma, the same maxima on the snapshot and on `main` (nonzero at 798 of 4001 x on the snapshot, 3712
+  on `main`): the cancellation near the core, pre-existing (`probes/rv2_ky_axis.jl`, `out/rv2_ky_axis_f6snap.out`,
+  `out/rv2_ky_axis_base.out`).

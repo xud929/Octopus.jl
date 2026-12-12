@@ -1,0 +1,25 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=<F6's working tree, uncommitted, snapshot 2026-12-12T13:28:04-05:00 (df4f7f0 + src/math/SpecialMath.jl) exported> docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_w32_edges.jl
+# tree: F6's working tree, uncommitted, snapshot 2026-12-12T13:28:04-05:00 (df4f7f0 + src/math/SpecialMath.jl); start 2026-12-12T13:31:07-05:00; GPU before: 2998197, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3003359, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3010188, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3017454, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  (a) |z| = 6 (1 + d), 181 angles in [0, pi], d in {0, +-1e-7 .. +-1e-2}      2353 points  worst    0.428 eps at (x, y) = (4.24688339, 4.24688339); above 0.5 eps: 0
+  (b) 10000 random points with x < 0, log |z| in [-3, 3]                     10000 points  worst    0.469 eps at (x, y) = (-0.64277029, 4.06346083); above 0.5 eps: 0
+  (b) the same points mirrored to x > 0 (control)                            10000 points  worst    0.469 eps at (x, y) = (0.64277029, 4.06346083); above 0.5 eps: 0
+  (c) max(|x|, y) near 2^62 on 31 angles, and up to floatmax                   162 points  worst    4.367 eps at (x, y) = (3.40282347e+38, 3.40282347e+38); above 0.5 eps: 20
+  (d) the lower half plane through faddeeva_w(::Complex{Float32}), x in [0, 5], -y in [1e-3, 3]    1071 points  worst    9.260 eps at (x, y) = (3.0999999, -3); above 0.5 eps: 235
+  (d) control: the same points through the Float64 method rounded             1071 points  worst    0.488 eps at (x, y) = (2.5, -0.00100000005); above 0.5 eps: 0
+(e) non-finite and zero arguments: faddeeva_w_upper_reim in Float32 | the Float64 method rounded
+    (0.0, 0.0): (1.0, 0.0) | (1.0, 0.0)
+    (-0.0, 0.0): (1.0, 0.0) | (1.0, 0.0)
+    (Inf, 1.0): (0.0, 0.0) | (0.0, 0.0)
+    (-Inf, 1.0): (0.0, 0.0) | (0.0, -0.0)  DIFFER
+    (1.0, Inf): (0.0, 0.0) | (0.0, 0.0)
+    (Inf, Inf): (0.0, 0.0) | (NaN, NaN)  DIFFER
+    (NaN, 1.0): (NaN, NaN) | (NaN, NaN)
+    (1.0, NaN): (NaN, NaN) | (NaN, NaN)
+    (0.0, 1.1754944e-38): (1.0, 0.0) | (1.0, 0.0)
+    (1.0e-45, 1.0e-45): (1.0, 0.0) | (1.0, 1.0e-45)  DIFFER
+    (5.999999, 0.0): (-7.9554585e-11, 0.09539623) | (2.4980018e-16, 0.09539623)  DIFFER
+    (6.0, 0.0): (0.0, 0.095396206) | (2.5673907e-16, 0.095396206)  DIFFER
+# exit 0 end 2026-12-12T13:31:23-05:00; GPU after: 2998197, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3003359, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3010188, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3017454, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
