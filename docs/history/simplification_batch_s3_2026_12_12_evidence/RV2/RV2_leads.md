@@ -21,40 +21,13 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-3 | Note | The near-round calibration: the theory note's section on the factors still quotes the old 61.937 / 4.948; after U3 the measured outer conditioning is 40.5 / 2.945, the gate's floor moved to 0.25, and U3's halving trial shows the factor no longer locates the balance the derivation says it does | U3 |
 | RV2-4 | Note | The Forest-Ruth source tripwire sees one spelling (`Upper(_FR_..)` on a line with no backtick): `convert`, `oftype`, a Float64 constant times a T step, a lowercase type expression and the constant inside an expression pass it; src/ holds none today | U5 |
 | RV2-5 | Note | The near-round declaration's B is the w's own 2 to 4 eps amplified by the difference: with the 256-bit w correctly rounded the set's near-round rows read 2.3 to 7 times less (eta 0.02: 144.1 -> 30.6 ulps; worst 43.8, under C_A = 64), so the declaration's bound moves with any change to w (F2's re-derivation, F6's Float32 w) | U3 / F2 |
-| RV2-6 | Major | (for F1, measured on the base before F1 lands) The reference's verification runs on the beam's first 16 particles: a reference narrowed on a branch none of them reaches verifies, and X then passes the arm's defect on that branch (the elliptic row, w narrowed beyond \|z\| 2.2, where 178 of 400 particles go and none of the 16: an arm defect X reads as 150.8 ulps, red, reads 11.84 and green) | U1a / F1 |
+| RV2-6 | Note | On the base the reference's verification runs on the beam's first 16 particles and a reference narrowed on a branch none of them reaches verifies while X passes the arm's defect there (150.8 ulps red -> 11.84 green); F1's spread sample (`c635477`) reaches the beam's extent and catches the branch-narrowed witnesses tried; a branch reached by fewer particles than the sample's spacing stays possible in principle | U1a / F1 |
 
-Counts for part 1: 0 Critical, 1 Major (RV2-6, a lead for F1's fix), 2 Minor, 3 Note. Sound (re-verified, "Checked and found sound" below): the
+Counts for part 1: 0 Critical, 0 Major, 2 Minor, 4 Note (RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
 design's set; the misaligned identity on every route the brief names.
-
-## Major
-
-### RV2-6 (Major, for F1): the verification runs on 16 particles; a narrowing on a branch they do not reach passes it, and X with it
-
-- Note: section 1, item 3 ("It counts only when verified to have run in 256 bits ... a failed verification is red by
-  name (a narrowed data path)"); F1's brief, item 1 ("one input coordinate at a time at two step sizes ... RV tried ...
-  on 16 particles"), the lead RV-2 it fixes.
-- Code: `src/contracts/rounding_reader.jl:243-283` on `df4f7f0` (`_verify_exact_reference`: `n = min(16, ...)`,
-  `_rounding_prefix(base, n)`: the nudge and the 512-bit run take the beam's first 16 particles; X judges all 400 or
-  2000).
-- Claim: a 256-bit method narrowed on a branch (a region of its argument) is invisible to any check that runs on
-  particles that do not reach the branch. Witness, the set's elliptic strong beam (60 x 20 um, eta 0.8), Float64, CPU
-  arm, 400 particles, 1 turn: the first 16 particles hand w at most |z| = 1.369, all 400 at most 3.028; with the cut at
-  2.198, 0 of the 16 and 178 of the 400 reach the branch. (a) genuine: verified, 0 violations, worst px / py 11.84 ulps;
-  (b) the arm's Float64 w given a relative 1e-11 defect beyond the cut, the reference genuine: 1 violation, 150.83 ulps
-  (X sees the defect); (c) the same arm against a reference whose `faddeeva_w(::Complex{BigFloat})` takes the arm's
-  Float64 function beyond the cut (RV-2's narrowing on a branch): **verified true, 0 violations, 11.84 ulps**. On the
-  base this is RV-2 again (its nudge is blind anyway); it is stated here because F1's briefed form keeps the 16
-  particles, and branches with a Float64-grade path exist in the 256-bit code today (the BigFloat w's non-finite
-  argument takes the Float64 method; the round Gaussian's series below u = 0.01 is Float64-grade, a declared floor; a
-  future method's fallback is the case the verification exists for).
-- Reproduction: `probes/rv2_verify_partial.jl` (`out/rv2_verify_partial_base.out`); rerun on F1's tree when it lands.
-- Direction: run the two-size response check on particles that span the beam (every particle the reader judges, or
-  at least those with the largest and smallest |c| per coordinate and a stratified sample between), so that every
-  branch the judged beam reaches is nudged; say in the note and the reader's output which particles a verification
-  covers.
 
 ## Minor
 
@@ -185,6 +158,40 @@ design's set; the misaligned identity on every route the brief names.
   the difference (and so moves with any change to w, F6's Float32 one included); for the owner, the price of removing
   the Float64 near-round declaration is a w within about 1 eps where the kick evaluates it (the measured floor here),
   not a new near-round algorithm.
+
+### RV2-6 (Note, measured on the base and on F1's commit): a narrowing on a branch the verification's particles do not reach
+
+- Note: section 1, item 3 ("It counts only when verified to have run in 256 bits ... a failed verification is red by
+  name (a narrowed data path)"); F1's brief, item 1 ("one input coordinate at a time at two step sizes ... RV tried ...
+  on 16 particles"), the lead RV-2 it fixes.
+- Code: `src/contracts/rounding_reader.jl:243-283` on `df4f7f0` (`_verify_exact_reference`: `n = min(16, ...)`,
+  `_rounding_prefix(base, n)`: the nudge and the 512-bit run take the beam's first 16 particles; X judges all 400 or
+  2000).
+- Claim: a 256-bit method narrowed on a branch (a region of its argument) is invisible to any check that runs on
+  particles that do not reach the branch. Witness, the set's elliptic strong beam (60 x 20 um, eta 0.8), Float64, CPU
+  arm, 400 particles, 1 turn: the first 16 particles hand w at most |z| = 1.369, all 400 at most 3.028; with the cut at
+  2.198, 0 of the 16 and 178 of the 400 reach the branch. (a) genuine: verified, 0 violations, worst px / py 11.84 ulps;
+  (b) the arm's Float64 w given a relative 1e-11 defect beyond the cut, the reference genuine: 1 violation, 150.83 ulps
+  (X sees the defect); (c) the same arm against a reference whose `faddeeva_w(::Complex{BigFloat})` takes the arm's
+  Float64 function beyond the cut (RV-2's narrowing on a branch): **verified true, 0 violations, 11.84 ulps**. On the
+  base this is RV-2 again (its nudge is blind anyway); it is stated here because F1's briefed form keeps the 16
+  particles, and branches with a Float64-grade path exist in the 256-bit code today (the BigFloat w's non-finite
+  argument takes the Float64 method; the round Gaussian's series below u = 0.01 is Float64-grade, a declared floor; a
+  future method's fallback is the case the verification exists for).
+- On F1's commit `c635477` (exported before integration; `_rounding_check_sample`: 16 of the particles the reference
+  keeps, at evenly spaced indices): the contract's beam is a sinusoid in the particle index, so the spread sample
+  reaches the beam's largest |z| (3.028 in the sample and in the beam: a cut above it leaves no particle, and nothing
+  to miss, `out/rv2_verify_partial_f1.out`); a band of |z| between two of the sample's estimated w arguments (2.745 to
+  3.027, 96 of 400 particles by the estimate, none of the sample) is caught: "a narrowed data path ... input y, output
+  py, |log2(ratio) - 140| = 0.00039" (a sampled particle's actual argument, which the virtual drift and the strong
+  beam's optics move off the estimate, falls in it), and an arm defect of 1e-11 confined to that band does not reach X
+  at all (11.84 ulps, as genuine) (`out/rv2_verify_band_f1.out`). No witness of a miss on F1's tree was built.
+- Reproduction: `probes/rv2_verify_partial.jl` (modes `first16`, `spread`, `band`; `out/rv2_verify_partial_base.out` was made
+  by its first revision, the `first16` mode), `probes/run_logged_tree.sh` for the
+  exported tree.
+- Direction: none needed for this session; the note's text on the verification could say which particles it covers
+  (F1's sample: 16 kept particles spread by index), so a later beam not spread in its index (a random or sorted beam)
+  re-reads the coverage.
 
 ## Checked and found sound (U3)
 
