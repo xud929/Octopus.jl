@@ -1233,12 +1233,13 @@ and a flag read by the flag rule where it resolves (`_resolved_flag`: a knob exp
 numeric, so a resolved 0 or 1 is the flag false or true, stored as the Bool; anything else
 refused), naming the element and the knob expression through `source` (plan step 5b's
 review, lead R1-11: the flexible form refused it naming neither; plan step 6, the owner's
-answer 5: a flag is a Bool). The one body of `resolve_knobs` and of the 256-bit reference's
+answer 5: a flag is a Bool); `resolved`, the value already evaluated, so that a caller that
+holds it does not read the knobs twice. The one body of `resolve_knobs` and of the 256-bit reference's
 widening of a placement's override (`_widen_through(S, ::LineEntry)`, src/elements/beam_line.jl;
 lead RV-6 of the rounding simplification batch's first review).
 """
-_resolve_knob_value(Kind::Symbol, key::Symbol, value, source) =
-    _resolved_flag(Kind, key, _resolve_knob_param(value), source; knob=value)
+_resolve_knob_value(Kind::Symbol, key::Symbol, value, source; resolved=_resolve_knob_param(value)) =
+    _resolved_flag(Kind, key, resolved, source; knob=value)
 
 """
     resolve_knobs(spec)
@@ -1270,7 +1271,7 @@ function resolve_knobs(spec::ElementSpec{Kind}) where {Kind}
         if _param_has_knob(value)
             r = _resolve_knob_value(Kind, key, value, () -> "ElementSpec{$(repr(Kind))}" *
                 (haskey(params(spec), :name) ? " $(repr(params(spec)[:name]))" : "") *
-                ", the knob expression $(string(value)) on $(key)")
+                ", the knob expression $(string(value)) on $(key)"; resolved=r)
             push!(receipts, key => r)
         end
         resolved[key] = r
