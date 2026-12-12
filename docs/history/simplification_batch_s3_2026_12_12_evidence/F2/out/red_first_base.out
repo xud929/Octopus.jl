@@ -1,0 +1,21 @@
+# numactl --cpunodebind=0 --membind=0 jl-F2 --project=. --threads=4 probes/f2_red_first.jl, run in /tmp/claude-octopus-sb3/F2/base_tree; 2026-12-12T12:04:57-05:00
+# tree df4f7f0 (archive copy) at /tmp/claude-octopus-sb3/F2/base_tree
+FAIL   RV-13: the faced bend tilted 0.3 rad names no Float32-only cause in Float64
+ERROR (UndefVarError: `_declared_causes` not defined in `Octopus`
+Suggestion: check for spelling errors or missing imports.) RV-13: its y bounded in Float64 by the translation alone (the merge's summary 8192 is the misaligned curved element's, which does not name y)
+ERROR (UndefVarError: `_todo_text` not defined in `Octopus`
+Suggestion: check for spelling errors or missing imports.) (7): docs/todo.md absent reads `nothing`, not an error
+FAIL   RV-4 pitch: a 0.1 mrad pitch on a sextupole is below the pitched frame's lower edge
+PASS   RV-4 pitch: a 0.2 mrad pitch on a sextupole is inside it
+FAIL   (3): a Float32 bend with x_offset 1e-4 alone picks up no pitched frame from rounding
+FAIL   RV-4 translation: a 0.5 mm offset is not declared, 1.5 mm is
+FAIL   RV-4 skew: a Forest-Ruth drift-kick body with a sextupole k2 5 is not declared
+FAIL   RV-4 skew: a skew gradient at order 2 is not declared
+FAIL   RV-4 many steps: a Float64 body of 32 steps is not declared, 64 is
+FAIL   RV-4 many steps: a Float32 body of 24 steps (1.51 of C_A max(envX, 1) on the base) is declared
+FAIL   RV-4 near round: a beam of eta 0.1 is not declared, 0.07 is
+FAIL   (5) solenoid: 3.0 and 3.3 rad per step are not declared, 3.14 is
+FAIL   (6) patch: 1 cm turned by 0.05 rad is not declared, 5 cm is
+FAIL   (4) quarter turn: a Float32 bend at the 1.56 edge is inside, as in Float64
+FAIL   RV-3: the near-round exact bound in Float64 is 1024
+FAIL   RV-3: the skew body's Float32 exact bound is 1024

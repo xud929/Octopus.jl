@@ -1,0 +1,164 @@
+# numactl --cpunodebind=0 --membind=0 jl-F2 --project=. --threads=4 probes/f2_read.jl Float64 400 rows quadrupole x_offset 0.1 mm quadrupole z_offset quadrupole x_pitch quadrupole y_pitch quadrupole roll line of two zero-zeta zero-zeta crab dispersion at x_offset solenoid 3.0 rad solenoid 3.3 rad patch offset 0.0 nst 16 o4 nst 24 o4 nst 48 o4 eta 0.07 x_offset 0.0005 sbend just under the quarter sbend at the quarter (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a2229ba48ab568d36); tree df4f7f0 (worktree diff:  10 files changed, 448 insertions(+), 172 deletions(-)); start 2026-12-12T11:49:10-05:00
+# GPU before: 2831804, julia;2832324, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2851773, julia;2852086, julia;2853924, julia;
+# tree df4f7f0; Float64: 284 instances, N 400, mode rows, CUDA active, threads 4
+ok   sbend just under the quarter-turn edge                                                 3 turns   41.6 s declared: none
+COORD Float64 400 sbend just under the quarter-turn edge | x d=3.627 at=1 ratio=0.05667 cc=2 bounded=-
+COORD Float64 400 sbend just under the quarter-turn edge | px d=3.954 at=3 ratio=0.06178 cc=5 bounded=-
+COORD Float64 400 sbend just under the quarter-turn edge | y d=4.653 at=3 ratio=0.0727 cc=2 bounded=-
+COORD Float64 400 sbend just under the quarter-turn edge | py d=1.682 at=3 ratio=0.02629 cc=1 bounded=-
+COORD Float64 400 sbend just under the quarter-turn edge | z d=1.436 at=3 ratio=0.02244 cc=1 bounded=-
+COORD Float64 400 sbend just under the quarter-turn edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sbend at the quarter-turn edge                                                         3 turns    1.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      CAUSE [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z) exact (65536, 32768) cpu-cuda (32768, 32768)
+COORD Float64 400 sbend at the quarter-turn edge | x d=3.308 at=1 ratio=0.04907 cc=2 bounded=65536/32768
+COORD Float64 400 sbend at the quarter-turn edge | px d=3.617 at=3 ratio=0.05147 cc=4 bounded=65536/32768
+COORD Float64 400 sbend at the quarter-turn edge | y d=4.652 at=3 ratio=0.05286 cc=2 bounded=-
+COORD Float64 400 sbend at the quarter-turn edge | py d=1.679 at=3 ratio=0.02583 cc=1 bounded=65536/32768
+COORD Float64 400 sbend at the quarter-turn edge | z d=1.728 at=3 ratio=0.02191 cc=1 bounded=65536/32768
+COORD Float64 400 sbend at the quarter-turn edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   solenoid 3.0 rad per body step (under the pi band)                                     3 turns    5.5 s declared: none
+COORD Float64 400 solenoid 3.0 rad per body step (under the pi band) | x d=23.21 at=3 ratio=0.3626 cc=23 bounded=-
+COORD Float64 400 solenoid 3.0 rad per body step (under the pi band) | px d=18.93 at=3 ratio=0.2958 cc=28 bounded=-
+COORD Float64 400 solenoid 3.0 rad per body step (under the pi band) | y d=4.457 at=3 ratio=0.06964 cc=4 bounded=-
+COORD Float64 400 solenoid 3.0 rad per body step (under the pi band) | py d=55.62 at=2 ratio=0.8691 cc=64 bounded=-
+COORD Float64 400 solenoid 3.0 rad per body step (under the pi band) | z d=1.5 at=3 ratio=0.02344 cc=0 bounded=-
+COORD Float64 400 solenoid 3.0 rad per body step (under the pi band) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   solenoid 3.3 rad per body step (beyond the pi band)                                    3 turns    0.0 s declared: none
+COORD Float64 400 solenoid 3.3 rad per body step (beyond the pi band) | x d=4.695 at=3 ratio=0.07336 cc=5 bounded=-
+COORD Float64 400 solenoid 3.3 rad per body step (beyond the pi band) | px d=57.3 at=2 ratio=0.8953 cc=57 bounded=-
+COORD Float64 400 solenoid 3.3 rad per body step (beyond the pi band) | y d=23.7 at=3 ratio=0.3703 cc=17.5 bounded=-
+COORD Float64 400 solenoid 3.3 rad per body step (beyond the pi band) | py d=56.7 at=3 ratio=0.8859 cc=46.5 bounded=-
+COORD Float64 400 solenoid 3.3 rad per body step (beyond the pi band) | z d=1.495 at=3 ratio=0.02336 cc=0 bounded=-
+COORD Float64 400 solenoid 3.3 rad per body step (beyond the pi band) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge)                          3 turns    6.4 s declared: a patch whose offset turned by its angles exceeds 1 mm
+      CAUSE [a patch whose offset turned by its angles exceeds 1 mm] coords (:x, :y) exact (1024, 1024) cpu-cuda (nothing, nothing)
+COORD Float64 400 patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | x d=34.09 at=1 ratio=0.5016 cc=40.5 bounded=1024/nothing
+COORD Float64 400 patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | px d=3.148 at=2 ratio=0.04919 cc=2 bounded=-
+COORD Float64 400 patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | y d=80.5 at=1 ratio=1.188 cc=87.12 bounded=1024/nothing
+COORD Float64 400 patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | py d=2.165 at=2 ratio=0.03382 cc=2 bounded=-
+COORD Float64 400 patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | z d=2.9 at=3 ratio=0.04522 cc=2 bounded=-
+COORD Float64 400 patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   patch offset 0.01 m turned by 0.05 rad (under the 1 mm edge)                           3 turns    0.1 s declared: none
+COORD Float64 400 patch offset 0.01 m turned by 0.05 rad (under the 1 mm edge) | x d=10.89 at=1 ratio=0.1702 cc=10 bounded=-
+COORD Float64 400 patch offset 0.01 m turned by 0.05 rad (under the 1 mm edge) | px d=3.148 at=2 ratio=0.04919 cc=2 bounded=-
+COORD Float64 400 patch offset 0.01 m turned by 0.05 rad (under the 1 mm edge) | y d=18.4 at=1 ratio=0.2875 cc=23 bounded=-
+COORD Float64 400 patch offset 0.01 m turned by 0.05 rad (under the 1 mm edge) | py d=2.165 at=2 ratio=0.03382 cc=2 bounded=-
+COORD Float64 400 patch offset 0.01 m turned by 0.05 rad (under the 1 mm edge) | z d=2.05 at=3 ratio=0.03204 cc=1 bounded=-
+COORD Float64 400 patch offset 0.01 m turned by 0.05 rad (under the 1 mm edge) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole x_offset 0.1 mm                                                             3 turns    6.3 s declared: none
+COORD Float64 400 quadrupole x_offset 0.1 mm | x d=4.946 at=2 ratio=0.07728 cc=4 bounded=-
+COORD Float64 400 quadrupole x_offset 0.1 mm | px d=2.307 at=2 ratio=0.03604 cc=2 bounded=-
+COORD Float64 400 quadrupole x_offset 0.1 mm | y d=3.995 at=2 ratio=0.06242 cc=5 bounded=-
+COORD Float64 400 quadrupole x_offset 0.1 mm | py d=3.501 at=3 ratio=0.0547 cc=4 bounded=-
+COORD Float64 400 quadrupole x_offset 0.1 mm | z d=3.976 at=3 ratio=0.06212 cc=0 bounded=-
+COORD Float64 400 quadrupole x_offset 0.1 mm | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole z_offset 1 mm                                                               3 turns    0.1 s declared: none
+COORD Float64 400 quadrupole z_offset 1 mm | x d=3.468 at=3 ratio=0.05419 cc=2.5 bounded=-
+COORD Float64 400 quadrupole z_offset 1 mm | px d=2.649 at=1 ratio=0.04138 cc=2 bounded=-
+COORD Float64 400 quadrupole z_offset 1 mm | y d=3.384 at=2 ratio=0.05288 cc=2 bounded=-
+COORD Float64 400 quadrupole z_offset 1 mm | py d=2.899 at=3 ratio=0.04529 cc=2 bounded=-
+COORD Float64 400 quadrupole z_offset 1 mm | z d=4.227 at=3 ratio=0.06605 cc=0 bounded=-
+COORD Float64 400 quadrupole z_offset 1 mm | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole x_pitch below the pitched frame's lower edge                                3 turns    0.1 s declared: none
+COORD Float64 400 quadrupole x_pitch below the pitched frame's lower edge | x d=4.883 at=2 ratio=0.0763 cc=4 bounded=-
+COORD Float64 400 quadrupole x_pitch below the pitched frame's lower edge | px d=7.707 at=1 ratio=0.1204 cc=5 bounded=-
+COORD Float64 400 quadrupole x_pitch below the pitched frame's lower edge | y d=3.626 at=2 ratio=0.05666 cc=4 bounded=-
+COORD Float64 400 quadrupole x_pitch below the pitched frame's lower edge | py d=3.172 at=3 ratio=0.04956 cc=3 bounded=-
+COORD Float64 400 quadrupole x_pitch below the pitched frame's lower edge | z d=27.98 at=3 ratio=0.4371 cc=0 bounded=-
+COORD Float64 400 quadrupole x_pitch below the pitched frame's lower edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole x_pitch 1 mrad                                                              3 turns    0.9 s declared: a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)
+      CAUSE [a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float64 400 quadrupole x_pitch 1 mrad | x d=48.78 at=3 ratio=0.7622 cc=38 bounded=8192/nothing
+COORD Float64 400 quadrupole x_pitch 1 mrad | px d=156.1 at=1 ratio=1.119 cc=159 bounded=8192/nothing
+COORD Float64 400 quadrupole x_pitch 1 mrad | y d=3.049 at=2 ratio=0.04168 cc=4 bounded=-
+COORD Float64 400 quadrupole x_pitch 1 mrad | py d=2.91 at=3 ratio=0.03361 cc=4 bounded=8192/nothing
+COORD Float64 400 quadrupole x_pitch 1 mrad | z d=35.88 at=3 ratio=0.5606 cc=0 bounded=8192/nothing
+COORD Float64 400 quadrupole x_pitch 1 mrad | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole y_pitch at the 1 mrad edge                                                  3 turns    0.4 s declared: a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)
+      CAUSE [a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float64 400 quadrupole y_pitch at the 1 mrad edge | x d=3.057 at=3 ratio=0.04777 cc=2 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch at the 1 mrad edge | px d=2.507 at=2 ratio=0.03602 cc=2 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch at the 1 mrad edge | y d=29.81 at=2 ratio=0.4563 cc=33 bounded=-
+COORD Float64 400 quadrupole y_pitch at the 1 mrad edge | py d=80.88 at=3 ratio=1.063 cc=85 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch at the 1 mrad edge | z d=36.43 at=3 ratio=0.5692 cc=0.01562 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch at the 1 mrad edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole y_pitch beyond the 1 mrad edge                                              3 turns    0.4 s declared: a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)
+      CAUSE [a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float64 400 quadrupole y_pitch beyond the 1 mrad edge | x d=3.507 at=3 ratio=0.0548 cc=2.5 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch beyond the 1 mrad edge | px d=2.492 at=1 ratio=0.03478 cc=2 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch beyond the 1 mrad edge | y d=36.06 at=2 ratio=0.5101 cc=28 bounded=-
+COORD Float64 400 quadrupole y_pitch beyond the 1 mrad edge | py d=87.59 at=3 ratio=1.012 cc=80 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch beyond the 1 mrad edge | z d=12.22 at=3 ratio=0.1909 cc=0.125 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch beyond the 1 mrad edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole y_pitch at the 10 mrad edge                                                 3 turns    0.5 s declared: a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad); and a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+      CAUSE [a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float64 400 quadrupole y_pitch at the 10 mrad edge | x d=3.41 at=3 ratio=0.05329 cc=3 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch at the 10 mrad edge | px d=2.568 at=1 ratio=0.03842 cc=2 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch at the 10 mrad edge | y d=153.8 at=1 ratio=2.248 cc=96 bounded=4096/nothing
+COORD Float64 400 quadrupole y_pitch at the 10 mrad edge | py d=782.2 at=1 ratio=12.22 cc=553 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch at the 10 mrad edge | z d=13.74 at=3 ratio=0.2147 cc=2 bounded=8192/nothing
+COORD Float64 400 quadrupole y_pitch at the 10 mrad edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole roll 1.5                                                                    3 turns    0.1 s declared: none
+COORD Float64 400 quadrupole roll 1.5 | x d=4.35 at=3 ratio=0.06796 cc=3 bounded=-
+COORD Float64 400 quadrupole roll 1.5 | px d=2.9 at=2 ratio=0.04531 cc=2 bounded=-
+COORD Float64 400 quadrupole roll 1.5 | y d=3.616 at=2 ratio=0.0565 cc=2.5 bounded=-
+COORD Float64 400 quadrupole roll 1.5 | py d=3.519 at=2 ratio=0.05499 cc=3 bounded=-
+COORD Float64 400 quadrupole roll 1.5 | z d=4.139 at=3 ratio=0.06468 cc=0 bounded=-
+COORD Float64 400 quadrupole roll 1.5 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   line of two zero-zeta crab dispersions                                                 3 turns    7.4 s declared: none
+COORD Float64 400 line of two zero-zeta crab dispersions | x d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 line of two zero-zeta crab dispersions | px d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 line of two zero-zeta crab dispersions | y d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 line of two zero-zeta crab dispersions | py d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 line of two zero-zeta crab dispersions | z d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 line of two zero-zeta crab dispersions | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   zero-zeta crab dispersion at x_offset 1 cm                                             3 turns    5.9 s declared: a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float64 400 zero-zeta crab dispersion at x_offset 1 cm | x d=64 at=1 ratio=1 cc=0 bounded=4096/nothing
+COORD Float64 400 zero-zeta crab dispersion at x_offset 1 cm | px d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 zero-zeta crab dispersion at x_offset 1 cm | y d=0 at=0 ratio=0 cc=0 bounded=4096/nothing
+COORD Float64 400 zero-zeta crab dispersion at x_offset 1 cm | py d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 zero-zeta crab dispersion at x_offset 1 cm | z d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 zero-zeta crab dispersion at x_offset 1 cm | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: strong beam near round, eta 0.07                                                3 turns   17.8 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.08), Float64
+      CAUSE [a strong beam nearly round where the kernel evaluates (its roundness eta below 0.08), Float64] coords (:px, :py) exact (1024, nothing) cpu-cuda (nothing, nothing)
+COORD Float64 400 added: strong beam near round, eta 0.07 | x d=1.177 at=3 ratio=0.01801 cc=1 bounded=-
+COORD Float64 400 added: strong beam near round, eta 0.07 | px d=45.37 at=3 ratio=0.556 cc=20.5 bounded=1024/nothing
+COORD Float64 400 added: strong beam near round, eta 0.07 | y d=1.64 at=3 ratio=0.02509 cc=1 bounded=-
+COORD Float64 400 added: strong beam near round, eta 0.07 | py d=78.99 at=3 ratio=0.9796 cc=32.62 bounded=1024/nothing
+COORD Float64 400 added: strong beam near round, eta 0.07 | z d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float64 400 added: strong beam near round, eta 0.07 | pz d=2.398 at=3 ratio=0.03747 cc=0 bounded=-
+ok   added: dk body h 0.1 K0 h nst 16 o4                                                    3 turns    7.5 s declared: none
+COORD Float64 400 added: dk body h 0.1 K0 h nst 16 o4 | x d=41.97 at=2 ratio=0.6559 cc=15 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 16 o4 | px d=45.29 at=3 ratio=0.7077 cc=15 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 16 o4 | y d=11.67 at=3 ratio=0.1823 cc=2 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 16 o4 | py d=1.558 at=3 ratio=0.02434 cc=0 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 16 o4 | z d=19.94 at=3 ratio=0.3116 cc=2 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 16 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: dk body h 0.1 K0 h nst 24 o4                                                    3 turns    1.0 s declared: none
+COORD Float64 400 added: dk body h 0.1 K0 h nst 24 o4 | x d=53.89 at=2 ratio=0.842 cc=17 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 24 o4 | px d=56.74 at=2 ratio=0.8866 cc=15 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 24 o4 | y d=14.58 at=3 ratio=0.2279 cc=2 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 24 o4 | py d=1.542 at=3 ratio=0.02409 cc=1 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 24 o4 | z d=47.3 at=3 ratio=0.7391 cc=1 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 24 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: dk body h 0.1 K0 h nst 48 o4                                                    3 turns   12.3 s declared: none
+COORD Float64 400 added: dk body h 0.1 K0 h nst 48 o4 | x d=64.22 at=2 ratio=0.7769 cc=28.5 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 48 o4 | px d=55.29 at=2 ratio=0.7621 cc=24 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 48 o4 | y d=21.13 at=3 ratio=0.3302 cc=2 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 48 o4 | py d=1.598 at=3 ratio=0.02496 cc=0.003906 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 48 o4 | z d=55.96 at=3 ratio=0.8743 cc=2 bounded=-
+COORD Float64 400 added: dk body h 0.1 K0 h nst 48 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: sextupole x_offset 0.0005 (the R1-8 sextupole)                                  3 turns    7.1 s declared: none
+COORD Float64 400 added: sextupole x_offset 0.0005 (the R1-8 sextupole) | x d=29.17 at=3 ratio=0.4558 cc=0 bounded=-
+COORD Float64 400 added: sextupole x_offset 0.0005 (the R1-8 sextupole) | px d=2.042 at=3 ratio=0.03191 cc=1 bounded=-
+COORD Float64 400 added: sextupole x_offset 0.0005 (the R1-8 sextupole) | y d=3.751 at=3 ratio=0.05861 cc=0 bounded=-
+COORD Float64 400 added: sextupole x_offset 0.0005 (the R1-8 sextupole) | py d=1.927 at=3 ratio=0.03012 cc=0 bounded=-
+COORD Float64 400 added: sextupole x_offset 0.0005 (the R1-8 sextupole) | z d=3.62 at=3 ratio=0.05657 cc=0 bounded=-
+COORD Float64 400 added: sextupole x_offset 0.0005 (the R1-8 sextupole) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+Precompiling packages...
+  39220.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 41 seconds. 156 already precompiled.
+# 0 red, 2.14 min
+# exit 0 end 2026-12-12T11:54:34-05:00; GPU after: 2831804, julia;2852086, julia;2855121, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2856750, julia;2857947, julia;2858559, julia;

@@ -1,0 +1,333 @@
+# numactl --cpunodebind=0 --membind=0 jl-F2 --project=. --threads=4 probes/f2_read.jl Float32 2000 declared (in /tmp/claude-octopus-sb3/F2/base_tree); tree df4f7f0 (worktree diff:  10 files changed, 430 insertions(+), 155 deletions(-)); start 2026-12-12T11:47:43-05:00
+# GPU before: 2831804, julia;2832324, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2851773, julia;2854163, julia;
+# tree df4f7f0 (an archive copy at /tmp/claude-octopus-sb3/F2/base_tree); Float32: 274 instances, N 2000, mode declared, CUDA active, threads 4
+ok   sbend quarter turn (F-162)                                                             3 turns   45.4 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      CAUSE [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z) exact (65536, 32768) cpu-cuda (32768, 32768)
+COORD Float32 2000 sbend quarter turn (F-162) | x d=5621 at=3 ratio=87.83 cc=6281 bounded=32768/32768
+COORD Float32 2000 sbend quarter turn (F-162) | px d=6075 at=3 ratio=76.42 cc=4328 bounded=32768/32768
+COORD Float32 2000 sbend quarter turn (F-162) | y d=1.154 at=2 ratio=0.01442 cc=2 bounded=-
+COORD Float32 2000 sbend quarter turn (F-162) | py d=84.46 at=3 ratio=1.28 cc=60 bounded=32768/32768
+COORD Float32 2000 sbend quarter turn (F-162) | z d=152.3 at=3 ratio=2.03 cc=108 bounded=32768/32768
+COORD Float32 2000 sbend quarter turn (F-162) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sbend quarter turn with pole faces                                                     3 turns    4.5 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      CAUSE [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z) exact (65536, 32768) cpu-cuda (32768, 32768)
+COORD Float32 2000 sbend quarter turn with pole faces | x d=6056 at=2 ratio=94.62 cc=6768 bounded=32768/32768
+COORD Float32 2000 sbend quarter turn with pole faces | px d=6347 at=3 ratio=80.05 cc=4605 bounded=32768/32768
+COORD Float32 2000 sbend quarter turn with pole faces | y d=2.82 at=3 ratio=0.04406 cc=2.375 bounded=-
+COORD Float32 2000 sbend quarter turn with pole faces | py d=15.77 at=3 ratio=0.2465 cc=8.5 bounded=32768/32768
+COORD Float32 2000 sbend quarter turn with pole faces | z d=165.8 at=3 ratio=2.204 cc=123 bounded=32768/32768
+COORD Float32 2000 sbend quarter turn with pole faces | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sbend at the half-turn edge                                                            3 turns    2.9 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      CAUSE [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z) exact (65536, 32768) cpu-cuda (32768, 32768)
+COORD Float32 2000 sbend at the half-turn edge | x d=5655 at=3 ratio=61.51 cc=5416 bounded=32768/32768
+COORD Float32 2000 sbend at the half-turn edge | px d=507.8 at=3 ratio=6.541 cc=259 bounded=32768/32768
+COORD Float32 2000 sbend at the half-turn edge | y d=1.216 at=2 ratio=0.01519 cc=2 bounded=-
+COORD Float32 2000 sbend at the half-turn edge | py d=1.09 at=3 ratio=0.01699 cc=1 bounded=32768/32768
+COORD Float32 2000 sbend at the half-turn edge | z d=1.312 at=3 ratio=0.01724 cc=1 bounded=32768/32768
+COORD Float32 2000 sbend at the half-turn edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sbend beyond the half-turn edge                                                        3 turns    2.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      CAUSE [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z) exact (65536, 32768) cpu-cuda (32768, 32768)
+COORD Float32 2000 sbend beyond the half-turn edge | x d=5618 at=3 ratio=61.5 cc=5450 bounded=32768/32768
+COORD Float32 2000 sbend beyond the half-turn edge | px d=507.2 at=3 ratio=6.536 cc=254 bounded=32768/32768
+COORD Float32 2000 sbend beyond the half-turn edge | y d=1.217 at=2 ratio=0.01521 cc=2 bounded=-
+COORD Float32 2000 sbend beyond the half-turn edge | py d=1.484 at=3 ratio=0.02312 cc=1 bounded=32768/32768
+COORD Float32 2000 sbend beyond the half-turn edge | z d=1.369 at=3 ratio=0.01799 cc=1 bounded=32768/32768
+COORD Float32 2000 sbend beyond the half-turn edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step         3 turns   25.5 s declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+      CAUSE [a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)] coords (:x, :px, :y, :py) exact (2048, 2048) cpu-cuda (nothing, nothing)
+COORD Float32 2000 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | x d=49.81 at=3 ratio=0.7783 cc=17 bounded=2048/nothing
+COORD Float32 2000 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | px d=64.67 at=3 ratio=1.01 cc=22 bounded=2048/nothing
+COORD Float32 2000 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | y d=121.3 at=1 ratio=1.896 cc=57 bounded=2048/nothing
+COORD Float32 2000 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | py d=231 at=1 ratio=3.61 cc=104 bounded=2048/nothing
+COORD Float32 2000 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | z d=6.671 at=3 ratio=0.099 cc=3 bounded=-
+COORD Float32 2000 drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   drift-kick body under Forest-Ruth with a sextupole k2 5                                3 turns   25.5 s declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+      CAUSE [a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)] coords (:x, :px, :y, :py) exact (2048, 2048) cpu-cuda (nothing, nothing)
+COORD Float32 2000 drift-kick body under Forest-Ruth with a sextupole k2 5 | x d=15.08 at=3 ratio=0.1786 cc=15 bounded=2048/nothing
+COORD Float32 2000 drift-kick body under Forest-Ruth with a sextupole k2 5 | px d=12.13 at=3 ratio=0.1439 cc=12 bounded=2048/nothing
+COORD Float32 2000 drift-kick body under Forest-Ruth with a sextupole k2 5 | y d=5.509 at=2 ratio=0.06874 cc=3 bounded=2048/nothing
+COORD Float32 2000 drift-kick body under Forest-Ruth with a sextupole k2 5 | py d=4.797 at=2 ratio=0.07282 cc=4 bounded=2048/nothing
+COORD Float32 2000 drift-kick body under Forest-Ruth with a sextupole k2 5 | z d=5.782 at=3 ratio=0.08981 cc=2 bounded=-
+COORD Float32 2000 drift-kick body under Forest-Ruth with a sextupole k2 5 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   solenoid at the 3.14 rad per step edge                                                 3 turns    8.9 s declared: a solenoid turning 3.0 rad or more per body step (ks d/2)
+      CAUSE [a solenoid turning 3.0 rad or more per body step (ks d/2)] coords (:px, :py) exact (1024, 1024) cpu-cuda (nothing, nothing)
+COORD Float32 2000 solenoid at the 3.14 rad per step edge | x d=13.39 at=3 ratio=0.2055 cc=1 bounded=-
+COORD Float32 2000 solenoid at the 3.14 rad per step edge | px d=91.68 at=3 ratio=1.286 cc=29 bounded=1024/nothing
+COORD Float32 2000 solenoid at the 3.14 rad per step edge | y d=13.04 at=3 ratio=0.2002 cc=1 bounded=-
+COORD Float32 2000 solenoid at the 3.14 rad per step edge | py d=79.17 at=3 ratio=1.237 cc=12 bounded=1024/nothing
+COORD Float32 2000 solenoid at the 3.14 rad per step edge | z d=1.5 at=3 ratio=0.02344 cc=0 bounded=-
+COORD Float32 2000 solenoid at the 3.14 rad per step edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   solenoid beyond the 3.14 rad per step edge                                             3 turns    1.8 s declared: a solenoid turning 3.0 rad or more per body step (ks d/2)
+      CAUSE [a solenoid turning 3.0 rad or more per body step (ks d/2)] coords (:px, :py) exact (1024, 1024) cpu-cuda (nothing, nothing)
+COORD Float32 2000 solenoid beyond the 3.14 rad per step edge | x d=12.33 at=3 ratio=0.1893 cc=1 bounded=-
+COORD Float32 2000 solenoid beyond the 3.14 rad per step edge | px d=91.87 at=3 ratio=1.288 cc=35.12 bounded=1024/nothing
+COORD Float32 2000 solenoid beyond the 3.14 rad per step edge | y d=14.27 at=3 ratio=0.2191 cc=1 bounded=-
+COORD Float32 2000 solenoid beyond the 3.14 rad per step edge | py d=90.98 at=3 ratio=1.422 cc=12 bounded=1024/nothing
+COORD Float32 2000 solenoid beyond the 3.14 rad per step edge | z d=1.5 at=3 ratio=0.02343 cc=0 bounded=-
+COORD Float32 2000 solenoid beyond the 3.14 rad per step edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   radiation damping in maps                                                              3 turns   10.9 s declared: damping only inside dispersion or coupling maps
+      CAUSE [damping only inside dispersion or coupling maps] coords (:py,) exact (1024, 1024) cpu-cuda (nothing, nothing)
+COORD Float32 2000 radiation damping in maps | x d=7.848 at=3 ratio=0.1225 cc=3 bounded=-
+COORD Float32 2000 radiation damping in maps | px d=49.11 at=1 ratio=0.4604 cc=27.25 bounded=-
+COORD Float32 2000 radiation damping in maps | y d=25.33 at=3 ratio=0.3728 cc=8 bounded=-
+COORD Float32 2000 radiation damping in maps | py d=126.2 at=3 ratio=1.375 cc=54 bounded=1024/nothing
+COORD Float32 2000 radiation damping in maps | z d=4.982 at=3 ratio=0.07784 cc=1 bounded=-
+COORD Float32 2000 radiation damping in maps | pz d=3.059 at=3 ratio=0.0478 cc=1.5 bounded=-
+ok   sextupole translated beyond the 0.0001 m edge                                          3 turns    9.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 sextupole translated beyond the 0.0001 m edge | x d=10.01 at=3 ratio=0.1317 cc=0 bounded=4096/nothing
+COORD Float32 2000 sextupole translated beyond the 0.0001 m edge | px d=2.566 at=3 ratio=0.03987 cc=0.0009766 bounded=-
+COORD Float32 2000 sextupole translated beyond the 0.0001 m edge | y d=4.342 at=3 ratio=0.06202 cc=0 bounded=4096/nothing
+COORD Float32 2000 sextupole translated beyond the 0.0001 m edge | py d=2.329 at=3 ratio=0.03601 cc=0 bounded=-
+COORD Float32 2000 sextupole translated beyond the 0.0001 m edge | z d=0.2499 at=3 ratio=0.003904 cc=0 bounded=-
+COORD Float32 2000 sextupole translated beyond the 0.0001 m edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sextupole at x_offset 1 cm (R1-8)                                                      3 turns    1.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 sextupole at x_offset 1 cm (R1-8) | x d=302.6 at=1 ratio=4.441 cc=64 bounded=4096/nothing
+COORD Float32 2000 sextupole at x_offset 1 cm (R1-8) | px d=4.466 at=2 ratio=0.06978 cc=2 bounded=-
+COORD Float32 2000 sextupole at x_offset 1 cm (R1-8) | y d=4.034 at=3 ratio=0.05853 cc=0 bounded=4096/nothing
+COORD Float32 2000 sextupole at x_offset 1 cm (R1-8) | py d=1.757 at=3 ratio=0.02746 cc=0 bounded=-
+COORD Float32 2000 sextupole at x_offset 1 cm (R1-8) | z d=1.89 at=3 ratio=0.02954 cc=0 bounded=-
+COORD Float32 2000 sextupole at x_offset 1 cm (R1-8) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   octupole at x and y offsets 1 cm (R1-8)                                                3 turns    8.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 octupole at x and y offsets 1 cm (R1-8) | x d=761.2 at=3 ratio=10.68 cc=0 bounded=4096/nothing
+COORD Float32 2000 octupole at x and y offsets 1 cm (R1-8) | px d=3.826 at=2 ratio=0.05919 cc=2 bounded=-
+COORD Float32 2000 octupole at x and y offsets 1 cm (R1-8) | y d=718.5 at=3 ratio=10.62 cc=0 bounded=4096/nothing
+COORD Float32 2000 octupole at x and y offsets 1 cm (R1-8) | py d=6.674 at=3 ratio=0.1043 cc=3 bounded=-
+COORD Float32 2000 octupole at x and y offsets 1 cm (R1-8) | z d=0.2775 at=3 ratio=0.004335 cc=0 bounded=-
+COORD Float32 2000 octupole at x and y offsets 1 cm (R1-8) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   quadrupole with fringes at x and y offsets 1 cm                                        3 turns   11.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 quadrupole with fringes at x and y offsets 1 cm | x d=57.77 at=1 ratio=0.9027 cc=64 bounded=4096/nothing
+COORD Float32 2000 quadrupole with fringes at x and y offsets 1 cm | px d=6.437 at=2 ratio=0.1006 cc=5 bounded=-
+COORD Float32 2000 quadrupole with fringes at x and y offsets 1 cm | y d=63.46 at=1 ratio=0.9916 cc=64 bounded=4096/nothing
+COORD Float32 2000 quadrupole with fringes at x and y offsets 1 cm | py d=7.823 at=3 ratio=0.1222 cc=10 bounded=-
+COORD Float32 2000 quadrupole with fringes at x and y offsets 1 cm | z d=5.202 at=3 ratio=0.08128 cc=2 bounded=-
+COORD Float32 2000 quadrupole with fringes at x and y offsets 1 cm | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   multipole at y_offset 1 cm                                                             3 turns    4.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 multipole at y_offset 1 cm | x d=3.943 at=3 ratio=0.06162 cc=3 bounded=4096/nothing
+COORD Float32 2000 multipole at y_offset 1 cm | px d=4.006 at=3 ratio=0.06259 cc=2.5 bounded=-
+COORD Float32 2000 multipole at y_offset 1 cm | y d=72.79 at=1 ratio=1.137 cc=64 bounded=4096/nothing
+COORD Float32 2000 multipole at y_offset 1 cm | py d=3.066 at=3 ratio=0.0479 cc=3 bounded=-
+COORD Float32 2000 multipole at y_offset 1 cm | z d=4.033 at=3 ratio=0.06302 cc=0.125 bounded=-
+COORD Float32 2000 multipole at y_offset 1 cm | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   elliptic strong beam at x_offset 1 cm                                                  3 turns   38.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 elliptic strong beam at x_offset 1 cm | x d=185.1 at=2 ratio=2.891 cc=0 bounded=4096/nothing
+COORD Float32 2000 elliptic strong beam at x_offset 1 cm | px d=1.916 at=3 ratio=0.02986 cc=3 bounded=-
+COORD Float32 2000 elliptic strong beam at x_offset 1 cm | y d=0.9862 at=3 ratio=0.01541 cc=0 bounded=4096/nothing
+COORD Float32 2000 elliptic strong beam at x_offset 1 cm | py d=1.498 at=3 ratio=0.02329 cc=0.1875 bounded=-
+COORD Float32 2000 elliptic strong beam at x_offset 1 cm | z d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float32 2000 elliptic strong beam at x_offset 1 cm | pz d=0.8952 at=3 ratio=0.01399 cc=0 bounded=-
+ok   sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)                               3 turns    2.0 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :px, :py, :z, :y) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | x d=739.5 at=3 ratio=11.55 cc=448 bounded=8192/nothing
+COORD Float32 2000 sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | px d=1172 at=2 ratio=18.32 cc=768 bounded=8192/nothing
+COORD Float32 2000 sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | y d=3.447 at=2 ratio=0.04274 cc=2 bounded=8192/nothing
+COORD Float32 2000 sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | py d=7.695 at=3 ratio=0.1171 cc=7 bounded=8192/nothing
+COORD Float32 2000 sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | z d=127.8 at=3 ratio=1.997 cc=2 bounded=8192/nothing
+COORD Float32 2000 sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sextupole translated beyond the 0.01 m edge                                            3 turns    1.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 sextupole translated beyond the 0.01 m edge | x d=305.2 at=1 ratio=4.48 cc=128 bounded=4096/nothing
+COORD Float32 2000 sextupole translated beyond the 0.01 m edge | px d=4.509 at=2 ratio=0.07046 cc=2 bounded=-
+COORD Float32 2000 sextupole translated beyond the 0.01 m edge | y d=3.989 at=3 ratio=0.05788 cc=0 bounded=4096/nothing
+COORD Float32 2000 sextupole translated beyond the 0.01 m edge | py d=1.823 at=3 ratio=0.02849 cc=0 bounded=-
+COORD Float32 2000 sextupole translated beyond the 0.01 m edge | z d=1.89 at=3 ratio=0.02954 cc=0 bounded=-
+COORD Float32 2000 sextupole translated beyond the 0.01 m edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   pitched sextupole inside the 0.0001 m offset edge                                      3 turns    1.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+      CAUSE [a pitched frame (a misalignment's pitch up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 pitched sextupole inside the 0.0001 m offset edge | x d=16.35 at=3 ratio=0.215 cc=16 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole inside the 0.0001 m offset edge | px d=150.3 at=3 ratio=2.339 cc=112 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole inside the 0.0001 m offset edge | y d=3.984 at=3 ratio=0.05689 cc=1 bounded=-
+COORD Float32 2000 pitched sextupole inside the 0.0001 m offset edge | py d=2.054 at=3 ratio=0.03186 cc=1 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole inside the 0.0001 m offset edge | z d=11.02 at=3 ratio=0.1721 cc=0 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole inside the 0.0001 m offset edge | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   pitched sextupole at x_offset 1 cm                                                     3 turns    2.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :px, :py, :z, :y) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 pitched sextupole at x_offset 1 cm | x d=391.1 at=3 ratio=6.111 cc=256 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole at x_offset 1 cm | px d=43.72 at=1 ratio=0.6831 cc=40 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole at x_offset 1 cm | y d=4.998 at=3 ratio=0.07252 cc=0 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole at x_offset 1 cm | py d=1.97 at=3 ratio=0.03078 cc=1 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole at x_offset 1 cm | z d=22.87 at=3 ratio=0.3573 cc=0.125 bounded=8192/nothing
+COORD Float32 2000 pitched sextupole at x_offset 1 cm | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 3 turns  288.7 s declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+      CAUSE [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z) exact (4096, 8192) cpu-cuda (nothing, 4096)
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | x d=446.3 at=2 ratio=4.858 cc=227.2 bounded=8192/4096
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | px d=825.5 at=2 ratio=8.04 cc=527.5 bounded=8192/4096
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | y d=233.2 at=2 ratio=2.914 cc=16 bounded=8192/4096
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | py d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | z d=72.27 at=3 ratio=1.122 cc=2 bounded=8192/4096
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 3 turns   82.8 s declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+      CAUSE [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z) exact (4096, 8192) cpu-cuda (nothing, 4096)
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | x d=883.3 at=3 ratio=10.32 cc=323 bounded=8192/4096
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | px d=1116 at=2 ratio=10.38 cc=122 bounded=8192/4096
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | y d=233.2 at=2 ratio=2.914 cc=16 bounded=8192/4096
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | py d=0 at=0 ratio=0 cc=0 bounded=-
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | z d=49.85 at=2 ratio=0.7767 cc=8 bounded=8192/4096
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 3 turns  302.8 s declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+      CAUSE [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z) exact (4096, 8192) cpu-cuda (nothing, 4096)
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | x d=443 at=2 ratio=4.763 cc=226.8 bounded=8192/4096
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | px d=703.2 at=2 ratio=7.989 cc=403 bounded=8192/4096
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | y d=208.6 at=2 ratio=2.631 cc=7.5 bounded=8192/4096
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | py d=3.361 at=1 ratio=0.05168 cc=1 bounded=-
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | z d=67.49 at=2 ratio=1.052 cc=4 bounded=8192/4096
+COORD Float32 2000 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 3 turns   94.6 s declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+      CAUSE [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z) exact (4096, 8192) cpu-cuda (nothing, 4096)
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | x d=876.5 at=3 ratio=10.34 cc=331 bounded=8192/4096
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | px d=1106 at=2 ratio=10.3 cc=123 bounded=8192/4096
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | y d=208.6 at=2 ratio=2.631 cc=7 bounded=8192/4096
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | py d=3.361 at=1 ratio=0.05168 cc=1 bounded=-
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | z d=55.8 at=2 ratio=0.8695 cc=6 bounded=8192/4096
+COORD Float32 2000 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: fingerprint sbend_misaligned                                                    3 turns   11.2 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+      CAUSE [a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)] coords (:x, :px, :py, :z, :y) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: fingerprint sbend_misaligned | x d=477.6 at=3 ratio=5.662 cc=4 bounded=8192/nothing
+COORD Float32 2000 added: fingerprint sbend_misaligned | px d=8.981 at=3 ratio=0.1066 cc=3 bounded=8192/nothing
+COORD Float32 2000 added: fingerprint sbend_misaligned | y d=5.048 at=1 ratio=0.07888 cc=4 bounded=8192/nothing
+COORD Float32 2000 added: fingerprint sbend_misaligned | py d=3.762 at=3 ratio=0.05877 cc=2 bounded=8192/nothing
+COORD Float32 2000 added: fingerprint sbend_misaligned | z d=289.2 at=3 ratio=4.491 cc=1 bounded=8192/nothing
+COORD Float32 2000 added: fingerprint sbend_misaligned | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: sbend angle 0.1 nst 2, x_offset 1e-4 only                                       3 turns    3.3 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+      CAUSE [a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: sbend angle 0.1 nst 2, x_offset 1e-4 only | x d=816.8 at=3 ratio=9.684 cc=4 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, x_offset 1e-4 only | px d=2042 at=2 ratio=18.06 cc=2 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, x_offset 1e-4 only | y d=3.053 at=2 ratio=0.03815 cc=2 bounded=-
+COORD Float32 2000 added: sbend angle 0.1 nst 2, x_offset 1e-4 only | py d=2.492 at=3 ratio=0.03892 cc=0 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, x_offset 1e-4 only | z d=196.2 at=3 ratio=3.047 cc=1 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, x_offset 1e-4 only | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: sbend angle 0.1 nst 2, tilt 0.01 only                                           3 turns    3.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+      CAUSE [a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)] coords (:x, :px, :py, :z, :y) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: sbend angle 0.1 nst 2, tilt 0.01 only | x d=567.6 at=3 ratio=6.729 cc=3 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, tilt 0.01 only | px d=10.75 at=3 ratio=0.1276 cc=3 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, tilt 0.01 only | y d=5.821 at=3 ratio=0.09095 cc=4 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, tilt 0.01 only | py d=3.862 at=3 ratio=0.06035 cc=2 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, tilt 0.01 only | z d=288.4 at=3 ratio=4.479 cc=1 bounded=8192/nothing
+COORD Float32 2000 added: sbend angle 0.1 nst 2, tilt 0.01 only | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: dk body h 0.1 K0 h nst 32 o2                                                    3 turns   27.5 s declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+      CAUSE [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z) exact (4096, 8192) cpu-cuda (nothing, 4096)
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o2 | x d=57.41 at=2 ratio=0.5837 cc=12 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o2 | px d=57.06 at=3 ratio=0.6774 cc=13 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o2 | y d=61.98 at=2 ratio=0.7745 cc=4.125 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o2 | py d=0.9837 at=2 ratio=0.01537 cc=0.003906 bounded=-
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o2 | z d=48.72 at=3 ratio=0.7568 cc=1 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o2 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: dk body h 0.1 K0 h nst 64 o2                                                    3 turns   39.3 s declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+      CAUSE [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z) exact (4096, 8192) cpu-cuda (nothing, 4096)
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o2 | x d=204.5 at=3 ratio=2.424 cc=212 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o2 | px d=51.89 at=2 ratio=0.535 cc=52 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o2 | y d=127 at=2 ratio=1.586 cc=12.5 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o2 | py d=0.9993 at=2 ratio=0.01561 cc=1 bounded=-
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o2 | z d=107.8 at=3 ratio=1.674 cc=4 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o2 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: dk body h 0.1 K0 h nst 32 o4                                                    3 turns   42.2 s declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+      CAUSE [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z) exact (4096, 8192) cpu-cuda (nothing, 4096)
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o4 | x d=168.7 at=2 ratio=1.715 cc=202 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o4 | px d=42.47 at=3 ratio=0.5042 cc=33 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o4 | y d=111.1 at=2 ratio=1.388 cc=12 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o4 | py d=0.9933 at=3 ratio=0.01551 cc=1 bounded=-
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o4 | z d=19.51 at=1 ratio=0.3046 cc=3 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 32 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: dk body h 0.1 K0 h nst 64 o4                                                    3 turns   79.4 s declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+      CAUSE [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z) exact (4096, 8192) cpu-cuda (nothing, 4096)
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o4 | x d=319.7 at=2 ratio=3.688 cc=331 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o4 | px d=122.7 at=3 ratio=1.456 cc=127 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o4 | y d=228.8 at=2 ratio=2.859 cc=11 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o4 | py d=0.9933 at=3 ratio=0.01551 cc=1 bounded=-
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o4 | z d=73.41 at=3 ratio=1.14 cc=5 bounded=8192/4096
+COORD Float32 2000 added: dk body h 0.1 K0 h nst 64 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: sextupole x_pitch 0.0001                                                        3 turns    2.0 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+      CAUSE [a pitched frame (a misalignment's pitch up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: sextupole x_pitch 0.0001 | x d=4.585 at=3 ratio=0.0603 cc=4 bounded=8192/nothing
+COORD Float32 2000 added: sextupole x_pitch 0.0001 | px d=9.389 at=3 ratio=0.1462 cc=4 bounded=8192/nothing
+COORD Float32 2000 added: sextupole x_pitch 0.0001 | y d=3.783 at=3 ratio=0.05402 cc=0 bounded=-
+COORD Float32 2000 added: sextupole x_pitch 0.0001 | py d=2.357 at=3 ratio=0.03656 cc=0.0625 bounded=8192/nothing
+COORD Float32 2000 added: sextupole x_pitch 0.0001 | z d=11.25 at=3 ratio=0.1758 cc=0 bounded=8192/nothing
+COORD Float32 2000 added: sextupole x_pitch 0.0001 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: sextupole x_pitch 0.0002                                                        3 turns    2.0 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+      CAUSE [a pitched frame (a misalignment's pitch up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: sextupole x_pitch 0.0002 | x d=8.367 at=3 ratio=0.11 cc=8 bounded=8192/nothing
+COORD Float32 2000 added: sextupole x_pitch 0.0002 | px d=42.57 at=3 ratio=0.6627 cc=28 bounded=8192/nothing
+COORD Float32 2000 added: sextupole x_pitch 0.0002 | y d=4.449 at=3 ratio=0.06353 cc=0 bounded=-
+COORD Float32 2000 added: sextupole x_pitch 0.0002 | py d=2.647 at=3 ratio=0.04106 cc=1 bounded=8192/nothing
+COORD Float32 2000 added: sextupole x_pitch 0.0002 | z d=23.07 at=3 ratio=0.3604 cc=0 bounded=8192/nothing
+COORD Float32 2000 added: sextupole x_pitch 0.0002 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: sextupole x_offset 0.001 (the R1-8 sextupole)                                   3 turns    2.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: sextupole x_offset 0.001 (the R1-8 sextupole) | x d=78.23 at=3 ratio=1.027 cc=0 bounded=4096/nothing
+COORD Float32 2000 added: sextupole x_offset 0.001 (the R1-8 sextupole) | px d=2.093 at=3 ratio=0.03196 cc=1 bounded=-
+COORD Float32 2000 added: sextupole x_offset 0.001 (the R1-8 sextupole) | y d=4.671 at=3 ratio=0.0668 cc=0 bounded=4096/nothing
+COORD Float32 2000 added: sextupole x_offset 0.001 (the R1-8 sextupole) | py d=1.784 at=2 ratio=0.02712 cc=0 bounded=-
+COORD Float32 2000 added: sextupole x_offset 0.001 (the R1-8 sextupole) | z d=0.2697 at=3 ratio=0.004213 cc=0 bounded=-
+COORD Float32 2000 added: sextupole x_offset 0.001 (the R1-8 sextupole) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: octupole x and y offsets 0.001 (the R1-8 octupole)                              3 turns    2.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: octupole x and y offsets 0.001 (the R1-8 octupole) | x d=47.57 at=3 ratio=0.6681 cc=0 bounded=4096/nothing
+COORD Float32 2000 added: octupole x and y offsets 0.001 (the R1-8 octupole) | px d=2.775 at=3 ratio=0.04336 cc=0.001953 bounded=-
+COORD Float32 2000 added: octupole x and y offsets 0.001 (the R1-8 octupole) | y d=44.88 at=3 ratio=0.6638 cc=0 bounded=4096/nothing
+COORD Float32 2000 added: octupole x and y offsets 0.001 (the R1-8 octupole) | py d=2.735 at=3 ratio=0.04273 cc=1 bounded=-
+COORD Float32 2000 added: octupole x and y offsets 0.001 (the R1-8 octupole) | z d=0.1499 at=3 ratio=0.002342 cc=0 bounded=-
+COORD Float32 2000 added: octupole x and y offsets 0.001 (the R1-8 octupole) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: sextupole x_offset 0.003 (the R1-8 sextupole)                                   3 turns    2.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: sextupole x_offset 0.003 (the R1-8 sextupole) | x d=137.1 at=3 ratio=1.795 cc=32 bounded=4096/nothing
+COORD Float32 2000 added: sextupole x_offset 0.003 (the R1-8 sextupole) | px d=3.027 at=3 ratio=0.0473 cc=2 bounded=-
+COORD Float32 2000 added: sextupole x_offset 0.003 (the R1-8 sextupole) | y d=3.943 at=3 ratio=0.05658 cc=0 bounded=4096/nothing
+COORD Float32 2000 added: sextupole x_offset 0.003 (the R1-8 sextupole) | py d=1.342 at=3 ratio=0.02097 cc=0 bounded=-
+COORD Float32 2000 added: sextupole x_offset 0.003 (the R1-8 sextupole) | z d=0.477 at=3 ratio=0.007452 cc=0 bounded=-
+COORD Float32 2000 added: sextupole x_offset 0.003 (the R1-8 sextupole) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   added: octupole x and y offsets 0.003 (the R1-8 octupole)                              3 turns    2.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 added: octupole x and y offsets 0.003 (the R1-8 octupole) | x d=178.4 at=3 ratio=2.505 cc=0 bounded=4096/nothing
+COORD Float32 2000 added: octupole x and y offsets 0.003 (the R1-8 octupole) | px d=1.912 at=3 ratio=0.02983 cc=1 bounded=-
+COORD Float32 2000 added: octupole x and y offsets 0.003 (the R1-8 octupole) | y d=197.9 at=3 ratio=2.927 cc=0 bounded=4096/nothing
+COORD Float32 2000 added: octupole x and y offsets 0.003 (the R1-8 octupole) | py d=1.59 at=2 ratio=0.02479 cc=1 bounded=-
+COORD Float32 2000 added: octupole x and y offsets 0.003 (the R1-8 octupole) | z d=0.1527 at=3 ratio=0.002386 cc=0 bounded=-
+COORD Float32 2000 added: octupole x and y offsets 0.003 (the R1-8 octupole) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)                              3 turns    6.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame); and a faced curved body in a rolled frame, Float32
+      CAUSE [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame); and a faced curved body in a rolled frame, Float32] coords (:x, :y, :px, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | x d=24.28 at=3 ratio=0.3794 cc=9 bounded=8192/nothing
+COORD Float32 2000 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | px d=32.15 at=3 ratio=0.5023 cc=6 bounded=8192/nothing
+COORD Float32 2000 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | y d=8.773 at=1 ratio=0.1371 cc=6 bounded=8192/nothing
+COORD Float32 2000 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | py d=3.704 at=3 ratio=0.05787 cc=3 bounded=-
+COORD Float32 2000 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | z d=132.9 at=2 ratio=2.071 cc=3 bounded=8192/nothing
+COORD Float32 2000 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   backlog: patch angles 0.05 with offsets (_patch_map radicand)                          3 turns    8.8 s declared: a patch with offsets above 0.1 mm and angles
+      CAUSE [a patch with offsets above 0.1 mm and angles] coords (:x, :y) exact (1024, 1024) cpu-cuda (nothing, nothing)
+COORD Float32 2000 backlog: patch angles 0.05 with offsets (_patch_map radicand) | x d=73.22 at=1 ratio=1.144 cc=88 bounded=1024/nothing
+COORD Float32 2000 backlog: patch angles 0.05 with offsets (_patch_map radicand) | px d=2.212 at=2 ratio=0.03456 cc=2 bounded=-
+COORD Float32 2000 backlog: patch angles 0.05 with offsets (_patch_map radicand) | y d=171.1 at=1 ratio=2.674 cc=187 bounded=1024/nothing
+COORD Float32 2000 backlog: patch angles 0.05 with offsets (_patch_map radicand) | py d=2.3 at=2 ratio=0.03595 cc=2 bounded=-
+COORD Float32 2000 backlog: patch angles 0.05 with offsets (_patch_map radicand) | z d=3.616 at=3 ratio=0.05638 cc=3 bounded=-
+COORD Float32 2000 backlog: patch angles 0.05 with offsets (_patch_map radicand) | pz d=0 at=0 ratio=0 cc=0 bounded=-
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.1999999284744263, b0 = 0.0, kick dipole K0 = 1.1999999284744263, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.1999999284744263
+│   b0 = 0.0
+│   K0 = 1.1999999284744263
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /tmp/claude-octopus-sb3/F2/base_tree/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000012397766113, b0 = 0.0, kick dipole K0 = 1.2000012397766113, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000012397766113
+│   b0 = 0.0
+│   K0 = 1.2000012397766113
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /tmp/claude-octopus-sb3/F2/base_tree/src/elements/lattice_magnets.jl:2947
+# 0 red, 20.34 min
+# exit 0 end 2026-12-12T12:10:26-05:00; GPU after: 2831804, julia;2866724, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2869954, julia;2883779, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2894855, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
