@@ -4509,7 +4509,8 @@ end
     # (2) accuracy against the 256-bit w at the old algorithms' worst points, each form and each switch of Johnson's
     # regions (both sides), in eps of the precision: at most 8 in Float64 (measured 6.8 at worst over 120801 points of
     # [0, 60] x [0, 20], U3's u3_src_accuracy.out; Johnson's fraction read 8.5 at (6.01, 0.2) before the hand-over moved
-    # to y > 1 there) and 1 in Float32, which evaluates in Float64 and rounds (0.50 at worst; 3.4 evaluated in Float32)
+    # to y > 1 there) and 1 in Float32 (0.50 at worst: since unit F6, 2026-12-12, its own algorithm in Float32 arithmetic,
+    # the testset below; the N = 40 body evaluated in Float32 read up to 3.4 on unit M's grid)
     pts = [(5.0, 0.0), (5.75, 0.0), (7.75, 0.01), (9.47, 1.0e-12), (5.87, 1.25), (5.67, 5.78), (0.0, 0.0), (0.25, 0.1),
            (1.25, 0.0), (0.0, 5.0), (3.0, 3.0), (6.01, 0.5),
            (5.99, 0.2), (6.01, 0.2), (7.99, 1.0e-9), (8.01, 1.0e-9), (27.99, 0.0), (28.01, 0.0), (2.0, 6.99), (2.0, 7.01),
@@ -4539,6 +4540,91 @@ end
         @testset let T = T
             @test host == device_form
         end
+    end
+end
+@testset "The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)" begin
+    # The owner's answer 1 of 2026-12-12 (docs/HANDOFF.md, section 8): a w(z) accurate to Float32 in Float32
+    # arithmetic, not the Float64 evaluation unit U3 landed (a Float32 GPU strong-beam turn 4.3 times slower on the
+    # RTX 4500 Ada, its FP64 rate a small fraction of FP32). `faddeeva_w_upper_reim(::Float32, ::Float32)` is now
+    # Weideman's form at N = 22 below |z| = 6 and the asymptotic series at 8 terms above, in double-word Float32 where
+    # the rounding is made (src/math/SpecialMath.jl). Red on df4f7f0 (F6/out/red_test_base.out): (1) no generator of
+    # the Float32 constants; (2) the Float32 method's LLVM IR widened to `double`. The accuracy check (3) is red on the
+    # Float32-in-Float32 alternative U3 measured (the N = 40 body evaluated in Float32: 4.7 eps at (0.34, 1e-4), 4.3 at
+    # (1.425, 0.3); F6/out/red_test_native.out).
+    O = Octopus
+    # (1) the constants are Weideman's for the Float32 L, recomputed in 512 bits (the one source they were printed from)
+    @testset "the Float32 form's constants" begin
+        plain, hi, lo, L = O._faddeeva_weideman_coefficients32()
+        @test plain === O.FADDEEVA_W32_COEFFS_PLAIN && hi === O.FADDEEVA_W32_COEFFS_HI && lo === O.FADDEEVA_W32_COEFFS_LO
+        @test L === O.FADDEEVA_W32_L
+        @test length(plain) + length(hi) == length(plain) + length(lo) == O.FADDEEVA_W32_N == 22
+        c = setprecision(BigFloat, 512) do
+            inv(sqrt(BigFloat(pi)))
+        end
+        @test O.FADDEEVA_W32_INVSQRTPI === (Float32(c), Float32(c - BigFloat(Float32(c))))
+    end
+    # (2) no Float64 operation on the Float32 path (the host's IR; the device's PTX in (4))
+    @testset "no Float64 operation" begin
+        using InteractiveUtils: code_llvm
+        ir = sprint(io -> code_llvm(io, faddeeva_w_upper_reim, (Float32, Float32); debuginfo=:none))
+        @test !occursin("double", ir)
+    end
+    # (3) against the 256-bit w, in eps of Float32: at most 1 (measured 0.50 at worst over U3's point sets, the sweep
+    # of [0, 60] x [0, 20] and 126333 near-round arguments, F6/out/f6_accuracy_final.out): the alternative's worst
+    # points, both arguments of the kick at eta 0.05 and 0.07 (as the kick forms them in Float32), the two forms' edge
+    # |z| = 6, a grid of [0, 10]^2, the far field and the arguments scaled by 2^-64
+    pts = Tuple{Float32,Float32}[(0.34, 1.0e-4), (1.425, 0.3), (0.5, 0.01), (0.792076, 0.304363), (0.8, 0.3), (0.02, 0.1),
+                                 (40.0, 0.0), (1.0e3, 1.0e3), (1.0e7, 1.0), (1.0e20, 1.0e10), (3.0e19, 0.0), (0.0, 5.0e18)]
+    for eta in (0.05, 0.07)
+        s2 = 100.0f-6
+        s1 = Float32(100.0e-6 * sqrt((1 + eta) / (1 - eta)))
+        den = Float32(Octopus.SQRT2) * sqrt(s1 * s1 - s2 * s2)
+        for a in 0.0f0:0.5f0:4.0f0, b in 0.0f0:0.5f0:4.0f0
+            x = a * s1
+            y = b * s2
+            push!(pts, (x / den, y / den), (s2 / s1 * x / den, s1 / s2 * y / den))
+        end
+    end
+    append!(pts, [(Float32(r * cos(th)), Float32(r * sin(th))) for r in (5.999, 6.001) for th in range(0, pi / 2; length=7)])
+    append!(pts, [(Float32(x), Float32(y)) for x in 0.0:0.5:10.0 for y in 0.0:0.5:10.0])
+    worst = 0.0
+    for (x, y) in pts
+        ref = setprecision(BigFloat, 256) do
+            faddeeva_w(Complex{BigFloat}(BigFloat(x), BigFloat(y)))
+        end
+        wr, wi = faddeeva_w_upper_reim(x, y)
+        worst = max(worst, Float64(abs(Complex{BigFloat}(BigFloat(wr), BigFloat(wi)) - ref) / abs(ref)) / eps(Float32))
+    end
+    @testset let points = length(pts), worst_eps32 = worst
+        @test worst <= 1
+    end
+    @test faddeeva_w(complex(0.5f0, 0.25f0)) === complex(faddeeva_w_upper_reim(0.5f0, 0.25f0)...)
+    # an infinite argument takes w's limit, 0, as the Float64 path does (the double words' `Inf - Inf` gave NaN before
+    # the scaled branch's guard, F6/out/f6_edges_before_guard.out; now F6/out/f6_edges.out)
+    @test faddeeva_w_upper_reim(Inf32, 1.0f0) === faddeeva_w_upper_reim(0.0f0, Inf32) === (0.0f0, 0.0f0)
+    @test all(isnan, faddeeva_w_upper_reim(NaN32, 1.0f0))
+    # (4) the device rounds every step as the host does: every product feeding an add is an `fma` or the TwoProd's
+    # opaque product, so the PTX backend has nothing to contract (with a plain `a * b` it fused a TwoSum's product
+    # and the device read 28 of 236683 points one ulp away, F6/out/f6_device_dw22.out); no Float64 operation in the
+    # kernel either
+    if CUDA_TESTS_ACTIVE
+        CU = Octopus.CUDA
+        rng = Random.Xoshiro(20261212)
+        allpts = vcat(pts, [(Float32(12 * rand(rng)), Float32(12 * rand(rng))) for _ in 1:20_000])
+        zr = CU.CuArray(first.(allpts))
+        zi = CU.CuArray(last.(allpts))
+        dev = Array(faddeeva_w_upper_reim.(zr, zi))
+        host = [faddeeva_w_upper_reim(p...) for p in allpts]
+        differing = count(i -> dev[i] !== host[i], eachindex(host))
+        @testset let points = length(allpts), differing = differing
+            @test differing == 0
+        end
+        ptx = sprint(io -> CU.code_ptx(io, (o, a, b) -> (@inbounds o[1] = faddeeva_w_upper_reim(a[1], b[1]); nothing),
+                                       Tuple{CU.CuDeviceVector{Tuple{Float32,Float32},1},CU.CuDeviceVector{Float32,1},
+                                             CU.CuDeviceVector{Float32,1}}))
+        @test !occursin(".f64", ptx)
+    else
+        @test_skip "CUDA device not available: the Float32 Faddeeva function's device rounding and PTX are not checked"
     end
 end
 @testset "The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends" begin

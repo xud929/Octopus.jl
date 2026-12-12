@@ -1,0 +1,123 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=cuda"], julia_args=["--threads=4"])' ; tree df4f7f0 + uncommitted src/ test/ edits ; NUMA node 0 ; start Sat Dec 12 01:03:30 PM EST 2026
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  5.1s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.4s
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m58.5s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.6s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.9s
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.6s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  39.5s
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   27     27  5.2s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                                                                                                       | Pass  Total  Time
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+Test Summary:                                                                                 | Pass  Total  Time
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+Test Summary:                                                                       | Pass  Total  Time
+The element registry's save and restore cover every container a registration writes |   10     10  6.3s
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.2s
+Test Summary:                                                                                       | Pass  Total  Time
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.7s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |   12     12  3.9s
+Test Summary:                                                                                                 | Pass  Total   Time
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.1s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.6s
+Test Summary:                                                                                                                                 | Pass  Total  Time
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.2s
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    9      9  2.0s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.3s
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  26.9s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  12.6s
+Test Summary:                                                                                                | Pass  Total  Time
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+Test Summary:                                                                              | Pass  Total  Time
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+Test Summary:                                                                                                               | Pass  Total   Time
+The CUDA elementwise walker has one implementation and the contextless LumpedRad route runs the fused kernel (F-102, F-104) |   18     18  24.6s
+Test Summary:                                                                | Pass  Total  Time
+The strong-strong launch resolves blocks=:auto through the one coverage rule |  184    184  2.8s
+Test Summary:                                                                    | Pass  Total  Time
+Every coverage-capped block count in src/ comes from one function (plan step 5b) |   16     16  1.8s
+Test Summary:                                                             | Pass  Total  Time
+The CUDA deposit-method code is derived from the one deposit-method tuple |   10     10  2.1s
+Test Summary:                                                                     | Pass  Total  Time
+The CUDA Green-kernel code is derived from the one green-type tuple (plan step 5) |   15     15  3.8s
+Test Summary:                                                                                                              | Pass  Total   Time
+CUDA surveyed cavity matches CPU within the generic rounding rule G, and its dead cavity leaves five coordinates untouched |   10     10  37.3s
+Test Summary:                                                                                    | Pass  Total   Time
+CUDA tracks a wrapped strong beam elementwise and matches CPU within the generic rounding rule G |  102    102  59.1s
+Test Summary:                                                | Pass  Total  Time
+Every register-heavy kick launch goes through the thread cap |    5      5  0.1s
+Test Summary:                                                       | Pass  Total  Time
+Every kernel launched through the thread cap is grid-strided (F-42) |   35     35  1.5s
+Test Summary:                                                                          | Pass  Total     Time
+Every raw CUDA PIC launch site is pinned and its kernel fits the device thread ceiling |  108    108  3m09.7s
+Test Summary:                                         | Pass  Total  Time
+A launch the device accepts but the kernel cannot run |    6      6  4.0s
+Test Summary:                                                                     | Pass  Total  Time
+The wavefront bounds reduction is exact at every block size, warp multiple or not |   62     62  0.5s
+Test Summary:                                                        | Pass  Total  Time
+Offset beams see the same CUDA PIC kick at field_threads=100 and 128 |   10     10  0.8s
+Test Summary:                                                                                 | Pass  Total  Time
+A field thread count the device accepts but the bounds kernel cannot run is capped, not fatal |   10     10  0.7s
+Test Summary:                                                                                     | Pass  Total  Time
+count_live on a device beam is a device reduction: the host count, one integer back, no host copy |    3      3  0.3s
+Test Summary:                                     | Pass  Total   Time
+Lost-particle masking agrees between CPU and CUDA |   23     23  10.1s
+Test Summary:                                 | Pass  Total  Time
+Aperture losses are identical on CPU and CUDA |    6      6  3.9s
+Test Summary:                   | Pass  Total  Time
+Solenoid agrees on CPU and CUDA |    2      2  1.8s
+Test Summary:                                                                                    | Pass  Total     Time
+The CUDA PIC routes record the cells their solves ran on as the CPU does (the owner's answer 14) |  189    189  1m11.8s
+Test Summary:                                                                                          | Pass  Total   Time
+GPU line segments: the parameter limit is CUDA.jl's, and every form changes the launch at its consumer |   50     50  32.9s
+Test Summary:                                                                                                               | Pass  Total     Time
+GPU line segments: the 1024-operation fixture launches above the old one-kernel cap, and a moving split is within its class |   12     12  2m47.9s
+Test Summary:                                                                                                      | Pass  Total  Time
+Every CUDA launch and kernel compile in src/ and ext/ takes a checked, capped or fixed thread count (a parser pin) |    8      8  0.4s
+Test Summary:                                                                                       | Pass  Total  Time
+The pre-flight checks every kind the CUDA elementwise walker lifts, through the launch's own walker |    7      7  0.7s
+Test Summary:                                                                                                                     | Pass  Total     Time
+GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked |   26     26  1m09.5s
+Test Summary:                                                                                                                                           | Pass  Total  Time
+GPU line segments: measure_execution judges a segment variant by the split class (D15), within at the point and NOT JUDGED off it, ranked with its note |    8      8  5.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.3s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.1s
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 11.9 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.3 min    26     0     0      406       0        0       0
+  cuda.jl                     ok         11.9 min    25     0     0      925       0        0       0
+  testset units expected: 51; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.3s
+Test Summary:                                                 | Pass  Total  Time
+# exit 0 ; end Sat Dec 12 01:16:01 PM EST 2026

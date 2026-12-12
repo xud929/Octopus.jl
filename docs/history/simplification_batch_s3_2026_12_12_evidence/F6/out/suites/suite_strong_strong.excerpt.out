@@ -1,0 +1,369 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=strong_strong"], julia_args=["--threads=4"])' ; tree df4f7f0 + uncommitted src/ test/ edits ; NUMA node 0 ; start Sat Dec 12 12:38:30 PM EST 2026
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  5.5s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.4s
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  3m02.6s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.2s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.7s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.9s
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.7s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  40.0s
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   27     27  5.6s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                                                                                                       | Pass  Total  Time
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+Test Summary:                                                                                 | Pass  Total  Time
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+Test Summary:                                                                       | Pass  Total  Time
+The element registry's save and restore cover every container a registration writes |   10     10  6.8s
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.6s
+Test Summary:                                                                                       | Pass  Total  Time
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.9s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |   12     12  3.7s
+Test Summary:                                                                                                 | Pass  Total   Time
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.2s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.6s
+Test Summary:                                                                                                                                 | Pass  Total  Time
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.4s
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    9      9  2.2s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.6s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.4s
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  26.5s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  13.6s
+Test Summary:                                                                                                | Pass  Total  Time
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+Test Summary:                                                                              | Pass  Total  Time
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+Test Summary:                                        | Pass  Total  Time
+TSC weights are bit-identical across backends (U2-3) |    2      2  0.6s
+Test Summary:                       | Pass  Total  Time
+Integrated Green kernel on the axes |    8      8  0.0s
+Test Summary:                                                          | Pass  Total   Time
+A launch config a bare collide! cannot apply is not discarded silently |    5      5  13.7s
+Test Summary:                                  | Pass  Total  Time
+CUDA and CPU PIC cache keys cannot drift apart |    4      4  0.2s
+Test Summary:                                                       | Pass  Total   Time
+Phase-space reset: refused window preserves resolved spectral noise |   16     16  36.0s
+Test Summary:                                                   | Pass  Total     Time
+Slicing degenerate conventions and the spectral charge tripwire |   10     10  1m09.1s
+Test Summary:                              | Pass  Total   Time
+CPU solver stack is thread-count invariant |  118    118  25.9s
+Test Summary:                                                           | Pass  Total  Time
+CPU strong-strong collide allocation does not scale with the pair count |    8      8  4.5s
+Test Summary:                                                                                                                               | Pass  Total   Time
+Slice membership is one formula on both backends: Float32 particles sitting on a boundary land in the CPU's slice under every method (F-28) |   44     44  19.2s
+Test Summary:                                             | Pass  Total  Time
+CUDA equal_area histogram matches the CPU membership rule |    8      8  0.6s
+Test Summary:                      | Pass  Total  Time
+Spectral solve/eval split is exact |    5      5  2.0s
+Test Summary:                                                                                          | Pass  Total     Time
+Strong-strong lines bind the survey, the apertures and the reference chain as a TrackingTask line does |   50     50  1m33.8s
+Test Summary:                                                                     | Pass  Total  Time
+StrongStrongTask loss_report reaches its consumer: every beam reconciled, or none |   21     21  9.7s
+Test Summary:                                                                                               | Pass  Total   Time
+The strong-strong physics line and observer tuples are cached per compilation and cost nothing per execute! |   20     20  21.0s
+Test Summary:                       | Pass  Total  Time
+Solver equality is by configuration |    7      7  8.0s
+Test Summary:                                                  | Pass  Total  Time
+The standalone theory script's constants match the framework's |    8      8  1.0s
+Test Summary:                                                              | Pass  Total  Time
+The reduced record is read through its accessors, not slot literals (F-43) |   11     11  0.7s
+Test Summary:                                                                             | Pass  Total  Time
+The hybrid's inert PIC options are one table its refusals and its report both read (F-44) |   81     81  4.8s
+Test Summary:                                                           | Pass  Total  Time
+The sliced pair's non-finite verdict is joint across its two directions |   20     20  2.4s
+Test Summary:                                                                  | Pass  Total     Time
+A finite extent whose Green table its type cannot represent is refused by name |   34     34  1m40.6s
+Test Summary:                                                                                      | Pass  Total   Time
+A :lattice mesh whose aspect ratio its table cannot be built for is refused by name (plan step 5b) |   13     13  40.8s
+Test Summary:                                                                                                                                               | Pass  Total  Time
+A :lattice table beyond the measured cell aspect ratio warns by name once, is silent at 25, and the construction bound still refuses (the owner's answer 4) |   17     17  3.8s
+Test Summary:                                     | Pass  Total  Time
+Gaussian-PIC profile buffers fit every legal grid |   21     21  0.2s
+Test Summary:                                                                        | Pass  Total  Time
+The CUDA spectral workspace gives the same mesh-width advisory as the CPU one (F-34) |   11     11  1.8s
+Test Summary:                                           | Pass  Total  Time
+The spectral mesh width says when it makes the DST slow |   15     15  0.3s
+Test Summary:                                | Pass  Total  Time
+Strong-strong slicing reduces the whole beam |   16     16  0.6s
+Test Summary:                                                        | Pass  Total  Time
+Slice moments are a function of the beam, not of the launch geometry |    6      6  1.0s
+Test Summary:                            | Pass  Total  Time
+Equal-count slicing permits empty slices |    4      4  0.1s
+Test Summary:                                          | Pass  Total  Time
+StrongStrongTask chunking preserves stochastic physics |   12     12  6.3s
+Test Summary:                       | Pass  Total  Time
+Zero-width PIC slice remains finite |    3      3  0.1s
+Test Summary:                                         | Pass  Total  Time
+CUDA :equal_count is equal-count even when z has ties |   20     20  1.8s
+Test Summary:                                                | Pass  Total  Time
+The CUDA spectral Dirichlet box honours allow_lost_particles |    6      6  2.2s
+Test Summary:                                          | Pass  Total   Time
+Non-finite coordinates fail fast at solver chokepoints |   36     36  26.2s
+Test Summary:                                             | Pass  Total  Time
+Lost particles cannot influence a strong-strong collision |   21     21  2.6s
+Test Summary:                                               | Pass  Total  Time
+Lost-particle charge semantics are pinned per solver family |   15     15  2.5s
+Test Summary:                                        | Pass  Total  Time
+Lost particles are dropped from every slicing method |   71     71  0.6s
+Test Summary:                                    | Pass  Total  Time
+Longitudinal slicing methods come from one table |   25     25  0.3s
+Test Summary:                                                                              | Pass  Total  Time
+Specified slicing positions are finite at construction, and the clamp is documented (F-72) |   12     12  0.2s
+Test Summary:                                                       | Pass  Total   Time
+Gathered CUDA PIC routes carry pz; :node refuses silent degradation |   11     11  39.8s
+Test Summary:                                             | Pass  Total   Time
+CUDA last_luminosity is the final turn's value, as on CPU |    4      4  10.2s
+Test Summary:                                                  | Pass  Total  Time
+CUDA luminosity reduces on the device and honors the live mask |   12     12  2.2s
+Test Summary:                        | Pass  Total  Time
+PIC kbb override uses physical units |    9      9  0.2s
+Test Summary:                                | Pass  Total   Time
+GaussianPIC hybrid accepts non-Float64 beams |    6      6  18.2s
+Test Summary:                                                                                                                                                                                                          | Pass  Total   Time
+The luminosity of Float32 beams is a Float32 overlap on every CPU grid solver, the Float64 run's on the same coordinates widened at the Float32 class (the owner's rule of 2026-12-07, superseding plan step 6's R2-1) |   16     16  43.0s
+Test Summary:                                        | Pass  Total  Time
+Strong-strong shifted moments preserve small spreads |   96     96  1.3s
+Test Summary:                                             | Pass  Total  Time
+The gpic cross-plane gate skips work without moving a bit |   17     17  0.3s
+Test Summary:                                | Pass  Total  Time
+GaussianPIC solver construction and metadata |   13     13  0.9s
+Test Summary:                               | Pass  Total  Time
+Zero-width GaussianPIC slice remains finite |    3      3  0.1s
+Test Summary:                                          | Pass  Total  Time
+Rank-deficient GaussianPIC reference falls back to PIC |   19     19  0.1s
+Test Summary:                                       | Pass  Total  Time
+GaussianPIC beats PIC toward the soft-Gaussian kick |    2      2  1.1s
+Test Summary:                                 | Pass  Total  Time
+Spectral solver reproduces soft-Gaussian kick |    4      4  0.2s
+Test Summary:                         | Pass  Total  Time
+Spectral CPU workspaces are reentrant |   42     42  0.6s
+Test Summary:             | Pass  Total  Time
+PIC field_derivative flag |    9      9  1.2s
+Test Summary:                | Pass  Total  Time
+PIC slice_interpolation flag |   28     28  1.6s
+Test Summary:             |  Pass  Total  Time
+PIC interaction_grid flag | 30059  30059  1.6s
+Test Summary:                                              | Pass  Total  Time
+PIC grid_extent, grid_quantize and out-of-range deposition |   39     39  1.9s
+Test Summary:                                       | Pass  Total  Time
+PIC luminosity overlap sums the full deposit extent |    5      5  1.3s
+Test Summary:                                                               | Pass  Total  Time
+The CPU PIC workspace sizes its luminosity buffers from the luminosity grid |    6      6  0.5s
+Test Summary:                                                       | Pass  Total  Time
+Strong-strong solver stack: one source per convention, no dead twin |   26     26  0.7s
+Test Summary:                                                                  | Pass  Total  Time
+The luminosity overlap-mesh arithmetic lives in one function per solver family |   99     99  2.1s
+Test Summary:                                                | Pass  Total  Time
+Spectral field absolute normalization is derived, not fitted |    5      5  0.5s
+Test Summary:                                    | Pass  Total     Time
+CUDA GaussianPIC coupled subtraction matches CPU |   14     14  1m19.0s
+Test Summary:                             | Pass  Total  Time
+GaussianPIC coupled (rotated) subtraction |    9      9  0.3s
+Test Summary:                                                                 | Pass  Total  Time
+domain_factor is finite at construction and an overflowed box names it (F-38) |   16     16  0.5s
+Test Summary:                                                                  | Pass  Total   Time
+Dropped spectral charge is recorded in a receipt, not only in a warning (F-36) |   13     13  14.4s
+Test Summary:                                                                 | Pass  Total  Time
+A grid_free field point past the Dirichlet wall gets no mirrored field (F-35) |   12     12  0.3s
+Test Summary:                                                                | Pass  Total  Time
+The CUDA spectral luminosity allocates no per-pair device temporaries (F-40) |    2      2  8.5s
+Test Summary:                                         | Pass  Total  Time
+Spectral 6D Dirichlet box contains the drifted source |    9      9  0.0s
+Test Summary:                                             | Pass  Total  Time
+Spectral luminosity_schedule reaches its runtime consumer |   33     33  1.5s
+Test Summary:                                                      | Pass  Total  Time
+The gaussian solver takes the luminosity schedule (reporting-only) |   19     19  5.9s
+Test Summary:                                    | Pass  Total  Time
+Spectral synchro-beam longitudinal map is finite |   10     10  0.8s
+Test Summary:                               | Pass  Total  Time
+Soft-Gaussian synchro-beam longitudinal map |    9      9  2.6s
+Test Summary:                                          | Pass  Total  Time
+Soft-Gaussian weak-strong map equivalence and coupling |   12     12  1.6s
+Test Summary:                                                      | Pass  Total  Time
+The CPU soft-Gaussian reads batch_mode and the two schedules agree |   18     18  3.3s
+Test Summary:                                                            | Pass  Total  Time
+batch_mode is one keyword: PIC, Gaussian-PIC and spectral read it on CPU |   76     76  3.5s
+Test Summary:                                      | Pass  Total  Time
+Every solver's pair-schedule receipt has one shape |   65     65  0.6s
+Test Summary:                                                                     | Pass  Total  Time
+The CUDA interaction routes are one derived source covering every solver (U37-10) |  124    124  6.5s
+Test Summary:                                         | Pass  Total   Time
+CUDA routes record the pair schedule for every solver |  119    119  36.7s
+Test Summary:                                                                                                       | Pass  Total  Time
+The :cuda_pic_algorithm receipts carry their route, and the launch-config contract expects the route (plan step 5b) |   16     16  2.5s
+Test Summary:                                                                      | Pass  Total  Time
+The spectral pair-schedule receipt has one shape on every route and backend (F-39) |   15     15  1.3s
+Test Summary:                                                                     | Pass  Total  Time
+No constant switch hides a live branch in the strong-strong solvers (plan step 4) |    2      2  0.3s
+Test Summary:                                                    | Pass  Total  Time
+The CUDA PIC routes thread no dead cache argument (plan step 5b) |    4      4  1.2s
+Test Summary:                                                                                        | Pass  Total  Time
+The CPU Green cache refuses a cache of another element type on every interaction grid (plan step 5b) |   13     13  0.5s
+Test Summary:                                                                                                                                                          | Pass  Total   Time
+One explicit Float64 kick scale beside a derived Float32 one runs, both directions cached, on the CPU PIC and Gaussian-PIC collides (plan step 5b's review, lead R2-6) |   27     27  22.6s
+Test Summary:                                                                                                                                                                                                                                                | Pass  Total   Time
+Every grid solver's collide runs in the beams' type: the untyped solver with scales stated in Float64 is the typed solver's run in the beams' type bit for bit, luminosity included, on every interaction grid (the owner's answer 3 and rule of 2026-12-07) |   92     92  40.0s
+Test Summary:                                                                                                                                                      | Pass  Total  Time
+The grid solvers' collides read their scales only through the one precision rule, and every solver family is under it or named with its own (the owner's answer 3) |   14     14  2.1s
+Test Summary:                                                          | Pass  Total   Time
+The PIC pair-schedule receipt has one shape on every route and backend |   65     65  26.7s
+Test Summary:                                 | Pass  Total  Time
+Zero-width soft-Gaussian slice remains finite |    3      3  0.5s
+Test Summary:                      | Pass  Total  Time
+Physical transverse scale controls |   54     54  0.6s
+Test Summary:                               | Pass  Total  Time
+High-energy weak-strong strong-strong limit |    5      5  1.9s
+Test Summary:                           | Pass  Total  Time
+CUDA round Gaussian near-axis stability |    8      8  4.4s
+Test Summary:                                   | Pass  Total  Time
+CUDA near-round Gaussian transition matches CPU |  100    100  7.1s
+Test Summary:                                             | Pass  Total  Time
+CUDA strong-strong shifted moments preserve small spreads |   48     48  9.2s
+Test Summary:                         | Pass  Total  Time
+CUDA PIC field_derivative matches CPU |    7      7  1.1s
+Test Summary:                            | Pass  Total   Time
+CUDA PIC slice_interpolation matches CPU |   41     41  14.8s
+Test Summary:                                         | Pass  Total  Time
+CUDA solver workspaces are exclusive and device-aware |    8      8  0.1s
+Test Summary:                                          | Pass  Total  Time
+CUDA PIC wavefront workspace cache is capacity bounded |   14     14  0.2s
+Test Summary:                    | Pass  Total  Time
+CUDA spectral solver matches CPU |   40     40  7.9s
+Test Summary:                             | Pass  Total  Time
+CUDA spectral deposit tripwire (R9, U9-1) |   16     16  1.3s
+Test Summary:                       | Pass  Total  Time
+CUDA GaussianPIC solver matches CPU |   52     52  6.7s
+Test Summary:                   | Pass  Total   Time
+CUDA coupled weak-strong parity |    6      6  18.2s
+Test Summary:                               | Pass  Total  Time
+CUDA coupled soft-Gaussian wavefront parity |   13     13  5.7s
+Test Summary:                            | Pass  Total  Time
+CUDA zero-width PIC routes remain finite |   29     29  1.3s
+Test Summary:                                            | Pass  Total  Time
+CUDA GaussianPIC singular-reference fallback matches PIC |   53     53  3.2s
+Test Summary:                                               | Pass  Total  Time
+CUDA non-finite coordinates fail fast at solver chokepoints |   28     28  1.6s
+Test Summary:                                                                                 | Pass  Total  Time
+High-energy weak-strong limit: the PIC electron is judged and a failure names its arm (F-114) |    6      6  1.0s
+Test Summary:                               | Pass  Total  Time
+Strong-strong physical parameter validation |    2      2  0.1s
+Test Summary:                             | Pass  Total  Time
+CUDA GaussianPIC honours green_cache=true |    7      7  4.2s
+Test Summary:                                   | Pass  Total   Time
+CUDA GaussianPIC emits PIC phase timing records |    9      9  13.2s
+Test Summary:                                | Pass  Total  Time
+CUDA PIC parity across every execution route |   16     16  2.1s
+Test Summary:                                                          | Pass  Total  Time
+PIC :standard alignment tie is resolved by rule, not by rounding noise |   61     61  7.4s
+Test Summary:           | Pass  Total   Time
+PIC green_type=:lattice |   19     19  31.1s
+Test Summary:                                                     | Pass  Total  Time
+The lattice Green box is sized in physical units, not index units |   14     14  2.4s
+Test Summary:                                                                | Pass  Total  Time
+Source and field grids keep equal extent, which the field derivative assumes |  341    341  0.0s
+Test Summary:                                                          | Pass  Total   Time
+Green-cache expansion preserves the grid alignment its kernels require |   19     19  20.1s
+Test Summary:                                                 | Pass  Total  Time
+grid_extent is rejected, not ignored, where no estimator runs |    7      7  0.0s
+Test Summary:                       | Pass  Total  Time
+Dropped PIC charge reaches a reader |   36     36  7.3s
+Test Summary:                                                        | Pass  Total   Time
+Slice moments choose the solver's working precision on both backends |   30     30  36.1s
+Test Summary:                                                                                     | Pass  Total  Time
+The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29) |    7      7  0.3s
+Test Summary:                                                                | Pass  Total  Time
+PIC-family luminosity returns the beams' type on every backend and precision |   14     14  2.6s
+Test Summary:                                                                                                                                   | Pass  Total   Time
+Float32 beams: CPU and CUDA PIC agree at the declared Float32 class at its two measured points, the size of CUDA's own run-to-run spread (F-27) |   16     16  40.3s
+Test Summary:                                                       | Pass  Total  Time
+Flipping gaussian_when_luminosity moves luminosity and nothing else |   12     12  0.3s
+Test Summary:                                                                                       | Pass  Total  Time
+The device lane folds spell their fma: no lane kernel leaves a multiply-add to the compiler (U37-7) |    4      4  0.6s
+Test Summary:                                                        | Pass  Total  Time
+The spectral rms and Dirichlet box are bit-identical across backends |    3      3  0.6s
+Test Summary:                                      | Pass  Total  Time
+The gpic direct collide! stamps real turns on CUDA |    2      2  0.1s
+Test Summary:                                                                                    | Pass  Total  Time
+The CUDA :node route keeps its Green meshes across turns on both node routes (owner decision 19) |   18     18  3.4s
+Test Summary:                                                                                                   | Pass  Total  Time
+CPU and CUDA :node runs record the same Green-cache history and agree within the CUDA floor (owner decision 19) |   16     16  4.1s
+Test Summary:                                   | Pass  Total  Time
+Slice geometry is bit-identical across backends |   70     70  0.8s
+Test Summary:                                                                                           | Pass  Total  Time
+green_cache_growth = 0 is exact reuse: the uncached result bit for bit across turns (owner decision 19) |   21     21  3.7s
+Test Summary:                                                                                                                            | Pass  Total  Time
+The :node meshes come from the cross-turn Green cache: node keys, bounded by the slicing, fixed after the first turn (owner decision 19) |   13     13  2.1s
+Test Summary:                                                                         | Pass  Total  Time
+A :node cache hit hands the pair loop its entry's own mesh with that mesh's Green FFT |    2      2  0.4s
+Test Summary:                                                | Pass  Total  Time
+The PIC Green kernels decode exactly the device kernel types |    9      9  0.1s
+Test Summary:                                                        | Pass  Total  Time
+green_cache_min_ratio reaches its consumer on every interaction grid |   12     12  1.2s
+Test Summary:                                                                                                        | Pass  Total   Time
+Removed option spellings: every row of the one table refused by name on every route of its owner (owner decision 19) |   93     93  15.2s
+Test Summary:                                                                                                                                                                                                             | Pass  Total   Time
+One numeric type through a collision: every CPU collide! method refuses a typed solver of another type by name, runs an untyped one in the beams' type, and returns the luminosity in it (the owner's rule of 2026-12-07) |  354    354  21.4s
+Test Summary:                                                                                                                                                                                                                              | Pass  Total   Time
+One numeric type through a StrongStrongTask: a typed solver of another type is refused before anything moves, an untyped one runs in the beams' type and the receipts, the report and the artifact say so (the owner's rule of 2026-12-07) |   22     22  17.0s
+Test Summary:                                                                                                                                                                | Pass  Total  Time
+A non-finite luminosity warns once per task and collision by name, tracking continues and the artifact keeps the rows (the owner's rule of 2026-12-07, the Float32 overflow) |   11     11  5.9s
+Test Summary:                                                                                                                                                                   | Pass  Total  Time
+A mixed Float32/Float64 beam pair is refused by name whatever the solver, naming both beams' types and the remedy (the owner's answer 2 of 2026-12-08; plan step 7's lead R2-1) |   52     52  0.8s
+Test Summary:                                                                                                                                                 | Pass  Total   Time
+A StrongStrongTask refuses a mixed Float32/Float64 beam pair before anything moves, on execute! and configuration_report (the owner's answer 2 of 2026-12-08) |   30     30  10.1s
+Test Summary:                                                                                                                                                                        | Pass  Total  Time
+Two lines' untyped soft-Gaussian solvers differing only in a flag are refused naming the flag and both values (plan step 7's review, lead R2-13; the owner's answer 4 of 2026-12-08) |    6      6  2.8s
+Test Summary:                                                                                                                                                                                                                               | Pass  Total   Time
+After resolution, two lines' solvers that differ are refused naming the differing options and both values, never a type source, and the receipt's type_source does not depend on the line order (plan step 8's review, leads R2-3 and R2-4) |   36     36  22.3s
+Test Summary:                                                                                                                                        | Pass  Total   Time
+Every solver records the type of its internal field workspace, the one each route ran in, read back off the run (the owner's answer 3 of 2026-12-08) |   39     39  53.4s
+Test Summary:                                                                                                                            | Pass  Total  Time
+The PIC backend contract records the beam precision it validated, read from the run, and judges it (the owner's answer 4c of 2026-12-07) |    9      9  4.8s
+Test Summary:                                                                                                                                                                                                             | Pass  Total  Time
+One numeric type through a collision on CUDA: every CUDA collide! method refuses a typed solver of another type by name and runs an untyped one in the beams' type, its luminosity in it (the owner's rule of 2026-12-07) |  202    202  5.3s
+Test Summary:                                                                                                                                                         | Pass  Total  Time
+The snapshot writes an untyped solver with numeric_type = derived and reads it back untyped; a typed solver keeps the lattice's type (the owner's rule of 2026-12-07) |   69     69  2.9s
+Test Summary:                                                                                                                                  | Pass  Total   Time
+Two lines whose collision solvers are of different types are refused naming the types, not a missing schema (plan step 7's review, lead R2-10) |   42     42  32.5s
+Test Summary:                                                                                                                                                                                                                                   | Pass  Total   Time
+A strong-strong task with no collision marker writes its run artifact with no luminosity channel, and a collision marker the strong-strong cut cannot see is refused by name before anything is written (plan step 9 (c), the owner's answer 5) |   58     58  26.1s
+Test Summary:                                                                                                                                                                                                                  | Pass  Total  Time
+The hidden-marker refusal reads a line's own state from the one rule the cut uses: a sub-line carrying only a label is a plain line, refused for its placement and dissolved in a BeamLine (plan step 9 (c), review lead R1-4) |    6      6  0.4s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 23.6 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.5 min    26     0     0      406       0        0       0
+  strong_strong.jl            ok         23.6 min   134     0     0    34482       0        0       0
+  testset units expected: 160; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+# exit 0 ; end Sat Dec 12 01:03:30 PM EST 2026

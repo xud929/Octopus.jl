@@ -1,0 +1,111 @@
+# cmd: F6_ARMS=both F6_VARIANT=cand:f6_dw22_m8 F6_N=400 numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F6/probes/f6_rows.jl ; tree df4f7f0 + uncommitted src/ edits ; NUMA node 0 ; start Sat Dec 12 11:35:31 AM EST 2026
+F6 rows: variant cand:f6_dw22_m8, 36 rows, N = 400, arms both, CUDA on, threads 4
+ROW | strong beam chromatic                                                       | t 1 | X cpu 0.041 (px 2.63 ulps) | X cuda 0.047 | G 0.062 | envX lazy | 45.7 s
+ROW | strong beam chromatic                                                       | t 2 | X cpu 0.044 (px 2.82 ulps) | X cuda 0.046 | G 0.094 | envX lazy | 46.4 s
+ROW | strong beam chromatic                                                       | t 3 | X cpu 0.078 (y 4.99 ulps) | X cuda 0.078 | G 0.125 | envX lazy | 46.4 s
+ROW | strong beam chromatic, 3 slices                                             | t 1 | X cpu 0.041 (px 2.65 ulps) | X cuda 0.041 | G 0.047 | envX lazy | 1.1 s
+ROW | strong beam chromatic, 3 slices                                             | t 2 | X cpu 0.084 (x 5.39 ulps) | X cuda 0.067 | G 0.094 | envX lazy | 1.1 s
+ROW | strong beam chromatic, 3 slices                                             | t 3 | X cpu 0.122 (x 7.78 ulps) | X cuda 0.107 | G 0.156 | envX lazy | 1.1 s
+ROW | strong beam elliptic chromatic                                              | t 1 | X cpu 0.041 (py 2.66 ulps) | X cuda 0.047 | G 0.062 | envX lazy | 0.9 s
+ROW | strong beam elliptic chromatic                                              | t 2 | X cpu 0.047 (py 2.99 ulps) | X cuda 0.049 | G 0.047 | envX lazy | 0.9 s
+ROW | strong beam elliptic chromatic                                              | t 3 | X cpu 0.059 (px 3.75 ulps) | X cuda 0.066 | G 0.062 | envX lazy | 0.9 s
+ROW | strong beam exact                                                           | t 1 | X cpu 0.041 (px 2.63 ulps) | X cuda 0.047 | G 0.062 | envX lazy | 12.1 s
+ROW | strong beam exact                                                           | t 2 | X cpu 0.044 (px 2.82 ulps) | X cuda 0.044 | G 0.062 | envX lazy | 12.1 s
+ROW | strong beam exact                                                           | t 3 | X cpu 0.064 (px 4.11 ulps) | X cuda 0.065 | G 0.094 | envX lazy | 12.1 s
+ROW | strong beam elliptic                                                        | t 1 | X cpu 0.042 (py 2.69 ulps) | X cuda 0.038 | G 0.062 | envX lazy | 13.1 s
+ROW | strong beam elliptic                                                        | t 2 | X cpu 0.045 (py 2.85 ulps) | X cuda 0.041 | G 0.047 | envX lazy | 13.1 s
+ROW | strong beam elliptic                                                        | t 3 | X cpu 0.057 (px 3.63 ulps) | X cuda 0.062 | G 0.062 | envX lazy | 13.1 s
+ROW | strong beam elliptic exact                                                  | t 1 | X cpu 0.041 (py 2.66 ulps) | X cuda 0.047 | G 0.062 | envX lazy | 0.5 s
+ROW | strong beam elliptic exact                                                  | t 2 | X cpu 0.047 (py 2.99 ulps) | X cuda 0.049 | G 0.047 | envX lazy | 0.5 s
+ROW | strong beam elliptic exact                                                  | t 3 | X cpu 0.059 (px 3.75 ulps) | X cuda 0.066 | G 0.062 | envX lazy | 0.5 s
+ROW | strong beam round at IP, alpha (F-118)                                      | t 1 | X cpu 0.049 (px 3.14 ulps) | X cuda 0.049 | G 0.031 | envX lazy | 0.8 s
+ROW | strong beam round at IP, alpha (F-118)                                      | t 2 | X cpu 0.045 (px 2.86 ulps) | X cuda 0.057 | G 0.031 | envX lazy | 0.8 s
+ROW | strong beam round at IP, alpha (F-118)                                      | t 3 | X cpu 0.066 (px 4.23 ulps) | X cuda 0.081 | G 0.062 | envX lazy | 0.8 s
+ROW | strong beam round at IP, beta (F-118)                                       | t 1 | X cpu 0.040 (py 2.55 ulps) | X cuda 0.042 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam round at IP, beta (F-118)                                       | t 2 | X cpu 0.041 (py 2.62 ulps) | X cuda 0.046 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam round at IP, beta (F-118)                                       | t 3 | X cpu 0.061 (px 3.89 ulps) | X cuda 0.063 | G 0.062 | envX lazy | 0.7 s
+ROW | strong beam round at IP, x-py (F-118)                                       | t 1 | X cpu 0.057 (px 3.64 ulps) | X cuda 0.057 | G 0.094 | envX lazy | 17.9 s
+ROW | strong beam round at IP, x-py (F-118)                                       | t 2 | X cpu 0.062 (px 3.96 ulps) | X cuda 0.062 | G 0.125 | envX lazy | 17.9 s
+ROW | strong beam round at IP, x-py (F-118)                                       | t 3 | X cpu 0.087 (px 5.59 ulps) | X cuda 0.087 | G 0.156 | envX lazy | 17.9 s
+ROW | strong beam near round, eta 0.002                                           | t 1 | X cpu 0.051 (px 3.29 ulps) | X cuda 0.051 | G 0.031 | envX lazy | 0.9 s
+ROW | strong beam near round, eta 0.002                                           | t 2 | X cpu 0.043 (px 2.75 ulps) | X cuda 0.059 | G 0.031 | envX lazy | 0.9 s
+ROW | strong beam near round, eta 0.002                                           | t 3 | X cpu 0.068 (px 4.37 ulps) | X cuda 0.084 | G 0.062 | envX lazy | 0.9 s
+ROW | strong beam near round at the 0.01 eta edge                                 | t 1 | X cpu 0.056 (px 3.59 ulps) | X cuda 0.046 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam near round at the 0.01 eta edge                                 | t 2 | X cpu 0.053 (px 3.4 ulps) | X cuda 0.052 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam near round at the 0.01 eta edge                                 | t 3 | X cpu 0.081 (px 5.2 ulps) | X cuda 0.081 | G 0.062 | envX lazy | 0.7 s
+ROW | strong beam near round beyond the 0.01 eta edge                             | t 1 | X cpu 0.056 (px 3.59 ulps) | X cuda 0.046 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam near round beyond the 0.01 eta edge                             | t 2 | X cpu 0.053 (px 3.4 ulps) | X cuda 0.052 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam near round beyond the 0.01 eta edge                             | t 3 | X cpu 0.081 (px 5.2 ulps) | X cuda 0.081 | G 0.062 | envX lazy | 0.7 s
+ROW | strong beam near round, eta 0.001                                           | t 1 | X cpu 0.050 (px 3.2 ulps) | X cuda 0.050 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam near round, eta 0.001                                           | t 2 | X cpu 0.052 (px 3.33 ulps) | X cuda 0.050 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam near round, eta 0.001                                           | t 3 | X cpu 0.075 (px 4.8 ulps) | X cuda 0.075 | G 0.062 | envX lazy | 0.7 s
+ROW | strong beam near round, eta 5e-4                                            | t 1 | X cpu 0.044 (px 2.83 ulps) | X cuda 0.034 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam near round, eta 5e-4                                            | t 2 | X cpu 0.048 (px 3.08 ulps) | X cuda 0.037 | G 0.031 | envX lazy | 0.7 s
+ROW | strong beam near round, eta 5e-4                                            | t 3 | X cpu 0.074 (px 4.75 ulps) | X cuda 0.061 | G 0.062 | envX lazy | 0.7 s
+ROW | strong beam near round, eta 3e-4 (the series blend)                         | t 1 | X cpu 0.039 (px 2.49 ulps) | X cuda 0.040 | G 0.031 | envX lazy | 0.6 s
+ROW | strong beam near round, eta 3e-4 (the series blend)                         | t 2 | X cpu 0.050 (px 3.23 ulps) | X cuda 0.036 | G 0.031 | envX lazy | 0.6 s
+ROW | strong beam near round, eta 3e-4 (the series blend)                         | t 3 | X cpu 0.081 (px 5.21 ulps) | X cuda 0.054 | G 0.062 | envX lazy | 0.6 s
+ROW | strong beam near round, eta 0.002, exact drift                              | t 1 | X cpu 0.042 (px 2.7 ulps) | X cuda 0.040 | G 0.031 | envX lazy | 0.8 s
+ROW | strong beam near round, eta 0.002, exact drift                              | t 2 | X cpu 0.047 (px 3.02 ulps) | X cuda 0.041 | G 0.031 | envX lazy | 0.8 s
+ROW | strong beam near round, eta 0.002, exact drift                              | t 3 | X cpu 0.073 (px 4.68 ulps) | X cuda 0.064 | G 0.062 | envX lazy | 0.8 s
+ROW | strong beam near round, eta 0.002, chromatic drift                          | t 1 | X cpu 0.042 (px 2.7 ulps) | X cuda 0.040 | G 0.031 | envX lazy | 0.8 s
+ROW | strong beam near round, eta 0.002, chromatic drift                          | t 2 | X cpu 0.047 (px 3.02 ulps) | X cuda 0.041 | G 0.031 | envX lazy | 0.8 s
+ROW | strong beam near round, eta 0.002, chromatic drift                          | t 3 | X cpu 0.073 (px 4.68 ulps) | X cuda 0.064 | G 0.062 | envX lazy | 0.8 s
+ROW | strong beam round at IP, 3 slices (F-118)                                   | t 1 | X cpu 0.038 (px 2.43 ulps) | X cuda 0.031 | G 0.062 | envX lazy | 2.2 s
+ROW | strong beam round at IP, 3 slices (F-118)                                   | t 2 | X cpu 0.045 (y 2.89 ulps) | X cuda 0.045 | G 0.047 | envX lazy | 2.2 s
+ROW | strong beam round at IP, 3 slices (F-118)                                   | t 3 | X cpu 0.055 (y 3.54 ulps) | X cuda 0.066 | G 0.062 | envX lazy | 2.2 s
+ROW | a round strong beam between drifts (cuda.jl sub-line)                       | t 1 | X cpu 0.038 (px 2.46 ulps) | X cuda 0.030 | G 0.094 | envX lazy | 8.1 s
+ROW | a round strong beam between drifts (cuda.jl sub-line)                       | t 2 | X cpu 0.035 (y 2.22 ulps) | X cuda 0.035 | G 0.062 | envX lazy | 8.1 s
+ROW | a round strong beam between drifts (cuda.jl sub-line)                       | t 3 | X cpu 0.043 (x 2.76 ulps) | X cuda 0.042 | G 0.094 | envX lazy | 8.1 s
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)       | t 1 | X cpu 0.046 (py 2.96 ulps) | X cuda 0.033 | G 0.062 | envX lazy | 10.8 s
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)       | t 2 | X cpu 0.048 (py 3.07 ulps) | X cuda 0.049 | G 0.062 | envX lazy | 10.8 s
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)       | t 3 | X cpu 0.037 (y 2.36 ulps) | X cuda 0.032 | G 0.062 | envX lazy | 10.8 s
+ROW | two strong beams in one misaligned line (cuda.jl attribution)               | t 1 | X cpu 0.054 (py 3.45 ulps) | X cuda 0.046 | G 0.125 | envX lazy | 12.2 s
+ROW | two strong beams in one misaligned line (cuda.jl attribution)               | t 2 | X cpu 0.051 (py 3.29 ulps) | X cuda 0.056 | G 0.094 | envX lazy | 12.2 s
+ROW | two strong beams in one misaligned line (cuda.jl attribution)               | t 3 | X cpu 0.063 (py 4.05 ulps) | X cuda 0.062 | G 0.117 | envX lazy | 12.2 s
+ROW | the backend-consistency script's composed line                              | t 1 | X cpu 0.088 (z 8.48 ulps) | X cuda 0.088 | G 0.219 | envX lazy | 82.0 s
+ROW | the backend-consistency script's composed line                              | t 2 | X cpu 0.129 (px 17.6 ulps) | X cuda 0.130 | G 0.578 | envX lazy | 82.0 s
+ROW | elliptic strong beam at x_offset 1 cm                                       | t 1 | X cpu 2.740 (x 175 ulps) | X cuda 2.740 | G 0.031 | envX lazy | 4.3 s
+ROW | elliptic strong beam at x_offset 1 cm                                       | t 2 | X cpu 2.730 (x 175 ulps) | X cuda 2.730 | G 0.062 | envX lazy | 4.3 s
+ROW | elliptic strong beam at x_offset 1 cm                                       | t 3 | X cpu 2.566 (x 164 ulps) | X cuda 2.566 | G 0.094 | envX lazy | 4.3 s
+ROW | added: strong beam near round, eta 0.005                                    | t 1 | X cpu 0.049 (px 3.11 ulps) | X cuda 0.049 | G 0.031 | envX lazy | 0.9 s
+ROW | added: strong beam near round, eta 0.005                                    | t 2 | X cpu 0.046 (py 2.97 ulps) | X cuda 0.045 | G 0.031 | envX lazy | 0.9 s
+ROW | added: strong beam near round, eta 0.005                                    | t 3 | X cpu 0.070 (px 4.49 ulps) | X cuda 0.070 | G 0.062 | envX lazy | 0.9 s
+ROW | added: strong beam near round, eta 0.02                                     | t 1 | X cpu 0.051 (px 3.28 ulps) | X cuda 0.044 | G 0.031 | envX lazy | 0.5 s
+ROW | added: strong beam near round, eta 0.02                                     | t 2 | X cpu 0.058 (px 3.71 ulps) | X cuda 0.050 | G 0.031 | envX lazy | 0.5 s
+ROW | added: strong beam near round, eta 0.02                                     | t 3 | X cpu 0.090 (px 5.79 ulps) | X cuda 0.078 | G 0.062 | envX lazy | 0.5 s
+ROW | added: strong beam near round, eta 0.05                                     | t 1 | X cpu 0.147 (py 9.42 ulps) | X cuda 0.134 | G 0.231 | envX lazy | 0.4 s
+ROW | added: strong beam near round, eta 0.05                                     | t 2 | X cpu 0.147 (py 9.39 ulps) | X cuda 0.134 | G 0.231 | envX lazy | 0.4 s
+ROW | added: strong beam near round, eta 0.05                                     | t 3 | X cpu 0.220 (py 14.1 ulps) | X cuda 0.201 | G 0.348 | envX lazy | 0.4 s
+ROW | added: strong beam near round, eta 0.1                                      | t 1 | X cpu 0.097 (py 6.22 ulps) | X cuda 0.096 | G 0.184 | envX lazy | 0.3 s
+ROW | added: strong beam near round, eta 0.1                                      | t 2 | X cpu 0.098 (py 6.28 ulps) | X cuda 0.096 | G 0.183 | envX lazy | 0.3 s
+ROW | added: strong beam near round, eta 0.1                                      | t 3 | X cpu 0.148 (py 9.45 ulps) | X cuda 0.146 | G 0.275 | envX lazy | 0.3 s
+ROW | added: strong beam near round, eta 0.2                                      | t 1 | X cpu 0.070 (py 4.5 ulps) | X cuda 0.077 | G 0.119 | envX lazy | 0.3 s
+ROW | added: strong beam near round, eta 0.2                                      | t 2 | X cpu 0.143 (py 9.16 ulps) | X cuda 0.147 | G 0.239 | envX lazy | 0.3 s
+ROW | added: strong beam near round, eta 0.2                                      | t 3 | X cpu 0.109 (py 6.96 ulps) | X cuda 0.109 | G 0.180 | envX lazy | 0.3 s
+ROW | added: strong beam elliptic 60 x 20 um (eta 0.8)                            | t 1 | X cpu 0.030 (py 1.9 ulps) | X cuda 0.030 | G 0.062 | envX lazy | 0.4 s
+ROW | added: strong beam elliptic 60 x 20 um (eta 0.8)                            | t 2 | X cpu 0.037 (px 2.37 ulps) | X cuda 0.033 | G 0.062 | envX lazy | 0.4 s
+ROW | added: strong beam elliptic 60 x 20 um (eta 0.8)                            | t 3 | X cpu 0.053 (px 3.42 ulps) | X cuda 0.053 | G 0.094 | envX lazy | 0.4 s
+ROW | added: strong beam flat 200 x 3 um                                          | t 1 | X cpu 0.039 (px 2.49 ulps) | X cuda 0.039 | G 0.031 | envX lazy | 0.5 s
+ROW | added: strong beam flat 200 x 3 um                                          | t 2 | X cpu 0.039 (px 2.49 ulps) | X cuda 0.039 | G 0.031 | envX lazy | 0.5 s
+ROW | added: strong beam flat 200 x 3 um                                          | t 3 | X cpu 0.058 (px 3.73 ulps) | X cuda 0.058 | G 0.062 | envX lazy | 0.5 s
+ROW | F6 extra: strong beam near round, eta 0.03                                  | t 1 | X cpu 0.098 (py 6.27 ulps) | X cuda 0.095 | G 0.153 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.03                                  | t 2 | X cpu 0.098 (py 6.29 ulps) | X cuda 0.095 | G 0.153 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.03                                  | t 3 | X cpu 0.147 (py 9.42 ulps) | X cuda 0.142 | G 0.229 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.04                                  | t 1 | X cpu 0.174 (py 11.2 ulps) | X cuda 0.159 | G 0.279 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.04                                  | t 2 | X cpu 0.174 (py 11.1 ulps) | X cuda 0.160 | G 0.279 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.04                                  | t 3 | X cpu 0.261 (py 16.7 ulps) | X cuda 0.239 | G 0.418 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.06                                  | t 1 | X cpu 0.139 (py 8.89 ulps) | X cuda 0.116 | G 0.246 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.06                                  | t 2 | X cpu 0.137 (py 8.77 ulps) | X cuda 0.114 | G 0.245 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.06                                  | t 3 | X cpu 0.208 (py 13.3 ulps) | X cuda 0.174 | G 0.367 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.07                                  | t 1 | X cpu 0.123 (py 7.87 ulps) | X cuda 0.132 | G 0.203 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.07                                  | t 2 | X cpu 0.123 (py 7.87 ulps) | X cuda 0.132 | G 0.203 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.07                                  | t 3 | X cpu 0.184 (py 11.8 ulps) | X cuda 0.198 | G 0.305 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.08                                  | t 1 | X cpu 0.113 (py 7.21 ulps) | X cuda 0.124 | G 0.196 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.08                                  | t 2 | X cpu 0.112 (py 7.15 ulps) | X cuda 0.123 | G 0.196 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.08                                  | t 3 | X cpu 0.167 (py 10.7 ulps) | X cuda 0.187 | G 0.293 | envX lazy | 0.4 s
+ROW | F6 extra: strong beam near round, eta 0.15                                  | t 1 | X cpu 0.086 (py 5.49 ulps) | X cuda 0.091 | G 0.146 | envX lazy | 0.3 s
+ROW | F6 extra: strong beam near round, eta 0.15                                  | t 2 | X cpu 0.148 (py 9.46 ulps) | X cuda 0.180 | G 0.293 | envX lazy | 0.3 s
+ROW | F6 extra: strong beam near round, eta 0.15                                  | t 3 | X cpu 0.111 (py 7.1 ulps) | X cuda 0.134 | G 0.220 | envX lazy | 0.3 s
+F6 WORST | variant cand:f6_dw22_m8 | N 400 | X 2.740 (elliptic strong beam at x_offset 1 cm t1) | G 0.578 (the backend-consistency script's composed line t2) | rows with violations 0
+# exit 0 ; end Sat Dec 12 11:41:44 AM EST 2026

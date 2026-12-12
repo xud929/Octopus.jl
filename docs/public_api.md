@@ -1962,7 +1962,13 @@ CUDA kernels, `faddeeva_w_upper_reim` (with the reflection
 `w(z) = 2 exp(-z^2) - w(-z)` below the real axis, `faddeeva_w_approx_reim`):
 Weideman's rational form at N = 40 inside Johnson's continued fraction, within
 7 eps of the exact w in Float64 on the grids its docstring names; a `Float32`
-argument is evaluated in Float64 and rounded (within 0.5 eps of Float32). Before, `faddeeva_w` of a float was SpecialFunctions' `erfcx(-im*z)`
+argument takes its own algorithm in Float32 arithmetic with no Float64 operation
+(since 2026-12-12: Weideman's form at N = 22 and the asymptotic series, in
+double-word Float32 where the rounding is made; within 0.5 eps of Float32 above
+the real axis, as the Float64 evaluation rounded that it replaced, at the cost of
+a Float32 kernel rather than an FP64 one on the GPU; below the real axis, outside
+the strong beam's domain, the reflection in Float32 reads up to 36 eps where the
+Float64 evaluation read 0.49). Before, `faddeeva_w` of a float was SpecialFunctions' `erfcx(-im*z)`
 (within 146 eps) and `faddeeva_w_upper_reim`, `faddeeva_w_approx_reim` and
 `faddeeva_w_approx` the N = 32 Weideman form (within 1393 eps); the names, the
 argument and return types are unchanged. A `Complex{BigFloat}` argument takes

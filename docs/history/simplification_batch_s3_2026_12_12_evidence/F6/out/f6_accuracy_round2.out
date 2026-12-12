@@ -1,0 +1,114 @@
+# cmd: F6_CANDS=src,f6_dw22,f6_dw22_m8,f6_dw22_m6,f6_dw22_m4,f6_dw22_m8_zplain,f6_dw22_m8_fplain,f6_dw20_m8 F6_COST=1 numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=1 docs/history/simplification_batch_s3_2026_12_12_evidence/F6/probes/f6_accuracy.jl ; tree df4f7f0 ; NUMA node 0 ; start Sat Dec 12 11:22:36 AM EST 2026
+candidates: src, f6_dw22, f6_dw22_m8, f6_dw22_m6, f6_dw22_m4, f6_dw22_m8_zplain, f6_dw22_m8_fplain, f6_dw20_m8
+  f6_dw20: N 20, L 3.9486332, R 6.0, K 8, kind dw, compensated steps 20
+  f6_dw20_m8: N 20, L 3.9486332, R 6.0, K 8, kind dw, compensated steps 8
+  f6_dw22: N 22, L 3.9441538, R 6.0, K 8, kind dw, compensated steps 22
+  f6_dw22_m12: N 22, L 3.9441538, R 6.0, K 8, kind dw, compensated steps 12
+  f6_dw22_m16: N 22, L 3.9441538, R 6.0, K 8, kind dw, compensated steps 16
+  f6_dw22_m4: N 22, L 3.9441538, R 6.0, K 8, kind dw, compensated steps 4
+  f6_dw22_m6: N 22, L 3.9441538, R 6.0, K 8, kind dw, compensated steps 6
+  f6_dw22_m8: N 22, L 3.9441538, R 6.0, K 8, kind dw, compensated steps 8
+  f6_dw22_m8_fplain: N 22, L 3.9441538, R 6.0, K 8, kind dw, compensated steps 8
+  f6_dw22_m8_zplain: N 22, L 3.9441538, R 6.0, K 8, kind dw, compensated steps 8
+  f6_dw24: N 24, L 4.325511, R 6.0, K 8, kind dw, compensated steps 24
+  f6_plain22: N 22, L 3.9441538, R 6.0, K 8, kind plain, compensated steps 22
+== grid 2508: 2508 points (reference 2.1 s)
+grid 2508                            src            max   0.4806 eps at (8.75, 1.16923) | median 0.187 | 99% 0.418 | 99.9% 0.461 | above 1 eps 0
+grid 2508                            f6_dw22        max   0.4806 eps at (8.75, 1.16923) | median 0.187 | 99% 0.418 | 99.9% 0.461 | above 1 eps 0
+grid 2508                            f6_dw22_m8     max   0.4806 eps at (8.75, 1.16923) | median 0.187 | 99% 0.418 | 99.9% 0.461 | above 1 eps 0
+grid 2508                            f6_dw22_m6     max   0.4806 eps at (8.75, 1.16923) | median 0.187 | 99% 0.418 | 99.9% 0.461 | above 1 eps 0
+grid 2508                            f6_dw22_m4     max   0.4806 eps at (8.75, 1.16923) | median 0.187 | 99% 0.418 | 99.9% 0.461 | above 1 eps 0
+grid 2508                            f6_dw22_m8_zplain max   0.6111 eps at (0.75, 0.1) | median 0.189 | 99% 0.422 | 99.9% 0.517 | above 1 eps 0
+grid 2508                            f6_dw22_m8_fplain max    1.373 eps at (1.5, 2.95128) | median 0.203 | 99% 0.913 | 99.9% 1.1 | above 1 eps 15
+grid 2508                            f6_dw20_m8     max   0.4806 eps at (8.75, 1.16923) | median 0.187 | 99% 0.418 | 99.9% 0.461 | above 1 eps 0
+== ring 248: 248 points (reference 0.6 s)
+ring 248                             src            max   0.4219 eps at (6.50779, 14.6167) | median 0.194 | 99% 0.392 | 99.9% 0.422 | above 1 eps 0
+ring 248                             f6_dw22        max   0.4219 eps at (6.50779, 14.6167) | median 0.195 | 99% 0.392 | 99.9% 0.422 | above 1 eps 0
+ring 248                             f6_dw22_m8     max   0.4219 eps at (6.50779, 14.6167) | median 0.195 | 99% 0.392 | 99.9% 0.422 | above 1 eps 0
+ring 248                             f6_dw22_m6     max   0.4219 eps at (6.50779, 14.6167) | median 0.195 | 99% 0.392 | 99.9% 0.422 | above 1 eps 0
+ring 248                             f6_dw22_m4     max   0.4219 eps at (6.50779, 14.6167) | median 0.195 | 99% 0.392 | 99.9% 0.422 | above 1 eps 0
+ring 248                             f6_dw22_m8_zplain max   0.4219 eps at (6.50779, 14.6167) | median 0.195 | 99% 0.392 | 99.9% 0.422 | above 1 eps 0
+ring 248                             f6_dw22_m8_fplain max   0.7419 eps at (5.96713, 0.627171) | median 0.196 | 99% 0.444 | 99.9% 0.742 | above 1 eps 0
+ring 248                             f6_dw20_m8     max   0.4219 eps at (6.50779, 14.6167) | median 0.195 | 99% 0.392 | 99.9% 0.422 | above 1 eps 0
+== dense near-axis: 33011 points (reference 15.3 s)
+dense near-axis                      src            max   0.4964 eps at (17.97, 0.01) | median 0.176 | 99% 0.432 | 99.9% 0.471 | above 1 eps 0
+dense near-axis                      f6_dw22        max   0.4964 eps at (17.97, 0.01) | median 0.176 | 99% 0.432 | 99.9% 0.471 | above 1 eps 0
+dense near-axis                      f6_dw22_m8     max   0.4964 eps at (17.97, 0.01) | median 0.176 | 99% 0.432 | 99.9% 0.471 | above 1 eps 0
+dense near-axis                      f6_dw22_m6     max   0.4964 eps at (17.97, 0.01) | median 0.176 | 99% 0.432 | 99.9% 0.471 | above 1 eps 0
+dense near-axis                      f6_dw22_m4     max   0.5599 eps at (4.53, 1e-08) | median 0.176 | 99% 0.435 | 99.9% 0.478 | above 1 eps 0
+dense near-axis                      f6_dw22_m8_zplain max   0.7502 eps at (1.33, 1e-12) | median 0.18 | 99% 0.457 | 99.9% 0.616 | above 1 eps 0
+dense near-axis                      f6_dw22_m8_fplain max    1.664 eps at (2.03, 0.5) | median 0.2 | 99% 0.974 | 99.9% 1.35 | above 1 eps 279
+dense near-axis                      f6_dw20_m8     max   0.5058 eps at (4.27, 0.0001) | median 0.176 | 99% 0.435 | 99.9% 0.477 | above 1 eps 0
+== random [0,30]x[0,8]: 4000 points (reference 2.1 s)
+random [0,30]x[0,8]                  src            max   0.4851 eps at (0.22217, 4.30173) | median 0.178 | 99% 0.413 | 99.9% 0.468 | above 1 eps 0
+random [0,30]x[0,8]                  f6_dw22        max   0.4851 eps at (0.22217, 4.30173) | median 0.178 | 99% 0.413 | 99.9% 0.468 | above 1 eps 0
+random [0,30]x[0,8]                  f6_dw22_m8     max   0.4851 eps at (0.22217, 4.30173) | median 0.178 | 99% 0.413 | 99.9% 0.468 | above 1 eps 0
+random [0,30]x[0,8]                  f6_dw22_m6     max   0.4851 eps at (0.22217, 4.30173) | median 0.178 | 99% 0.413 | 99.9% 0.468 | above 1 eps 0
+random [0,30]x[0,8]                  f6_dw22_m4     max   0.4955 eps at (4.48916, 0.0618649) | median 0.178 | 99% 0.416 | 99.9% 0.471 | above 1 eps 0
+random [0,30]x[0,8]                  f6_dw22_m8_zplain max   0.6976 eps at (1.2181, 0.0458332) | median 0.179 | 99% 0.421 | 99.9% 0.478 | above 1 eps 0
+random [0,30]x[0,8]                  f6_dw22_m8_fplain max    1.618 eps at (3.62635, 1.53456) | median 0.191 | 99% 0.922 | 99.9% 1.23 | above 1 eps 23
+random [0,30]x[0,8]                  f6_dw20_m8     max   0.4851 eps at (0.22217, 4.30173) | median 0.178 | 99% 0.413 | 99.9% 0.468 | above 1 eps 0
+== CF edges: 17615 points (reference 14.9 s)
+CF edges                             src            max   0.4924 eps at (8.935, 1) | median 0.181 | 99% 0.443 | 99.9% 0.478 | above 1 eps 0
+CF edges                             f6_dw22        max    0.494 eps at (8.885, 0.3) | median 0.181 | 99% 0.443 | 99.9% 0.478 | above 1 eps 0
+CF edges                             f6_dw22_m8     max    0.494 eps at (8.885, 0.3) | median 0.181 | 99% 0.443 | 99.9% 0.478 | above 1 eps 0
+CF edges                             f6_dw22_m6     max    0.494 eps at (8.885, 0.3) | median 0.181 | 99% 0.443 | 99.9% 0.478 | above 1 eps 0
+CF edges                             f6_dw22_m4     max    0.494 eps at (8.885, 0.3) | median 0.181 | 99% 0.443 | 99.9% 0.478 | above 1 eps 0
+CF edges                             f6_dw22_m8_zplain max    0.494 eps at (8.885, 0.3) | median 0.181 | 99% 0.443 | 99.9% 0.478 | above 1 eps 0
+CF edges                             f6_dw22_m8_fplain max    0.494 eps at (8.885, 0.3) | median 0.181 | 99% 0.443 | 99.9% 0.478 | above 1 eps 0
+CF edges                             f6_dw20_m8     max    0.494 eps at (8.885, 0.3) | median 0.181 | 99% 0.443 | 99.9% 0.478 | above 1 eps 0
+== coarse [0,60]x[0,20]: 120801 points (reference 31.7 s)
+coarse [0,60]x[0,20]                 src            max    0.496 eps at (35.8, 2.6) | median 0.182 | 99% 0.416 | 99.9% 0.465 | above 1 eps 0
+coarse [0,60]x[0,20]                 f6_dw22        max    0.496 eps at (35.8, 2.6) | median 0.182 | 99% 0.416 | 99.9% 0.465 | above 1 eps 0
+coarse [0,60]x[0,20]                 f6_dw22_m8     max    0.496 eps at (35.8, 2.6) | median 0.182 | 99% 0.416 | 99.9% 0.465 | above 1 eps 0
+coarse [0,60]x[0,20]                 f6_dw22_m6     max    0.496 eps at (35.8, 2.6) | median 0.182 | 99% 0.416 | 99.9% 0.465 | above 1 eps 0
+coarse [0,60]x[0,20]                 f6_dw22_m4     max    0.496 eps at (35.8, 2.6) | median 0.182 | 99% 0.416 | 99.9% 0.465 | above 1 eps 0
+coarse [0,60]x[0,20]                 f6_dw22_m8_zplain max   0.6881 eps at (1.1, 0) | median 0.182 | 99% 0.416 | 99.9% 0.468 | above 1 eps 0
+coarse [0,60]x[0,20]                 f6_dw22_m8_fplain max    1.931 eps at (1.5, 3.5) | median 0.184 | 99% 0.478 | 99.9% 0.992 | above 1 eps 117
+coarse [0,60]x[0,20]                 f6_dw20_m8     max   0.5023 eps at (4.2, 0) | median 0.182 | 99% 0.416 | 99.9% 0.465 | above 1 eps 0
+== far |z| 40..1e38: 682 points (reference 0.0 s)
+far |z| 40..1e38                     src            max    1.285 eps at (9.94522e+37, 1.04528e+37) | median 0.194 | 99% 1.11 | 99.9% 1.28 | above 1 eps 12
+far |z| 40..1e38                     f6_dw22        max    1.988 eps at (7.07107e+37, 7.07107e+37) | median 0.199 | 99% 1.13 | 99.9% 1.93 | above 1 eps 13
+far |z| 40..1e38                     f6_dw22_m8     max    1.988 eps at (7.07107e+37, 7.07107e+37) | median 0.199 | 99% 1.13 | 99.9% 1.93 | above 1 eps 13
+far |z| 40..1e38                     f6_dw22_m6     max    1.988 eps at (7.07107e+37, 7.07107e+37) | median 0.199 | 99% 1.13 | 99.9% 1.93 | above 1 eps 13
+far |z| 40..1e38                     f6_dw22_m4     max    1.988 eps at (7.07107e+37, 7.07107e+37) | median 0.199 | 99% 1.13 | 99.9% 1.93 | above 1 eps 13
+far |z| 40..1e38                     f6_dw22_m8_zplain max    1.988 eps at (7.07107e+37, 7.07107e+37) | median 0.199 | 99% 1.13 | 99.9% 1.93 | above 1 eps 13
+far |z| 40..1e38                     f6_dw22_m8_fplain max    1.988 eps at (7.07107e+37, 7.07107e+37) | median 0.199 | 99% 1.13 | 99.9% 1.93 | above 1 eps 13
+far |z| 40..1e38                     f6_dw20_m8     max    1.988 eps at (7.07107e+37, 7.07107e+37) | median 0.199 | 99% 1.13 | 99.9% 1.93 | above 1 eps 13
+== near-round arguments eta 0.02..0.8: 126333 points (reference 82.6 s)
+near-round arguments eta 0.02..0.8   src            max   0.4954 eps at (4.57807, 0.367423) | median 0.186 | 99% 0.418 | 99.9% 0.463 | above 1 eps 0
+near-round arguments eta 0.02..0.8   f6_dw22        max   0.4989 eps at (8.98317, 0.481894) | median 0.186 | 99% 0.418 | 99.9% 0.464 | above 1 eps 0
+near-round arguments eta 0.02..0.8   f6_dw22_m8     max   0.4989 eps at (8.98317, 0.481894) | median 0.186 | 99% 0.418 | 99.9% 0.464 | above 1 eps 0
+near-round arguments eta 0.02..0.8   f6_dw22_m6     max   0.4989 eps at (8.98317, 0.481894) | median 0.186 | 99% 0.418 | 99.9% 0.464 | above 1 eps 0
+near-round arguments eta 0.02..0.8   f6_dw22_m4     max   0.5349 eps at (4.5229, 0) | median 0.187 | 99% 0.419 | 99.9% 0.466 | above 1 eps 0
+near-round arguments eta 0.02..0.8   f6_dw22_m8_zplain max   0.7165 eps at (1.35, 0.05) | median 0.19 | 99% 0.439 | 99.9% 0.542 | above 1 eps 0
+near-round arguments eta 0.02..0.8   f6_dw22_m8_fplain max    1.958 eps at (0.663325, 3.6) | median 0.23 | 99% 1.09 | 99.9% 1.44 | above 1 eps 2079
+near-round arguments eta 0.02..0.8   f6_dw20_m8     max   0.5036 eps at (4.57967, 0.0763763) | median 0.186 | 99% 0.418 | 99.9% 0.464 | above 1 eps 0
+== |z| = 6 edge: 637 points (reference 0.6 s)
+|z| = 6 edge                         src            max   0.4461 eps at (4.52901, 3.93701) | median 0.196 | 99% 0.38 | 99.9% 0.415 | above 1 eps 0
+|z| = 6 edge                         f6_dw22        max   0.4461 eps at (4.52901, 3.93701) | median 0.196 | 99% 0.38 | 99.9% 0.415 | above 1 eps 0
+|z| = 6 edge                         f6_dw22_m8     max   0.4461 eps at (4.52901, 3.93701) | median 0.196 | 99% 0.38 | 99.9% 0.415 | above 1 eps 0
+|z| = 6 edge                         f6_dw22_m6     max   0.4461 eps at (4.52901, 3.93701) | median 0.196 | 99% 0.38 | 99.9% 0.415 | above 1 eps 0
+|z| = 6 edge                         f6_dw22_m4     max   0.4461 eps at (4.52901, 3.93701) | median 0.196 | 99% 0.38 | 99.9% 0.415 | above 1 eps 0
+|z| = 6 edge                         f6_dw22_m8_zplain max   0.4537 eps at (4.161, 4.30885) | median 0.196 | 99% 0.38 | 99.9% 0.446 | above 1 eps 0
+|z| = 6 edge                         f6_dw22_m8_fplain max    1.292 eps at (5.96614, 0.627066) | median 0.26 | 99% 1.08 | 99.9% 1.18 | above 1 eps 11
+|z| = 6 edge                         f6_dw20_m8     max   0.4461 eps at (4.52901, 3.93701) | median 0.196 | 99% 0.38 | 99.9% 0.415 | above 1 eps 0
+== overall max per candidate
+OVERALL src            max 1.285 eps (far |z| 40..1e38 at (9.94522e+37, 1.04528e+37))
+OVERALL f6_dw22        max 1.988 eps (far |z| 40..1e38 at (7.07107e+37, 7.07107e+37))
+OVERALL f6_dw22_m8     max 1.988 eps (far |z| 40..1e38 at (7.07107e+37, 7.07107e+37))
+OVERALL f6_dw22_m6     max 1.988 eps (far |z| 40..1e38 at (7.07107e+37, 7.07107e+37))
+OVERALL f6_dw22_m4     max 1.988 eps (far |z| 40..1e38 at (7.07107e+37, 7.07107e+37))
+OVERALL f6_dw22_m8_zplain max 1.988 eps (far |z| 40..1e38 at (7.07107e+37, 7.07107e+37))
+OVERALL f6_dw22_m8_fplain max 1.988 eps (far |z| 40..1e38 at (7.07107e+37, 7.07107e+37))
+OVERALL f6_dw20_m8     max 1.988 eps (far |z| 40..1e38 at (7.07107e+37, 7.07107e+37))
+== host cost per call (ns, median of 9 sweeps over 4000 points; one thread)
+COST src            | interior [0,6]^2 81.0 ns/call | outer [6,26]x[7,17] 33.8 ns/call
+COST f6_dw22        | interior [0,6]^2 149.5 ns/call | outer [6,26]x[7,17] 29.1 ns/call
+COST f6_dw22_m8     | interior [0,6]^2 117.9 ns/call | outer [6,26]x[7,17] 25.4 ns/call
+COST f6_dw22_m6     | interior [0,6]^2 120.2 ns/call | outer [6,26]x[7,17] 26.2 ns/call
+COST f6_dw22_m4     | interior [0,6]^2 130.9 ns/call | outer [6,26]x[7,17] 30.2 ns/call
+COST f6_dw22_m8_zplain | interior [0,6]^2 124.1 ns/call | outer [6,26]x[7,17] 28.1 ns/call
+COST f6_dw22_m8_fplain | interior [0,6]^2 105.8 ns/call | outer [6,26]x[7,17] 25.8 ns/call
+COST f6_dw20_m8     | interior [0,6]^2 110.9 ns/call | outer [6,26]x[7,17] 25.3 ns/call
+# exit 0 ; end Sat Dec 12 11:25:39 AM EST 2026

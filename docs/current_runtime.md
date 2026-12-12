@@ -356,7 +356,9 @@ transcendental arguments; the strong beam's Faddeeva function is one algorithm
 on both backends since 2026-12-11 (`faddeeva_w_upper_reim`, the N = 40 Weideman
 form inside Johnson's continued fraction, within 7 eps of the exact w in
 Float64; until then the host's `erfcx` against the device's N = 32 Weideman form,
-a declared algorithm class). A pin that compares the two backends judges G on its
+a declared algorithm class; Float32 since 2026-12-12 its own double-word Float32
+algorithm, every product that feeds an add an `fma`, bitwise on both backends).
+A pin that compares the two backends judges G on its
 runs instead of claiming "bit for bit" by observation, except where the bitwise
 result is a designed spelling (one `fma`, `_mul_rn`) or a counter-RNG identity.
 Until 2026-12-12 each runtime type declared a per-kind class at a measurement

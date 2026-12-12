@@ -1,0 +1,91 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=strong_beam_scales"], julia_args=["--threads=4"])' ; tree df4f7f0 + uncommitted src/ test/ edits ; NUMA node 0 ; start Sat Dec 12 01:16:01 PM EST 2026
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  4.8s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.4s
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m46.7s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.3s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.7s
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.4s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  35.3s
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   27     27  4.9s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                                                                                                       | Pass  Total  Time
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+Test Summary:                                                                                 | Pass  Total  Time
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+Test Summary:                                                                       | Pass  Total  Time
+The element registry's save and restore cover every container a registration writes |   10     10  6.3s
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.4s
+Test Summary:                                                                                       | Pass  Total  Time
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  3.0s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |   12     12  3.3s
+Test Summary:                                                                                                 | Pass  Total   Time
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.5s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.3s
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.6s
+Test Summary:                                                                                                                                 | Pass  Total  Time
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.5s
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    9      9  1.8s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.2s
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  24.8s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  13.5s
+Test Summary:                                                                                                | Pass  Total  Time
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+Test Summary:                                                                              | Pass  Total  Time
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.1s
+Test Summary:                                                                                               | Pass  Total   Time
+A flat weak beam without npart derives the strong beam's scales with its macroparticle count and warns once |    3      3  24.4s
+Test Summary:                                                                                                                    | Pass  Total   Time
+The strong beam's physics form stores the bunch on the element and no scale on its kernel; the explicit form is stored as before |   14     14  10.6s
+Test Summary:                                                                                                 | Pass  Total   Time
+A strong beam in the physics form compiles to the explicit numbers bit for bit and tracks the same luminosity |    6      6  38.8s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+The derived scale is keyed on the tracked beam: another population recompiles and rescales, the same beam does not, a scale-independent line ignores the beam |    4      4  0.2s
+Test Summary:                                                                                                 | Pass  Total  Time
+The :strong_beam_scale receipt records the resolved scales, the form and the beam's factors on every execute! |    8      8  7.4s
+Test Summary:                                                                              | Pass  Total  Time
+with_overrides reaches npart and charge on the physics form, and the derived scales follow |    3      3  1.9s
+Test Summary:                                                                                                                                  | Pass  Total  Time
+The strong beam's scale is refused by name: two forms, half a form, no form, no beam in scope, a zero factor, a beam without npart, two levels |   13     13  1.2s
+Test Summary:                                                                              | Pass  Total  Time
+A sharded beam keeps the whole beam's macroparticle count for the derived luminosity scale |    4      4  0.2s
+Test Summary:                                                                               | Pass  Total  Time
+The weak-strong examples and the machine snapshot spell the strong beam in its physics form |    8      8  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.1s
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 5.0 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.0 min    26     0     0      406       0        0       0
+  strong_beam_scales.jl       ok          1.7 min     9     0     0       63       0        0       0
+  testset units expected: 35; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+# exit 0 ; end Sat Dec 12 01:21:40 PM EST 2026

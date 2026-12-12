@@ -1183,3 +1183,18 @@ CPU/CUDA natural-scale difference fell from $1.05\times10^{-5}$ to
 $2.79\times10^{-6}$ in Float32 and from $1.85\times10^{-11}$ to
 $1.15\times10^{-12}$ in Float64
 (`docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/`).
+
+Remeasured 2026-12-12, when the Float32 Faddeeva evaluation changed again (the
+batch's third session, unit F6: Float32 evaluates its own $w(z)$ in Float32
+arithmetic, Weideman's $N=22$ form and the asymptotic series in double-word
+Float32, at most 0.50 eps of Float32 from the 256-bit $w$, as the Float64
+evaluation rounded): every Float32 number of the harness read the same to the
+last printed digit (the observed outer conditioning factor 2.945, the force
+relative error $5.48\times10^{-6}$, the CPU/CUDA natural-scale difference
+$2.79\times10^{-6}$), and the Float64 path is untouched
+(`docs/history/simplification_batch_s3_2026_12_12_evidence/F6/out/near_round_gaussian_transition.out`).
+The amplification this section's switch is sized against is the Faddeeva
+difference's: evaluated in plain Float32 (3.4 to 4.7 eps), $w$'s own rounding
+alone read 0.84 to 1.22 times the exact bound at $\eta$ 0.03 to 0.15 over 3
+turns on 2000 particles, everything else in the Float32 kick at most 0.29 (the
+arguments' rounding 0.05 to 0.09 of it; `F6/out/step1/`).

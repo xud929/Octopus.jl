@@ -1,0 +1,13 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 test/run_extracted_testsets.jl The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) ; tree df4f7f0 + uncommitted src/ edits ; NUMA node 0 ; start Sat Dec 12 12:16:36 PM EST 2026
+Precompiling packages...
+   8483.5 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                             | Pass  Total   Time
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) |   11     11  22.2s
+=== extracted: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) (elements_tracking.jl) ===
+Test Summary:                                                                                                              | Pass  Total  Time
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  197    197  4.8s
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 ; end Sat Dec 12 12:17:23 PM EST 2026

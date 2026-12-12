@@ -1,0 +1,22 @@
+# cmd: F6_VARIANT=cand:f6_dw22 F6_CAND=f6_dw22 numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F6/probes/f6_device.jl ; tree df4f7f0 ; NUMA node 0 ; start Sat Dec 12 11:18:54 AM EST 2026
+nvidia-smi compute apps: 2804035, julia, 252 MiB; 2806108, julia, 264 MiB; 2815668, julia, 246 MiB
+STANDALONE f6_dw22: 39 registers, 0 B local; 236683 points: 28 differ bitwise from the host, max 1 ulps of |w|; PTX lines with a Float64 operation: 0; fma.rn.f32 295, mul.f32 200
+   differs at (12.62f0, 0.01f0): device (3.576369f-5, 0.044847656f0) host (3.5763685f-5, 0.044847656f0)
+   differs at (20.65f0, 0.01f0): device (1.3277579f-5, 0.027353672f0) host (1.3277578f-5, 0.027353672f0)
+   differs at (11.86f0, 1.0f0): device (0.0040252297f0, 0.047398638f0) host (0.00402523f0, 0.047398638f0)
+   differs at (2.9137058f0, 5.2564645f0): device (0.08199618f0, 0.04424595f0) host (0.08199619f0, 0.04424595f0)
+   differs at (3.1427853f0, 11.341066f0): device (0.046080884f0, 0.012678971f0) host (0.046080884f0, 0.01267897f0)
+   differs at (2.2346506f0, 7.5343857f0): device (0.06845242f0, 0.019984912f0) host (0.06845242f0, 0.019984914f0)
+   differs at (5.7744074f0, 1.8151733f0): device (0.029013691f0, 0.08969593f0) host (0.029013693f0, 0.08969593f0)
+   differs at (6.550826f0, 0.88512427f0): device (0.011833752f0, 0.08550665f0) host (0.011833751f0, 0.08550665f0)
+   differs at (3.0769353f0, 9.206915f0): device (0.054947298f0, 0.018172652f0) host (0.054947298f0, 0.018172653f0)
+   differs at (1.9633639f0, 9.075464f0): device (0.059107188f0, 0.012642648f0) host (0.059107188f0, 0.012642647f0)
+KERNEL Float32 thin elliptic, one slice           tracked on CUDA; CPU-CUDA max 2 ulps of the scale (py)
+KERNEL Float32 sliced elliptic, 5 slices          tracked on CUDA; CPU-CUDA max 2 ulps of the scale (px)
+KERNEL Float32 misaligned elliptic                tracked on CUDA; CPU-CUDA max 2 ulps of the scale (px)
+KERNEL Float32 chromatic elliptic                 tracked on CUDA; CPU-CUDA max 2 ulps of the scale (py)
+KERNEL Float32 near round eta 0.05                tracked on CUDA; CPU-CUDA max 8.31 ulps of the scale (py)
+KERNEL Float32 cuda.jl two beams line             tracked on CUDA; CPU-CUDA max 4 ulps of the scale (py)
+KERNEL Float32 cuda.jl elliptic between drifts    tracked on CUDA; CPU-CUDA max 2 ulps of the scale (x)
+KERNEL Float32 composed line                      tracked on CUDA; CPU-CUDA max 15 ulps of the scale (px)
+# exit 0 ; end Sat Dec 12 11:21:54 AM EST 2026

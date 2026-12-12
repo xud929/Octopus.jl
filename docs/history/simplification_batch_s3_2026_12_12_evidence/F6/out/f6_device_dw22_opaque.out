@@ -1,0 +1,12 @@
+# cmd: F6_VARIANT=cand:f6_dw22 F6_CAND=f6_dw22 numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F6/probes/f6_device.jl ; tree df4f7f0 ; NUMA node 0 ; start Sat Dec 12 11:24:14 AM EST 2026
+nvidia-smi compute apps: 2804035, julia, 252 MiB; 2815668, julia, 246 MiB
+STANDALONE f6_dw22: 40 registers, 0 B local; 236683 points: 0 differ bitwise from the host, max 0 ulps of |w|; PTX lines with a Float64 operation: 0; fma.rn.f32 398, mul.f32 98
+KERNEL Float32 thin elliptic, one slice           tracked on CUDA; CPU-CUDA max 2 ulps of the scale (py)
+KERNEL Float32 sliced elliptic, 5 slices          tracked on CUDA; CPU-CUDA max 2 ulps of the scale (px)
+KERNEL Float32 misaligned elliptic                tracked on CUDA; CPU-CUDA max 2 ulps of the scale (px)
+KERNEL Float32 chromatic elliptic                 tracked on CUDA; CPU-CUDA max 2 ulps of the scale (py)
+KERNEL Float32 near round eta 0.05                tracked on CUDA; CPU-CUDA max 8.31 ulps of the scale (py)
+KERNEL Float32 cuda.jl two beams line             tracked on CUDA; CPU-CUDA max 4 ulps of the scale (py)
+KERNEL Float32 cuda.jl elliptic between drifts    tracked on CUDA; CPU-CUDA max 2 ulps of the scale (x)
+KERNEL Float32 composed line                      tracked on CUDA; CPU-CUDA max 15 ulps of the scale (px)
+# exit 0 ; end Sat Dec 12 11:27:15 AM EST 2026

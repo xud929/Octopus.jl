@@ -275,7 +275,14 @@ precision of the arguments, by scalar arithmetic only (CUDA-compilable): for
 `zi >= 0` [`faddeeva_w_upper_reim`](@ref), below the real axis the reflection
 `w(z) = 2 exp(-z^2) - w(-z)`. This is the function [`faddeeva_w`](@ref)
 evaluates for a `Float32` or `Float64` argument. A `Float32` argument is
-evaluated in Float64 and rounded, as by `faddeeva_w_upper_reim`.
+evaluated in Float32 arithmetic throughout (`faddeeva_w_upper_reim`'s Float32
+method, within 0.5 eps of Float32 above the real axis). Below the real axis,
+outside the strong beam's domain (its kick takes absolute coordinates), the
+reflection's `exp(-z^2)` carries the rounding of `-z^2` and the difference
+cancels: up to 36 eps of Float32 on 294 points of x in [0, 5], -y in
+[1e-3, 3] (58 above 1 eps), where the Float64 evaluation rounded, Float32's
+method from 2026-12-11 to 2026-12-12, read 0.49 (unit F6,
+`docs/history/simplification_batch_s3_2026_12_12_evidence/F6/out/f6_accuracy_final.out`).
 """
 @inline function faddeeva_w_approx_reim(zr::T, zi::T) where {T<:Real}
     if zi < zero(T)
@@ -316,20 +323,45 @@ edges, 6.8 on a 120801-point sweep of [0, 60] x [0, 20] and 2.3 on a ring of
 66 ns per call in Float64 where the kick evaluates it (`x, y` in [0, 6]),
 against `erfcx`'s 135 ns; 25 ns in the continued fraction's region.
 
-A `Float32` argument is evaluated in Float64 and rounded (0.48 eps of Float32 at
-most on the grid, against 3.4 evaluated in Float32): the nearly round beam's
-kick, the difference of two close Faddeeva values, amplifies the evaluation's
-own rounding, and evaluated in Float32 the host arm read 1.01 and 1.17 times
-the exact bound C_A max(envX, 1) at eta 0.05 and 0.07 over 3 turns on 2000
-particles, against 0.22 and 0.19 widened (the CUDA arm 0.24 and 0.20; the
-host's `erfcx`, computing in Float64 as well, read 0.17 and 0.19;
-`U3/out/u3_instances_new_f32native.out`, `u3_instances_new_f32wide.out`).
-On the device this costs a Float32 kernel its FP64 rate: the strong beam's
-Float32 CUDA kick 1.60 to 1.74 ns per particle per slice against 0.26 to 0.30
-on the base tree (1e6 particles, 1 and 5 slices, RTX 4500 Ada), and a Float32
-turn of a 40-element ring with a 5-slice beam 24.0 ns per particle against 5.57
-(5.87 evaluated in Float32); Float64 kicks and every CPU kick cost what they did
-(`U3/out/u3_cost_src.out`, `u3_cost_native-f32.out`, `u3_cost_base.out`).
+A `Float32` argument takes its own algorithm, in Float32 arithmetic with no
+Float64 operation (the rounding simplification batch's third session, unit F6,
+2026-12-12; the method below this one): Weideman's form at N = 22 for
+`|z| < 6` and the asymptotic series at 8 terms above, their truncations below
+0.01 eps of Float32, evaluated in double words (pairs of Float32) where the
+rounding is made: `u = 1/(L - iz)` and `Z = 2Lu - 1`, the last 8 of the 22
+Horner steps compensated, `w = u (2 p u + 1/sqrt(pi))`, and the series' leading
+`i/(sqrt(pi) z)`; one rounding per part at the end. It reads at most 0.50 eps
+of Float32 from the 256-bit w, as the Float64 evaluation rounded did, over the
+same point sets and the near-round arguments (both arguments of the kick at
+eta 0.02 to 0.8, 126333 points); evaluated in Float32 the N = 40 form reads
+4.7 and the same form at N = 22 with plain steps 3.8
+(`docs/history/simplification_batch_s3_2026_12_12_evidence/F6/out/f6_accuracy_*.out`;
+the far field 0.58 up to `|z|` = 1e35, and 1.29 at `|z|` = 1e38, where w is
+subnormal, as the Float64 evaluation's 1.28). The nearly round beam's kick, the difference of
+two close Faddeeva values, amplifies w's own rounding by about 1/eta: the
+Float32 N = 40 form evaluated in Float32 read 1.01 to 1.22 times the exact
+bound C_A max(envX, 1) at eta 0.04 to 0.07 over 3 turns on 2000 particles
+(unit U3's numbers and F6's), the Float64 evaluation 0.29 at worst, and this
+algorithm reads what the Float64 evaluation read on every strong-beam row of
+the instance set (the host arm 0.29 at worst, the CUDA arm 0.24, CPU against
+CUDA 0.58 of G on the composed line; `F6/out/rows_*.out`). The device
+rounds every step as the host does (the helpers' comment), bitwise on the
+probe's 236683 points.
+
+Cost (RTX 4500 Ada, 1e6 particles, each alternative in one process with it,
+three runs, the GPU idle before every measurement, other units' contexts on it;
+`F6/out/f6_cost_final.out`, `f6_cost_final_repeat.out`, `f6_cost_rebased.out`):
+the strong beam's Float32 CUDA kick 0.20 / 0.16 ns per particle per slice (1 / 5
+slices), against 1.69 to 1.74 / 1.60 for the Float64 evaluation it replaces and
+0.29 to 0.30 / 0.25 to 0.26 on the tree before unit U3; a Float32 turn of a
+40-element ring with a 5-slice beam 5.0 to 5.5 ns per particle against 23.6 to
+24.1 and 5.8 to 6.1 (the ring alone 3.6 to 4.0). The double words cost a CPU their latency: the
+Float32 CPU kick 43 to 45 / 35 ns per particle per slice at 16 threads against
+35 / 24 to 25 for the Float64 evaluation (Float64's own 30 to 36 / 22 to 25);
+one host call 111 to 120 ns where the kick evaluates it (x, y in [0, 6])
+against 73 to 81, 24 to 41 against 30 to 34 above |z| = 6 (one thread,
+`f6_accuracy_round2.out`, `f6_accuracy_final.out`). Float64 kicks cost what
+they did.
 """
 @inline function faddeeva_w_upper_reim(zr::T, zi::T) where {T<:Real}
     x = abs(zr)
@@ -368,14 +400,208 @@ turn of a 40-element ring with a 5-slice beam 24.0 ns per particle against 5.57
     return tr + ir, ti + ii
 end
 
-# Float32 evaluates in Float64 and rounds (the docstring above): one method on both backends.
-@inline function faddeeva_w_upper_reim(zr::Float32, zi::Float32)
-    wr, wi = faddeeva_w_upper_reim(Float64(zr), Float64(zi))
-    return Float32(wr), Float32(wi)
+# ---------------------------------------------------------------------------
+# Float32: its own algorithm in Float32 arithmetic (the rounding simplification batch's third session, unit F6,
+# 2026-12-12; the owner's answer 1 of that session). One method on both backends; no Float64 operation.
+# ---------------------------------------------------------------------------
+# Weideman's form at N = 22 (its truncation 1.1e-9 relative on |z| <= 9, 0.009 eps of Float32; N = 20 reads 0.05 eps,
+# F6/out/f6_truncation.out) at L = Float32(sqrt(22 / sqrt(2))), a Float32 number the kernel holds exactly, the
+# coefficients computed for that L in 512 bits (`_faddeeva_weideman_coefficients32`, the one source; the suite holds
+# these tuples to it), highest degree first: the first 14 steps of Horner's rule plain (coefficients below 2e-3), the
+# last 8 compensated, those coefficients held as Float32 pairs (hi, lo); compensating the last 6 already read as all 22
+# on every point set, the last 4 0.56 eps (F6/out/f6_accuracy_round2.out). Above |z| = 6 the asymptotic series at 8
+# terms (truncation 9e-10 relative, F6/out/f6_truncation.out).
+const FADDEEVA_W32_N = 22
+const FADDEEVA_W32_L = 3.9441538f0
+const FADDEEVA_W32_COEFFS_PLAIN = (1.1208677f-8, -2.0899413f-9, -6.8031305f-8, -2.9561857f-9, 4.3560158f-7, 2.660825f-7,
+    -2.789315f-6, -4.634765f-6, 1.5013721f-5, 5.8772443f-5, -1.3743828f-5, -0.0005360303f0, -0.0013180624f0,
+    0.00095018244f0)
+const FADDEEVA_W32_COEFFS_HI = (0.017569048f0, 0.072755896f0, 0.20310058f0, 0.44562292f0, 0.8143673f0, 1.2760668f0,
+    1.7427443f0, 2.0941732f0)
+const FADDEEVA_W32_COEFFS_LO = (8.6669544f-10, -4.1439033f-10, 5.528836f-9, -1.2696826f-9, 1.8533177f-8, 8.674782f-9,
+    -3.5978253f-8, -7.644559f-8)
+const FADDEEVA_W32_INVSQRTPI = (0.5641896f0, -2.9317691f-8)
+const FADDEEVA_W32_ASYMPTOTIC_R2 = 36.0f0
+const FADDEEVA_W32_ASYMPTOTIC_TERMS = 8
+
+"""
+    _faddeeva_weideman_coefficients32() -> (plain, hi, lo, L::Float32)
+
+The Float32 form's constants, computed: `L = Float32(sqrt(22 / sqrt(2)))`, Weideman's 22
+coefficients for that `L` (Float32 L exactly, as `BigFloat`) in 512-bit `BigFloat`
+(`_faddeeva_weideman_coefficients`' sum), highest degree first, rounded to Float32 (`hi`)
+with the remainders (`lo`); `plain` the first 14 high parts, `hi` and `lo` the last 8.
+The source `FADDEEVA_W32_COEFFS_*` and `FADDEEVA_W32_L` were printed from; the suite holds
+them to it. Host only.
+"""
+function _faddeeva_weideman_coefficients32()
+    N = FADDEEVA_W32_N
+    m = length(FADDEEVA_W32_COEFFS_HI)
+    return setprecision(BigFloat, 512) do
+        L = Float32(sqrt(BigFloat(N) / sqrt(BigFloat(2))))
+        Lb = BigFloat(L)
+        M = 2N
+        f = Vector{BigFloat}(undef, 2M)
+        for k in 0:(2M - 1)
+            kk = k < M ? k : k - 2M
+            if kk == -M
+                f[k + 1] = zero(BigFloat)
+            else
+                t = Lb * tan(kk * BigFloat(pi) / (2M))
+                f[k + 1] = exp(-t * t) * (Lb * Lb + t * t)
+            end
+        end
+        a = reverse([sum(f[k + 1] * cos(BigFloat(pi) * n * k / M) for k in 0:(2M - 1)) / (2M) for n in 1:N])
+        hi = Float32.(a)
+        lo = Float32.(a .- BigFloat.(hi))
+        (Tuple(hi[1:(N - m)]), Tuple(hi[(N - m + 1):N]), Tuple(lo[(N - m + 1):N]), L)
+    end
 end
-@inline function faddeeva_w_approx_reim(zr::Float32, zi::Float32)
-    wr, wi = faddeeva_w_approx_reim(Float64(zr), Float64(zi))
-    return Float32(wr), Float32(wi)
+
+# Error-free transformations in the arguments' precision (Float32 here): a sum and a product as a pair (value,
+# rounding error), exact (Knuth's TwoSum; Dekker's Fast2Sum for |a| >= |b|; the product's error by `fma`). The
+# product is `fma(a, b, 0)`, not `a * b`: the PTX backend contracts a multiply feeding an add into one `fma`
+# (`a * b + 1` compiles to `fma.rn.f32`), which would round a TwoSum of a product differently on the device than on
+# the host; an `fma` is not contracted again, and `fma(a, b, +0)` is not folded to a multiply (it differs at -0). Every
+# other product that feeds an add below is an `fma`'s operand, so the device rounds every step as the host does
+# (bitwise on 236683 points, F6/out/f6_device_*.out; the precedent is `_mul_rn`).
+@inline _faddeeva_two_sum(a, b) = (s = a + b; bb = s - a; (s, (a - (s - bb)) + (b - bb)))
+@inline _faddeeva_fast_two_sum(a, b) = (s = a + b; (s, b - (s - a)))
+@inline _faddeeva_two_prod(a, b) = (p = fma(a, b, zero(a)); (p, fma(a, b, -p)))
+# double words (pairs hi + lo): products (Joldes, Muller and Popescu 2017, Alg. 12 and 9 with fma), normalized
+@inline function _faddeeva_dw_mul(ah, al, bh, bl)
+    ch, cl = _faddeeva_two_prod(ah, bh)
+    return _faddeeva_fast_two_sum(ch, cl + fma(ah, bl, al * bh))
+end
+@inline function _faddeeva_dw_mul_fp(ah, al, b)
+    ch, cl = _faddeeva_two_prod(ah, b)
+    return _faddeeva_fast_two_sum(ch, fma(al, b, cl))
+end
+# a complex product of double words, each part normalized by TwoSum (a cancelling real part stays exact)
+@inline function _faddeeva_dw_cmul(arh, arl, aih, ail, brh, brl, bih, bil)
+    p1, e1 = _faddeeva_two_prod(arh, brh)
+    p2, e2 = _faddeeva_two_prod(aih, bih)
+    sr, fr = _faddeeva_two_sum(p1, -p2)
+    lr = (e1 - e2) + fr + (fma(arh, brl, arl * brh) - fma(aih, bil, ail * bih))
+    p3, e3 = _faddeeva_two_prod(arh, bih)
+    p4, e4 = _faddeeva_two_prod(aih, brh)
+    si, fi = _faddeeva_two_sum(p3, p4)
+    li = (e3 + e4) + fi + (fma(arh, bil, arl * bih) + fma(aih, brl, ail * brh))
+    rh, rl = _faddeeva_two_sum(sr, lr)
+    ih, il = _faddeeva_two_sum(si, li)
+    return rh, rl, ih, il
+end
+# 1 / (h + l) as a double word: the quotient's residual by fma, one Newton correction
+@inline function _faddeeva_dw_inv(h, l)
+    r = one(h) / h
+    e = fma(-l, r, fma(-h, r, one(h)))
+    return r, r * e
+end
+
+# Horner's rule p <- p Z + c over a tuple (highest degree first), plain (fused steps)
+@inline _faddeeva_w32_horner(pr::T, pim::T, Zr::T, Zi::T, ::Tuple{}) where {T} = (pr, pim)
+@inline function _faddeeva_w32_horner(pr::T, pim::T, Zr::T, Zi::T, c::Tuple) where {T}
+    pr, pim = fma(pr, Zr, fma(-pim, Zi, first(c))), fma(pr, Zi, pim * Zr)
+    return _faddeeva_w32_horner(pr, pim, Zr, Zi, Base.tail(c))
+end
+# ... and compensated (Graillat, Langlois and Louvet's CompHorner in complex form, Z = Zh + Zl a double word, the
+# coefficients hi + lo): (sr, si) the Horner sum in T, (er, ei) the second Horner sum of every step's rounding errors,
+# Z's low part and the coefficients' low parts; p = s + e to about eps^2.
+@inline _faddeeva_w32_comp_horner(sr::T, si::T, er::T, ei::T, Zrh::T, Zih::T, Zrl::T, Zil::T, ::Tuple{}, ::Tuple{}) where {T} =
+    (sr, si, er, ei)
+@inline function _faddeeva_w32_comp_horner(sr::T, si::T, er::T, ei::T, Zrh::T, Zih::T, Zrl::T, Zil::T,
+                                           ch::Tuple, cl::Tuple) where {T}
+    p1, e1 = _faddeeva_two_prod(sr, Zrh)
+    p2, e2 = _faddeeva_two_prod(si, Zih)
+    p3, e3 = _faddeeva_two_prod(sr, Zih)
+    p4, e4 = _faddeeva_two_prod(si, Zrh)
+    qr, f1 = _faddeeva_two_sum(p1, -p2)
+    qi, f2 = _faddeeva_two_sum(p3, p4)
+    nsr, g1 = _faddeeva_two_sum(qr, first(ch))
+    lr = ((e1 - e2) + (f1 + g1)) + (first(cl) + fma(sr, Zrl, -(si * Zil)))
+    li = (e3 + e4) + f2 + fma(sr, Zil, si * Zrl)
+    ner = fma(er, Zrh, fma(-ei, Zih, lr))
+    nei = fma(er, Zih, fma(ei, Zrh, li))
+    return _faddeeva_w32_comp_horner(nsr, qi, ner, nei, Zrh, Zih, Zrl, Zil, Base.tail(ch), Base.tail(cl))
+end
+
+# Weideman's form for |z| < 6: u = 1/(L - i z) = (a + i x)/D (a = L + y, D = a^2 + x^2) and Z = 2 L u - 1 as double
+# words; the polynomial (14 plain steps, 8 compensated); w = u (2 p u + 1/sqrt(pi)) by double-word products; one
+# rounding per part at the end.
+@inline function _faddeeva_w32_weideman(x::Float32, y::Float32)
+    L = FADDEEVA_W32_L
+    ah, al = _faddeeva_two_sum(L, y)
+    a2h, a2l = _faddeeva_two_prod(ah, ah)
+    a2l = fma(2.0f0 * ah, al, a2l)
+    x2h, x2l = _faddeeva_two_prod(x, x)
+    Dh, t = _faddeeva_two_sum(a2h, x2h)
+    Dh, Dl = _faddeeva_fast_two_sum(Dh, t + (a2l + x2l))
+    r, rl = _faddeeva_dw_inv(Dh, Dl)
+    urh, url = _faddeeva_dw_mul(ah, al, r, rl)
+    uih, uil = _faddeeva_dw_mul_fp(r, rl, x)
+    L2 = 2.0f0 * L
+    ph, pl = _faddeeva_two_prod(L2, urh)
+    Zrh, t2 = _faddeeva_two_sum(ph, -1.0f0)
+    Zrh, Zrl = _faddeeva_fast_two_sum(Zrh, t2 + fma(L2, url, pl))
+    Zih, Zil = _faddeeva_two_prod(L2, uih)
+    Zih, Zil = _faddeeva_fast_two_sum(Zih, fma(L2, uil, Zil))
+    pr, pim = _faddeeva_w32_horner(0.0f0, 0.0f0, Zrh, Zih, FADDEEVA_W32_COEFFS_PLAIN)
+    sr, si, er, ei = _faddeeva_w32_comp_horner(pr, pim, 0.0f0, 0.0f0, Zrh, Zih, Zrl, Zil,
+                                               FADDEEVA_W32_COEFFS_HI, FADDEEVA_W32_COEFFS_LO)
+    prh, prl = _faddeeva_two_sum(sr, er)
+    pih, pil = _faddeeva_two_sum(si, ei)
+    vrh, vrl, vih, vil = _faddeeva_dw_cmul(prh, prl, pih, pil, urh, url, uih, uil)
+    ch, cl = FADDEEVA_W32_INVSQRTPI
+    vrh, t3 = _faddeeva_two_sum(2.0f0 * vrh, ch)
+    vrh, vrl = _faddeeva_fast_two_sum(vrh, t3 + (2.0f0 * vrl + cl))
+    wrh, wrl, wih, wil = _faddeeva_dw_cmul(urh, url, uih, uil, vrh, vrl, 2.0f0 * vih, 2.0f0 * vil)
+    return wrh + wrl, wih + wil
+end
+
+# The asymptotic series for |z| >= 6: w = i/(sqrt(pi) z) (1 + s), s = sum_{k=1}^{8} (2k-1)!! (2 z^2)^-k (|s| < 0.014,
+# so s in plain Float32); the leading term (y + i x)/(sqrt(pi) |z|^2) as a double word. Above |z| = 2^62 the leading
+# term alone, on the arguments scaled by 2^-70 (|z|^2 would overflow; at 2^-70 not even floatmax^2 + floatmax^2 does).
+const FADDEEVA_W32_HUGE = ldexp(1.0f0, 62)
+const FADDEEVA_W32_SCALE = ldexp(1.0f0, -70)
+@inline function _faddeeva_w32_asymptotic(x::Float32, y::Float32)
+    ch, cl = FADDEEVA_W32_INVSQRTPI
+    huge = max(abs(x), y) >= FADDEEVA_W32_HUGE         # `huge`, not `big`: no local shadows Base.big
+    # an infinite argument: w's limit, 0 (as the Float64 path's shortcut gives), not the double words' `Inf - Inf`
+    huge && (isinf(x) || isinf(y)) && return 0.0f0, 0.0f0
+    sc = huge ? FADDEEVA_W32_SCALE : 1.0f0
+    xs = x * sc
+    ys = y * sc
+    x2h, x2l = _faddeeva_two_prod(xs, xs)
+    y2h, y2l = _faddeeva_two_prod(ys, ys)
+    nh, t = _faddeeva_two_sum(x2h, y2h)
+    nh, nl = _faddeeva_fast_two_sum(nh, t + (x2l + y2l))
+    r, rl = _faddeeva_dw_inv(nh, nl)
+    qh, ql = _faddeeva_dw_mul(ch, cl, r, rl)
+    wrh, wrl = _faddeeva_dw_mul_fp(qh, ql, ys)
+    wih, wil = _faddeeva_dw_mul_fp(qh, ql, xs)
+    if huge
+        return (wrh + wrl) * sc, (wih + wil) * sc
+    end
+    gr = ys * r                                         # i / z in plain Float32
+    gi = xs * r
+    tr = 0.5f0 * fma(gi, gi, -(gr * gr))                # 1 / (2 z^2) = -(i / z)^2 / 2
+    ti = -(gr * gi)
+    sr = 0.0f0
+    si = 0.0f0
+    for k in FADDEEVA_W32_ASYMPTOTIC_TERMS:-1:1
+        c = Float32(2k - 1)
+        ctr = c * tr                                    # each s an fma's result: `1 + s` holds no product to contract
+        cti = c * ti
+        ar = 1.0f0 + sr
+        sr, si = fma(ctr, ar, -(cti * si)), fma(ctr, si, cti * ar)
+    end
+    return wrh + (wrl + fma(wrh, sr, -(wih * si))), wih + (wil + fma(wrh, si, wih * sr))
+end
+
+@inline function faddeeva_w_upper_reim(zr::Float32, zi::Float32)
+    ax = abs(zr)
+    fma(ax, ax, zi * zi) >= FADDEEVA_W32_ASYMPTOTIC_R2 && return _faddeeva_w32_asymptotic(zr, zi)
+    return _faddeeva_w32_weideman(zr, zi)
 end
 
 # Johnson's continued fraction for w(z), y >= 0, with his fit of the number of terms. Its two
@@ -424,9 +650,10 @@ end
 """
     faddeeva_w_approx(z)
 
-Return the Faddeeva function `w(z)` by [`faddeeva_w_approx_reim`](@ref) (the
-N = 40 Weideman form inside Johnson's continued fraction), a complex-argument
-wrapper; for a `Float32` or `Float64` argument the same value as
+Return the Faddeeva function `w(z)` by [`faddeeva_w_approx_reim`](@ref) (in
+Float64 the N = 40 Weideman form inside Johnson's continued fraction, in Float32
+the N = 22 form and the asymptotic series in double-word Float32), a
+complex-argument wrapper; for a `Float32` or `Float64` argument the same value as
 [`faddeeva_w`](@ref).
 """
 @inline faddeeva_w_approx(z::Complex{T}) where {T<:Real} =

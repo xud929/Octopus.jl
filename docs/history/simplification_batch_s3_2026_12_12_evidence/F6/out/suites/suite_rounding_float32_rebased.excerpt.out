@@ -1,0 +1,164 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float32"], julia_args=["--threads=4"])' ; tree 7cb584a + uncommitted src/ test/ edits ; NUMA node 0 ; start Sat Dec 12 01:49:51 PM EST 2026
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  5.1s
+Test Summary:        | Pass  Total  Time
+CUDA coverage status |    3      3  0.4s
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m41.0s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.3s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.7s
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.2s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  35.3s
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   27     27  4.9s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                                                                                                       | Pass  Total  Time
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+Test Summary:                                                                                 | Pass  Total  Time
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+Test Summary:                                                                       | Pass  Total  Time
+The element registry's save and restore cover every container a registration writes |   10     10  6.2s
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.5s
+Test Summary:                                                                                       | Pass  Total  Time
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.7s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |   12     12  3.4s
+Test Summary:                                                                                                 | Pass  Total   Time
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.0s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.6s
+Test Summary:                                                                                                                                 | Pass  Total  Time
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.6s
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    9      9  2.1s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.8s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.7s
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  24.6s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  10.8s
+Test Summary:                                                                                                | Pass  Total  Time
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+Test Summary:                                                                              | Pass  Total  Time
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.1s
+rounding reader, Float32: 284 instances, 2 on the CPU arm alone, CUDA active
+      NAMED class point: phase_space_reset [Float32, 1 turn, 400 particles]: NOT JUDGED: the class protocol refuses 1 turn (a task-managed kind is measured by mutate and restore, which needs at least 2)
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (4587.0, 1181.0), t2 (4765.0, 3542.0), t3 (5360.0, 6281.0); bounds exact 32768, CPU-CUDA 32768
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (4584.0, 1182.0), t2 (5387.0, 4399.0), t3 (5639.0, 6179.0); bounds exact 32768, CPU-CUDA 32768
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (3.795, 2.0), t2 (3.236, 2.289), t3 (4.222, 3.0); bounds exact 32768, CPU-CUDA 32768
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (3168.0, 830.5), t2 (3142.0, 2859.0), t3 (5456.0, 4920.0); bounds exact 32768, CPU-CUDA 32768
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (3180.0, 829.0), t2 (3152.0, 2847.0), t3 (5437.0, 4898.0); bounds exact 32768, CPU-CUDA 32768
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (195.2, 87.75), t2 (186.8, 61.25), t3 (127.3, 42.0); bounds exact 1024, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (57.69, 24.0), t2 (104.2, 26.0), t3 (150.3, 29.0); bounds exact 1024, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (58.41, 24.0), t2 (122.4, 24.0), t3 (175.2, 24.5); bounds exact 1024, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (122.5, 48.0), t2 (170.5, 65.25), t3 (218.7, 67.0); bounds exact 1024, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (76.55, 82.5), t2 (6.513, 7.0), t3 (3.582, 4.0); bounds exact 1024, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (145.7, 95.5), t2 (128.5, 79.75), t3 (95.49, 55.94); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (71.55, 81.25), t2 (76.96, 63.5), t3 (129.6, 88.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (68.54, 73.0), t2 (67.77, 54.75), t3 (114.3, 103.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (663.2, 636.4), t2 (549.5, 541.5), t3 (412.0, 412.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (15.51, 0.0), t2 (23.95, 0.0), t3 (30.87, 4.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (252.5, 0.0), t2 (215.3, 64.0), t3 (257.7, 64.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (303.7, 0.0), t2 (532.1, 0.0), t3 (720.1, 0.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (63.46, 64.0), t2 (23.56, 24.0), t3 (23.48, 24.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (67.68, 32.0), t2 (29.69, 16.0), t3 (22.47, 16.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (64.0, 0.0), t2 (64.0, 0.0), t3 (64.0, 0.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (175.4, 0.0), t2 (174.7, 0.0), t3 (164.2, 0.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (617.8, 383.5), t2 (1172.0, 675.5), t3 (765.9, 539.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (249.9, 0.0), t2 (210.1, 0.0), t3 (269.3, 0.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (58.14, 48.0), t2 (100.7, 80.0), t3 (150.3, 112.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (372.6, 128.0), t2 (308.3, 128.0), t3 (382.1, 128.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (489.5, 278.4), t2 (825.5, 394.1), t3 (562.4, 231.7); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (552.2, 111.5), t2 (1106.0, 233.5), t3 (875.1, 194.0); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (483.8, 277.8), t2 (644.0, 346.8), t3 (380.1, 199.1); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (549.3, 111.5), t2 (1098.0, 233.0), t3 (857.6, 194.0); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (318.5, 3.0), t2 (637.1, 4.0), t3 (476.5, 3.5); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (1023.0, 2.0), t2 (2041.0, 4.0), t3 (1521.0, 2.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (378.6, 2.0), t2 (757.4, 3.0), t3 (566.2, 3.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (30.87, 7.0), t2 (61.75, 13.0), t3 (92.67, 10.0); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (62.14, 75.5), t2 (121.7, 157.0), t3 (176.8, 130.0); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (44.21, 5.5), t2 (88.45, 16.0), t3 (132.8, 18.0); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (78.94, 82.5), t2 (156.3, 171.5), t3 (157.2, 134.5); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (115.5, 80.0), t2 (225.4, 167.0), t3 (261.0, 130.5); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (112.4, 112.5), t2 (222.3, 230.5), t3 (322.5, 190.0); bounds exact 8192, CPU-CUDA 4096
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (16.78, 12.0), t2 (28.09, 20.0), t3 (38.33, 28.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (33.73, 0.0), t2 (59.72, 0.0), t3 (71.0, 0.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (28.9, 0.0), t2 (36.19, 0.0), t3 (46.64, 0.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (70.14, 0.0), t2 (94.75, 0.0), t3 (127.0, 0.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (73.27, 0.0), t2 (127.5, 0.0), t3 (179.6, 0.0); bounds exact 4096, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (66.02, 6.0), t2 (132.8, 6.0), t3 (100.7, 7.0); bounds exact 8192, CPU-CUDA nothing
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (160.9, 167.2), t2 (6.089, 7.0), t3 (3.158, 3.0); bounds exact 1024, CPU-CUDA nothing
+rounding reader, Float32: 14.99 min for the set
+Test Summary:                                                                                                                                                              | Pass  Total      Time
+The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1136   1136  17m25.8s
+Test Summary:                                                                                                                                                                   | Pass  Total   Time
+The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |   81     81  31.4s
+Test Summary:                                                                                                                                                                            | Pass  Total  Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   10     10  4.4s
+Test Summary:                                                                                                                                               | Pass  Total  Time
+Every Float32 instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2; moved here by unit U1b) |  570    570  5.2s
+Test Summary:                                                                                                                                                                                                                                                                                                  | Pass  Total   Time
+The Float32 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) | 1166   1166  34.6s
+Test Summary:                                                                                                                                                                                                  | Pass  Total  Time
+The Float32 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4) |  292    292  2.8s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.3s
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 19.0 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.9 min    26     0     0      406       0        0       0
+  rounding_float32.jl         ok         18.9 min     6     0     0     3255       0        0       0
+  testset units expected: 32; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+# exit 0 ; end Sat Dec 12 02:10:08 PM EST 2026
+  strong beam chromatic                                                  Float32 3 turns 11.8 s
+  strong beam chromatic, 3 slices                                        Float32 3 turns 0.7 s
+  strong beam elliptic chromatic                                         Float32 3 turns 0.5 s
+  strong beam exact                                                      Float32 3 turns 12.1 s
+  strong beam elliptic                                                   Float32 3 turns 0.5 s
+  strong beam elliptic exact                                             Float32 3 turns 0.5 s
+  strong beam round at IP, alpha (F-118)                                 Float32 3 turns 0.7 s
+  strong beam round at IP, beta (F-118)                                  Float32 3 turns 0.7 s
+  strong beam round at IP, x-py (F-118)                                  Float32 3 turns 17.1 s
+  strong beam near round, eta 0.002                                      Float32 3 turns 0.8 s
+  strong beam near round at the 0.01 eta edge                            Float32 3 turns 0.6 s
+  strong beam near round beyond the 0.01 eta edge                        Float32 3 turns 0.7 s
+  strong beam near round, eta 0.001                                      Float32 3 turns 0.7 s
+  strong beam near round, eta 5e-4                                       Float32 3 turns 0.7 s
+  strong beam near round, eta 3e-4 (the series blend)                    Float32 3 turns 0.6 s
+  strong beam near round, eta 0.002, exact drift                         Float32 3 turns 0.8 s
+  strong beam near round, eta 0.002, chromatic drift                     Float32 3 turns 0.8 s
+  strong beam round at IP, 3 slices (F-118)                              Float32 3 turns 2.1 s
+  a round strong beam between drifts (cuda.jl sub-line)                  Float32 3 turns 3.7 s
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)  Float32 3 turns 9.1 s
+  two strong beams in one misaligned line (cuda.jl attribution)          Float32 3 turns 12.0 s
+  the backend-consistency script's composed line                         Float32 2 turns 55.8 s
+  elliptic strong beam at x_offset 1 cm                                  Float32 3 turns 4.3 s [declared: a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)]
+  added: strong beam near round, eta 0.005                               Float32 3 turns 0.9 s
+  added: strong beam near round, eta 0.02                                Float32 3 turns 0.5 s
+  added: strong beam near round, eta 0.05                                Float32 3 turns 0.4 s
+  added: strong beam near round, eta 0.07                                Float32 3 turns 0.3 s
+  added: strong beam near round, eta 0.1                                 Float32 3 turns 0.3 s
+  added: strong beam near round, eta 0.2                                 Float32 3 turns 0.3 s
+  added: strong beam elliptic 60 x 20 um (eta 0.8)                       Float32 3 turns 0.4 s
+  added: strong beam flat 200 x 3 um                                     Float32 3 turns 0.5 s

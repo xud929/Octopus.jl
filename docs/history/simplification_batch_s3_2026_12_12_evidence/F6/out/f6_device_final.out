@@ -1,0 +1,20 @@
+# cmd: F6_VARIANT=src F6_CAND=octopus numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F6/probes/f6_device.jl ; tree df4f7f0 + uncommitted src/ edits ; NUMA node 0 ; start Sat Dec 12 12:18:33 PM EST 2026
+nvidia-smi compute apps: 2869954, julia, 250 MiB; 2894048, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 254 MiB; 2897558, julia, 248 MiB
+STANDALONE octopus: 39 registers, 0 B local; 236683 points: 0 differ bitwise from the host, max 0 ulps of |w|; PTX lines with a Float64 operation: 0; fma.rn.f32 233, mul.f32 82
+KERNEL Float32 thin elliptic, one slice           tracked on CUDA; CPU-CUDA max 2 ulps of the scale (py); device LLVM IR 509117 bytes, 0 lines with `double`
+KERNEL Float32 sliced elliptic, 5 slices          tracked on CUDA; CPU-CUDA max 2 ulps of the scale (px); device LLVM IR 509117 bytes, 0 lines with `double`
+KERNEL Float32 misaligned elliptic                tracked on CUDA; CPU-CUDA max 2 ulps of the scale (px); device LLVM IR 529674 bytes, 0 lines with `double`
+KERNEL Float32 chromatic elliptic                 tracked on CUDA; CPU-CUDA max 2 ulps of the scale (py); device LLVM IR 511099 bytes, 0 lines with `double`
+KERNEL Float32 near round eta 0.05                tracked on CUDA; CPU-CUDA max 8.31 ulps of the scale (py); device LLVM IR 509117 bytes, 0 lines with `double`
+KERNEL Float32 cuda.jl two beams line             tracked on CUDA; CPU-CUDA max 4 ulps of the scale (py); device LLVM IR 459825 bytes, 0 lines with `double`
+KERNEL Float32 cuda.jl elliptic between drifts    tracked on CUDA; CPU-CUDA max 2 ulps of the scale (x); device LLVM IR 392942 bytes, 0 lines with `double`
+KERNEL Float32 composed line                      tracked on CUDA; CPU-CUDA max 15 ulps of the scale (px); device LLVM IR 2937233 bytes, 0 lines with `double`
+KERNEL Float64 thin elliptic, one slice           tracked on CUDA; CPU-CUDA max 5.94 ulps of the scale (py); device LLVM IR 784274 bytes, 3302 lines with `double`
+KERNEL Float64 sliced elliptic, 5 slices          tracked on CUDA; CPU-CUDA max 3 ulps of the scale (px); device LLVM IR 784274 bytes, 3302 lines with `double`
+KERNEL Float64 misaligned elliptic                tracked on CUDA; CPU-CUDA max 4 ulps of the scale (py); device LLVM IR 829675 bytes, 3438 lines with `double`
+KERNEL Float64 chromatic elliptic                 tracked on CUDA; CPU-CUDA max 5.5 ulps of the scale (py); device LLVM IR 787137 bytes, 3335 lines with `double`
+KERNEL Float64 near round eta 0.05                tracked on CUDA; CPU-CUDA max 49.1 ulps of the scale (py); device LLVM IR 784274 bytes, 3302 lines with `double`
+KERNEL Float64 cuda.jl two beams line             tracked on CUDA; CPU-CUDA max 10.8 ulps of the scale (py); device LLVM IR 530819 bytes, 665 lines with `double`
+KERNEL Float64 cuda.jl elliptic between drifts    tracked on CUDA; CPU-CUDA max 5 ulps of the scale (py); device LLVM IR 462896 bytes, 618 lines with `double`
+KERNEL Float64 composed line                      tracked on CUDA; CPU-CUDA max 10 ulps of the scale (px); device LLVM IR 3637356 bytes, 8499 lines with `double`
+# exit 0 ; end Sat Dec 12 12:24:00 PM EST 2026

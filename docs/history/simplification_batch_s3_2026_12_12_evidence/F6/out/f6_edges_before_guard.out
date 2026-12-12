@@ -1,0 +1,14 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=1 docs/history/simplification_batch_s3_2026_12_12_evidence/F6/probes/f6_edges.jl ; tree df4f7f0 + uncommitted src/ edits (the Float32 method with the first, ineffective guard: `isinf(nh)` after the double words, whose `Inf - Inf` had made nh NaN; scale 2^-70; the committed tree had no guard and scale 2^-64, the same NaN at the first three points) ; NUMA node 0 ; start Sat Dec 12 12:14:26 PM EST 2026
+(Inf32, 0.0f0) Float32 method: (NaN32, NaN32)   Float64 evaluation rounded: (0.0f0, 0.0f0)
+(Inf32, 1.0f0) Float32 method: (NaN32, NaN32)   Float64 evaluation rounded: (0.0f0, 0.0f0)
+(0.0f0, Inf32) Float32 method: (NaN32, NaN32)   Float64 evaluation rounded: (0.0f0, 0.0f0)
+(Inf32, Inf32) Float32 method: (NaN32, NaN32)   Float64 evaluation rounded: (NaN32, NaN32)
+(NaN32, 1.0f0) Float32 method: (NaN32, NaN32)   Float64 evaluation rounded: (NaN32, NaN32)
+(1.0f0, NaN32) Float32 method: (NaN32, NaN32)   Float64 evaluation rounded: (NaN32, NaN32)
+(3.4f38, 0.0f0) Float32 method: (0.0f0, 1.659381f-39)   Float64 evaluation rounded: (0.0f0, 1.659381f-39)
+(3.4f38, 3.4f38) Float32 method: (8.2969f-40, 8.2969f-40)   Float64 evaluation rounded: (8.2969f-40, 8.2969f-40)
+(3.4028235f38, 3.4028235f38) Float32 method: (8.29003f-40, 8.29003f-40)   Float64 evaluation rounded: (8.29003f-40, 8.29003f-40)
+(5.0f18, 1.0f0) Float32 method: (2.2567584f-38, 1.1283792f-19)   Float64 evaluation rounded: (2.2567584f-38, 1.1283792f-19)
+(-3.0f0, 1.0f0) Float32 method: (0.06531778f0, -0.17391832f0)   Float64 evaluation rounded: (0.06531778f0, -0.17391832f0)
+(0.0f0, 0.0f0) Float32 method: (1.0f0, 0.0f0)   Float64 evaluation rounded: (1.0f0, 0.0f0)
+# exit 0 ; end Sat Dec 12 12:15:12 PM EST 2026

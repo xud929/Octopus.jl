@@ -1,0 +1,72 @@
+# cmd: F6_VARIANT=kick64_wnative F6_ARMS=cpu F6_ONLY='near round' numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 f6_rows.jl ; tree df4f7f0 + F6 probes ; NUMA node 0 ; start Sat Dec 12 11:19:31 AM EST 2026
+F6 rows: variant kick64_wnative, 19 rows, N = 2000, arms cpu, CUDA off, threads 4
+ROW | strong beam near round, eta 0.002                                           | t 1 | X cpu 0.051 (px 3.29 ulps) | X cuda NaN | G NaN | envX lazy | 25.3 s
+ROW | strong beam near round, eta 0.002                                           | t 2 | X cpu 0.049 (px 3.11 ulps) | X cuda NaN | G NaN | envX lazy | 26.0 s
+ROW | strong beam near round, eta 0.002                                           | t 3 | X cpu 0.069 (px 4.42 ulps) | X cuda NaN | G NaN | envX lazy | 26.0 s
+ROW | strong beam near round at the 0.01 eta edge                                 | t 1 | X cpu 0.056 (px 3.59 ulps) | X cuda NaN | G NaN | envX lazy | 3.0 s
+ROW | strong beam near round at the 0.01 eta edge                                 | t 2 | X cpu 0.053 (px 3.4 ulps) | X cuda NaN | G NaN | envX lazy | 3.0 s
+ROW | strong beam near round at the 0.01 eta edge                                 | t 3 | X cpu 0.083 (px 5.29 ulps) | X cuda NaN | G NaN | envX lazy | 3.0 s
+ROW | strong beam near round beyond the 0.01 eta edge                             | t 1 | X cpu 0.056 (px 3.59 ulps) | X cuda NaN | G NaN | envX lazy | 3.0 s
+ROW | strong beam near round beyond the 0.01 eta edge                             | t 2 | X cpu 0.053 (px 3.4 ulps) | X cuda NaN | G NaN | envX lazy | 3.0 s
+ROW | strong beam near round beyond the 0.01 eta edge                             | t 3 | X cpu 0.083 (px 5.29 ulps) | X cuda NaN | G NaN | envX lazy | 3.0 s
+ROW | strong beam near round, eta 0.001                                           | t 1 | X cpu 0.063 (px 4.03 ulps) | X cuda NaN | G NaN | envX lazy | 2.7 s
+ROW | strong beam near round, eta 0.001                                           | t 2 | X cpu 0.059 (px 3.78 ulps) | X cuda NaN | G NaN | envX lazy | 2.7 s
+ROW | strong beam near round, eta 0.001                                           | t 3 | X cpu 0.087 (px 5.55 ulps) | X cuda NaN | G NaN | envX lazy | 2.7 s
+ROW | strong beam near round, eta 5e-4                                            | t 1 | X cpu 0.049 (px 3.14 ulps) | X cuda NaN | G NaN | envX lazy | 2.1 s
+ROW | strong beam near round, eta 5e-4                                            | t 2 | X cpu 0.051 (px 3.28 ulps) | X cuda NaN | G NaN | envX lazy | 2.1 s
+ROW | strong beam near round, eta 5e-4                                            | t 3 | X cpu 0.078 (px 5 ulps) | X cuda NaN | G NaN | envX lazy | 2.1 s
+ROW | strong beam near round, eta 3e-4 (the series blend)                         | t 1 | X cpu 0.062 (px 3.95 ulps) | X cuda NaN | G NaN | envX lazy | 1.9 s
+ROW | strong beam near round, eta 3e-4 (the series blend)                         | t 2 | X cpu 0.058 (px 3.7 ulps) | X cuda NaN | G NaN | envX lazy | 1.9 s
+ROW | strong beam near round, eta 3e-4 (the series blend)                         | t 3 | X cpu 0.085 (px 5.42 ulps) | X cuda NaN | G NaN | envX lazy | 1.9 s
+ROW | strong beam near round, eta 0.002, exact drift                              | t 1 | X cpu 0.050 (px 3.21 ulps) | X cuda NaN | G NaN | envX lazy | 8.5 s
+ROW | strong beam near round, eta 0.002, exact drift                              | t 2 | X cpu 0.050 (px 3.21 ulps) | X cuda NaN | G NaN | envX lazy | 8.5 s
+ROW | strong beam near round, eta 0.002, exact drift                              | t 3 | X cpu 0.075 (px 4.81 ulps) | X cuda NaN | G NaN | envX lazy | 8.5 s
+ROW | strong beam near round, eta 0.002, chromatic drift                          | t 1 | X cpu 0.050 (px 3.21 ulps) | X cuda NaN | G NaN | envX lazy | 8.4 s
+ROW | strong beam near round, eta 0.002, chromatic drift                          | t 2 | X cpu 0.050 (px 3.21 ulps) | X cuda NaN | G NaN | envX lazy | 8.4 s
+ROW | strong beam near round, eta 0.002, chromatic drift                          | t 3 | X cpu 0.075 (px 4.81 ulps) | X cuda NaN | G NaN | envX lazy | 8.4 s
+ROW | added: strong beam near round, eta 0.005                                    | t 1 | X cpu 0.049 (px 3.11 ulps) | X cuda NaN | G NaN | envX lazy | 4.2 s
+ROW | added: strong beam near round, eta 0.005                                    | t 2 | X cpu 0.048 (px 3.05 ulps) | X cuda NaN | G NaN | envX lazy | 4.2 s
+ROW | added: strong beam near round, eta 0.005                                    | t 3 | X cpu 0.072 (px 4.63 ulps) | X cuda NaN | G NaN | envX lazy | 4.2 s
+ROW | added: strong beam near round, eta 0.02                                     | t 1 | X cpu 0.051 (px 3.29 ulps) | X cuda NaN | G NaN | envX lazy | 2.3 s
+ROW | added: strong beam near round, eta 0.02                                     | t 2 | X cpu 0.058 (px 3.71 ulps) | X cuda NaN | G NaN | envX lazy | 2.3 s
+ROW | added: strong beam near round, eta 0.02                                     | t 3 | X cpu 0.090 (px 5.79 ulps) | X cuda NaN | G NaN | envX lazy | 2.3 s
+ROW | added: strong beam near round, eta 0.05                                     | t 1 | X cpu 0.887 (py 56.8 ulps) | X cuda NaN | G NaN | envX lazy | 13.4 s
+ROW | added: strong beam near round, eta 0.05                                     | t 2 | X cpu 0.888 (py 56.9 ulps) | X cuda NaN | G NaN | envX lazy | 13.4 s
+ROW | added: strong beam near round, eta 0.05                                     | t 3 | X cpu 1.041 (py 85.2 ulps) | X cuda NaN | G NaN | envX run | 13.4 s
+      RED added: strong beam near round, eta 0.05 [Float32, 3 turns, 2000 particles]: CPU py 85.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.28, 1) = 81.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+ROW | added: strong beam near round, eta 0.1                                      | t 1 | X cpu 0.705 (py 45.1 ulps) | X cuda NaN | G NaN | envX lazy | 10.9 s
+ROW | added: strong beam near round, eta 0.1                                      | t 2 | X cpu 0.706 (py 45.2 ulps) | X cuda NaN | G NaN | envX lazy | 10.9 s
+ROW | added: strong beam near round, eta 0.1                                      | t 3 | X cpu 0.853 (py 67.8 ulps) | X cuda NaN | G NaN | envX run | 10.9 s
+ROW | added: strong beam near round, eta 0.2                                      | t 1 | X cpu 0.620 (py 39.6 ulps) | X cuda NaN | G NaN | envX lazy | 8.5 s
+ROW | added: strong beam near round, eta 0.2                                      | t 2 | X cpu 0.772 (py 79.3 ulps) | X cuda NaN | G NaN | envX run | 8.5 s
+ROW | added: strong beam near round, eta 0.2                                      | t 3 | X cpu 0.929 (py 59.5 ulps) | X cuda NaN | G NaN | envX lazy | 8.5 s
+ROW | F6 extra: strong beam near round, eta 0.03                                  | t 1 | X cpu 0.613 (px 39.3 ulps) | X cuda NaN | G NaN | envX lazy | 1.5 s
+ROW | F6 extra: strong beam near round, eta 0.03                                  | t 2 | X cpu 0.613 (px 39.3 ulps) | X cuda NaN | G NaN | envX lazy | 1.5 s
+ROW | F6 extra: strong beam near round, eta 0.03                                  | t 3 | X cpu 0.920 (px 58.9 ulps) | X cuda NaN | G NaN | envX lazy | 1.5 s
+ROW | F6 extra: strong beam near round, eta 0.04                                  | t 1 | X cpu 1.017 (px 67.9 ulps) | X cuda NaN | G NaN | envX run | 12.5 s
+ROW | F6 extra: strong beam near round, eta 0.04                                  | t 2 | X cpu 1.060 (px 67.9 ulps) | X cuda NaN | G NaN | envX run | 12.5 s
+ROW | F6 extra: strong beam near round, eta 0.04                                  | t 3 | X cpu 1.211 (px 102 ulps) | X cuda NaN | G NaN | envX run | 12.5 s
+      RED F6 extra: strong beam near round, eta 0.04 [Float32, 1 turn, 2000 particles]: CPU px 67.9 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.04, 1) = 66.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED F6 extra: strong beam near round, eta 0.04 [Float32, 2 turns, 2000 particles]: CPU px 67.9 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.917, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED F6 extra: strong beam near round, eta 0.04 [Float32, 3 turns, 2000 particles]: CPU px 102.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.31, 1) = 84.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED F6 extra: strong beam near round, eta 0.04 [Float32, 3 turns, 2000 particles]: CPU py 90.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.29, 1) = 82.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+ROW | F6 extra: strong beam near round, eta 0.06                                  | t 1 | X cpu 1.022 (py 65.4 ulps) | X cuda NaN | G NaN | envX run | 12.0 s
+ROW | F6 extra: strong beam near round, eta 0.06                                  | t 2 | X cpu 1.022 (py 65.4 ulps) | X cuda NaN | G NaN | envX run | 12.0 s
+ROW | F6 extra: strong beam near round, eta 0.06                                  | t 3 | X cpu 1.207 (py 98.2 ulps) | X cuda NaN | G NaN | envX run | 12.0 s
+      RED F6 extra: strong beam near round, eta 0.06 [Float32, 1 turn, 2000 particles]: CPU py 65.4 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.931, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED F6 extra: strong beam near round, eta 0.06 [Float32, 2 turns, 2000 particles]: CPU py 65.4 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.869, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED F6 extra: strong beam near round, eta 0.06 [Float32, 3 turns, 2000 particles]: CPU py 98.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.27, 1) = 81.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+ROW | F6 extra: strong beam near round, eta 0.07                                  | t 1 | X cpu 1.029 (py 65.9 ulps) | X cuda NaN | G NaN | envX run | 11.9 s
+ROW | F6 extra: strong beam near round, eta 0.07                                  | t 2 | X cpu 1.028 (py 65.8 ulps) | X cuda NaN | G NaN | envX run | 11.9 s
+ROW | F6 extra: strong beam near round, eta 0.07                                  | t 3 | X cpu 1.221 (py 98.8 ulps) | X cuda NaN | G NaN | envX run | 11.9 s
+      RED F6 extra: strong beam near round, eta 0.07 [Float32, 1 turn, 2000 particles]: CPU py 65.9 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.926, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED F6 extra: strong beam near round, eta 0.07 [Float32, 2 turns, 2000 particles]: CPU py 65.8 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.864, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED F6 extra: strong beam near round, eta 0.07 [Float32, 3 turns, 2000 particles]: CPU py 98.8 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.26, 1) = 80.9: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+ROW | F6 extra: strong beam near round, eta 0.08                                  | t 1 | X cpu 0.701 (py 44.9 ulps) | X cuda NaN | G NaN | envX lazy | 12.0 s
+ROW | F6 extra: strong beam near round, eta 0.08                                  | t 2 | X cpu 0.702 (py 44.9 ulps) | X cuda NaN | G NaN | envX lazy | 12.0 s
+ROW | F6 extra: strong beam near round, eta 0.08                                  | t 3 | X cpu 0.836 (py 67.2 ulps) | X cuda NaN | G NaN | envX run | 12.0 s
+ROW | F6 extra: strong beam near round, eta 0.15                                  | t 1 | X cpu 0.618 (py 39.5 ulps) | X cuda NaN | G NaN | envX lazy | 1.4 s
+ROW | F6 extra: strong beam near round, eta 0.15                                  | t 2 | X cpu 0.617 (py 39.5 ulps) | X cuda NaN | G NaN | envX lazy | 1.4 s
+ROW | F6 extra: strong beam near round, eta 0.15                                  | t 3 | X cpu 0.925 (py 59.2 ulps) | X cuda NaN | G NaN | envX lazy | 1.4 s
+F6 WORST | variant kick64_wnative | N 2000 | X 1.221 (F6 extra: strong beam near round, eta 0.07 t3) | G 0.000 () | rows with violations 4
+# exit 0 ; end Sat Dec 12 11:24:44 AM EST 2026

@@ -535,6 +535,13 @@ if abspath(PROGRAM_FILE) == @__FILE__
         # u3_near_round_calibration.out). The floor went from 0.4 to 0.25 (the
         # measured 0.368 over 1.5); the ceiling, the side where the switch would
         # trust a Faddeeva difference worse than it is sized for, is unchanged.
+        # Since the third session's unit F6 (2026-12-12) Float32 evaluates its own
+        # w(z) in Float32 arithmetic (double words where the rounding is made, at
+        # most 0.50 eps of Float32, as the Float64 evaluation rounded): every
+        # Float32 number of this script read the same to the last digit (factor
+        # 2.945426005400283, force error 5.479682906508171e-6, CUDA parity
+        # 2.6733734907223174e-6; docs/history/simplification_batch_s3_2026_12_12_evidence/
+        # F6/out/near_round_gaussian_transition.out).
         0.25 <= observed / nominal <= 2.5 || error(
             "near-round outer conditioning factor drifted from its calibration: " *
             "$(T) observed $(observed) against nominal $(nominal)")

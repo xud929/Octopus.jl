@@ -1,0 +1,17 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float32"], julia_args=["--threads=4"])' ; tree df4f7f0 + uncommitted src/ test/ edits (the Float32 method before the infinite-argument guard) ; NUMA node 0 ; start Sat Dec 12 11:44 AM EST 2026
+# (transcribed from the run's log, which the rerun's log replaced under the same name in result/: its summary table,
+# core.jl's failure, the accounting)
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 20.5 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.1 min     6     0     1       87       1        0       0
+      failed in: The module precompiles without overwriting its own methods
+  rounding_float32.jl         ok         20.4 min     5     0     0     1725       0        0       0
+  testset units expected: 31; exactly-once violations: 19
+The module precompiles without overwriting its own methods: Test Failed at test/suite/core.jl:491
+  Expression: symdiff(caches(cachedir.(DEPOT_PATH)), before) == Set()
+   Evaluated: Set(Tuple{String, UInt64, Int64}[("/tmp/octopus_depots/sb3-F6/compiled/v1.12/Octopus/EFkxE_8GrY6.ji", 0x00000000000a220a, 6197862), ("/tmp/octopus_depots/sb3-F6/compiled/v1.12/Octopus/EFkxE_8GrY6.ji", 0x00000000000a2212, 6197337), ...
+# the cause: this unit's own probe processes (the device probe, the strong-strong backend script, a rows probe)
+# recompiled Octopus in the same depot after docstring edits to src/ while core.jl's precompile probe ran; the 19
+# violations are core.jl's units after its first failing one (not run). The rerun on the final tree:
+# suite_rounding_float32.excerpt.out (core.jl ok, 26 units, 0 violations).
+# exit 1 ; end Sat Dec 12 12:06:35 PM EST 2026

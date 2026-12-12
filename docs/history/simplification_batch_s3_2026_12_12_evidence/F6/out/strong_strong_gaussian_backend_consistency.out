@@ -1,0 +1,24 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-F6 --project=. --threads=4 validation/strong_strong_gaussian_backend_consistency.jl ; tree df4f7f0 + uncommitted src/ edits ; NUMA node 0 ; start Sat Dec 12 11:49:26 AM EST 2026
+# env: OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_GAUSSIAN_CONTRACT_N=1000 OCTOPUS_GAUSSIAN_CONTRACT_TURNS=1 (the GATE-CUDA-ARM line)
+Strong-strong Gaussian backend consistency
+  status = passed
+  message = Strong-strong Gaussian CPU and CUDA results agree within tolerance.
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  coordinate_passed_tolerance = true
+  cpu_luminosity = 1.0183738548286286e30
+  cpu_threads = 4
+  global_rel_error = 9.275626561888261e-18
+  gpu_luminosity = 1.0183738548286292e30
+  luminosity_passed_tolerance = true
+  luminosity_records_compared = 1
+  luminosity_rel_error = 5.527930148167883e-16
+  luminosity_rtol = 1.0e-10
+  max_abs_error = 2.168404344971009e-19
+  max_allowed_ratio = 2.1682870963751503e-9
+  max_component_rel_error = 1.27786769740481e-11
+  max_component_rel_scale = 3.2360804531673875e-9
+  n_particles = 1000
+  nslices = 3
+  turns = 1
+# exit 0 ; end Sat Dec 12 11:52:12 AM EST 2026
