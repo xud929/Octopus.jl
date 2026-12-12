@@ -601,7 +601,30 @@ Measured 2026-12-12 (unit U1c, `82f9806`'s source, RTX 4500 Ada shared with anot
 the script included from source): the quick mode classed all 10 rows A, every 256-bit reference verified, the reader
 green on all 10, in 341.8 s after the package load, of which 126.0 s the instances (125.1 s for the whole run on
 2026-12-11) and the rest the instance set's build in both precisions (`_rounding_instances`, 274 rows each; 203.3 s
-by the full run's own line); output `../docs/history/simplification_batch_s2_2026_12_11_evidence/U1c/out/`.
+by the full run's own line); output `../docs/history/simplification_batch_s2_2026_12_11_evidence/U1c/out/`. Again on
+the final script, the GPU alone at the end: 278.8 s, the set 166.1 s, the instances 106.2 s.
+
+The full mode the same day (`82f9806`'s source, the GPU shared, `--threads=16` on one NUMA node, N = 2000, N_LONG
+= 400; 5849 s wall, the set 203.3 s, the rows 5511 s, case L at 32 cells the costliest, 369.5 / 474.0 s; the first
+run stopped 8 rows by name on two defects of the refactored script, a single-pass line's and a short turn table's T4
+window, re-run after their fixes; the combined verdicts one line per row in the evidence's
+`out/triage_full_verdicts.tsv`): Float64 A 216, B 30, F 28; Float32 A 217, B 30, F 27; every 256-bit reference
+verified. Every B is a declared instance of the reader's, the worst coordinate of the worse arm in ulps of its
+element-boundary scale (a bend turning a quarter or half turn per step 5618 to 8946; the pitched frames 150 to 8566;
+the translations 78 to 761; bodies of 32 or more steps 92 to 881; a drift-kick kick with skew content 78 / 121; the
+solenoid at pi per step 91 to 131; damping in maps 126 / 140; the Float64 strong beam near round at eta 0.05, 631;
+the elliptic beam at a 1 cm offset 175 / 173; the composed line's Float64 CUDA arm, 162, through its elliptic
+strong beam, a declared member). Every
+F is a strong beam's or a line's holding one (the device's Float64 Faddeeva algorithm, CUDA 229 to 803 ulps where the
+CPU reads 4 to 13, a Float64 declaration; the near-round Float64 cancellation, declared; their Float32 twins F by T1 alone) or a
+misaligned bend's T1 (Float32 px 1521 against 5.8 in Float64 at an offset of 0.1 mm, the reverse with a roll) or the
+faced bend rolled by 0.3 rad (Float32 z 101 against 2.5), declared too. G on the A rows: 1039 of 1041 points in Float64 within 32 x max(envT, 1) and 1035 of 1041 in Float32,
+every point beyond at 100 turns (the patch beyond its angle edge 385 / 76.5, the R1-7 lens 66.7, the Float32
+drift-kick pure dipoles at 0.01 rad 41.3 to 96). The reader read 272 of 274 rows green in each precision; the four
+reds are misaligned markers, which unit U5's fix makes the identity (not on this tree): `marker x_offset` (x moved by
+at most 1 ulp, which the exact map leaves untouched, both precisions), `marker z_offset` (Float32, 0.125 ulp) and
+`marker y_pitch at the 10 mrad edge` (Float64, py 8570 ulps against its declaration's 8192 at N = 2000; 6570 at the
+suite's 400).
 
 The runs below, from 2026-12-08 to 2026-12-11, were in the earlier form: the per-kind classes' bound beside each row,
 distances in ulps of the TURN-END scale (with a "scale collapsed" note), a flat C_A = 64, the regime rows at

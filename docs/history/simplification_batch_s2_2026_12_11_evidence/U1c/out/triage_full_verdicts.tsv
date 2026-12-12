@@ -1,0 +1,550 @@
+# cmd: python3 -I probes/verdicts_tsv.py <result>/U1c/triage_full_out/rounding_triage_table.md <result>/U1c/triage_full_accelerating_out/rounding_triage_table.md <result>/U1c/triage_full_modulated_out/rounding_triage_table.md <result>/U1c/triage_full_composed_out/rounding_triage_table.md
+label	T	turns	P	C_A	cpu_from_exact	cuda_from_exact	cpu_cuda	envT	envX	T1	category	reader	source
+class point: aperture	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+class point: aperture	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+class point: chromaticity_kick	Float64	3	3	64	2.83 x	2.83 x	3 px	2 x	1.1 px	1	A	green	first run
+class point: chromaticity_kick	Float32	3	3	64	2.9 y	2.9 y	3 px	3 px	1.1 px	1	A	green	first run
+class point: corrector	Float64	3	3	64	4.39 z	4.39 z	3 x	3 x	1 z	1	A	green	first run
+class point: corrector	Float32	3	3	64	3.53 z	3.53 z	3 x	3 y	1 z	1	A	green	first run
+class point: crab_cavity	Float64	3	3	64	4.79 z	4.79 z	6 x	4 x	1.01 pz	1	A	green	first run
+class point: crab_cavity	Float32	3	3	64	3.93 x	3.96 x	6 x	5 x	1.01 pz	1	A	green	first run
+class point: crab_dispersion	Float64	3	3	64	1.77 x	1.49 pz	2 x	3 x	1.23 x	1	A	green	first run
+class point: crab_dispersion	Float32	3	3	64	1.93 x	1.5 pz	3 pz	3 x	1.23 x	1	A	green	first run
+class point: drift	Float64	3	3	64	1.73 y	1.73 y	0 x	4 y	1.19 y	1	A	green	first run
+class point: drift	Float32	3	3	64	1.65 y	1.65 y	0 x	4 y	1.19 y	1	A	green	first run
+class point: gaussian_strong_beam	Float64	3	3	64	5.47 x	6.24 x	6 x	8.5 y	1.83 pz	1	A	green	first run
+class point: gaussian_strong_beam	Float32	3	3	64	5.74 px	5.85 px	6 py	10 x	1.83 pz	1	A	green	first run
+class point: hkicker	Float64	3	3	64	0.625 px	0.625 px	0 x	1 x	1 x	1	A	green	first run
+class point: hkicker	Float32	3	3	64	0.625 px	0.625 px	0 x	1 x	1 x	1	A	green	first run
+class point: kicker	Float64	3	3	64	0.75 py	0.75 py	0 x	1 x	1 x	1	A	green	first run
+class point: kicker	Float32	3	3	64	0.75 py	0.75 py	0 x	1 x	1 x	1	A	green	first run
+class point: line	Float64	3	3	64	4.89 y	4.89 y	5 y	7 y	1.35 y	1	A	green	first run
+class point: line	Float32	3	3	64	3.83 y	3.83 y	5 y	7 y	1.35 y	1	A	green	first run
+class point: linear6d	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+class point: linear6d	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+class point: lorentz_boost	Float64	3	3	64	2.67 z	2.67 z	1 x	2 x	1 pz	1	A	green	first run
+class point: lorentz_boost	Float32	3	3	64	2.9 px	2.9 px	1 x	2 x	1 pz	1	A	green	first run
+class point: lumped_radiation	Float64	3	3	64	2.09 py	2.09 py	0 x	1 x	0.997 x	1	A	green	first run
+class point: lumped_radiation	Float32	3	3	64	1.85 x	1.85 x	0 x	1 x	0.997 x	1	A	green	first run
+class point: marker	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+class point: marker	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+class point: momentum_dispersion	Float64	3	3	64	1.5 z	1.5 z	2 x	3 x	1.45 x	1	A	green	first run
+class point: momentum_dispersion	Float32	3	3	64	1.5 z	1.5 z	2 x	4 z	1.45 x	1	A	green	first run
+class point: multipole	Float64	3	3	64	2.81 y	2.6 y	2.5 y	5 y	1.26 y	1	A	green	first run
+class point: multipole	Float32	3	3	64	2.72 y	2.72 y	3 y	5 y	1.26 y	1	A	green	first run
+class point: octupole	Float64	3	3	64	2.65 z	2.65 z	0 x	4 x	1.08 x	1	A	green	first run
+class point: octupole	Float32	3	3	64	2.93 x	2.93 x	0 x	4 x	1.08 x	1	A	green	first run
+class point: patch	Float64	3	3	64	2.76 y	2.76 y	2 py	2 y	1 y	1	A	green	first run
+class point: patch	Float32	3	3	64	2.56 y	2.56 y	1 py	2 y	1 y	1	A	green	first run
+class point: phase_space_reset	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green (1 named)	first run
+class point: phase_space_reset	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green (1 named)	first run
+class point: quadrupole	Float64	3	3	64	2.55 z	2.55 z	3 py	6 py	1.43 py	1	A	green	first run
+class point: quadrupole	Float32	3	3	64	2.76 py	2.39 py	3 py	5 py	1.43 py	1	A	green	first run
+class point: rev_lorentz_boost	Float64	3	3	64	3.02 x	3.2 x	2 x	3 x	1.56 x	1	A	green	first run
+class point: rev_lorentz_boost	Float32	3	3	64	3.04 px	3.04 px	2 x	3 x	1.56 x	1	A	green	first run
+class point: rf_cavity	Float64	3	3	64	4.48 y	4.32 z	3.5 pz	4 y	1.23 y	1	A	green	first run
+class point: rf_cavity	Float32	3	3	64	4.65 y	4.65 y	5 pz	5 pz	1.23 y	1	A	green	first run
+class point: sbend	Float64	3	3	64	3.19 px	3.18 px	2 px	3 px	1.45 px	1	A	green	first run
+class point: sbend	Float32	3	3	64	3.14 px	2.74 px	2 x	3 px	1.45 px	1	A	green	first run
+class point: sextupole	Float64	3	3	64	2.69 y	2.69 y	1 py	4 x	1.15 x	1	A	green	first run
+class point: sextupole	Float32	3	3	64	2.73 y	2.73 y	1 py	4 x	1.15 x	1	A	green	first run
+class point: solenoid	Float64	3	3	64	11.5 py	12.1 py	11.7 py	12 py	2.77 py	0.852	A	green	first run
+class point: solenoid	Float32	3	3	64	11.7 py	10.3 py	15 py	12 py	2.77 py	0.852	A	green	first run
+class point: thin_accelerating_cavity	Float64	1	1	64	21.3 pz	14.6 pz	17 pz	31.2 pz	1.92 pz	0.912	A	green	rerun
+class point: thin_accelerating_cavity	Float32	1	1	64	19.4 pz	15.4 pz	31 pz	16 pz	1.92 pz	0.912	A	green	rerun
+class point: thin_crab_cavity	Float64	3	3	64	2.38 px	2.15 py	2 px	2 px	1 x	1	A	green	first run
+class point: thin_crab_cavity	Float32	3	3	64	2.06 py	2.06 py	2 px	2 px	1 x	1	A	green	first run
+class point: thin_dipole	Float64	3	3	64	0.748 px	0.748 px	0 x	1 x	1 x	1	A	green	first run
+class point: thin_dipole	Float32	3	3	64	1.25 px	1.25 px	0 x	2 px	1 x	1	A	green	first run
+class point: thin_multipole	Float64	3	3	64	1.65 py	1.65 py	0.125 px	3 py	1.1 py	1	A	green	first run
+class point: thin_multipole	Float32	3	3	64	2 py	2 py	0.375 px	3 py	1.1 py	1	A	green	first run
+class point: thin_quadrupole	Float64	3	3	64	1.62 py	1.62 py	0 x	3 py	1.1 py	1	A	green	first run
+class point: thin_quadrupole	Float32	3	3	64	1.7 py	1.7 py	0 x	3 py	1.1 py	1	A	green	first run
+class point: thin_rf_cavity	Float64	3	3	64	4.85 pz	4.85 pz	1 pz	4 pz	1.02 pz	1	A	green	first run
+class point: thin_rf_cavity	Float32	3	3	64	4.29 pz	4.29 pz	3 pz	3 pz	1.02 pz	1	A	green	first run
+class point: thin_sextupole	Float64	3	3	64	1.5 px	1.5 px	0 x	4 py	1.01 py	1	A	green	first run
+class point: thin_sextupole	Float32	3	3	64	1.5 py	1.5 py	0.125 px	4 py	1.01 py	1	A	green	first run
+class point: thin_strong_beam	Float64	3	3	64	4.85 py	5.46 px	4 x	6 x	2.17 x	1	A	green	first run
+class point: thin_strong_beam	Float32	3	3	64	4.63 px	4.98 px	4 x	6 x	2.17 x	1	A	green	first run
+class point: vkicker	Float64	3	3	64	0.625 py	0.625 py	0 x	1 x	1 x	1	A	green	first run
+class point: vkicker	Float32	3	3	64	0.625 py	0.625 py	0 x	1 x	1 x	1	A	green	first run
+class point: xy_coupling	Float64	3	3	64	1.5 px	1.5 px	3 px	4 px	1.03 y	1	A	green	first run
+class point: xy_coupling	Float32	3	3	64	1.52 y	1.52 y	3 px	4 px	1.03 y	1	A	green	first run
+example: corrector	Float64	3	3	64	3.71 z	3.71 z	2 x	3 x	1 z	1	A	green	first run
+example: corrector	Float32	3	3	64	3.24 x	2.99 x	3 x	4 x	1 z	1	A	green	first run
+example: crab_cavity	Float64	3	3	64	11.6 px	9.75 px	7 px	6 x	1.48 px	1.16	A	green	first run
+example: crab_cavity	Float32	3	3	64	12.8 px	11.4 px	10.5 px	19 px	1.48 px	1.16	A	green	first run
+example: crab_dispersion	Float64	3	3	64	1.77 x	1.5 pz	2 x	3 x	1.45 x	1	A	green	first run
+example: crab_dispersion	Float32	3	3	64	1.96 x	1.5 pz	2 x	3 x	1.45 x	1	A	green	first run
+example: gaussian_strong_beam	Float64	3	3	64	4.11 y	229 px	228 px	4 px	1.17 px	0.0132	F	green	first run
+example: gaussian_strong_beam	Float32	3	3	64	5.91 y	5.91 y	3 px	3 px	1.17 px	0.0132	F	green	first run
+example: line	Float64	3	3	64	3.9 z	3.9 z	3 y	6 y	1 z	1	A	green	first run
+example: line	Float32	3	3	64	3.03 y	3.03 y	3 y	4 y	1 z	1	A	green	first run
+example: multipole	Float64	3	3	64	2.76 x	2.76 x	3 y	5 x	1.17 px	1	A	green	first run
+example: multipole	Float32	3	3	64	2.6 x	2.6 x	2 px	4 x	1.17 px	1	A	green	first run
+example: octupole	Float64	3	3	64	2.58 x	2.58 x	0 x	6 x	1.24 x	1	A	green	first run
+example: octupole	Float32	3	3	64	2.95 x	2.95 x	0 x	7 x	1.24 x	1	A	green	first run
+example: quadrupole	Float64	3	3	64	2.58 z	2.58 z	3 y	4 y	1 z	1	A	green	first run
+example: quadrupole	Float32	3	3	64	2 y	1.85 y	3 py	3.5 y	1 z	1	A	green	first run
+example: rf_cavity	Float64	3	3	64	5.46 z	5.46 z	2 y	4 y	1.23 y	1	A	green	first run
+example: rf_cavity	Float32	3	3	64	5.19 y	5.19 y	3 pz	5 y	1.23 y	1	A	green	first run
+example: sbend	Float64	3	3	64	3.4 x	3.4 x	2 x	4 x	1.33 x	1	A	green	first run
+example: sbend	Float32	3	3	64	3.85 x	3.76 x	3 x	4 x	1.33 x	1	A	green	first run
+example: sextupole	Float64	3	3	64	2.86 z	2.86 z	1 py	4 y	1.28 y	1	A	green	first run
+example: sextupole	Float32	3	3	64	2.32 y	2.32 y	1 py	4 y	1.28 y	1	A	green	first run
+example: solenoid	Float64	3	3	64	6.43 py	5.16 py	4 px	3 x	1.26 x	1	A	green	first run
+example: solenoid	Float32	3	3	64	4.59 py	4.59 py	2 x	3 x	1.26 x	1	A	green	first run
+example: thin_accelerating_cavity	Float64	1	1	64	3.43 z	3.43 z	1 pz	2 z	1.01 pz	1	A	green	rerun
+example: thin_accelerating_cavity	Float32	1	1	64	3.33 pz	3.33 pz	1 pz	3 z	1.01 pz	1	A	green	rerun
+example: thin_crab_cavity	Float64	3	3	64	1.5 pz	1.5 pz	1.5 px	2 px	1 pz	1	A	green	first run
+example: thin_crab_cavity	Float32	3	3	64	1.5 pz	1.5 pz	0 x	2 px	1 pz	1	A	green	first run
+example: thin_strong_beam	Float64	3	3	64	4.95 py	229 px	231 px	6 py	1.17 px	0.0197	F	green	first run
+example: thin_strong_beam	Float32	3	3	64	2.12 pz	5.54 py	5.75 py	3 px	1.17 px	0.0197	F	green	first run
+drift L=0.35	Float64	3	3	64	1.78 x	1.78 x	0 x	4 x	1.26 x	1	A	green	first run
+drift L=0.35	Float32	3	3	64	1.7 x	1.7 x	0 x	4 x	1.26 x	1	A	green	first run
+drift L=100	Float64	3	3	64	2.97 x	2.97 x	0 x	3 x	1.19 x	1	A	green	first run
+drift L=100	Float32	3	3	64	2.31 x	2.31 x	0 x	3 x	1.19 x	1	A	green	first run
+drift curved	Float64	3	3	64	4.32 x	3.74 x	5 x	3 y	1.13 y	1	A	green	first run
+drift curved	Float32	3	3	64	2.68 x	2.41 x	4 x	3 y	1.13 y	1	A	green	first run
+quad fringe+offset	Float64	3	3	64	10.6 x	8.77 x	8 x	8 x	1.35 py	0.766	A	green	first run
+quad fringe+offset	Float32	3	3	64	10.3 x	11 x	11 py	6 py	1.35 py	0.766	A	green	first run
+sext tilt	Float64	3	3	64	5.42 x	5.37 x	5 x	6 x	1.19 x	1	A	green	first run
+sext tilt	Float32	3	3	64	6.43 x	5.34 x	5 x	5 x	1.19 x	1	A	green	first run
+sbend fringe ref_tilt	Float64	3	3	64	9.67 y	9.16 y	5 px	8 y	1.54 y	0.56	A	green	first run
+sbend fringe ref_tilt	Float32	3	3	64	6.31 px	6.43 px	6 y	7 y	1.54 y	0.56	A	green	first run
+sbend pole faces 0.1	Float64	3	3	64	8.19 y	8.19 y	3 x	3 x	1.26 px	0.444	A	green	first run
+sbend pole faces 0.1	Float32	3	3	64	3.9 x	3.9 x	3 x	4 x	1.26 px	0.444	A	green	first run
+sbend quarter turn (F-162)	Float64	3	3	64	6393 x	5861 x	6871 x	3181 px	1.24 px	0.742	B	green	first run
+sbend quarter turn (F-162)	Float32	3	3	64	6075 px	5621 x	6281 x	2361 x	1.24 px	0.742	B	green	first run
+quad pole face, no dipole (F-162)	Float64	3	3	64	5.67 x	5.67 x	3 py	4 py	1.43 py	1	A	green	first run
+quad pole face, no dipole (F-162)	Float32	3	3	64	3.95 x	3.95 x	3 py	4 py	1.43 py	1	A	green	first run
+quad pole face with dipole	Float64	3	3	64	3.41 z	3.41 z	2.5 z	3 y	1 z	1	A	green	first run
+quad pole face with dipole	Float32	3	3	64	2.79 z	2.72 z	2 x	3 y	1 z	1	A	green	first run
+quad pole face, dipole 1e-9 (R1-4)	Float64	3	3	64	3.96 px	3.87 py	2 x	4 py	1.43 py	1	A	green	first run
+quad pole face, dipole 1e-9 (R1-4)	Float32	3	3	64	3.77 px	3.77 px	3 x	4 py	1.43 py	1	A	green	first run
+quad pole faces 0.5, every fringe	Float64	3	3	64	7.72 x	7.72 x	5 py	6 x	1.35 py	1	A	green	first run
+quad pole faces 0.5, every fringe	Float32	3	3	64	6.5 x	7.19 x	4.5 x	5 x	1.35 py	1	A	green	first run
+quad pole faces 0.49/0.45, every fringe, soft edge	Float64	3	3	64	18.1 x	13.9 x	9 x	10 x	1 z	0.803	A	green	first run
+quad pole faces 0.49/0.45, every fringe, soft edge	Float32	3	3	64	14.8 x	11.2 x	15 x	11 x	1 z	0.803	A	green	first run
+skew quad pole faces 0.3, every fringe, soft edge	Float64	3	3	64	14.6 x	14.5 x	8 x	11 x	1.33 px	0.825	A	green	first run
+skew quad pole faces 0.3, every fringe, soft edge	Float32	3	3	64	12 x	13 x	13 x	10 x	1.33 px	0.825	A	green	first run
+sbend k1 pole faces 0.1, every fringe, soft edge	Float64	3	3	64	7.17 py	7.2 px	4 py	5 x	1.29 px	1	A	green	first run
+sbend k1 pole faces 0.1, every fringe, soft edge	Float32	3	3	64	6.17 px	6.17 px	3 x	6 py	1.29 px	1	A	green	first run
+sbend stepped, 0.75 rad per body step (R1-3)	Float64	3	3	64	16.8 px	18.9 px	13 px	14 px	1.51 x	0.848	A	green	first run
+sbend stepped, 0.75 rad per body step (R1-3)	Float32	3	3	64	16.5 px	16 px	13 px	14 px	1.51 x	0.848	A	green	first run
+sbend, SAD fringe	Float64	3	3	64	3.81 x	2.98 x	2 x	4 x	1.2 px	1	A	green	first run
+sbend, SAD fringe	Float32	3	3	64	2.8 x	2.56 px	2 x	3 x	1.2 px	1	A	green	first run
+sbend, SAD fringe, pole faces 0.1, every fringe	Float64	3	3	64	6.6 px	7.59 px	5 py	5 px	1.29 px	1	A	green	first run
+sbend, SAD fringe, pole faces 0.1, every fringe	Float32	3	3	64	6.8 px	6.8 px	3 px	6 py	1.29 px	1	A	green	first run
+quad with a dipole, SAD fringe	Float64	3	3	64	4.46 z	4.46 z	3 px	6 py	1.35 py	1	A	green	first run
+quad with a dipole, SAD fringe	Float32	3	3	64	3.95 z	3.95 z	3 y	5 y	1.35 py	1	A	green	first run
+sbend, SAD fringe with a soft edge	Float64	3	3	64	3.25 z	3.25 z	2 x	3 x	1.2 px	1	A	green	first run
+sbend, SAD fringe with a soft edge	Float32	3	3	64	2.97 x	2.97 x	2 x	4 x	1.2 px	1	A	green	first run
+sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe	Float64	3	3	64	7.62 px	7.43 px	4 py	5 x	1.29 px	1	A	green	first run
+sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe	Float32	3	3	64	6.86 px	6.57 z	4 py	4 x	1.29 px	1	A	green	first run
+quad with a dipole, SAD fringe with a soft edge	Float64	3	3	64	4.75 z	4.75 z	3 py	5 py	1.35 py	1	A	green	first run
+quad with a dipole, SAD fringe with a soft edge	Float32	3	3	64	3.95 z	3.95 z	5 py	5 py	1.35 py	1	A	green	first run
+sbend, SAD soft edge below its smallest measured extent	Float64	3	3	64	4.09 py	3.89 py	5 py	7 py	2.74 py	1	A	green	first run
+sbend, SAD soft edge below its smallest measured extent	Float32	3	3	64	3.79 py	4.51 py	5 py	7 py	2.74 py	1	A	green	first run
+sbend, SAD soft edge beyond its largest measured extent	Float64	3	3	64	3.2 x	3.2 x	2 x	3 x	1.19 px	1	A	green	first run
+sbend, SAD soft edge beyond its largest measured extent	Float32	3	3	64	3.16 x	3.16 x	2 x	4 py	1.19 px	1	A	green	first run
+sbend quarter turn with pole faces	Float64	3	3	64	8465 px	6301 px	7306 x	3339 px	1.24 px	0.679	B	green	first run
+sbend quarter turn with pole faces	Float32	3	3	64	5772 x	6347 px	6768 x	3119 x	1.24 px	0.679	B	green	first run
+curved drift, 0.5 rad per pass	Float64	3	3	64	41.7 z	35.8 x	30 z	22 x	1 py	0.873	A	green	first run
+curved drift, 0.5 rad per pass	Float32	3	3	64	39.4 x	31.2 x	30 z	22 x	1 py	0.873	A	green	first run
+sbend at the 1.2 rad per pass edge	Float64	3	3	64	4.11 px	4.58 px	4.5 px	5 px	1.7 x	1	A	green	first run
+sbend at the 1.2 rad per pass edge	Float32	3	3	64	4.56 x	4.73 x	3.5 px	5 x	1.7 x	1	A	green	first run
+sbend beyond the 1.2 rad per pass edge	Float64	3	3	64	5.36 px	5.05 px	4.5 px	4 x	1.7 x	1	A	green	first run
+sbend beyond the 1.2 rad per pass edge	Float32	3	3	64	4.57 px	4.32 px	4 px	5 px	1.7 x	1	A	green	first run
+sbend just under the quarter-turn edge	Float64	3	3	64	6.6 px	5.46 px	5 px	5 px	1.24 z	1	A	green	first run
+sbend just under the quarter-turn edge	Float32	3	3	64	5.18 px	5.75 px	5 px	5 px	1.24 z	1	A	green	first run
+sbend at the quarter-turn edge	Float64	3	3	64	5.57 px	5.1 px	5 px	5 px	1.24 z	1	A	green	first run
+sbend at the quarter-turn edge	Float32	3	3	64	5.18 px	5.75 px	5 px	5 px	1.24 z	1	A	green	first run
+sbend at the half-turn edge	Float64	3	3	64	5945 x	5619 x	6049 x	3324 x	1.52 x	0.736	B	green	first run
+sbend at the half-turn edge	Float32	3	3	64	5285 x	5655 x	5416 x	3323 x	1.52 x	0.736	B	green	first run
+sbend beyond the half-turn edge	Float64	3	3	64	8946 x	6395 x	6194 x	1662 x	1.52 x	0.544	B	green	first run
+sbend beyond the half-turn edge	Float32	3	3	64	4863 x	5618 x	5450 x	3324 x	1.52 x	0.544	B	green	first run
+sbend fringes, faces beyond the 0.1 rad edge	Float64	3	3	64	6.65 px	6.84 py	4 py	5 px	1.29 px	1	A	green	first run
+sbend fringes, faces beyond the 0.1 rad edge	Float32	3	3	64	6.79 px	6.79 px	3 px	4 x	1.29 px	1	A	green	first run
+sbend fringes, faces beyond the 0.5 rad edge	Float64	3	3	64	7.56 y	7.8 y	4 x	6 x	1.34 px	1	A	green	first run
+sbend fringes, faces beyond the 0.5 rad edge	Float32	3	3	64	7.19 px	6.62 px	5 x	7 x	1.34 px	1	A	green	first run
+drift, both pole faces at 0.1 rad (the pair left out)	Float64	3	3	64	1.73 y	1.73 y	0 x	4 y	1.19 y	1	A	green	first run
+drift, both pole faces at 0.1 rad (the pair left out)	Float32	3	3	64	1.65 y	1.65 y	0 x	4 y	1.19 y	1	A	green	first run
+drift, an entry pole face at 0.5 rad (the pair left out)	Float64	3	3	64	1.73 y	1.73 y	0 x	4 y	1.19 y	1	A	green	first run
+drift, an entry pole face at 0.5 rad (the pair left out)	Float32	3	3	64	1.65 y	1.65 y	0 x	4 y	1.19 y	1	A	green	first run
+bend of angle 1e-9, a pole face beyond the 0.5 rad edge	Float64	3	3	64	3.69 px	3.69 px	2 x	3 x	1.19 y	1	A	green	first run
+bend of angle 1e-9, a pole face beyond the 0.5 rad edge	Float32	3	3	64	3.13 x	3.58 x	3 x	4 y	1.19 y	1	A	green	first run
+drift-kick body, faces 0.05 and fint (the triage's instance)	Float64	3	3	64	10.4 px	9.91 x	6 x	5 px	1.34 x	1.35	A	green	first run
+drift-kick body, faces 0.05 and fint (the triage's instance)	Float32	3	3	64	10.4 px	10.2 y	10 x	6 y	1.34 x	1.35	A	green	first run
+drift-kick body	Float64	3	3	64	10.6 x	8.74 px	9 x	6 x	1.32 x	1.16	A	green	first run
+drift-kick body	Float32	3	3	64	10.1 x	9.69 x	11 x	5 px	1.32 x	1.16	A	green	first run
+drift-kick body, 0.00125 rad per body step	Float64	3	3	64	15.4 x	12.5 x	10 x	3 x	1.06 x	0.572	A	green	first run
+drift-kick body, 0.00125 rad per body step	Float32	3	3	64	16.3 x	12.6 x	23.5 x	10 y	1.06 x	0.572	A	green	first run
+drift-kick body, 0.5 rad per body step	Float64	1	1	64	4.7 py	3.36 py	2.5 py	3 y	1.28 py	1	A	green	first run
+drift-kick body, 0.5 rad per body step	Float32	1	1	64	2.36 py	2.69 py	2.56 py	3 y	1.28 py	1	A	green	first run
+drift-kick body, integrator order 4	Float64	3	3	64	9.12 z	9.12 z	9 x	6 x	1.32 x	2.32	A	green	first run
+drift-kick body, integrator order 4	Float32	3	3	64	12.1 px	10.1 px	13 x	6 x	1.32 x	2.32	A	green	first run
+drift-kick combined-function body	Float64	3	3	64	9.45 px	7.53 px	6 px	4 px	1 z	0.63	A	green	first run
+drift-kick combined-function body	Float32	3	3	64	6.39 x	5.9 z	7 x	4 px	1 z	0.63	A	green	first run
+curved multipole, K0 at h/2 (the drift-kick body)	Float64	3	3	64	11.6 x	11.4 x	8 x	3 z	1 py	0.497	A	green	first run
+curved multipole, K0 at h/2 (the drift-kick body)	Float32	3	3	64	7.13 x	5.66 x	8 x	3 x	1 py	0.497	A	green	first run
+curved multipole, K0 under h/2 (the plain body)	Float64	3	3	64	8.98 x	6.6 x	8.5 z	5 x	1 py	1.34	A	green	first run
+curved multipole, K0 under h/2 (the plain body)	Float32	3	3	64	8.26 z	7.23 z	8 x	3 x	1 py	1.34	A	green	first run
+sbend angle 1e-5, no pole faces	Float64	3	3	64	3.37 px	3.37 px	2 y	3 y	1.19 y	1	A	green	first run
+sbend angle 1e-5, no pole faces	Float32	3	3	64	1.68 y	1.73 y	3 y	4 y	1.19 y	1	A	green	first run
+sbend angle 1e-7, no pole faces	Float64	3	3	64	3.87 px	3.87 px	2 y	3 y	1.19 y	1	A	green	first run
+sbend angle 1e-7, no pole faces	Float32	3	3	64	1.68 y	1.73 y	3 y	4 y	1.19 y	1	A	green	first run
+sbend angle 1e-9, no pole faces	Float64	3	3	64	1.68 px	1.68 px	2 y	3 y	1.19 y	1	A	green	first run
+sbend angle 1e-9, no pole faces	Float32	3	3	64	1.68 y	1.73 y	3 y	4 y	1.19 y	1	A	green	first run
+straight-frame bend b0 2e-9	Float64	3	3	64	1.54 y	1.54 y	2 y	4 y	1.19 y	1	A	green	first run
+straight-frame bend b0 2e-9	Float32	3	3	64	1.68 y	1.73 y	3 y	4 y	1.19 y	1	A	green	first run
+weak curved frame h 2e-5, b0 1.1e-5 (departure form)	Float64	3	3	64	1.66 z	1.66 z	2 y	4 y	1.19 y	1	A	green	first run
+weak curved frame h 2e-5, b0 1.1e-5 (departure form)	Float32	3	3	64	1.68 y	1.74 y	3 y	4 y	1.19 y	1	A	green	first run
+weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)	Float64	3	3	64	1.9 px	1.9 px	2 y	3 y	1.19 y	1	A	green	first run
+weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)	Float32	3	3	64	1.68 y	1.74 y	3 y	4 y	1.19 y	1	A	green	first run
+straight quadrupole with b0 0.01, order 4 (the chord form)	Float64	3	3	64	9.48 px	9.98 px	6 px	8 y	1.36 y	0.733	A	green	first run
+straight quadrupole with b0 0.01, order 4 (the chord form)	Float32	3	3	64	8.83 y	8.83 y	7 px	8 y	1.36 y	0.733	A	green	first run
+straight sextupole with b0 -0.02, order 4 (the chord form)	Float64	3	3	64	6.58 y	6.58 y	2 y	3 y	1.12 y	1	A	green	first run
+straight sextupole with b0 -0.02, order 4 (the chord form)	Float32	3	3	64	6.07 z	6.86 y	2 y	4 y	1.12 y	1	A	green	first run
+drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)	Float64	3	3	64	18.1 px	15.2 px	16.8 px	9.25 px	1.41 y	1.61	A	green	first run
+drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)	Float32	3	3	64	18.1 px	21.9 px	17.5 px	10 y	1.41 y	1.61	A	green	first run
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float64	3	3	64	77.9 y	75 y	26.9 px	21 px	1.05 z	1.67	B	green	first run
+drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step	Float32	3	3	64	121 y	120 y	27.2 y	23.9 y	1.05 z	1.67	B	green	first run
+drift-kick body under Forest-Ruth with a sextupole k2 5	Float64	3	3	64	16.8 x	11.9 x	13 x	8 x	1.32 x	0.646	A	green	first run
+drift-kick body under Forest-Ruth with a sextupole k2 5	Float32	3	3	64	14.1 x	12.1 px	15 x	8 px	1.32 x	0.646	A	green	first run
+drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge	Float64	3	3	64	7.77 px	9.24 x	10 x	8 px	1.71 px	1.52	A	green	first run
+drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge	Float32	3	3	64	9.67 x	9.1 px	8 x	8 px	1.71 px	1.52	A	green	first run
+drift-kick body under Forest-Ruth, k1 0.3, nst 3	Float64	3	3	64	8.92 px	8.01 px	9 px	5 x	1 px	1.62	A	green	first run
+drift-kick body under Forest-Ruth, k1 0.3, nst 3	Float32	3	3	64	11.2 px	10.4 px	9.5 x	5 x	1 px	1.62	A	green	first run
+drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)	Float64	3	3	64	34.1 px	24.5 px	35.5 px	18 px	1.31 py	2.75	A	green	first run
+drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst)	Float32	3	3	64	44.9 px	39.9 px	28 px	19 px	1.31 py	2.75	A	green	first run
+drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge	Float64	2	2	64	12.9 px	13.7 z	14 px	8 px	1.25 y	1.57	A	green	first run
+drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge	Float32	2	2	64	19 px	17.6 px	16 px	10 px	1.25 y	1.57	A	green	first run
+drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge	Float64	2	2	64	13.6 px	10.8 px	15 z	18 px	1.25 y	1.57	A	green	first run
+drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge	Float32	2	2	64	16.7 px	16.7 z	16 px	12 px	1.25 y	1.57	A	green	first run
+drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge	Float64	3	3	64	23 px	21.4 px	28 px	18 px	1 pz	1.2	A	green	first run
+drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge	Float32	3	3	64	22.6 px	25.6 px	33 px	15 px	1 pz	1.2	A	green	first run
+drift-kick body under Forest-Ruth, its step focusing beyond the edge 1	Float64	3	3	64	15.7 px	14.6 px	10.2 px	6 px	1.19 y	0.763	A	green	first run
+drift-kick body under Forest-Ruth, its step focusing beyond the edge 1	Float32	3	3	64	16.5 px	15.3 px	11.2 px	8 px	1.19 y	0.763	A	green	first run
+drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)	Float64	3	3	64	15.8 px	15.3 px	11 px	10 y	1.41 y	0.764	A	green	first run
+drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1)	Float32	3	3	64	20.4 px	17.5 px	13.8 px	9 y	1.41 y	0.764	A	green	first run
+drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge	Float64	3	3	64	13.3 px	13.4 px	13.9 px	9 y	1.41 y	2.02	A	green	first run
+drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge	Float32	3	3	64	17.8 px	19.7 px	15.6 px	9 y	1.41 y	2.02	A	green	first run
+drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge	Float64	3	3	64	13 px	11.3 px	14.5 px	7 px	1 pz	1.3	A	green	first run
+drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge	Float32	3	3	64	15.6 px	14.7 px	10.5 px	12 px	1 pz	1.3	A	green	first run
+drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge	Float64	3	3	64	5.75 z	5.75 z	5 px	5 x	1.03 z	1.66	A	green	first run
+drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge	Float32	3	3	64	8.2 px	7.1 px	6 x	4 x	1.03 z	1.66	A	green	first run
+drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge	Float64	2	2	64	4.35 x	4.8 y	5 x	4 y	1 pz	1	A	green	first run
+drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge	Float32	2	2	64	5.67 x	5.67 x	5 x	5 y	1 pz	1	A	green	first run
+solenoid kn	Float64	3	3	64	8.1 px	6.75 py	8 px	8 px	2.29 y	1.71	A	green	first run
+solenoid kn	Float32	3	3	64	12.5 px	8.09 px	10 px	10 py	2.29 y	1.71	A	green	first run
+solenoid kn, 1.1 rad per body step	Float64	3	3	64	28.1 py	28.1 py	14.1 py	14 py	1.19 x	1.75	A	green	first run
+solenoid kn, 1.1 rad per body step	Float32	3	3	64	35.4 py	33.3 py	28.1 py	18 y	1.19 x	1.75	A	green	first run
+solenoid at the 3.14 rad per step edge	Float64	3	3	64	131 px	107 px	124 px	34 px	1.11 px	0.676	B	green	first run
+solenoid at the 3.14 rad per step edge	Float32	3	3	64	91.4 px	91.7 px	29 px	100 px	1.11 px	0.676	B	green	first run
+solenoid beyond the 3.14 rad per step edge	Float64	3	3	64	120 px	118 px	115 px	32 px	1.11 px	0.695	B	green	first run
+solenoid beyond the 3.14 rad per step edge	Float32	3	3	64	91.9 px	91 py	35.1 px	96 px	1.11 px	0.695	B	green	first run
+thin skew+normal quad	Float64	3	3	64	1.9 px	1.72 px	3 px	4 px	1.84 px	1	A	green	first run
+thin skew+normal quad	Float32	3	3	64	1.98 px	1.72 px	3 px	4 px	1.84 px	1	A	green	first run
+rf thick	Float64	3	3	64	5.18 z	5.18 z	2 pz	4 y	1.19 y	1	A	green	first run
+rf thick	Float32	3	3	64	4.09 pz	4.09 pz	1 z	4 y	1.19 y	1	A	green	first run
+rf zero voltage, thin	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+rf zero voltage, thin	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+rf zero voltage, thick	Float64	3	3	64	4.44 z	4.44 z	0 x	7 y	1.19 y	1	A	green	first run
+rf zero voltage, thick	Float32	3	3	64	3.16 y	3.16 y	0 x	7 y	1.19 y	1	A	green	first run
+rf bare, zero voltage, thin	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+rf bare, zero voltage, thin	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+rf bare, zero voltage, thick	Float64	3	3	64	3.21 y	3.21 y	0 x	7 y	1.19 y	1	A	green	first run
+rf bare, zero voltage, thick	Float32	3	3	64	3.16 y	3.16 y	0 x	7 y	1.19 y	1	A	green	first run
+rf surveyed, zero voltage, thin	Float64	3	3	64	3.53 z	3.46 z	3 z	4 z	1.82 z	1	A	green	first run
+rf surveyed, zero voltage, thin	Float32	3	3	64	3.35 z	3.19 z	3 z	4 z	1.82 z	1	A	green	first run
+rf surveyed, zero voltage, thick	Float64	3	3	64	4.94 z	4.94 z	3 z	7 y	1.82 z	1	A	green	first run
+rf surveyed, zero voltage, thick	Float32	3	3	64	3.31 z	3.31 z	3 z	7 y	1.82 z	1	A	green	first run
+rf modulated	Float64	3	3	64	4.54 pz	4.54 pz	1 pz	3 z	1.02 pz	1	A	green	rerun
+rf modulated	Float32	3	3	64	4.16 pz	4.16 pz	1 z	2 z	1.02 pz	1	A	green	rerun
+crab modulated	Float64	3	3	64	1.36 px	1.36 px	1 px	2 px	1.01 px	1	A	green	rerun
+crab modulated	Float32	3	3	64	1.49 pz	1.49 pz	1 px	3 px	1.01 px	1	A	green	rerun
+thin crab beyond the harmonic edge	Float64	3	3	64	2.38 px	2.38 px	2 px	4 px	1.06 px	1	A	green	first run
+thin crab beyond the harmonic edge	Float32	3	3	64	2.23 px	2.23 px	2 px	5 px	1.06 px	1	A	green	first run
+thin crab beyond the strength edge	Float64	3	3	64	2.91 pz	2.91 pz	2 px	4 px	1.2 pz	1	A	green	first run
+thin crab beyond the strength edge	Float32	3	3	64	2.48 pz	2.48 pz	0 x	4 px	1.2 pz	1	A	green	first run
+accelerating cavity thick	Float64	1	1	64	20.3 pz	14.8 pz	17 pz	31.2 pz	1.92 pz	0.957	A	green	rerun
+accelerating cavity thick	Float32	1	1	64	19.4 pz	15.5 pz	31 pz	16 pz	1.92 pz	0.957	A	green	rerun
+accelerating cavity zero voltage, thin	Float64	1	1	64	0 x	0 x	0 x	1 x	1 x	1	A	green	rerun
+accelerating cavity zero voltage, thin	Float32	1	1	64	0 x	0 x	0 x	1 x	1 x	1	A	green	rerun
+accelerating cavity zero voltage, thick	Float64	1	1	64	1.1 y	1.1 y	0 x	3 x	1.13 x	1	A	green	rerun
+accelerating cavity zero voltage, thick	Float32	1	1	64	1.05 y	1.05 y	0 x	3 x	1.13 x	1	A	green	rerun
+corrector zero length	Float64	3	3	64	0.748 px	0.748 px	0 x	1 x	1 x	1	A	green	first run
+corrector zero length	Float32	3	3	64	1.25 px	1.25 px	0 x	2 px	1 x	1	A	green	first run
+ptc cavity zero length	Float64	3	3	64	1.72 pz	1.22 pz	2 pz	2 pz	1 x	1	A	green	first run
+ptc cavity zero length	Float32	3	3	64	1.61 pz	1.21 pz	2 pz	2 pz	1 x	1	A	green	first run
+ptc crab cavity zero length	Float64	3	3	64	1.56 px	1.49 pz	1.5 px	3 px	1 pz	1	A	green	first run
+ptc crab cavity zero length	Float32	3	3	64	1.73 px	1.64 px	1 px	3 px	1 pz	1	A	green	first run
+radiation exciting	Float64	3	3	64	2.92 x	2.68 z	2 x	2 x	0.997 x	1	A	green	first run
+radiation exciting	Float32	3	3	64	2.4 x	2.46 x	2 x	2 x	0.997 x	1	A	green	first run
+radiation exciting in maps	Float64	3	3	64	3.61 pz	3.61 pz	3 x	2 x	0.452 z	1	A	green	first run
+radiation exciting in maps	Float32	3	3	64	3.37 py	3.05 x	2 x	2 x	0.452 z	1	A	green	first run
+radiation damping in maps	Float64	3	3	64	140 py	135 py	60 py	64 py	1.43 py	1.26	B	green	first run
+radiation damping in maps	Float32	3	3	64	126 py	108 py	54 py	64 py	1.43 py	1.26	B	green	first run
+radiation neither	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+radiation neither	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+strong beam chromatic	Float64	3	3	64	5.23 px	5.23 px	4 x	6 x	2.17 x	1	A	green	first run
+strong beam chromatic	Float32	3	3	64	5.31 px	4.99 y	4 x	7 x	2.17 x	1	A	green	first run
+strong beam chromatic, 3 slices	Float64	3	3	64	7.22 x	7.93 x	6 x	12 x	2.06 x	1	A	green	first run
+strong beam chromatic, 3 slices	Float32	3	3	64	7.78 x	7.32 y	7 x	11 x	2.06 x	1	A	green	first run
+strong beam elliptic chromatic	Float64	3	3	64	12 px	607 px	608 px	12 px	1.89 px	0.0208	F	green	first run
+strong beam elliptic chromatic	Float32	3	3	64	5.7 px	12.6 px	12 px	5 px	1.89 px	0.0208	F	green	first run
+strong beam exact	Float64	3	3	64	6.08 px	5.08 px	4 x	7 x	2.17 x	1	A	green	first run
+strong beam exact	Float32	3	3	64	5.15 px	4.99 px	4 x	6 x	2.17 x	1	A	green	first run
+strong beam elliptic	Float64	3	3	64	8.89 px	605 px	606 px	12 px	1.89 px	0.021	F	green	first run
+strong beam elliptic	Float32	3	3	64	5.75 px	12.7 px	12 px	5 px	1.89 px	0.021	F	green	first run
+strong beam elliptic exact	Float64	3	3	64	9.8 px	605 px	608 px	11 px	1.89 px	0.0208	F	green	first run
+strong beam elliptic exact	Float32	3	3	64	5.7 px	12.6 px	12 px	5 px	1.89 px	0.0208	F	green	first run
+strong beam round at IP, alpha (F-118)	Float64	3	3	64	1029 px	774 py	1000 px	1216 px	1.37 px	4.5e-03	F	green	first run
+strong beam round at IP, alpha (F-118)	Float32	3	3	64	5.22 px	5.21 px	2 px	6 py	1.37 px	4.5e-03	F	green	first run
+strong beam round at IP, beta (F-118)	Float64	3	3	64	22.5 py	19.6 px	14 py	21.5 px	1.36 px	0.198	A	green	first run
+strong beam round at IP, beta (F-118)	Float32	3	3	64	4.72 px	4.72 px	2 px	6 px	1.36 px	0.198	A	green	first run
+strong beam round at IP, x-py (F-118)	Float64	3	3	64	767 py	572 px	763 py	870 py	1.36 px	5.7e-03	F	green	first run
+strong beam round at IP, x-py (F-118)	Float32	3	3	64	5.59 px	5.88 px	5 px	6 px	1.36 px	5.7e-03	F	green	first run
+strong beam near round, eta 0.002	Float64	3	3	64	343 px	796 px	938 px	633 px	1.36 px	6.7e-03	F	green	first run
+strong beam near round, eta 0.002	Float32	3	3	64	4.42 px	5.37 px	2 px	5 px	1.36 px	6.7e-03	F	green	first run
+strong beam near round at the 0.01 eta edge	Float64	3	3	64	141 py	721 px	744 px	169 px	1.35 px	7.2e-03	F	green	first run
+strong beam near round at the 0.01 eta edge	Float32	3	3	64	5.29 px	5.2 px	2 px	6 px	1.35 px	7.2e-03	F	green	first run
+strong beam near round beyond the 0.01 eta edge	Float64	3	3	64	134 px	767 px	818 px	172 px	1.35 px	6.8e-03	F	green	first run
+strong beam near round beyond the 0.01 eta edge	Float32	3	3	64	5.29 px	5.2 px	2 px	6 px	1.35 px	6.8e-03	F	green	first run
+strong beam near round, eta 0.001	Float64	3	3	64	597 px	789 px	685 px	800 px	1.36 px	6.5e-03	F	green	first run
+strong beam near round, eta 0.001	Float32	3	3	64	5.55 px	5.12 px	2 px	5 px	1.36 px	6.5e-03	F	green	first run
+strong beam near round, eta 5e-4	Float64	3	3	64	791 px	754 py	811 px	766 px	1.36 px	5.2e-03	F	green	first run
+strong beam near round, eta 5e-4	Float32	3	3	64	5 px	4 px	2 px	6 px	1.36 px	5.2e-03	F	green	first run
+strong beam near round, eta 3e-4 (the series blend)	Float64	3	3	64	252 px	170 px	246 px	244 px	1.36 px	0.0215	F	green	first run
+strong beam near round, eta 3e-4 (the series blend)	Float32	3	3	64	5.42 px	4.58 px	2 px	6 px	1.36 px	0.0215	F	green	first run
+strong beam near round, eta 0.002, exact drift	Float64	3	3	64	401 px	796 px	740 px	548 px	1.36 px	6.0e-03	F	green	first run
+strong beam near round, eta 0.002, exact drift	Float32	3	3	64	4.81 px	4.81 px	2 px	5 px	1.36 px	6.0e-03	F	green	first run
+strong beam near round, eta 0.002, chromatic drift	Float64	3	3	64	410 px	823 px	787 px	492 px	1.36 px	5.8e-03	F	green	first run
+strong beam near round, eta 0.002, chromatic drift	Float32	3	3	64	4.81 px	4.81 px	2 px	5 px	1.36 px	5.8e-03	F	green	first run
+strong beam round at IP, 3 slices (F-118)	Float64	3	3	64	218 px	312 py	318 py	174 py	1.37 px	0.0129	F	green	first run
+strong beam round at IP, 3 slices (F-118)	Float32	3	3	64	4.33 y	4.33 y	3 px	4 px	1.37 px	0.0129	F	green	first run
+chromaticity kick with zeta	Float64	3	3	64	7.64 px	6.13 px	4 x	5 px	1.42 py	2.16	A	green	first run
+chromaticity kick with zeta	Float32	3	3	64	13.8 px	13.2 px	4 px	5 x	1.42 py	2.16	A	green	first run
+linear6d z-pz row	Float64	3	3	64	1.06 z	0.75 z	1.5 z	2 z	1.19 z	1	A	green	first run
+linear6d z-pz row	Float32	3	3	64	1.12 z	0.75 z	1 z	2 z	1.19 z	1	A	green	first run
+linear6d particle tunes	Float64	3	3	64	5.71 px	5.71 px	0 x	5 py	1.42 py	1	A	green	first run
+linear6d particle tunes	Float32	3	3	64	4.87 z	4.87 z	0 x	5 py	1.42 py	1	A	green	first run
+crab dispersion zero	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+crab dispersion zero	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+momentum dispersion zero	Float64	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+momentum dispersion zero	Float32	3	3	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+patch	Float64	3	3	64	3.81 y	3.81 y	3 px	3 y	1.03 y	1	A	green	first run
+patch	Float32	3	3	64	2.87 y	2.87 y	3 px	2.5 x	1.03 y	1	A	green	first run
+patch beyond the angle edge	Float64	3	3	64	2.41 x	2.33 x	2 x	3 x	1.05 x	1	A +growth	green	first run
+patch beyond the angle edge	Float32	3	3	64	2.94 x	2.94 x	2 x	3 x	1.05 x	1	A	green	first run
+patch beyond the offset edge	Float64	3	3	64	1.71 x	1.5 z	2 x	2 x	1 z	1	A	green	first run
+patch beyond the offset edge	Float32	3	3	64	1.33 x	1.11 x	2 x	2 x	1 z	1	A	green	first run
+xy coupling beyond the edge	Float64	3	3	64	1.25 y	1.25 y	2 px	3 y	2.5 y	1	A	green	first run
+xy coupling beyond the edge	Float32	3	3	64	1.25 y	1.25 y	2 px	3 y	2.5 y	1	A	green	first run
+lorentz boost beyond the 0.03 rad edge	Float64	3	3	64	2.7 px	2.7 px	1 x	2 x	1 pz	1	A	green	first run
+lorentz boost beyond the 0.03 rad edge	Float32	3	3	64	2.92 px	2.92 px	1 x	2 x	1 pz	1	A	green	first run
+lorentz boost at 41.5 mrad (SuperKEKB)	Float64	3	3	64	2.88 px	2.88 px	1 x	3 x	1.06 x	1	A	green	first run
+lorentz boost at 41.5 mrad (SuperKEKB)	Float32	3	3	64	3.1 px	3.1 px	2 x	2 x	1.06 x	1	A	green	first run
+lorentz boost beyond the 0.05 rad edge	Float64	3	3	64	3.75 x	2.92 z	2 x	3 x	1.27 x	1	A	green	first run
+lorentz boost beyond the 0.05 rad edge	Float32	3	3	64	2.87 px	2.87 px	2 x	3 x	1.27 x	1	A	green	first run
+inverse lorentz boost beyond the 0.03 rad edge	Float64	3	3	64	3.34 x	2.91 z	2 x	3 x	1.56 x	1	A	green	first run
+inverse lorentz boost beyond the 0.03 rad edge	Float32	3	3	64	3.14 x	3.14 x	2 x	3 x	1.56 x	1	A	green	first run
+inverse lorentz boost at 41.5 mrad (SuperKEKB)	Float64	3	3	64	3.02 px	3.02 px	1 x	2 x	1.06 x	1	A	green	first run
+inverse lorentz boost at 41.5 mrad (SuperKEKB)	Float32	3	3	64	3.16 px	3.16 px	1 x	2 x	1.06 x	1	A	green	first run
+inverse lorentz boost beyond the 0.05 rad edge	Float64	3	3	64	2.71 z	2.71 z	1 x	2 x	1.26 x	1	A	green	first run
+inverse lorentz boost beyond the 0.05 rad edge	Float32	3	3	64	3.13 px	3.13 px	1 x	2 x	1.26 x	1	A	green	first run
+marker x_offset	Float64	3	3	64	1 x	1 x	0 x	2 x	1 x	1	A	red	first run
+marker x_offset	Float32	3	3	64	1 x	1 x	0 x	2 x	1 x	1	A	red	first run
+marker z_offset	Float64	3	3	64	1 z	1 z	0 x	2 z	1 x	1	A	green	first run
+marker z_offset	Float32	3	3	64	0.5 z	0.5 z	0 x	2 x	1 x	1	A	red	first run
+marker x_pitch	Float64	3	3	64	428 px	343 px	224 px	192 px	1 x	0.669	B	green	first run
+marker x_pitch	Float32	3	3	64	373 px	230 px	224 px	192 px	1 x	0.669	B	green	first run
+marker y_pitch at the 1 mrad edge	Float64	3	3	64	826 py	721 py	448 py	384 py	1 x	0.547	B	green	first run
+marker y_pitch at the 1 mrad edge	Float32	3	3	64	454 py	394 py	448 py	384 py	1 x	0.547	B	green	first run
+marker y_pitch beyond the 1 mrad edge	Float64	3	3	64	830 py	754 py	448 py	384 py	1 x	0.523	B	green	first run
+marker y_pitch beyond the 1 mrad edge	Float32	3	3	64	453 py	395 py	448 py	384 py	1 x	0.523	B	green	first run
+marker y_pitch at the 10 mrad edge	Float64	3	3	64	8566 py	6301 py	3582 py	3072 py	1 x	0.627	B	red	first run
+marker y_pitch at the 10 mrad edge	Float32	3	3	64	6314 py	3952 py	5076 py	3072 py	1 x	0.627	B	green	first run
+marker y_pitch beyond the 10 mrad edge	Float64	3	3	64	6820 py	6330 py	3583 py	1024 py	1 x	0.625	B	green	first run
+marker y_pitch beyond the 10 mrad edge	Float32	3	3	64	6314 py	3955 py	3583 py	3072 py	1 x	0.625	B	green	first run
+marker roll	Float64	3	3	64	7 py	6 py	7 py	7 py	1 x	1	A	green	first run
+marker roll	Float32	3	3	64	7 py	6 py	5 px	7 py	1 x	1	A	green	first run
+marker ref_tilt	Float64	3	3	64	6 x	3 x	6 x	4 x	1 x	1	A	green	first run
+marker ref_tilt	Float32	3	3	64	6 x	3 x	6 x	4 x	1 x	1	A	green	first run
+marker ref_tilt 3.0	Float64	3	3	64	7 py	6 py	7 py	8 py	1 x	1	A	green	first run
+marker ref_tilt 3.0	Float32	3	3	64	6 py	3 x	7 py	7 py	1 x	1	A	green	first run
+marker ref_tilt -2.0	Float64	3	3	64	6 py	7 py	7 py	8 py	1 x	1	A	green	first run
+marker ref_tilt -2.0	Float32	3	3	64	7 py	7 py	7 py	9 py	1 x	1	A	green	first run
+line misaligned	Float64	3	6	64	4.52 y	4.52 y	4 x	6 y	1.23 py	1	A	green	first run
+line misaligned	Float32	3	6	64	4 z	4 z	4 y	6 y	1.23 py	1	A	green	first run
+line markers	Float64	3	6	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+line markers	Float32	3	6	64	0 x	0 x	0 x	1 x	1 x	1	A	green	first run
+lattice cell FODO	Float64	3	12	64	14.9 py	13.9 py	15 x	14 py	1.21 py	0.348	A	green	first run
+lattice cell FODO	Float32	3	12	64	13.9 py	12.9 py	14 py	11 px	1.21 py	0.348	A	green	first run
+lattice cell FODO+sext	Float64	3	15	64	15.6 z	15.6 z	10 py	13.5 py	1.08 py	0.287	A	green	first run
+lattice cell FODO+sext	Float32	3	15	64	17.8 py	12.6 px	12 py	12.2 y	1.08 py	0.287	A	green	first run
+lattice cell DBA	Float64	3	27	83.1	16.4 px	19.1 px	16 px	20 px	1.1 z	1.86	A	green	first run
+lattice cell DBA	Float32	3	27	83.1	16.5 px	16 px	19 px	25 px	1.1 z	1.86	A	green	first run
+lattice cell DBA+sext	Float64	3	30	87.6	20.9 px	18.1 px	21.5 px	28 px	1.1 z	1.42	A	green	first run
+lattice cell DBA+sext	Float32	3	30	87.6	23.3 px	25.7 px	22.5 px	28.5 px	1.1 z	1.42	A	green	first run
+lattice cell TBA	Float64	3	39	99.9	17.5 y	22.3 px	18 px	23 y	1.12 z	1.8	A	green	first run
+lattice cell TBA	Float32	3	39	99.9	22.5 y	20.6 y	21 y	24 y	1.12 z	1.8	A	green	first run
+lattice cell TBA+sext	Float64	3	42	104	22.7 y	19.5 y	23 px	20 px	1.12 z	1.33	A	green	first run
+lattice cell TBA+sext	Float32	3	42	104	24 y	21.9 px	19 y	21 y	1.12 z	1.33	A	green	first run
+a round strong beam between drifts (cuda.jl sub-line)	Float64	3	9	64	3.52 x	4.12 x	3 x	5 x	2.75 px	1	A	green	first run
+a round strong beam between drifts (cuda.jl sub-line)	Float32	3	9	64	4.12 x	4.12 x	3 x	4 x	2.75 px	1	A	green	first run
+an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)	Float64	3	9	64	13.4 py	627 py	630 py	17.5 py	3.9 py	0.0275	F	green (6 named)	first run
+an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)	Float32	3	9	64	2.68 py	17.2 py	18.6 py	5.88 py	3.9 py	0.0275	F	green	first run
+two strong beams in one misaligned line (cuda.jl attribution)	Float64	3	9	64	32.5 py	1345 py	1332 py	17.7 py	1.25 py	0.0184	F	green (6 named)	first run
+two strong beams in one misaligned line (cuda.jl attribution)	Float32	3	9	64	4.4 x	27 py	22.9 py	4 x	1.25 py	0.0184	F	green	first run
+the backend-consistency script's composed line	Float64	2	72	136	20.3 px	162 px	165 px	17.5 px	1.1 px	0.0914	B	green (4 named)	rerun
+the backend-consistency script's composed line	Float32	2	72	136	20.5 px	21 px	18.5 px	16 px	1.1 px	0.0914	A	green	rerun
+thin lens k1l 100 then a 1 cm drift (R1-1)	Float64	3	6	64	3.56 px	3.55 px	3 x	4 x	1.01 x	1	A	green	first run
+thin lens k1l 100 then a 1 cm drift (R1-1)	Float32	3	6	64	3.52 x	3.11 px	2 x	4 x	1.01 x	1	A	green	first run
+thin lens -100 with skew, then an exact +100 lens (R1-7)	Float64	3	6	64	1.96 px	3.19 px	3 px	3 px	1 x	1	A	green	first run
+thin lens -100 with skew, then an exact +100 lens (R1-7)	Float32	3	6	64	1.93 px	3.18 py	3 px	3 px	1 x	1	A	green	first run
+sextupole translated at the 0.0001 m edge	Float64	3	3	64	9.06 x	9.06 x	3.9e-03 px	6 x	1.19 x	1.45	A	green	first run
+sextupole translated at the 0.0001 m edge	Float32	3	3	64	11.1 y	11.1 y	0.25 px	8 x	1.19 x	1.45	A	green	first run
+octupole translated at the 0.0001 m edge	Float64	3	3	64	8.96 y	8.96 y	0 x	6 x	1.11 x	1.51	A	green	first run
+octupole translated at the 0.0001 m edge	Float32	3	3	64	12.3 y	12.3 y	0 x	12 x	1.11 x	1.51	A	green	first run
+sextupole translated beyond the 0.0001 m edge	Float64	3	3	64	9.25 x	9.25 x	0.125 px	6 x	1.19 x	1.08	A	green	first run
+sextupole translated beyond the 0.0001 m edge	Float32	3	3	64	10 x	10 x	9.8e-04 px	8 x	1.19 x	1.08	A	green	first run
+sextupole at x_offset 1 cm (R1-8)	Float64	3	3	64	291 x	291 x	1 px	128 x	1.08 y	0.973	B	green	first run
+sextupole at x_offset 1 cm (R1-8)	Float32	3	3	64	283 x	283 x	64 x	64 x	1.08 y	0.973	B	green	first run
+octupole at x and y offsets 1 cm (R1-8)	Float64	3	3	64	639 y	639 y	3 py	256 x	1.11 x	1.38	B	green	first run
+octupole at x and y offsets 1 cm (R1-8)	Float32	3	3	64	761 x	761 x	3 py	256 x	1.11 x	1.38	B	green	first run
+quadrupole with fringes at x and y offsets 1 cm	Float64	3	3	64	19.9 y	19.9 y	12 y	8 y	1 z	1.18	A	green	first run
+quadrupole with fringes at x and y offsets 1 cm	Float32	3	3	64	23.5 y	21.6 y	28 y	4 x	1 z	1.18	A	green	first run
+multipole at y_offset 1 cm	Float64	3	3	64	21.1 y	21.1 y	12 y	12 y	1 z	1.07	A	green	first run
+multipole at y_offset 1 cm	Float32	3	3	64	22.5 y	22.5 y	16 y	16 y	1 z	1.07	A	green	first run
+marker at x_offset 1 cm	Float64	3	3	64	64 x	64 x	0 x	128 x	1 x	1	A	green	first run
+marker at x_offset 1 cm	Float32	3	3	64	64 x	64 x	0 x	128 x	1 x	1	A	green	first run
+elliptic strong beam at x_offset 1 cm	Float64	3	3	64	175 x	175 x	3 px	128 x	1 py	0.989	B	green	first run
+elliptic strong beam at x_offset 1 cm	Float32	3	3	64	173 x	173 x	3 px	128 x	1 py	0.989	B	green	first run
+sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)	Float64	3	3	64	728 px	696 px	441 px	256 x	1.03 py	4.21	B	green	first run
+sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)	Float32	3	3	64	776 px	621 px	539 px	320 x	1.03 py	4.21	B	green	first run
+sextupole translated beyond the 0.01 m edge	Float64	3	3	64	298 x	298 x	128 x	64 x	1.08 y	0.951	B	green	first run
+sextupole translated beyond the 0.01 m edge	Float32	3	3	64	283 x	283 x	128 x	192 x	1.08 y	0.951	B	green	first run
+pitched sextupole inside the 0.0001 m offset edge	Float64	3	3	64	155 px	149 px	110 px	64 px	1.19 x	0.82	B	green	first run
+pitched sextupole inside the 0.0001 m offset edge	Float32	3	3	64	146 px	150 px	112 px	32 px	1.19 x	0.82	B	green	first run
+pitched sextupole at x_offset 1 cm	Float64	3	3	64	562 x	562 x	128 x	128 x	1.08 y	2.75	B	green	first run
+pitched sextupole at x_offset 1 cm	Float32	3	3	64	391 x	391 x	128 x	128 x	1.08 y	2.75	B	green	first run
+aperture killing	Float64	3	3	64	0 x	0 x	0 x	1 px	1 px	1	A	green	first run
+aperture killing	Float32	3	3	64	0 x	0 x	0 x	1 px	1 px	1	A	green	first run
+added: strong long magnet dk o4 L2.5 k1 2.5 nst8	Float64	2	2	64	17.8 x	17.8 z	16 x	13 y	2.07 z	0.61	A	green	first run
+added: strong long magnet dk o4 L2.5 k1 2.5 nst8	Float32	2	2	64	15.8 x	14.5 x	13 y	13 y	2.07 z	0.61	A	green	first run
+added: strong long magnet dk o2 L2.5 k1 2.5 nst8	Float64	2	2	64	16.4 px	17.5 px	18 px	13 px	2 z	1.44	A	green	first run
+added: strong long magnet dk o2 L2.5 k1 2.5 nst8	Float32	2	2	64	23.6 px	16.8 px	24 px	11 px	2 z	1.44	A	green	first run
+added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8	Float64	2	2	64	21.2 px	16.6 px	19 px	19 px	2.07 z	1.43	A	green	first run
+added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8	Float32	2	2	64	24.1 x	22.6 x	17 px	16 px	2.07 z	1.43	A	green	first run
+added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8	Float64	2	2	64	11.8 y	11.4 z	11 z	13 y	2.07 z	1.37	A	green	first run
+added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8	Float32	2	2	64	12.5 z	12.5 z	13.5 x	12 y	2.07 z	1.37	A	green	first run
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float64	3	3	64	370 px	313 px	95 px	17 x	1.34 x	12.3	B	green	first run
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float32	3	3	64	524 px	494 px	387 px	17 x	1.34 x	12.3	B	green	first run
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float64	3	3	64	522 px	516 px	48.5 x	7.5 x	1.34 x	13.7	B	green	first run
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off	Float32	3	3	64	882 x	796 px	299 x	18.5 y	1.34 x	13.7	B	green	first run
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float64	3	3	64	358 px	332 px	106 px	16 px	1.32 x	8.91	B	green	first run
+added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float32	3	3	64	525 x	489 px	411 px	18 x	1.32 x	8.91	B	green	first run
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float64	3	3	64	515 px	507 px	70.2 x	7 x	1.32 x	9.05	B	green	first run
+added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap	Float32	3	3	64	874 x	780 px	298 x	7 x	1.32 x	9.05	B	green	first run
+added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05	Float64	3	3	64	9.31 x	9.12 x	9 x	7 y	1.27 y	0.834	A	green	first run
+added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05	Float32	3	3	64	10.9 x	7.61 x	10 x	6 y	1.27 y	0.834	A	green	first run
+added: strong beam near round, eta 0.005	Float64	3	3	64	196 px	731 px	701 px	266 px	1.36 px	6.3e-03	F	green	first run
+added: strong beam near round, eta 0.005	Float32	3	3	64	4.63 px	4.63 px	2 px	6 px	1.36 px	6.3e-03	F	green	first run
+added: strong beam near round, eta 0.02	Float64	3	3	64	120 py	786 px	804 px	152 py	1.34 px	6.6e-03	F	green	first run
+added: strong beam near round, eta 0.02	Float32	3	3	64	5.79 px	5.18 px	2 px	6 px	1.34 px	6.6e-03	F	green	first run
+added: strong beam near round, eta 0.05	Float64	3	3	64	88.3 py	631 px	631 px	85.6 py	1.3 px	0.108	B	green	first run
+added: strong beam near round, eta 0.05	Float32	3	3	64	14.1 py	74.1 py	72.8 py	19.2 py	1.3 px	0.108	A	green	first run
+added: strong beam near round, eta 0.1	Float64	3	3	64	79.3 py	541 px	542 px	71.8 py	1.24 py	0.0696	F	green	first run
+added: strong beam near round, eta 0.1	Float32	3	3	64	11.4 py	60 py	67.3 py	14 py	1.24 py	0.0696	A	green	first run
+added: strong beam near round, eta 0.2	Float64	3	3	64	39.1 py	443 px	444 px	47.8 py	1.17 py	0.046	F	green	first run
+added: strong beam near round, eta 0.2	Float32	3	3	64	6.96 py	45.6 py	49.6 py	10 py	1.17 py	0.046	F	green	first run
+added: strong beam elliptic 60 x 20 um (eta 0.8)	Float64	3	3	64	13.3 py	803 px	799 px	16.2 py	1.82 px	0.0168	F	green	first run
+added: strong beam elliptic 60 x 20 um (eta 0.8)	Float32	3	3	64	3.78 py	13.5 px	13 px	4 px	1.82 px	0.0168	F	green	first run
+added: strong beam flat 200 x 3 um	Float64	3	3	64	10 px	647 px	648 px	10 px	1.61 px	0.0173	F	green	first run
+added: strong beam flat 200 x 3 um	Float32	3	3	64	4.49 px	11.2 px	9 px	4 px	1.61 px	0.0173	F	green	first run
+added: dk pure dipole o2 angle 0.01 nst 8	Float64	3	3	64	18.5 x	15.2 x	16 x	4 x	1.06 x	2.8	A	green	first run
+added: dk pure dipole o2 angle 0.01 nst 8	Float32	3	3	64	32.3 x	23.2 x	41.5 x	19 y	1.06 x	2.8	A	green	first run
+added: dk pure dipole o4 angle 0.01 nst 6	Float64	3	3	64	21.1 x	15.7 x	20 x	5 x	1.06 x	3.07	A	green	first run
+added: dk pure dipole o4 angle 0.01 nst 6	Float32	3	3	64	58 x	22.5 x	47 x	18 y	1.06 x	3.07	A	green	first run
+added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h	Float64	3	3	64	20.3 x	15.8 z	13 x	5 x	1.06 x	2.92	A	green	first run
+added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h	Float32	3	3	64	24 x	18.9 z	28 x	22 y	1.06 x	2.92	A	green	first run
+added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h	Float64	3	3	64	21.8 x	14 x	17 x	4 x	1.06 x	4.52	A	green	first run
+added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h	Float32	3	3	64	63.5 x	21.3 x	53 x	14 y	1.06 x	4.52	A	green	first run
+added: exact sector bend angle 1.0	Float64	3	3	64	3.36 px	3.63 px	3 px	3 px	1.18 z	1	A	green	first run
+added: exact sector bend angle 1.0	Float32	3	3	64	3.37 px	2.94 px	2.69 px	4 px	1.18 z	1	A	green	first run
+added: exact sector bend angle 1.0 nst 3 order 4	Float64	3	3	64	3.36 px	3.63 px	3 px	3 px	1.18 z	1	A	green	first run
+added: exact sector bend angle 1.0 nst 3 order 4	Float32	3	3	64	3.37 px	2.94 px	2.69 px	4 px	1.18 z	1	A	green	first run
+added: fingerprint sbend_misaligned	Float64	3	3	64	759 px	758 px	4 x	4 x	1.32 x	0.0117	F	green	first run
+added: fingerprint sbend_misaligned	Float32	3	3	64	477 x	478 x	4 x	4 x	1.32 x	0.0117	F	green	first run
+added: sbend angle 0.1 nst 2, x_offset 1e-4 only	Float64	3	3	64	159 x	159 x	3 x	4 x	1.32 x	275	F	green	first run
+added: sbend angle 0.1 nst 2, x_offset 1e-4 only	Float32	3	3	64	1521 px	1521 px	3 x	4 x	1.32 x	275	F	green	first run
+added: sbend angle 0.1 nst 2, tilt 0.01 only	Float64	3	3	64	1081 x	1081 x	3 x	4 x	1.32 x	0.0137	F	green	first run
+added: sbend angle 0.1 nst 2, tilt 0.01 only	Float32	3	3	64	568 x	567 x	3 x	4 x	1.32 x	0.0137	F	green	first run
+added: dk body h 0.1 K0 h nst 32 o2	Float64	3	3	64	40.9 z	40.9 z	22 x	6 x	1.32 x	6.26	A	green	first run
+added: dk body h 0.1 K0 h nst 32 o2	Float32	3	3	64	57.1 px	52.7 px	11 px	7 px	1.32 x	6.26	A	green	first run
+added: dk body h 0.1 K0 h nst 64 o2	Float64	3	3	64	91.8 px	86.8 px	36.5 x	5 px	1.32 x	9.88	B	green	first run
+added: dk body h 0.1 K0 h nst 64 o2	Float32	3	3	64	204 x	108 z	212 x	7 y	1.32 x	9.88	B	green	first run
+added: dk body h 0.1 K0 h nst 32 o4	Float64	3	3	64	55.5 px	52.3 px	36.5 x	8 x	1.32 x	9.56	A	green	first run
+added: dk body h 0.1 K0 h nst 32 o4	Float32	3	3	64	141 x	83.3 y	150 x	10 x	1.32 x	9.56	B	green	first run
+added: dk body h 0.1 K0 h nst 64 o4	Float64	3	3	64	174 px	168 px	58.8 x	15 x	1.32 x	14.8	B	green	first run
+added: dk body h 0.1 K0 h nst 64 o4	Float32	3	3	64	309 x	174 y	298 x	9 x	1.32 x	14.8	B	green	first run
+added: sextupole x_pitch 0.0001	Float64	3	3	64	22.9 px	22.3 px	14 px	8 px	1.19 x	0.41	A	green	first run
+added: sextupole x_pitch 0.0001	Float32	3	3	64	11.2 z	11.2 z	4 x	6 x	1.19 x	0.41	A	green	first run
+added: sextupole x_pitch 0.0002	Float64	3	3	64	58.6 px	49 px	27.9 px	16 px	1.19 x	0.67	A	green	first run
+added: sextupole x_pitch 0.0002	Float32	3	3	64	41.6 px	42.6 px	28 px	8 px	1.19 x	0.67	A	green	first run
+added: sextupole x_offset 0.001 (the R1-8 sextupole)	Float64	3	3	64	74.5 x	74.5 x	2 px	32 x	1.19 x	1.05	A	green	first run
+added: sextupole x_offset 0.001 (the R1-8 sextupole)	Float32	3	3	64	78.2 x	78.2 x	1 px	32 x	1.19 x	1.05	B	green	first run
+added: octupole x and y offsets 0.001 (the R1-8 octupole)	Float64	3	3	64	68 x	68 x	0.25 py	32 x	1.11 x	0.666	A	green	first run
+added: octupole x and y offsets 0.001 (the R1-8 octupole)	Float32	3	3	64	47.6 x	47.6 x	1 py	48 x	1.11 x	0.666	A	green	first run
+added: sextupole x_offset 0.003 (the R1-8 sextupole)	Float64	3	3	64	130 x	130 x	64 x	64 x	1.19 x	1.05	B	green	first run
+added: sextupole x_offset 0.003 (the R1-8 sextupole)	Float32	3	3	64	137 x	137 x	32 x	64 x	1.19 x	1.05	B	green	first run
+added: octupole x and y offsets 0.003 (the R1-8 octupole)	Float64	3	3	64	154 x	154 x	1 px	64 x	1.11 x	1.43	B	green	first run
+added: octupole x and y offsets 0.003 (the R1-8 octupole)	Float32	3	3	64	198 y	198 y	1 px	64 y	1.11 x	1.43	B	green	first run
+added: case L, BBSCL ring at 32 cells (321 elements)	Float64	3	963	497	83.4 px	73.8 px	66.5 px	65.3 px	1.04 z	1.97	A	green	first run
+added: case L, BBSCL ring at 32 cells (321 elements)	Float32	3	963	497	96.4 px	109 py	91 px	76.3 px	1.04 z	1.97	A	green	first run
+backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)	Float64	3	3	64	3.37 px	3.37 px	2 y	3 y	1.19 y	1	A	green	first run
+backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)	Float32	3	3	64	1.68 y	1.73 y	3 y	4 y	1.19 y	1	A	green	first run
+backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)	Float64	3	3	64	3.87 px	3.87 px	2 y	3 y	1.19 y	1	A	green	first run
+backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)	Float32	3	3	64	1.68 y	1.73 y	3 y	4 y	1.19 y	1	A	green	first run
+backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)	Float64	3	3	64	1.68 px	1.68 px	2 y	3 y	1.19 y	1	A	green	first run
+backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)	Float32	3	3	64	1.68 y	1.73 y	3 y	4 y	1.19 y	1	A	green	first run
+backlog: drift-kick body with faces and fint	Float64	3	3	64	10.4 px	9.91 x	6 x	5 px	1.34 x	1.35	A	green	first run
+backlog: drift-kick body with faces and fint	Float32	3	3	64	10.4 px	10.2 y	10 x	6 y	1.34 x	1.35	A	green	first run
+backlog: lorentz boost 0.06	Float64	3	3	64	3.09 x	2.94 x	2 x	3 x	1.51 x	1	A	green	first run
+backlog: lorentz boost 0.06	Float32	3	3	64	2.63 x	2.6 px	2 x	4 x	1.51 x	1	A	green	first run
+backlog: inverse lorentz boost 0.06	Float64	3	3	64	3.28 x	2.9 x	2 x	3 x	1.5 x	1	A	green	first run
+backlog: inverse lorentz boost 0.06	Float32	3	3	64	3.02 x	3.02 x	2 x	3 x	1.5 x	1	A	green	first run
+backlog: lorentz boost 0.1	Float64	3	3	64	4.32 x	3.46 x	2 x	3 x	1.24 x	1	A	green	first run
+backlog: lorentz boost 0.1	Float32	3	3	64	2.67 px	2.67 px	2 x	3 x	1.24 x	1	A	green	first run
+backlog: inverse lorentz boost 0.1	Float64	3	3	64	3.12 px	3.12 px	1 x	2 x	1.22 x	1	A	green	first run
+backlog: inverse lorentz boost 0.1	Float32	3	3	64	2.77 x	2.83 x	1 x	2 x	1.22 x	1	A	green	first run
+backlog: lorentz boost 0.3	Float64	3	3	64	3.02 z	3.02 z	1 x	4 px	1.15 px	1	A	green	first run
+backlog: lorentz boost 0.3	Float32	3	3	64	3.33 px	3.33 px	1 x	4 px	1.15 px	1	A	green	first run
+backlog: inverse lorentz boost 0.3	Float64	3	3	64	2.88 px	2.88 px	1 x	2 x	1.03 pz	1	A	green	first run
+backlog: inverse lorentz boost 0.3	Float32	3	3	64	2.45 px	2.45 px	1 x	2 x	1.03 pz	1	A	green	first run
+backlog: quad pole faces 0.7, every fringe, soft edge	Float64	3	3	64	11 x	8.86 x	5.5 x	5.5 px	1 z	0.73	A	green	first run
+backlog: quad pole faces 0.7, every fringe, soft edge	Float32	3	3	64	9.69 x	9.06 x	11.5 x	4.5 y	1 z	0.73	A	green	first run
+backlog: sbend k1 pole faces 0.7, every fringe, soft edge	Float64	3	3	64	8.46 x	8.1 y	7 x	7 x	1.36 x	0.672	A	green	first run
+backlog: sbend k1 pole faces 0.7, every fringe, soft edge	Float32	3	3	64	6.26 x	6.04 x	7 x	6 x	1.36 x	0.672	A	green	first run
+backlog: drift, an entry pole face at 0.7	Float64	3	3	64	1.73 y	1.73 y	0 x	4 y	1.19 y	1	A	green	first run
+backlog: drift, an entry pole face at 0.7	Float32	3	3	64	1.65 y	1.65 y	0 x	4 y	1.19 y	1	A	green	first run
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.01	Float64	3	3	64	6.41 y	6.86 y	2 x	4 x	1.34 x	1	A	green	first run
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.01	Float32	3	3	64	4.85 x	5.43 x	3 y	3 x	1.34 x	1	A	green	first run
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.05	Float64	3	3	64	7.69 y	7.69 y	2 x	4 y	1.34 x	1	A	green	first run
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.05	Float32	3	3	64	5.03 x	5.7 x	2 x	4 y	1.34 x	1	A	green	first run
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.2	Float64	3	3	64	4.52 x	4.52 x	2 x	3 x	1.34 x	1	A	green	first run
+backlog: exact fringe, faces 0.05, FINT*HGAP 0.2	Float32	3	3	64	4.76 x	5.76 x	2 x	3 x	1.34 x	1	A	green	first run
+backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)	Float64	3	3	64	17.3 px	17.3 px	8 x	3 x	1 pz	41.1	F	green	first run
+backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)	Float32	3	3	64	101 z	101 z	9 x	3 x	1 pz	41.1	F	green	first run
+backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)	Float64	3	3	64	7.97 x	7.72 y	7 py	10 py	3.82 py	1	A	green	first run
+backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)	Float32	3	3	64	6.91 py	6.95 py	5.5 py	11 py	3.82 py	1	A	green	first run
+backlog: patch angles 0.05 with offsets (_patch_map radicand)	Float64	3	3	64	4.52 x	4.06 x	4 x	2 z	1 z	1	A	green	first run
+backlog: patch angles 0.05 with offsets (_patch_map radicand)	Float32	3	3	64	3.62 z	3 z	4 x	2 x	1 z	1	A	green	first run
+backlog: solenoid | patch | drift (the split residual)	Float64	3	9	64	4.75 px	4.82 px	6 px	4 px	1 z	1	A	green	first run
+backlog: solenoid | patch | drift (the split residual)	Float32	3	9	64	6.12 py	4.91 py	6 px	5 py	1 z	1	A	green	first run
+backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context)	Float64	3	9	64	9.51 y	9.51 y	5 x	6 y	1 z	0.531	A	green	first run
+backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context)	Float32	3	9	64	10.3 px	9.34 px	6 x	7 y	1 z	0.531	A	green	first run
+backlog: case L, BBSCL ring at 8 cells (81 elements)	Float64	3	243	249	43.3 px	44.1 px	41.8 px	35 px	1.25 z	1.73	A	green	first run
+backlog: case L, BBSCL ring at 8 cells (81 elements)	Float32	3	243	249	41.8 px	42.9 px	36.5 px	40 px	1.25 z	1.73	A	green	first run
