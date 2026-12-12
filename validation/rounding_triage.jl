@@ -120,7 +120,9 @@ single run, at its turns only):
   the coordinates where the larger distance reaches T1_FLOOR (1 where none does).
 - T4, turn growth: the distances from exact (in the element-boundary scale at each
   turn), envT and CPU-CUDA at 1, the instance's turns, 10 and 100 turns on the
-  first N_LONG particles.
+  first N_LONG particles (a line holding an accelerating cavity, single-pass
+  since the task refuses a second traversal, at 1 turn only; a task-managed
+  kind none).
 - THE READER'S VERDICT: `Octopus._rounding_read` on the same instance, precision,
   turns and N, its CUDA arm the triage's own CUDA run (`cuda_series`), judged by
   the suite's rule (`rounding_suite_judge` in test/suite/common.jl): green when
@@ -327,6 +329,9 @@ function measure(row, ::Type{T}, base, base_long) where {T}
     task_managed = O._rounding_task_managed(el)
     long_list = sort!(unique!(vcat(QUICK ? [1, ct] : [1, ct, 10, 100], get(EXTRA_TURNS, row.label, Int[]))))
     task_managed && (long_list = Int[]; push!(rec[:notes], "task-managed: no T4 series (mutate and restore)"))
+    # a line holding an accelerating cavity is single-pass (the task refuses a second traversal; the set gives it 1 turn)
+    single_pass = !task_managed && !(el isa O.AbstractTrackOp) && TrackingTask(el isa Tuple ? el : (el,)).has_accelerating_cavity
+    single_pass && (long_list = [1]; push!(rec[:notes], "single-pass (an accelerating cavity): T4 at 1 turn only"))
     rec[:long_list] = long_list
     shared = NLONG == NPART                        # the T4 series is the main runs' own
     tmain = shared && !isempty(long_list) ? max(ct, maximum(long_list)) : ct

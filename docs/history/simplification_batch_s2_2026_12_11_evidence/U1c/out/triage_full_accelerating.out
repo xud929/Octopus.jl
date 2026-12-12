@@ -1,0 +1,43 @@
+# cmd: env OCTOPUS_TRIAGE_MODE=full OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_TRIAGE_ONLY=accelerating OCTOPUS_TRIAGE_OUT=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_accelerating_out numactl --cpunodebind=1 --membind=1 jl-U1c --project=. --threads=8 validation/rounding_triage.jl (HEAD d16ddb8 plus the working tree's validation/rounding_triage.jl); start Sat Dec 12 02:03:16 AM EST 2026
+# GPU before: 2471334, julia, 256 MiB;2496405, julia, 246 MiB;
+ROUNDING TRIAGE mode=full N=2000 N_LONG=400 members=8 bits=256 threads=8 gpu=NVIDIA RTX 4500 Ada Generation source=included rng=(seed = 0x00000000075bcd15, method = :philox)
+constants (Octopus's): G=32.0 C_A(P)=max(64, 16 sqrt(P)) X_C=1024.0 members=8; the triage's: REL_D=0.1 T1_WINDOW=16.0 T1_FLOOR=8.0 GROWTH=4.0; metric element_boundary; classifier self-test passed (A, B, C, D, E, F, a one-sided F, C_A(P))
+the instance set `_rounding_instances` built in both precisions in 193.0 s
+instances: 5 (class point 1, example 1, row 3, added 0, backlog 0), of the set's 274 in Float64 and 274 in Float32
+  1 class point: thin_accelerating_cavity                          Float64 t=1 P=1 C_A=64 cpu=21.3 pz gpu=14.6 pz cc=17 pz envT=31.2 pz envX=1.92 pz T1=0.912 -> A  reader green  (40.8 s)
+  1 class point: thin_accelerating_cavity                          Float32 t=1 P=1 C_A=64 cpu=19.4 pz gpu=15.4 pz cc=31 pz envT=16 pz envX=1.92 pz T1=0.912 -> A  reader green  (9.9 s)
+  2 example: thin_accelerating_cavity                              Float64 t=1 P=1 C_A=64 cpu=3.43 z gpu=3.43 z cc=1 pz envT=2 z envX=1.01 pz T1=1 -> A  reader green  (0.5 s)
+  2 example: thin_accelerating_cavity                              Float32 t=1 P=1 C_A=64 cpu=3.33 pz gpu=3.33 pz cc=1 pz envT=3 z envX=1.01 pz T1=1 -> A  reader green  (0.4 s)
+  3 accelerating cavity thick                                      Float64 t=1 P=1 C_A=64 cpu=20.3 pz gpu=14.8 pz cc=17 pz envT=31.2 pz envX=1.92 pz T1=0.957 -> A  reader green  (0.5 s)
+  3 accelerating cavity thick                                      Float32 t=1 P=1 C_A=64 cpu=19.4 pz gpu=15.5 pz cc=31 pz envT=16 pz envX=1.92 pz T1=0.957 -> A  reader green  (0.5 s)
+  4 accelerating cavity zero voltage, thin                         Float64 t=1 P=1 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x T1=1 -> A  reader green  (0.1 s)
+  4 accelerating cavity zero voltage, thin                         Float32 t=1 P=1 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x T1=1 -> A  reader green  (0.1 s)
+  5 accelerating cavity zero voltage, thick                        Float64 t=1 P=1 C_A=64 cpu=1.1 y gpu=1.1 y cc=0 x envT=3 x envX=1.13 x T1=1 -> A  reader green  (0.2 s)
+  5 accelerating cavity zero voltage, thick                        Float32 t=1 P=1 C_A=64 cpu=1.05 y gpu=1.05 y cc=0 x envT=3 x envX=1.13 x T1=1 -> A  reader green  (0.2 s)
+
+SUMMARY
+  Float64: A 5; the reader: green 5, red 0, not read 0
+  Float32: A 5; the reader: green 5, red 0, not read 0
+  generic-bound data (the A rows with a 256-bit reference or none, every turn count measured; a point whose envT exceeds X_C is sensitive at that turn count (C there) and left out, counted; per precision and turn count: largest envT, largest CPU-CUDA, largest CPU-CUDA / max(envT, 1) and its instance):
+    Float64  turns 1    points 10   (left out 0) envT 31.2       CPU-CUDA 17         ratio 1      (class point: thin_accelerating_cavity)
+    Float32  turns 1    points 10   (left out 0) envT 16         CPU-CUDA 31         ratio 1.94   (class point: thin_accelerating_cavity)
+    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 10 of 10 points; beyond: 
+    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 10 of 10 points; beyond: 
+  d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): 2^0: 3, 2^1: 1, 2^2: 2, 2^4: 4
+  the A rows closest to C_A(P) (d / (C_A(P) max(envX, 1)), the eight largest):
+    0.173  class point: thin_accelerating_cavity [Float64]
+    0.165  accelerating cavity thick [Float64]
+    0.158  class point: thin_accelerating_cavity [Float32]
+    0.158  accelerating cavity thick [Float32]
+    0.0535  example: thin_accelerating_cavity [Float64]
+    0.0515  example: thin_accelerating_cavity [Float32]
+    0.0162  accelerating cavity zero voltage, thick [Float64]
+    0.0155  accelerating cavity zero voltage, thick [Float32]
+  B, D, F and growth (the design signals; a declared instance's B is its declaration's, named beside it):
+  the reader's red rows:
+  no 256-bit reference:
+wrote /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_accelerating_out/rounding_triage_table.md and /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_accelerating_out/rounding_triage.tsv
+runtime: 254.5 s after the package load
+ROUNDING TRIAGE COMPLETE: 10 instance-precision rows classified (A 10), every 256-bit reference verified; the reader: green 10, red 0
+# GPU after: 2471334, julia, 258 MiB;2502115, julia, 264 MiB;
+# exit 0 end Sat Dec 12 02:08:49 AM EST 2026
