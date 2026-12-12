@@ -319,7 +319,7 @@ function measure(row, ::Type{T}, base, base_long) where {T}
     el = row.element
     rec = Dict{Symbol,Any}(:label => row.label, :group => group_of(row.label), :kind => kind_of(el), :T => T,
                            :notes => String[], :error => nothing, :metric => METRIC, :row_turns => row.turns,
-                           :arms => row.arms, :aperture => row.aperture)
+                           :arms => row.arms, :aperture => row.aperture, :ref => :none)
     ct = max(row.turns, 1)
     row.turns >= 1 || push!(rec[:notes], "the row's turns are $(row.turns) (a lattice magnet fails the survival check at " *
                                          "one pass): measured at 1 turn")
