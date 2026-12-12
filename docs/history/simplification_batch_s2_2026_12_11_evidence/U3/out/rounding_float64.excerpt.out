@@ -1,0 +1,79 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float64"], julia_args=["--threads=4"])' ; U3's tree rebased on main 09f3297 (U1a, U7) with the device declaration deleted ; excerpt: every strong-beam and composed-line row of the reader's log (worker log /tmp/claude-octopus-sb2/U3/tmp/octopus_parallel_gate_pMVj39/01_rounding_float64/log.txt), with its DECLARED / RED lines, and every RED line of the file
+  class point: gaussian_strong_beam                                      Float64 3 turns 22.3 s
+  class point: thin_strong_beam                                          Float64 3 turns 0.3 s
+  example: gaussian_strong_beam                                          Float64 3 turns 2.8 s
+  example: thin_strong_beam                                              Float64 3 turns 0.6 s
+  strong beam chromatic                                                  Float64 3 turns 8.3 s
+  strong beam chromatic, 3 slices                                        Float64 3 turns 0.3 s
+  strong beam elliptic chromatic                                         Float64 3 turns 0.5 s
+  strong beam exact                                                      Float64 3 turns 9.0 s
+  strong beam elliptic                                                   Float64 3 turns 0.6 s
+  strong beam elliptic exact                                             Float64 3 turns 0.5 s
+  strong beam round at IP, alpha (F-118)                                 Float64 3 turns 1.0 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (59.64, 36.0), t2 (59.64, 36.25), t3 (89.47, 54.0); bounds exact 8192, CPU-CUDA nothing
+  strong beam round at IP, beta (F-118)                                  Float64 3 turns 0.8 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (9.505, 9.5), t2 (9.797, 9.5), t3 (14.85, 14.0); bounds exact 8192, CPU-CUDA nothing
+  strong beam round at IP, x-py (F-118)                                  Float64 3 turns 10.2 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (69.23, 126.8), t2 (69.22, 126.8), t3 (103.8, 190.1); bounds exact 8192, CPU-CUDA nothing
+  strong beam near round, eta 0.002                                      Float64 3 turns 0.8 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (65.09, 48.25), t2 (65.1, 48.38), t3 (97.6, 72.5); bounds exact 8192, CPU-CUDA nothing
+  strong beam near round at the 0.01 eta edge                            Float64 3 turns 0.8 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (71.62, 52.06), t2 (71.58, 52.12), t3 (107.4, 78.25); bounds exact 8192, CPU-CUDA nothing
+  strong beam near round beyond the 0.01 eta edge                        Float64 3 turns 0.8 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (97.06, 53.38), t2 (97.06, 53.25), t3 (145.6, 79.75); bounds exact 8192, CPU-CUDA nothing
+  strong beam near round, eta 0.001                                      Float64 3 turns 0.8 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (51.16, 27.62), t2 (51.07, 27.75), t3 (76.68, 41.5); bounds exact 8192, CPU-CUDA nothing
+  strong beam near round, eta 5e-4                                       Float64 3 turns 0.7 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (54.7, 38.84), t2 (54.69, 38.75), t3 (82.02, 58.25); bounds exact 8192, CPU-CUDA nothing
+  strong beam near round, eta 3e-4 (the series blend)                    Float64 3 turns 0.6 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (17.05, 7.0), t2 (17.05, 7.125), t3 (25.57, 10.75); bounds exact 8192, CPU-CUDA nothing
+  strong beam near round, eta 0.002, exact drift                         Float64 3 turns 0.8 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (75.39, 37.12), t2 (75.37, 37.12), t3 (113.1, 55.75); bounds exact 8192, CPU-CUDA nothing
+  strong beam near round, eta 0.002, chromatic drift                     Float64 3 turns 0.8 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (59.07, 39.25), t2 (59.03, 39.25), t3 (88.45, 59.0); bounds exact 8192, CPU-CUDA nothing
+  strong beam round at IP, 3 slices (F-118)                              Float64 3 turns 2.2 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (36.28, 32.94), t2 (24.56, 14.25), t3 (28.4, 25.75); bounds exact 8192, CPU-CUDA nothing
+  a round strong beam between drifts (cuda.jl sub-line)                  Float64 3 turns 4.0 s
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)  Float64 3 turns 9.7 s
+  two strong beams in one misaligned line (cuda.jl attribution)          Float64 3 turns 11.2 s
+  the backend-consistency script's composed line                         Float64 2 turns 64.0 s
+  elliptic strong beam at x_offset 1 cm                                  Float64 3 turns 6.1 s [declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (180.9, 0.0), t2 (176.8, 0.0), t3 (172.6, 0.0); bounds exact 4096, CPU-CUDA nothing
+  added: strong long magnet dk o4 L2.5 k1 2.5 nst8                       Float64 2 turns 0.8 s
+  added: strong long magnet dk o2 L2.5 k1 2.5 nst8                       Float64 2 turns 7.1 s
+  added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8          Float64 2 turns 12.9 s
+  added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8      Float64 2 turns 5.8 s
+  added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off Float64 3 turns 23.8 s [declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)]
+  added: strong beam near round, eta 0.005                               Float64 3 turns 1.0 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (77.89, 55.25), t2 (77.88, 55.25), t3 (116.8, 82.75); bounds exact 8192, CPU-CUDA nothing
+  added: strong beam near round, eta 0.02                                Float64 3 turns 0.5 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (96.0, 41.5), t2 (96.07, 41.5), t3 (144.1, 62.25); bounds exact 8192, CPU-CUDA nothing
+  added: strong beam near round, eta 0.05                                Float64 3 turns 0.4 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (63.47, 24.06), t2 (63.47, 24.07), t3 (95.27, 36.11); bounds exact 8192, CPU-CUDA nothing
+  added: strong beam near round, eta 0.1                                 Float64 3 turns 0.3 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (31.39, 20.0), t2 (31.45, 20.0), t3 (47.21, 30.0); bounds exact 8192, CPU-CUDA nothing
+  added: strong beam near round, eta 0.2                                 Float64 3 turns 0.3 s [declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (28.8, 18.5), t2 (57.28, 37.0), t3 (42.88, 27.5); bounds exact 8192, CPU-CUDA nothing
+  added: strong beam elliptic 60 x 20 um (eta 0.8)                       Float64 3 turns 0.4 s
+  added: strong beam flat 200 x 3 um                                     Float64 3 turns 0.5 s
+# every RED line of the file:
+      RED marker x_offset [Float64, 1 turn, 400 particles]: CPU moved x, which the exact map leaves untouched (161 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float64, 1 turn, 400 particles]: CUDA moved x, which the exact map leaves untouched (161 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float64, 2 turns, 400 particles]: CPU moved x, which the exact map leaves untouched (161 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float64, 2 turns, 400 particles]: CUDA moved x, which the exact map leaves untouched (161 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float64, 3 turns, 400 particles]: CPU moved x, which the exact map leaves untouched (161 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float64, 3 turns, 400 particles]: CUDA moved x, which the exact map leaves untouched (161 particles, at most 1.0 ulp of its scale)
+      RED marker z_offset [Float64, 1 turn, 400 particles]: CPU moved x, which the exact map leaves untouched (1 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float64, 1 turn, 400 particles]: CUDA moved x, which the exact map leaves untouched (1 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float64, 2 turns, 400 particles]: CPU moved x, which the exact map leaves untouched (1 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float64, 2 turns, 400 particles]: CUDA moved x, which the exact map leaves untouched (1 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float64, 3 turns, 400 particles]: CPU moved x, which the exact map leaves untouched (1 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float64, 3 turns, 400 particles]: CUDA moved x, which the exact map leaves untouched (1 particles, at most 0.125 ulp of its scale)
+# the summary:
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 19.7 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.5 min    25     0     0      398       0        0       0
+  rounding_float64.jl         failed     19.7 min     0     0     1     1094       2        0       0
+      failed in: The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)
+  testset units expected: 30; exactly-once violations: 4
+  run directory KEPT for diagnosis: /tmp/claude-octopus-sb2/U3/tmp/octopus_parallel_gate_pMVj39

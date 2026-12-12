@@ -1,0 +1,62 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float32"], julia_args=["--threads=4"])' ; U3's tree rebased on main 09f3297 (U1a, U7) with the device declaration deleted ; excerpt: every strong-beam and composed-line row of the reader's log (/tmp/claude-octopus-sb2/U3/tmp/octopus_parallel_gate_szPUk3/01_rounding_float32/log.txt), with its DECLARED / RED lines, and every RED line of the file
+  class point: gaussian_strong_beam                                      Float32 3 turns 21.8 s
+  class point: thin_strong_beam                                          Float32 3 turns 0.2 s
+  example: gaussian_strong_beam                                          Float32 3 turns 3.1 s
+  example: thin_strong_beam                                              Float32 3 turns 0.6 s
+  strong beam chromatic                                                  Float32 3 turns 7.4 s
+  strong beam chromatic, 3 slices                                        Float32 3 turns 0.4 s
+  strong beam elliptic chromatic                                         Float32 3 turns 0.5 s
+  strong beam exact                                                      Float32 3 turns 7.5 s
+  strong beam elliptic                                                   Float32 3 turns 0.5 s
+  strong beam elliptic exact                                             Float32 3 turns 0.5 s
+  strong beam round at IP, alpha (F-118)                                 Float32 3 turns 0.8 s
+  strong beam round at IP, beta (F-118)                                  Float32 3 turns 0.7 s
+  strong beam round at IP, x-py (F-118)                                  Float32 3 turns 10.1 s
+  strong beam near round, eta 0.002                                      Float32 3 turns 0.8 s
+  strong beam near round at the 0.01 eta edge                            Float32 3 turns 0.7 s
+  strong beam near round beyond the 0.01 eta edge                        Float32 3 turns 0.7 s
+  strong beam near round, eta 0.001                                      Float32 3 turns 0.7 s
+  strong beam near round, eta 5e-4                                       Float32 3 turns 0.7 s
+  strong beam near round, eta 3e-4 (the series blend)                    Float32 3 turns 0.6 s
+  strong beam near round, eta 0.002, exact drift                         Float32 3 turns 0.8 s
+  strong beam near round, eta 0.002, chromatic drift                     Float32 3 turns 0.8 s
+  strong beam round at IP, 3 slices (F-118)                              Float32 3 turns 2.2 s
+  a round strong beam between drifts (cuda.jl sub-line)                  Float32 3 turns 4.2 s
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)  Float32 3 turns 9.4 s
+  two strong beams in one misaligned line (cuda.jl attribution)          Float32 3 turns 10.9 s
+  the backend-consistency script's composed line                         Float32 2 turns 58.7 s
+  elliptic strong beam at x_offset 1 cm                                  Float32 3 turns 4.8 s [declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)]
+      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: t1 (175.4, 0.0), t2 (174.7, 0.0), t3 (164.2, 0.0); bounds exact 4096, CPU-CUDA nothing
+  added: strong long magnet dk o4 L2.5 k1 2.5 nst8                       Float32 2 turns 0.8 s
+  added: strong long magnet dk o2 L2.5 k1 2.5 nst8                       Float32 2 turns 7.0 s
+  added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8          Float32 2 turns 12.2 s
+  added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8      Float32 2 turns 4.9 s
+  added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off Float32 3 turns 21.8 s [declared: a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)]
+  added: strong beam near round, eta 0.005                               Float32 3 turns 1.0 s
+  added: strong beam near round, eta 0.02                                Float32 3 turns 0.5 s
+  added: strong beam near round, eta 0.05                                Float32 3 turns 0.4 s
+  added: strong beam near round, eta 0.1                                 Float32 3 turns 0.3 s
+  added: strong beam near round, eta 0.2                                 Float32 3 turns 0.3 s
+  added: strong beam elliptic 60 x 20 um (eta 0.8)                       Float32 3 turns 0.4 s
+  added: strong beam flat 200 x 3 um                                     Float32 3 turns 0.5 s
+# every RED line of the file:
+      RED marker x_offset [Float32, 1 turn, 400 particles]: CPU moved x, which the exact map leaves untouched (166 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float32, 1 turn, 400 particles]: CUDA moved x, which the exact map leaves untouched (166 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float32, 2 turns, 400 particles]: CPU moved x, which the exact map leaves untouched (166 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float32, 2 turns, 400 particles]: CUDA moved x, which the exact map leaves untouched (166 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float32, 3 turns, 400 particles]: CPU moved x, which the exact map leaves untouched (166 particles, at most 1.0 ulp of its scale)
+      RED marker x_offset [Float32, 3 turns, 400 particles]: CUDA moved x, which the exact map leaves untouched (166 particles, at most 1.0 ulp of its scale)
+      RED marker z_offset [Float32, 1 turn, 400 particles]: CPU moved x, which the exact map leaves untouched (2 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float32, 1 turn, 400 particles]: CUDA moved x, which the exact map leaves untouched (2 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float32, 2 turns, 400 particles]: CPU moved x, which the exact map leaves untouched (2 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float32, 2 turns, 400 particles]: CUDA moved x, which the exact map leaves untouched (2 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float32, 3 turns, 400 particles]: CPU moved x, which the exact map leaves untouched (2 particles, at most 0.125 ulp of its scale)
+      RED marker z_offset [Float32, 3 turns, 400 particles]: CUDA moved x, which the exact map leaves untouched (2 particles, at most 0.125 ulp of its scale)
+# the summary:
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 19.7 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.7 min    25     0     0      398       0        0       0
+  rounding_float32.jl         failed     19.7 min     0     0     1     1094       2        0       0
+      failed in: The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)
+  testset units expected: 27; exactly-once violations: 1
+  run directory KEPT for diagnosis: /tmp/claude-octopus-sb2/U3/tmp/octopus_parallel_gate_szPUk3

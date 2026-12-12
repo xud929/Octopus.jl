@@ -463,8 +463,6 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
          outside="patch beyond the angle edge"),
     "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" =>
         (precisions=(Float64,), inside=("strong beam round at IP, alpha (F-118)", ""), outside="strong beam elliptic"),
-    "a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm" =>
-        (precisions=(Float64,), inside=("strong beam elliptic", ""), outside="strong beam chromatic"),
 )
 
 # Every regime literal of a `DeclaredClass(...)` call under src/ (the parser: a declaration is reached by its literal).
