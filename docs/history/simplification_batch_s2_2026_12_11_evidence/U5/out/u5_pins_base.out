@@ -1,0 +1,169 @@
+# numactl --cpunodebind=1 --membind=1 jl-U5 --project=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/base_tree --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acbc321961390b94c/docs/history/simplification_batch_s2_2026_12_11_evidence/U5/probes/u5_pins.jl    (the base 7931719, CPU and CUDA (GPU shared))
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   b0 = 0.0
+│   K0 = 1.2
+│   nst = 2
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/base_tree/src/elements/lattice_magnets.jl:3137
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000000476837158, b0 = 0.0, kick dipole K0 = 1.2000000476837158, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000000476837158
+│   b0 = 0.0
+│   K0 = 1.2000000476837158
+│   nst = 2
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/base_tree/src/elements/lattice_magnets.jl:3137
+tree /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/base_tree/src/Octopus.jl gpu true
+PIN | dk | the triage's instance: angle 0.1, nst 4, faces 0.05, fint | Float64 | CPU | 5.49
+PIN | dk | the triage's instance: angle 0.1, nst 4, faces 0.05, fint | Float64 | CUDA | 5.49
+PIN | dk | the triage's instance: angle 0.1, nst 4, faces 0.05, fint | Float32 | CPU | 5.66
+PIN | dk | the triage's instance: angle 0.1, nst 4, faces 0.05, fint | Float32 | CUDA | 4.29
+PIN | dk | nst 1, no fringe | Float64 | CPU | 2.12
+PIN | dk | nst 1, no fringe | Float64 | CUDA | 2.12
+PIN | dk | nst 1, no fringe | Float32 | CPU | 1.62
+PIN | dk | nst 1, no fringe | Float32 | CUDA | 1.6
+PIN | dk | integrator order 4, nst 3 | Float64 | CPU | 4.13
+PIN | dk | integrator order 4, nst 3 | Float64 | CUDA | 4.45
+PIN | dk | integrator order 4, nst 3 | Float32 | CPU | 5.2
+PIN | dk | integrator order 4, nst 3 | Float32 | CUDA | 5.2
+PIN | dk | angle 1.0 in one step | Float64 | CPU | 1.05
+PIN | dk | angle 1.0 in one step | Float64 | CUDA | 1.05
+PIN | dk | angle 1.0 in one step | Float32 | CPU | 0.964
+PIN | dk | angle 1.0 in one step | Float32 | CUDA | 1.09
+PIN | dk | combined function, k1 0.3 (the curved potential) | Float64 | CPU | 5.35
+PIN | dk | combined function, k1 0.3 (the curved potential) | Float64 | CUDA | 4.64
+PIN | dk | combined function, k1 0.3 (the curved potential) | Float32 | CPU | 5.78
+PIN | dk | combined function, k1 0.3 (the curved potential) | Float32 | CUDA | 4.53
+PIN | dk | a curved multipole's K0 at the route's edge h/2 | Float64 | CPU | 4.77
+PIN | dk | a curved multipole's K0 at the route's edge h/2 | Float64 | CUDA | 4.51
+PIN | dk | a curved multipole's K0 at the route's edge h/2 | Float32 | CPU | 3.88
+PIN | dk | a curved multipole's K0 at the route's edge h/2 | Float32 | CUDA | 3.3
+PIN | dk4 | k1 0.3, nst 3 | Float64 | CPU | 6.75
+PIN | dk4 | k1 0.3, nst 3 | Float64 | CUDA | 7.75
+PIN | dk4 | k1 0.3, nst 3 | Float32 | CPU | 8.31
+PIN | dk4 | k1 0.3, nst 3 | Float32 | CUDA | 7.44
+PIN | dk4 | k1 1.0, nst 3 | Float64 | CPU | 7.75
+PIN | dk4 | k1 1.0, nst 3 | Float64 | CUDA | 6.96
+PIN | dk4 | k1 1.0, nst 3 | Float32 | CPU | 7.82
+PIN | dk4 | k1 1.0, nst 3 | Float32 | CUDA | 6.4
+PIN | dk4 | k1 1.0, nst 2 | Float64 | CPU | 5.55
+PIN | dk4 | k1 1.0, nst 2 | Float64 | CUDA | 5.16
+PIN | dk4 | k1 1.0, nst 2 | Float32 | CPU | 4.99
+PIN | dk4 | k1 1.0, nst 2 | Float32 | CUDA | 5.08
+PIN | dk4 | a pure dipole, 0.6 rad per step | Float64 | CPU | 3.6
+PIN | dk4 | a pure dipole, 0.6 rad per step | Float64 | CUDA | 4.04
+PIN | dk4 | a pure dipole, 0.6 rad per step | Float32 | CPU | 4.02
+PIN | dk4 | a pure dipole, 0.6 rad per step | Float32 | CUDA | 2.63
+PIN | dk4 | k1 3, nst 6, 1.2 rad per pass | Float64 | CPU | 11.3
+PIN | dk4 | k1 3, nst 6, 1.2 rad per pass | Float64 | CUDA | 12.0
+PIN | dk4 | k1 3, nst 6, 1.2 rad per pass | Float32 | CPU | 15.6
+PIN | dk4 | k1 3, nst 6, 1.2 rad per pass | Float32 | CUDA | 11.4
+PIN | dk4 | a curved multipole kn (0.1, 1, 5) | Float64 | CPU | 4.53
+PIN | dk4 | a curved multipole kn (0.1, 1, 5) | Float64 | CUDA | 4.42
+PIN | dk4 | a curved multipole kn (0.1, 1, 5) | Float32 | CPU | 8.17
+PIN | dk4 | a curved multipole kn (0.1, 1, 5) | Float32 | CUDA | 6.78
+PIN | wb | sector bend 1e-3 rad, L 0.5 | Float64 | CPU | z 1.2 worst 1.34
+PIN | wb | sector bend 1e-3 rad, L 0.5 | Float64 | CUDA | z 1.2 worst 1.34
+PIN | wb | sector bend 1e-3 rad, L 0.5 | Float32 | CPU | z 0.499 worst 1.45
+PIN | wb | sector bend 1e-3 rad, L 0.5 | Float32 | CUDA | z 0.499 worst 1.45
+PIN | wb | sector bend 1e-5 rad, L 0.5 | Float64 | CPU | z 1.33 worst 1.33
+PIN | wb | sector bend 1e-5 rad, L 0.5 | Float64 | CUDA | z 1.33 worst 1.33
+PIN | wb | sector bend 1e-5 rad, L 0.5 | Float32 | CPU | z 0.493 worst 0.589
+PIN | wb | sector bend 1e-5 rad, L 0.5 | Float32 | CUDA | z 0.493 worst 0.589
+PIN | wb | sector bend 1e-7 rad, L 0.5 | Float64 | CPU | z 0.493 worst 1.24
+PIN | wb | sector bend 1e-7 rad, L 0.5 | Float64 | CUDA | z 0.493 worst 1.24
+PIN | wb | sector bend 1e-7 rad, L 0.5 | Float32 | CPU | z 0.161 worst 0.601
+PIN | wb | sector bend 1e-7 rad, L 0.5 | Float32 | CUDA | z 0.161 worst 0.601
+PIN | wb | sector bend 1e-9 rad, L 0.5 | Float64 | CPU | z 0.499 worst 1.42
+PIN | wb | sector bend 1e-9 rad, L 0.5 | Float64 | CUDA | z 0.499 worst 1.42
+PIN | wb | sector bend 1e-9 rad, L 0.5 | Float32 | CPU | z 0.166 worst 0.558
+PIN | wb | sector bend 1e-9 rad, L 0.5 | Float32 | CUDA | z 0.166 worst 0.558
+PIN | wb | sector bend 1e-12 rad, L 0.5 | Float64 | CPU | z 0.489 worst 1.62
+PIN | wb | sector bend 1e-12 rad, L 0.5 | Float64 | CUDA | z 0.489 worst 1.62
+PIN | wb | sector bend 1e-12 rad, L 0.5 | Float32 | CPU | z 0.166 worst 0.561
+PIN | wb | sector bend 1e-12 rad, L 0.5 | Float32 | CUDA | z 0.166 worst 0.561
+PIN | wb | sector bend 0.1 rad, L 0.5 | Float64 | CPU | z 1.15 worst 2.26
+PIN | wb | sector bend 0.1 rad, L 0.5 | Float64 | CUDA | z 1.15 worst 2.26
+PIN | wb | sector bend 0.1 rad, L 0.5 | Float32 | CPU | z 0.498 worst 1.51
+PIN | wb | sector bend 0.1 rad, L 0.5 | Float32 | CUDA | z 0.498 worst 1.51
+PIN | wb | sector bend 1e-5 rad, L 2 | Float64 | CPU | z 0.624 worst 1.28
+PIN | wb | sector bend 1e-5 rad, L 2 | Float64 | CUDA | z 0.624 worst 1.19
+PIN | wb | sector bend 1e-5 rad, L 2 | Float32 | CPU | z 0.494 worst 0.857
+PIN | wb | sector bend 1e-5 rad, L 2 | Float32 | CUDA | z 0.494 worst 0.753
+PIN | wb | sector bend 1e-9 rad, L 2 | Float64 | CPU | z 0.497 worst 1.44
+PIN | wb | sector bend 1e-9 rad, L 2 | Float64 | CUDA | z 0.497 worst 1.17
+PIN | wb | sector bend 1e-9 rad, L 2 | Float32 | CPU | z 0.498 worst 0.857
+PIN | wb | sector bend 1e-9 rad, L 2 | Float32 | CUDA | z 0.498 worst 0.753
+PIN | wb | sector bend 0.1 rad, L 2 | Float64 | CPU | z 1.12 worst 2.27
+PIN | wb | sector bend 0.1 rad, L 2 | Float64 | CUDA | z 1.12 worst 2.27
+PIN | wb | sector bend 0.1 rad, L 2 | Float32 | CPU | z 0.498 worst 1.75
+PIN | wb | sector bend 0.1 rad, L 2 | Float32 | CUDA | z 0.498 worst 1.42
+PIN | wb | sector bend 1e-7 rad, L 2, nst 4 | Float64 | CPU | z 0.495 worst 1.23
+PIN | wb | sector bend 1e-7 rad, L 2, nst 4 | Float64 | CUDA | z 0.495 worst 1.23
+PIN | wb | sector bend 1e-7 rad, L 2, nst 4 | Float32 | CPU | z 0.499 worst 0.857
+PIN | wb | sector bend 1e-7 rad, L 2, nst 4 | Float32 | CUDA | z 0.499 worst 0.8
+PIN | wb | sector bend 1e-7 rad, pole faces 0.1 | Float64 | CPU | z 2.48 worst 3.3
+PIN | wb | sector bend 1e-7 rad, pole faces 0.1 | Float64 | CUDA | z 2.48 worst 3.3
+PIN | wb | sector bend 1e-7 rad, pole faces 0.1 | Float32 | CPU | z 0.655 worst 3.06
+PIN | wb | sector bend 1e-7 rad, pole faces 0.1 | Float32 | CUDA | z 0.655 worst 3.06
+PIN | wb | straight-frame bend, b0 2e-9 | Float64 | CPU | z 0.498 worst 1.39
+PIN | wb | straight-frame bend, b0 2e-9 | Float64 | CUDA | z 0.498 worst 1.39
+PIN | wb | straight-frame bend, b0 2e-9 | Float32 | CPU | z 0.166 worst 0.564
+PIN | wb | straight-frame bend, b0 2e-9 | Float32 | CUDA | z 0.166 worst 0.564
+PIN | wb | straight-frame bend, b0 0.1, L 2 | Float64 | CPU | z 1.1 worst 2.76
+PIN | wb | straight-frame bend, b0 0.1, L 2 | Float64 | CUDA | z 1.1 worst 2.76
+PIN | wb | straight-frame bend, b0 0.1, L 2 | Float32 | CPU | z 1.06 worst 2.4
+PIN | wb | straight-frame bend, b0 0.1, L 2 | Float32 | CUDA | z 1.06 worst 2.4
+PIN | wb | curved frame h 2e-5, b0 1.1e-5 (the departure form) | Float64 | CPU | z 0.597 worst 1.41
+PIN | wb | curved frame h 2e-5, b0 1.1e-5 (the departure form) | Float64 | CUDA | z 0.597 worst 1.41
+PIN | wb | curved frame h 2e-5, b0 1.1e-5 (the departure form) | Float32 | CPU | z 0.496 worst 0.696
+PIN | wb | curved frame h 2e-5, b0 1.1e-5 (the departure form) | Float32 | CUDA | z 0.496 worst 0.696
+PIN | wb | curved frame h 2e-5, b0 0.9e-5 (the frame-arc form) | Float64 | CPU | z 0.591 worst 1.4
+PIN | wb | curved frame h 2e-5, b0 0.9e-5 (the frame-arc form) | Float64 | CUDA | z 0.591 worst 1.38
+PIN | wb | curved frame h 2e-5, b0 0.9e-5 (the frame-arc form) | Float32 | CPU | z 0.5 worst 0.747
+PIN | wb | curved frame h 2e-5, b0 0.9e-5 (the frame-arc form) | Float32 | CUDA | z 0.5 worst 0.747
+PIN | wb | curved frame h 2e-5, b0 4e-5 (b0 = 2h) | Float64 | CPU | z 1.18 worst 1.36
+PIN | wb | curved frame h 2e-5, b0 4e-5 (b0 = 2h) | Float64 | CUDA | z 1.18 worst 1.36
+PIN | wb | curved frame h 2e-5, b0 4e-5 (b0 = 2h) | Float32 | CPU | z 0.498 worst 0.77
+PIN | wb | curved frame h 2e-5, b0 4e-5 (b0 = 2h) | Float32 | CUDA | z 0.498 worst 0.77
+PIN | wb | curved frame h 0.3, b0 0.16 (the departure form) | Float64 | CPU | z 2.12 worst 2.53
+PIN | wb | curved frame h 0.3, b0 0.16 (the departure form) | Float64 | CUDA | z 2.12 worst 2.53
+PIN | wb | curved frame h 0.3, b0 0.16 (the departure form) | Float32 | CPU | z 1.79 worst 2.77
+PIN | wb | curved frame h 0.3, b0 0.16 (the departure form) | Float32 | CUDA | z 1.79 worst 2.77
+PIN | wb | curved frame h 0.3, b0 0.14 (the frame-arc form) | Float64 | CPU | z 10.3 worst 10.3
+PIN | wb | curved frame h 0.3, b0 0.14 (the frame-arc form) | Float64 | CUDA | z 9.32 worst 9.32
+PIN | wb | curved frame h 0.3, b0 0.14 (the frame-arc form) | Float32 | CPU | z 7.89 worst 7.89
+PIN | wb | curved frame h 0.3, b0 0.14 (the frame-arc form) | Float32 | CUDA | z 8.07 worst 8.07
+PIN | wb | combined-function bend 1e-7 rad, order 4 | Float64 | CPU | z 2.14 worst 5.86
+PIN | wb | combined-function bend 1e-7 rad, order 4 | Float64 | CUDA | z 2.14 worst 4.86
+PIN | wb | combined-function bend 1e-7 rad, order 4 | Float32 | CPU | z 0.449 worst 7.39
+PIN | wb | combined-function bend 1e-7 rad, order 4 | Float32 | CUDA | z 0.449 worst 6.89
+PIN | wb | combined-function bend 0.1 rad, order 4 | Float64 | CPU | z 2.22 worst 3.38
+PIN | wb | combined-function bend 0.1 rad, order 4 | Float64 | CUDA | z 2.22 worst 3.48
+PIN | wb | combined-function bend 0.1 rad, order 4 | Float32 | CPU | z 2.17 worst 3.14
+PIN | wb | combined-function bend 0.1 rad, order 4 | Float32 | CUDA | z 2.17 worst 3.31
+PIN | wb | quadrupole with b0 2e-9, order 4 | Float64 | CPU | z 2.45 worst 3.05
+PIN | wb | quadrupole with b0 2e-9, order 4 | Float64 | CUDA | z 2.45 worst 3.15
+PIN | wb | quadrupole with b0 2e-9, order 4 | Float32 | CPU | z 0.525 worst 2.94
+PIN | wb | quadrupole with b0 2e-9, order 4 | Float32 | CUDA | z 0.525 worst 2.94
+PIN | wb | quadrupole with b0 0.01, order 4 (R1-3) | Float64 | CPU | z 3.18 worst 5.35
+PIN | wb | quadrupole with b0 0.01, order 4 (R1-3) | Float64 | CUDA | z 3.18 worst 5.35
+PIN | wb | quadrupole with b0 0.01, order 4 (R1-3) | Float32 | CPU | z 2.39 worst 5.55
+PIN | wb | quadrupole with b0 0.01, order 4 (R1-3) | Float32 | CUDA | z 2.39 worst 5.65
+PIN | wb | sextupole with b0 -0.02, order 4 (R1-3) | Float64 | CPU | z 2.85 worst 2.88
+PIN | wb | sextupole with b0 -0.02, order 4 (R1-3) | Float64 | CUDA | z 2.85 worst 2.88
+PIN | wb | sextupole with b0 -0.02, order 4 (R1-3) | Float32 | CPU | z 1.99 worst 4.01
+PIN | wb | sextupole with b0 -0.02, order 4 (R1-3) | Float32 | CUDA | z 1.99 worst 4.01
+DONE
+# exit 0, 1 min

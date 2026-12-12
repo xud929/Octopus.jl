@@ -1,0 +1,97 @@
+# JULIA_LOAD_PATH=@:<env with ForwardDiff>:@stdlib numactl --cpunodebind=1 --membind=1 jl-U5 --project=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/base_red --threads=4 test/run_extracted_testsets.jl The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)   (src of the base 7931719, the test file of parts A and B (a copy): RED expected)
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) (elements_tracking.jl) ===
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:24
+  Expression: length(conversions) == 2 && all((c->begin
+                #= elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:24 =#
+                startswith(c, "elements/lattice_magnets.jl:")
+            end), conversions)
+     Context: conversions = ["elements/lattice_magnets.jl:1973: d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep", "elements/lattice_magnets.jl:1974: k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep", "elements/lattice_magnets.jl:2065: d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep", "elements/lattice_magnets.jl:2066: k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep", "elements/lattice_magnets.jl:2156: order == 2 ? (hstep / 2,) : (T(_FR_D1) * hstep, T(_FR_D2) * hstep)", "elements/lattice_magnets.jl:2491: d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep", "elements/lattice_magnets.jl:2492: k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep", "elements/ptc_finite_length.jl:639: d1 = ds * T(_FR_D1); d2 = ds * T(_FR_D2)", "elements/ptc_finite_length.jl:640: f1 = fraction * T(_FR_K1); f2 = fraction * T(_FR_K2)"]
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:23 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:24 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:25
+  Expression: Set((last(split(c, ": "; limit = 2)) for c = conversions)) == Set(["d1 = T(_FR_D1)", "k1 = T(_FR_K1)"])
+   Evaluated: Set(SubString{String}["order == 2 ? (hstep / 2,) : (T(_FR_D1) * hstep, T(_FR_D2) * hstep)", "d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep", "d1 = ds * T(_FR_D1); d2 = ds * T(_FR_D2)", "f1 = fraction * T(_FR_K1); f2 = fraction * T(_FR_K2)", "k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep"]) == Set(["d1 = T(_FR_D1)", "k1 = T(_FR_K1)"])
+     Context: conversions = ["elements/lattice_magnets.jl:1973: d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep", "elements/lattice_magnets.jl:1974: k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep", "elements/lattice_magnets.jl:2065: d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep", "elements/lattice_magnets.jl:2066: k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep", "elements/lattice_magnets.jl:2156: order == 2 ? (hstep / 2,) : (T(_FR_D1) * hstep, T(_FR_D2) * hstep)", "elements/lattice_magnets.jl:2491: d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep", "elements/lattice_magnets.jl:2492: k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep", "elements/ptc_finite_length.jl:639: d1 = ds * T(_FR_D1); d2 = ds * T(_FR_D2)", "elements/ptc_finite_length.jl:640: f1 = fraction * T(_FR_K1); f2 = fraction * T(_FR_K2)"]
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:23 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:25 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5): Test Failed at elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:27
+  Expression: isdefined(O, :_forest_ruth_coefficients)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)]:27 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                        | Fail  Total  Time
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) |    3      3  2.2s
+RNG of the outermost testset: Xoshiro(0xa5aaf738b755bdcf, 0x28c9a636907b8eca, 0x874e7ba2e0257909, 0xee931f6c26320760, 0x4a962fffd4e1fafa)
+!!! block failed: The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) -- Some tests did not pass: 0 passed, 3 failed, 0 errored, 0 broken.
+=== extracted: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) (elements_tracking.jl) ===
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD): Error During Test at elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:1
+  Got exception outside of a @test
+  UndefVarError: `_forest_ruth_coefficients` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty
+      @ ./Base_compiler.jl:47 [inlined]
+    [2] (::var"#152#153"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module})()
+      @ Main ./elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:90
+    [3] setprecision(f::var"#152#153"{Tuple{Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:sbend}}, Tuple{String, ElementSpec{:multipole}}}, NTuple{8, Tuple{String, ElementSpec{:sbend}}}, var"#dk_oracle#dk_oracle##0"{Module}, var"#bend_oracle#bend_oracle##0", var"#once#once##0", Module}, ::Type{BigFloat}, prec::Int64; base::Int64)
+      @ Base.MPFR ./mpfr.jl:1211
+    [4] setprecision(f::Function, ::Type{BigFloat}, prec::Int64)
+      @ Base.MPFR ./mpfr.jl:1210
+    [5] top-level scope
+      @ elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:20
+    [6] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [7] macro expansion
+      @ elements_tracking.jl[The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)]:84 [inlined]
+    [8] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+    [9] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acbc321961390b94c/test/run_extracted_testsets.jl:125
+   [10] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [11] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [12] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                              | Pass  Error  Total  Time
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) |   12      1     13  9.0s
+RNG of the outermost testset: Xoshiro(0xa5aaf738b755bdcf, 0x28c9a636907b8eca, 0x874e7ba2e0257909, 0xee931f6c26320760, 0x4a962fffd4e1fafa)
+!!! block failed: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) -- Some tests did not pass: 12 passed, 0 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)
+  FAILED: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)

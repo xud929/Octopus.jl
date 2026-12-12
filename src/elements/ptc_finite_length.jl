@@ -636,8 +636,9 @@ end
             s += half
         end
     else
-        d1 = ds * T(_FR_D1); d2 = ds * T(_FR_D2)
-        f1 = fraction * T(_FR_K1); f2 = fraction * T(_FR_K2)
+        c1, c2, c3, c4 = _forest_ruth_coefficients(T)
+        d1 = ds * c1; d2 = ds * c2
+        f1 = fraction * c3; f2 = fraction * c4
         for _ in 1:op.nst
             x, px, y, py, z, pz = _lattice_drift(Val(false), zero(T), d1, x, px, y, py, z, pz)
             s += d1

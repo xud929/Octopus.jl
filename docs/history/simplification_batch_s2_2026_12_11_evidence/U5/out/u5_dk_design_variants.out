@@ -1,0 +1,24 @@
+# U5, part A: the drift-kick design's coefficient set, two variants measured with U5/probes/u5_pins.jl (U2's 256-bit pin
+# reader; numactl node 1, jl-U5 --project=TREE --threads=4, CPU and CUDA, the GPU shared). Each tree a copy: the base plus
+# part B plus part A, differing only in the set `_dk_design` walks.
+#   variant T: the element's own set widened (`_forest_ruth_coefficients(T_element)`, passed to the formation as an argument)
+#   variant W: the working type's own set (`_forest_ruth_coefficients(W)`: in 256 bits d1 = _FR_D1 widened, d2 = 1/2 - d1); KEPT
+# Rows transcribed from the two runs' PIN lines (variant T's output file was overwritten by the final run, which is variant W:
+# u5_pins_after.out); base = u5_pins_base.out. Ulps of scale from the 256-bit result, one pass, 400 particles.
+# case                                  | T       | arm  | base  | variant T | variant W
+k1 0.3, nst 3                           | Float64 | CPU  | 6.75  | 9.09      | 9.09
+k1 0.3, nst 3                           | Float64 | CUDA | 7.75  | 7.09      | 7.09
+k1 0.3, nst 3                           | Float32 | CPU  | 8.31  | 24.1      | 9.31
+k1 0.3, nst 3                           | Float32 | CUDA | 7.44  | 23.6      | 7.44
+k1 1.0, nst 3                           | Float32 | CPU  | 7.82  | 41.5      | 7.64
+k1 1.0, nst 3                           | Float32 | CUDA | 6.4   | 42.5      | 8.39
+k1 1.0, nst 2                           | Float32 | CPU  | 4.99  | 26.4      | 3.99
+k1 1.0, nst 2                           | Float32 | CUDA | 5.08  | 26.4      | 3.73
+a pure dipole, 0.6 rad per step         | Float32 | CPU  | 4.02  | 12.7      | 2.59
+a pure dipole, 0.6 rad per step         | Float32 | CUDA | 2.63  | 13.0      | 2.55
+k1 3, nst 6, 1.2 rad per pass           | Float32 | CPU  | 15.6  | 36.3      | 13.6
+k1 3, nst 6, 1.2 rad per pass           | Float32 | CUDA | 11.4  | 37.4      | 8.24
+a curved multipole kn (0.1, 1, 5)       | Float32 | CPU  | 8.17  | 35.4      | 4.87
+a curved multipole kn (0.1, 1, 5)       | Float32 | CUDA | 6.78  | 34.8      | 4.04
+# Float64 rows identical in the two variants (the Float64 set is the working type's set rounded, d1 exact in both).
+# The need k on case L (no drift-kick body) is the same in both variants (u5_fr_need_k_after.out is variant W's run).

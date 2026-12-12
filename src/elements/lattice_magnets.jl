@@ -31,6 +31,35 @@ const _FR_D2 = _FR_A * _FR_D1
 const _FR_K1 = 1 / (1 + _FR_A)
 const _FR_K2 = (_FR_A - 1) * _FR_K1
 
+"""
+    _forest_ruth_coefficients(T) -> (d1, d2, k1, k2)
+
+The order-4 (Forest-Ruth) step's drift and kick coefficients in the number type `T`, a
+set CONSISTENT in `T`: `2 d1 + 2 d2 == 1` and `2 k1 + k2 == 1` exactly, so the drifts
+of a step add up to the step and the kicks to the step's kick. The one source every
+order-4 kernel and design reads (the owner's answer 1 at the simplification batch's
+second session, 2026-12-11): `d1 = T(_FR_D1)`, `k1 = T(_FR_K1)` rounded once, and
+
+    d2 = 1/2 - d1     exact by Sterbenz: d1 = 0.6756 lies in [1/4, 1] = [x/2, 2x] for x = 1/2;
+    k2 = 1 - 2 k1     2 k1 exact (a power of two); 1 and 2 k1 = 2.7024 are multiples of
+                      ulp(2 k1), and |1 - 2 k1| = 1.7024 < 2 holds that multiple in the
+                      significand, so the difference is representable,
+
+in every binary floating type with at least two bits (Float32, Float64, BigFloat; a
+complex step's real part, a dual's value). Rounding the four Float64 constants one by
+one, as the kernels did, gave a set inconsistent in Float32 (`2 d1 + 2 d2 - 1` =
+-5.96e-8, `2 k1 + k2 - 1` = -1.19e-7): a first-order error per step, the Float32 order-4
+lines' growth per pass (the census's need k 9.05, 14.5, 25.7, 31 at 1, 3, 10, 20 turns on
+case L). In Float64 the constants themselves were inconsistent by one ulp of `d2`
+(`_FR_D2 - (1/2 - _FR_D1)` = 2.78e-17, `_FR_K2 == 1 - 2 _FR_K1` exactly), so Float64
+order-4 results moved at roundoff too.
+"""
+@inline function _forest_ruth_coefficients(::Type{T}) where {T}
+    d1 = T(_FR_D1)
+    k1 = T(_FR_K1)
+    return (d1, one(T) / 2 - d1, k1, one(T) - 2 * k1)
+end
+
 # Fringe selector bits. Kept as a type parameter so a magnet with fringes off
 # compiles to the same straight-line code it had before they existed.
 const FRINGE_NONE = 0
@@ -1970,8 +1999,9 @@ straight closed form of Section 4.5, which is exact and cheaper.
                 x, px, y, py, z, pz = _body_step(elem, d, Val(1), x, px, y, py, z, pz)
             end
         else
-            d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep
-            k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep
+            c1, c2, c3, c4 = _forest_ruth_coefficients(T)
+            d1 = c1 * hstep; d2 = c2 * hstep
+            k1 = c3 * hstep; k2 = c4 * hstep
             @inbounds for _ in 1:elem.nst
                 x, px, y, py, z, pz = _body_step(elem, d1, Val(1), x, px, y, py, z, pz)
                 x, px, y, py, z, pz = _step_kick(elem, k1, x, px, y, py, z, pz)
@@ -2052,18 +2082,28 @@ the forms `F`), each kick the body's full kick (`_lattice_kick` with `kn`, `ks`,
 `stations` holds `(sin theta, cos theta, X, 1 + h X)` after each kick (one at order 2,
 three at order 4), the base points of the next drift's and kick's departure maps;
 `P_end`, `X_end`, `Z_end` the design's px, x and z at the step's end. The drifts' and
-kicks' lengths are the exact multiples of `hstep` (`_FR_D1 hstep`, ... in the working
+kicks' lengths are the exact multiples of `hstep` (`d1 hstep`, ... in the working
 type): each drift turns by its exact `h d`, not by the `h d` the kernel rounds (plan step
 9d unit SD: a design run through the kernel's rounded turns made the design itself the
-rounded map). `nothing` where the design particle dies: a kick leaves `|px| >= 1` or a
+rounded map). The multiples are the working type's own Forest-Ruth set
+(`_forest_ruth_coefficients(T)`: in a 256-bit formation d1 = _FR_D1 widened, d2 = 1/2 - d1
+exactly, so the design's drifts add up to the step as the kernel's do in its type). Not the
+element's set widened: unit U5 of the simplification batch's second session measured that
+variant first, and a Float32 design walking the Float32 set (d1 rounded to Float32) moved
+the order-4 drift-kick bodies 3 to 5 times further from their 256-bit results in one pass
+(k1 1.0 at nst 3: 41.5 ulps of scale against 7.8 before and 7.6 with the working type's
+set; the design is O(angle) where the beam is O(1e-4), so a design integrator off by
+eps(Float32) in d1 is seen whole, while the kernel's own d1 rounding reaches only the
+departure). `nothing` where the design particle dies: a kick leaves `|px| >= 1` or a
 drift's exit is not forward (`_dk_design_exists`).
 """
 function _dk_design(F, h::T, kn, ks, psi, hstep::T, ::Val{M}, ::Val{ORDER}) where {T,M,ORDER}
     if ORDER == 2
         drifts = (hstep / 2, hstep / 2); kicks = (hstep,)
     else
-        d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep
-        k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep
+        c1, c2, c3, c4 = _forest_ruth_coefficients(T)
+        d1 = c1 * hstep; d2 = c2 * hstep
+        k1 = c3 * hstep; k2 = c4 * hstep
         drifts = (d1, d2, d2, d1); kicks = (k1, k2, k1)
     end
     o = zero(h)
@@ -2153,7 +2193,7 @@ function _bend_body_design(::Type{T}, h, b0, L, nst::Int, order::Int, single::Bo
         (L,)
     else
         hstep = L / nst
-        order == 2 ? (hstep / 2,) : (T(_FR_D1) * hstep, T(_FR_D2) * hstep)
+        order == 2 ? (hstep / 2,) : (_forest_ruth_coefficients(T)[1] * hstep, _forest_ruth_coefficients(T)[2] * hstep)
     end
     return map(d -> _formed_design(T, _bend_step_design, (h, b0, d)), lens)
 end
@@ -2488,8 +2528,9 @@ end
                 z = zend + z
             end
         else
-            d1 = T(_FR_D1) * hstep; d2 = T(_FR_D2) * hstep
-            k1 = T(_FR_K1) * hstep; k2 = T(_FR_K2) * hstep
+            c1, c2, c3, c4 = _forest_ruth_coefficients(T)
+            d1 = c1 * hstep; d2 = c2 * hstep
+            k1 = c3 * hstep; k2 = c4 * hstep
             @inbounds for _ in 1:elem.nst
                 xi, u, y, py, z, pz = _dk_drift(h, d1, z0, o1, z0, o1, x, px, y, py, z, pz)
                 u, py = _dk_step_kick(elem, k1, st[1], xi, u, y, py)

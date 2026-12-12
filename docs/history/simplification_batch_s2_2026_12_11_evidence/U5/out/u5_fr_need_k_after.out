@@ -1,0 +1,32 @@
+# numactl --cpunodebind=1 --membind=1 jl-U5 --project=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/treeAB --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-acbc321961390b94c/docs/history/simplification_batch_s2_2026_12_11_evidence/U5/probes/u5_fr_need_k.jl    (parts A and B (a copy of the tree))
+u5_census_lib: the ParticleLinear6D BigFloat seam is not installed (refusal not found; no ParticleLinear6D on case L)
+tree: /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/treeAB | helper: true
+FR | case L 8 cells nst 1 order 4 | Float32 | N 400 | t= 1 | P    81 | reference as the census builds it: need 2.99 on px (d 26.93 ulps) | reference with the T-rounded set: need 2.92 on px (d 26.27 ulps)
+FR | case L 8 cells nst 1 order 4 | Float32 | N 400 | t= 3 | P   243 | reference as the census builds it: need 3.96 on py (d 61.67 ulps) | reference with the T-rounded set: need 4.2 on py (d 65.45 ulps)
+FR | case L 8 cells nst 1 order 4 | Float32 | N 400 | t=10 | P   810 | reference as the census builds it: need 3.03 on px (d 86.33 ulps) | reference with the T-rounded set: need 3.06 on px (d 87.17 ulps)
+FR | case L 8 cells nst 1 order 4 | Float32 | N 400 | t=20 | P  1620 | reference as the census builds it: need 4.07 on py (d 163.7 ulps) | reference with the T-rounded set: need 3.92 on py (d 157.9 ulps)
+FR | case L 8 cells nst 1 order 4 | Float64 | N 400 | t= 1 | P    81 | reference as the census builds it: need 3.19 on py (d 28.69 ulps) | reference with the T-rounded set: n/a
+FR | case L 8 cells nst 1 order 4 | Float64 | N 400 | t= 3 | P   243 | reference as the census builds it: need 4.6 on py (d 71.63 ulps) | reference with the T-rounded set: n/a
+FR | case L 8 cells nst 1 order 4 | Float64 | N 400 | t=10 | P   810 | reference as the census builds it: need 3.86 on py (d 109.8 ulps) | reference with the T-rounded set: n/a
+FR | case L 8 cells nst 1 order 4 | Float64 | N 400 | t=20 | P  1620 | reference as the census builds it: need 4.61 on py (d 185.5 ulps) | reference with the T-rounded set: n/a
+FR | case L 32 cells nst 1 order 4 | Float32 | N 400 | t= 1 | P   321 | reference as the census builds it: need 3.8 on px (d 68.02 ulps) | reference with the T-rounded set: need 3.77 on px (d 67.6 ulps)
+FR | case L 32 cells nst 1 order 4 | Float32 | N 400 | t= 3 | P   963 | reference as the census builds it: need 4.27 on py (d 132.6 ulps) | reference with the T-rounded set: need 4.85 on py (d 150.4 ulps)
+FR | case L 32 cells nst 1 order 4 | Float32 | N 400 | t=10 | P  3210 | reference as the census builds it: need 5.49 on py (d 310.8 ulps) | reference with the T-rounded set: need 6.41 on py (d 363.4 ulps)
+FR | case L 32 cells nst 1 order 4 | Float32 | N 400 | t=20 | P  6420 | reference as the census builds it: need 4.59 on py (d 367.6 ulps) | reference with the T-rounded set: need 3.69 on py (d 295.9 ulps)
+FR | case L 32 cells nst 1 order 4 | Float64 | N 400 | t= 1 | P   321 | reference as the census builds it: need 4.95 on py (d 88.75 ulps) | reference with the T-rounded set: n/a
+FR | case L 32 cells nst 1 order 4 | Float64 | N 400 | t= 3 | P   963 | reference as the census builds it: need 4.79 on py (d 148.5 ulps) | reference with the T-rounded set: n/a
+FR | case L 32 cells nst 1 order 4 | Float64 | N 400 | t=10 | P  3210 | reference as the census builds it: need 5.88 on py (d 333.3 ulps) | reference with the T-rounded set: n/a
+FR | case L 32 cells nst 1 order 4 | Float64 | N 400 | t=20 | P  6420 | reference as the census builds it: need 5.37 on py (d 430.6 ulps) | reference with the T-rounded set: n/a
+FR | case L 32 cells nst 4 order 4 | Float32 | N 400 | t= 1 | P   321 | reference as the census builds it: need 3.63 on px (d 65.11 ulps) | reference with the T-rounded set: need 3.64 on px (d 65.27 ulps)
+FR | case L 32 cells nst 4 order 4 | Float32 | N 400 | t= 3 | P   963 | reference as the census builds it: need 5.39 on py (d 167.3 ulps) | reference with the T-rounded set: need 5.43 on py (d 168.4 ulps)
+FR | case L 32 cells nst 4 order 4 | Float32 | N 400 | t=10 | P  3210 | reference as the census builds it: need 5.48 on px (d 310.3 ulps) | reference with the T-rounded set: need 5.45 on px (d 309 ulps)
+FR | case L 32 cells nst 4 order 4 | Float32 | N 400 | t=20 | P  6420 | reference as the census builds it: need 5.87 on py (d 470.7 ulps) | reference with the T-rounded set: need 5.95 on py (d 476.7 ulps)
+FR | case L 32 cells nst 4 order 4 | Float64 | N 400 | t= 1 | P   321 | reference as the census builds it: need 3.42 on py (d 61.3 ulps) | reference with the T-rounded set: n/a
+FR | case L 32 cells nst 4 order 4 | Float64 | N 400 | t= 3 | P   963 | reference as the census builds it: need 6.2 on py (d 192.3 ulps) | reference with the T-rounded set: n/a
+FR | case L 32 cells nst 4 order 4 | Float64 | N 400 | t=10 | P  3210 | reference as the census builds it: need 4.68 on py (d 265.3 ulps) | reference with the T-rounded set: n/a
+FR | case L 32 cells nst 4 order 4 | Float64 | N 400 | t=20 | P  6420 | reference as the census builds it: need 6.85 on py (d 549 ulps) | reference with the T-rounded set: n/a
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+FR DONE
+# exit 0, 7 min

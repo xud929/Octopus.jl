@@ -1,0 +1,15 @@
+# JULIA_LOAD_PATH=@:<env with ForwardDiff>:@stdlib numactl --cpunodebind=1 --membind=1 jl-U5 --project=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/treeAB --threads=4 test/run_extracted_testsets.jl The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2)   (parts A and B (a copy of the tree): GREEN expected)
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                        | Pass  Total  Time
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) |   27     27  1.2s
+=== extracted: The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                                              | Pass  Total   Time
+The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD) |   75     75  33.3s
+=== extracted: A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                | Pass  Total   Time
+A formed design is memoized and a dual's takes its value from the memo: identical bends form once, a changed value forms again, the bound evicts (plan step 9d fix unit FX2) |   35     35  17.3s
+=== extracted run finished; failed blocks: 0 ===

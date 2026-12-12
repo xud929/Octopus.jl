@@ -1,0 +1,2 @@
+# jl-U5 validation/lattice_magnet_fingerprint.jl compare AB_cpu_run AB_cuda_run   (the CPU arrays of two runs of U5's final tree)
+FINGERPRINT: 180 bitwise, 0 differ, 184 new-only or unsupported

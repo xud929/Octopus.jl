@@ -9,7 +9,7 @@ Info Given Octopus was explicitly requested, output will be shown live [0K
   1 dependency had output during precompilation:
 ┌ Octopus
 │  [Output was shown above]
-└  
+└
 ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
 │ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
 └ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95

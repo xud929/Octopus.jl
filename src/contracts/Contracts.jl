@@ -3010,11 +3010,17 @@ literals in kernels and rounded to `T` by the arm while the reference
 widens the Float64 value): `SQRTPI` and `SQRT2` in the strong beam's kick
 (`faddeeva_w(::Complex{BigFloat})` names them with the round Gaussian's
 series, the floors of that reference), and the order-4 kernels' Forest-Ruth
-coefficients `_FR_D1`, `_FR_D2`, `_FR_K1`, `_FR_K2`
-(src/elements/lattice_magnets.jl, formed as `T(_FR_D1) * hstep`): the
-Float32 order-4 lines' per-pass growth against this reference is theirs
-(unit U0's census, `U0/out/c3_fr_coeff.out`; a decision for the batch's next
-session).
+coefficients d1 and k1 (`_forest_ruth_coefficients`, src/elements/lattice_magnets.jl:
+`T(_FR_D1)` and `T(_FR_K1)` rounded once, d2 and k2 formed from them exactly,
+so the set is consistent in every T and the reference's 256-bit set is
+consistent too). What remains between a Float32 arm and this reference is
+d1's and k1's own rounding, an integrator whose fourth-order condition is off
+by about eps(Float32), no longer a first-order error per step: until the
+simplification batch's second session (unit U5, the owner's answer 1) the
+kernels rounded all four constants one by one, `2 d1 + 2 d2` and `2 k1 + k2`
+missed 1 in Float32, and the Float32 order-4 lines grew per pass against this
+reference (unit U0's census, `U0/out/c3_fr_coeff.out`; after the fix,
+`simplification_batch_s2_2026_12_11_evidence/U5/`).
 
 A parameterized type this does not widen stays narrow in the compiled
 reference and is red by name at the reference's leaf check (every float leaf

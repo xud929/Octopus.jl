@@ -1,0 +1,44 @@
+# numactl --cpunodebind=1 --membind=1 jl-U5 --project=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/treeAB --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U5/treeAB/validation/tracking_backend_consistency.jl    (OCTOPUS_REQUIRE_GPU_CONTRACT=1, U5's final tree (a copy))
+# excerpt (the full log, 403863 bytes, in result/simplification_batch_s2_2026_12_11/U5/backend_consistency_AB.log): the verdict lines, the not-run rows, the marker rows
+# GPU before: pid, process_name 2257125, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 2267176, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia 2270527, julia
+# GPU after: pid, process_name 2257125, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  rounding_class_violations = String[]
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  rounding_class_violations = String[]
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  rounding_class_violations = String[]
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  rounding_class_violations = String[]
+    thin_accelerating_cavity (single pass) [Float64] at 2 turns: not run, ArgumentError: this line contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track a
+    regime: accelerating cavity thick [Float64] at 2 turns: not run, ArgumentError: this line contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track a
+    regime: accelerating cavity zero voltage, thin [Float64] at 2 turns: not run, ArgumentError: this line contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track a
+    regime: accelerating cavity zero voltage, thick [Float64] at 2 turns: not run, ArgumentError: this line contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track a
+    thin_accelerating_cavity (single pass) [Float32] at 2 turns: not run, ArgumentError: this line contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track a
+    regime: accelerating cavity thick [Float32] at 2 turns: not run, ArgumentError: this line contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track a
+    regime: accelerating cavity zero voltage, thin [Float32] at 2 turns: not run, ArgumentError: this line contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track a
+    regime: accelerating cavity zero voltage, thick [Float32] at 2 turns: not run, ArgumentError: this line contains an accelerating cavity and the requested window (turns = 2, starting at turn 0) re-traverses it: the second pass would track a
+  per-kind cross-backend rounding classes: 206 in Float64 and 204 in Float32 instances within their declared classes on CPU/CPU and CPU/GPU, each at its class's turns; 27 in Float64 and 27 in Float32 row(s) of the regime table that may be unmeasured (beyond a guard's last measured range, or a line no row measures) reported NOT JUDGED
+tracking backend consistency validation complete
+# exit 0, 13 min
+  marker                                              t=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0 turns=3 [a marker: the identity]
+                                                      t=1 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0 turns=3 [a marker: the identity]
+                                                      t=2 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0 turns=3 [a marker: the identity]
+  thin_multipole                                      t=3 x=B/- px=0.12/u y=B/- py=B/u z=B/- pz=B/-  bound=16 turns=3 [thin content from the sextupole order up, or normal and skew at one order]
+--
+  marker                                              t=3 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0 (Float32) turns=3 [a marker: the identity]
+                                                      t=1 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0 (Float32) turns=3 [a marker: the identity]
+                                                      t=2 x=B/- px=B/- y=B/- py=B/- z=B/- pz=B/-  bound=0 (Float32) turns=3 [a marker: the identity]
+  thin_multipole                                      t=3 x=B/- px=0.38/u y=B/- py=B/u z=B/- pz=B/-  bound=16 (Float32) turns=3 [thin content from the sextupole order up, or normal and skew at one ord

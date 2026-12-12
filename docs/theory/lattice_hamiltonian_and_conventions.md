@@ -592,7 +592,11 @@ frame's own chord $c_r$ and $\mathrm{sinc}(u/2)$ — is formed once per body-ste
 length when the magnet is compiled (`_bend_step_design`, `_bend_body_design`:
 one for a body taken in one step or at integrator order 2, two at order 4, the
 Forest-Ruth drifts $D_1$ and the backward $D_2$ of the step, each at the length
-the kernel forms in the element's type) and stored on the runtime
+the kernel forms in the element's type; the coefficients are one set consistent
+in that type, `_forest_ruth_coefficients`: $d_1$ and $k_1$ rounded once,
+$d_2 = 1/2 - d_1$ and $k_2 = 1 - 2k_1$ formed exactly, so $2d_1 + 2d_2$ and
+$2k_1 + k_2$ are 1 in every precision; the simplification batch's second
+session, unit U5) and stored on the runtime
 (`LatticeMagnet`'s `design`), where the kernel had formed it per particle,
 element and turn. For a Float32 or Float64 element each number is formed in
 256-bit BigFloat from the element's stored parameters, with the helpers'

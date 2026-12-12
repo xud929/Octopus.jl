@@ -7327,6 +7327,65 @@ end
     end
     @test isempty(dkwarnings(sb(1.5; nst = 2)))
 end
+
+@testset "The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)" begin
+    # The owner's answer 1 at the simplification batch's second session (2026-12-11; docs/HANDOFF.md section 8):
+    # the order-4 kernels rounded the four Float64 constants one by one (`T(_FR_D2) * hstep`, ...), so in Float32
+    # 2 d1 + 2 d2 - 1 = -5.96e-8 and 2 k1 + k2 - 1 = -1.19e-7, a first-order error per step, and the Float32
+    # order-4 lines' distance from the 256-bit result grew with the passes (unit U0's census). Now
+    # `_forest_ruth_coefficients(T)` forms d1 = T(_FR_D1), k1 = T(_FR_K1) and d2 = 1/2 - d1, k2 = 1 - 2 k1, each
+    # exact (Sterbenz; the operands' exponents), and every order-4 kernel and design reads it. Red on 7931719:
+    # the helper does not exist and seven sites in src/ convert the constants themselves.
+    O = Octopus
+    # One place: every conversion of a Forest-Ruth constant to a working type in src/ is the helper's own two.
+    src = pkgdir(Octopus, "src")
+    conversions = String[]
+    for (dir, _, files) in walkdir(src), f in files
+        endswith(f, ".jl") || continue
+        for (i, line) in enumerate(eachline(joinpath(dir, f)))
+            # a conversion to a type (`T(_FR_D1)`, `Float32(_FR_K2)`) on a code line; prose (a comment, a backticked
+            # docstring span) and the Float64 regime quantities (`abs(_FR_D1)`) are not conversions
+            code = !startswith(strip(line), "#") && !occursin('`', line)
+            code && occursin(r"(?<![\w.])[A-Z]\w*\(_FR_[DK][12]\)", line) &&
+                push!(conversions, "$(relpath(joinpath(dir, f), src)):$(i): $(strip(line))")
+        end
+    end
+    @testset let conversions = conversions
+        @test length(conversions) == 2 && all(c -> startswith(c, "elements/lattice_magnets.jl:"), conversions)
+        @test Set(last(split(c, ": "; limit=2)) for c in conversions) == Set(["d1 = T(_FR_D1)", "k1 = T(_FR_K1)"])
+    end
+    @test isdefined(O, :_forest_ruth_coefficients)
+    if isdefined(O, :_forest_ruth_coefficients)    # (on the base it is not: the rest would only error)
+        for (T, bits) in ((Float32, nothing), (Float64, nothing), (BigFloat, 256), (BigFloat, 1024), (Float16, nothing))
+            old = precision(BigFloat)
+            bits === nothing || setprecision(BigFloat, bits)
+            try
+                d1, d2, k1, k2 = O._forest_ruth_coefficients(T)
+                w(v) = setprecision(() -> BigFloat(v), BigFloat, 4096)
+                exact_d2 = setprecision(() -> w(d2) == big(1) / 2 - w(d1), BigFloat, 4096)
+                exact_k2 = setprecision(() -> w(k2) == 1 - 2 * w(k1), BigFloat, 4096)
+                @testset let precision = T, bits = bits, drift_sum = 2d1 + 2d2, kick_sum = 2k1 + k2
+                    @test d1 isa T && d2 isa T && k1 isa T && k2 isa T
+                    @test d1 == T(O._FR_D1) && k1 == T(O._FR_K1)           # rounded once, from the one definition
+                    @test 2d1 + 2d2 == 1 && 2k1 + k2 == 1                     # consistent in T
+                    @test exact_d2 && exact_k2                                # and each formed exactly
+                end
+            finally
+                setprecision(BigFloat, old)
+            end
+        end
+        # What moves: in Float32 both d2 and k2 (by the constants' own rounding); in Float64 d2 by one ulp (the Float64
+        # constants were themselves inconsistent: _FR_D2 - (1/2 - _FR_D1) = 2.78e-17), k2 not at all.
+        c32, c64 = O._forest_ruth_coefficients(Float32), O._forest_ruth_coefficients(Float64)
+        @test c32[2] != Float32(O._FR_D2) && c32[4] != Float32(O._FR_K2)
+        @test c64[1] === O._FR_D1 && c64[2] === prevfloat(O._FR_D2) && c64[3] === O._FR_K1 && c64[4] === O._FR_K2
+        # a dual's and a complex step's set is its value's
+        let D = ForwardDiff.Dual{Nothing,Float64,1}
+            @test map(ForwardDiff.value, O._forest_ruth_coefficients(D)) === c64
+            @test map(real, O._forest_ruth_coefficients(ComplexF32)) === c32
+        end
+    end
+end
 @testset "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)" begin
     # Plan step 9d (unit SD; the owner's decision of 2026-12-10, `docs/todo.md` "The designs formed at compile"):
     # a bend's design orbit depends on the element's parameters alone, and its kernel formed it per particle,
@@ -7370,7 +7429,9 @@ end
     # drift's path over its arc, `(1 + h X) sin(h d) / (h cos(theta'))  - d`
     dk_oracle(op, order) = begin
         hstep = big(op.L / op.nst)
-        D1, D2, K1, K2 = big(O._FR_D1), big(O._FR_D2), big(O._FR_K1), big(O._FR_K2)
+        # the oracle's own Forest-Ruth set, consistent in its precision (unit U5 of the simplification batch's second
+        # session: the widened Float64 constants, inconsistent by 5.55e-17, until then)
+        D1, D2, K1, K2 = O._forest_ruth_coefficients(BigFloat)
         seq = order == 2 ? ((:d, hstep / 2), (:k, hstep), (:d, hstep / 2)) :
               ((:d, D1 * hstep), (:k, K1 * hstep), (:d, D2 * hstep), (:k, K2 * hstep), (:d, D2 * hstep),
                (:k, K1 * hstep), (:d, D1 * hstep))
@@ -7414,7 +7475,8 @@ end
             P = typeof(op).parameters
             N, ORDER, NC = P[3], P[4], P[7]
             hstep = op.L / op.nst
-            lens = N == 0 && NC == 0 ? (op.L,) : ORDER == 2 ? (hstep / 2,) : (T(O._FR_D1) * hstep, T(O._FR_D2) * hstep)
+            lens = N == 0 && NC == 0 ? (op.L,) : ORDER == 2 ? (hstep / 2,) :
+                   (O._forest_ruth_coefficients(T)[1] * hstep, O._forest_ruth_coefficients(T)[2] * hstep)
             ok = P[9] === true && P[10] !== Nothing && isbitstype(P[10]) && length(op.design) == length(lens)
             bad = String[]
             if ok
@@ -7566,8 +7628,8 @@ end
     @test stats().misses == 2 && stats().hits == 2 && op2.design === op1.design
     # the memo returns the formation's own bits
     hstep = op1.L / op1.nst
-    @test op1.design[1] === O._formed_design_wide(Float64, O._bend_step_design, (op1.h, op1.b0, Float64(O._FR_D1) * hstep))
-    @test op1.design[2] === O._formed_design_wide(Float64, O._bend_step_design, (op1.h, op1.b0, Float64(O._FR_D2) * hstep))
+    @test op1.design[1] === O._formed_design_wide(Float64, O._bend_step_design, (op1.h, op1.b0, O._forest_ruth_coefficients(Float64)[1] * hstep))
+    @test op1.design[2] === O._formed_design_wide(Float64, O._bend_step_design, (op1.h, op1.b0, O._forest_ruth_coefficients(Float64)[2] * hstep))
     # a changed value forms again; a ring of eight identical bends forms each step design once
     @test compile_runtime(exact(0.1235)).design !== op1.design && stats().misses == 4
     ring = TrackingTask(BeamLine("FX2RING", [exact(0.1236) for _ in 1:8]...))
@@ -7612,7 +7674,7 @@ end
         D = typeof(opd).parameters[2]
         P = typeof(opd).parameters
         wide = if P[9] === true
-            lens = (D(O._FR_D1) * (opd.L / opd.nst), D(O._FR_D2) * (opd.L / opd.nst))
+            lens = (O._forest_ruth_coefficients(D)[1] * (opd.L / opd.nst), O._forest_ruth_coefficients(D)[2] * (opd.L / opd.nst))
             map(d -> O._formed_design_wide(D, O._bend_step_design, (opd.h, opd.b0, d)), lens)
         else
             O._formed_design_wide(D, O._DKDesignForm{O._dk_potential_order(opd.psi),P[4]}(), (opd.h, opd.kn, opd.ks, opd.L / opd.nst))
@@ -7654,7 +7716,7 @@ end
     big64 = O._DesignMemo(64)
     for i in 1:16, T in (Float64, Float32)
         h = T(0.1 + 1.0e-6 * i); hs = T(1.0) / T(3)
-        O._memoized_design(big64, T, O._bend_step_design, (h, h, T(O._FR_D1) * hs))
+        O._memoized_design(big64, T, O._bend_step_design, (h, h, O._forest_ruth_coefficients(T)[1] * hs))
         O._memoized_design(big64, T, O._DKDesignForm{3,4}(), (h, (h, T(0.3), T(2.0)), (zero(T), zero(T), zero(T)), hs))
     end
     per_entry = (Base.summarysize(big64.table) + Base.summarysize(big64.order)) / O._design_memo_stats(big64).entries
