@@ -105,7 +105,8 @@ end
           O._line_key(only(l for (n, l) in O._cuda_split_point_lines(Float64) if n == "BBSCL case L, 8 cells"))
     # the element-boundary scale: recorded op by op on the CPU route's elementwise plan, the run bitwise the unhooked
     # one, the scale at least the input's and the turn end's, the same at one worker and at four (a concurrency
-    # surface: the per-exit reduction runs on the route's worker tasks)
+    # surface: the hook runs on the route's worker tasks, each particle's peak raised by the one task whose stride
+    # holds it, no reduction across tasks)
     line = (ThinQuadrupoleSpec{BigFloat}(k1l=-100.0, k1sl=0.1), ThinQuadrupoleSpec{BigFloat}(k1l=100.0))
     inp = O._rounding_widen(O._contract_default_initial_rep(64, Float64), BigFloat)
     function hooked(threads)
