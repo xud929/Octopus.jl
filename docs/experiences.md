@@ -4526,6 +4526,64 @@ defects.
   the rounding files exited at once on `only=rounding_float64.jl`; an unindexed document added to `docs/` while a suite
   runs turns its architecture check red, and a commit mid-run its accounting: draft in scratch, commit between runs.
 
+## An edge read off a few scan points is not an onset
+
+Unit F2 of the simplification batch's third session moved five declared guards to the first B its scans read (a pitch of
+0.1 mrad, an offset of 0.5 mm, skew content of 0.03, eta 0.08, 64 steps). The second review pass found a B undeclared just
+beyond each, on magnets the scans did not use (a 3 m quadrupole pitched by 1e-7 already reads 5.3 times the bound) and
+between the scan's own points (the 1 m body at 50 to 62 steps: B at five of seven counts, A at the two between): the B is
+not monotonic in the guard's quantity, and its size grows with length and strength. Instances the base declared read red.
+Unit F7 returned the edges to the base's with the factor between the bound and the inside readings stated, keeping a
+narrower edge only where a dense scan of long and strong magnets read every instance beyond it at most about 0.8.
+**How to apply:** narrowing a guard is a claim about every instance beyond the edge; it needs a dense scan over the
+longest and strongest magnets of the regime, not the scan that found the B; by default keep the wider edge and state the
+factor.
+
+## A calibration measured through an approximate function calibrates the approximation
+
+The near-round switch's Float64 conditioning factor (nominal 64, observed 40.53) was meant to measure the Faddeeva
+difference's cancellation; the second review pass found it measures the truncation of Johnson's continued fraction with
+his fitted term count (up to 23.5 eps at 20 <= |z| < 160, where the switch evaluates): one more term and the observed
+factor falls to 3.84 and the calibration script's floor goes red. **How to apply:** before a measured constant is read as
+a property of the physics, check that the functions it is measured through are accurate in the region it samples (a
+denser grid there than the function's own validation used).
+
+## A Float32-accurate function in Float32 arithmetic: find where the rounding is made, then compensate only there
+
+Unit F6 replaced the Float32 strong beam's w(z), evaluated in Float64 at a 4.3 times slower GPU turn, by an algorithm in
+Float32 arithmetic. Step 1 separated the error's sources on the failing rows: w's own Float32 rounding (3.4 to 4.7 eps),
+amplified about 1/eta by the near-round difference, was the whole of it; the switch needed no change. A shorter Weideman
+form (N = 22, its coefficients for its own L computed in 512 bits) with error-free pairs only at the last 8 Horner steps,
+the reciprocal and the final combination reads 0.4989 eps (the Float64 evaluation 0.4954) and is cheaper on the GPU than
+the plain N = 40 form (0.20 against 0.35 ns per kick). The GPU compiler contracted a plain product feeding an add into an
+`fma` even inside the error-free transformation (28 of 236,683 points one ulp off the host): written `fma(a, b, 0)` it
+cannot. **How to apply:** locate the dominant rounding before choosing a precision; compensate there; on the device write
+every product of an error-free transformation as an `fma` with a zero addend; and test host-device agreement bitwise on a
+dense grid.
+
+## Small lessons of the rounding simplification batch's third session
+
+- **A one-sided large step mis-reads a phase-sensitive genuine map.** Unit F1's per-coordinate nudge first stepped one
+  way at 2^-40: a genuine thin crab cavity at 50 THz read 1.04e-6 against a tolerance of 2^-20 and was called narrowed;
+  the central difference reads genuine RF and crab cavities from 1 GHz to 100 THz at most 8.0e-11.
+- **A compile in the unit's own depot while a suite's `core.jl` runs turns core red.** Unit F6's probes recompiled
+  Octopus in its depot during a suite run: core's "The module precompiles without overwriting its own methods" went red
+  and its 19 later units did not run. One process per depot compiles at a time.
+- **A commit or a rebase in a worktree voids the suite run reading it.** Unit F1 lost two runs: a commit mid-run (the
+  accounting's commit mismatch) and a rebase mid-run (two exactly-once violations). Run suites from a detached worktree of
+  a commit, or change nothing until they end.
+- **A validation script run as a script has no package directory.** Unit F3's backend-script change read a source file
+  through `pkgdir(Octopus)`, which is `nothing` when the script includes `src/` itself; its synthetic runs had loaded the
+  package and missed it. Read files beside the script through `@__DIR__`, and run the script the way the gate runs it.
+- **A unit rebased onto the coordinator's commit fast-forwards.** Unit F3 rebased onto the coordinator's ledger commit;
+  cherry-picking its range from the old base began with that commit and stopped empty. Check `git merge-base
+  --is-ancestor main <branch>` first and fast-forward when it holds.
+- **A declared bound is absolute while X scales with envX.** Unit F7 found a strong translated quadrupole at 0.83 of
+  C_A max(envX, 1) (envX about 400) beyond the translation declaration's 4096: a declaration can be stricter than the
+  undeclared rule. A row records it; read a declaration's bound against X's on large-envX instances.
+- **The harness refuses a subagent's report file in its worktree too.** Every unit's report but one came back as its
+  final message only; the coordinator saved each from the unit's transcript beside its evidence.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

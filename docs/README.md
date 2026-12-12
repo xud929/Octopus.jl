@@ -1014,6 +1014,14 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [`simplification_batch_s3_2026_12_12.md`](history/simplification_batch_s3_2026_12_12.md) —
+  the rounding simplification batch's third session (2026-12-12): the owner's answers (a Float32-accurate w(z) in
+  Float32 arithmetic, the two wide bounds re-derived, the ring-level check a later analysis, the warning's 0.1 m loss
+  rule), CI run 527; the first review pass's fixes as units F1 (the verification's per-coordinate nudge, the scale over
+  kept particles, G once, losses attributed), F2 (the declared bounds by the census's rule, per cause and per coordinate),
+  F3 (the widening through `SpectralNoise` and knob expressions, the backend script's reasons, MPFR's caches), F4 (the
+  rows' turns pinned, fixed stream ids, the kick fingerprint across U3); F5 (the 0.1 m loss rule) and F6 (the Float32
+  w(z)); the second review pass (2 Major) and unit F7 (F2's narrowed guards returned); the gate, the owner's questions.
 - [`simplification_batch_s1_2026_12_11.md`](history/simplification_batch_s1_2026_12_11.md) —
   the rounding simplification batch's first session (2026-12-11): the owner's answers (every default of the note's
   fifteen questions), CI run 525; unit UF (the pole faces and the dipole fringe read b0 + kn[1], PTC's total), unit U0's
