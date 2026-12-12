@@ -1,0 +1,28 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_warn.jl; start 2026-12-12T03:54:03-05:00
+# tree 283465aa17992e7e2a5bc13eaf3ac36bc701ff2f, threads 4
+(1) compile_runtime, Float64                                       ran; large-step warnings 1 (remedy nst 2)
+(1) compile_runtime again (memo hit)                               ran; large-step warnings 1 (remedy nst 2)
+(1) compile_runtime of the magnet 1.5001 (the next route's)        ran; large-step warnings 1 (remedy nst 2)
+loss summary: 4 of 4 particles lost (0 live)
+  (unattributed)          4
+(1) a TrackingTask of (drift, magnet 1.5001, drift), executed one turn ran; large-step warnings 1 (remedy nst 2)
+(1) compile_runtime of the magnet 1.5002 (the next route's)        ran; large-step warnings 1 (remedy nst 2)
+loss summary: 4 of 4 particles lost (0 live)
+  (unattributed)          4
+(1) a :line spec holding magnet 1.5002, executed one turn          ran; large-step warnings 1 (remedy nst 2)
+(1) the Float32 build                                              ran; large-step warnings 1 (remedy nst 2)
+(1) the 256-bit reference build                                    ran; large-step warnings 1 (remedy nst 2)
+(1) a knob recompile (angle a knob, set to 1.5005)                 ran; large-step warnings 1 (remedy nst 2)
+(1) a MAD-X translation (SBEND l=1 angle=1.5006, nst 1)            ran; large-step warnings 1 (remedy nst 2)
+(2) 48 magnets (22 warned serially): concurrent verdicts equal to serial on 48; the verdict memo holds 48 entries
+(3) 384 fresh compiles: 99 warned, 0 with no remedy up to 64; median 533 us, slowest:
+        956880 us  multipole angle/h 0.4 nst 1 order 2 kn (0.4004, -3.0): warns true lost 3 twin 7 remedy 3
+        824942 us  multipole angle/h 0.4 nst 1 order 4 kn (0.4004, -3.0): warns true lost 4 twin 9 remedy 2
+        446404 us  multipole angle/h 0.8 nst 1 order 4 kn (0.8008, 0.0): warns true lost 1 twin 0 remedy 2
+        425076 us  multipole angle/h 1.4 nst 1 order 2 kn (1.4013999999999998, 0.0): warns true lost 1 twin 0 remedy 2
+        410409 us  multipole angle/h 0.4 nst 1 order 4 kn (0.4004, 0.0): warns false lost 0 twin 0 remedy nothing
+        389511 us  multipole angle/h 0.8 nst 1 order 4 kn (0.8008, 1.0): warns true lost 1 twin 11 remedy 2
+        386050 us  multipole angle/h 0.4 nst 1 order 2 kn (0.4004, 0.0): warns false lost 0 twin 0 remedy nothing
+        372265 us  multipole angle/h 1.2 nst 1 order 2 kn (1.2011999999999998, 1.0): warns true lost 1 twin 11 remedy 2
+(3) a line of 200 distinct magnets of 1.4 rad in one step, order 4, cold: 200 warned, 0.26 s
+# exit 0 end 2026-12-12T03:54:57-05:00

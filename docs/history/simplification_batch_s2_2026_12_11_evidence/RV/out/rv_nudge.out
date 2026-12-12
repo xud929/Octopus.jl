@@ -1,0 +1,24 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_nudge.jl; start 2026-12-12T03:46:47-05:00
+# tree 283465aa17992e7e2a5bc13eaf3ac36bc701ff2f, threads 4
+(1) the tree as it is                                                                      verified true  violations 0; CPU from exact: x 0.895 px 7.36 y 0.966 py 11.8 ulps
+  per-input nudge responses (largest relative output change), the genuine reference:
+      nudge x: x 6.5e-55 px 4.7e-55 y 1.7e-57 py 8e-56 z 0 pz 1.1e-60
+      nudge px: x 1.2e-58 px 4.9e-55 y 3.9e-60 py 1.8e-58 z 0 pz 1.2e-60
+      nudge y: x 3.2e-57 px 2.9e-55 y 6.7e-55 py 4.3e-55 z 0 pz 2.1e-59
+      nudge py: x 3.6e-60 px 3.2e-58 y 1.7e-59 py 4.7e-56 z 0 pz 2.7e-60
+      nudge z: x 5.8e-57 px 3.7e-57 y 1.5e-56 py 6.5e-58 z 6.5e-55 pz 2.3e-61
+      nudge pz: x 0 px 0 y 0 py 0 z 0 pz 6.5e-55
+(2) the arm's Float64 w(z) off by 1e-11 relative, the genuine 256-bit w(z)                 verified true  violations 4; CPU from exact: x 369 px 5.36e+04 y 583 py 4.44e+04 ulps
+      RED (2) the arm's Float64 w(z) off by 1e-11 relative, the genuine 256-bit w(z) [Float64, 1 turn, 400 particles]: CPU x 369.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.02, 1) = 65.1: a design signal (category B): rewrite the formula from
+      RED (2) the arm's Float64 w(z) off by 1e-11 relative, the genuine 256-bit w(z) [Float64, 1 turn, 400 particles]: CPU px 53600.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.3, 1) = 83.1: a design signal (category B): rewrite the formula fr
+      RED (2) the arm's Float64 w(z) off by 1e-11 relative, the genuine 256-bit w(z) [Float64, 1 turn, 400 particles]: CPU y 583.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.02, 1) = 65.3: a design signal (category B): rewrite the formula from
+      RED (2) the arm's Float64 w(z) off by 1e-11 relative, the genuine 256-bit w(z) [Float64, 1 turn, 400 particles]: CPU py 44400.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.62, 1) = 64.0: a design signal (category B): rewrite the formula f
+(3) the same arm against a reference whose BigFloat w(z) is the arm's Float64 function     verified true  violations 0; CPU from exact: x 0.906 px 6.78 y 0.912 py 2.21 ulps
+  per-input nudge responses (largest relative output change), the narrowed reference:
+      nudge x: x 6.6e-55 px 2.2e-57 y 3.2e-58 py 1.4e-56 z 0 pz 1.2e-60
+      nudge px: x 6.8e-62 px 4.9e-55 y 9.5e-61 py 3.9e-59 z 0 pz 1.2e-60
+      nudge y: x 6.2e-58 px 4.9e-56 y 6.6e-55 py 4.1e-55 z 0 pz 2.6e-59
+      nudge py: x 9.2e-61 px 6.6e-59 y 1.6e-59 py 4.7e-56 z 0 pz 2.7e-60
+      nudge z: x 5.8e-57 px 6.1e-59 y 1.5e-56 py 6.5e-58 z 6.5e-55 pz 2.3e-61
+      nudge pz: x 0 px 0 y 0 py 0 z 0 pz 6.5e-55
+# exit 0 end 2026-12-12T03:47:37-05:00

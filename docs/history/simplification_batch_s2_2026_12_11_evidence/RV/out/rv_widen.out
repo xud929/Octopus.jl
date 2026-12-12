@@ -1,0 +1,32 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_widen.jl; start 2026-12-12T03:43:39-05:00
+┌ Warning: SpectralNoise: only 19 bin(s) lie in the band 0.001..0.3 cycles per turn at 64 turns; fewer than 32 sinusoids is a deterministic waveform rather than noise (widen the band or lengthen the table)
+│   bins = 19
+│   band = (0.001, 0.3)
+│   turns = 64
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/turn_modulated.jl:543
+┌ Warning: SpectralNoise: only 19 bin(s) lie in the band 0.001..0.3 cycles per turn at 64 turns; fewer than 32 sinusoids is a deterministic waveform rather than noise (widen the band or lengthen the table)
+│   bins = 19
+│   band = (0.001, 0.3)
+│   turns = 64
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/turn_modulated.jl:543
+┌ Warning: SpectralNoise: only 19 bin(s) lie in the band 0.001..0.3 cycles per turn at 64 turns; fewer than 32 sinusoids is a deterministic waveform rather than noise (widen the band or lengthen the table)
+│   bins = 19
+│   band = (0.001, 0.3)
+│   turns = 64
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/turn_modulated.jl:543
+# tree 283465aa17992e7e2a5bc13eaf3ac36bc701ff2f, threads 4
+# (1) the set: 270 spec instances in Float32, 0 with a float leaf Float32 cannot represent in the reference's spec
+EXTRA crab cavity, SpectralNoise phase and strength: reference spec leaves Float32 cannot represent: 10 (ref.phase_noise[1].sigma Float64 0.001; ref.phase_noise[1].band[1] Float64 0.001; ref.phase_noise[1].band[2] Float64 0.3; ref.phase_noise[1].lb Float64 0.001)
+      table 1: BigFloat entries, 64 of them not Float32 values in the reference; 64 differ from the Float32 arm's entry widened (largest relative 5.31e-08)
+      table 2: BigFloat entries, 64 of them not Float32 values in the reference; 64 differ from the Float32 arm's entry widened (largest relative 4.61e-08)
+      Float64: verified true, 0 violations, 0 named, worst CPU distance from exact 2.07 ulps
+      Float32: verified true, 0 violations, 0 named, worst CPU distance from exact 2.08 ulps
+EXTRA rf cavity, SpectralNoise strength: reference spec leaves Float32 cannot represent: 5 (ref.strength_noise.sigma Float64 0.03; ref.strength_noise.band[1] Float64 0.001; ref.strength_noise.band[2] Float64 0.3; ref.strength_noise.lb Float64 0.001)
+      table 1: BigFloat entries, 64 of them not Float32 values in the reference; 64 differ from the Float32 arm's entry widened (largest relative 4.54e-08)
+      Float64: verified true, 0 violations, 0 named, worst CPU distance from exact 3.4 ulps
+      Float32: verified true, 0 violations, 0 named, worst CPU distance from exact 5.01 ulps
+EXTRA quadrupole, k1 a knob expression 0.3 * 4: reference spec leaves Float32 cannot represent: 1 (ref.kn[2].args[1].value Float64 0.3)
+      compiled reference against the literal twin's (k1 = 1.2): 19 float leaves, 1 differ (largest relative 3.97e-8)
+      Float64: verified true, 0 violations, 0 named, worst CPU distance from exact 2.48 ulps
+      Float32: verified true, 0 violations, 0 named, worst CPU distance from exact 2.65 ulps
+# exit 0 end 2026-12-12T03:46:38-05:00

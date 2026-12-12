@@ -1,0 +1,29 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=1 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_threads.jl; start 2026-12-12T03:55:08-05:00
+# tree 283465aa17992e7e2a5bc13eaf3ac36bc701ff2f, threads 1
+Float64  class point: lumped_radiation                                                    verified true  violations 0 named 0 rows 18 hash 99007622e5b55c71
+Float64  radiation damping in maps                                                        verified true  violations 0 named 0 rows 18 hash 0c5ca596096a0aae
+Float64  radiation exciting in maps                                                       verified true  violations 0 named 0 rows 18 hash 77d50303a9a705dc
+Float64  rf modulated                                                                     verified true  violations 0 named 0 rows 18 hash 47253c74031f2103
+Float64  crab modulated                                                                   verified true  violations 0 named 0 rows 18 hash 753804f1f701f319
+Float64  linear6d particle tunes                                                          verified true  violations 0 named 0 rows 18 hash 0fdc6ad01c930ac2
+Float64  class point: gaussian_strong_beam                                                verified true  violations 0 named 0 rows 18 hash bd85d9d3983c951e
+Float64  strong beam elliptic                                                             verified true  violations 0 named 0 rows 18 hash 7cbc7eb2ecba3c92
+Float64  class point: phase_space_reset                                                   verified true  violations 0 named 1 rows 6 hash 206952a177bc454f
+Float64  the backend-consistency script's composed line                                   verified true  violations 0 named 0 rows 12 hash 7e45d383da070d8a
+Float64  lattice cell TBA+sext                                                            verified true  violations 0 named 0 rows 18 hash ef80b61b8ea11bf7
+Float64  backlog: case L, BBSCL ring at 8 cells (81 elements)                             verified true  violations 0 named 0 rows 18 hash cb04210d79c88fbd
+Float64  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step   verified true  violations 0 named 0 rows 18 hash b7f2a15687d2dd6e witness 4.12221
+Float32  class point: lumped_radiation                                                    verified true  violations 0 named 0 rows 18 hash 40765ba5a1919843
+Float32  radiation damping in maps                                                        verified true  violations 0 named 0 rows 18 hash 33d737a675797081
+Float32  radiation exciting in maps                                                       verified true  violations 0 named 0 rows 18 hash d8d2d8fe45d05297
+Float32  rf modulated                                                                     verified true  violations 0 named 0 rows 18 hash 2657d1a85a6762fc
+Float32  crab modulated                                                                   verified true  violations 0 named 0 rows 18 hash d2512bd27c4afb96
+Float32  linear6d particle tunes                                                          verified true  violations 0 named 0 rows 18 hash e509db7ba54aeb24
+Float32  class point: gaussian_strong_beam                                                verified true  violations 0 named 0 rows 18 hash 4a25ac4a77548452
+Float32  strong beam elliptic                                                             verified true  violations 0 named 0 rows 18 hash 6bd5c4dd08747e4b
+Float32  class point: phase_space_reset                                                   verified true  violations 0 named 1 rows 6 hash 07f6bb319ee4da9a
+Float32  the backend-consistency script's composed line                                   verified true  violations 0 named 0 rows 12 hash ab102e393758e5e9
+Float32  lattice cell TBA+sext                                                            verified true  violations 0 named 0 rows 18 hash eeee9e524a30d42c
+Float32  backlog: case L, BBSCL ring at 8 cells (81 elements)                             verified true  violations 0 named 0 rows 18 hash 466004ee730605fd
+Float32  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step   verified true  violations 0 named 0 rows 18 hash 4b3ef1216f64d847 witness 3.04959
+# exit 0 end 2026-12-12T04:02:06-05:00

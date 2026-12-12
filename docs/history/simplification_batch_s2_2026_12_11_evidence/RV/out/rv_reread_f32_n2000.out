@@ -1,0 +1,142 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_reread.jl Float32 2000 declared; GPU before: 2559396, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2561250, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;; start 2026-12-12T03:48:50-05:00
+# tree 283465aa17992e7e2a5bc13eaf3ac36bc701ff2f; Float32: 274 instances, N 2000, mode declared, CUDA active, threads 4
+ok   sbend quarter turn (F-162)                                                       3 turns   36.1 s [declared]
+      DECLARED [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z): t1 d 4829 (x) cc 1183 (x); t2 d 5609 (x) cc 5313 (x); t3 d 6075 (px) cc 6281 (x)
+      DECLARED worst d 6075 (t3 px) -> 4x pow2 32768 against exact bound 32768; worst cc 6281 (t3 x) -> 4x pow2 32768 against CPU-CUDA bound 32768
+ok   sbend quarter turn with pole faces                                               3 turns    0.5 s [declared]
+      DECLARED [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z): t1 d 4866 (x) cc 1184 (x); t2 d 6056 (x) cc 5296 (x); t3 d 6347 (px) cc 6768 (x)
+      DECLARED worst d 6347 (t3 px) -> 4x pow2 32768 against exact bound 32768; worst cc 6768 (t3 x) -> 4x pow2 32768 against CPU-CUDA bound 32768
+ok   sbend at the half-turn edge                                                      3 turns    0.3 s [declared]
+      DECLARED [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z): t1 d 3750 (x) cc 831 (x); t2 d 3937 (x) cc 3156 (x); t3 d 5655 (x) cc 5416 (x)
+      DECLARED worst d 5655 (t3 x) -> 4x pow2 32768 against exact bound 32768; worst cc 5416 (t3 x) -> 4x pow2 32768 against CPU-CUDA bound 32768
+ok   sbend beyond the half-turn edge                                                  3 turns    0.3 s [declared]
+      DECLARED [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z): t1 d 3761 (x) cc 830 (x); t2 d 3936 (x) cc 3041 (x); t3 d 5618 (x) cc 5450 (x)
+      DECLARED worst d 5618 (t3 x) -> 4x pow2 32768 against exact bound 32768; worst cc 5450 (t3 x) -> 4x pow2 32768 against CPU-CUDA bound 32768
+ok   drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step   3 turns    9.5 s [declared]
+      DECLARED [a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)] coords (:x, :px, :y, :py): t1 d 231 (py) cc 104 (py); t2 d 116.2 (py) cc 61 (py); t3 d 73.43 (y) cc 24 (y)
+      DECLARED worst d 231 (t1 py) -> 4x pow2 1024 against exact bound 2048; worst cc 104 (t1 py) -> 4x pow2 512 against CPU-CUDA bound nothing
+ok   drift-kick body under Forest-Ruth with a sextupole k2 5                          3 turns    8.7 s [declared]
+      DECLARED [a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)] coords (:x, :px, :y, :py): t1 d 6.293 (px) cc 7 (x); t2 d 7.463 (x) cc 9 (x); t3 d 15.08 (x) cc 15 (x)
+      DECLARED worst d 15.08 (t3 x) -> 4x pow2 64 against exact bound 2048; worst cc 15 (t3 x) -> 4x pow2 64 against CPU-CUDA bound nothing
+ok   solenoid at the 3.14 rad per step edge                                           3 turns    4.8 s [declared]
+      DECLARED [a solenoid turning 3.0 rad or more per body step (ks d/2)] coords (:px, :py): t1 d 34.75 (px) cc 20 (px); t2 d 65.1 (px) cc 26.5 (px); t3 d 91.68 (px) cc 29 (px)
+      DECLARED worst d 91.68 (t3 px) -> 4x pow2 512 against exact bound 1024; worst cc 29 (t3 px) -> 4x pow2 128 against CPU-CUDA bound nothing
+ok   solenoid beyond the 3.14 rad per step edge                                       3 turns    0.3 s [declared]
+      DECLARED [a solenoid turning 3.0 rad or more per body step (ks d/2)] coords (:px, :py): t1 d 35.94 (py) cc 19 (px); t2 d 64.51 (py) cc 26.25 (px); t3 d 91.87 (px) cc 35.12 (px)
+      DECLARED worst d 91.87 (t3 px) -> 4x pow2 512 against exact bound 1024; worst cc 35.12 (t3 px) -> 4x pow2 256 against CPU-CUDA bound nothing
+ok   radiation damping in maps                                                        3 turns    7.2 s [declared]
+      DECLARED [damping only inside dispersion or coupling maps] coords (:py,): t1 d 72.54 (py) cc 39 (py); t2 d 100.2 (py) cc 52.5 (py); t3 d 126.2 (py) cc 54 (py)
+      DECLARED worst d 126.2 (t3 py) -> 4x pow2 512 against exact bound 1024; worst cc 54 (t3 py) -> 4x pow2 256 against CPU-CUDA bound nothing
+ok   sextupole translated beyond the 0.0001 m edge                                    3 turns    5.8 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 4.504 (x) cc 0 (none); t2 d 7.543 (x) cc 0 (none); t3 d 10.01 (x) cc 0 (none)
+      DECLARED worst d 10.01 (t3 x) -> 4x pow2 64 against exact bound 4096; worst cc 0 () -> 4x pow2 0 against CPU-CUDA bound nothing
+ok   sextupole at x_offset 1 cm (R1-8)                                                3 turns    0.4 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 302.6 (x) cc 0 (none); t2 d 238.8 (x) cc 64 (x); t3 d 282.8 (x) cc 64 (x)
+      DECLARED worst d 302.6 (t1 x) -> 4x pow2 2048 against exact bound 4096; worst cc 64 (t2 x) -> 4x pow2 256 against CPU-CUDA bound nothing
+ok   octupole at x and y offsets 1 cm (R1-8)                                          3 turns    5.6 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 307.4 (x) cc 0 (none); t2 d 540.2 (x) cc 0 (none); t3 d 761.2 (x) cc 0 (none)
+      DECLARED worst d 761.2 (t3 x) -> 4x pow2 4096 against exact bound 4096; worst cc 0 () -> 4x pow2 0 against CPU-CUDA bound nothing
+ok   quadrupole with fringes at x and y offsets 1 cm                                  3 turns    6.7 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 63.46 (y) cc 64 (x); t2 d 26.62 (y) cc 32 (y); t3 d 23.48 (y) cc 28 (y)
+      DECLARED worst d 63.46 (t1 y) -> 4x pow2 256 against exact bound 4096; worst cc 64 (t1 x) -> 4x pow2 256 against CPU-CUDA bound nothing
+ok   multipole at y_offset 1 cm                                                       3 turns    1.9 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 72.79 (y) cc 64 (y); t2 d 29.69 (y) cc 16 (y); t3 d 22.47 (y) cc 16 (y)
+      DECLARED worst d 72.79 (t1 y) -> 4x pow2 512 against exact bound 4096; worst cc 64 (t1 y) -> 4x pow2 256 against CPU-CUDA bound nothing
+ok   elliptic strong beam at x_offset 1 cm                                            3 turns   15.1 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 183.6 (x) cc 0 (none); t2 d 185.1 (x) cc 0 (none); t3 d 173.3 (x) cc 0 (none)
+      DECLARED worst d 185.1 (t2 x) -> 4x pow2 1024 against exact bound 4096; worst cc 0 () -> 4x pow2 0 against CPU-CUDA bound nothing
+ok   sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)                         3 turns    0.3 s [declared]
+      DECLARED [a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :px, :py, :z, :y): t1 d 708.2 (px) cc 425 (px); t2 d 1172 (px) cc 768 (px); t3 d 775.8 (px) cc 539 (px)
+      DECLARED worst d 1172 (t2 px) -> 4x pow2 8192 against exact bound 8192; worst cc 768 (t2 px) -> 4x pow2 4096 against CPU-CUDA bound nothing
+ok   sextupole translated beyond the 0.01 m edge                                      3 turns    0.3 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 305.2 (x) cc 0 (none); t2 d 210.1 (x) cc 64 (x); t3 d 282.9 (x) cc 128 (x)
+      DECLARED worst d 305.2 (t1 x) -> 4x pow2 2048 against exact bound 4096; worst cc 128 (t3 x) -> 4x pow2 512 against CPU-CUDA bound nothing
+ok   pitched sextupole inside the 0.0001 m offset edge                                3 turns    0.3 s [declared]
+      DECLARED [a pitched frame (a misalignment's pitch up to 10 mrad)] coords (:x, :px, :py, :z): t1 d 71.28 (px) cc 48 (px); t2 d 110.1 (px) cc 80 (px); t3 d 150.3 (px) cc 112 (px)
+      DECLARED worst d 150.3 (t3 px) -> 4x pow2 1024 against exact bound 8192; worst cc 112 (t3 px) -> 4x pow2 512 against CPU-CUDA bound nothing
+ok   pitched sextupole at x_offset 1 cm                                               3 turns    0.2 s [declared]
+      DECLARED [a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :px, :py, :z, :y): t1 d 381.4 (x) cc 256 (x); t2 d 308.3 (x) cc 128 (x); t3 d 391.1 (x) cc 128 (x)
+      DECLARED worst d 391.1 (t3 x) -> 4x pow2 2048 against exact bound 8192; worst cc 256 (t1 x) -> 4x pow2 1024 against CPU-CUDA bound nothing
+ok   added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 3 turns   38.8 s [declared]
+      DECLARED [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z): t1 d 540.6 (px) cc 296.7 (px); t2 d 825.5 (px) cc 527.5 (px); t3 d 562.4 (px) cc 290.1 (px)
+      DECLARED worst d 825.5 (t2 px) -> 4x pow2 4096 against exact bound 8192; worst cc 527.5 (t2 px) -> 4x pow2 4096 against CPU-CUDA bound 4096
+ok   added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 3 turns   15.0 s [declared]
+      DECLARED [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z): t1 d 552.2 (px) cc 154 (x); t2 d 1116 (px) cc 323 (x); t3 d 883.3 (x) cc 297 (x)
+      DECLARED worst d 1116 (t2 px) -> 4x pow2 8192 against exact bound 8192; worst cc 323 (t2 x) -> 4x pow2 2048 against CPU-CUDA bound 4096
+ok   added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 3 turns   39.1 s [declared]
+      DECLARED [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z): t1 d 538.6 (px) cc 303.6 (px); t2 d 703.2 (px) cc 403 (px); t3 d 477.5 (px) cc 302.5 (px)
+      DECLARED worst d 703.2 (t2 px) -> 4x pow2 4096 against exact bound 8192; worst cc 403 (t2 px) -> 4x pow2 2048 against CPU-CUDA bound 4096
+ok   added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 3 turns   15.3 s [declared]
+      DECLARED [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z): t1 d 549.3 (px) cc 154.5 (x); t2 d 1106 (px) cc 331 (x); t3 d 876.5 (x) cc 298 (x)
+      DECLARED worst d 1106 (t2 px) -> 4x pow2 8192 against exact bound 8192; worst cc 331 (t2 x) -> 4x pow2 2048 against CPU-CUDA bound 4096
+ok   added: fingerprint sbend_misaligned                                              3 turns    7.0 s [declared]
+      DECLARED [a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)] coords (:x, :px, :py, :z, :y): t1 d 319.1 (x) cc 4 (y); t2 d 319 (x) cc 3 (y); t3 d 477.6 (x) cc 4 (x)
+      DECLARED worst d 477.6 (t3 x) -> 4x pow2 2048 against exact bound 8192; worst cc 4 (t1 y) -> 4x pow2 16 against CPU-CUDA bound nothing
+ok   added: sbend angle 0.1 nst 2, x_offset 1e-4 only                                 3 turns    0.5 s [declared]
+      DECLARED [a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)] coords (:x, :px, :py, :z): t1 d 1024 (px) cc 2 (x); t2 d 2042 (px) cc 4 (x); t3 d 1521 (px) cc 3 (x)
+      DECLARED worst d 2042 (t2 px) -> 4x pow2 8192 against exact bound 8192; worst cc 4 (t2 x) -> 4x pow2 16 against CPU-CUDA bound nothing
+ok   added: sbend angle 0.1 nst 2, tilt 0.01 only                                     3 turns    0.4 s [declared]
+      DECLARED [a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)] coords (:x, :px, :py, :z, :y): t1 d 379.3 (x) cc 4 (y); t2 d 378.8 (x) cc 3 (y); t3 d 567.6 (x) cc 3 (x)
+      DECLARED worst d 567.6 (t3 x) -> 4x pow2 4096 against exact bound 8192; worst cc 4 (t1 y) -> 4x pow2 16 against CPU-CUDA bound nothing
+ok   added: dk body h 0.1 K0 h nst 32 o2                                              3 turns    9.9 s [declared]
+      DECLARED [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z): t1 d 31.57 (y) cc 8 (px); t2 d 61.98 (y) cc 13 (px); t3 d 57.06 (px) cc 11 (px)
+      DECLARED worst d 61.98 (t2 y) -> 4x pow2 256 against exact bound 8192; worst cc 13 (t2 px) -> 4x pow2 64 against CPU-CUDA bound 4096
+ok   added: dk body h 0.1 K0 h nst 64 o2                                              3 turns    4.6 s [declared]
+      DECLARED [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z): t1 d 68.47 (x) cc 104 (x); t2 d 180.7 (x) cc 210 (x); t3 d 204.5 (x) cc 212 (x)
+      DECLARED worst d 204.5 (t3 x) -> 4x pow2 1024 against exact bound 8192; worst cc 212 (t3 x) -> 4x pow2 1024 against CPU-CUDA bound 4096
+ok   added: dk body h 0.1 K0 h nst 32 o4                                              3 turns    3.6 s [declared]
+      DECLARED [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z): t1 d 91.3 (x) cc 98.5 (x); t2 d 168.7 (x) cc 202 (x); t3 d 143.6 (x) cc 149.8 (x)
+      DECLARED worst d 168.7 (t2 x) -> 4x pow2 1024 against exact bound 8192; worst cc 202 (t2 x) -> 4x pow2 1024 against CPU-CUDA bound 4096
+ok   added: dk body h 0.1 K0 h nst 64 o4                                              3 turns    7.1 s [declared]
+      DECLARED [a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)] coords (:x, :px, :y, :z): t1 d 119.3 (y) cc 155.5 (x); t2 d 319.7 (x) cc 331 (x); t3 d 311.1 (x) cc 297 (x)
+      DECLARED worst d 319.7 (t2 x) -> 4x pow2 2048 against exact bound 8192; worst cc 331 (t2 x) -> 4x pow2 2048 against CPU-CUDA bound 4096
+ok   added: sextupole x_pitch 0.0001                                                  3 turns    0.2 s [declared]
+      DECLARED [a pitched frame (a misalignment's pitch up to 10 mrad)] coords (:x, :px, :py, :z): t1 d 5.891 (px) cc 4 (px); t2 d 8.171 (px) cc 4 (x); t3 d 11.25 (z) cc 4 (x)
+      DECLARED worst d 11.25 (t3 z) -> 4x pow2 64 against exact bound 8192; worst cc 4 (t1 px) -> 4x pow2 16 against CPU-CUDA bound nothing
+ok   added: sextupole x_pitch 0.0002                                                  3 turns    0.2 s [declared]
+      DECLARED [a pitched frame (a misalignment's pitch up to 10 mrad)] coords (:x, :px, :py, :z): t1 d 18.59 (px) cc 12 (px); t2 d 30.95 (px) cc 20 (px); t3 d 42.57 (px) cc 28 (px)
+      DECLARED worst d 42.57 (t3 px) -> 4x pow2 256 against exact bound 8192; worst cc 28 (t3 px) -> 4x pow2 128 against CPU-CUDA bound nothing
+ok   added: sextupole x_offset 0.001 (the R1-8 sextupole)                             3 turns    0.2 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 33.73 (x) cc 0 (none); t2 d 59.72 (x) cc 0 (none); t3 d 78.23 (x) cc 0 (none)
+      DECLARED worst d 78.23 (t3 x) -> 4x pow2 512 against exact bound 4096; worst cc 0 () -> 4x pow2 0 against CPU-CUDA bound nothing
+ok   added: octupole x and y offsets 0.001 (the R1-8 octupole)                        3 turns    0.2 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 29.05 (y) cc 0 (none); t2 d 36.19 (y) cc 0 (none); t3 d 47.57 (x) cc 0 (none)
+      DECLARED worst d 47.57 (t3 x) -> 4x pow2 256 against exact bound 4096; worst cc 0 () -> 4x pow2 0 against CPU-CUDA bound nothing
+ok   added: sextupole x_offset 0.003 (the R1-8 sextupole)                             3 turns    0.2 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 74.21 (x) cc 0 (none); t2 d 117.4 (x) cc 32 (x); t3 d 137.1 (x) cc 32 (x)
+      DECLARED worst d 137.1 (t3 x) -> 4x pow2 1024 against exact bound 4096; worst cc 32 (t2 x) -> 4x pow2 128 against CPU-CUDA bound nothing
+ok   added: octupole x and y offsets 0.003 (the R1-8 octupole)                        3 turns    0.2 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)] coords (:x, :y): t1 d 76.51 (y) cc 0 (none); t2 d 136.3 (y) cc 0 (none); t3 d 197.9 (y) cc 0 (none)
+      DECLARED worst d 197.9 (t3 y) -> 4x pow2 1024 against exact bound 4096; worst cc 0 () -> 4x pow2 0 against CPU-CUDA bound nothing
+ok   backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)                        3 turns    0.5 s [declared]
+      DECLARED [a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame); and a faced curved body in a rolled frame, Float32] coords (:x, :y, :px, :z): t1 d 67.27 (z) cc 8 (x); t2 d 132.9 (z) cc 8 (x); t3 d 101.2 (z) cc 9 (x)
+      DECLARED worst d 132.9 (t2 z) -> 4x pow2 1024 against exact bound 8192; worst cc 9 (t3 x) -> 4x pow2 64 against CPU-CUDA bound nothing
+ok   backlog: patch angles 0.05 with offsets (_patch_map radicand)                    3 turns    6.9 s [declared]
+      DECLARED [a patch with offsets above 0.1 mm and angles] coords (:x, :y): t1 d 171.1 (y) cc 187 (y); t2 d 6.32 (y) cc 8 (x); t3 d 3.544 (x) cc 4 (x)
+      DECLARED worst d 171.1 (t1 y) -> 4x pow2 1024 against exact bound 1024; worst cc 187 (t1 y) -> 4x pow2 1024 against CPU-CUDA bound nothing
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.1999999284744263, b0 = 0.0, kick dipole K0 = 1.1999999284744263, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.1999999284744263
+│   b0 = 0.0
+│   K0 = 1.1999999284744263
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/lattice_magnets.jl:3329
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000012397766113, b0 = 0.0, kick dipole K0 = 1.2000012397766113, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000012397766113
+│   b0 = 0.0
+│   K0 = 1.2000012397766113
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/lattice_magnets.jl:3329
+# 0 red, 4.36 min
+# exit 0 end 2026-12-12T03:55:20-05:00; GPU after: 2559396, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2561250, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

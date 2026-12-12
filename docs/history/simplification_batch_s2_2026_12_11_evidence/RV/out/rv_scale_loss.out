@@ -1,0 +1,20 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_scale_loss.jl; start 2026-12-12T03:49:03-05:00
+# tree 283465aa17992e7e2a5bc13eaf3ac36bc701ff2f, threads 4
+(1) witness line, Float64, 400 particles, 1 turn: 30 of 400 alive; S / S_surv: x 9.99 px 10 y 3.35 py 3.35 z 2.09 pz 1.01
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+loss summary: 10 of 16 particles lost (6 live)
+  aperture_1              10
+    the reader: verified true, 1 violations; CUDA px 37.5 ulps from exact and CPU against CUDA 37.5 ulps of its scale 0.00989 (C_A 64); in the survivors' px scale 0.00099: 300 and 300 ulps
+      RED witness: thin quad k1l 99, 1 m drift, 1 mm aperture; CUDA arm px + 300 ulps of the survivors' px scale [Float64, 1 turn, 400 particles]: CPU against CUDA px 37.5 ulps of its scale exceeds 32 x max(envT 0.125, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+(2) class point: aperture [Float64] t1: 400 of 400 alive; S / S_surv: x 1 px 1 y 1 py 1 z 1 pz 1
+(2) class point: aperture [Float64] t2: 400 of 400 alive; S / S_surv: x 1 px 1 y 1 py 1 z 1 pz 1
+(2) class point: aperture [Float64] t3: 400 of 400 alive; S / S_surv: x 1 px 1 y 1 py 1 z 1 pz 1
+(2) the backend-consistency script's composed line [Float64] t1: 400 of 400 alive; S / S_surv: x 1 px 1 y 1 py 1 z 1 pz 1
+(2) the backend-consistency script's composed line [Float64] t2: 400 of 400 alive; S / S_surv: x 1 px 1 y 1 py 1 z 1 pz 1
+(2) aperture killing [Float64] t1: 145 of 400 alive; S / S_surv: x 1.75 px 1.01 y 1.74 py 1.01 z 1.38 pz 1
+(2) aperture killing [Float64] t2: 145 of 400 alive; S / S_surv: x 1.75 px 1.01 y 1.74 py 1.01 z 1.38 pz 1
+(2) aperture killing [Float64] t3: 145 of 400 alive; S / S_surv: x 1.75 px 1.01 y 1.74 py 1.01 z 1.38 pz 1
+# exit 0 end 2026-12-12T03:52:34-05:00

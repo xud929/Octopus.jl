@@ -1,0 +1,13 @@
+# python3 -I docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_regimes.py . (tree 283465a, no pinning: no Julia)
+src/elements/lattice_magnets.jl | a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+src/elements/lattice_magnets.jl | a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+src/elements/lattice_magnets.jl | a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+src/elements/misalignment.jl | a faced curved body in a rolled frame, Float32
+src/elements/misalignment.jl | a misaligned curved element (any offset or roll of a curved frame)
+src/elements/patch.jl | a patch with offsets above 0.1 mm and angles
+src/elements/misalignment.jl | a pitched frame (a misalignment's pitch up to 10 mrad)
+src/elements/solenoid.jl | a solenoid turning 3.0 rad or more per body step (ks d/2)
+src/elements/strong_beam.jl | a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+src/elements/misalignment.jl | a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+src/elements/radiation.jl | damping only inside dispersion or coupling maps
+# 11 distinct regime literals; the suite asserts >= 12

@@ -1,0 +1,24 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_branches.jl; start 2026-12-12T04:07:02-05:00
+# tree 283465aa17992e7e2a5bc13eaf3ac36bc701ff2f, threads 4
+(a) the quarter-turn bend (F-162) at 4 turns: verified true, 0 violations, 1 named, 12 notes, alive [1 => 400, 2 => 400, 3 => 400, 4 => 400]
+      NAMED (a) the quarter-turn bend (F-162) at 4 turns [Float64, 4 turns, 400 particles]: NOT JUDGED: above its declared class's 3 turns ("a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces")
+loss summary: 16 of 16 particles lost (0 live)
+  aperture_1              16
+loss summary: 16 of 16 particles lost (0 live)
+  aperture_1              16
+loss summary: 16 of 16 particles lost (0 live)
+  aperture_1              16
+(b) an aperture of 1 nm: verified true, 0 violations, 2 named, 0 notes, alive [1 => 0, 2 => 0]
+      NAMED (b) an aperture of 1 nm [Float64, 1 turn, 400 particles]: NOT JUDGED: no survivor on the CPU arm
+      NAMED (b) an aperture of 1 nm [Float64, 2 turns, 400 particles]: NOT JUDGED: no survivor on the CPU arm
+(c) an octupole whose kind declares no route: verified false, 0 violations, 1 named, 0 notes, alive [1 => 400]
+      NAMED (c) an octupole whose kind declares no route [Float64, 1 turn, 400 particles]: exact check NOT RUN: no 256-bit route (a test reason (reviewer RV's probe))
+(d) thin sextupole k2l 1e+03 then a 1 m drift, 3 turns: verified true, 0 violations, 0 named, 0 notes, alive [1 => 400, 2 => 400, 3 => 400]
+      largest envX 0, largest CPU distance 1.85 ulps
+(d) thin sextupole k2l 1e+04 then a 1 m drift, 3 turns: verified true, 0 violations, 0 named, 0 notes, alive [1 => 400, 2 => 400, 3 => 400]
+      largest envX 0, largest CPU distance 6.37 ulps
+(d) thin sextupole k2l 3e+04 then a 1 m drift, 3 turns: verified true, 0 violations, 0 named, 0 notes, alive [1 => 400, 2 => 400, 3 => 400]
+      largest envX 0, largest CPU distance 17.6 ulps
+(d) thin sextupole k2l 1e+05 then a 1 m drift, 3 turns: verified true, 0 violations, 0 named, 0 notes, alive [1 => 400, 2 => 400, 3 => 178]
+      largest envX 116, largest CPU distance 69.3 ulps
+# exit 0 end 2026-12-12T04:07:53-05:00
