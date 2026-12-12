@@ -97,7 +97,13 @@ N = 2000 on both arms; the declarations' witnesses beyond C_A(P) max(envX, 1).
   (a Float64-narrowed term answers 2^-120 and not 2^-180), or compare the reference's response to a 2^-120 nudge with
   the T arm's finite difference (a Jacobian check). Print the nudge's and the 512-bit gap's numbers in the reader's
   output as the triage did (U1c removed them), so a reader of a log can see them. This is the only guard the note
-  gives against a narrowed function in the reference.
+  gives against a narrowed function in the reference. Tried here (`probes/rv_nudge_linearity.jl`,
+  `out/rv_nudge_linearity.out`, src of `283465a`): one input coordinate nudged by 2^-180 and by 2^-40 on 16 particles,
+  every output's response compared with the other's times 2^140. On five genuine references in both precisions (a
+  quadrupole at order 4, the misaligned bend, the solenoid's class point, the elliptic and a near-round strong beam)
+  the 432 response pairs each agree within |log2(ratio) - 140| of 2.4e-10 at most; with the BigFloat w(z) narrowed
+  through Float64 the elliptic beam reads 13.1 and the near-round beam 10.6 (factors of 8800 and 1550): a threshold of,
+  say, 2^-20 separates them by many orders, at the cost of two more 16-particle runs per input coordinate.
 
 ### RV-3 (Major): the near-round declaration's exact bound is 8 times the census's rule on this tree; its witness reads 1.03
 

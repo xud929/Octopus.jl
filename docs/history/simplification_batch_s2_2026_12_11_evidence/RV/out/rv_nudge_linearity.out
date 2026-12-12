@@ -1,0 +1,15 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_nudge_linearity.jl; start 2026-12-12T04:16:39-05:00
+# tree 732dde022681ed7a05322efaec75c4703d214159, threads 4
+quadrupole L 0.3 k1 1.2 nst 4 order 4                                    Float64: 432 response pairs, largest |log2(ratio) - 140| 2.38e-10, 0 pairs silent at 2^-180 and not at 2^-40
+quadrupole L 0.3 k1 1.2 nst 4 order 4                                    Float32: 432 response pairs, largest |log2(ratio) - 140| 1.24e-10, 0 pairs silent at 2^-180 and not at 2^-40
+sbend angle 0.1 nst 2, tilt 0.01                                         Float64: 432 response pairs, largest |log2(ratio) - 140| 6.25e-13, 0 pairs silent at 2^-180 and not at 2^-40
+sbend angle 0.1 nst 2, tilt 0.01                                         Float32: 432 response pairs, largest |log2(ratio) - 140| 6.25e-13, 0 pairs silent at 2^-180 and not at 2^-40
+solenoid class point                                                     Float64: 432 response pairs, largest |log2(ratio) - 140| 1.02e-12, 0 pairs silent at 2^-180 and not at 2^-40
+solenoid class point                                                     Float32: 432 response pairs, largest |log2(ratio) - 140| 1.02e-12, 0 pairs silent at 2^-180 and not at 2^-40
+strong beam elliptic 60 x 20 um                                          Float64: 432 response pairs, largest |log2(ratio) - 140| 3.84e-11, 0 pairs silent at 2^-180 and not at 2^-40
+strong beam elliptic 60 x 20 um                                          Float32: 432 response pairs, largest |log2(ratio) - 140| 3.84e-11, 0 pairs silent at 2^-180 and not at 2^-40
+strong beam near round eta 0.02                                          Float64: 432 response pairs, largest |log2(ratio) - 140| 6.54e-13, 0 pairs silent at 2^-180 and not at 2^-40
+strong beam near round eta 0.02                                          Float32: 432 response pairs, largest |log2(ratio) - 140| 6.54e-13, 0 pairs silent at 2^-180 and not at 2^-40
+strong beam elliptic, its BigFloat w(z) narrowed through Float64         Float64: 432 response pairs, largest |log2(ratio) - 140| 13.1, 0 pairs silent at 2^-180 and not at 2^-40
+strong beam near round eta 0.02, its BigFloat w(z) narrowed through Float64 Float64: 432 response pairs, largest |log2(ratio) - 140| 10.6, 0 pairs silent at 2^-180 and not at 2^-40
+# exit 0 end 2026-12-12T04:17:21-05:00
