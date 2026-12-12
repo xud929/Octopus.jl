@@ -512,7 +512,7 @@ function rounding_suite_declarations(::Type{T}) where {T}
                 "max(envX, 1) ($(r.witness.arm) $(r.witness.coordinate), $(r.witness.turn) turns, envX ",
                 "$(round(r.witness.envX; sigdigits=3))); outside $(outside.label)")
         foreach(p -> println("      RED ", p), problems)
-        @testset let regime = regime, T = T, witness = inside.label, outside = outside.label
+        @testset let regime = regime, T = T, witness_label = inside.label, outside_label = outside.label
             @test occursin(regime, declared_of(inside))   # the inside instance reaches the declaration
             @test !occursin(regime, declared_of(outside)) # the outside instance does not
             @test r.declared !== nothing && occursin(regime, r.declared.regime)

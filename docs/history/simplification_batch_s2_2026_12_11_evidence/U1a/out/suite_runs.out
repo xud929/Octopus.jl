@@ -1,0 +1,31 @@
+# the suite files run by unit U1a (docs/history/simplification_batch_s2_2026_12_11_evidence/U1a/probes/run_suite_file.sh <file> <log>), each log's header, its summary and its end; the full logs in result/simplification_batch_s2_2026_12_11/U1a/
+== core_run1
+# numactl --cpunodebind=0 --membind=0 jl-U1a --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=core"], julia_args=["--threads=4"])'
+# tree: 7931719337e833783b272330ad5924fa9055fa9a (plus the working tree's changes: 18 paths)
+# start: 2026-12-11T22:09:07-05:00
+# GPU before: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2188952, julia;
+=== PARALLEL GATE SUMMARY: 1 workers, at most 8 at a time, wall 4.9 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.8 min    25     0     0      398       0        0       0
+  testset units expected: 25; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |    7      7  0.4s
+Test Summary:                                                 | Pass  Total  Time
+# GPU after: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2190124, julia;2190122, julia;
+# end: 2026-12-11T22:15:16-05:00 exit 0 wall 6 min 9 s
+== elements_tracking_run1
+# numactl --cpunodebind=0 --membind=0 jl-U1a --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking"], julia_args=["--threads=4"])'
+# tree: 7931719337e833783b272330ad5924fa9055fa9a (plus the working tree's changes: 18 paths)
+# start: 2026-12-11T22:15:29-05:00
+# GPU before: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2190124, julia;2190122, julia;2197366, julia;
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 36.6 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.0 min    25     0     0      398       0        0       0
+  elements_tracking.jl        ok         36.5 min   127     0     0    10377       0        0       0
+  testset units expected: 152; exactly-once violations: 0
+  run directory KEPT for diagnosis: /tmp/claude-octopus-sb2/U1a/tmp/octopus_parallel_gate_8rn9yn
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/test/runtests.jl:459
+  Expression: isempty(mism)
+# GPU after: 2233683, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# end: 2026-12-11T22:52:46-05:00 exit 1 wall 37 min 17 s
