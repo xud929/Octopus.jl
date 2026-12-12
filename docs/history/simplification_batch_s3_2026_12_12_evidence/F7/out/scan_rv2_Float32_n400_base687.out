@@ -1,0 +1,40 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --project=/tmp/claude-octopus-sb3/F7/base687 --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float32 400 cpu rv2
+# tree: 687f14d4 + src/ working-tree edits; start 2026-12-12T16:32:17-05:00; GPU before: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3174869, julia;3174870, julia;
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# tree an archive copy at /tmp/claude-octopus-sb3/F7/base687; Float32: 4 instances, N 400, arms cpu, scans rv2, share 1/1, CUDA inactive, threads 4
+ok   rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4                            3 turns   26.1 s declared: none
+COORD Float32 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | x d=9.113 at=3 ratio=0.1424 cc=0 bounded=-/-
+COORD Float32 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | px d=7.245 at=3 ratio=0.1132 cc=0 bounded=-/-
+COORD Float32 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | y d=4.508 at=3 ratio=0.07043 cc=0 bounded=-/-
+COORD Float32 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | py d=5.043 at=3 ratio=0.07879 cc=0 bounded=-/-
+COORD Float32 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | z d=53.96 at=3 ratio=0.8431 cc=0 bounded=-/-
+COORD Float32 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | maxratio=0.843 undeclaredB=none overbound=none declared=none
+ok   rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5                                       3 turns    4.4 s declared: none
+COORD Float32 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | x d=7.479 at=3 ratio=0.1169 cc=0 bounded=-/-
+COORD Float32 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | px d=12.59 at=3 ratio=0.1967 cc=0 bounded=-/-
+COORD Float32 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | y d=2.961 at=3 ratio=0.04626 cc=0 bounded=-/-
+COORD Float32 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | py d=3 at=3 ratio=0.04687 cc=0 bounded=-/-
+COORD Float32 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | z d=16.02 at=3 ratio=0.2504 cc=0 bounded=-/-
+COORD Float32 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | maxratio=0.250 undeclaredB=none overbound=none declared=none
+ok   rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm                         3 turns    4.5 s declared: none
+COORD Float32 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | x d=45.55 at=2 ratio=0.7118 cc=0 bounded=-/-
+COORD Float32 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | px d=3.827 at=3 ratio=0.0598 cc=0 bounded=-/-
+COORD Float32 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | y d=50 at=2 ratio=0.7813 cc=0 bounded=-/-
+COORD Float32 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | py d=3.338 at=3 ratio=0.05215 cc=0 bounded=-/-
+COORD Float32 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | z d=0.4998 at=3 ratio=0.007809 cc=0 bounded=-/-
+COORD Float32 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | maxratio=0.781 undeclaredB=none overbound=none declared=none
+RED  rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4                                     3 turns   10.5 s declared: none
+      RED rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 [Float32, 2 turns, 400 particles]: CPU py 72.8 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.959, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | x d=6.879 at=3 ratio=0.1075 cc=0 bounded=-/-
+COORD Float32 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | px d=7.104 at=3 ratio=0.111 cc=0 bounded=-/-
+COORD Float32 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | y d=21.03 at=3 ratio=0.3285 cc=0 bounded=-/-
+COORD Float32 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | py d=72.77 at=2 ratio=1.137 cc=0 bounded=-/-
+COORD Float32 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | z d=4.971 at=3 ratio=0.07767 cc=0 bounded=-/-
+COORD Float32 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | maxratio=1.137 undeclaredB=py overbound=none declared=none
+# 0.98 min
+# exit 0 end 2026-12-12T16:33:24-05:00; GPU after: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3174869, julia;

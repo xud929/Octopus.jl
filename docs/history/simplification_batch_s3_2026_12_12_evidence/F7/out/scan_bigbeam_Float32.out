@@ -1,0 +1,176 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float32 2000 both bigbeam
+# tree: 687f14d4 + src/ working-tree edits; start 2026-12-12T16:20:51-05:00; GPU before: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3166186, julia;
+# tree 687f14d4 (src/ modified in the working tree); Float32: 21 instances, N 2000, arms both, scans bigbeam, share 1/1, CUDA active, threads 4
+ok   eta 0.01: near round, kbb 1e-4 sigma 1 mm                                        3 turns   57.5 s min eta 0.01 declared: none
+COORD Float32 2000 eta 0.01: near round, kbb 1e-4 sigma 1 mm | x d=3.583 at=3 ratio=0.05598 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-4 sigma 1 mm | px d=5.168 at=3 ratio=0.08076 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-4 sigma 1 mm | y d=3.315 at=3 ratio=0.0518 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-4 sigma 1 mm | py d=4.969 at=3 ratio=0.07765 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-4 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-4 sigma 1 mm | pz d=3.673 at=3 ratio=0.05739 cc=3 bounded=-/-
+SUM Float32 2000 eta 0.01: near round, kbb 1e-4 sigma 1 mm | maxratio=0.081 undeclaredB=none overbound=none declared=none
+ok   eta 0.01: near round, kbb 1e-6 sigma 1 mm                                        3 turns    1.3 s min eta 0.01 declared: none
+COORD Float32 2000 eta 0.01: near round, kbb 1e-6 sigma 1 mm | x d=1.786 at=3 ratio=0.0279 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-6 sigma 1 mm | px d=4.744 at=2 ratio=0.07412 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-6 sigma 1 mm | y d=1.897 at=2 ratio=0.02965 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-6 sigma 1 mm | py d=3.817 at=2 ratio=0.05964 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-6 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-6 sigma 1 mm | pz d=2.231 at=3 ratio=0.03486 cc=0.0002441 bounded=-/-
+SUM Float32 2000 eta 0.01: near round, kbb 1e-6 sigma 1 mm | maxratio=0.074 undeclaredB=none overbound=none declared=none
+ok   eta 0.01: near round, kbb 1e-8 sigma 1 mm                                        3 turns    1.2 s min eta 0.01 declared: none
+COORD Float32 2000 eta 0.01: near round, kbb 1e-8 sigma 1 mm | x d=0.9847 at=2 ratio=0.01539 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-8 sigma 1 mm | px d=1.689 at=3 ratio=0.02639 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-8 sigma 1 mm | y d=0.981 at=2 ratio=0.01533 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-8 sigma 1 mm | py d=1.661 at=3 ratio=0.02596 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-8 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.01: near round, kbb 1e-8 sigma 1 mm | pz d=2.227 at=3 ratio=0.0348 cc=0 bounded=-/-
+SUM Float32 2000 eta 0.01: near round, kbb 1e-8 sigma 1 mm | maxratio=0.035 undeclaredB=none overbound=none declared=none
+ok   eta 0.05: near round, kbb 1e-4 sigma 1 mm                                        3 turns    1.0 s min eta 0.05 declared: none
+COORD Float32 2000 eta 0.05: near round, kbb 1e-4 sigma 1 mm | x d=4.068 at=3 ratio=0.06357 cc=4 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-4 sigma 1 mm | px d=6.047 at=3 ratio=0.09448 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-4 sigma 1 mm | y d=3.711 at=3 ratio=0.05798 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-4 sigma 1 mm | py d=5.718 at=1 ratio=0.08934 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-4 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-4 sigma 1 mm | pz d=4.051 at=3 ratio=0.06329 cc=3 bounded=-/-
+SUM Float32 2000 eta 0.05: near round, kbb 1e-4 sigma 1 mm | maxratio=0.094 undeclaredB=none overbound=none declared=none
+ok   eta 0.05: near round, kbb 1e-6 sigma 1 mm                                        3 turns    1.0 s min eta 0.05 declared: none
+COORD Float32 2000 eta 0.05: near round, kbb 1e-6 sigma 1 mm | x d=1.99 at=2 ratio=0.0311 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-6 sigma 1 mm | px d=3.751 at=1 ratio=0.05861 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-6 sigma 1 mm | y d=1.748 at=3 ratio=0.02732 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-6 sigma 1 mm | py d=3.613 at=2 ratio=0.05645 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-6 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-6 sigma 1 mm | pz d=2.207 at=3 ratio=0.03448 cc=0.0002441 bounded=-/-
+SUM Float32 2000 eta 0.05: near round, kbb 1e-6 sigma 1 mm | maxratio=0.059 undeclaredB=none overbound=none declared=none
+ok   eta 0.05: near round, kbb 1e-8 sigma 1 mm                                        3 turns    1.0 s min eta 0.05 declared: none
+COORD Float32 2000 eta 0.05: near round, kbb 1e-8 sigma 1 mm | x d=0.9839 at=1 ratio=0.01537 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-8 sigma 1 mm | px d=1.773 at=3 ratio=0.0277 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-8 sigma 1 mm | y d=1.081 at=3 ratio=0.01689 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-8 sigma 1 mm | py d=1.722 at=3 ratio=0.02691 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-8 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.05: near round, kbb 1e-8 sigma 1 mm | pz d=2.236 at=3 ratio=0.03494 cc=0 bounded=-/-
+SUM Float32 2000 eta 0.05: near round, kbb 1e-8 sigma 1 mm | maxratio=0.035 undeclaredB=none overbound=none declared=none
+ok   eta 0.1: near round, kbb 1e-4 sigma 1 mm                                         3 turns    1.0 s min eta 0.1 declared: none
+COORD Float32 2000 eta 0.1: near round, kbb 1e-4 sigma 1 mm | x d=3.557 at=3 ratio=0.05558 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-4 sigma 1 mm | px d=4.613 at=3 ratio=0.07208 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-4 sigma 1 mm | y d=3.701 at=3 ratio=0.05782 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-4 sigma 1 mm | py d=5.301 at=2 ratio=0.08283 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-4 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-4 sigma 1 mm | pz d=4.505 at=3 ratio=0.07039 cc=2 bounded=-/-
+SUM Float32 2000 eta 0.1: near round, kbb 1e-4 sigma 1 mm | maxratio=0.083 undeclaredB=none overbound=none declared=none
+ok   eta 0.1: near round, kbb 1e-6 sigma 1 mm                                         3 turns    0.9 s min eta 0.1 declared: none
+COORD Float32 2000 eta 0.1: near round, kbb 1e-6 sigma 1 mm | x d=1.669 at=3 ratio=0.02608 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-6 sigma 1 mm | px d=3.87 at=2 ratio=0.06046 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-6 sigma 1 mm | y d=1.902 at=2 ratio=0.02972 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-6 sigma 1 mm | py d=4.743 at=3 ratio=0.07411 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-6 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-6 sigma 1 mm | pz d=2.267 at=3 ratio=0.03542 cc=0.0001221 bounded=-/-
+SUM Float32 2000 eta 0.1: near round, kbb 1e-6 sigma 1 mm | maxratio=0.074 undeclaredB=none overbound=none declared=none
+ok   eta 0.1: near round, kbb 1e-8 sigma 1 mm                                         3 turns    1.0 s min eta 0.1 declared: none
+COORD Float32 2000 eta 0.1: near round, kbb 1e-8 sigma 1 mm | x d=1.799 at=2 ratio=0.02811 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-8 sigma 1 mm | px d=1.724 at=3 ratio=0.02694 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-8 sigma 1 mm | y d=0.9846 at=2 ratio=0.01538 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-8 sigma 1 mm | py d=1.607 at=3 ratio=0.0251 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-8 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.1: near round, kbb 1e-8 sigma 1 mm | pz d=2.247 at=3 ratio=0.03511 cc=0 bounded=-/-
+SUM Float32 2000 eta 0.1: near round, kbb 1e-8 sigma 1 mm | maxratio=0.035 undeclaredB=none overbound=none declared=none
+ok   eta 0.2: near round, kbb 1e-4 sigma 1 mm                                         3 turns    0.9 s min eta 0.2 declared: none
+COORD Float32 2000 eta 0.2: near round, kbb 1e-4 sigma 1 mm | x d=3.164 at=3 ratio=0.04944 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-4 sigma 1 mm | px d=5.356 at=1 ratio=0.08369 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-4 sigma 1 mm | y d=2.836 at=3 ratio=0.04431 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-4 sigma 1 mm | py d=4.854 at=1 ratio=0.07585 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-4 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-4 sigma 1 mm | pz d=3.159 at=3 ratio=0.04935 cc=2 bounded=-/-
+SUM Float32 2000 eta 0.2: near round, kbb 1e-4 sigma 1 mm | maxratio=0.084 undeclaredB=none overbound=none declared=none
+ok   eta 0.2: near round, kbb 1e-6 sigma 1 mm                                         3 turns    0.9 s min eta 0.2 declared: none
+COORD Float32 2000 eta 0.2: near round, kbb 1e-6 sigma 1 mm | x d=1.572 at=3 ratio=0.02457 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-6 sigma 1 mm | px d=4.955 at=3 ratio=0.07742 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-6 sigma 1 mm | y d=1.428 at=2 ratio=0.02231 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-6 sigma 1 mm | py d=4.643 at=3 ratio=0.07255 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-6 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-6 sigma 1 mm | pz d=2.218 at=3 ratio=0.03466 cc=0.0625 bounded=-/-
+SUM Float32 2000 eta 0.2: near round, kbb 1e-6 sigma 1 mm | maxratio=0.077 undeclaredB=none overbound=none declared=none
+ok   eta 0.2: near round, kbb 1e-8 sigma 1 mm                                         3 turns    0.9 s min eta 0.2 declared: none
+COORD Float32 2000 eta 0.2: near round, kbb 1e-8 sigma 1 mm | x d=0.9685 at=3 ratio=0.01513 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-8 sigma 1 mm | px d=1.756 at=3 ratio=0.02743 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-8 sigma 1 mm | y d=1.081 at=2 ratio=0.01689 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-8 sigma 1 mm | py d=1.578 at=3 ratio=0.02466 cc=1.5 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-8 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.2: near round, kbb 1e-8 sigma 1 mm | pz d=2.267 at=3 ratio=0.03542 cc=0 bounded=-/-
+SUM Float32 2000 eta 0.2: near round, kbb 1e-8 sigma 1 mm | maxratio=0.035 undeclaredB=none overbound=none declared=none
+ok   eta 0.3: near round, kbb 1e-4 sigma 1 mm                                         3 turns    0.8 s min eta 0.3 declared: none
+COORD Float32 2000 eta 0.3: near round, kbb 1e-4 sigma 1 mm | x d=2.797 at=3 ratio=0.0437 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-4 sigma 1 mm | px d=3.992 at=2 ratio=0.06238 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-4 sigma 1 mm | y d=2.913 at=3 ratio=0.04551 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-4 sigma 1 mm | py d=5.182 at=1 ratio=0.08098 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-4 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-4 sigma 1 mm | pz d=2.904 at=3 ratio=0.04537 cc=2 bounded=-/-
+SUM Float32 2000 eta 0.3: near round, kbb 1e-4 sigma 1 mm | maxratio=0.081 undeclaredB=none overbound=none declared=none
+ok   eta 0.3: near round, kbb 1e-6 sigma 1 mm                                         3 turns    0.9 s min eta 0.3 declared: none
+COORD Float32 2000 eta 0.3: near round, kbb 1e-6 sigma 1 mm | x d=1.561 at=3 ratio=0.02439 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-6 sigma 1 mm | px d=3.498 at=3 ratio=0.05465 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-6 sigma 1 mm | y d=1.02 at=3 ratio=0.01594 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-6 sigma 1 mm | py d=4.36 at=3 ratio=0.06812 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-6 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-6 sigma 1 mm | pz d=2.334 at=3 ratio=0.03648 cc=6.104e-05 bounded=-/-
+SUM Float32 2000 eta 0.3: near round, kbb 1e-6 sigma 1 mm | maxratio=0.068 undeclaredB=none overbound=none declared=none
+ok   eta 0.3: near round, kbb 1e-8 sigma 1 mm                                         3 turns    0.9 s min eta 0.3 declared: none
+COORD Float32 2000 eta 0.3: near round, kbb 1e-8 sigma 1 mm | x d=0.9869 at=1 ratio=0.01542 cc=0.25 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-8 sigma 1 mm | px d=1.64 at=3 ratio=0.02563 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-8 sigma 1 mm | y d=0.9836 at=1 ratio=0.01537 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-8 sigma 1 mm | py d=1.569 at=3 ratio=0.02452 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-8 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.3: near round, kbb 1e-8 sigma 1 mm | pz d=2.286 at=3 ratio=0.03573 cc=0 bounded=-/-
+SUM Float32 2000 eta 0.3: near round, kbb 1e-8 sigma 1 mm | maxratio=0.036 undeclaredB=none overbound=none declared=none
+ok   eta 0.5: near round, kbb 1e-4 sigma 1 mm                                         3 turns    0.8 s min eta 0.5 declared: none
+COORD Float32 2000 eta 0.5: near round, kbb 1e-4 sigma 1 mm | x d=2.34 at=3 ratio=0.03656 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-4 sigma 1 mm | px d=3.797 at=3 ratio=0.05932 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-4 sigma 1 mm | y d=3.393 at=3 ratio=0.05302 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-4 sigma 1 mm | py d=4.167 at=2 ratio=0.06511 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-4 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-4 sigma 1 mm | pz d=2.459 at=3 ratio=0.03843 cc=2 bounded=-/-
+SUM Float32 2000 eta 0.5: near round, kbb 1e-4 sigma 1 mm | maxratio=0.065 undeclaredB=none overbound=none declared=none
+ok   eta 0.5: near round, kbb 1e-6 sigma 1 mm                                         3 turns    0.8 s min eta 0.5 declared: none
+COORD Float32 2000 eta 0.5: near round, kbb 1e-6 sigma 1 mm | x d=1.697 at=3 ratio=0.02652 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-6 sigma 1 mm | px d=2.914 at=2 ratio=0.04553 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-6 sigma 1 mm | y d=1.002 at=3 ratio=0.01566 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-6 sigma 1 mm | py d=3.709 at=3 ratio=0.05795 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-6 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-6 sigma 1 mm | pz d=2.284 at=3 ratio=0.03569 cc=3.052e-05 bounded=-/-
+SUM Float32 2000 eta 0.5: near round, kbb 1e-6 sigma 1 mm | maxratio=0.058 undeclaredB=none overbound=none declared=none
+ok   eta 0.5: near round, kbb 1e-8 sigma 1 mm                                         3 turns    1.3 s min eta 0.5 declared: none
+COORD Float32 2000 eta 0.5: near round, kbb 1e-8 sigma 1 mm | x d=0.9654 at=2 ratio=0.01509 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-8 sigma 1 mm | px d=1.584 at=3 ratio=0.02474 cc=3 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-8 sigma 1 mm | y d=0.9928 at=2 ratio=0.01551 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-8 sigma 1 mm | py d=1.485 at=3 ratio=0.0232 cc=1.5 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-8 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.5: near round, kbb 1e-8 sigma 1 mm | pz d=2.323 at=3 ratio=0.0363 cc=0 bounded=-/-
+SUM Float32 2000 eta 0.5: near round, kbb 1e-8 sigma 1 mm | maxratio=0.036 undeclaredB=none overbound=none declared=none
+ok   eta 0.8: near round, kbb 1e-4 sigma 1 mm                                         3 turns    0.8 s min eta 0.8 declared: none
+COORD Float32 2000 eta 0.8: near round, kbb 1e-4 sigma 1 mm | x d=2.061 at=2 ratio=0.0322 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-4 sigma 1 mm | px d=4.969 at=2 ratio=0.07764 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-4 sigma 1 mm | y d=3.697 at=2 ratio=0.05776 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-4 sigma 1 mm | py d=4.953 at=3 ratio=0.07739 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-4 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-4 sigma 1 mm | pz d=2.307 at=3 ratio=0.03605 cc=1 bounded=-/-
+SUM Float32 2000 eta 0.8: near round, kbb 1e-4 sigma 1 mm | maxratio=0.078 undeclaredB=none overbound=none declared=none
+ok   eta 0.8: near round, kbb 1e-6 sigma 1 mm                                         3 turns    0.8 s min eta 0.8 declared: none
+COORD Float32 2000 eta 0.8: near round, kbb 1e-6 sigma 1 mm | x d=1.353 at=3 ratio=0.02114 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-6 sigma 1 mm | px d=3.076 at=2 ratio=0.04806 cc=2 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-6 sigma 1 mm | y d=1.704 at=3 ratio=0.02663 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-6 sigma 1 mm | py d=3.514 at=1 ratio=0.0549 cc=1 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-6 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-6 sigma 1 mm | pz d=2.39 at=3 ratio=0.03735 cc=0 bounded=-/-
+SUM Float32 2000 eta 0.8: near round, kbb 1e-6 sigma 1 mm | maxratio=0.055 undeclaredB=none overbound=none declared=none
+ok   eta 0.8: near round, kbb 1e-8 sigma 1 mm                                         3 turns    0.8 s min eta 0.8 declared: none
+COORD Float32 2000 eta 0.8: near round, kbb 1e-8 sigma 1 mm | x d=0.9884 at=2 ratio=0.01544 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-8 sigma 1 mm | px d=1.506 at=3 ratio=0.02353 cc=1.5 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-8 sigma 1 mm | y d=1.353 at=3 ratio=0.02113 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-8 sigma 1 mm | py d=1.395 at=3 ratio=0.0218 cc=1.5 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-8 sigma 1 mm | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 eta 0.8: near round, kbb 1e-8 sigma 1 mm | pz d=2.382 at=3 ratio=0.03722 cc=0 bounded=-/-
+SUM Float32 2000 eta 0.8: near round, kbb 1e-8 sigma 1 mm | maxratio=0.037 undeclaredB=none overbound=none declared=none
+Precompiling packages...
+  36798.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+# 1.38 min
+# exit 0 end 2026-12-12T16:23:02-05:00; GPU after: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3170732, julia;

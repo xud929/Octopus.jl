@@ -1,0 +1,122 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --project=/tmp/claude-octopus-sb3/F7/base687 --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float64 400 cpu rv2
+# tree: 687f14d4 + src/ working-tree edits; start 2026-12-12T16:32:17-05:00; GPU before: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3174869, julia;3174870, julia;
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+# tree an archive copy at /tmp/claude-octopus-sb3/F7/base687; Float64: 12 instances, N 400, arms cpu, scans rv2, share 1/1, CUDA inactive, threads 4
+RED  rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4                            3 turns   28.7 s declared: none
+      RED rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 [Float64, 1 turn, 400 particles]: CPU z 186.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 [Float64, 2 turns, 400 particles]: CPU z 368.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 [Float64, 3 turns, 400 particles]: CPU z 550.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.03, 1) = 66.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | x d=11.1 at=1 ratio=0.1735 cc=0 bounded=-/-
+COORD Float64 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | px d=9.083 at=2 ratio=0.1419 cc=0 bounded=-/-
+COORD Float64 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | y d=6.857 at=3 ratio=0.1071 cc=0 bounded=-/-
+COORD Float64 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | py d=7.245 at=3 ratio=0.1132 cc=0 bounded=-/-
+COORD Float64 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | z d=550.2 at=3 ratio=8.334 cc=0 bounded=-/-
+COORD Float64 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 quadrupole L 3 k1 0.5 nst 8, x and y pitch 0.7e-4 | maxratio=8.334 undeclaredB=z overbound=none declared=none
+RED  rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5                                       3 turns    5.0 s declared: none
+      RED rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 [Float64, 2 turns, 400 particles]: CPU z 116.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 [Float64, 3 turns, 400 particles]: CPU z 172.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | x d=9.49 at=3 ratio=0.1169 cc=0 bounded=-/-
+COORD Float64 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | px d=22.13 at=3 ratio=0.3245 cc=0 bounded=-/-
+COORD Float64 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | y d=3.962 at=3 ratio=0.06191 cc=0 bounded=-/-
+COORD Float64 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | py d=3.041 at=3 ratio=0.04331 cc=0 bounded=-/-
+COORD Float64 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | z d=172.3 at=3 ratio=2.692 cc=0 bounded=-/-
+COORD Float64 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 sextupole L 2 k2 6 nst 4, x_pitch 5e-5 | maxratio=2.692 undeclaredB=z overbound=none declared=none
+RED  rv2 near round eta 0.085                                                         3 turns   11.1 s min eta 0.085 declared: none
+      RED rv2 near round eta 0.085 [Float64, 3 turns, 400 particles]: CPU py 83.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.25, 1) = 79.9: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 near round eta 0.085 | x d=1.532 at=2 ratio=0.02393 cc=0 bounded=-/-
+COORD Float64 400 rv2 near round eta 0.085 | px d=39.52 at=3 ratio=0.4918 cc=0 bounded=-/-
+COORD Float64 400 rv2 near round eta 0.085 | y d=0.9844 at=1 ratio=0.01538 cc=0 bounded=-/-
+COORD Float64 400 rv2 near round eta 0.085 | py d=83.08 at=3 ratio=1.039 cc=0 bounded=-/-
+COORD Float64 400 rv2 near round eta 0.085 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 400 rv2 near round eta 0.085 | pz d=1.915 at=3 ratio=0.02992 cc=0 bounded=-/-
+SUM Float64 400 rv2 near round eta 0.085 | maxratio=1.039 undeclaredB=py overbound=none declared=none
+ok   rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm                         3 turns    4.4 s declared: none
+COORD Float64 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | x d=33.77 at=2 ratio=0.5276 cc=0 bounded=-/-
+COORD Float64 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | px d=2.657 at=3 ratio=0.04152 cc=0 bounded=-/-
+COORD Float64 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | y d=47.99 at=3 ratio=0.7498 cc=0 bounded=-/-
+COORD Float64 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | py d=3.285 at=3 ratio=0.05132 cc=0 bounded=-/-
+COORD Float64 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | z d=5.881 at=3 ratio=0.09189 cc=0 bounded=-/-
+COORD Float64 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 octupole L 0.5 k3 300 nst 4, x and y offsets 0.45 mm | maxratio=0.750 undeclaredB=none overbound=none declared=none
+RED  rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4                                     3 turns    9.9 s declared: none
+      RED rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 [Float64, 2 turns, 400 particles]: CPU py 79.1 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.959, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | x d=5.604 at=2 ratio=0.08385 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | px d=9.184 at=3 ratio=0.1435 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | y d=20.12 at=3 ratio=0.3144 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | py d=79.06 at=2 ratio=1.235 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | z d=6.27 at=3 ratio=0.09796 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 dk body L 1 angle 0.3 k1s 0.025 nst 3 o4 | maxratio=1.235 undeclaredB=py overbound=none declared=none
+RED  rv2 dk body L 1 angle 0.1 nst 50 o4                                              3 turns   15.4 s declared: none
+      RED rv2 dk body L 1 angle 0.1 nst 50 o4 [Float64, 3 turns, 400 particles]: CPU z 73.6 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 50 o4 | x d=74.89 at=2 ratio=0.9058 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 50 o4 | px d=48.29 at=3 ratio=0.5765 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 50 o4 | y d=22.52 at=3 ratio=0.2558 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 50 o4 | py d=1.099 at=3 ratio=0.01717 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 50 o4 | z d=73.61 at=3 ratio=1.145 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 50 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 dk body L 1 angle 0.1 nst 50 o4 | maxratio=1.145 undeclaredB=z overbound=none declared=none
+RED  rv2 dk body L 1 angle 0.1 nst 52 o4                                              3 turns   10.6 s declared: none
+      RED rv2 dk body L 1 angle 0.1 nst 52 o4 [Float64, 3 turns, 400 particles]: CPU z 86.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 52 o4 | x d=45.01 at=2 ratio=0.7033 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 52 o4 | px d=33.11 at=3 ratio=0.3952 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 52 o4 | y d=23.22 at=3 ratio=0.3441 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 52 o4 | py d=1.242 at=3 ratio=0.0194 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 52 o4 | z d=86 at=3 ratio=1.337 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 52 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 dk body L 1 angle 0.1 nst 52 o4 | maxratio=1.337 undeclaredB=z overbound=none declared=none
+ok   rv2 dk body L 1 angle 0.1 nst 54 o4                                              3 turns   11.1 s declared: none
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 54 o4 | x d=67.97 at=2 ratio=0.8222 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 54 o4 | px d=56.07 at=3 ratio=0.8761 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 54 o4 | y d=21.75 at=3 ratio=0.3398 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 54 o4 | py d=0.9915 at=3 ratio=0.01549 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 54 o4 | z d=46.75 at=3 ratio=0.7304 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 54 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 dk body L 1 angle 0.1 nst 54 o4 | maxratio=0.876 undeclaredB=none overbound=none declared=none
+RED  rv2 dk body L 1 angle 0.1 nst 56 o4                                              3 turns   11.8 s declared: none
+      RED rv2 dk body L 1 angle 0.1 nst 56 o4 [Float64, 2 turns, 400 particles]: CPU x 130.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.29, 1) = 82.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 dk body L 1 angle 0.1 nst 56 o4 [Float64, 2 turns, 400 particles]: CPU px 134.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.84, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 dk body L 1 angle 0.1 nst 56 o4 [Float64, 3 turns, 400 particles]: CPU x 99.8 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.2, 1) = 76.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 dk body L 1 angle 0.1 nst 56 o4 [Float64, 3 turns, 400 particles]: CPU px 134.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.31, 1) = 83.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 dk body L 1 angle 0.1 nst 56 o4 [Float64, 3 turns, 400 particles]: CPU z 79.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 56 o4 | x d=129.7 at=2 ratio=1.569 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 56 o4 | px d=134.3 at=2 ratio=1.599 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 56 o4 | y d=20.99 at=3 ratio=0.2384 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 56 o4 | py d=0.9404 at=2 ratio=0.01469 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 56 o4 | z d=79.73 at=3 ratio=1.24 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 56 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 dk body L 1 angle 0.1 nst 56 o4 | maxratio=1.599 undeclaredB=x,px,z overbound=none declared=none
+RED  rv2 dk body L 1 angle 0.1 nst 58 o4                                              3 turns   12.2 s declared: none
+      RED rv2 dk body L 1 angle 0.1 nst 58 o4 [Float64, 3 turns, 400 particles]: CPU z 77.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 58 o4 | x d=72.37 at=2 ratio=0.9136 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 58 o4 | px d=54.55 at=3 ratio=0.6512 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 58 o4 | y d=20.42 at=3 ratio=0.232 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 58 o4 | py d=0.9807 at=3 ratio=0.01532 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 58 o4 | z d=77.07 at=3 ratio=1.198 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 58 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 dk body L 1 angle 0.1 nst 58 o4 | maxratio=1.198 undeclaredB=z overbound=none declared=none
+RED  rv2 dk body L 1 angle 0.1 nst 60 o4                                              3 turns   12.6 s declared: none
+      RED rv2 dk body L 1 angle 0.1 nst 60 o4 [Float64, 2 turns, 400 particles]: CPU x 117.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.29, 1) = 82.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 dk body L 1 angle 0.1 nst 60 o4 [Float64, 3 turns, 400 particles]: CPU x 86.3 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.2, 1) = 76.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv2 dk body L 1 angle 0.1 nst 60 o4 [Float64, 3 turns, 400 particles]: CPU z 68.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 60 o4 | x d=117 at=2 ratio=1.415 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 60 o4 | px d=65.46 at=2 ratio=0.748 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 60 o4 | y d=20.64 at=3 ratio=0.2345 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 60 o4 | py d=0.9686 at=3 ratio=0.01513 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 60 o4 | z d=68.05 at=3 ratio=1.058 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 60 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 dk body L 1 angle 0.1 nst 60 o4 | maxratio=1.415 undeclaredB=x,z overbound=none declared=none
+RED  rv2 dk body L 1 angle 0.1 nst 62 o4                                              3 turns   13.1 s declared: none
+      RED rv2 dk body L 1 angle 0.1 nst 62 o4 [Float64, 2 turns, 400 particles]: CPU x 87.6 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.29, 1) = 82.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 62 o4 | x d=87.6 at=2 ratio=1.06 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 62 o4 | px d=56.38 at=3 ratio=0.6731 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 62 o4 | y d=22.56 at=3 ratio=0.2563 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 62 o4 | py d=0.9874 at=2 ratio=0.01543 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 62 o4 | z d=33.89 at=3 ratio=0.5269 cc=0 bounded=-/-
+COORD Float64 400 rv2 dk body L 1 angle 0.1 nst 62 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 400 rv2 dk body L 1 angle 0.1 nst 62 o4 | maxratio=1.060 undeclaredB=x overbound=none declared=none
+# 2.71 min
+# exit 0 end 2026-12-12T16:35:07-05:00; GPU after:

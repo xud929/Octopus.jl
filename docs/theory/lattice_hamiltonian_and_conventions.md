@@ -1141,12 +1141,18 @@ particle and four at the beam's amplitudes, through the magnet for the turns,
 their largest $|p_x|$, $|p_y|$, $|hx|$, $|hy|$ at most 0.25 and none lost, a
 field-free curved frame exempt), which replaced the design-departure edge. Two causes stay declared B's
 (`DeclaredClass` beside the kernel, `src/elements/lattice_magnets.jl`, each with
-its open `docs/todo.md` row, each guard at the B's measured onset): a kick under
-Forest-Ruth carrying skew content above 0.03 (a skew gradient), 2048 / 1024 ulps
-from exact (Float64 / Float32), and a curved body with kicks of 64 or more body
-steps (24 or more in Float32), 4096 / 8192 from exact and 4096 CPU against CUDA in
-Float32, each bound the worst on the tree that states it times four, rounded up to
-a power of two (`../history/simplification_batch_s3_2026_12_12_evidence/F2/`).
+its open `docs/todo.md` row): a kick carrying more than the dipole and a normal
+gradient (a skew gradient, a sextupole) at either integrator order, 2048 / 1024
+ulps from exact (Float64 / Float32), and a curved body with kicks of 32 or more
+body steps (20 or more in Float32), 4096 / 8192 from exact and 4096 CPU against
+CUDA in Float32, each bound the worst on the tree that states it times four,
+rounded up to a power of two
+(`../history/simplification_batch_s3_2026_12_12_evidence/F2/`). Neither B is
+monotonic in its guard's quantity: a skew body reads B from k1s 0.01 under
+Forest-Ruth and a 1 m body at some step counts between 48 and 64 but not at
+others, so each guard sits where no B lies beyond it on a dense scan, not at a
+B's first reading on one body
+(`../history/simplification_batch_s3_2026_12_12_evidence/F7/`).
 
 ## 6. Fringe fields, as PTC implements them
 

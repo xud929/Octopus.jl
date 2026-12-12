@@ -1,0 +1,404 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float64 2000 cpu skew
+# tree: 687f14d4; start 2026-12-12T16:15:08-05:00; GPU before:
+# tree 687f14d4; Float64: 30 instances, N 2000, arms cpu, scans skew, share 1/1, CUDA inactive, threads 4
+ok   skew o4 L 1.0 angle 0.3 nst 3 k1s 0.003                                          3 turns   34.1 s declared: none
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.003 | x d=10.1 at=3 ratio=0.1579 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.003 | px d=10.03 at=3 ratio=0.1568 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.003 | y d=6.047 at=2 ratio=0.09448 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.003 | py d=13.36 at=3 ratio=0.2087 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.003 | z d=5.842 at=3 ratio=0.09129 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.003 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.003 | maxratio=0.209 undeclaredB=none overbound=none declared=none
+ok   skew o4 L 1.0 angle 0.3 nst 3 k1s 0.01                                           3 turns    3.3 s declared: none
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.01 | x d=7.787 at=3 ratio=0.1217 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.01 | px d=9.662 at=3 ratio=0.151 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.01 | y d=12.32 at=2 ratio=0.1925 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.01 | py d=43.19 at=3 ratio=0.6748 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.01 | z d=5.523 at=3 ratio=0.08629 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.01 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.01 | maxratio=0.675 undeclaredB=none overbound=none declared=none
+RED  skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025                                          3 turns   23.2 s declared: none
+      RED skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025 [Float64, 2 turns, 2000 particles]: CPU py 79.1 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.06, 1) = 67.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025 | x d=7.906 at=2 ratio=0.1137 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025 | px d=9.623 at=3 ratio=0.1504 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025 | y d=22.55 at=2 ratio=0.3144 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025 | py d=79.06 at=2 ratio=1.17 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025 | z d=6.322 at=3 ratio=0.09879 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 1.0 angle 0.3 nst 3 k1s 0.025 | maxratio=1.170 undeclaredB=py overbound=none declared=none
+ok   skew o4 L 2.0 angle 0.5 nst 4 k1s 0.003                                          3 turns    3.9 s declared: none
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.003 | x d=6.649 at=3 ratio=0.1039 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.003 | px d=6.649 at=3 ratio=0.1039 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.003 | y d=14.58 at=3 ratio=0.2277 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.003 | py d=23.09 at=2 ratio=0.3608 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.003 | z d=10.69 at=3 ratio=0.167 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.003 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.003 | maxratio=0.361 undeclaredB=none overbound=none declared=none
+ok   skew o4 L 2.0 angle 0.5 nst 4 k1s 0.01                                           3 turns    3.7 s declared: none
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.01 | x d=6.595 at=3 ratio=0.103 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.01 | px d=5.905 at=3 ratio=0.09227 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.01 | y d=19.41 at=2 ratio=0.3033 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.01 | py d=49.77 at=1 ratio=0.7777 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.01 | z d=9.805 at=3 ratio=0.1532 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.01 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.01 | maxratio=0.778 undeclaredB=none overbound=none declared=none
+RED  skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025                                          3 turns   26.4 s declared: none
+      RED skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025 [Float64, 1 turn, 2000 particles]: CPU py 67.5 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.504, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025 | x d=6.287 at=3 ratio=0.09823 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025 | px d=6.338 at=3 ratio=0.09903 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025 | y d=54.88 at=2 ratio=0.8575 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025 | py d=67.54 at=1 ratio=1.055 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025 | z d=11.42 at=3 ratio=0.1785 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 2.0 angle 0.5 nst 4 k1s 0.025 | maxratio=1.055 undeclaredB=py overbound=none declared=none
+ok   skew o4 L 3.0 angle 0.3 nst 6 k1s 0.003                                          3 turns    4.7 s declared: none
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.003 | x d=7.083 at=3 ratio=0.1107 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.003 | px d=12.97 at=3 ratio=0.2027 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.003 | y d=14.44 at=2 ratio=0.2256 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.003 | py d=19.71 at=2 ratio=0.3079 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.003 | z d=15.33 at=3 ratio=0.2395 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.003 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.003 | maxratio=0.308 undeclaredB=none overbound=none declared=none
+ok   skew o4 L 3.0 angle 0.3 nst 6 k1s 0.01                                           3 turns    5.0 s declared: none
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.01 | x d=8.335 at=3 ratio=0.1302 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.01 | px d=13.28 at=3 ratio=0.2075 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.01 | y d=27.99 at=3 ratio=0.4374 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.01 | py d=41.49 at=1 ratio=0.6483 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.01 | z d=16.97 at=3 ratio=0.2652 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.01 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.01 | maxratio=0.648 undeclaredB=none overbound=none declared=none
+RED  skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025                                          3 turns   38.3 s declared: none
+      RED skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025 [Float64, 1 turn, 2000 particles]: CPU py 90.8 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.28, 1) = 81.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025 | x d=8.226 at=3 ratio=0.1285 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025 | px d=16.35 at=3 ratio=0.2555 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025 | y d=31.71 at=3 ratio=0.4954 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025 | py d=90.82 at=1 ratio=1.11 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025 | z d=15.44 at=3 ratio=0.2413 cc=0 bounded=-/-
+COORD Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o4 L 3.0 angle 0.3 nst 6 k1s 0.025 | maxratio=1.110 undeclaredB=py overbound=none declared=none
+ok   skew o2 L 1.0 angle 0.3 nst 4 k1s 0.01                                           3 turns    6.5 s declared: none
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.01 | x d=6.845 at=3 ratio=0.107 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.01 | px d=7.157 at=2 ratio=0.1118 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.01 | y d=4.702 at=3 ratio=0.07347 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.01 | py d=2.524 at=3 ratio=0.03943 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.01 | z d=6.117 at=3 ratio=0.09557 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.01 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.01 | maxratio=0.112 undeclaredB=none overbound=none declared=none
+ok   skew o2 L 1.0 angle 0.3 nst 4 k1s 0.1                                            3 turns    1.6 s declared: none
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.1 | x d=7.087 at=3 ratio=0.1107 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.1 | px d=7.778 at=2 ratio=0.1215 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.1 | y d=3.844 at=3 ratio=0.06007 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.1 | py d=2.95 at=3 ratio=0.04609 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.1 | z d=6.125 at=3 ratio=0.0957 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.1 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 0.1 | maxratio=0.122 undeclaredB=none overbound=none declared=none
+ok   skew o2 L 1.0 angle 0.3 nst 4 k1s 1.0                                            3 turns    1.5 s declared: none
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 1.0 | x d=5.631 at=2 ratio=0.08798 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 1.0 | px d=5.229 at=3 ratio=0.0817 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 1.0 | y d=5.293 at=3 ratio=0.0827 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 1.0 | py d=3.911 at=3 ratio=0.0611 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 1.0 | z d=7.21 at=3 ratio=0.1126 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 1.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o2 L 1.0 angle 0.3 nst 4 k1s 1.0 | maxratio=0.113 undeclaredB=none overbound=none declared=none
+ok   skew o2 L 3.0 angle 0.5 nst 6 k1s 0.01                                           3 turns    2.7 s declared: none
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.01 | x d=5.205 at=3 ratio=0.08133 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.01 | px d=12 at=3 ratio=0.1876 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.01 | y d=3.744 at=3 ratio=0.0585 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.01 | py d=4.637 at=3 ratio=0.07245 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.01 | z d=8.912 at=3 ratio=0.1392 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.01 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.01 | maxratio=0.188 undeclaredB=none overbound=none declared=none
+ok   skew o2 L 3.0 angle 0.5 nst 6 k1s 0.1                                            3 turns    2.2 s declared: none
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.1 | x d=6.621 at=3 ratio=0.1035 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.1 | px d=7.778 at=3 ratio=0.1215 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.1 | y d=5.165 at=3 ratio=0.08071 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.1 | py d=3.387 at=2 ratio=0.05292 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.1 | z d=7.218 at=2 ratio=0.1128 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.1 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 0.1 | maxratio=0.122 undeclaredB=none overbound=none declared=none
+ok   skew o2 L 3.0 angle 0.5 nst 6 k1s 1.0                                            1 turns    0.6 s declared: none
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 1.0 | x d=3.546 at=1 ratio=0.05541 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 1.0 | px d=4.638 at=1 ratio=0.07247 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 1.0 | y d=5.149 at=1 ratio=0.08045 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 1.0 | py d=3.229 at=1 ratio=0.05046 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 1.0 | z d=4.656 at=1 ratio=0.07275 cc=0 bounded=-/-
+COORD Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 1.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew o2 L 3.0 angle 0.5 nst 6 k1s 1.0 | maxratio=0.080 undeclaredB=none overbound=none declared=none
+ok   sextupole o4 L 2.0 angle 0.4 nst 4 k2 5.0                                        3 turns    9.2 s declared: none
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 5.0 | x d=8.281 at=3 ratio=0.1294 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 5.0 | px d=11.25 at=3 ratio=0.1758 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 5.0 | y d=7.476 at=3 ratio=0.1168 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 5.0 | py d=6.24 at=3 ratio=0.0975 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 5.0 | z d=8.518 at=3 ratio=0.1331 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 5.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 5.0 | maxratio=0.176 undeclaredB=none overbound=none declared=none
+ok   sextupole o2 L 2.0 angle 0.4 nst 4 k2 5.0                                        3 turns    6.1 s declared: none
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 5.0 | x d=4.532 at=3 ratio=0.07081 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 5.0 | px d=5.949 at=3 ratio=0.09296 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 5.0 | y d=5.71 at=3 ratio=0.08922 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 5.0 | py d=3.183 at=2 ratio=0.04974 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 5.0 | z d=6.063 at=3 ratio=0.09473 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 5.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 5.0 | maxratio=0.095 undeclaredB=none overbound=none declared=none
+ok   sextupole o4 L 2.0 angle 0.4 nst 4 k2 20.0                                       3 turns    2.6 s declared: none
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 20.0 | x d=8.854 at=3 ratio=0.1383 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 20.0 | px d=26.55 at=3 ratio=0.4148 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 20.0 | y d=8.424 at=2 ratio=0.1316 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 20.0 | py d=13.05 at=3 ratio=0.204 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 20.0 | z d=7.85 at=2 ratio=0.1227 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 20.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 20.0 | maxratio=0.415 undeclaredB=none overbound=none declared=none
+ok   sextupole o2 L 2.0 angle 0.4 nst 4 k2 20.0                                       3 turns    1.5 s declared: none
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 20.0 | x d=6.655 at=3 ratio=0.104 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 20.0 | px d=7.673 at=3 ratio=0.1199 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 20.0 | y d=5.149 at=2 ratio=0.08045 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 20.0 | py d=5.371 at=3 ratio=0.08391 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 20.0 | z d=5.414 at=3 ratio=0.08459 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 20.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 20.0 | maxratio=0.120 undeclaredB=none overbound=none declared=none
+ok   sextupole o4 L 2.0 angle 0.4 nst 4 k2 50.0                                       3 turns    3.1 s declared: none
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 50.0 | x d=17.11 at=3 ratio=0.2674 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 50.0 | px d=52.38 at=3 ratio=0.8185 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 50.0 | y d=17.67 at=3 ratio=0.2761 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 50.0 | py d=27.1 at=3 ratio=0.4234 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 50.0 | z d=8.762 at=3 ratio=0.1369 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 50.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o4 L 2.0 angle 0.4 nst 4 k2 50.0 | maxratio=0.818 undeclaredB=none overbound=none declared=none
+ok   sextupole o2 L 2.0 angle 0.4 nst 4 k2 50.0                                       3 turns    1.2 s declared: none
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 50.0 | x d=8.871 at=3 ratio=0.1386 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 50.0 | px d=8.734 at=3 ratio=0.1365 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 50.0 | y d=4.335 at=2 ratio=0.06773 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 50.0 | py d=22.68 at=3 ratio=0.3544 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 50.0 | z d=8.128 at=3 ratio=0.127 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 50.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o2 L 2.0 angle 0.4 nst 4 k2 50.0 | maxratio=0.354 undeclaredB=none overbound=none declared=none
+ok   sextupole o4 L 3.0 angle 0.3 nst 6 k2 5.0                                        3 turns    4.1 s declared: none
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 5.0 | x d=12.06 at=3 ratio=0.1885 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 5.0 | px d=9.049 at=3 ratio=0.1414 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 5.0 | y d=7.463 at=3 ratio=0.1166 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 5.0 | py d=9.444 at=3 ratio=0.1476 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 5.0 | z d=9.477 at=3 ratio=0.1481 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 5.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 5.0 | maxratio=0.189 undeclaredB=none overbound=none declared=none
+ok   sextupole o2 L 3.0 angle 0.3 nst 6 k2 5.0                                        3 turns    1.6 s declared: none
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 5.0 | x d=5.41 at=3 ratio=0.08453 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 5.0 | px d=9.036 at=3 ratio=0.1412 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 5.0 | y d=4.816 at=2 ratio=0.07524 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 5.0 | py d=3.98 at=2 ratio=0.06219 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 5.0 | z d=10.12 at=3 ratio=0.1582 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 5.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 5.0 | maxratio=0.158 undeclaredB=none overbound=none declared=none
+ok   sextupole o4 L 3.0 angle 0.3 nst 6 k2 20.0                                       3 turns    4.0 s declared: none
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 20.0 | x d=11.94 at=3 ratio=0.1865 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 20.0 | px d=22.75 at=3 ratio=0.3554 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 20.0 | y d=12.15 at=3 ratio=0.1898 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 20.0 | py d=11.58 at=3 ratio=0.1809 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 20.0 | z d=16.87 at=3 ratio=0.2637 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 20.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 20.0 | maxratio=0.355 undeclaredB=none overbound=none declared=none
+ok   sextupole o2 L 3.0 angle 0.3 nst 6 k2 20.0                                       3 turns    1.6 s declared: none
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 20.0 | x d=7.268 at=3 ratio=0.1136 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 20.0 | px d=9.042 at=2 ratio=0.1413 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 20.0 | y d=5.045 at=2 ratio=0.07882 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 20.0 | py d=6.077 at=3 ratio=0.09495 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 20.0 | z d=6.39 at=3 ratio=0.09984 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 20.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 20.0 | maxratio=0.141 undeclaredB=none overbound=none declared=none
+ok   sextupole o4 L 3.0 angle 0.3 nst 6 k2 50.0                                       3 turns    4.0 s declared: none
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 50.0 | x d=19.94 at=3 ratio=0.3115 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 50.0 | px d=49.39 at=3 ratio=0.7717 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 50.0 | y d=13.81 at=3 ratio=0.2158 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 50.0 | py d=25.67 at=3 ratio=0.4011 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 50.0 | z d=10.9 at=2 ratio=0.1703 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 50.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o4 L 3.0 angle 0.3 nst 6 k2 50.0 | maxratio=0.772 undeclaredB=none overbound=none declared=none
+ok   sextupole o2 L 3.0 angle 0.3 nst 6 k2 50.0                                       3 turns    2.1 s declared: none
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 50.0 | x d=7.368 at=3 ratio=0.1151 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 50.0 | px d=9.682 at=3 ratio=0.1513 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 50.0 | y d=7.85 at=3 ratio=0.1227 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 50.0 | py d=15.3 at=3 ratio=0.239 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 50.0 | z d=9.822 at=3 ratio=0.1535 cc=0 bounded=-/-
+COORD Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 50.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 sextupole o2 L 3.0 angle 0.3 nst 6 k2 50.0 | maxratio=0.239 undeclaredB=none overbound=none declared=none
+ok   skew dipole o4 L 2 angle 0.4 nst 4 ks1 1e-3                                      3 turns    9.2 s declared: none
+COORD Float64 2000 skew dipole o4 L 2 angle 0.4 nst 4 ks1 1e-3 | x d=13.9 at=2 ratio=0.2172 cc=0 bounded=-/-
+COORD Float64 2000 skew dipole o4 L 2 angle 0.4 nst 4 ks1 1e-3 | px d=9.68 at=2 ratio=0.1513 cc=0 bounded=-/-
+COORD Float64 2000 skew dipole o4 L 2 angle 0.4 nst 4 ks1 1e-3 | y d=4.597 at=3 ratio=0.07183 cc=0 bounded=-/-
+COORD Float64 2000 skew dipole o4 L 2 angle 0.4 nst 4 ks1 1e-3 | py d=4.8 at=3 ratio=0.07501 cc=0 bounded=-/-
+COORD Float64 2000 skew dipole o4 L 2 angle 0.4 nst 4 ks1 1e-3 | z d=7.17 at=3 ratio=0.112 cc=0 bounded=-/-
+COORD Float64 2000 skew dipole o4 L 2 angle 0.4 nst 4 ks1 1e-3 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew dipole o4 L 2 angle 0.4 nst 4 ks1 1e-3 | maxratio=0.217 undeclaredB=none overbound=none declared=none
+ok   skew sextupole o4 L 2 angle 0.4 nst 4 k2s 5                                      3 turns   21.4 s declared: a drift-kick body under Forest-Ruth whose kick carries a skew gradient or higher skew content above 0.03
+COORD Float64 2000 skew sextupole o4 L 2 angle 0.4 nst 4 k2s 5 | x d=15.37 at=3 ratio=0.1506 cc=0 bounded=2048/-
+COORD Float64 2000 skew sextupole o4 L 2 angle 0.4 nst 4 k2s 5 | px d=19.65 at=3 ratio=0.1927 cc=0 bounded=2048/-
+COORD Float64 2000 skew sextupole o4 L 2 angle 0.4 nst 4 k2s 5 | y d=5.771 at=3 ratio=0.09017 cc=0 bounded=2048/-
+COORD Float64 2000 skew sextupole o4 L 2 angle 0.4 nst 4 k2s 5 | py d=6.258 at=3 ratio=0.09779 cc=0 bounded=2048/-
+COORD Float64 2000 skew sextupole o4 L 2 angle 0.4 nst 4 k2s 5 | z d=7.676 at=3 ratio=0.1095 cc=0 bounded=-/-
+COORD Float64 2000 skew sextupole o4 L 2 angle 0.4 nst 4 k2s 5 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 skew sextupole o4 L 2 angle 0.4 nst 4 k2s 5 | maxratio=0.193 undeclaredB=none overbound=none declared=a drift-kick body under Forest-Ruth whose kick carries a skew gradient or higher skew content above 0.03
+ok   octupole o4 L 1 angle 0.2 nst 3 k3 100                                           3 turns    7.7 s declared: none
+COORD Float64 2000 octupole o4 L 1 angle 0.2 nst 3 k3 100 | x d=6.448 at=2 ratio=0.1008 cc=0 bounded=-/-
+COORD Float64 2000 octupole o4 L 1 angle 0.2 nst 3 k3 100 | px d=6.328 at=3 ratio=0.09887 cc=0 bounded=-/-
+COORD Float64 2000 octupole o4 L 1 angle 0.2 nst 3 k3 100 | y d=5.908 at=2 ratio=0.09231 cc=0 bounded=-/-
+COORD Float64 2000 octupole o4 L 1 angle 0.2 nst 3 k3 100 | py d=2.879 at=1 ratio=0.04498 cc=0 bounded=-/-
+COORD Float64 2000 octupole o4 L 1 angle 0.2 nst 3 k3 100 | z d=6.525 at=3 ratio=0.102 cc=0 bounded=-/-
+COORD Float64 2000 octupole o4 L 1 angle 0.2 nst 3 k3 100 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 octupole o4 L 1 angle 0.2 nst 3 k3 100 | maxratio=0.102 undeclaredB=none overbound=none declared=none
+┌ Warning: ElementSpec{:sbend} (L = 2.0, h = 0.2, b0 = 0.0, kick dipole K0 = 0.2, nst = 4, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 19, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 6 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 2.0
+│   h = 0.2
+│   b0 = 0.0
+│   K0 = 0.2
+│   nst = 4
+│   integrator_order = 4
+│   lost_pass = 19
+│   twin_pass = 0
+│   nst_needed = 6
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 2.0, h = 0.2, b0 = 0.0, kick dipole K0 = 0.2, nst = 4, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 14, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 5 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 2.0
+│   h = 0.2
+│   b0 = 0.0
+│   K0 = 0.2
+│   nst = 4
+│   integrator_order = 2
+│   lost_pass = 14
+│   twin_pass = 0
+│   nst_needed = 5
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 2.0, h = 0.2, b0 = 0.0, kick dipole K0 = 0.2, nst = 4, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 9, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 14 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 2.0
+│   h = 0.2
+│   b0 = 0.0
+│   K0 = 0.2
+│   nst = 4
+│   integrator_order = 4
+│   lost_pass = 9
+│   twin_pass = 0
+│   nst_needed = 14
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 2.0, h = 0.2, b0 = 0.0, kick dipole K0 = 0.2, nst = 4, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 8, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 10 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 2.0
+│   h = 0.2
+│   b0 = 0.0
+│   K0 = 0.2
+│   nst = 4
+│   integrator_order = 2
+│   lost_pass = 8
+│   twin_pass = 0
+│   nst_needed = 10
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 2.0, h = 0.2, b0 = 0.0, kick dipole K0 = 0.2, nst = 4, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 5, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 27 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 2.0
+│   h = 0.2
+│   b0 = 0.0
+│   K0 = 0.2
+│   nst = 4
+│   integrator_order = 4
+│   lost_pass = 5
+│   twin_pass = 0
+│   nst_needed = 27
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 2.0, h = 0.2, b0 = 0.0, kick dipole K0 = 0.2, nst = 4, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 6, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 16 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 2.0
+│   h = 0.2
+│   b0 = 0.0
+│   K0 = 0.2
+│   nst = 4
+│   integrator_order = 2
+│   lost_pass = 6
+│   twin_pass = 0
+│   nst_needed = 16
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 3.0, h = 0.09999999999999999, b0 = 0.0, kick dipole K0 = 0.09999999999999999, nst = 6, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 16, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 12 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 3.0
+│   h = 0.09999999999999999
+│   b0 = 0.0
+│   K0 = 0.09999999999999999
+│   nst = 6
+│   integrator_order = 4
+│   lost_pass = 16
+│   twin_pass = 0
+│   nst_needed = 12
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 3.0, h = 0.09999999999999999, b0 = 0.0, kick dipole K0 = 0.09999999999999999, nst = 6, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 14, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 10 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 3.0
+│   h = 0.09999999999999999
+│   b0 = 0.0
+│   K0 = 0.09999999999999999
+│   nst = 6
+│   integrator_order = 2
+│   lost_pass = 14
+│   twin_pass = 0
+│   nst_needed = 10
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 3.0, h = 0.09999999999999999, b0 = 0.0, kick dipole K0 = 0.09999999999999999, nst = 6, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 8, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 61 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 32 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 3.0
+│   h = 0.09999999999999999
+│   b0 = 0.0
+│   K0 = 0.09999999999999999
+│   nst = 6
+│   integrator_order = 4
+│   lost_pass = 8
+│   twin_pass = 61
+│   nst_needed = 32
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 3.0, h = 0.09999999999999999, b0 = 0.0, kick dipole K0 = 0.09999999999999999, nst = 6, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 8, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 61 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 21 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 3.0
+│   h = 0.09999999999999999
+│   b0 = 0.0
+│   K0 = 0.09999999999999999
+│   nst = 6
+│   integrator_order = 2
+│   lost_pass = 8
+│   twin_pass = 61
+│   nst_needed = 21
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 3.0, h = 0.09999999999999999, b0 = 0.0, kick dipole K0 = 0.09999999999999999, nst = 6, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 5, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 23 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 20 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 3.0
+│   h = 0.09999999999999999
+│   b0 = 0.0
+│   K0 = 0.09999999999999999
+│   nst = 6
+│   integrator_order = 4
+│   lost_pass = 5
+│   twin_pass = 23
+│   nst_needed = 20
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 3.0, h = 0.09999999999999999, b0 = 0.0, kick dipole K0 = 0.09999999999999999, nst = 6, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 6, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 23 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 14 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 3.0
+│   h = 0.09999999999999999
+│   b0 = 0.0
+│   K0 = 0.09999999999999999
+│   nst = 6
+│   integrator_order = 2
+│   lost_pass = 6
+│   twin_pass = 23
+│   nst_needed = 14
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+┌ Warning: ElementSpec{:sbend} (L = 2.0, h = 0.2, b0 = 0.0, kick dipole K0 = 0.2, nst = 4, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 7, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 15 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 2.0
+│   h = 0.2
+│   b0 = 0.0
+│   K0 = 0.2
+│   nst = 4
+│   integrator_order = 4
+│   lost_pass = 7
+│   twin_pass = 0
+│   nst_needed = 15
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a9f0daa34ce81f625/src/elements/lattice_magnets.jl:3029
+# 4.32 min
+# exit 0 end 2026-12-12T16:19:38-05:00; GPU after: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3166183, julia;3166186, julia;

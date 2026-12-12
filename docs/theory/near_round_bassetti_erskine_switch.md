@@ -788,11 +788,32 @@ conditioning factor rather than stored as decimal thresholds:
 | Float64 | $2.2061\times10^{-4}$ | $4.4121\times10^{-4}$ | $1.1030\times10^{-4}$ | $2.2061\times10^{-4}$ | $3.2209\times10^{-11}$ |
 | Float32 | $1.9967\times10^{-2}$ | $3.9934\times10^{-2}$ | $9.9845\times10^{-3}$ | $1.9975\times10^{-2}$ | $2.3881\times10^{-5}$ |
 
-The factors 64 and 8 are conservative rounded calibration values. At the
-resulting outer boundaries, the dense validation sweep measures effective
-conditioning factors $61.937$ for Float64 and $4.948$ for Float32. The
-corresponding series and elliptical response errors overlap within the expected
-order-one calibration uncertainty.
+The factors 64 and 8 are rounded calibration values. The effective
+conditioning factor is what the dense validation sweep
+(`validation/near_round_gaussian_transition.jl`, Section 10.1) measures at the
+resulting outer boundary: the elliptical side's largest covariance-response
+error there in natural scale, times $\eta_1/\varepsilon_T$, over the script's
+field grid. With the Faddeeva evaluators of 2026-12-12 (one Float64-accurate
+$w(z)$ on both backends since 2026-12-11, and a Float32 $w(z)$ in Float32
+arithmetic since 2026-12-12) it reads $40.53$ for Float64 and $2.945$ for
+Float32. The elliptical side's outer response errors are
+$2.04\times10^{-11}$ and $8.79\times10^{-6}$, and the series side's are
+$4.56\times10^{-11}$ and $3.39\times10^{-5}$. Before those evaluators the
+sweep read $61.937$ and $4.948$ (the remeasurements at the end of Section 10).
+The table's last column is the derivation's estimate
+$(3/8)\eta_1^3=C_{\mathrm{BE}}\varepsilon_T/\eta_1$, not a measurement.
+
+Both measured factors sit below their calibration, so the switch is on the
+conservative side. They no longer locate the balance the derivation describes,
+however. In Float32 the balance would put the edge at $0.78$ of its place, and
+halving the factor to 4 measured worse (Section 10's remeasurement of
+2026-12-11), so 8 places the switch where it measures best. In Float64 the
+measured factor is the truncation error of Johnson's continued fraction, which
+the Float64 $w(z)$ evaluates at $20\le|z|<160$, the zone the elliptical side
+reaches at this edge, and not the conditioning of the Faddeeva difference: with
+one more term of the fraction the sweep reads $3.84$ (review lead RV2-1 of the
+rounding simplification batch's third session, an open lead of its own; the
+calibration is not changed here).
 
 This calibration must use a dense field grid. An earlier sparse set of
 conventional radii measured factors $9.216$ and $1.291$, but a follow-up sweep

@@ -1,0 +1,85 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float64 2000 cpu steps64 2/3
+# tree: 687f14d4; start 2026-12-12T16:15:08-05:00; GPU before:
+# tree 687f14d4; Float64: 10 instances, N 2000, arms cpu, scans steps64, share 2/3, CUDA inactive, threads 4
+ok   steps 24: dk L 3 angle 0.3 k1 0.2 o4                                             3 turns   48.5 s declared: none
+COORD Float64 2000 steps 24: dk L 3 angle 0.3 k1 0.2 o4 | x d=16.15 at=3 ratio=0.2524 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 3 angle 0.3 k1 0.2 o4 | px d=48.92 at=3 ratio=0.7644 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 3 angle 0.3 k1 0.2 o4 | y d=11.12 at=2 ratio=0.1737 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 3 angle 0.3 k1 0.2 o4 | py d=10.18 at=3 ratio=0.1591 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 3 angle 0.3 k1 0.2 o4 | z d=21.63 at=3 ratio=0.338 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 3 angle 0.3 k1 0.2 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 24: dk L 3 angle 0.3 k1 0.2 o4 | maxratio=0.764 undeclaredB=none overbound=none declared=none
+ok   steps 32: dk L 3 angle 0.3 k1 0.2 o4                                             3 turns   24.0 s declared: none
+COORD Float64 2000 steps 32: dk L 3 angle 0.3 k1 0.2 o4 | x d=20.74 at=3 ratio=0.324 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 3 angle 0.3 k1 0.2 o4 | px d=49.96 at=3 ratio=0.7807 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 3 angle 0.3 k1 0.2 o4 | y d=15.72 at=3 ratio=0.2457 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 3 angle 0.3 k1 0.2 o4 | py d=10.79 at=3 ratio=0.1685 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 3 angle 0.3 k1 0.2 o4 | z d=48.43 at=3 ratio=0.7567 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 3 angle 0.3 k1 0.2 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 32: dk L 3 angle 0.3 k1 0.2 o4 | maxratio=0.781 undeclaredB=none overbound=none declared=none
+ok   steps 24: dk L 2 angle 0.2 k2 10 o4                                              3 turns   21.6 s declared: none
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k2 10 o4 | x d=32.12 at=1 ratio=0.5018 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k2 10 o4 | px d=41.71 at=2 ratio=0.6516 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k2 10 o4 | y d=14.99 at=3 ratio=0.2342 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k2 10 o4 | py d=8.888 at=3 ratio=0.1389 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k2 10 o4 | z d=43.74 at=3 ratio=0.6835 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k2 10 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 24: dk L 2 angle 0.2 k2 10 o4 | maxratio=0.684 undeclaredB=none overbound=none declared=none
+ok   steps 32: dk L 2 angle 0.2 k2 10 o4                                              3 turns  149.9 s declared: none
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k2 10 o4 | x d=42.48 at=1 ratio=0.6637 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k2 10 o4 | px d=90.39 at=2 ratio=0.9166 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k2 10 o4 | y d=15.08 at=3 ratio=0.2356 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k2 10 o4 | py d=12.82 at=3 ratio=0.2004 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k2 10 o4 | z d=58.18 at=3 ratio=0.8826 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k2 10 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 32: dk L 2 angle 0.2 k2 10 o4 | maxratio=0.917 undeclaredB=none overbound=none declared=none
+ok   steps 24: dk L 2 angle 0.4 k1 0.5 o4                                             3 turns   98.4 s declared: none
+COORD Float64 2000 steps 24: dk L 2 angle 0.4 k1 0.5 o4 | x d=29.68 at=2 ratio=0.4638 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.4 k1 0.5 o4 | px d=64.2 at=3 ratio=0.7029 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.4 k1 0.5 o4 | y d=15.55 at=3 ratio=0.207 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.4 k1 0.5 o4 | py d=9.486 at=3 ratio=0.1482 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.4 k1 0.5 o4 | z d=25.52 at=3 ratio=0.3845 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.4 k1 0.5 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 24: dk L 2 angle 0.4 k1 0.5 o4 | maxratio=0.703 undeclaredB=none overbound=none declared=none
+ok   steps 32: dk L 2 angle 0.4 k1 0.5 o4                                             3 turns  123.2 s declared: none
+COORD Float64 2000 steps 32: dk L 2 angle 0.4 k1 0.5 o4 | x d=33.78 at=2 ratio=0.5278 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.4 k1 0.5 o4 | px d=90.65 at=3 ratio=0.9925 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.4 k1 0.5 o4 | y d=18.88 at=3 ratio=0.2472 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.4 k1 0.5 o4 | py d=10.55 at=3 ratio=0.1649 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.4 k1 0.5 o4 | z d=56.96 at=3 ratio=0.8581 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.4 k1 0.5 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 32: dk L 2 angle 0.4 k1 0.5 o4 | maxratio=0.992 undeclaredB=none overbound=none declared=none
+ok   steps 24: dk L 2 angle 0.2 k1 0.5 o2                                             3 turns    9.2 s declared: none
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k1 0.5 o2 | x d=22.47 at=2 ratio=0.3511 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k1 0.5 o2 | px d=32.07 at=3 ratio=0.5011 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k1 0.5 o2 | y d=10.38 at=3 ratio=0.1622 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k1 0.5 o2 | py d=6.661 at=3 ratio=0.1041 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k1 0.5 o2 | z d=12.42 at=3 ratio=0.194 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: dk L 2 angle 0.2 k1 0.5 o2 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 24: dk L 2 angle 0.2 k1 0.5 o2 | maxratio=0.501 undeclaredB=none overbound=none declared=none
+ok   steps 32: dk L 2 angle 0.2 k1 0.5 o2                                             3 turns    6.6 s declared: none
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k1 0.5 o2 | x d=15.67 at=3 ratio=0.2449 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k1 0.5 o2 | px d=29.43 at=3 ratio=0.4599 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k1 0.5 o2 | y d=10.42 at=3 ratio=0.1628 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k1 0.5 o2 | py d=7.489 at=3 ratio=0.117 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k1 0.5 o2 | z d=46.73 at=3 ratio=0.7301 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: dk L 2 angle 0.2 k1 0.5 o2 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 32: dk L 2 angle 0.2 k1 0.5 o2 | maxratio=0.730 undeclaredB=none overbound=none declared=none
+ok   steps 24: exact L 3 angle 0.3 k1 0.2 o4                                          3 turns   29.7 s declared: none
+COORD Float64 2000 steps 24: exact L 3 angle 0.3 k1 0.2 o4 | x d=20.4 at=2 ratio=0.3187 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: exact L 3 angle 0.3 k1 0.2 o4 | px d=42.79 at=3 ratio=0.6686 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: exact L 3 angle 0.3 k1 0.2 o4 | y d=11.93 at=3 ratio=0.1864 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: exact L 3 angle 0.3 k1 0.2 o4 | py d=9.805 at=3 ratio=0.1532 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: exact L 3 angle 0.3 k1 0.2 o4 | z d=14.49 at=3 ratio=0.2264 cc=0 bounded=-/-
+COORD Float64 2000 steps 24: exact L 3 angle 0.3 k1 0.2 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 24: exact L 3 angle 0.3 k1 0.2 o4 | maxratio=0.669 undeclaredB=none overbound=none declared=none
+ok   steps 32: exact L 3 angle 0.3 k1 0.2 o4                                          3 turns   25.6 s declared: none
+COORD Float64 2000 steps 32: exact L 3 angle 0.3 k1 0.2 o4 | x d=13.65 at=2 ratio=0.2133 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: exact L 3 angle 0.3 k1 0.2 o4 | px d=28.92 at=3 ratio=0.4518 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: exact L 3 angle 0.3 k1 0.2 o4 | y d=16.33 at=3 ratio=0.2551 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: exact L 3 angle 0.3 k1 0.2 o4 | py d=14.15 at=3 ratio=0.221 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: exact L 3 angle 0.3 k1 0.2 o4 | z d=18.11 at=3 ratio=0.2829 cc=0 bounded=-/-
+COORD Float64 2000 steps 32: exact L 3 angle 0.3 k1 0.2 o4 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 steps 32: exact L 3 angle 0.3 k1 0.2 o4 | maxratio=0.452 undeclaredB=none overbound=none declared=none
+# 9.22 min
+# exit 0 end 2026-12-12T16:24:33-05:00; GPU after: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3171635, julia;

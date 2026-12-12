@@ -49,6 +49,44 @@ end
     fine = (ratio=2.0, coordinate=:x, turn=1, arm="CPU", envX=1.0, ulps=128.0)
     @test isempty(O._rounding_declaration_problems(da, fine; open_rows=nothing))
 end
+@testset "The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7)" begin
+    # Each instance read B (beyond C_A(P) max(envX, 1)) undeclared on F2's guards and is declared on the guards unit F7
+    # restored (the base's edges, each B not monotonic in the guard's quantity; F7/out/): the pitched frame at any pitch
+    # (a 3 m quadrupole B down to a pitch of 1e-7), the translation above 0.1 mm, the drift-kick body's content beyond
+    # the dipole and a normal gradient at either order, the curved body with kicks from 32 steps in Float64 and from 20 in
+    # Float32 (below F2's 24, a 1 m body of 22 steps read B), the near
+    # round strong beam below eta 0.2. Their readings are the instance set's rows "(RV2-9)", judged by the set's testset.
+    O = Octopus
+    causes_of(spec, T) = (d = O._declared_for(O._declared_class(only(O._rounding_compiled_ops(O._cross_backend_in_precision(spec, T)))), T);
+                          d === nothing ? String[] : [c.regime for c in O._declared_causes(d)])
+    dkb(; kw...) = SBendSpec(; bend_model=:drift_kick, integrator_order=4, kw...)
+    sig(eta) = (100.0e-6 * sqrt((1 + eta) / (1 - eta)), 100.0e-6)
+    near_round(eta) = GaussianStrongBeamSpec(; ns=1, thin=O._thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0), sigma=sig(eta)))
+    coupled = O.transverse_covariance(; beta=(1.0, 1.0), sigma=sig(0.1))
+    coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
+    both = (Float64, Float32)
+    cases = (("a 3 m quadrupole pitched 0.07 mrad in x and y", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=0.7e-4, y_pitch=0.7e-4), "a pitched frame", both),
+             ("a 3 m quadrupole pitched 1e-7 in x and y", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=1.0e-7, y_pitch=1.0e-7), "a pitched frame", both),
+             ("a 2 m sextupole pitched 0.05 mrad", SextupoleSpec(L=2.0, k2=6.0, nst=4, x_pitch=0.5e-4), "a pitched frame", both),
+             ("a 0.5 m octupole of k3 300 at 0.45 mm", OctupoleSpec(L=0.5, k3=300.0, nst=4, x_offset=0.45e-3, y_offset=0.45e-3),
+              "a transverse translation", both),
+             ("a skew body of k1s 0.025 under Forest-Ruth", dkb(L=1.0, angle=0.3, k1s=0.025, nst=3), "a drift-kick body whose kick", both),
+             ("a 2 m skew body of k1s 0.01 under Forest-Ruth", dkb(L=2.0, angle=0.5, k1s=0.01, nst=4), "a drift-kick body whose kick", both),
+             ("a 1 m body of 56 steps", dkb(L=1.0, angle=0.1, nst=56), "a curved body with kicks", (Float64,)),
+             ("a 3 m body of 40 steps", dkb(L=3.0, angle=0.3, k1=0.2, nst=40), "a curved body with kicks", (Float64,)),
+             ("a 1 m body of 22 steps", dkb(L=1.0, angle=0.1, nst=22), "a curved body with kicks", (Float32,)),
+             ("a near-round beam at eta 0.085", near_round(0.085), "a strong beam nearly round", (Float64,)),
+             ("an x-py coupled beam at eta 0.1", GaussianStrongBeamSpec(; ns=1, thin=O._thin_strong_beam_spec(; kbb=1.0e-8, covariance=coupled)),
+              "a strong beam nearly round", (Float64,)))
+    for (label, spec, regime, Ts) in cases, T in Ts
+        @testset let case = label, T = T, causes = causes_of(spec, T)
+            @test any(c -> startswith(c, regime), causes)
+        end
+    end
+    # the edges themselves: the base's, but the Float32 many-steps edge, 20 (the base's 32, F2's 24)
+    @test O._DECLARED_TRANSLATION == 1.0e-4 && O._DECLARED_NEAR_ROUND_ETA == 0.2
+    @test O._DECLARED_MANY_STEPS == (Float64=32, Float32=20) && O._DECLARED_DK_EXTRA_CONTENT == 0
+end
 
 @testset "The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
     rounding_suite_widening(Float64)

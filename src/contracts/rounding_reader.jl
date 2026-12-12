@@ -1426,12 +1426,12 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         # identity it is, unit U5; these rows were markers until the rounding simplification batch's third session, unit
         # F2, review lead RV-8; a zero-zeta crab dispersion, U5's suggestion, leaves x untouched in exact arithmetic, and
         # its frame's one-ulp residue there reads red in the untouched check, `F2/out/scan_*`): an offset, a z offset, a
-        # pitch below the pitched frame's declared range, on each side of 1 mrad and at its upper edge
-        # (`_DECLARED_PITCH_MIN`, `_DECLARED_PITCH_MAX`: the frame's pitch SINE, `_frame_pitch_sine`, read in T; beyond
-        # the upper edge the magnet reads B, `_rounding_declaration_beyond_rows`), a roll
+        # small pitch, on each side of 1 mrad and at the pitched frame's upper edge (`_DECLARED_PITCH_MAX`: the frame's
+        # pitch SINE, `_frame_pitch_sine`, read in T; beyond the upper edge the magnet reads B,
+        # `_rounding_declaration_beyond_rows`), a roll
         ("quadrupole x_offset 0.1 mm", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_offset=1.0e-4)),
         ("quadrupole z_offset 1 mm", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, z_offset=1.0e-3)),
-        ("quadrupole x_pitch below the pitched frame's lower edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_pitch=_DECLARED_PITCH_MIN / 2)),
+        ("quadrupole x_pitch 0.05 mrad", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_pitch=5.0e-5)),
         ("quadrupole x_pitch 1 mrad", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_pitch=1.0e-3)),
         ("quadrupole y_pitch at the 1 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=edge_in(1.0e-3))),
         ("quadrupole y_pitch beyond the 1 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=1.0e-3 * (1 + 1.0e-6))),
@@ -1491,6 +1491,20 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         # 0.25 m sextupole (6.25e-5 m at its ends), and the same magnet pitched by 1 mrad at 1 cm
         ("pitched sextupole inside the 0.0001 m offset edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=5.0e-4)),
         ("pitched sextupole at x_offset 1 cm", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=1.0e-3, x_offset=1.0e-2)),
+        # the second review pass's lead RV2-9: instances just outside the edges unit F2 had narrowed the guards to, each
+        # B there (`RV2/out/rv2_guard_edges_*`), inside the guards unit F7 restored: a long quadrupole pitched by 0.07 mrad
+        # in x and y and a long sextupole by 0.05 mrad (the pitched frame, any pitch), a strong octupole at 0.45 mm (the
+        # translation, above 0.1 mm), a skew body of k1s 0.025 (any content beyond the dipole and a normal gradient), a
+        # strong beam at eta 0.085 (below 0.2); a 2 m body of 18 steps just under the Float32 many-steps edge 20, A in
+        # both precisions (unit F7's scan, 0.79 in Float32)
+        ("quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9)", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=0.7e-4, y_pitch=0.7e-4)),
+        ("sextupole of 2 m pitched by 0.05 mrad (RV2-9)", SextupoleSpec(L=2.0, k2=6.0, nst=4, x_pitch=0.5e-4)),
+        ("octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9)", OctupoleSpec(L=0.5, k3=300.0, nst=4, x_offset=0.45e-3, y_offset=0.45e-3)),
+        ("drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9)",
+         SBendSpec(L=1.0, angle=0.3, k1s=0.025, nst=3, integrator_order=4, bend_model=:drift_kick)),
+        ("strong beam near round, eta 0.085 (RV2-9)", near_round(0.085)),
+        ("drift-kick body of 2 m, 0.4 rad, k1 0.5, 18 steps under Forest-Ruth (under the Float32 many-steps edge)",
+         SBendSpec(L=2.0, angle=0.4, k1=0.5, nst=18, integrator_order=4, bend_model=:drift_kick)),
         ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
     ]
     for r in rows
@@ -1534,9 +1548,10 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
     A("fingerprint sbend_misaligned", SBendSpec(L=1.0, angle=0.1, nst=2, x_offset=1.0e-4, tilt=0.01))
     A("sbend angle 0.1 nst 2, x_offset 1e-4 only", SBendSpec(L=1.0, angle=0.1, nst=2, x_offset=1.0e-4))
     A("sbend angle 0.1 nst 2, tilt 0.01 only", SBendSpec(L=1.0, angle=0.1, nst=2, tilt=0.01))
-    # bodies of many steps (the owner's answer 3), and on each side of the declaration's edges at order 4 (64 steps in
-    # Float64, 32 in Float32; unit F2 of the batch's third session, review lead RV-4)
-    for (order, nst) in ((2, 32), (2, 64), (4, 16), (4, 24), (4, 32), (4, 48), (4, 64))
+    # bodies of many steps (the owner's answer 3), and on each side of the declaration's edges at order 4 (32 steps in
+    # Float64, 20 in Float32; units F2 and F7 of the batch's third session, review leads RV-4 and RV2-9: nst 56 the step
+    # count RV2 read B at, 1.80 of C_A max(envX, 1), between F2's scan points 48 and 64)
+    for (order, nst) in ((2, 32), (2, 64), (4, 16), (4, 24), (4, 32), (4, 48), (4, 56), (4, 64))
         A("dk body h 0.1 K0 h nst $(nst) o$(order)", SBendSpec(L=1.0, angle=0.1, nst=nst, integrator_order=order, bend_model=:drift_kick))
     end
     # the pitched frame's and the translation's onsets (the owner's answer 3; on magnets: a misaligned marker is the identity)

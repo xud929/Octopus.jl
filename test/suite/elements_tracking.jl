@@ -5841,16 +5841,18 @@ end
     # 62990 / 170400 ulps of scale from exact); (R2-5) the pure dipoles, within 18 ulps CPU against CUDA on
     # c9d57f8's grid, kept the curved body's class. Since the rounding simplification batch (the census, unit U0)
     # the per-kind regimes are gone: G and X judge the dipole and a normal gradient at any turn per body step, and
-    # the one declaration left on this body is its skew content under Forest-Ruth (`_declared_class(::LatticeMagnet)`,
-    # guard `_dk_skew_content > _DECLARED_DK_SKEW_CONTENT` at order 4: narrowed to the B's measured onset by unit F2 of
-    # the batch's third session, review lead RV-4: a normal sextupole up to k2 50, a skew dipole and order 2 read A), read
-    # only on a magnet that survives its turns (`_lattice_survives`): no declared bound reads over a dying beam.
+    # the one declaration left on this body is its content beyond them (`_declared_class(::LatticeMagnet)`, guard
+    # `_dk_kick_extra_content > _DECLARED_DK_EXTRA_CONTENT`, at either integrator order: narrowed to skew content above
+    # 0.03 under Forest-Ruth by unit F2 of the batch's third session, review lead RV-4, and restored by its unit F7, lead
+    # RV2-9: a skew body of k1s 0.025 reads B, 1.17 / 1.28 of C_A max(envX, 1), Float64 / Float32, and from k1s 0.01 on
+    # a 2 m body, 1.33 in Float32; a normal sextupole's reading grows with k2), read only on a magnet that survives its
+    # turns (`_lattice_survives`): no declared bound reads over a dying beam.
     O = Octopus
-    regime = "a drift-kick body under Forest-Ruth whose kick carries a skew gradient or higher skew content above 0.03"
+    regime = "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)"
     declares(op) = (d = O._declared_class(op); d !== nothing && occursin(regime, d.regime))
     survives(op) = O._lattice_survives(op, 3) <= O._LATTICE_SURVIVAL_THRESHOLD
     dk(; kw...) = SBendSpec(; L=1.0, integrator_order=4, bend_model=:drift_kick, kw...)
-    @test O._DECLARED_DK_SKEW_CONTENT == 0.03
+    @test O._DECLARED_DK_EXTRA_CONTENT == 0
     # the dipole alone and a normal gradient, at small and large turns per body step: not this declaration
     for (label, spec) in (("unit DK's order-4 row, 0.0225 rad per body step", dk(angle=0.1, nst=3)),
                           ("an ESR-like bend, 0.0011 rad per body step", SBendSpec(L=5.6, angle=0.0131, nst=8, integrator_order=4,
@@ -5866,8 +5868,7 @@ end
             @test !declares(op)
         end
     end
-    # content beyond the dipole and a normal gradient: the declaration exactly where the magnet carries skew content above
-    # the edge under Forest-Ruth and survives its turns
+    # content beyond the dipole and a normal gradient: the declaration exactly where the magnet survives its turns
     declared_count = 0
     for (label, spec) in (("a skew gradient k1s 1", dk(angle=0.3, k1s=1.0, nst=3)),
                           ("a skew gradient k1s 10 (sensitive)", dk(angle=0.1, k1s=10.0, nst=3)),
@@ -5883,16 +5884,21 @@ end
         declares(op) && (declared_count += 1)
         @testset let case = label, survival = O._lattice_survives(op, 3)
             @test typeof(op).parameters[9] === route
-            @test declares(op) == (route === :drift_kick && survives(op) && O._dk_skew_content(op) > O._DECLARED_DK_SKEW_CONTENT)
+            @test declares(op) == (route === :drift_kick && survives(op))
             @test route !== false || O._dk_design_dies(op)
             @test !occursin("dies", label) || !survives(op)
         end
     end
-    @test declared_count >= 1
-    # the skew gradient's edge and the order: just under 0.03 and at order 2 the body is not declared
-    @test !declares(compile_runtime(dk(angle=0.3, k1s=0.03, nst=3)))
-    @test declares(compile_runtime(dk(angle=0.3, k1s=0.03 * (1 + 1.0e-6), nst=3)))
-    @test !declares(compile_runtime(SBendSpec(L=1.0, angle=0.3, k1s=1.0, nst=4, bend_model=:drift_kick)))
+    @test declared_count >= 4
+    # (RV2-9) the skew B below unit F2's 0.03 edge and the content it left out, each declared in both precisions: RV2's
+    # body of k1s 0.025, a 2 m body of k1s 0.01 (B in Float32), a normal sextupole under Forest-Ruth, a skew gradient
+    # at order 2
+    for spec in (dk(angle=0.3, k1s=0.025, nst=3),
+                 SBendSpec(L=2.0, angle=0.5, k1s=0.01, nst=4, integrator_order=4, bend_model=:drift_kick),
+                 SBendSpec(L=2.0, angle=0.4, k2=50.0, nst=4, integrator_order=4, bend_model=:drift_kick),
+                 SBendSpec(L=1.0, angle=0.3, k1s=1.0, nst=4, bend_model=:drift_kick)), T in (Float64, Float32)
+        @test declares(compile_runtime(O._cross_backend_in_precision(spec, T)))
+    end
     # an order-4 magnet in the window whose full-kick design does not exist compiles to the plain body, whose on-axis
     # particle dies as the design's does; one whose design exists takes the drift-kick body (plan step 9d unit O4)
     for (label, spec, dies) in (("0.8 rad in one step", dk(angle=0.8, nst=1), true),

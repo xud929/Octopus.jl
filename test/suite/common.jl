@@ -455,17 +455,17 @@ end
 const ROUNDING_DECLARATION_WITNESSES = Dict(
     "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces" =>
         (inside="sbend quarter turn with pole faces", outside="sbend just under the quarter-turn edge"),
-    "a drift-kick body under Forest-Ruth whose kick carries a skew gradient or higher skew content above 0.03" =>
+    "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)" =>
         (inside="drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step",
-         outside="drift-kick body under Forest-Ruth with a sextupole k2 5"),
-    "a curved body with kicks of 64 or more body steps, 24 or more in Float32 (a drift-kick or `:exact` body)" =>
+         outside="drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)"),
+    "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)" =>
         (inside="added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off",
          outside="drift-kick body"),
-    "a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)" =>
-        (inside="sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", outside="added: sextupole x_pitch 0.0001",
+    "a pitched frame (a misalignment's pitch up to 10 mrad)" =>
+        (inside="sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", outside="sext tilt",
          beyond=("quadrupole y_pitch beyond the 10 mrad edge", "sextupole of 1 m pitched beyond the 10 mrad edge")),
-    "a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)" =>
-        (inside="octupole at x and y offsets 1 cm (R1-8)", outside="added: sextupole x_offset 0.0005 (the R1-8 sextupole)"),
+    "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)" =>
+        (inside="octupole at x and y offsets 1 cm (R1-8)", outside="sextupole translated at the 0.0001 m edge"),
     "a misaligned curved element (any offset or roll of a curved frame)" =>
         (inside=(Float64="added: sbend angle 0.1 nst 2, tilt 0.01 only", Float32="added: sbend angle 0.1 nst 2, x_offset 1e-4 only"),
          outside="sbend fringe ref_tilt"),
@@ -479,8 +479,8 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
         (inside="radiation damping in maps", outside="radiation exciting in maps"),
     "a patch whose offset turned by its angles exceeds 1 mm" =>
         (inside="backlog: patch angles 0.05 with offsets (_patch_map radicand)", outside="patch beyond the angle edge"),
-    "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.08), Float64" =>
-        (inside="strong beam round at IP, alpha (F-118)", outside="added: strong beam near round, eta 0.1"),
+    "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" =>
+        (inside="strong beam round at IP, alpha (F-118)", outside="strong beam elliptic"),
 )
 
 # Every regime literal of a `DeclaredClass(...)` call under src/ (the parser: a declaration is reached by its literal).

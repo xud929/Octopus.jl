@@ -1,0 +1,263 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float64 2000 cpu pitch 1/2
+# tree: 687f14d4; start 2026-12-12T16:15:08-05:00; GPU before:
+# tree 687f14d4; Float64: 27 instances, N 2000, arms cpu, scans pitch, share 1/2, CUDA inactive, threads 4
+RED  pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y                               3 turns   36.5 s declared: none
+      RED pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 1 turn, 2000 particles]: CPU z 119.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 2 turns, 2000 particles]: CPU z 235.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 3 turns, 2000 particles]: CPU z 351.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.03, 1) = 65.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y | x d=8.858 at=3 ratio=0.1342 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y | px d=5.621 at=3 ratio=0.08783 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y | y d=9.804 at=3 ratio=0.1164 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y | py d=6.855 at=3 ratio=0.1071 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y | z d=350.5 at=3 ratio=5.333 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-7: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=5.333 undeclaredB=z overbound=none declared=none
+RED  pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y                               3 turns    4.4 s declared: none
+      RED pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 1 turn, 2000 particles]: CPU z 129.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 2 turns, 2000 particles]: CPU z 254.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 3 turns, 2000 particles]: CPU z 381.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.03, 1) = 65.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y | x d=8.843 at=3 ratio=0.134 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y | px d=5.549 at=3 ratio=0.0867 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y | y d=9.455 at=3 ratio=0.1122 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y | py d=5.767 at=3 ratio=0.09011 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y | z d=381.5 at=3 ratio=5.8 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 5.0e-6: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=5.800 undeclaredB=z overbound=none declared=none
+RED  pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y                               3 turns    4.0 s declared: none
+      RED pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 2 turns, 2000 particles]: CPU z 121.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 3 turns, 2000 particles]: CPU z 181.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.03, 1) = 65.9: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | x d=8.232 at=3 ratio=0.1247 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | px d=5.255 at=3 ratio=0.08211 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | y d=6.998 at=2 ratio=0.0862 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | py d=6.439 at=3 ratio=0.1006 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | z d=181 at=3 ratio=2.747 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 2.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=2.747 undeclaredB=z overbound=none declared=none
+RED  pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y                               3 turns    4.1 s declared: none
+      RED pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 1 turn, 2000 particles]: CPU z 156.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 2 turns, 2000 particles]: CPU z 309.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 3 turns, 2000 particles]: CPU z 461.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.03, 1) = 66.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | x d=11.75 at=3 ratio=0.1778 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | px d=7.068 at=3 ratio=0.1104 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | y d=6.054 at=3 ratio=0.09459 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | py d=7.805 at=3 ratio=0.1219 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | z d=461 at=3 ratio=6.969 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 5.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=6.969 undeclaredB=z overbound=none declared=none
+RED  pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y                               3 turns    4.3 s declared: none
+      RED pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 1 turn, 2000 particles]: CPU z 80.3 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 2 turns, 2000 particles]: CPU z 159.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 3 turns, 2000 particles]: CPU z 234.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.04, 1) = 66.5: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y | x d=6.985 at=3 ratio=0.1091 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y | px d=5.914 at=3 ratio=0.0924 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y | y d=8.62 at=3 ratio=0.1347 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y | py d=10.44 at=3 ratio=0.1632 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y | z d=234.5 at=3 ratio=3.523 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 9.9e-5: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=3.523 undeclaredB=z overbound=none declared=none
+RED  pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                2 turns   10.5 s declared: none
+      RED pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x [Float64, 1 turn, 2000 particles]: CPU z 200.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x [Float64, 2 turns, 2000 particles]: CPU z 399.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 2.07, 1) = 132.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=13.76 at=2 ratio=0.2149 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=8.864 at=2 ratio=0.1385 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=12.81 at=2 ratio=0.1412 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=7.266 at=2 ratio=0.1028 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=398.8 at=2 ratio=3.118 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-6: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=3.118 undeclaredB=z overbound=none declared=none
+RED  pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                2 turns    6.6 s declared: none
+      RED pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x [Float64, 1 turn, 2000 particles]: CPU z 140.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x [Float64, 2 turns, 2000 particles]: CPU z 279.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 2.07, 1) = 132.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=15.01 at=2 ratio=0.2345 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=8.224 at=2 ratio=0.1285 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=12.22 at=2 ratio=0.1347 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=8 at=2 ratio=0.1132 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=279.4 at=2 ratio=2.19 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=2.190 undeclaredB=z overbound=none declared=none
+RED  pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                2 turns    5.7 s declared: none
+      RED pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x [Float64, 1 turn, 2000 particles]: CPU z 188.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x [Float64, 2 turns, 2000 particles]: CPU z 380.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 2.07, 1) = 132.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=14.84 at=2 ratio=0.2319 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=9.466 at=2 ratio=0.1479 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=11.86 at=2 ratio=0.1308 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=8.905 at=1 ratio=0.113 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=380.2 at=2 ratio=2.934 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=2.934 undeclaredB=z overbound=none declared=none
+ok   pitch 7.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                2 turns    5.0 s declared: none
+COORD Float64 2000 pitch 7.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=7.94 at=2 ratio=0.1241 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=6.964 at=2 ratio=0.1088 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=11.85 at=2 ratio=0.1306 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=8.611 at=2 ratio=0.1219 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=87.45 at=2 ratio=0.6851 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 7.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=0.685 undeclaredB=none overbound=none declared=none
+RED  pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x                                        3 turns    9.1 s declared: none
+      RED pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x [Float64, 1 turn, 2000 particles]: CPU z 72.2 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x [Float64, 2 turns, 2000 particles]: CPU z 142.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x [Float64, 3 turns, 2000 particles]: CPU z 212.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x | x d=6.857 at=3 ratio=0.08441 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x | px d=5.076 at=3 ratio=0.07448 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x | y d=4.347 at=3 ratio=0.06793 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x | py d=1.935 at=3 ratio=0.03024 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x | z d=211.9 at=3 ratio=3.311 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-7: sextupole L 2 k2 6 nst 4, x | maxratio=3.311 undeclaredB=z overbound=none declared=none
+ok   pitch 5.0e-6: sextupole L 2 k2 6 nst 4, x                                        3 turns    0.3 s declared: none
+COORD Float64 2000 pitch 5.0e-6: sextupole L 2 k2 6 nst 4, x | x d=7.369 at=3 ratio=0.1151 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: sextupole L 2 k2 6 nst 4, x | px d=4.752 at=3 ratio=0.07425 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: sextupole L 2 k2 6 nst 4, x | y d=4.086 at=3 ratio=0.06384 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: sextupole L 2 k2 6 nst 4, x | py d=1.806 at=3 ratio=0.02822 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: sextupole L 2 k2 6 nst 4, x | z d=10.25 at=3 ratio=0.1602 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: sextupole L 2 k2 6 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 5.0e-6: sextupole L 2 k2 6 nst 4, x | maxratio=0.160 undeclaredB=none overbound=none declared=none
+ok   pitch 2.0e-5: sextupole L 2 k2 6 nst 4, x                                        3 turns    0.4 s declared: none
+COORD Float64 2000 pitch 2.0e-5: sextupole L 2 k2 6 nst 4, x | x d=7.542 at=3 ratio=0.1178 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: sextupole L 2 k2 6 nst 4, x | px d=7.576 at=3 ratio=0.1184 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: sextupole L 2 k2 6 nst 4, x | y d=5.727 at=3 ratio=0.08948 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: sextupole L 2 k2 6 nst 4, x | py d=2.203 at=3 ratio=0.03442 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: sextupole L 2 k2 6 nst 4, x | z d=63.64 at=3 ratio=0.9944 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: sextupole L 2 k2 6 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 2.0e-5: sextupole L 2 k2 6 nst 4, x | maxratio=0.994 undeclaredB=none overbound=none declared=none
+RED  pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x                                        3 turns    3.1 s declared: none
+      RED pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x [Float64, 2 turns, 2000 particles]: CPU z 116.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x [Float64, 3 turns, 2000 particles]: CPU z 173.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x | x d=9.49 at=3 ratio=0.1169 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x | px d=22.13 at=3 ratio=0.3245 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x | y d=4.44 at=3 ratio=0.06938 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x | py d=1.814 at=3 ratio=0.02835 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x | z d=173.1 at=3 ratio=2.705 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 5.0e-5: sextupole L 2 k2 6 nst 4, x | maxratio=2.705 undeclaredB=z overbound=none declared=none
+ok   pitch 9.9e-5: sextupole L 2 k2 6 nst 4, x                                        3 turns    0.3 s declared: none
+COORD Float64 2000 pitch 9.9e-5: sextupole L 2 k2 6 nst 4, x | x d=14 at=3 ratio=0.2187 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: sextupole L 2 k2 6 nst 4, x | px d=30.88 at=3 ratio=0.4825 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: sextupole L 2 k2 6 nst 4, x | y d=4.698 at=3 ratio=0.0734 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: sextupole L 2 k2 6 nst 4, x | py d=1.706 at=1 ratio=0.02666 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: sextupole L 2 k2 6 nst 4, x | z d=39.32 at=3 ratio=0.6144 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: sextupole L 2 k2 6 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 9.9e-5: sextupole L 2 k2 6 nst 4, x | maxratio=0.614 undeclaredB=none overbound=none declared=none
+RED  pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y                                       3 turns    4.3 s declared: none
+      RED pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y [Float64, 1 turn, 2000 particles]: CPU z 81.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y [Float64, 2 turns, 2000 particles]: CPU z 161.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y [Float64, 3 turns, 2000 particles]: CPU z 239.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y | x d=5.545 at=2 ratio=0.06598 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y | px d=4.066 at=3 ratio=0.04583 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y | y d=8.754 at=3 ratio=0.109 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y | py d=5.25 at=3 ratio=0.08203 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y | z d=239.4 at=3 ratio=3.74 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-6: sextupole L 3 k2 20 nst 6, y | maxratio=3.740 undeclaredB=z overbound=none declared=none
+ok   pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y                                       3 turns    0.6 s declared: none
+COORD Float64 2000 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | x d=5.086 at=2 ratio=0.07947 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | px d=3.742 at=3 ratio=0.05847 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | y d=7.986 at=3 ratio=0.1248 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | py d=4.986 at=3 ratio=0.07791 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | z d=30.4 at=3 ratio=0.475 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | maxratio=0.475 undeclaredB=none overbound=none declared=none
+RED  pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y                                       3 turns    3.9 s declared: none
+      RED pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y [Float64, 1 turn, 2000 particles]: CPU z 69.3 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y [Float64, 2 turns, 2000 particles]: CPU z 135.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y [Float64, 3 turns, 2000 particles]: CPU z 200.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y | x d=4.968 at=2 ratio=0.07211 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y | px d=4.269 at=3 ratio=0.04514 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y | y d=9.527 at=3 ratio=0.1184 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y | py d=10.39 at=3 ratio=0.1623 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y | z d=200.2 at=3 ratio=3.128 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 3.0e-5: sextupole L 3 k2 20 nst 6, y | maxratio=3.128 undeclaredB=z overbound=none declared=none
+RED  pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y                                       3 turns    4.5 s declared: none
+      RED pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y [Float64, 1 turn, 2000 particles]: CPU z 164.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y [Float64, 2 turns, 2000 particles]: CPU z 326.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y [Float64, 3 turns, 2000 particles]: CPU z 487.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y | x d=6.03 at=2 ratio=0.07866 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y | px d=4.361 at=3 ratio=0.04606 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y | y d=18.51 at=3 ratio=0.2294 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y | py d=23.11 at=3 ratio=0.361 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y | z d=487.3 at=3 ratio=7.613 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 7.0e-5: sextupole L 3 k2 20 nst 6, y | maxratio=7.613 undeclaredB=z overbound=none declared=none
+RED  pitch 1.0e-7: octupole L 1 k3 300 nst 4, x                                       3 turns    8.4 s declared: none
+      RED pitch 1.0e-7: octupole L 1 k3 300 nst 4, x [Float64, 2 turns, 2000 particles]: CPU z 73.1 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-7: octupole L 1 k3 300 nst 4, x [Float64, 3 turns, 2000 particles]: CPU z 108.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 1.0e-7: octupole L 1 k3 300 nst 4, x | x d=4.625 at=3 ratio=0.07226 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: octupole L 1 k3 300 nst 4, x | px d=5.918 at=3 ratio=0.09246 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: octupole L 1 k3 300 nst 4, x | y d=5.939 at=2 ratio=0.07422 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: octupole L 1 k3 300 nst 4, x | py d=3.224 at=3 ratio=0.05036 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: octupole L 1 k3 300 nst 4, x | z d=108.4 at=3 ratio=1.694 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-7: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-7: octupole L 1 k3 300 nst 4, x | maxratio=1.694 undeclaredB=z overbound=none declared=none
+ok   pitch 5.0e-6: octupole L 1 k3 300 nst 4, x                                       3 turns    0.3 s declared: none
+COORD Float64 2000 pitch 5.0e-6: octupole L 1 k3 300 nst 4, x | x d=5.91 at=3 ratio=0.09235 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: octupole L 1 k3 300 nst 4, x | px d=5.703 at=3 ratio=0.08911 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: octupole L 1 k3 300 nst 4, x | y d=4.856 at=2 ratio=0.07587 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: octupole L 1 k3 300 nst 4, x | py d=3.311 at=3 ratio=0.05173 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: octupole L 1 k3 300 nst 4, x | z d=8.852 at=3 ratio=0.1383 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-6: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 5.0e-6: octupole L 1 k3 300 nst 4, x | maxratio=0.138 undeclaredB=none overbound=none declared=none
+ok   pitch 2.0e-5: octupole L 1 k3 300 nst 4, x                                       3 turns    0.3 s declared: none
+COORD Float64 2000 pitch 2.0e-5: octupole L 1 k3 300 nst 4, x | x d=5.751 at=3 ratio=0.08986 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: octupole L 1 k3 300 nst 4, x | px d=11.09 at=3 ratio=0.1732 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: octupole L 1 k3 300 nst 4, x | y d=5.604 at=2 ratio=0.08756 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: octupole L 1 k3 300 nst 4, x | py d=3.358 at=3 ratio=0.05247 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: octupole L 1 k3 300 nst 4, x | z d=34.69 at=3 ratio=0.542 cc=0 bounded=-/-
+COORD Float64 2000 pitch 2.0e-5: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 2.0e-5: octupole L 1 k3 300 nst 4, x | maxratio=0.542 undeclaredB=none overbound=none declared=none
+RED  pitch 5.0e-5: octupole L 1 k3 300 nst 4, x                                       3 turns    3.0 s declared: none
+      RED pitch 5.0e-5: octupole L 1 k3 300 nst 4, x [Float64, 3 turns, 2000 particles]: CPU z 89.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 5.0e-5: octupole L 1 k3 300 nst 4, x | x d=5.976 at=3 ratio=0.09338 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: octupole L 1 k3 300 nst 4, x | px d=18.49 at=3 ratio=0.2889 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: octupole L 1 k3 300 nst 4, x | y d=5.399 at=2 ratio=0.08436 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: octupole L 1 k3 300 nst 4, x | py d=3.986 at=3 ratio=0.06228 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: octupole L 1 k3 300 nst 4, x | z d=89.14 at=3 ratio=1.393 cc=0 bounded=-/-
+COORD Float64 2000 pitch 5.0e-5: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 5.0e-5: octupole L 1 k3 300 nst 4, x | maxratio=1.393 undeclaredB=z overbound=none declared=none
+ok   pitch 9.9e-5: octupole L 1 k3 300 nst 4, x                                       3 turns    0.3 s declared: none
+COORD Float64 2000 pitch 9.9e-5: octupole L 1 k3 300 nst 4, x | x d=8.623 at=3 ratio=0.1347 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: octupole L 1 k3 300 nst 4, x | px d=31.08 at=3 ratio=0.4857 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: octupole L 1 k3 300 nst 4, x | y d=5.458 at=2 ratio=0.08528 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: octupole L 1 k3 300 nst 4, x | py d=3.554 at=3 ratio=0.05553 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: octupole L 1 k3 300 nst 4, x | z d=24.03 at=3 ratio=0.3754 cc=0 bounded=-/-
+COORD Float64 2000 pitch 9.9e-5: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 9.9e-5: octupole L 1 k3 300 nst 4, x | maxratio=0.486 undeclaredB=none overbound=none declared=none
+RED  pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y                                 3 turns    5.2 s declared: none
+      RED pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y [Float64, 2 turns, 2000 particles]: CPU z 108.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y [Float64, 3 turns, 2000 particles]: CPU z 159.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.378 at=3 ratio=0.0684 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=3.988 at=3 ratio=0.0589 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=8.091 at=3 ratio=0.1005 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=4.933 at=3 ratio=0.07708 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=159.3 at=3 ratio=2.488 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-6: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=2.488 undeclaredB=z overbound=none declared=none
+ok   pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y                                 3 turns    0.3 s declared: none
+COORD Float64 2000 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.85 at=3 ratio=0.07578 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=3.807 at=3 ratio=0.05949 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=6.176 at=3 ratio=0.09649 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=3.863 at=3 ratio=0.06036 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=21.95 at=3 ratio=0.3429 cc=0 bounded=-/-
+COORD Float64 2000 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.343 undeclaredB=none overbound=none declared=none
+RED  pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y                                 3 turns    3.1 s declared: none
+      RED pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y [Float64, 2 turns, 2000 particles]: CPU z 91.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y [Float64, 3 turns, 2000 particles]: CPU z 136.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.835 at=3 ratio=0.07554 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=4.31 at=3 ratio=0.06265 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=6.459 at=3 ratio=0.08021 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=4.665 at=3 ratio=0.0729 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=136.3 at=3 ratio=2.129 cc=0 bounded=-/-
+COORD Float64 2000 pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 3.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=2.129 undeclaredB=z overbound=none declared=none
+RED  pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y                                 3 turns    2.9 s declared: none
+      RED pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y [Float64, 3 turns, 2000 particles]: CPU z 69.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=5.629 at=3 ratio=0.08758 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=3.647 at=3 ratio=0.05188 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=8.351 at=2 ratio=0.1305 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=6.031 at=3 ratio=0.09423 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=69.7 at=3 ratio=1.089 cc=0 bounded=-/-
+COORD Float64 2000 pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 pitch 7.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=1.089 undeclaredB=z overbound=none declared=none
+# 2.42 min
+# exit 0 end 2026-12-12T16:17:44-05:00; GPU after: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3166183, julia;3166186, julia;

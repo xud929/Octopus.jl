@@ -2590,19 +2590,28 @@ end
 #   bend reads A up to 1.570 and B from 1.5705, but a stepped body with a kick (k1 0.1, nst 2, 6.24 rad per pass) reads
 #   B at 1.56 already, so the onset moves with the parameters (the guard's inside row at the edge reads A: the bound
 #   is 11,000 times its reading there);
-# - the drift-kick body's skew content under Forest-Ruth (`_dk_skew_content`, the largest `|ks[n]|` for n >= 2), above
-#   which it is declared: the skew gradient's design terms in y and py stay in the departure, the design being planar
-#   (plan step 9d's second review pass, lead R2-1); F2's scan read the B from k1s 0.1 at order 4 (1.07 to 1.58 of
-#   C_A max(envX, 1)) and A up to k1s 0.03 (at most 0.83), A at order 2 up to k1s 1 and A for a normal sextupole up to
-#   k2 50 and a skew dipole up to 0.01 (at most 0.21), which the guard declared before;
-# - the body-step count of a curved body with kicks, from 64 in Float64 (F2's scan: A up to nst 48, at most 0.89; B at
-#   64, 1.25 to 2.85) and from 24 in Float32 (A up to nst 16, at most 0.80; B from 24 at order 4, 1.51, and from 32 at
-#   order 2, 1.05): the distance from exact grows about linearly with the step count, steeper in Float32; until then
-#   32 in both, which held Float64 bodies reading A (nst 32, 42 to 63 ulps against 4096, RV-4) and left a Float32 body
-#   of 24 steps undeclared at 1.51 of C_A max(envX, 1).
+# - the drift-kick body's kick content beyond the dipole and a normal gradient (`_dk_kick_extra_content`: a skew
+#   gradient and any skew content, a sextupole and above), above zero at either integrator order: the kick's design
+#   terms in y and py stay in the departure, the design being planar (plan step 9d's second review pass, lead R2-1).
+#   Unit F2 of the batch's third session narrowed it to skew content above 0.03 under Forest-Ruth (lead RV-4); the
+#   second review pass read a skew body of k1s 0.025 B (lead RV2-9), and unit F7's scan (`F7/out/`, 2000 particles,
+#   both precisions, bodies of 1 to 3 m at 0.3 to 0.5 rad) reads the skew B under Forest-Ruth from k1s 0.01 (1.33 of
+#   C_A max(envX, 1) in Float32 on a 2 m body; up to 1.70 at 0.025), not monotonic in the length, and a normal
+#   sextupole under Forest-Ruth growing with k2 to 0.82 at k2 50 (52.4 ulps), so the edge is back at the base's: any
+#   such content. What the guard declares and reads A (order 2, at most 0.37: 24 ulps; a skew dipole 0.22, a skew
+#   sextupole 0.19, an octupole 0.15) sits 85 / 43 times under the bounds 2048 / 1024 (Float64 / Float32);
+# - the body-step count of a curved body with kicks, from 32 in Float64 and from 20 in Float32. Unit F2 moved the
+#   Float64 edge to 64 on one body (A up to nst 48) and the Float32 one from 32 to 24 (a 1 m body of 24 steps B at
+#   1.51, order 4; lead RV-4); the second review pass read that body B at 5 of 7 step counts between 48 and 64 (1.80
+#   at nst 56) and longer, stronger bodies B from nst 40 or 48 (lead RV2-9): not monotonic in the step count. Unit
+#   F7's scan below the edges (`F7/out/`, 2000 particles; drift-kick bodies of 1 to 3 m at 0.1 to 0.4 rad with k1 or
+#   k2, at orders 4 and 2, and an `:exact` 3 m body) reads A in Float64 below 32, at most 0.90 of C_A max(envX, 1)
+#   (nst 20 to 31), and in Float32 B below F2's 24, the 1 m body at nst 22 and 23 (1.27, 1.05), A at nst 12 to 20, at
+#   most 0.85 (nst 16): the Float32 edge is 20. The bounds 4096 / 8192 sit 27 / 49 times over the largest Float64
+#   reading inside (nst 56, 151 ulps).
 const _DECLARED_QUARTER_TURN = 1.56
-const _DECLARED_DK_SKEW_CONTENT = 0.03
-const _DECLARED_MANY_STEPS = (Float64=64, Float32=24)
+const _DECLARED_DK_EXTRA_CONTENT = 0.0
+const _DECLARED_MANY_STEPS = (Float64=32, Float32=20)
 
 """
     _max_body_step(op::LatticeMagnet) -> Real
@@ -2619,13 +2628,14 @@ function _max_body_step(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,O
     return ORDER == 2 ? hstep / 2 : max(abs(_FR_D1), abs(_FR_D2)) * hstep
 end
 
-# The drift-kick body's skew content: the largest `|ks[n]|` for n >= 2 (a skew gradient and above;
-# `_DECLARED_DK_SKEW_CONTENT`, the declared class's guard; plan step 9b fix unit FXR, the review's lead R2-1, narrowed to
-# the skew content by unit F2 of the rounding simplification batch's third session, lead RV-4). Zero for a dipole with
-# a normal gradient, a normal sextupole or a skew dipole.
-function _dk_skew_content(op::LatticeMagnet{M,T,N}) where {M,T,N}
+# The drift-kick body's kick content beyond the dipole and the normal quadrupole: the largest `|kn[n]|`
+# for n >= 3 and `|ks[n]|` for every n (`_DECLARED_DK_EXTRA_CONTENT`, the declared class's guard; plan step 9b
+# fix unit FXR, the review's lead R2-1; narrowed by unit F2 of the rounding simplification batch's third session and
+# restored by its unit F7, lead RV2-9). Zero for a dipole with a normal gradient.
+function _dk_kick_extra_content(op::LatticeMagnet{M,T,N}) where {M,T,N}
     c = zero(real(T))
-    for n in 2:N
+    for n in 1:N
+        n >= 3 && (c = max(c, abs(real(op.kn[n]))))
         c = max(c, abs(real(op.ks[n])))
     end
     return c
@@ -2737,24 +2747,30 @@ function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M
             "arm at most 8946 / 6347 ulps from exact, CPU against CUDA 7306 / 6768, Float64 / Float32; at the guard's " *
             "1.56 edge a plain bend reads A, 5.8 ulps, a stepped body with a kick B)"))
     end
-    if BEND === :drift_kick && ORDER == 4 && _dk_skew_content(op) > R(_DECLARED_DK_SKEW_CONTENT)
+    if BEND === :drift_kick && _dk_kick_extra_content(op) > R(_DECLARED_DK_EXTRA_CONTENT)
         out = _merge_declared(out, DeclaredClass(
-            "a drift-kick body under Forest-Ruth whose kick carries a skew gradient or higher skew content above 0.03",
+            "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)",
             (:x, :px, :y, :py), (nothing, nothing), (2048, 1024), 3, ("The drift-kick body with skew content reads beyond the exact bound",),
             "the departure carries the kick's design terms in every plane they act in, a skew gradient's in y and py " *
             "(on the rounding simplification batch's third session's tree: 263.8 / 231 ulps of py's scale from exact, " *
-            "Float64 / Float32, at k1s 1; the Float32 bound re-derived by the census's rule from 2048, which came from " *
-            "391 before unit U5 made the Forest-Ruth coefficients consistent in T: review lead RV-3)"))
+            "Float64 / Float32, at k1s 1 under Forest-Ruth; the Float32 bound re-derived by the census's rule from 2048, " *
+            "which came from 391 before unit U5 made the Forest-Ruth coefficients consistent in T: review lead RV-3). The " *
+            "guard is any such content at either order: the skew B reads from k1s 0.01 under Forest-Ruth and a normal " *
+            "sextupole's grows with k2 (0.82 of C_A max(envX, 1) at k2 50), so no narrower edge leaves it declared " *
+            "(unit F7, review lead RV2-9); what it declares at order 2 reads at most 24 ulps, 85 / 43 times under the bounds"))
     end
     if !iszero(op.h) && (N > 0 || NC > 0) && op.nst >= (R === Float32 ? _DECLARED_MANY_STEPS.Float32 : _DECLARED_MANY_STEPS.Float64)
         out = _merge_declared(out, DeclaredClass(
-            "a curved body with kicks of 64 or more body steps, 24 or more in Float32 (a drift-kick or `:exact` body)",
+            "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)",
             (:x, :px, :y, :z), (nothing, 4096), (4096, 8192), 3,
             ("A drift-kick or `:exact` body of many steps moves away from exact with its step count",),
             "each body step rounds the frame's map and its kick at the departed stations, and the distance from exact " *
             "grows about linearly with the step count, steeper in Float32 (on the rounding simplification batch's " *
             "third session's tree, order 4: 24, 50, 57, 63, 70, 160 ulps at nst 8, 16, 24, 32, 48, 64 in Float64; at nst " *
-            "64 693 / 1116 ulps from exact, CPU against CUDA 528 in Float32, where G fails)"))
+            "64 693 / 1116 ulps from exact, CPU against CUDA 528 in Float32, where G fails; the Float64 edge 32 restored by " *
+            "unit F7, review lead RV2-9: B from nst 40 on long bodies and at 5 of 7 step counts between 48 and 64 on a 1 m " *
+            "one, A up to 0.90 of C_A max(envX, 1) below 32; the bound 27 times the largest Float64 reading from 32 to 62, " *
+            "151 ulps at nst 56; the Float32 edge 20, F2's 24 leaving a 1 m body of 22 steps B at 1.27)"))
     end
     return out
 end

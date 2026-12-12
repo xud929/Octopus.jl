@@ -264,21 +264,25 @@ _is_identity3(Q::NTuple{9,T}) where {T} =
     Q == (one(T), zero(T), zero(T), zero(T), one(T), zero(T), zero(T), zero(T), one(T))
 
 # The guards of a misalignment frame's declared classes (`_declared_class` below; docs/design/rounding_simplification.md,
-# section 4.1), each compared in the frame's own precision, each edge where unit F2 of the rounding simplification
-# batch's third session measured the B's onset on the guard's own quantity (review lead RV-4; `F2/out/scan_*`, both
-# precisions, 400 and 2000 particles):
-# - the transverse offset above which the translation is declared, 0.5 mm: a sextupole, an octupole, a quadrupole with
-#   fringes and a multipole read A up to 0.5 mm (at most 0.53 of C_A max(envX, 1)), at 1 mm 0.98 to 1.0 (Float64, 2000
-#   particles) and B from 2 mm (up to 2.5); until then 0.1 mm, where the census had read A up to (9 to 10 ulps against
-#   a bound of 4096 just beyond it, RV-4);
-# - the pitch sine above which the pitched frame is declared, 0.1 mrad: A up to 0.1 mrad (at most 0.79), B from 0.2
-#   mrad on a 1 m sextupole and from 0.3 mrad on the rest (1.1 to 1.6); until then any pitch above zero (a 0.1 mrad
-#   pitch read 23 ulps against 8192, RV-4, and a Float32 frame's rounding residue of a pitch fell in it: small
-#   observation (3));
-# - the largest pitch sine the declaration covers, 10 mrad (`_frame_pitch_sine`; beyond it G and X judge the frame as
-#   any instance, and a magnet pitched beyond it reads B: the declarations' testsets read it by name).
-const _DECLARED_TRANSLATION = 5.0e-4
-const _DECLARED_PITCH_MIN = 1.0e-4
+# section 4.1), each compared in the frame's own precision (small observation (4) of the batch's second session):
+# - the transverse offset above which the translation is declared, 0.1 mm (the beam's own scale: the census, unit U0,
+#   read the frame's translation within X up to it). Unit F2 of the batch's third session moved it to 0.5 mm on a
+#   0.25 m sextupole, an octupole of 0.15 m, a quadrupole and a multipole reading A up to there (lead RV-4); the
+#   second review pass read a 0.5 m octupole of k3 300 offset 0.45 mm B in Float32 (1.02 of C_A max(envX, 1), lead
+#   RV2-9), and unit F7 put the edge back at 0.1 mm. F7's scan below it (`F7/out/`, 2000 particles, both precisions,
+#   0.02 to 0.1 mm on octupoles of 0.5 and 1 m at k3 300, sextupoles of 2 and 3 m at k2 20, a 2.5 m quadrupole of k1
+#   2.5 and a 2 m multipole) reads A, at most 0.24 of C_A max(envX, 1); above it the declaration's bound, 4096, is 53
+#   times the octupole's B at 0.45 mm (77.6 ulps), while the 2.5 m quadrupole of k1 2.5 offset 0.45 mm, A by X (0.83,
+#   its envX near 400), reads y 20870 / 5351 ulps, beyond the bound (a finding of unit F7, not a reason to widen it);
+# - the pitch: any pitch sine above zero, up to the largest the declaration covers, 10 mrad (`_frame_pitch_sine`;
+#   beyond it G and X judge the frame as any instance, and a magnet pitched beyond it reads B: the declarations'
+#   testsets read it by name). Unit F2 moved the lower edge to 0.1 mrad (lead RV-4); the pitched B is not monotonic in
+#   the pitch and grows with the magnet's length, so no lower edge leaves it declared: a 3 m quadrupole of k1 0.5 pitched
+#   in x and y reads z 5.3 / 7.1 / 5.8 / 6.0 / 8.3 times C_A max(envX, 1) at pitch 1e-7 / 1e-6 / 5e-6 / 3e-5 / 7e-5 in
+#   Float64 (unit F7's scan; lead RV2-9), so the edge is back at zero, where the declaration's bound, 8192, is 13 times
+#   the largest reading below 0.1 mrad (a 3 m sextupole of k2 20 at 5e-5, 621 ulps) and 5.6 times a 1 m sextupole's at
+#   10 mrad (1454 ulps).
+const _DECLARED_TRANSLATION = 1.0e-4
 const _DECLARED_PITCH_MAX = 1.0e-2
 
 """
@@ -307,22 +311,26 @@ function _declared_class(elem::MisalignedElement)
     out = _declared_class(elem.inner)
     R = typeof(float(real(first(elem.qin))))         # the frame's own precision: each edge compared as R holds it
     pitch = R(_frame_pitch_sine(elem))
-    if R(_DECLARED_PITCH_MIN) < pitch <= R(_DECLARED_PITCH_MAX)
+    if zero(R) < pitch <= R(_DECLARED_PITCH_MAX)
         out = _merge_declared(out, DeclaredClass(
-            "a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)", (:x, :px, :py, :z), (nothing, nothing), (8192, 8192), 3,
+            "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (nothing, nothing), (8192, 8192), 3,
             ("Moderate cancellations the rounding triage found",),
             "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5; on " *
             "the rounding simplification batch's third session's tree a 1 m sextupole pitched by 10 mrad 1454 / 1172 " *
-            "ulps of px's scale from exact, Float64 / Float32)"))
+            "ulps of px's scale from exact, Float64 / Float32; any pitch above zero, the B being there from 1e-7 on a 3 m " *
+            "quadrupole, 5.3 times C_A max(envX, 1), and not monotonic in the pitch: unit F7, review lead RV2-9; the bound " *
+            "13 times the largest reading below 0.1 mrad, 621 ulps)"))
     end
     offset = R(maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2])))
     if offset > R(_DECLARED_TRANSLATION)
         out = _merge_declared(out, DeclaredClass(
-            "a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)", (:x, :y),
+            "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", (:x, :y),
             (nothing, nothing), (4096, 4096), 3, ("Moderate cancellations the rounding triage found",),
             "`x - dx`, the element at the displaced scale, `x + dx`: the exit brings the coordinate back to the beam's " *
             "scale (rounding_policy.md item 5; on the rounding simplification batch's third session's tree an octupole " *
-            "at 1 cm offsets 639 / 761 ulps from exact, Float64 / Float32)"))
+            "at 1 cm offsets 639 / 761 ulps from exact, Float64 / Float32; the edge 0.1 mm restored by unit F7, review lead " *
+            "RV2-9: a 0.5 m octupole of k3 300 at 0.45 mm reads B in Float32, 1.02 of C_A max(envX, 1), 77.6 ulps, the " *
+            "bound 53 times that)"))
     end
     inner = elem.inner
     if inner isa LatticeMagnet && !iszero(inner.h)

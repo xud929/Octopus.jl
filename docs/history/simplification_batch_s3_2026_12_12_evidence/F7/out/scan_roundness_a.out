@@ -1,0 +1,272 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float64 2000 both roundness 1/2
+# tree: 687f14d4; start 2026-12-12T16:15:08-05:00; GPU before:
+# tree 687f14d4; Float64: 33 instances, N 2000, arms both, scans roundness, share 1/2, CUDA active, threads 4
+ok   eta 0.08: near round                                                             3 turns   71.7 s min eta 0.08 declared: none
+COORD Float64 2000 eta 0.08: near round | x d=1.743 at=3 ratio=0.02667 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round | px d=52.92 at=3 ratio=0.6553 cc=20.12 bounded=-/-
+COORD Float64 2000 eta 0.08: near round | y d=1.979 at=2 ratio=0.03092 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round | py d=69.29 at=3 ratio=0.8611 cc=57.81 bounded=-/-
+COORD Float64 2000 eta 0.08: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.08: near round | pz d=2.233 at=3 ratio=0.03489 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.08: near round | maxratio=0.861 undeclaredB=none overbound=none declared=none
+ok   eta 0.08: near round, x-py 0.3                                                   3 turns   26.2 s min eta 0.08 declared: none
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | x d=1.439 at=3 ratio=0.02202 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | px d=49.64 at=3 ratio=0.6148 cc=48.5 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | y d=1.852 at=2 ratio=0.02893 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | py d=65.41 at=3 ratio=0.8132 cc=59.5 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | pz d=2.881 at=3 ratio=0.04502 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.08: near round, x-py 0.3 | maxratio=0.813 undeclaredB=none overbound=none declared=none
+ok   eta 0.08: near round, chromatic drift                                            3 turns   24.2 s min eta 0.08 declared: none
+COORD Float64 2000 eta 0.08: near round, chromatic drift | x d=1.846 at=3 ratio=0.02825 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | px d=39.36 at=3 ratio=0.4874 cc=28.5 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | y d=1.623 at=2 ratio=0.02537 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | py d=77.9 at=3 ratio=0.9681 cc=39.75 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | z d=0.9764 at=1 ratio=0.01526 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | pz d=2.345 at=3 ratio=0.03664 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.08: near round, chromatic drift | maxratio=0.968 undeclaredB=none overbound=none declared=none
+ok   eta 0.09: near round                                                             3 turns   15.4 s min eta 0.09 declared: none
+COORD Float64 2000 eta 0.09: near round | x d=1.74 at=3 ratio=0.02664 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round | px d=45.39 at=3 ratio=0.5679 cc=21.75 bounded=-/-
+COORD Float64 2000 eta 0.09: near round | y d=1.435 at=3 ratio=0.02196 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round | py d=78.86 at=3 ratio=0.9857 cc=43.41 bounded=-/-
+COORD Float64 2000 eta 0.09: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.09: near round | pz d=2.203 at=3 ratio=0.03442 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.09: near round | maxratio=0.986 undeclaredB=none overbound=none declared=none
+ok   eta 0.09: near round, x-py 0.3                                                   3 turns   13.1 s min eta 0.09 declared: none
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | x d=1.918 at=2 ratio=0.02997 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | px d=50.27 at=3 ratio=0.6291 cc=29.5 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | y d=0.9792 at=1 ratio=0.0153 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | py d=72.9 at=3 ratio=0.9114 cc=72 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | pz d=3.305 at=3 ratio=0.05164 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.09: near round, x-py 0.3 | maxratio=0.911 undeclaredB=none overbound=none declared=none
+ok   eta 0.09: near round, chromatic drift                                            3 turns    1.8 s min eta 0.09 declared: none
+COORD Float64 2000 eta 0.09: near round, chromatic drift | x d=1.68 at=3 ratio=0.02625 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | px d=41.7 at=3 ratio=0.6516 cc=19 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | y d=1.695 at=3 ratio=0.02648 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | py d=62.02 at=3 ratio=0.969 cc=33.5 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | z d=0.9771 at=3 ratio=0.01527 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | pz d=2.365 at=3 ratio=0.03696 cc=0.25 bounded=-/-
+SUM Float64 2000 eta 0.09: near round, chromatic drift | maxratio=0.969 undeclaredB=none overbound=none declared=none
+ok   eta 0.1: near round                                                              3 turns    1.6 s min eta 0.1 declared: none
+COORD Float64 2000 eta 0.1: near round | x d=0.9917 at=3 ratio=0.01549 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.1: near round | px d=34.43 at=3 ratio=0.5379 cc=18 bounded=-/-
+COORD Float64 2000 eta 0.1: near round | y d=1.077 at=3 ratio=0.01682 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.1: near round | py d=62.21 at=3 ratio=0.972 cc=35.38 bounded=-/-
+COORD Float64 2000 eta 0.1: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.1: near round | pz d=2.079 at=3 ratio=0.03248 cc=0.01562 bounded=-/-
+SUM Float64 2000 eta 0.1: near round | maxratio=0.972 undeclaredB=none overbound=none declared=none
+RED  eta 0.1: near round, x-py 0.3                                                    3 turns   12.9 s min eta 0.1 declared: none
+      RED eta 0.1: near round, x-py 0.3 [Float64, 3 turns, 2000 particles]: CPU py 92.5 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.24, 1) = 79.5: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 eta 0.1: near round, x-py 0.3 | x d=1.655 at=3 ratio=0.02533 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, x-py 0.3 | px d=38.35 at=3 ratio=0.4849 cc=27 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, x-py 0.3 | y d=1.761 at=2 ratio=0.02751 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, x-py 0.3 | py d=92.53 at=3 ratio=1.164 cc=44.25 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, x-py 0.3 | pz d=3.113 at=3 ratio=0.04865 cc=0.25 bounded=-/-
+SUM Float64 2000 eta 0.1: near round, x-py 0.3 | maxratio=1.164 undeclaredB=py overbound=none declared=none
+ok   eta 0.1: near round, chromatic drift                                             3 turns   12.3 s min eta 0.1 declared: none
+COORD Float64 2000 eta 0.1: near round, chromatic drift | x d=1.75 at=2 ratio=0.02734 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, chromatic drift | px d=44.53 at=3 ratio=0.563 cc=20 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, chromatic drift | y d=1.754 at=2 ratio=0.0274 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, chromatic drift | py d=74.15 at=3 ratio=0.9321 cc=39.25 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, chromatic drift | z d=0.9911 at=3 ratio=0.01549 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.1: near round, chromatic drift | pz d=2.111 at=3 ratio=0.03299 cc=0.125 bounded=-/-
+SUM Float64 2000 eta 0.1: near round, chromatic drift | maxratio=0.932 undeclaredB=none overbound=none declared=none
+ok   eta 0.11: near round                                                             3 turns    1.4 s min eta 0.11 declared: none
+COORD Float64 2000 eta 0.11: near round | x d=1.67 at=2 ratio=0.0261 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.11: near round | px d=32.35 at=3 ratio=0.5055 cc=19.5 bounded=-/-
+COORD Float64 2000 eta 0.11: near round | y d=1.963 at=3 ratio=0.03067 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.11: near round | py d=57.77 at=3 ratio=0.9027 cc=36.25 bounded=-/-
+COORD Float64 2000 eta 0.11: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.11: near round | pz d=2.214 at=3 ratio=0.0346 cc=0.0625 bounded=-/-
+SUM Float64 2000 eta 0.11: near round | maxratio=0.903 undeclaredB=none overbound=none declared=none
+ok   eta 0.11: near round, x-py 0.3                                                   3 turns   12.9 s min eta 0.11 declared: none
+COORD Float64 2000 eta 0.11: near round, x-py 0.3 | x d=1.444 at=3 ratio=0.02228 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, x-py 0.3 | px d=33.58 at=3 ratio=0.4292 cc=34.5 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, x-py 0.3 | y d=1.49 at=3 ratio=0.02281 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, x-py 0.3 | py d=65.77 at=3 ratio=0.8318 cc=82.25 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, x-py 0.3 | pz d=3.502 at=3 ratio=0.05471 cc=0.25 bounded=-/-
+SUM Float64 2000 eta 0.11: near round, x-py 0.3 | maxratio=0.832 undeclaredB=none overbound=none declared=none
+ok   eta 0.11: near round, chromatic drift                                            3 turns    1.9 s min eta 0.11 declared: none
+COORD Float64 2000 eta 0.11: near round, chromatic drift | x d=1.662 at=3 ratio=0.02597 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, chromatic drift | px d=35.41 at=3 ratio=0.5533 cc=18.25 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, chromatic drift | y d=1.883 at=3 ratio=0.02943 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, chromatic drift | py d=63.42 at=3 ratio=0.9909 cc=45.56 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, chromatic drift | z d=0.9571 at=2 ratio=0.01496 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.11: near round, chromatic drift | pz d=2.251 at=3 ratio=0.03517 cc=0.007812 bounded=-/-
+SUM Float64 2000 eta 0.11: near round, chromatic drift | maxratio=0.991 undeclaredB=none overbound=none declared=none
+ok   eta 0.12: near round                                                             3 turns    1.9 s min eta 0.12 declared: none
+COORD Float64 2000 eta 0.12: near round | x d=1.391 at=3 ratio=0.02174 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.12: near round | px d=37.39 at=3 ratio=0.5842 cc=13 bounded=-/-
+COORD Float64 2000 eta 0.12: near round | y d=1.892 at=3 ratio=0.02957 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.12: near round | py d=62.34 at=3 ratio=0.9741 cc=31.75 bounded=-/-
+COORD Float64 2000 eta 0.12: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.12: near round | pz d=2.314 at=3 ratio=0.03615 cc=0.0625 bounded=-/-
+SUM Float64 2000 eta 0.12: near round | maxratio=0.974 undeclaredB=none overbound=none declared=none
+ok   eta 0.12: near round, x-py 0.3                                                   3 turns   14.0 s min eta 0.12 declared: none
+COORD Float64 2000 eta 0.12: near round, x-py 0.3 | x d=1.798 at=2 ratio=0.02809 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, x-py 0.3 | px d=31.37 at=3 ratio=0.4052 cc=38.5 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, x-py 0.3 | y d=1.887 at=3 ratio=0.02888 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, x-py 0.3 | py d=66.22 at=3 ratio=0.8423 cc=70.5 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, x-py 0.3 | pz d=3.335 at=3 ratio=0.05211 cc=1.5 bounded=-/-
+SUM Float64 2000 eta 0.12: near round, x-py 0.3 | maxratio=0.842 undeclaredB=none overbound=none declared=none
+RED  eta 0.12: near round, chromatic drift                                            3 turns   12.7 s min eta 0.12 declared: none
+      RED eta 0.12: near round, chromatic drift [Float64, 3 turns, 2000 particles]: CPU py 85.8 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.23, 1) = 78.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 eta 0.12: near round, chromatic drift | x d=1.403 at=3 ratio=0.02148 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, chromatic drift | px d=37.63 at=3 ratio=0.4858 cc=18.5 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, chromatic drift | y d=1.365 at=3 ratio=0.02089 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, chromatic drift | py d=85.8 at=3 ratio=1.091 cc=36.38 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, chromatic drift | z d=0.9599 at=2 ratio=0.015 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.12: near round, chromatic drift | pz d=2.347 at=3 ratio=0.03667 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.12: near round, chromatic drift | maxratio=1.091 undeclaredB=py overbound=none declared=none
+ok   eta 0.13: near round                                                             3 turns    1.7 s min eta 0.13 declared: none
+COORD Float64 2000 eta 0.13: near round | x d=1.637 at=3 ratio=0.02557 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.13: near round | px d=35.12 at=3 ratio=0.5487 cc=16.5 bounded=-/-
+COORD Float64 2000 eta 0.13: near round | y d=1.952 at=3 ratio=0.0305 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.13: near round | py d=57.04 at=3 ratio=0.8912 cc=41.62 bounded=-/-
+COORD Float64 2000 eta 0.13: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.13: near round | pz d=2.39 at=3 ratio=0.03735 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.13: near round | maxratio=0.891 undeclaredB=none overbound=none declared=none
+ok   eta 0.13: near round, x-py 0.3                                                   3 turns    1.6 s min eta 0.13 declared: none
+COORD Float64 2000 eta 0.13: near round, x-py 0.3 | x d=1.94 at=2 ratio=0.03031 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, x-py 0.3 | px d=31.29 at=3 ratio=0.489 cc=32 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, x-py 0.3 | y d=1.266 at=2 ratio=0.01978 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, x-py 0.3 | py d=61.58 at=3 ratio=0.9622 cc=35.91 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, x-py 0.3 | pz d=3.675 at=3 ratio=0.05742 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.13: near round, x-py 0.3 | maxratio=0.962 undeclaredB=none overbound=none declared=none
+RED  eta 0.13: near round, chromatic drift                                            3 turns   12.2 s min eta 0.13 declared: none
+      RED eta 0.13: near round, chromatic drift [Float64, 3 turns, 2000 particles]: CPU py 85.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.22, 1) = 78.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 eta 0.13: near round, chromatic drift | x d=1.694 at=2 ratio=0.02647 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, chromatic drift | px d=32.64 at=3 ratio=0.4259 cc=16.25 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, chromatic drift | y d=1.915 at=3 ratio=0.02931 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, chromatic drift | py d=85.16 at=3 ratio=1.089 cc=41.96 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, chromatic drift | z d=0.9616 at=1 ratio=0.01502 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.13: near round, chromatic drift | pz d=2.174 at=3 ratio=0.03397 cc=0.03125 bounded=-/-
+SUM Float64 2000 eta 0.13: near round, chromatic drift | maxratio=1.089 undeclaredB=py overbound=none declared=none
+ok   eta 0.14: near round                                                             3 turns   12.0 s min eta 0.14 declared: none
+COORD Float64 2000 eta 0.14: near round | x d=1.281 at=3 ratio=0.01963 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.14: near round | px d=33.85 at=3 ratio=0.4466 cc=14 bounded=-/-
+COORD Float64 2000 eta 0.14: near round | y d=1.552 at=3 ratio=0.02376 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.14: near round | py d=71.24 at=3 ratio=0.9165 cc=34.75 bounded=-/-
+COORD Float64 2000 eta 0.14: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.14: near round | pz d=2.328 at=3 ratio=0.03637 cc=0.125 bounded=-/-
+SUM Float64 2000 eta 0.14: near round | maxratio=0.916 undeclaredB=none overbound=none declared=none
+ok   eta 0.14: near round, x-py 0.3                                                   3 turns    1.6 s min eta 0.14 declared: none
+COORD Float64 2000 eta 0.14: near round, x-py 0.3 | x d=2.011 at=2 ratio=0.03143 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, x-py 0.3 | px d=44.88 at=3 ratio=0.7013 cc=34 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, x-py 0.3 | y d=1.525 at=3 ratio=0.02384 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, x-py 0.3 | py d=57.38 at=3 ratio=0.8966 cc=52.25 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, x-py 0.3 | pz d=3.224 at=3 ratio=0.05038 cc=1 bounded=-/-
+SUM Float64 2000 eta 0.14: near round, x-py 0.3 | maxratio=0.897 undeclaredB=none overbound=none declared=none
+ok   eta 0.14: near round, chromatic drift                                            3 turns    1.5 s min eta 0.14 declared: none
+COORD Float64 2000 eta 0.14: near round, chromatic drift | x d=1.846 at=2 ratio=0.02885 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, chromatic drift | px d=29.6 at=3 ratio=0.4625 cc=17 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, chromatic drift | y d=1.757 at=3 ratio=0.02745 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, chromatic drift | py d=61.65 at=3 ratio=0.9633 cc=33.84 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, chromatic drift | z d=0.9944 at=1 ratio=0.01554 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.14: near round, chromatic drift | pz d=2.143 at=3 ratio=0.03349 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.14: near round, chromatic drift | maxratio=0.963 undeclaredB=none overbound=none declared=none
+ok   eta 0.15: near round                                                             3 turns    1.4 s min eta 0.15 declared: none
+COORD Float64 2000 eta 0.15: near round | x d=1.891 at=2 ratio=0.02955 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.15: near round | px d=24.21 at=3 ratio=0.3783 cc=15 bounded=-/-
+COORD Float64 2000 eta 0.15: near round | y d=0.9749 at=2 ratio=0.01523 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.15: near round | py d=62.05 at=3 ratio=0.9696 cc=40.75 bounded=-/-
+COORD Float64 2000 eta 0.15: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.15: near round | pz d=2.36 at=3 ratio=0.03687 cc=6.104e-05 bounded=-/-
+SUM Float64 2000 eta 0.15: near round | maxratio=0.970 undeclaredB=none overbound=none declared=none
+ok   eta 0.15: near round, x-py 0.3                                                   3 turns    1.6 s min eta 0.15 declared: none
+COORD Float64 2000 eta 0.15: near round, x-py 0.3 | x d=1.833 at=3 ratio=0.02864 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, x-py 0.3 | px d=28.74 at=3 ratio=0.4491 cc=36 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, x-py 0.3 | y d=1.098 at=3 ratio=0.01716 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, x-py 0.3 | py d=58.79 at=3 ratio=0.9186 cc=48.5 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, x-py 0.3 | pz d=3.209 at=3 ratio=0.05014 cc=0.125 bounded=-/-
+SUM Float64 2000 eta 0.15: near round, x-py 0.3 | maxratio=0.919 undeclaredB=none overbound=none declared=none
+ok   eta 0.15: near round, chromatic drift                                            3 turns    1.7 s min eta 0.15 declared: none
+COORD Float64 2000 eta 0.15: near round, chromatic drift | x d=1.845 at=3 ratio=0.02883 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, chromatic drift | px d=28.24 at=3 ratio=0.4413 cc=13 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, chromatic drift | y d=1.739 at=3 ratio=0.02717 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, chromatic drift | py d=58.19 at=3 ratio=0.9093 cc=36.81 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, chromatic drift | z d=0.9843 at=3 ratio=0.01538 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.15: near round, chromatic drift | pz d=2.288 at=3 ratio=0.03576 cc=1 bounded=-/-
+SUM Float64 2000 eta 0.15: near round, chromatic drift | maxratio=0.909 undeclaredB=none overbound=none declared=none
+ok   eta 0.16: near round                                                             3 turns   10.8 s min eta 0.16 declared: none
+COORD Float64 2000 eta 0.16: near round | x d=1.899 at=2 ratio=0.02933 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.16: near round | px d=24.59 at=3 ratio=0.3842 cc=12.5 bounded=-/-
+COORD Float64 2000 eta 0.16: near round | y d=1.759 at=2 ratio=0.02712 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.16: near round | py d=77.37 at=2 ratio=0.9057 cc=41.5 bounded=-/-
+COORD Float64 2000 eta 0.16: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.16: near round | pz d=2.191 at=3 ratio=0.03423 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.16: near round | maxratio=0.906 undeclaredB=none overbound=none declared=none
+ok   eta 0.16: near round, x-py 0.3                                                   3 turns    9.9 s min eta 0.16 declared: none
+COORD Float64 2000 eta 0.16: near round, x-py 0.3 | x d=1.26 at=2 ratio=0.01943 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, x-py 0.3 | px d=28.55 at=3 ratio=0.446 cc=24 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, x-py 0.3 | y d=1.113 at=3 ratio=0.01739 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, x-py 0.3 | py d=79.21 at=2 ratio=0.9287 cc=59.75 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, x-py 0.3 | pz d=3.151 at=3 ratio=0.04923 cc=0.0001831 bounded=-/-
+SUM Float64 2000 eta 0.16: near round, x-py 0.3 | maxratio=0.929 undeclaredB=none overbound=none declared=none
+ok   eta 0.16: near round, chromatic drift                                            3 turns    1.6 s min eta 0.16 declared: none
+COORD Float64 2000 eta 0.16: near round, chromatic drift | x d=1.215 at=3 ratio=0.01898 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, chromatic drift | px d=25.18 at=3 ratio=0.3934 cc=14.5 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, chromatic drift | y d=1.737 at=2 ratio=0.02715 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, chromatic drift | py d=63.58 at=2 ratio=0.9935 cc=46.25 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, chromatic drift | z d=0.9826 at=2 ratio=0.01535 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.16: near round, chromatic drift | pz d=2.313 at=3 ratio=0.03614 cc=0.25 bounded=-/-
+SUM Float64 2000 eta 0.16: near round, chromatic drift | maxratio=0.993 undeclaredB=none overbound=none declared=none
+ok   eta 0.18: near round                                                             3 turns    1.6 s min eta 0.18 declared: none
+COORD Float64 2000 eta 0.18: near round | x d=1.685 at=2 ratio=0.02633 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.18: near round | px d=22.83 at=3 ratio=0.3567 cc=16 bounded=-/-
+COORD Float64 2000 eta 0.18: near round | y d=1.435 at=3 ratio=0.02242 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.18: near round | py d=63.53 at=2 ratio=0.9926 cc=35 bounded=-/-
+COORD Float64 2000 eta 0.18: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.18: near round | pz d=2.291 at=3 ratio=0.0358 cc=0.125 bounded=-/-
+SUM Float64 2000 eta 0.18: near round | maxratio=0.993 undeclaredB=none overbound=none declared=none
+ok   eta 0.18: near round, x-py 0.3                                                   3 turns   10.8 s min eta 0.18 declared: none
+COORD Float64 2000 eta 0.18: near round, x-py 0.3 | x d=1.536 at=2 ratio=0.02371 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, x-py 0.3 | px d=25.99 at=3 ratio=0.4061 cc=26 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, x-py 0.3 | y d=1.022 at=2 ratio=0.01593 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, x-py 0.3 | py d=81.1 at=2 ratio=0.9504 cc=51.5 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, x-py 0.3 | pz d=3.679 at=3 ratio=0.05748 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.18: near round, x-py 0.3 | maxratio=0.950 undeclaredB=none overbound=none declared=none
+ok   eta 0.18: near round, chromatic drift                                            3 turns    1.4 s min eta 0.18 declared: none
+COORD Float64 2000 eta 0.18: near round, chromatic drift | x d=1.798 at=2 ratio=0.0281 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, chromatic drift | px d=25.33 at=3 ratio=0.3958 cc=11 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, chromatic drift | y d=1.741 at=3 ratio=0.02721 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, chromatic drift | py d=62.59 at=2 ratio=0.978 cc=36.62 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, chromatic drift | z d=0.9627 at=1 ratio=0.01504 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.18: near round, chromatic drift | pz d=2.087 at=3 ratio=0.03261 cc=0.0001221 bounded=-/-
+SUM Float64 2000 eta 0.18: near round, chromatic drift | maxratio=0.978 undeclaredB=none overbound=none declared=none
+ok   eta 0.2: near round                                                              3 turns    1.5 s min eta 0.2 declared: none
+COORD Float64 2000 eta 0.2: near round | x d=1.928 at=3 ratio=0.03013 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.2: near round | px d=22.55 at=3 ratio=0.3524 cc=10 bounded=-/-
+COORD Float64 2000 eta 0.2: near round | y d=1.276 at=2 ratio=0.01994 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.2: near round | py d=63.84 at=2 ratio=0.9975 cc=59.25 bounded=-/-
+COORD Float64 2000 eta 0.2: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.2: near round | pz d=2.317 at=3 ratio=0.03621 cc=0.0625 bounded=-/-
+SUM Float64 2000 eta 0.2: near round | maxratio=0.997 undeclaredB=none overbound=none declared=none
+ok   eta 0.2: near round, x-py 0.3                                                    3 turns   10.1 s min eta 0.2 declared: none
+COORD Float64 2000 eta 0.2: near round, x-py 0.3 | x d=1.604 at=2 ratio=0.02475 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, x-py 0.3 | px d=21.22 at=3 ratio=0.3316 cc=22 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, x-py 0.3 | y d=1.522 at=3 ratio=0.02379 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, x-py 0.3 | py d=83.6 at=2 ratio=0.9792 cc=71 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, x-py 0.3 | pz d=3.399 at=3 ratio=0.05311 cc=0.25 bounded=-/-
+SUM Float64 2000 eta 0.2: near round, x-py 0.3 | maxratio=0.979 undeclaredB=none overbound=none declared=none
+ok   eta 0.2: near round, chromatic drift                                             3 turns    1.3 s min eta 0.2 declared: none
+COORD Float64 2000 eta 0.2: near round, chromatic drift | x d=1.692 at=2 ratio=0.02643 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, chromatic drift | px d=19.77 at=3 ratio=0.3089 cc=12.5 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, chromatic drift | y d=1.564 at=3 ratio=0.02444 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, chromatic drift | py d=62.52 at=2 ratio=0.9769 cc=44.25 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, chromatic drift | z d=0.9802 at=3 ratio=0.01532 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.2: near round, chromatic drift | pz d=2.305 at=3 ratio=0.03602 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.2: near round, chromatic drift | maxratio=0.977 undeclaredB=none overbound=none declared=none
+# 5.27 min
+# exit 0 end 2026-12-12T16:20:35-05:00; GPU after: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3166186, julia;

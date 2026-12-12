@@ -1,0 +1,170 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float32 2000 cpu solenoid,patch
+# tree: 687f14d4 + src/ working-tree edits; start 2026-12-12T16:20:51-05:00; GPU before: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3166186, julia;
+# tree 687f14d4 (src/ modified in the working tree); Float32: 19 instances, N 2000, arms cpu, scans solenoid,patch, share 1/1, CUDA inactive, threads 4
+ok   solenoid L 6 nst 1 step angle 2.0                                                3 turns   25.2 s declared: none
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.0 | x d=7.497 at=3 ratio=0.1171 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.0 | px d=7.586 at=3 ratio=0.1185 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.0 | y d=14.19 at=3 ratio=0.2218 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.0 | py d=9.676 at=3 ratio=0.1512 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.0 | z d=1.498 at=3 ratio=0.02341 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 6 nst 1 step angle 2.0 | maxratio=0.222 undeclaredB=none overbound=none declared=none
+ok   solenoid L 4 kn (0, 0.2) nst 2 step angle 2.0                                    3 turns    3.1 s declared: none
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.0 | x d=10.55 at=3 ratio=0.1648 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.0 | px d=47.74 at=3 ratio=0.7459 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.0 | y d=52.22 at=3 ratio=0.8159 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.0 | py d=11.95 at=2 ratio=0.1867 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.0 | z d=4.385 at=3 ratio=0.06852 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.0 | maxratio=0.816 undeclaredB=none overbound=none declared=none
+ok   solenoid L 6 nst 1 step angle 2.9                                                3 turns    0.2 s declared: none
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.9 | x d=20.56 at=3 ratio=0.3213 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.9 | px d=25.05 at=3 ratio=0.3914 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.9 | y d=6.831 at=3 ratio=0.1067 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.9 | py d=16.51 at=3 ratio=0.258 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.9 | z d=1.499 at=3 ratio=0.02343 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 2.9 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 6 nst 1 step angle 2.9 | maxratio=0.391 undeclaredB=none overbound=none declared=none
+RED  solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9                                    3 turns    2.9 s declared: none
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9 [Float32, 3 turns, 2000 particles]: CPU y 80.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.07, 1) = 68.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9 | x d=51.41 at=2 ratio=0.8032 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9 | px d=66.05 at=1 ratio=0.7708 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9 | y d=80.19 at=3 ratio=1.166 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9 | py d=43.79 at=2 ratio=0.6842 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9 | z d=4.252 at=3 ratio=0.06642 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 2.9 | maxratio=1.166 undeclaredB=y overbound=none declared=none
+ok   solenoid L 6 nst 1 step angle 3.0                                                3 turns    0.1 s declared: none
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.0 | x d=18.83 at=3 ratio=0.2943 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.0 | px d=20.32 at=3 ratio=0.3175 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.0 | y d=8.309 at=3 ratio=0.1298 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.0 | py d=21.96 at=3 ratio=0.3431 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.0 | z d=1.498 at=3 ratio=0.02341 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 6 nst 1 step angle 3.0 | maxratio=0.343 undeclaredB=none overbound=none declared=none
+RED  solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0                                    3 turns    2.7 s declared: none
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 [Float32, 3 turns, 2000 particles]: CPU x 71.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.724, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 [Float32, 3 turns, 2000 particles]: CPU py 71.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.853, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 | x d=71.05 at=3 ratio=1.11 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 | px d=128.6 at=1 ratio=0.8038 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 | y d=55.51 at=2 ratio=0.8674 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 | py d=71.11 at=3 ratio=1.111 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 | z d=4.661 at=3 ratio=0.07282 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.0 | maxratio=1.111 undeclaredB=x,py overbound=none declared=none
+ok   solenoid L 6 nst 1 step angle 3.03                                               3 turns    0.1 s declared: none
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.03 | x d=24.79 at=3 ratio=0.3874 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.03 | px d=28.59 at=3 ratio=0.4468 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.03 | y d=12.87 at=3 ratio=0.2011 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.03 | py d=32.86 at=2 ratio=0.5134 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.03 | z d=1.499 at=3 ratio=0.02343 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.03 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 6 nst 1 step angle 3.03 | maxratio=0.513 undeclaredB=none overbound=none declared=none
+RED  solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03                                   3 turns    2.8 s declared: none
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03 [Float32, 3 turns, 2000 particles]: CPU y 69.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.711, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03 | x d=31.47 at=3 ratio=0.4917 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03 | px d=139.1 at=1 ratio=0.6488 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03 | y d=69.66 at=3 ratio=1.088 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03 | py d=44.06 at=1 ratio=0.5813 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03 | z d=4.102 at=3 ratio=0.06409 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.03 | maxratio=1.088 undeclaredB=y overbound=none declared=none
+ok   solenoid L 6 nst 1 step angle 3.25                                               3 turns    0.1 s declared: none
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.25 | x d=9.996 at=2 ratio=0.1562 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.25 | px d=24.99 at=3 ratio=0.3905 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.25 | y d=23.67 at=3 ratio=0.3698 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.25 | py d=25.19 at=3 ratio=0.3936 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.25 | z d=1.492 at=3 ratio=0.02332 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.25 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 6 nst 1 step angle 3.25 | maxratio=0.394 undeclaredB=none overbound=none declared=none
+RED  solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25                                   3 turns    2.7 s declared: none
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25 [Float32, 3 turns, 2000 particles]: CPU x 71.5 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.661, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25 | x d=71.51 at=3 ratio=1.117 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25 | px d=56.74 at=3 ratio=0.7407 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25 | y d=42.72 at=3 ratio=0.6675 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25 | py d=163 at=1 ratio=0.9264 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25 | z d=4.179 at=3 ratio=0.06529 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.25 | maxratio=1.117 undeclaredB=x overbound=none declared=none
+ok   solenoid L 6 nst 1 step angle 3.3                                                3 turns    0.1 s declared: none
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.3 | x d=6.084 at=3 ratio=0.09506 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.3 | px d=26.83 at=3 ratio=0.4192 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.3 | y d=24.44 at=3 ratio=0.3819 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.3 | py d=29.71 at=3 ratio=0.4642 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.3 | z d=1.494 at=3 ratio=0.02334 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.3 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 6 nst 1 step angle 3.3 | maxratio=0.464 undeclaredB=none overbound=none declared=none
+RED  solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3                                    3 turns    2.4 s declared: none
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 [Float32, 3 turns, 2000 particles]: CPU px 79.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.03, 1) = 66.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 [Float32, 3 turns, 2000 particles]: CPU y 76.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.959, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 | x d=51.1 at=2 ratio=0.7984 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 | px d=79.17 at=3 ratio=1.196 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 | y d=76.22 at=3 ratio=1.191 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 | py d=122 at=1 ratio=0.6214 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 | z d=4.428 at=3 ratio=0.06918 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.3 | maxratio=1.196 undeclaredB=px,y overbound=none declared=none
+ok   solenoid L 6 nst 1 step angle 3.5                                                3 turns    0.9 s declared: none
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.5 | x d=12.36 at=3 ratio=0.1932 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.5 | px d=9.763 at=1 ratio=0.1526 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.5 | y d=12.81 at=2 ratio=0.1663 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.5 | py d=72.53 at=2 ratio=0.461 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.5 | z d=1.499 at=3 ratio=0.02343 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 6 nst 1 step angle 3.5 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 6 nst 1 step angle 3.5 | maxratio=0.461 undeclaredB=none overbound=none declared=none
+RED  solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5                                    3 turns    2.2 s declared: none
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 [Float32, 3 turns, 2000 particles]: CPU x 85.8 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.751, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 [Float32, 3 turns, 2000 particles]: CPU py 69.9 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.939, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 | x d=85.79 at=3 ratio=1.34 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 | px d=26.3 at=2 ratio=0.4109 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 | y d=27.56 at=2 ratio=0.4306 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 | py d=69.86 at=3 ratio=1.092 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 | z d=3.995 at=3 ratio=0.0624 cc=0 bounded=-/-
+COORD Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 solenoid L 4 kn (0, 0.2) nst 2 step angle 3.5 | maxratio=1.340 undeclaredB=x,py overbound=none declared=none
+ok   patch dz 0.5 angle_x 0.0019 (0.95 mm)                                            3 turns    5.0 s declared: none
+COORD Float32 2000 patch dz 0.5 angle_x 0.0019 (0.95 mm) | x d=1.153 at=2 ratio=0.01801 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.5 angle_x 0.0019 (0.95 mm) | px d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.5 angle_x 0.0019 (0.95 mm) | y d=19.52 at=1 ratio=0.305 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.5 angle_x 0.0019 (0.95 mm) | py d=2.143 at=2 ratio=0.03349 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.5 angle_x 0.0019 (0.95 mm) | z d=1.86 at=3 ratio=0.02906 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.5 angle_x 0.0019 (0.95 mm) | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 patch dz 0.5 angle_x 0.0019 (0.95 mm) | maxratio=0.305 undeclaredB=none overbound=none declared=none
+ok   patch dz 2 angle_y 4.9e-4 (0.98 mm)                                              3 turns    0.2 s declared: none
+COORD Float32 2000 patch dz 2 angle_y 4.9e-4 (0.98 mm) | x d=15.31 at=1 ratio=0.2392 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 2 angle_y 4.9e-4 (0.98 mm) | px d=3.079 at=3 ratio=0.04811 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 2 angle_y 4.9e-4 (0.98 mm) | y d=1.339 at=3 ratio=0.02091 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 2 angle_y 4.9e-4 (0.98 mm) | py d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 2 angle_y 4.9e-4 (0.98 mm) | z d=2.338 at=3 ratio=0.03653 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 2 angle_y 4.9e-4 (0.98 mm) | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 patch dz 2 angle_y 4.9e-4 (0.98 mm) | maxratio=0.239 undeclaredB=none overbound=none declared=none
+ok   patch dx 0.2 angle_s 0.0049 (0.98 mm)                                            3 turns    0.1 s declared: none
+COORD Float32 2000 patch dx 0.2 angle_s 0.0049 (0.98 mm) | x d=1.553 at=2 ratio=0.02427 cc=0 bounded=-/-
+COORD Float32 2000 patch dx 0.2 angle_s 0.0049 (0.98 mm) | px d=2.82 at=3 ratio=0.04406 cc=0 bounded=-/-
+COORD Float32 2000 patch dx 0.2 angle_s 0.0049 (0.98 mm) | y d=2.245 at=3 ratio=0.03507 cc=0 bounded=-/-
+COORD Float32 2000 patch dx 0.2 angle_s 0.0049 (0.98 mm) | py d=2.261 at=2 ratio=0.03532 cc=0 bounded=-/-
+COORD Float32 2000 patch dx 0.2 angle_s 0.0049 (0.98 mm) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 patch dx 0.2 angle_s 0.0049 (0.98 mm) | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 patch dx 0.2 angle_s 0.0049 (0.98 mm) | maxratio=0.044 undeclaredB=none overbound=none declared=none
+ok   patch dz 1 dx 0.01 angles 9e-4 (0.9 mm)                                          3 turns    0.2 s declared: none
+COORD Float32 2000 patch dz 1 dx 0.01 angles 9e-4 (0.9 mm) | x d=2.46 at=2 ratio=0.03844 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 1 dx 0.01 angles 9e-4 (0.9 mm) | px d=2.193 at=2 ratio=0.03427 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 1 dx 0.01 angles 9e-4 (0.9 mm) | y d=24.63 at=1 ratio=0.3848 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 1 dx 0.01 angles 9e-4 (0.9 mm) | py d=2.442 at=3 ratio=0.03816 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 1 dx 0.01 angles 9e-4 (0.9 mm) | z d=2.51 at=3 ratio=0.03922 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 1 dx 0.01 angles 9e-4 (0.9 mm) | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 patch dz 1 dx 0.01 angles 9e-4 (0.9 mm) | maxratio=0.385 undeclaredB=none overbound=none declared=none
+ok   patch dz 0.1 angle_x 0.0099 (0.99 mm)                                            3 turns    0.1 s declared: none
+COORD Float32 2000 patch dz 0.1 angle_x 0.0099 (0.99 mm) | x d=1.36 at=3 ratio=0.02125 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.1 angle_x 0.0099 (0.99 mm) | px d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.1 angle_x 0.0099 (0.99 mm) | y d=41.3 at=1 ratio=0.6453 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.1 angle_x 0.0099 (0.99 mm) | py d=3.313 at=3 ratio=0.05177 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.1 angle_x 0.0099 (0.99 mm) | z d=2.442 at=3 ratio=0.03815 cc=0 bounded=-/-
+COORD Float32 2000 patch dz 0.1 angle_x 0.0099 (0.99 mm) | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float32 2000 patch dz 0.1 angle_x 0.0099 (0.99 mm) | maxratio=0.645 undeclaredB=none overbound=none declared=none
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3170731, pidfile: /tmp/octopus_depots/sb3-F7/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  39118.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 41 seconds. 156 already precompiled.
+# 0.97 min
+# exit 0 end 2026-12-12T16:22:40-05:00; GPU after: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3170731, julia;3170732, julia;

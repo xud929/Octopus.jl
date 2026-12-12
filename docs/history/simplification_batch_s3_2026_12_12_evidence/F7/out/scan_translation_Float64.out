@@ -1,0 +1,389 @@
+# numactl --cpunodebind=1 --membind=1 jl-F7 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F7/probes/f7_read.jl Float64 2000 cpu translation
+# tree: 687f14d4; start 2026-12-12T16:15:08-05:00; GPU before:
+# tree 687f14d4; Float64: 48 instances, N 2000, arms cpu, scans translation, share 1/1, CUDA inactive, threads 4
+ok   offset 2.0e-5: octupole L 0.5 k3 300 nst 4, x and y                              3 turns   29.5 s declared: none
+COORD Float64 2000 offset 2.0e-5: octupole L 0.5 k3 300 nst 4, x and y | x d=6.466 at=2 ratio=0.101 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 0.5 k3 300 nst 4, x and y | px d=3.33 at=3 ratio=0.05203 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 0.5 k3 300 nst 4, x and y | y d=6.24 at=3 ratio=0.09749 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 0.5 k3 300 nst 4, x and y | py d=3.264 at=3 ratio=0.05099 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 0.5 k3 300 nst 4, x and y | z d=8.442 at=3 ratio=0.1319 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 0.5 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 2.0e-5: octupole L 0.5 k3 300 nst 4, x and y | maxratio=0.132 undeclaredB=none overbound=none declared=none
+ok   offset 5.0e-5: octupole L 0.5 k3 300 nst 4, x and y                              3 turns    0.4 s declared: none
+COORD Float64 2000 offset 5.0e-5: octupole L 0.5 k3 300 nst 4, x and y | x d=8.338 at=2 ratio=0.1303 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 0.5 k3 300 nst 4, x and y | px d=2.948 at=3 ratio=0.04606 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 0.5 k3 300 nst 4, x and y | y d=10.73 at=3 ratio=0.1677 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 0.5 k3 300 nst 4, x and y | py d=3.316 at=3 ratio=0.05182 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 0.5 k3 300 nst 4, x and y | z d=11.2 at=3 ratio=0.175 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 0.5 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 5.0e-5: octupole L 0.5 k3 300 nst 4, x and y | maxratio=0.175 undeclaredB=none overbound=none declared=none
+ok   offset 8.0e-5: octupole L 0.5 k3 300 nst 4, x and y                              3 turns    0.4 s declared: none
+COORD Float64 2000 offset 8.0e-5: octupole L 0.5 k3 300 nst 4, x and y | x d=9.486 at=2 ratio=0.1482 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 0.5 k3 300 nst 4, x and y | px d=3.205 at=3 ratio=0.05008 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 0.5 k3 300 nst 4, x and y | y d=11.16 at=3 ratio=0.1744 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 0.5 k3 300 nst 4, x and y | py d=3.361 at=3 ratio=0.05251 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 0.5 k3 300 nst 4, x and y | z d=11.88 at=3 ratio=0.1856 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 0.5 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 8.0e-5: octupole L 0.5 k3 300 nst 4, x and y | maxratio=0.186 undeclaredB=none overbound=none declared=none
+ok   offset 0.0001: octupole L 0.5 k3 300 nst 4, x and y                              3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.0001: octupole L 0.5 k3 300 nst 4, x and y | x d=9.741 at=2 ratio=0.1522 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 0.5 k3 300 nst 4, x and y | px d=3.071 at=3 ratio=0.04799 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 0.5 k3 300 nst 4, x and y | y d=12.13 at=3 ratio=0.1896 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 0.5 k3 300 nst 4, x and y | py d=3.439 at=3 ratio=0.05374 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 0.5 k3 300 nst 4, x and y | z d=11.14 at=3 ratio=0.174 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 0.5 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0001: octupole L 0.5 k3 300 nst 4, x and y | maxratio=0.190 undeclaredB=none overbound=none declared=none
+ok   offset 0.00015: octupole L 0.5 k3 300 nst 4, x and y                             3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.00015: octupole L 0.5 k3 300 nst 4, x and y | x d=15.35 at=2 ratio=0.2399 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 0.5 k3 300 nst 4, x and y | px d=3.273 at=3 ratio=0.05113 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 0.5 k3 300 nst 4, x and y | y d=16.21 at=3 ratio=0.2532 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 0.5 k3 300 nst 4, x and y | py d=3.046 at=3 ratio=0.0476 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 0.5 k3 300 nst 4, x and y | z d=6.829 at=3 ratio=0.1067 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 0.5 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00015: octupole L 0.5 k3 300 nst 4, x and y | maxratio=0.253 undeclaredB=none overbound=none declared=none
+ok   offset 0.0002: octupole L 0.5 k3 300 nst 4, x and y                              3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.0002: octupole L 0.5 k3 300 nst 4, x and y | x d=20.38 at=2 ratio=0.3184 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 0.5 k3 300 nst 4, x and y | px d=3.39 at=3 ratio=0.05297 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 0.5 k3 300 nst 4, x and y | y d=24.12 at=3 ratio=0.3769 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 0.5 k3 300 nst 4, x and y | py d=3.167 at=3 ratio=0.04948 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 0.5 k3 300 nst 4, x and y | z d=7.617 at=3 ratio=0.119 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 0.5 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0002: octupole L 0.5 k3 300 nst 4, x and y | maxratio=0.377 undeclaredB=none overbound=none declared=none
+ok   offset 0.0003: octupole L 0.5 k3 300 nst 4, x and y                              3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.0003: octupole L 0.5 k3 300 nst 4, x and y | x d=21.28 at=2 ratio=0.3326 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 0.5 k3 300 nst 4, x and y | px d=3.452 at=3 ratio=0.05394 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 0.5 k3 300 nst 4, x and y | y d=25.38 at=3 ratio=0.3965 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 0.5 k3 300 nst 4, x and y | py d=3.123 at=3 ratio=0.0488 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 0.5 k3 300 nst 4, x and y | z d=6.318 at=3 ratio=0.09872 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 0.5 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0003: octupole L 0.5 k3 300 nst 4, x and y | maxratio=0.397 undeclaredB=none overbound=none declared=none
+ok   offset 0.00045: octupole L 0.5 k3 300 nst 4, x and y                             3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.00045: octupole L 0.5 k3 300 nst 4, x and y | x d=41.16 at=2 ratio=0.6432 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 0.5 k3 300 nst 4, x and y | px d=3.296 at=3 ratio=0.0515 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 0.5 k3 300 nst 4, x and y | y d=54.49 at=3 ratio=0.8514 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 0.5 k3 300 nst 4, x and y | py d=3.287 at=3 ratio=0.05136 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 0.5 k3 300 nst 4, x and y | z d=6.514 at=3 ratio=0.1018 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 0.5 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00045: octupole L 0.5 k3 300 nst 4, x and y | maxratio=0.851 undeclaredB=none overbound=none declared=none
+ok   offset 2.0e-5: octupole L 1 k3 300 nst 4, x and y                                3 turns    0.4 s declared: none
+COORD Float64 2000 offset 2.0e-5: octupole L 1 k3 300 nst 4, x and y | x d=4.976 at=3 ratio=0.07775 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 1 k3 300 nst 4, x and y | px d=2.833 at=3 ratio=0.04427 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 1 k3 300 nst 4, x and y | y d=4.714 at=2 ratio=0.07365 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 1 k3 300 nst 4, x and y | py d=3.552 at=3 ratio=0.0555 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 1 k3 300 nst 4, x and y | z d=8.502 at=3 ratio=0.1329 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 2.0e-5: octupole L 1 k3 300 nst 4, x and y | maxratio=0.133 undeclaredB=none overbound=none declared=none
+ok   offset 5.0e-5: octupole L 1 k3 300 nst 4, x and y                                3 turns    0.4 s declared: none
+COORD Float64 2000 offset 5.0e-5: octupole L 1 k3 300 nst 4, x and y | x d=6.749 at=1 ratio=0.1054 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 1 k3 300 nst 4, x and y | px d=3.208 at=3 ratio=0.05012 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 1 k3 300 nst 4, x and y | y d=10.12 at=2 ratio=0.1581 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 1 k3 300 nst 4, x and y | py d=3.288 at=3 ratio=0.05138 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 1 k3 300 nst 4, x and y | z d=7.632 at=3 ratio=0.1193 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 5.0e-5: octupole L 1 k3 300 nst 4, x and y | maxratio=0.158 undeclaredB=none overbound=none declared=none
+ok   offset 8.0e-5: octupole L 1 k3 300 nst 4, x and y                                3 turns    0.4 s declared: none
+COORD Float64 2000 offset 8.0e-5: octupole L 1 k3 300 nst 4, x and y | x d=6.673 at=3 ratio=0.1043 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 1 k3 300 nst 4, x and y | px d=3.466 at=3 ratio=0.05416 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 1 k3 300 nst 4, x and y | y d=11.29 at=2 ratio=0.1764 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 1 k3 300 nst 4, x and y | py d=2.968 at=3 ratio=0.04638 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 1 k3 300 nst 4, x and y | z d=10.88 at=3 ratio=0.17 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 8.0e-5: octupole L 1 k3 300 nst 4, x and y | maxratio=0.176 undeclaredB=none overbound=none declared=none
+ok   offset 0.0001: octupole L 1 k3 300 nst 4, x and y                                3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.0001: octupole L 1 k3 300 nst 4, x and y | x d=6.582 at=1 ratio=0.1028 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 1 k3 300 nst 4, x and y | px d=3.497 at=3 ratio=0.05464 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 1 k3 300 nst 4, x and y | y d=8.904 at=2 ratio=0.1391 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 1 k3 300 nst 4, x and y | py d=3.371 at=3 ratio=0.05267 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 1 k3 300 nst 4, x and y | z d=9.817 at=3 ratio=0.1534 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0001: octupole L 1 k3 300 nst 4, x and y | maxratio=0.153 undeclaredB=none overbound=none declared=none
+ok   offset 0.00015: octupole L 1 k3 300 nst 4, x and y                               3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | x d=14.48 at=1 ratio=0.2263 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | px d=4.108 at=3 ratio=0.06419 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | y d=9.356 at=2 ratio=0.1462 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | py d=3.212 at=3 ratio=0.05019 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | z d=5.645 at=3 ratio=0.08821 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | maxratio=0.226 undeclaredB=none overbound=none declared=none
+ok   offset 0.0002: octupole L 1 k3 300 nst 4, x and y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.0002: octupole L 1 k3 300 nst 4, x and y | x d=12.57 at=1 ratio=0.1965 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 1 k3 300 nst 4, x and y | px d=3.49 at=3 ratio=0.05453 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 1 k3 300 nst 4, x and y | y d=19.01 at=2 ratio=0.2971 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 1 k3 300 nst 4, x and y | py d=3.726 at=3 ratio=0.05822 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 1 k3 300 nst 4, x and y | z d=6.02 at=3 ratio=0.09406 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0002: octupole L 1 k3 300 nst 4, x and y | maxratio=0.297 undeclaredB=none overbound=none declared=none
+ok   offset 0.0003: octupole L 1 k3 300 nst 4, x and y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.0003: octupole L 1 k3 300 nst 4, x and y | x d=13.91 at=3 ratio=0.2173 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 1 k3 300 nst 4, x and y | px d=2.934 at=3 ratio=0.04585 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 1 k3 300 nst 4, x and y | y d=23.46 at=2 ratio=0.3666 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 1 k3 300 nst 4, x and y | py d=3.092 at=3 ratio=0.04831 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 1 k3 300 nst 4, x and y | z d=6.354 at=3 ratio=0.09928 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0003: octupole L 1 k3 300 nst 4, x and y | maxratio=0.367 undeclaredB=none overbound=none declared=none
+ok   offset 0.00045: octupole L 1 k3 300 nst 4, x and y                               3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | x d=25.86 at=1 ratio=0.404 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | px d=3.421 at=3 ratio=0.05346 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | y d=35.46 at=2 ratio=0.5541 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | py d=3.391 at=3 ratio=0.05299 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | z d=6.35 at=3 ratio=0.09922 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | maxratio=0.554 undeclaredB=none overbound=none declared=none
+ok   offset 2.0e-5: sextupole L 2 k2 20 nst 4, x and y                                3 turns    6.2 s declared: none
+COORD Float64 2000 offset 2.0e-5: sextupole L 2 k2 20 nst 4, x and y | x d=5.36 at=3 ratio=0.08375 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 2 k2 20 nst 4, x and y | px d=2.687 at=3 ratio=0.04198 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 2 k2 20 nst 4, x and y | y d=5.123 at=3 ratio=0.08005 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 2 k2 20 nst 4, x and y | py d=1.939 at=3 ratio=0.0303 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 2 k2 20 nst 4, x and y | z d=6.069 at=3 ratio=0.09483 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 2 k2 20 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 2.0e-5: sextupole L 2 k2 20 nst 4, x and y | maxratio=0.095 undeclaredB=none overbound=none declared=none
+ok   offset 5.0e-5: sextupole L 2 k2 20 nst 4, x and y                                3 turns    0.4 s declared: none
+COORD Float64 2000 offset 5.0e-5: sextupole L 2 k2 20 nst 4, x and y | x d=6.25 at=3 ratio=0.09766 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 2 k2 20 nst 4, x and y | px d=2.939 at=3 ratio=0.04592 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 2 k2 20 nst 4, x and y | y d=5.788 at=1 ratio=0.09043 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 2 k2 20 nst 4, x and y | py d=2.113 at=3 ratio=0.03301 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 2 k2 20 nst 4, x and y | z d=6.149 at=3 ratio=0.09608 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 2 k2 20 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 5.0e-5: sextupole L 2 k2 20 nst 4, x and y | maxratio=0.098 undeclaredB=none overbound=none declared=none
+ok   offset 8.0e-5: sextupole L 2 k2 20 nst 4, x and y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 8.0e-5: sextupole L 2 k2 20 nst 4, x and y | x d=7.901 at=3 ratio=0.1234 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 2 k2 20 nst 4, x and y | px d=3.926 at=3 ratio=0.06135 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 2 k2 20 nst 4, x and y | y d=7.157 at=1 ratio=0.1118 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 2 k2 20 nst 4, x and y | py d=1.98 at=3 ratio=0.03094 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 2 k2 20 nst 4, x and y | z d=6.499 at=3 ratio=0.1016 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 2 k2 20 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 8.0e-5: sextupole L 2 k2 20 nst 4, x and y | maxratio=0.123 undeclaredB=none overbound=none declared=none
+ok   offset 0.0001: sextupole L 2 k2 20 nst 4, x and y                                3 turns    0.5 s declared: none
+COORD Float64 2000 offset 0.0001: sextupole L 2 k2 20 nst 4, x and y | x d=9.012 at=3 ratio=0.1408 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 2 k2 20 nst 4, x and y | px d=3.736 at=3 ratio=0.05837 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 2 k2 20 nst 4, x and y | y d=6.29 at=1 ratio=0.09828 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 2 k2 20 nst 4, x and y | py d=2.309 at=3 ratio=0.03607 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 2 k2 20 nst 4, x and y | z d=6.156 at=3 ratio=0.09619 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 2 k2 20 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0001: sextupole L 2 k2 20 nst 4, x and y | maxratio=0.141 undeclaredB=none overbound=none declared=none
+ok   offset 0.00015: sextupole L 2 k2 20 nst 4, x and y                               3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4, x and y | x d=12.05 at=3 ratio=0.1883 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4, x and y | px d=3.903 at=3 ratio=0.06098 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4, x and y | y d=10.09 at=3 ratio=0.1576 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4, x and y | py d=2.956 at=3 ratio=0.04619 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4, x and y | z d=6.318 at=3 ratio=0.09872 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4, x and y | maxratio=0.188 undeclaredB=none overbound=none declared=none
+ok   offset 0.0002: sextupole L 2 k2 20 nst 4, x and y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.0002: sextupole L 2 k2 20 nst 4, x and y | x d=11.87 at=3 ratio=0.1855 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 2 k2 20 nst 4, x and y | px d=5.781 at=3 ratio=0.09033 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 2 k2 20 nst 4, x and y | y d=12.64 at=1 ratio=0.1976 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 2 k2 20 nst 4, x and y | py d=3.97 at=3 ratio=0.06203 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 2 k2 20 nst 4, x and y | z d=6.19 at=3 ratio=0.09672 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 2 k2 20 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0002: sextupole L 2 k2 20 nst 4, x and y | maxratio=0.198 undeclaredB=none overbound=none declared=none
+ok   offset 0.0003: sextupole L 2 k2 20 nst 4, x and y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.0003: sextupole L 2 k2 20 nst 4, x and y | x d=15.25 at=3 ratio=0.2383 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 2 k2 20 nst 4, x and y | px d=5.62 at=3 ratio=0.08782 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 2 k2 20 nst 4, x and y | y d=12.81 at=1 ratio=0.2001 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 2 k2 20 nst 4, x and y | py d=3.903 at=3 ratio=0.06098 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 2 k2 20 nst 4, x and y | z d=6.576 at=3 ratio=0.1028 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 2 k2 20 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0003: sextupole L 2 k2 20 nst 4, x and y | maxratio=0.238 undeclaredB=none overbound=none declared=none
+ok   offset 0.00045: sextupole L 2 k2 20 nst 4, x and y                               3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4, x and y | x d=24.22 at=3 ratio=0.3784 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4, x and y | px d=13.19 at=3 ratio=0.2061 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4, x and y | y d=24.81 at=1 ratio=0.3876 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4, x and y | py d=4.736 at=3 ratio=0.07401 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4, x and y | z d=6.071 at=3 ratio=0.09486 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4, x and y | maxratio=0.388 undeclaredB=none overbound=none declared=none
+ok   offset 2.0e-5: sextupole L 3 k2 20 nst 6, x                                      3 turns    0.4 s declared: none
+COORD Float64 2000 offset 2.0e-5: sextupole L 3 k2 20 nst 6, x | x d=4.835 at=2 ratio=0.07554 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 3 k2 20 nst 6, x | px d=4.371 at=3 ratio=0.0683 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 3 k2 20 nst 6, x | y d=5.598 at=3 ratio=0.08746 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 3 k2 20 nst 6, x | py d=3.59 at=3 ratio=0.05609 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 3 k2 20 nst 6, x | z d=10.17 at=3 ratio=0.1589 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: sextupole L 3 k2 20 nst 6, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 2.0e-5: sextupole L 3 k2 20 nst 6, x | maxratio=0.159 undeclaredB=none overbound=none declared=none
+ok   offset 5.0e-5: sextupole L 3 k2 20 nst 6, x                                      3 turns    0.4 s declared: none
+COORD Float64 2000 offset 5.0e-5: sextupole L 3 k2 20 nst 6, x | x d=6.867 at=2 ratio=0.1073 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 3 k2 20 nst 6, x | px d=4.959 at=3 ratio=0.07748 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 3 k2 20 nst 6, x | y d=5.6 at=3 ratio=0.0875 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 3 k2 20 nst 6, x | py d=2.542 at=3 ratio=0.03972 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 3 k2 20 nst 6, x | z d=7.839 at=3 ratio=0.1225 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: sextupole L 3 k2 20 nst 6, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 5.0e-5: sextupole L 3 k2 20 nst 6, x | maxratio=0.122 undeclaredB=none overbound=none declared=none
+ok   offset 8.0e-5: sextupole L 3 k2 20 nst 6, x                                      3 turns    0.5 s declared: none
+COORD Float64 2000 offset 8.0e-5: sextupole L 3 k2 20 nst 6, x | x d=7.529 at=2 ratio=0.1176 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 3 k2 20 nst 6, x | px d=4.195 at=3 ratio=0.06554 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 3 k2 20 nst 6, x | y d=6.65 at=3 ratio=0.1039 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 3 k2 20 nst 6, x | py d=2.725 at=3 ratio=0.04258 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 3 k2 20 nst 6, x | z d=8.743 at=3 ratio=0.1366 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: sextupole L 3 k2 20 nst 6, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 8.0e-5: sextupole L 3 k2 20 nst 6, x | maxratio=0.137 undeclaredB=none overbound=none declared=none
+ok   offset 0.0001: sextupole L 3 k2 20 nst 6, x                                      3 turns    0.5 s declared: none
+COORD Float64 2000 offset 0.0001: sextupole L 3 k2 20 nst 6, x | x d=8.226 at=2 ratio=0.1285 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 3 k2 20 nst 6, x | px d=5.426 at=3 ratio=0.08479 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 3 k2 20 nst 6, x | y d=6.213 at=3 ratio=0.09707 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 3 k2 20 nst 6, x | py d=2.98 at=3 ratio=0.04656 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 3 k2 20 nst 6, x | z d=8.679 at=3 ratio=0.1356 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: sextupole L 3 k2 20 nst 6, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0001: sextupole L 3 k2 20 nst 6, x | maxratio=0.136 undeclaredB=none overbound=none declared=none
+ok   offset 0.00015: sextupole L 3 k2 20 nst 6, x                                     3 turns    0.5 s declared: none
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x | x d=10.72 at=2 ratio=0.1674 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x | px d=5.921 at=3 ratio=0.09252 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x | y d=6.766 at=3 ratio=0.1057 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x | py d=2.363 at=3 ratio=0.03692 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x | z d=8.526 at=3 ratio=0.1332 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x | maxratio=0.167 undeclaredB=none overbound=none declared=none
+ok   offset 0.0002: sextupole L 3 k2 20 nst 6, x                                      3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.0002: sextupole L 3 k2 20 nst 6, x | x d=14.13 at=2 ratio=0.2207 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 3 k2 20 nst 6, x | px d=3.994 at=2 ratio=0.06241 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 3 k2 20 nst 6, x | y d=6.298 at=3 ratio=0.09841 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 3 k2 20 nst 6, x | py d=2.812 at=3 ratio=0.04394 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 3 k2 20 nst 6, x | z d=6.703 at=3 ratio=0.1047 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: sextupole L 3 k2 20 nst 6, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0002: sextupole L 3 k2 20 nst 6, x | maxratio=0.221 undeclaredB=none overbound=none declared=none
+ok   offset 0.0003: sextupole L 3 k2 20 nst 6, x                                      3 turns    0.4 s declared: none
+COORD Float64 2000 offset 0.0003: sextupole L 3 k2 20 nst 6, x | x d=15.36 at=2 ratio=0.2401 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 3 k2 20 nst 6, x | px d=4.456 at=3 ratio=0.06963 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 3 k2 20 nst 6, x | y d=5.445 at=3 ratio=0.08508 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 3 k2 20 nst 6, x | py d=2.627 at=3 ratio=0.04104 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 3 k2 20 nst 6, x | z d=7.961 at=3 ratio=0.1244 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: sextupole L 3 k2 20 nst 6, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0003: sextupole L 3 k2 20 nst 6, x | maxratio=0.240 undeclaredB=none overbound=none declared=none
+ok   offset 0.00045: sextupole L 3 k2 20 nst 6, x                                     3 turns    0.5 s declared: none
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x | x d=17.13 at=3 ratio=0.2677 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x | px d=9.241 at=3 ratio=0.1444 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x | y d=6.081 at=3 ratio=0.09502 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x | py d=2.97 at=3 ratio=0.04641 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x | z d=8.199 at=3 ratio=0.1281 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x | maxratio=0.268 undeclaredB=none overbound=none declared=none
+ok   offset 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                         2 turns    6.7 s declared: none
+COORD Float64 2000 offset 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=10.73 at=2 ratio=0.1677 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=7.356 at=2 ratio=0.1149 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=6.084 at=2 ratio=0.09507 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=8.593 at=2 ratio=0.1343 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=6.033 at=2 ratio=0.09427 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.168 undeclaredB=none overbound=none declared=none
+ok   offset 5.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                         2 turns    0.8 s declared: none
+COORD Float64 2000 offset 5.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=6.818 at=2 ratio=0.1065 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=10.9 at=2 ratio=0.1703 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=10.24 at=2 ratio=0.1599 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=6.963 at=2 ratio=0.1088 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=10.04 at=2 ratio=0.1569 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 5.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.170 undeclaredB=none overbound=none declared=none
+ok   offset 8.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                         2 turns    0.7 s declared: none
+COORD Float64 2000 offset 8.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=7.827 at=2 ratio=0.1223 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=8.716 at=1 ratio=0.1362 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=9.952 at=2 ratio=0.1555 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=7.917 at=2 ratio=0.1237 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=15.07 at=2 ratio=0.2354 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 8.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.235 undeclaredB=none overbound=none declared=none
+ok   offset 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                         2 turns    0.7 s declared: none
+COORD Float64 2000 offset 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=4.681 at=2 ratio=0.07314 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=9.35 at=1 ratio=0.1461 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=5.734 at=2 ratio=0.08959 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=8.233 at=2 ratio=0.1286 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=8.841 at=2 ratio=0.1381 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.146 undeclaredB=none overbound=none declared=none
+ok   offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                        2 turns    0.7 s declared: none
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=8.925 at=2 ratio=0.1395 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=8.247 at=2 ratio=0.1289 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=9.118 at=2 ratio=0.1425 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=6.217 at=2 ratio=0.09714 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=17.2 at=2 ratio=0.2687 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.269 undeclaredB=none overbound=none declared=none
+ok   offset 0.0002: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                         2 turns    0.7 s declared: none
+COORD Float64 2000 offset 0.0002: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=8.448 at=2 ratio=0.132 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=10.41 at=2 ratio=0.1626 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=9.923 at=2 ratio=0.155 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=6.678 at=2 ratio=0.1043 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=11.74 at=2 ratio=0.1835 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0002: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.183 undeclaredB=none overbound=none declared=none
+ok   offset 0.0003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                         2 turns    6.9 s declared: none
+COORD Float64 2000 offset 0.0003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=18.01 at=2 ratio=0.2663 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=9.941 at=2 ratio=0.1553 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=30.15 at=2 ratio=0.2656 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=11.97 at=2 ratio=0.187 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=120.3 at=2 ratio=0.2595 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.266 undeclaredB=none overbound=none declared=none
+ok   offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                        2 turns    5.3 s declared: none
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=3729 at=2 ratio=0.825 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=2774 at=2 ratio=0.8223 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=2.087e+04 at=2 ratio=0.8255 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=1.599e+04 at=2 ratio=0.8255 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=1.816e+04 at=2 ratio=0.8254 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.825 undeclaredB=none overbound=none declared=none
+ok   offset 2.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y                                3 turns    2.3 s declared: none
+COORD Float64 2000 offset 2.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.63 at=3 ratio=0.07235 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=4.208 at=3 ratio=0.06574 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=4.688 at=2 ratio=0.07326 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=3.258 at=3 ratio=0.05091 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=5.891 at=2 ratio=0.09204 cc=0 bounded=-/-
+COORD Float64 2000 offset 2.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 2.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.092 undeclaredB=none overbound=none declared=none
+ok   offset 5.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 5.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.072 at=3 ratio=0.06362 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=3.731 at=3 ratio=0.05829 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=3.838 at=3 ratio=0.05996 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=4.837 at=3 ratio=0.07558 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=5.787 at=3 ratio=0.09042 cc=0 bounded=-/-
+COORD Float64 2000 offset 5.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 5.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.090 undeclaredB=none overbound=none declared=none
+ok   offset 8.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y                                3 turns    0.4 s declared: none
+COORD Float64 2000 offset 8.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.715 at=3 ratio=0.07367 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=5.617 at=3 ratio=0.08776 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=5.175 at=3 ratio=0.08085 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=2.975 at=1 ratio=0.04648 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=6.415 at=3 ratio=0.1002 cc=0 bounded=-/-
+COORD Float64 2000 offset 8.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 8.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.100 undeclaredB=none overbound=none declared=none
+ok   offset 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.355 at=3 ratio=0.06804 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=7.606 at=3 ratio=0.1188 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=5.1 at=3 ratio=0.07969 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=3.759 at=3 ratio=0.05873 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=6.608 at=3 ratio=0.1032 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.119 undeclaredB=none overbound=none declared=none
+ok   offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, y                               3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=3.379 at=2 ratio=0.05279 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=7.349 at=3 ratio=0.1148 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=5.135 at=2 ratio=0.08024 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=4.69 at=3 ratio=0.07327 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=6.185 at=3 ratio=0.09664 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.115 undeclaredB=none overbound=none declared=none
+ok   offset 0.0002: multipole L 2 k1 0.5 k2 4 nst 4, y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.0002: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.173 at=2 ratio=0.0652 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=12.66 at=3 ratio=0.1978 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=4.856 at=1 ratio=0.07587 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=4.855 at=3 ratio=0.07586 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=5.904 at=3 ratio=0.09225 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0002: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0002: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.198 undeclaredB=none overbound=none declared=none
+ok   offset 0.0003: multipole L 2 k1 0.5 k2 4 nst 4, y                                3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.0003: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=6.046 at=3 ratio=0.09447 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=10.22 at=3 ratio=0.1596 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=6.624 at=3 ratio=0.1035 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=3.47 at=3 ratio=0.05422 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=5.721 at=3 ratio=0.08939 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.0003: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.0003: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.160 undeclaredB=none overbound=none declared=none
+ok   offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, y                               3 turns    0.3 s declared: none
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=6.096 at=3 ratio=0.09524 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=8.551 at=3 ratio=0.1336 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=5.094 at=1 ratio=0.07959 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=4.787 at=3 ratio=0.07479 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=6.878 at=3 ratio=0.1075 cc=0 bounded=-/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 ratio=0 cc=0 bounded=-/-
+SUM Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.134 undeclaredB=none overbound=none declared=none
+# 1.48 min
+# exit 0 end 2026-12-12T16:16:48-05:00; GPU after: 3164725, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3166183, julia;3166186, julia;
