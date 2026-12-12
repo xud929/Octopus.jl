@@ -1,0 +1,44 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F2/probes/f2_read.jl Float32 2000 scan:solenoid solenoid kn
+# tree: 36679d0; start 2026-12-12T13:46:46-05:00; GPU before: 3017454, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3033714, julia;3036877, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 36679d0; Float32: 18 instances, N 2000, mode scan:solenoid, CUDA active, threads 4
+RED  solenoid kn nst 2 step angle 2.0                                                       3 turns   37.1 s declared: none
+      RED solenoid kn nst 2 step angle 2.0 [Float32, 3 turns, 2000 particles]: CPU y 67.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.639, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid kn nst 2 step angle 2.0 [Float32, 3 turns, 2000 particles]: CUDA y 65.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.639, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 solenoid kn nst 2 step angle 2.0 | x d=21.76 at=3 ratio=0.34 cc=21 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 2.0 | px d=77.97 at=3 ratio=0.861 cc=22 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 2.0 | y d=67.15 at=3 ratio=1.049 cc=17 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 2.0 | py d=13.26 at=3 ratio=0.2072 cc=14 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 2.0 | z d=4.295 at=3 ratio=0.06708 cc=0 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 2.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+RED  solenoid kn nst 2 step angle 3.0                                                       3 turns    2.5 s declared: none
+      RED solenoid kn nst 2 step angle 3.0 [Float32, 2 turns, 2000 particles]: CPU y 64.2 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.616, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid kn nst 2 step angle 3.0 [Float32, 2 turns, 2000 particles]: CUDA y 64.2 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.616, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid kn nst 2 step angle 3.0 [Float32, 3 turns, 2000 particles]: CPU x 76.5 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.224, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid kn nst 2 step angle 3.0 [Float32, 3 turns, 2000 particles]: CUDA x 75.8 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.224, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid kn nst 2 step angle 3.0 [Float32, 3 turns, 2000 particles]: CPU py 73.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.08, 1) = 69.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED solenoid kn nst 2 step angle 3.0 [Float32, 3 turns, 2000 particles]: CUDA py 72.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.08, 1) = 69.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 solenoid kn nst 2 step angle 3.0 | x d=76.53 at=3 ratio=1.196 cc=7.125 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 3.0 | px d=232.5 at=2 ratio=0.8764 cc=40 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 3.0 | y d=64.24 at=2 ratio=1.004 cc=15 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 3.0 | py d=73.14 at=3 ratio=1.06 cc=14 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 3.0 | z d=5.205 at=3 ratio=0.08127 cc=1 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 3.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+RED  solenoid kn nst 2 step angle 3.14                                                      3 turns    3.6 s declared: a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+      CAUSE [a solenoid turning within 0.1 rad of pi per body step (ks d/2)] coords (:px, :py) exact (1024, 1024) cpu-cuda (nothing, nothing)
+      RED solenoid kn nst 2 step angle 3.14 [Float32, 2 turns, 2000 particles]: CPU px 1430.0 ulps of its scale from the 256-bit result exceeds its declared class's 1024 ("Moderate cancellations the rounding triage found")
+      RED solenoid kn nst 2 step angle 3.14 [Float32, 2 turns, 2000 particles]: CUDA px 1390.0 ulps of its scale from the 256-bit result exceeds its declared class's 1024 ("Moderate cancellations the rounding triage found")
+      RED solenoid kn nst 2 step angle 3.14 [Float32, 3 turns, 2000 particles]: CPU px 1080.0 ulps of its scale from the 256-bit result exceeds its declared class's 1024 ("Moderate cancellations the rounding triage found")
+      RED solenoid kn nst 2 step angle 3.14 [Float32, 3 turns, 2000 particles]: CUDA px 1070.0 ulps of its scale from the 256-bit result exceeds its declared class's 1024 ("Moderate cancellations the rounding triage found")
+      RED solenoid kn nst 2 step angle 3.14 [Float32, 3 turns, 2000 particles]: CPU py 1030.0 ulps of its scale from the 256-bit result exceeds its declared class's 1024 ("Moderate cancellations the rounding triage found")
+      RED solenoid kn nst 2 step angle 3.14 [Float32, 3 turns, 2000 particles]: CUDA py 1030.0 ulps of its scale from the 256-bit result exceeds its declared class's 1024 ("Moderate cancellations the rounding triage found")
+COORD Float32 2000 solenoid kn nst 2 step angle 3.14 | x d=56.92 at=3 ratio=0.8361 cc=1 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 3.14 | px d=1426 at=2 ratio=14.28 cc=226 bounded=1024/nothing
+COORD Float32 2000 solenoid kn nst 2 step angle 3.14 | y d=67.71 at=3 ratio=0.9947 cc=2 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 3.14 | py d=1029 at=3 ratio=9.78 cc=77 bounded=1024/nothing
+COORD Float32 2000 solenoid kn nst 2 step angle 3.14 | z d=5.629 at=3 ratio=0.08789 cc=0 bounded=-
+COORD Float32 2000 solenoid kn nst 2 step angle 3.14 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# 3 red, 0.75 min
+# exit 0 end 2026-12-12T13:47:45-05:00; GPU after: 3033714, julia;3036877, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

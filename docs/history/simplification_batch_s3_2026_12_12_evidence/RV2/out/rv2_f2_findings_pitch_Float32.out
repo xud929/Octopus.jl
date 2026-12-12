@@ -1,0 +1,62 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F2/probes/f2_read.jl Float32 2000 scan:pitch sextupole L 0.25 x_pitch 0.003 sextupole L 0.25 x_pitch 0.01
+# tree: 36679d0; start 2026-12-12T13:47:45-05:00; GPU before: 3033714, julia;3036877, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 36679d0; Float32: 42 instances, N 2000, mode scan:pitch, CUDA active, threads 4
+ok   sextupole L 0.25 x_pitch 0.003                                                         3 turns   36.6 s declared: a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)
+      CAUSE [a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.003 | x d=106.7 at=3 ratio=1.403 cc=60 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.003 | px d=1066 at=3 ratio=16.59 cc=448 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.003 | y d=6.103 at=3 ratio=0.08715 cc=1 bounded=-
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.003 | py d=2.305 at=3 ratio=0.03576 cc=1 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.003 | z d=6.208 at=3 ratio=0.097 cc=1 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.003 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sextupole L 0.25 x_pitch 0.01                                                          3 turns    1.7 s declared: a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad); and a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+      CAUSE [a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01 | x d=420.5 at=3 ratio=5.532 cc=208 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01 | px d=3667 at=3 ratio=57.08 cc=1790 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01 | y d=5.001 at=3 ratio=0.0714 cc=0.5 bounded=4096/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01 | py d=2.182 at=3 ratio=0.03385 cc=2 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01 | z d=34 at=3 ratio=0.5312 cc=1 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sextupole L 0.25 x_pitch 0.01000001                                                    3 turns    1.7 s declared: a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad); and a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a pitched frame (a misalignment's pitch sine above 0.1 mrad, up to 10 mrad)] coords (:x, :px, :py, :z) exact (8192, 8192) cpu-cuda (nothing, nothing)
+      CAUSE [a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01000001 | x d=436.4 at=3 ratio=5.741 cc=224 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01000001 | px d=3666 at=3 ratio=57.07 cc=1792 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01000001 | y d=5.414 at=3 ratio=0.0773 cc=1 bounded=4096/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01000001 | py d=2.184 at=3 ratio=0.03389 cc=2 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01000001 | z d=34.76 at=3 ratio=0.5431 cc=1 bounded=8192/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.01000001 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+RED  sextupole L 0.25 x_pitch 0.012                                                         3 turns    1.7 s declared: a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+      RED sextupole L 0.25 x_pitch 0.012 [Float32, 1 turn, 2000 particles]: CPU px 1440.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.012 [Float32, 1 turn, 2000 particles]: CUDA px 1110.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.012 [Float32, 2 turns, 2000 particles]: CPU px 2660.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.012 [Float32, 2 turns, 2000 particles]: CUDA px 1990.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.012 [Float32, 3 turns, 2000 particles]: CPU px 3810.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.012 [Float32, 3 turns, 2000 particles]: CUDA px 2880.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.012 | x d=389.4 at=3 ratio=5.122 cc=192 bounded=4096/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.012 | px d=3814 at=3 ratio=59.37 cc=2220 bounded=-
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.012 | y d=5.906 at=3 ratio=0.08432 cc=2 bounded=4096/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.012 | py d=2.693 at=3 ratio=0.04178 cc=2 bounded=-
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.012 | z d=4.997 at=3 ratio=0.07808 cc=1 bounded=-
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.012 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+RED  sextupole L 0.25 x_pitch 0.015                                                         3 turns    1.8 s declared: a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)
+      CAUSE [a transverse translation above 0.5 mm (the element rounds at the displaced beam's scale)] coords (:x, :y) exact (4096, 4096) cpu-cuda (nothing, nothing)
+      RED sextupole L 0.25 x_pitch 0.015 [Float32, 1 turn, 2000 particles]: CPU px 1980.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.015 [Float32, 1 turn, 2000 particles]: CUDA px 1640.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.015 [Float32, 2 turns, 2000 particles]: CPU px 3600.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.015 [Float32, 2 turns, 2000 particles]: CUDA px 2640.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.015 [Float32, 3 turns, 2000 particles]: CPU px 4900.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED sextupole L 0.25 x_pitch 0.015 [Float32, 3 turns, 2000 particles]: CUDA px 3880.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.015 | x d=481.2 at=3 ratio=6.33 cc=288 bounded=4096/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.015 | px d=4901 at=3 ratio=76.28 cc=2163 bounded=-
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.015 | y d=5.374 at=3 ratio=0.07672 cc=1 bounded=4096/nothing
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.015 | py d=2.193 at=3 ratio=0.03402 cc=1 bounded=-
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.015 | z d=6.999 at=3 ratio=0.1094 cc=2 bounded=-
+COORD Float32 2000 sextupole L 0.25 x_pitch 0.015 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# 2 red, 0.75 min
+# exit 0 end 2026-12-12T13:48:47-05:00; GPU after: 3033714, julia;3036877, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

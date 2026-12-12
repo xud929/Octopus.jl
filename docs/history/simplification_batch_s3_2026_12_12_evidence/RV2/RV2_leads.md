@@ -27,8 +27,9 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-9 | Major | (F2, `2818aee` = `1782a0b` rebased) Five narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans did not use: a 3 m quadrupole pitched 0.7e-4 in x and y reads z 551 ulps against 66.3, a 2 m sextupole pitched 5e-5 173 against 64, a near-round beam at eta 0.085 90.5 against 80.2, a Float32 octupole offset 0.45 mm 77.6 against 76.0, a drift-kick body of skew content 0.025 py 79.1 / 86.1 against 67.6 (Float64 / Float32), and F2's own many-steps magnet (1 m, 0.1 rad, drift-kick, order 4) at 5 of 7 step counts between its scan points 48 and 64 (1.80 of the bound at nst 56; stronger bodies from nst 40 or 48): red on F2's tree, declared and green on the base; the B is not monotonic in the pitch or the step count; the solenoid and patch edges read green on the instances tried | F2 |
 | RV2-10 | Minor | (pre-existing; `main` `9c6fba8`) Every lattice-magnet declaration is gated on survival at 3 turns while a row's turns are the survival check's (F4 pins 14 rows below 3): an `:exact` sbend of nst 48 surviving 2 turns reads x 79.6 ulps against 64 at its 2 turns, undeclared and RED; with the gate alone bypassed the many-steps cause declares it, green. No set row red today | U0 / F4 |
 | RV2-11 | Note | (F4, test structure) One row off its pinned turns makes `_rounding_instances` throw, so every testset of its rounding file errors at its first read of the set and no row is judged (F4's own synthetic defect: 6 of 6 Float32 blocks errored, 0 of 274 rows read); loud, but a second red in the file stays hidden until the pin is fixed | F4 |
+| RV2-12 | Minor | (F1's G with F2's declarations, F2's finding (3)) G's envT moves inputs one ulp; where a coordinate is quantized by a large intermediate (a pitched sextupole's px at ulp(0.01) = 512 ulps of its scale) envT reads 0 or a quantum by chance: Float64 N 400 envT 0 / 0 / 512, G RED (757 / 1254 ulps against 32); N 2000 and Float32 envT 512 and up, green; the CPU-CUDA difference 1.5 to 3.5 quanta in every reading | F1 / F2 |
 
-Counts: 0 Critical, 2 Major, 3 Minor, 6 Note (RV2-7 to RV2-11 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
+Counts: 0 Critical, 2 Major, 4 Minor, 6 Note (RV2-7 to RV2-12 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
@@ -536,6 +537,65 @@ design's set; the misaligned identity on every route the brief names.
   rule from the suite's own reading); a bound below the reading is the judge's red. Sound; no coverage tripwire states
   "every cause has a declared instance", which this probe is.
 
+### F2 landed (`1782a0b`, `a0fca9f`, `3997243`, report `f2d2539`): its findings (1) to (3) checked independently
+
+Read on `main` with F2 integrated (this branch rebased onto `f2d2539`); F2's own probe for the reproduction
+(`F2/probes/f2_read.jl <T> 2000 scan:<name>`, cut to each finding's instances by `probes/rv2_f2_findings.sh`;
+`out/rv2_f2_findings_{quarter,solenoid,pitch}_{Float64,Float32}.out`), RV2's probes for the rest. F2's rebased commit
+equals the one RV2-9 read (`git range-diff`), so RV2-9 to RV2-11 stand on `main`.
+
+- **(1) The quarter turn's bound exceeded inside its guard: confirmed, and a band, not a point or a pole.** Reproduced
+  at N = 2000: the stepped body (L 1, h = b0 = 4a, k1 0.1, nst 2, order 2) at a = 1.5705 rad per body step reads px
+  2.69e5 / 3.58e5 ulps at t3 (Float64 / Float32) against 65536 / 32768, CPU against CUDA 1.81e5 / 1.85e5 against
+  32768. Across the step angle (`probes/rv2_quarter_pole.jl`, `out/rv2_quarter_pole.out`; Float64, CPU arm, N 400, one
+  turn): 94 ulps at 1.56, 1844 at 1.570, then 9.2e4 to 1.7e5 (1.4 to 2.6 times 65536) at every angle tried from 1.5704
+  to 1.572 (pi/2 itself 1.09e5), back to 6.5e4 (0.99) at 1.58. (pi/2 - a) times the reading is not constant: a band
+  about +-1.2e-3 rad wide where the kernel leaves its cancellation-free form (the jump 1844 -> 9.2e4 between 1.5700 and
+  1.5704), not a 1/(pi/2 - a) pole, so a finite bound would hold (by the census's rule about 2^21 from these
+  readings), or the band can be refused. The plain bend (no kick, one step) reads 2.8e3 to 4.8e3 in the same band,
+  within the bound. The band needs a quarter turn per body step: a total angle of pi at nst 1, order 2 (F2's
+  instance turns 2 pi in 1 m), so it is far from a usual magnet: Minor in RV2's reading.
+- **(2) The solenoid's bound exceeded inside its band: confirmed.** `SolenoidSpec(L=0.8, kn=(0, 0.2), nst=2)` at 3.14
+  rad per step reads px 1228 (Float64) and px 1426, py 1029 (Float32) against 1024 at N = 2000 (F2 read 1572 / 2685,
+  its draw): the band's bound came from the set's solenoids without a multipole. At 3.0 rad per step (outside F2's
+  band, inside the base's ">= 3.0") the Float32 instance reads B undeclared on x, y, py (1.20, 1.00, 1.06 of
+  C_A max(envX, 1)): x was not a coordinate of the base's cause either, so x is pre-existing, y and py are F2's
+  narrowing (RV2-9's class). At 2.0 rad per step the same Float32 solenoid reads y 1.05, undeclared on both trees
+  (pre-existing, outside every guard).
+- **(3) G inside the pitched frame: reproduced only at N = 400 in Float64, and explained: envT samples a quantized
+  coordinate.** RV2-12 below.
+
+### RV2-12 (Minor, F1's G with F2's declarations; measured on `main` `f2d2539`): G's envT misses a coordinate quantized by a large intermediate, so its verdict turns on the members' seeds
+
+- Note: section 1, item 2 (G: CPU against CUDA within 32 max(envT, 1), envT the CPU's own response to inputs moved
+  one ulp, `_ROUNDING_MEMBERS` = 8 runs); F2's report, finding (3). Code: `src/contracts/rounding_reader.jl:72`
+  (`_rounding_member`: every input moved one ulp of its own value, a seeded random direction), :416-:476 (envT the
+  largest distance of the eight runs from the CPU arm, per coordinate, per turn, run when G needs it).
+- Claim: where an element passes a coordinate through an intermediate much larger than the coordinate's scale, the
+  output is quantized at the intermediate's ulp, and a one-ulp move of the inputs crosses a quantum only by chance;
+  envT then reads 0 or a whole quantum, and G's bound jumps by the quantum's factor with it. The pitched sextupole
+  (L 0.25, k2 6, nst 2, x_pitch 10 mrad): px goes through the pitch (0.01) in the frame's transform (the cause's own
+  why: "the exit face's O(sin pitch) momentum term cancels the entry's back out", `misalignment.jl:314`), and
+  ulp(0.01) / ulp(px's scale 2e-5) = 2^9 = 512, the envT every reading below takes when it is not 0
+  (`probes/rv2_pitch_g.jl`, `out/rv2_pitch_g.out`, both arms, CUDA active):
+
+  | precision, N | px cc at t1 / t2 / t3 (ulps) | envT at t1 / t2 / t3 | G |
+  |---|---|---|---|
+  | Float64, 400 | 757 / 1254 / 1424 | 0 / 0 / 512 | RED at t1 and t2 (bound 32) |
+  | Float64, 2000 | 767 / 1272 / 1785 | 512 / 512 / 1024 | green (bound 16384 to 32768) |
+  | Float32, 400 | 757 / 1269 / 1781 | 512 / 1024 / 1536 | green |
+  | Float32, 2000 | 767 / 1278 / 1790 | 512 / 1024 / 1536 | green |
+
+  The CPU-CUDA difference is 1.5 to 3.5 quanta (757 to 1790 ulps) at every N and precision: the same physics, read red or green by whether one of the
+  8 x N perturbed particles crossed a quantum. Pitches 3, 5, 7 mrad at N = 400 read envT 128 to 512 (their quanta)
+  and green. The suite reads N = 400 with fixed member seeds, so a set row's G is deterministic but fragile: a new
+  beam, N or seed can flip it. The same mechanism applies wherever a declaration states an exact bound and no
+  CPU-against-CUDA bound because the element rounds at a larger intermediate: the translation (the displaced beam's
+  scale) and the pitched frame on `main`.
+- Direction: let G read the quantum directly where it is the cause (envT with inputs moved by the intermediate's
+  scale, or the declared cause stating its CPU-against-CUDA bound, as the quarter turn's does), rather than an
+  estimator whose zero is a sampling event; at least, name envT 0 next to a cc of many ulps as suspect.
+
 ### F6 (the Float32 w(z) in Float32 arithmetic; previewed on F6's uncommitted working tree, to re-read when it lands)
 
 - Tree: a copy of F6's worktree taken at 13:28 (`df4f7f0` with F6's `src/math/SpecialMath.jl`, its only source change
@@ -557,6 +617,9 @@ design's set; the misaligned identity on every route the brief names.
   up to 2 ulps of |w| (17 of 20 points bitwise), the two backends' exp, sin and cos. The kick never takes that branch
   (it takes absolute coordinates). F6's docstring says "no Float64 operation" of the Float32 algorithm, true of
   `faddeeva_w_upper_reim`; for `faddeeva_w_approx_reim` it is true on the host, not quite on the device.
+- The near-round validation (`validation/near_round_gaussian_transition.jl`, the snapshot's copy, which adds a comment
+  only; `out/near_round_transition_f6snap.out`): every output line equal to the base's (`out/near_round_transition_base.out`)
+  but the precompile lines, the Float32 conditioning factor 2.945 and CUDA parity 2.67e-6 included, as F6 states.
 - Below the real axis (`faddeeva_w(::Complex{Float32})`, the reflection): 9.26 eps at worst on 1071 points (x in
   [0, 5], -y in [1e-3, 3]; 235 above 0.5), against 0.488 for the Float64 method rounded on the same points; F6's
   docstring states it (36 eps on its 294 points). `docs/public_api.md:1965` still says a Float32 argument "is

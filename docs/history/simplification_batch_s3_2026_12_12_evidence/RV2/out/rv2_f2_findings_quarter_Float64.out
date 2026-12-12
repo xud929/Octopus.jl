@@ -1,0 +1,59 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F2/probes/f2_read.jl Float64 2000 scan:quarter k1 0.1 nst 2 o2
+# tree: 36679d0; start 2026-12-12T13:41:33-05:00; GPU before: 3017454, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3030577, julia;
+# tree 36679d0; Float64: 46 instances, N 2000, mode scan:quarter, CUDA active, threads 4
+ok   sbend k1 0.1 nst 2 o2, turn per step 1.2                                               3 turns   40.2 s declared: none
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.2 | x d=12.26 at=1 ratio=0.1916 cc=14 bounded=-
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.2 | px d=14.52 at=2 ratio=0.2268 cc=8.75 bounded=-
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.2 | y d=4.125 at=3 ratio=0.06445 cc=2 bounded=-
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.2 | py d=3.403 at=3 ratio=0.05318 cc=2 bounded=-
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.2 | z d=3.139 at=3 ratio=0.04904 cc=2 bounded=-
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.2 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sbend k1 0.1 nst 2 o2, turn per step 1.56                                              3 turns    8.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      CAUSE [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z) exact (65536, 32768) cpu-cuda (32768, 32768)
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.56 | x d=30.42 at=3 ratio=0.4724 cc=20 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.56 | px d=167.5 at=1 ratio=1.515 cc=104.5 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.56 | y d=4.509 at=3 ratio=0.07045 cc=3 bounded=-
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.56 | py d=3.527 at=3 ratio=0.05169 cc=3 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.56 | z d=3.528 at=3 ratio=0.04635 cc=2 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.56 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+RED  sbend k1 0.1 nst 2 o2, turn per step 1.5705                                            3 turns    6.6 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      CAUSE [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z) exact (65536, 32768) cpu-cuda (32768, 32768)
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 1 turn, 2000 particles]: CPU against CUDA px 89500.0 ulps of its scale exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 1 turn, 2000 particles]: CPU px 116000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 1 turn, 2000 particles]: CUDA px 106000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 2 turns, 2000 particles]: CPU against CUDA px 164000.0 ulps of its scale exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 2 turns, 2000 particles]: CPU px 183000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 2 turns, 2000 particles]: CUDA px 188000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 3 turns, 2000 particles]: CPU against CUDA px 181000.0 ulps of its scale exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 3 turns, 2000 particles]: CPU px 269000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED sbend k1 0.1 nst 2 o2, turn per step 1.5705 [Float64, 3 turns, 2000 particles]: CUDA px 263000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.5705 | x d=1.166e+04 at=3 ratio=181.6 cc=6002 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.5705 | px d=2.687e+05 at=3 ratio=3482 cc=1.808e+05 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.5705 | y d=4.337 at=3 ratio=0.06776 cc=2 bounded=-
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.5705 | py d=72.3 at=3 ratio=1.062 cc=54 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.5705 | z d=82.98 at=3 ratio=1.092 cc=56 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 1.5705 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+ok   sbend k1 0.1 nst 2 o2, turn per step 2.0                                               3 turns    5.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      CAUSE [a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces] coords (:x, :px, :py, :z) exact (65536, 32768) cpu-cuda (32768, 32768)
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 2.0 | x d=6914 at=1 ratio=81.01 cc=2396 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 2.0 | px d=4020 at=3 ratio=62.81 cc=1344 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 2.0 | y d=4.278 at=3 ratio=0.06684 cc=2 bounded=-
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 2.0 | py d=139.2 at=3 ratio=1.957 cc=37 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 2.0 | z d=63.49 at=3 ratio=0.8259 cc=20.5 bounded=65536/32768
+COORD Float64 2000 sbend k1 0.1 nst 2 o2, turn per step 2.0 | pz d=0 at=0 ratio=0 cc=0 bounded=-
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live [0K
+[0K┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+[0K│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+[0K└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  34143.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+│  [Output was shown above]
+└
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# 1 red, 1.04 min
+# exit 0 end 2026-12-12T13:43:29-05:00; GPU after: 3017454, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3033714, julia;3037384, julia;
