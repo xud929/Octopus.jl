@@ -1,0 +1,17 @@
+# cd result/u5check (git archive 2f186f5 with unit U5's Part B, 7d03292, applied as a patch to src/: a misaligned marker compiles to the bare marker); numactl --cpunodebind=0 --membind=0 jl-U1a --project=. --threads=4 docs/history/simplification_batch_s2_2026_12_11_evidence/U1a/probes/u1a_set.jl Float32 marker
+# Float32: 274 instances, CUDA active
+ok   class point: marker                                                      3 turns   32.5 s
+ok   marker x_offset                                                          3 turns    0.0 s
+ok   marker z_offset                                                          3 turns    0.0 s
+ok   marker x_pitch                                                           3 turns    0.1 s
+ok   marker y_pitch at the 1 mrad edge                                        3 turns    0.0 s
+ok   marker y_pitch beyond the 1 mrad edge                                    3 turns    0.0 s
+ok   marker y_pitch at the 10 mrad edge                                       3 turns    0.0 s
+ok   marker y_pitch beyond the 10 mrad edge                                   3 turns    0.0 s
+ok   marker roll                                                              3 turns    0.0 s
+ok   marker ref_tilt                                                          3 turns    3.6 s
+ok   marker ref_tilt 3.0                                                      3 turns    0.0 s
+ok   marker ref_tilt -2.0                                                     3 turns    0.0 s
+ok   line markers                                                             3 turns    4.5 s
+ok   marker at x_offset 1 cm                                                  3 turns    0.0 s
+# 0 red, 0.69 min
