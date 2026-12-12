@@ -492,6 +492,9 @@ design's set; the misaligned identity on every route the brief names.
   | octupole L 0.5 k3 300, offset 0.45 mm in x and y, Float32 | yes, 77.6 ulps (y) | no: RED, y 77.6 against 76.0 (envX 1.19) |
   | drift-kick body L 1, angle 0.3, k1s 0.025 (skew content under F2's 0.03), nst 3, order 4, Float64 / Float32 | yes, 79.1 / 86.1 ulps (py, t2) | no: RED, py 79.1 / 86.1 against 67.6 (envX 1.06) |
 
+  At the suite's N = 400 on `main` with F2 integrated (`probes/rv2_guard_edges_n.jl`, `out/rv2_guard_edges_main_n400.out`):
+  the 3 m quadrupole 8.33 of C_A max(envX, 1) (z 550 ulps), the 2 m sextupole 2.69, eta 0.085 1.04, the skew body 1.24
+  / 1.14 (Float64 / Float32), all red; the Float32 octupole at 0.45 mm 0.78, green at that N (red at 2000).
   The other 24 readings of the probe (both precisions) are green on both trees; F2's scans measured the pitched frame's
   onset on two sextupoles (L 0.25 and 1) and a quadrupole (L 0.4) only, where 1e-4 reads A at 0.78 to 0.80 and 2e-4 B
   (`result/simplification_batch_s3_2026_12_12/F2/base/scan_all_Float64_n2000.out`). The pitched B is not monotonic in
