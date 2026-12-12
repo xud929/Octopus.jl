@@ -331,6 +331,78 @@ end
     @test [t for t in 1:3 if any(v -> occursin("[$(T), $(t) turn", v) && occursin("NOT JUDGED", v), rp.named)] == [1, 2]
     @test rp.judged_turns == [3]
     @test any(v -> occursin("CPU against CUDA NOT RUN: the row runs the CPU arm alone", v), rp.named)
+    # (12) a witness per branch that suppresses a judgement (the review lead RV-7): each reached, its NAMED sentence
+    # asserted, and nothing else suppressed (the named list holds those sentences alone; a defect the branch does not
+    # cover still reads red). The CUDA arm is synthetic (`cuda_series`: the CPU arm itself, or edited), so every witness
+    # runs on a host with no GPU. Red on df4f7f0 where the branch's sentence or its neighbour changed (the turns above a
+    # declared instance's, the loss comparison beside a declared member, a no-route kind's rule, the beam killed whole).
+    same(series) = Dict(t => O._rounding_host(rep) for (t, rep) in series)
+    named_at(r, t, words) = count(v -> occursin("[$(r.T), $(t) turn", v) && occursin(words, v), r.named)
+    # (a) a line holding a declared member, in each precision: X (and the untouched check) NOT JUDGED at every turn, G NOT
+    #     JUDGED where the member's declaration bounds CPU against CUDA in that precision; the losses still compared
+    for TT in (Float64, Float32)
+        PP(s) = O._cross_backend_in_precision(s, TT)
+        line = (PP(DriftSpec(L=0.5)), PP(SBendSpec(L=1.0, h=2.5, b0=2.5)), PP(DriftSpec(L=0.5)))
+        dec = O._rounding_declared_of(O._rounding_compiled_ops(line), TT, 3)
+        blocked = any(O._declared_cpu_cuda(d, TT) !== nothing for (_, d) in dec.members)
+        ra = quiet(() -> O._rounding_read("RV-7 (a): a quarter-turn bend between drifts", line, TT; turns=2, cuda_series=same))
+        rb = quiet(() -> O._rounding_read("RV-7 (a): the same, a CUDA arm losing one particle", line, TT; turns=2, cuda_series=lose3))
+        @testset let T = TT, named = ra.named, violations = ra.violations
+            @test dec.declared === nothing && !isempty(dec.members) && isempty(ra.violations)
+            @test all(t -> named_at(ra, t, "exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member") == 1, 1:2)
+            @test all(t -> named_at(ra, t, "G NOT JUDGED: CPU against CUDA: the line holds a member") == (blocked ? 1 : 0), 1:2)
+            @test length(ra.named) == 2 * (1 + blocked)
+            @test all(t -> any(v -> occursin("[$(TT), $(t) turn", v) && occursin("CUDA loses or keeps particles the 256-bit reference does not", v),
+                               rb.violations), 1:2)
+        end
+    end
+    # (b) a declared instance read at its declared turns + 1: judged within its class up to them, NOT JUDGED above (X, the
+    #     untouched check, and G where the declaration bounds CPU against CUDA), the losses still compared above
+    quarter = P(SBendSpec(L=1.0, h=2.5, b0=2.5))
+    dq = O._rounding_declared_of(O._rounding_compiled_ops(quarter), T, 1).declared
+    D = dq.turns
+    rd = quiet(() -> O._rounding_read("RV-7 (b): a quarter-turn bend alone", quarter, T; turns=D + 1, cuda_series=same))
+    rd2 = quiet(() -> O._rounding_read("RV-7 (b): the same, a CUDA arm losing one particle", quarter, T; turns=D + 1, cuda_series=lose3))
+    @testset let declared_turns = D, named = rd.named, violations = rd.violations
+        @test isempty(rd.violations) && rd.judged_turns == collect(1:D + 1)
+        @test all(t -> count(v -> occursin("[$(T), $(t) turn", v), rd.named) == 0, 1:D)
+        @test named_at(rd, D + 1, "exact check NOT JUDGED (and the untouched check NOT RUN): above its declared class's $(D) turns") == 1
+        @test named_at(rd, D + 1, "G NOT JUDGED: above its declared class's $(D) turns") == (O._declared_cpu_cuda(dq, T) !== nothing ? 1 : 0)
+        @test length(rd.named) == 1 + (O._declared_cpu_cuda(dq, T) !== nothing)
+        @test any(v -> occursin("[$(T), $(D + 1) turns", v) && occursin("loses or keeps particles the 256-bit reference does not", v), rd2.violations)
+        @test any(v -> occursin("[$(T), $(D + 1) turns", v) && occursin("a particle lost on one backend only", v), rd2.violations)
+    end
+    # (c) a map whose exact map is sensitive beyond X_C (category C): a thin RF cavity of strength 1e-2 at 100 THz, whose
+    #     pt += s sin(k z + phase) moves with z by s k (k |z| of order 2e4 rad on the beam's z): pz's exact map reads envX
+    #     about 2e4 and each arm about 4e4 ulps from exact, named C and not judged in ulps (B is not read on it), the
+    #     reference verified (the large step both ways: one-sided, such a map's curvature read as a narrowed path); the
+    #     coordinates the cavity leaves untouched still checked bitwise. (A thin crab cavity hardly moves with z: envX 1.2
+    #     to 1.5 up to 20 THz; the reviewer's sextupole did not reach C either; probes/f1_rv7_category_c.jl.)
+    rfC = P(ThinRFCavitySpec(1.0e14; voltage=2.75e9, e0=275.0e9, mc2=PMASS_EV, phase=0.3))
+    nudge_x(series) = Dict(t => (a = [copy(v) for v in coordinate_arrays(rep)]; a[1][1] = nextfloat(a[1][1]); Phase6DRep(a...))
+                           for (t, rep) in series)
+    rc = quiet(() -> O._rounding_read("RV-7 (c): a thin RF cavity at 100 THz", rfC, T; turns=1, cuda_series=same))
+    rc2 = quiet(() -> O._rounding_read("RV-7 (c): the same, a CUDA arm moving x one ulp", rfC, T; turns=1, cuda_series=nudge_x))
+    println("  RV-7 (c): ", join(rc.named, "; "))
+    @testset let named = rc.named, violations = rc.violations
+        @test rc.verified && isempty(rc.violations)
+        @test named_at(rc, 1, "pz's exact map is sensitive") == 1
+        @test all(v -> occursin("category C, judged by its observables, NOT JUDGED in ulps", v), rc.named)
+        @test only(row.d_cpu for row in rc.rows if row.c === :pz) > O._rounding_C_A(1)   # C suppressed what X reads B
+        @test any(v -> occursin("CUDA moved x, which the exact map leaves untouched", v), rc2.violations)
+    end
+    # (d) a kind declaring no 256-bit route (a test kind, `RoundingNoRouteKick`): the exact check NOT RUN with the declared
+    #     reason, named; nothing verified, no violation; G still judged
+    nr = RoundingNoRouteKick{T}(T(2.0e7))
+    rn = quiet(() -> O._rounding_read("RV-7 (d): a kind with no 256-bit route", nr, T; turns=1, cuda_series=same))
+    rn2 = quiet(() -> O._rounding_read("RV-7 (d): the same, a CUDA arm px moved 400 ulps", nr, T; turns=1, cuda_series=s -> moved(s, 400, 2)))
+    @testset let named = rn.named, violations = rn.violations
+        @test !rn.verified && rn.no_route == O._no_exact_route(nr) && isempty(rn.violations)
+        @test rn.named == ["RV-7 (d): a kind with no 256-bit route [$(T), 1 turn, $(O._CROSS_BACKEND_SUITE_PARTICLES) particles]: " *
+                           "exact check NOT RUN: no 256-bit route ($(O._no_exact_route(nr)))"]
+        @test any(v -> occursin("CPU against CUDA px", v) && occursin("exceeds 32 x max(envT", v), rn2.violations)
+    end
+    # (e) a beam an aperture kills whole: (11)(b) above (every turn named, the read red: nothing judged)
 end
 
 @testset "Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)" begin

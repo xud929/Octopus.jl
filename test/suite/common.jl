@@ -375,6 +375,14 @@ end
     return (x, px - op.k * xs * xs * xs, y, py, z, pz)
 end
 
+# The same kick in a kind that declares no 256-bit route (`_no_exact_route`; the red-witness testset's witness of the
+# no-route branch, the review lead RV-7): no registered kind declares one, so the branch is reached by this one alone.
+struct RoundingNoRouteKick{K} <: Octopus.AbstractTrackOp
+    k::K
+end
+@inline (op::RoundingNoRouteKick)(x, px, y, py, z, pz) = (x, px - op.k * x * x * x, y, py, z, pz)
+Octopus._no_exact_route(::RoundingNoRouteKick) = "a test kind of the suite declares none (test/suite/common.jl)"
+
 # The instance set of one precision, built once per process (its compile is most of its 1 to 2 minutes).
 const _ROUNDING_SUITE_INSTANCES = Dict{DataType,Any}()
 rounding_suite_instances(::Type{T}) where {T} =
@@ -743,9 +751,12 @@ function rounding_suite_routes(::Type{T}) where {T}
         end
     end
     @test length(instances) >= length(O.ELEMENT_META_BY_KIND)
-    # every declaring method (beyond the routed default and the tuple and line walks) is reached by an instance
+    # every declaring method (beyond the routed default and the tuple and line walks) is reached by an instance; a method
+    # on a type outside Octopus (the suite's own test kind, `RoundingNoRouteKick`, the reader's no-route witness) is not
+    # the set's to reach
     structural = (Any, Tuple, ElementSpec{:line})
-    declaring = [m.sig.parameters[2] for m in methods(O._no_exact_route) if !(m.sig.parameters[2] in structural)]
+    declaring = [m.sig.parameters[2] for m in methods(O._no_exact_route)
+                 if !(m.sig.parameters[2] in structural) && parentmodule(Base.unwrap_unionall(m.sig.parameters[2])) === O]
     for S in declaring
         @testset let declaring_method = S
             @test any(t -> t <: S, declared_reached)
