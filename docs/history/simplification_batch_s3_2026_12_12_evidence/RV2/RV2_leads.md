@@ -180,6 +180,13 @@ design's set; the misaligned identity on every route the brief names.
   (`gaussian_pic_cuda.jl:872-1294`), the BigFloat reference (`faddeeva_w(::Complex{BigFloat})`, never the Float64
   function), the rule. No caller hands `faddeeva_w_upper_reim` a lower-half-plane argument (the kicks take |x|, |y|).
 - **What the near-round declaration measures**: see RV2-5.
+- **Device IR, both precisions** (`probes/rv2_device_ir.jl`, `out/rv2_device_ir_base.out`; standalone kernels compiled
+  under `CUDA.@device_code_llvm dump_module=true`): `faddeeva_w_upper_reim`, `faddeeva_w_approx_reim`, the device kick
+  and the device response compile with no dynamic call in Float32 and Float64 and run finite on every route (series,
+  blend, elliptic; the fraction, its shortcuts and Weideman's form); the Float32 kernels carry 105 (w) to 420 (kick)
+  double operations and 2 to 8 `fpext` to double: U3's Float64 evaluation, the baseline F6's Float32 function is to
+  bring to 0. Device against host on 11 points of every form: Float32 equal to 1e-9 ulps, Float64 1.51 ulps of |w| (the
+  two arithmetics; G's bound covers it).
 
 ## Checked and found sound (U5)
 

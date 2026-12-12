@@ -1,0 +1,41 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_fr_steps.jl both
+# tree: df4f7f0; start 2026-12-12T11:13:36-05:00; GPU before: 2804035, julia;2806108, julia;
+(a) relative step-sum defects of the applied steps, (2 d1 + 2 d2 - h)/h and (2 k1 + k2 - h)/h, in eps(T)
+  Float32 L 0.5   nst 1 hstep 0.5f0         helper: drift   0.000 kick   0.000 | old set: drift  -0.500 kick  -1.000
+  Float32 L 0.5   nst 4 hstep 0.125f0       helper: drift   0.000 kick   0.000 | old set: drift  -0.500 kick  -1.000
+  Float32 L 0.2   nst 1 hstep 0.2f0         helper: drift   0.312 kick   0.625 | old set: drift  -0.312 kick  -0.625
+  Float32 L 0.2   nst 4 hstep 0.05f0        helper: drift   0.312 kick   0.625 | old set: drift  -0.312 kick  -0.625
+  Float32 L 3     nst 1 hstep 3.0f0         helper: drift  -0.333 kick   0.000 | old set: drift  -0.667 kick  -1.333
+  Float32 L 3     nst 4 hstep 0.75f0        helper: drift  -0.333 kick   0.000 | old set: drift  -0.667 kick  -1.333
+  Float32 L 0.37  nst 1 hstep 0.37f0        helper: drift   0.000 kick   0.000 | old set: drift  -0.338 kick  -1.351
+  Float32 L 0.37  nst 4 hstep 0.0925f0      helper: drift   0.000 kick   0.000 | old set: drift  -0.338 kick  -1.351
+  Float32 20000 random hsteps in [0.01, 5], helper  : drift defect nonzero 14778, max |.|  0.675 eps, mean -0.0019 eps; kick defect nonzero 12095, max |.|  1.351 eps, mean -0.0053 eps
+  Float32 20000 random hsteps in [0.01, 5], old set : drift defect nonzero 17936, max |.|  1.309 eps, mean -0.5039 eps; kick defect nonzero 16474, max |.|  2.702 eps, mean -1.0033 eps
+  Float64 L 0.5   nst 1 hstep 0.5           helper: drift   0.000 kick   0.000 | old set: drift   0.250 kick   0.000
+  Float64 L 0.5   nst 4 hstep 0.125         helper: drift   0.000 kick   0.000 | old set: drift   0.250 kick   0.000
+  Float64 L 0.2   nst 1 hstep 0.2           helper: drift  -0.625 kick  -1.250 | old set: drift  -0.312 kick  -1.250
+  Float64 L 0.2   nst 4 hstep 0.05          helper: drift  -0.625 kick  -1.250 | old set: drift  -0.312 kick  -1.250
+  Float64 L 3     nst 1 hstep 3.0           helper: drift   0.333 kick   0.000 | old set: drift   0.667 kick   0.000
+  Float64 L 3     nst 4 hstep 0.75          helper: drift   0.333 kick   0.000 | old set: drift   0.667 kick   0.000
+  Float64 L 0.37  nst 1 hstep 0.37          helper: drift  -0.338 kick   0.000 | old set: drift   0.000 kick   0.000
+  Float64 L 0.37  nst 4 hstep 0.0925        helper: drift  -0.338 kick   0.000 | old set: drift   0.000 kick   0.000
+  Float64 20000 random hsteps in [0.01, 5], helper  : drift defect nonzero 14695, max |.|  0.675 eps, mean +0.0012 eps; kick defect nonzero 12003, max |.|  1.351 eps, mean +0.0023 eps
+  Float64 20000 random hsteps in [0.01, 5], old set : drift defect nonzero 14824, max |.|  1.012 eps, mean +0.2505 eps; kick defect nonzero 12003, max |.|  1.351 eps, mean +0.0023 eps
+(b) case L at 8 cells, order 4, Float32, CPU arm against the 256-bit reference, the worst coordinate per turn
+  tree                               Lq 0.5   nst 1 | verified true, 0 violations | t1    26.9 ulps (px), need  2.99 | t3    61.7 ulps (py), need  3.96 | t10   86.3 ulps (px), need  3.03 | t20  163.7 ulps (py), need  4.07
+  tree                               Lq 0.5   nst 4 | verified true, 0 violations | t1    33.1 ulps (py), need  3.68 | t3    57.5 ulps (py), need  3.69 | t10   90.7 ulps (px), need  3.19 | t20  203.2 ulps (py), need  5.05
+  tree                               Lq 0.37  nst 1 | verified true, 0 violations | t1    27.0 ulps (py), need  3.00 | t3    70.1 ulps (py), need  4.50 | t10  145.7 ulps (py), need  5.12 | t20  146.4 ulps (py), need  3.64
+  tree                               Lq 0.37  nst 4 | verified true, 0 violations | t1    29.6 ulps (py), need  3.28 | t3    71.7 ulps (py), need  4.60 | t10   93.2 ulps (px), need  3.27 | t20  177.1 ulps (z), need  4.40
+  old set (base kernels)             Lq 0.5   nst 1 | verified true, 0 violations | t1    32.8 ulps (px), need  3.64 | t3   126.7 ulps (py), need  8.12 | t10  187.2 ulps (py), need  6.58 | t20  805.5 ulps (py), need 20.01
+  old set (base kernels)             Lq 0.5   nst 4 | verified true, 0 violations | t1    31.2 ulps (py), need  3.46 | t3   128.5 ulps (py), need  8.25 | t10  160.7 ulps (py), need  5.65 | t20  705.7 ulps (py), need 17.53
+  old set (base kernels)             Lq 0.37  nst 1 | verified true, 4 violations | t1    30.0 ulps (py), need  3.34 | t3   176.0 ulps (py), need 11.29 | t10  378.4 ulps (py), need 13.30 | t20  694.6 ulps (py), need 17.26
+  old set (base kernels)             Lq 0.37  nst 4 | verified true, 0 violations | t1    34.7 ulps (py), need  3.85 | t3   149.3 ulps (py), need  9.58 | t10  375.3 ulps (py), need 13.19 | t20  665.2 ulps (py), need 16.53
+  applied steps consistent           Lq 0.5   nst 1 | verified true, 0 violations | t1    26.3 ulps (py), need  2.93 | t3    61.7 ulps (py), need  3.96 | t10   86.3 ulps (px), need  3.03 | t20  137.8 ulps (py), need  3.42
+  applied steps consistent           Lq 0.5   nst 4 | verified true, 0 violations | t1    33.1 ulps (py), need  3.68 | t3    57.5 ulps (py), need  3.69 | t10   91.3 ulps (py), need  3.21 | t20  203.2 ulps (py), need  5.05
+  applied steps consistent           Lq 0.37  nst 1 | verified true, 0 violations | t1    27.0 ulps (py), need  3.00 | t3    73.8 ulps (py), need  4.73 | t10  111.7 ulps (py), need  3.92 | t20  146.6 ulps (py), need  3.64
+  applied steps consistent           Lq 0.37  nst 4 | verified true, 0 violations | t1    29.6 ulps (py), need  3.28 | t3    54.2 ulps (py), need  3.48 | t10   99.1 ulps (px), need  3.48 | t20  171.9 ulps (z), need  4.27
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+elapsed 845.8 s
+# exit 0 end 2026-12-12T11:27:47-05:00; GPU after: 2804035, julia;2815668, julia;2827335, julia;
