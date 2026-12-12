@@ -1,0 +1,60 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV2 --project=<17e596e (git merge-tree of F1's c403476 and F3's 04d766f, both on main 4fde59f: a preview of the integrated tree, before the coordinator lands them) exported> --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float64"], julia_args=["--threads=4"])'
+# tree: 17e596e (git merge-tree of F1's c403476 and F3's 04d766f, both on main 4fde59f: a preview of the integrated tree, before the coordinator lands them); NUMA node 1; start 2026-12-12T15:20:09-05:00
+# GPU before: 3120978, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+Test Summary:                                                                                                                 | Pass  Total  Time
+=== PARALLEL GATE: 2 suite files, at most 8 workers at a time, lane=full ===
+PARALLEL GATE [0.0 min]: started rounding_float64.jl (pid 3127590)
+PARALLEL GATE [0.0 min]: started core.jl (pid 3127594)
+PARALLEL GATE [4.8 min]: core.jl ended: ok (exit 0) after 4.8 min
+PARALLEL GATE [10.0 min]: running rounding_float64.jl for 10.0 min, in "The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [20.0 min]: running rounding_float64.jl for 20.0 min, in "The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [22.5 min]: rounding_float64.jl ended: ok (exit 0) after 22.5 min
+Test Summary:        | Pass  Total  Time
+Test Summary:          | Pass  Total     Time
+Test Summary:                                 | Pass  Total  Time
+Test Summary:                                           | Pass  Total  Time
+Test Summary:              | Pass  Total  Time
+Test Summary:                                | Pass  Total  Time
+Test Summary:                                              | Pass  Total   Time
+Test Summary:                                                         | Pass  Total  Time
+Test Summary:                                                | Pass  Total  Time
+Test Summary:                                                                                                       | Pass  Total  Time
+Test Summary:                                                                                 | Pass  Total  Time
+Test Summary:                                                                       | Pass  Total  Time
+Test Summary:                                                                                      | Pass  Total  Time
+Test Summary:                                                                                       | Pass  Total  Time
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+Test Summary:                                                                                                 | Pass  Total   Time
+Test Summary:                             | Pass  Total  Time
+Test Summary:                                                                      | Pass  Total  Time
+Test Summary:                                                                                                                                 | Pass  Total  Time
+Test Summary:                                                  | Pass  Total  Time
+Test Summary:                                            | Pass  Total  Time
+Test Summary:                        | Pass  Total  Time
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  24.5s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+Test Summary:                                                                                                | Pass  Total  Time
+Test Summary:                                                                              | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+Test Summary:                                                                                                                                                              | Pass  Total      Time
+Test Summary:                                                                                                                                                                   | Pass  Total   Time
+Test Summary:                                                                                                                                                                                                                                                              | Pass  Total  Time
+A merged declaration bounds each coordinate by the causes that name it and names only the causes of its precision; the declarations' rows read without docs/todo.md skip loudly (the rounding simplification batch's third session, unit F2: RV-13, small observation (7)) |   16     16  3.7s
+Test Summary:                                                                                                                                                                            | Pass  Total   Time
+Test Summary:                                                                                                                                               | Pass  Total  Time
+Test Summary:                                                                                                                                                                                                                                                                                                  | Pass  Total   Time
+Test Summary:                                                                                                                             | Pass  Total  Time
+Test Summary:                                                                                                                                                                           | Pass  Total     Time
+Test Summary:                                                                                                                                    | Pass  Total     Time
+Test Summary:                                                                                                                                                                                                  | Pass  Total  Time
+Test Summary:                                                 | Pass  Total  Time
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 22.5 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  testset units expected: 36; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+Test Summary:                                                 | Pass  Total  Time
+     Testing Octopus tests passed
+# exit 0; GPU after: ; end 2026-12-12T15:44:00-05:00

@@ -692,3 +692,25 @@ equals the one RV2-9 read (`git range-diff`), so RV2-9 to RV2-11 stand on `main`
   real axis hold two double multiplies (`faddeeva_w_approx_reim`'s kernel), and there the device differs from the host
   by up to 2 ulps of |w|. (c) The host-IR check's reach, above. Direction: say "above the real axis" where the claim
   is made, and pick one answer for `(Inf, Inf)` in both precisions.
+
+### The rounding files on the integrated tree (brief item 5), read on a preview of it
+
+F3 had not landed when RV2 had to start the two files to finish within the session; F1 and F3 were both rebased on
+`main` `4fde59f` and merge without a conflict, so RV2 read the merge itself: the merge-tree of `c403476` and
+`04d766f` = tree `17e596e`, exported, each file run under the driver on it (`probes/run_suite_tree.sh`, CPU on NUMA
+node 1, 4 threads, CUDA active, the GPU shared with the coordinator's own runs; full logs in
+`result/simplification_batch_s3_2026_12_12/RV2/`, git-ignored; excerpts `out/suite_rounding_float*_17e596e_excerpt.out`).
+Against `main` once F1 landed (`b2d7f4d`), the tree differs in F3's files and in `2f63865`'s one-comment change to
+`rounding_float64.jl` (diff --stat of `main` against the tree). F3 landed while the files ran (`1ef3091e`..`869b036d`,
+`main` `e50a223`): the diff --stat of `main` `e50a223` against the tree, over `src`, `test`, `validation`, `ext` and
+the manifests, is that one comment alone, so these are the integrated tree's readings.
+
+| file | verdict | units | passed | failed / errored / broken | minutes | units expected / exactly-once violations |
+|---|---|---|---|---|---|---|
+| rounding_float64.jl | ok | 10 | 3384 | 0 / 0 / 0 | 22.5 (the judge 15.5 for 284 instances, CUDA active) | 36 with core.jl / 0 |
+| core.jl beside it | ok | 26 | 406 | 0 / 0 / 0 | 4.8 | |
+
+The judge read 284 Float64 instances (2 on the CPU arm alone), none RED and none THREW; the only named sentences are
+the phase-space reset's two (the protocol's turn rules) and the two case-L rings' "CPU against CUDA NOT RUN" (their
+`:cpu` arm, now named by F1). The per-file counts against the earlier trees: F2's tree 3314 (10 units), F1's `503f993`
+3370; the 14 more here come with F3's commits (the only difference in the rounding files' code).
