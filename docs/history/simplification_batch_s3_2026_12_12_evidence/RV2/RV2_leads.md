@@ -224,6 +224,10 @@ design's set; the misaligned identity on every route the brief names.
 - **The Float32 function** (Float64 evaluation, rounded): at most 0.49 eps of Float32 on every zone above and 0.48 on
   the beam's arguments; its kick within 6.5 eps of the largest |K| at every eta from 0.01 to 0.999 (series, blend and
   elliptic routes).
+- **The Float32 strong-beam rows, the baseline for F6** (`probes/rv2_f32_strong_rows.jl`, `out/rv2_f32_strong_rows_base.out`;
+  N = 2000, every turn up to the row's, CPU and CUDA arms): all 30 rows verified with 0 violations; the worst px / py
+  of either arm 15.35 ulps (near round, eta 0.05; 11.39 at 0.1, 9.39 at 0.2, the composed line 20.51), every other
+  row 1.9 to 7.1; X's bound is at least C_A = 64, so the worst ratio is at most 0.24 (U3's 0.22 at eta 0.05).
 - **The near-round validation script** passes on this tree with U3's numbers to the digit (40.532058875113385,
   2.945426005400283, the Float64 force 8.157838662928076e-12; CUDA parity Float32 2.67e-6, Float64 8.29e-13).
 - **The callers** (`grep -rn faddeeva src ext`): the host kick (`faddeeva_w`), the device kick

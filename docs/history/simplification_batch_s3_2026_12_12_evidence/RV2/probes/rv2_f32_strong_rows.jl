@@ -23,12 +23,13 @@ for r in rows
         x.c in (:px, :py) || continue
         d = max(isnan(x.d_cpu) ? 0.0 : x.d_cpu, isnan(x.d_cuda) ? 0.0 : x.d_cuda)
         wd = max(wd, d)
-        isnan(x.envX) || (ratio = max(ratio, d / (x.C_A * max(x.envX, 1.0))))
+        # X is lazy: envX is formed only where d exceeds C_A; elsewhere max(envX, 1) >= 1, so d / C_A bounds the ratio
+        ratio = max(ratio, d / (x.C_A * (isnan(x.envX) ? 1.0 : max(x.envX, 1.0))))
     end
     if ratio > worst_ratio
         global worst_ratio = ratio; global worst_at = r.label
     end
-    @printf("  %-72s %s verified %-5s violations %d declared %-5s worst px/py %8.2f ulps, X ratio %s (%.0f s)\n", r.label, T,
+    @printf("  %-72s %s verified %-5s violations %d declared %-5s worst px/py %8.2f ulps, X ratio at most %s (%.0f s)\n", r.label, T,
             res.verified, length(res.violations), res.declared !== nothing, wd, ratio == 0 ? "not formed" : @sprintf("%.3f", ratio), time() - t0)
     foreach(v -> println("      RED ", first(v, 300)), res.violations)
     flush(stdout)
