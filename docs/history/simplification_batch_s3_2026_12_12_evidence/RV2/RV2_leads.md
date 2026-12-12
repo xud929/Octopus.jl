@@ -26,8 +26,9 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-8 | Minor | (the integration of F1 and F2) F2's per-coordinate declared bound edits the reader's G and `_rounding_g`'s `db` lines on the base; F1's `50a0be3` moved G into `_rounding_g`, whose line still reads the two-argument summary bound (and X's line and the walk too): a resolution that keeps it passes every test (F2's merge testset reads X's notes only) while G bounds a coordinate by a cause that does not name it | F1 / F2 |
 | RV2-9 | Major | (F2, `2818aee` = `1782a0b` rebased) Four narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans did not use: a 3 m quadrupole pitched 0.7e-4 in x and y reads z 551 ulps against 66.3, a 2 m sextupole pitched 5e-5 173 against 64, a near-round beam at eta 0.085 90.5 against 80.2, a Float32 octupole offset 0.45 mm 77.6 against 76.0, a drift-kick body of skew content 0.025 py 79.1 / 86.1 against 67.6 (Float64 / Float32): red on F2's tree, declared and green on the base; the pitched B is not monotonic in the pitch; the many-steps, solenoid and patch edges read green on the instances tried | F2 |
 | RV2-10 | Minor | (pre-existing; `main` `9c6fba8`) Every lattice-magnet declaration is gated on survival at 3 turns while a row's turns are the survival check's (F4 pins 14 rows below 3): an `:exact` sbend of nst 48 surviving 2 turns reads x 79.6 ulps against 64 at its 2 turns, undeclared and RED; with the gate alone bypassed the many-steps cause declares it, green. No set row red today | U0 / F4 |
+| RV2-11 | Note | (F4, test structure) One row off its pinned turns makes `_rounding_instances` throw, so every testset of its rounding file errors at its first read of the set and no row is judged (F4's own synthetic defect: 6 of 6 Float32 blocks errored, 0 of 274 rows read); loud, but a second red in the file stays hidden until the pin is fixed | F4 |
 
-Counts: 0 Critical, 2 Major, 3 Minor, 5 Note (RV2-7 to RV2-10 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
+Counts: 0 Critical, 2 Major, 3 Minor, 6 Note (RV2-7 to RV2-11 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
@@ -243,6 +244,31 @@ design's set; the misaligned identity on every route the brief names.
 - Direction: none needed for this session; the note's text on the verification could say which particles it covers
   (F1's sample: 16 kept particles spread by index), so a later beam not spread in its index (a random or sorted beam)
   re-reads the coverage.
+
+### RV2-11 (Note, F4, measured on `main` `c9e3313` = `9c6fba8` plus evidence): one row off its pin hides every judgement of its rounding file
+
+- Brief: item 5, "any testset that a red earlier unit would hide". Code: F4's check at the end of
+  `_rounding_instances` (`src/contracts/rounding_reader.jl:1345`, `error(... does not hold its pinned turns ...)`)
+  and the suite's cache, `rounding_suite_instances(T) = get!(() -> ... _rounding_instances(T) ..., ...)`
+  (`test/suite/common.jl:369`), which every testset of the two rounding files reads first; the judge's own rule is
+  "one instance that throws is red by name; the set goes on" (`common.jl:388`).
+- Claim: a row whose survival moves one pass makes the set's build throw, so every testset of the file errors at its
+  first line and no row is judged: the moved row is named, the other rows' verdicts (G, X, the untouched check, the
+  declarations' witnesses, the routes) are not read at all, and the throw repeats in each testset (the `get!` stores
+  nothing). Loud, never a false green; the cost is diagnostic: a second, independent red elsewhere in the file stays
+  unseen until the pin is fixed and the file re-run (20 minutes per precision on the integrated tree).
+- Reproduction: F4's own synthetic defect planted by a prelude (`probes/rv2_pin_hides_prelude.jl`: the Float32 order-4
+  quadrupole's compiled type survives one pass), the six column-0 testsets of `rounding_float32.jl` run by
+  `test/run_extracted_testsets.jl` (`out/rv2_pin_hides_f32.out`): 6 of 6 blocks failed, each with 1 error, the
+  `_rounding_instances` refusal; the judge 0 rows read (2 min, the build); the other five 0 to 6 passes before their
+  first read of the set. The refusal names seven rows, not one: the method F4's probe adds covers a compiled type the
+  six lattice cells' quadrupoles share ("lattice cell FODO" ... "TBA+sext" pinned at 3, derived 1, besides the long
+  quadrupole's 2 -> 1); F4's probe built the long quadrupole's row alone and saw one (its report's "for the long
+  straight quadrupole's compiled type alone" is the probe's intent, not its reach). The message lists every moved row,
+  which is what a reader needs.
+- Direction: keep the refusal for the validation scripts, and in the suite build the set with the pins reported rather
+  than thrown (the turns testset red by name per moved row, the row judged at its pinned turns or skipped loudly), so
+  one moved pin costs one red, not the file.
 
 ## Checked and found sound (U3)
 
