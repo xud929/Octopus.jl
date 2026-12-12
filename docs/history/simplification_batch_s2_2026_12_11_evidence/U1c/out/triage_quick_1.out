@@ -1,0 +1,43 @@
+# cmd: env OCTOPUS_TRIAGE_MODE=quick OCTOPUS_REQUIRE_GPU_CONTRACT=1  numactl --cpunodebind=1 --membind=1 jl-U1c --project=. --threads=4 validation/rounding_triage.jl (HEAD 82f9806 plus the working tree's validation/rounding_triage.jl); start Sat Dec 12 01:31:48 AM EST 2026
+# GPU before: 2425433, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 246 MiB;2432173, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 254 MiB;
+ROUNDING TRIAGE mode=quick N=400 N_LONG=400 members=8 bits=256 threads=4 gpu=NVIDIA RTX 4500 Ada Generation source=included rng=(seed = 0x00000000075bcd15, method = :philox)
+constants (Octopus's): G=32.0 C_A(P)=max(64, 16 sqrt(P)) X_C=1024.0 members=8; the triage's: REL_D=0.1 T1_WINDOW=16.0 T1_FLOOR=8.0 GROWTH=4.0; metric element_boundary; classifier self-test passed (A, B, C, D, E, F, a one-sided F, C_A(P))
+instances: 5 (class point 2, example 0, row 2, added 0, backlog 1), of the set's 274 in Float64 and 274 in Float32
+  1 class point: drift                                             Float64 t=3 P=3 C_A=64 cpu=1.56 y gpu=1.56 y cc=0 x envT=4 y envX=1.19 y T1=1 -> A  reader green  (42.9 s)
+  1 class point: drift                                             Float32 t=3 P=3 C_A=64 cpu=1.65 y gpu=1.65 y cc=0 x envT=4 y envX=1.19 y T1=1 -> A  reader green  (9.9 s)
+  2 class point: gaussian_strong_beam                              Float64 t=3 P=3 C_A=64 cpu=4.55 x gpu=6.24 x cc=6 px envT=8 y envX=1.62 x T1=1 -> A  reader green  (25.6 s)
+  2 class point: gaussian_strong_beam                              Float32 t=3 P=3 C_A=64 cpu=4.84 px gpu=5.11 x cc=4 px envT=8 y envX=1.62 x T1=1 -> A  reader green  (16.0 s)
+  3 sbend pole faces 0.1                                           Float64 t=3 P=3 C_A=64 cpu=5.3 y gpu=5.09 y cc=2.5 py envT=4 py envX=1.64 py T1=1 -> A  reader green  (12.5 s)
+  3 sbend pole faces 0.1                                           Float32 t=3 P=3 C_A=64 cpu=3.46 y gpu=3.43 x cc=3.25 py envT=4 py envX=1.64 py T1=1 -> A  reader green  (7.3 s)
+  4 lorentz boost at 41.5 mrad (SuperKEKB)                         Float64 t=3 P=3 C_A=64 cpu=2.88 px gpu=2.88 px cc=1 x envT=3 x envX=1.06 x T1=1 -> A  reader green  (6.0 s)
+  4 lorentz boost at 41.5 mrad (SuperKEKB)                         Float32 t=3 P=3 C_A=64 cpu=2.77 px gpu=2.77 px cc=1 x envT=2 x envX=1.06 x T1=1 -> A  reader green  (4.3 s)
+  5 backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)       Float64 t=3 P=3 C_A=64 cpu=1.66 px gpu=1.66 px cc=1 y envT=3 y envX=1.19 y T1=1 -> A  reader green  (0.8 s)
+  5 backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)       Float32 t=3 P=3 C_A=64 cpu=1.65 y gpu=1.65 y cc=3 y envT=4 y envX=1.19 y T1=1 -> A  reader green  (0.7 s)
+
+SUMMARY
+  Float64: A 5; the reader: green 5, red 0, not read 0
+  Float32: A 5; the reader: green 5, red 0, not read 0
+  generic-bound data (the A rows with a 256-bit reference or none, every turn count measured; a point whose envT exceeds X_C is sensitive at that turn count (C there) and left out, counted; per precision and turn count: largest envT, largest CPU-CUDA, largest CPU-CUDA / max(envT, 1) and its instance):
+    Float64  turns 1    points 5    (left out 0) envT 5          CPU-CUDA 3          ratio 0.667  (class point: gaussian_strong_beam)
+    Float64  turns 3    points 10   (left out 0) envT 8          CPU-CUDA 6          ratio 1      (sbend pole faces 0.1)
+    Float32  turns 1    points 5    (left out 0) envT 5          CPU-CUDA 2          ratio 1      (sbend pole faces 0.1)
+    Float32  turns 3    points 10   (left out 0) envT 8          CPU-CUDA 4          ratio 1      (sbend pole faces 0.1)
+    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 15 of 15 points; beyond: 
+    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 15 of 15 points; beyond: 
+  d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): 2^1: 4, 2^2: 3, 2^3: 3
+  the A rows closest to C_A(P) (d / (C_A(P) max(envX, 1)), the eight largest):
+    0.0713  class point: gaussian_strong_beam [Float64]
+    0.0706  class point: gaussian_strong_beam [Float32]
+    0.0681  sbend pole faces 0.1 [Float64]
+    0.0469  sbend pole faces 0.1 [Float32]
+    0.0448  lorentz boost at 41.5 mrad (SuperKEKB) [Float64]
+    0.0432  lorentz boost at 41.5 mrad (SuperKEKB) [Float32]
+    0.026  backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0) [Float64]
+    0.0234  class point: drift [Float64]
+  B, D, F and growth (the design signals; a declared instance's B is its declaration's, named beside it):
+  the reader's red rows:
+  no 256-bit reference:
+runtime: 341.8 s after the package load
+ROUNDING TRIAGE COMPLETE: 10 instance-precision rows classified (A 10), every 256-bit reference verified; the reader: green 10, red 0
+# GPU after: 2432173, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 500 MiB;
+# exit 0 end Sat Dec 12 01:38:54 AM EST 2026

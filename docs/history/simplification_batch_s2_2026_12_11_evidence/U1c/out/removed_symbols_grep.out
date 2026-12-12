@@ -1,0 +1,9 @@
+# cmd: sh probes/removed_symbols_grep_run.sh (82f9806's two scripts by git show, then this working tree's); Sat Dec 12 01:39:53 AM EST 2026
+== 82f9806:rounding_triage_82f9806.jl: 5 lines
+      2    _cross_backend_bound
+      2    _cross_backend_regime_instances
+      2    _tracked_rounding_class
+== 82f9806:lattice_magnet_fingerprint_82f9806.jl: 0 lines
+== validation/rounding_triage.jl: 0 lines
+== validation/lattice_magnet_fingerprint.jl: 0 lines
+== validation/README.md: 0 lines
