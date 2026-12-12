@@ -1,0 +1,19 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s3_2026_12_12/F3/tracking_backend_consistency_whole.out (912 lines): its head, every line naming a verdict, its tail
+# OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_CONTRACT_N=gate numactl --cpunodebind=1 --membind=1 jl-F3 --project=. --threads=4 validation/tracking_backend_consistency.jl
+# tree: 04d766f, status: 0 changed path(s); start 2026-12-12T14:36:24-05:00; GPU co-tenants before: 3082662, julia;
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  CPU/GPU tracking backend consistency: G JUDGED, within it: x=15.0 px=21.5 y=12.0 py=9.0 z=2.5 pz=4.0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  CPU/GPU accelerating-cavity single-pass consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=1.0 pz=16.5 [Float64, 1 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  CPU/GPU phase-space reset consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  CPU/GPU aperture loss consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 1 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  per-instance arm: 710.9 s
+  282 in Float64 and 282 in Float32 instances within G on CPU/CPU and CPU/GPU, each at its row's turns; 0 in Float64 and 0 in Float32 NOT JUDGED (named above); 2 in Float64 and 2 in Float32 row(s) on the CPU arm alone (the suite's X)
+tracking backend consistency validation complete
+...
+  per-instance arm: 710.9 s
+  282 in Float64 and 282 in Float32 instances within G on CPU/CPU and CPU/GPU, each at its row's turns; 0 in Float64 and 0 in Float32 NOT JUDGED (named above); 2 in Float64 and 2 in Float32 row(s) on the CPU arm alone (the suite's X)
+tracking backend consistency validation complete
+# exit 0 end 2026-12-12T14:50:52-05:00, 14 min; GPU co-tenants after: 3087280, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3093225, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
