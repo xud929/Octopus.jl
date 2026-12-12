@@ -528,3 +528,10 @@ design's set; the misaligned identity on every route the brief names.
   green on the base. The B is not monotonic in the step count (A at 54 and 62 between B's; the k2 5 body read A at nst
   60 in `rv2_guard_edges2`, 0.97), which is the brief's case for keeping the edge and stating the factor. The Float32
   edge (24) holds on the instances tried: nst 16 and 20 read 0.55 to 0.85 on the same five bodies.
+- F2's declared-bounds tripwire (`rounding_suite_declared_bounds`, `test/suite/common.jl` on `1782a0b`) reads only the
+  set's declared instances (one op, its declaration read), so a cause reached only as a member of a longer line would
+  be skipped without a word. Static check on F2's tree (`probes/rv2_bounds_coverage.jl`, `out/rv2_bounds_coverage_f2.out`):
+  every one of the ten causes declared on some op of the set, in each precision, has at least one declared instance
+  (1 to 16), so the tripwire reads every cause's bound today. It checks one side (the stated bound at most twice the
+  rule from the suite's own reading); a bound below the reading is the judge's red. Sound; no coverage tripwire states
+  "every cause has a declared instance", which this probe is.
