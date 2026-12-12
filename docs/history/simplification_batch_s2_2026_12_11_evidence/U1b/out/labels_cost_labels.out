@@ -1,0 +1,5 @@
+# numactl --cpunodebind=0 --membind=0 jl-U1b --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0 --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/docs/history/simplification_batch_s2_2026_12_11_evidence/U1b/probes/u1b_labels_cost.jl labels   (2026-12-12 04:12; the keys probe running beside it)
+labels Float64: 5 rows in 11.8 s
+labels Float32: 5 rows in 7.1 s
+labels Float64 again (compiled): 5 rows in 0.0 s
+# exit 0  2026-12-12 04:13

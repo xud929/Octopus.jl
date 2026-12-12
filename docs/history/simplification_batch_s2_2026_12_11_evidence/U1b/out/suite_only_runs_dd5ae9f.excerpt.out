@@ -1,0 +1,202 @@
+# suite_excerpt.sh /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1b/suite s1 /tmp/claude-octopus-sb2/U1b/evid/suite_s1_dd5ae9f.excerpt.out (the full logs: /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1b/suite/s1_<file>.out)
+
+===== s1_contracts_metadata.out
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=contracts_metadata"], julia_args=["--threads=4"])'
+# tree dd5ae9f36db6992485b083402f299a08b51fd152, start 2026-12-12T03:38:52-05:00
+# GPU compute processes before:
+PARALLEL GATE [0.0 min]: started contracts_metadata.jl (pid 2559396)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2559402)
+PARALLEL GATE [4.3 min]: core.jl ended: failed (exit 1) after 4.3 min
+PARALLEL GATE [10.0 min]: running contracts_metadata.jl for 10.0 min, in "The validators check every key: declared defaults beyond the example, discrete defaults in their alternatives, runtime maps against method lists, free text non-empty, placement entries against the one table, a method-less kind's answers, policy defaults against constructed policies"
+PARALLEL GATE [18.8 min]: contracts_metadata.jl ended: ok (exit 0) after 18.8 min
+  Expression: isempty(occurrences_of_removed_rounding_machinery)
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 18.8 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.3 min    18     0     1      209       1        0       0
+      failed in: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext
+  contracts_metadata.jl       ok         18.8 min    21     0     0     1318       0        0       0
+  testset units expected: 47; exactly-once violations: 7
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: isempty(_PW.violations)
+   Evaluated: isempty(["not run: core.jl unit 22 \"The documented configuration-status vocabulary is the real one\"", "not run: core.jl unit 23 \"Every exported API name appears in the registry snapshot\"", "not run: core.jl unit 24 \"Every registry type describes itself\"", "not run: core.jl unit 25 \"The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every
+# GPU compute processes after:
+# end 2026-12-12T03:58:23-05:00 exit 1, 19 min 31 s
+
+===== s1_cuda.out
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=cuda"], julia_args=["--threads=4"])'
+# tree dd5ae9f36db6992485b083402f299a08b51fd152, start 2026-12-12T03:10:03-05:00
+# GPU compute processes before: 2471334, julia;
+PARALLEL GATE [0.0 min]: started cuda.jl (pid 2539862)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2539865)
+PARALLEL GATE [4.3 min]: core.jl ended: failed (exit 1) after 4.3 min
+PARALLEL GATE [10.0 min]: running cuda.jl for 10.0 min, in "GPU fused launch: a thread count the line's kernel cannot launch with is refused by name before the launch, every segment checked"
+PARALLEL GATE [11.1 min]: cuda.jl ended: ok (exit 0) after 11.1 min
+  Expression: isempty(occurrences_of_removed_rounding_machinery)
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 11.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.3 min    18     0     1      209       1        0       0
+      failed in: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext
+  cuda.jl                     ok         11.1 min    25     0     0      925       0        0       0
+  testset units expected: 51; exactly-once violations: 7
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: isempty(_PW.violations)
+   Evaluated: isempty(["not run: core.jl unit 22 \"The documented configuration-status vocabulary is the real one\"", "not run: core.jl unit 23 \"Every exported API name appears in the registry snapshot\"", "not run: core.jl unit 24 \"Every registry type describes itself\"", "not run: core.jl unit 25 \"The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every
+# GPU compute processes after: 2543871, julia;
+# end 2026-12-12T03:21:57-05:00 exit 1, 11 min 54 s
+
+===== s1_elements_tracking.out
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking"], julia_args=["--threads=4"])'
+# tree dd5ae9f36db6992485b083402f299a08b51fd152, start 2026-12-12T02:11:40-05:00
+# GPU compute processes before: 2471334, julia;2503271, julia;
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 2508450)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2508453)
+PARALLEL GATE [4.5 min]: core.jl ended: failed (exit 1) after 4.5 min
+PARALLEL GATE [10.0 min]: running elements_tracking.jl for 10.0 min, in "One precision rule: every element kind declares its beam type, a mismatched beam is refused by name on both backends, and every kind has a typed form"
+PARALLEL GATE [20.0 min]: running elements_tracking.jl for 20.0 min, in "Lattice cells track and stay symplectic"
+PARALLEL GATE [22.1 min]: elements_tracking.jl ended: ok (exit 0) after 22.1 min
+  Expression: isempty(occurrences_of_removed_rounding_machinery)
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 22.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.5 min    18     0     1      209       1        0       0
+      failed in: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext
+  elements_tracking.jl        ok         22.1 min   131     0     0     7999       0        0       0
+  testset units expected: 157; exactly-once violations: 7
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: isempty(_PW.violations)
+   Evaluated: isempty(["not run: core.jl unit 22 \"The documented configuration-status vocabulary is the real one\"", "not run: core.jl unit 23 \"Every exported API name appears in the registry snapshot\"", "not run: core.jl unit 24 \"Every registry type describes itself\"", "not run: core.jl unit 25 \"The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every
+# GPU compute processes after: 2471334, julia;
+# end 2026-12-12T02:34:31-05:00 exit 1, 22 min 51 s
+
+===== s1_emittance_interface.out
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=emittance_interface"], julia_args=["--threads=4"])'
+# tree dd5ae9f36db6992485b083402f299a08b51fd152, start 2026-12-12T03:21:57-05:00
+# GPU compute processes before: 2543871, julia;
+PARALLEL GATE [0.0 min]: started core.jl (pid 2547131)
+PARALLEL GATE [0.0 min]: started emittance_interface.jl (pid 2547134)
+PARALLEL GATE [4.2 min]: core.jl ended: failed (exit 1) after 4.2 min
+PARALLEL GATE [4.3 min]: emittance_interface.jl ended: ok (exit 0) after 4.3 min
+  Expression: isempty(occurrences_of_removed_rounding_machinery)
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 4.4 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.2 min    18     0     1      209       1        0       0
+      failed in: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext
+  emittance_interface.jl      ok          4.3 min    17     0     0      347       0        0       0
+  testset units expected: 43; exactly-once violations: 7
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: isempty(_PW.violations)
+   Evaluated: isempty(["not run: core.jl unit 22 \"The documented configuration-status vocabulary is the real one\"", "not run: core.jl unit 23 \"Every exported API name appears in the registry snapshot\"", "not run: core.jl unit 24 \"Every registry type describes itself\"", "not run: core.jl unit 25 \"The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every
+# GPU compute processes after: 2547652, julia;
+# end 2026-12-12T03:27:03-05:00 exit 1, 5 min 6 s
+
+===== s1_rounding_float32.out
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float32"], julia_args=["--threads=4"])'
+# tree dd5ae9f36db6992485b083402f299a08b51fd152, start 2026-12-12T02:52:22-05:00
+# GPU compute processes before: 2471334, julia;
+PARALLEL GATE [0.0 min]: started rounding_float32.jl (pid 2530361)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2530364)
+PARALLEL GATE [4.3 min]: core.jl ended: failed (exit 1) after 4.3 min
+PARALLEL GATE [10.0 min]: running rounding_float32.jl for 10.0 min, in "The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [16.9 min]: rounding_float32.jl ended: failed (exit 1) after 16.9 min
+  Expression: isempty(occurrences_of_removed_rounding_machinery)
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding
+  Expression: length(regimes) >= 12
+   Evaluated: 11 >= 12
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 17.0 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.3 min    18     0     1      209       1        0       0
+      failed in: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext
+  rounding_float32.jl         failed     16.9 min     1     0     1     1148       1        0       0
+      failed in: The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)
+  testset units expected: 30; exactly-once violations: 9
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: isempty(_PW.violations)
+   Evaluated: isempty(["not run: core.jl unit 22 \"The documented configuration-status vocabulary is the real one\"", "not run: core.jl unit 23 \"Every exported API name appears in the registry snapshot\"", "not run: core.jl unit 24 \"Every registry type describes itself\"", "not run: core.jl unit 25 \"The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every
+# GPU compute processes after: 2471334, julia;
+# end 2026-12-12T03:10:03-05:00 exit 1, 17 min 41 s
+
+===== s1_rounding_float64.out
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float64"], julia_args=["--threads=4"])'
+# tree dd5ae9f36db6992485b083402f299a08b51fd152, start 2026-12-12T02:34:31-05:00
+# GPU compute processes before: 2471334, julia;
+PARALLEL GATE [0.0 min]: started rounding_float64.jl (pid 2521199)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2521202)
+PARALLEL GATE [4.3 min]: core.jl ended: failed (exit 1) after 4.3 min
+PARALLEL GATE [10.0 min]: running rounding_float64.jl for 10.0 min, in "The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [17.1 min]: rounding_float64.jl ended: failed (exit 1) after 17.1 min
+  Expression: isempty(occurrences_of_removed_rounding_machinery)
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding
+  Expression: length(regimes) >= 12
+   Evaluated: 11 >= 12
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 17.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.3 min    18     0     1      209       1        0       0
+      failed in: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext
+  rounding_float64.jl         failed     17.1 min     1     0     1     1148       1        0       0
+      failed in: The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)
+  testset units expected: 33; exactly-once violations: 12
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: isempty(_PW.violations)
+   Evaluated: isempty(["not run: core.jl unit 22 \"The documented configuration-status vocabulary is the real one\"", "not run: core.jl unit 23 \"Every exported API name appears in the registry snapshot\"", "not run: core.jl unit 24 \"Every registry type describes itself\"", "not run: core.jl unit 25 \"The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every
+# GPU compute processes after: 2471334, julia;
+# end 2026-12-12T02:52:21-05:00 exit 1, 17 min 50 s
+
+===== s1_task_selection.out
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=task_selection"], julia_args=["--threads=4"])'
+# tree dd5ae9f36db6992485b083402f299a08b51fd152, start 2026-12-12T03:58:23-05:00
+# GPU compute processes before:
+PARALLEL GATE [0.0 min]: started core.jl (pid 2577873)
+PARALLEL GATE [0.0 min]: started task_selection.jl (pid 2577876)
+PARALLEL GATE [4.3 min]: core.jl ended: failed (exit 1) after 4.3 min
+PARALLEL GATE [5.8 min]: task_selection.jl ended: ok (exit 0) after 5.8 min
+  Expression: isempty(occurrences_of_removed_rounding_machinery)
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 5.8 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.3 min    18     0     1      209       1        0       0
+      failed in: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext
+  task_selection.jl           ok          5.8 min    36     0     0      570       0        0       0
+  testset units expected: 62; exactly-once violations: 7
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: isempty(_PW.violations)
+   Evaluated: isempty(["not run: core.jl unit 22 \"The documented configuration-status vocabulary is the real one\"", "not run: core.jl unit 23 \"Every exported API name appears in the registry snapshot\"", "not run: core.jl unit 24 \"Every registry type describes itself\"", "not run: core.jl unit 25 \"The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every
+# GPU compute processes after: 2575606, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# end 2026-12-12T04:04:51-05:00 exit 1, 6 min 28 s
+
+===== s1_turn_modulation.out
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=turn_modulation"], julia_args=["--threads=4"])'
+# tree dd5ae9f36db6992485b083402f299a08b51fd152, start 2026-12-12T03:27:03-05:00
+# GPU compute processes before: 2547652, julia;
+PARALLEL GATE [0.0 min]: started turn_modulation.jl (pid 2551460)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2551463)
+PARALLEL GATE [4.2 min]: core.jl ended: failed (exit 1) after 4.2 min
+PARALLEL GATE [10.0 min]: running turn_modulation.jl for 10.0 min, in "Turn modulation: the one-particle probe verifies the loop per harmonic"
+PARALLEL GATE [11.1 min]: turn_modulation.jl ended: ok (exit 0) after 11.1 min
+  Expression: isempty(occurrences_of_removed_rounding_machinery)
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 11.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      4.2 min    18     0     1      209       1        0       0
+      failed in: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext
+  turn_modulation.jl          ok         11.1 min    16     0     0     2130       0        0       0
+  testset units expected: 42; exactly-once violations: 7
+  Expression: verdict === :ok
+   Evaluated: failed === ok
+  Expression: isempty(_PW.violations)
+   Evaluated: ┌ Info: PARALLEL GATE: a worker did not end cleanly
+# GPU compute processes after:
+# end 2026-12-12T03:38:52-05:00 exit 1, 11 min 49 s

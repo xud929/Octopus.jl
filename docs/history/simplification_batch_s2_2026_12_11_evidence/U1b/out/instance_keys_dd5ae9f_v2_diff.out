@@ -1,0 +1,8 @@
+# instance_keys_diff.sh /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1b/instance_keys_dd5ae9f.out /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1b/instance_keys_u1b_v2.out
+# numactl --cpunodebind=0 --membind=0 jl-U1b --project=/tmp/claude-octopus-sb2/U1b/prev --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/docs/history/simplification_batch_s2_2026_12_11_evidence/U1b/probes/u1b_instance_keys.jl   (the previous commit dd5ae9f, git archive; 2026-12-12 04:13)
+# numactl --cpunodebind=0 --membind=0 jl-U1b --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0 --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/docs/history/simplification_batch_s2_2026_12_11_evidence/U1b/probes/u1b_instance_keys.jl   (U1b tree with the label filter; 2026-12-12 04:09)
+rows with a key, base: 548; U1b: 548
+534,535d533
+< Precompiling packages...
+<   32645.1 ms  ✓ Octopus
+# diff exit 1 (1: the files differ in the lines above only; 0: equal)

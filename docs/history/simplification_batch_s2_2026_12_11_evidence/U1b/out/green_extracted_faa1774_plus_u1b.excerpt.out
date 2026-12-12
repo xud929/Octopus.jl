@@ -1,0 +1,53 @@
+# excerpt.sh /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1b/green_extracted_2.out (the full log in result/simplification_batch_s2_2026_12_11/U1b/)
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 test/run_extracted_testsets.jl <the titles>
+# start: 2026-12-12T02:05:47-05:00
+=== extracted: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext (core.jl) ===
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext: Test Failed at core.jl[The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext]:56
+   Evaluated: isempty(["validation/README.md:557: _cross_backend_regime_instances", "validation/README.md:603: _DK_ORDER4_BOUND", "validation/README.md:606: _DK_ORDER2_BOUND", "validation/README.md:696: _cross_backend_regime_instances", "validation/README.md:704: _cross_backend_measured_particles", "validation/README.md:722: CrossBackendRounding", "validation/README.md:722: _cross_backend_rounding", "validation/rounding_triage.jl:86: _tracked_rounding_class", "validation/rounding_triage.jl:86: _cross_backend_bound", "validation/rounding_triage.jl:181: _cross_backend_regime_instances", "validat
+Test Summary:                                                                                                                                 | Pass  Fail  Total  Time
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    7     1      8  2.5s
+!!! block failed: The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext -- Some tests did not pass: 7 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.0s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                                  | Pass  Total   Time
+The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b) |   11     11  40.0s
+=== extracted: The drift-kick body's declared class is reached by its kick's content beyond the dipole and a normal gradient, on a surviving magnet, and the route is unchanged (plan step 9b fix unit FXR, R2-1 and R2-5; re-pointed by the rounding simplification batch) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                                                | Pass  Total   Time
+The drift-kick body's declared class is reached by its kick's content beyond the dipole and a normal gradient, on a surviving magnet, and the route is unchanged (plan step 9b fix unit FXR, R2-1 and R2-5; re-pointed by the rounding simplification batch) |   52     52  10.6s
+=== extracted: The drift-kick body's dying instances are seen by the survival check, declare nothing and are judged at the turns they survive (plan step 9d fix unit FX1, R2-1 and R2-4; re-pointed to _lattice_survives by the rounding simplification batch) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                                   | Pass  Total  Time
+The drift-kick body's dying instances are seen by the survival check, declare nothing and are judged at the turns they survive (plan step 9d fix unit FX1, R2-1 and R2-4; re-pointed to _lattice_survives by the rounding simplification batch) |   45     45  9.8s
+=== extracted: Every CPU/device caller of the element contract reads the rounding verdict or says it checks the tolerance only (elements_tracking.jl) ===
+Test Summary:                                                                                                   | Pass  Total  Time
+Every CPU/device caller of the element contract reads the rounding verdict or says it checks the tolerance only |    3      3  0.9s
+=== extracted: The backends section of current_runtime.md states the rounding rule and points to its readers (elements_tracking.jl) ===
+Test Summary:                                                                                 | Pass  Total  Time
+The backends section of current_runtime.md states the rounding rule and points to its readers |   10     10  0.0s
+=== extracted: The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends (elements_tracking.jl) ===
+Test Summary:                                                                                                                    | Pass  Total   Time
+The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends |   24     24  12.9s
+=== extracted: Cross-backend agreement counts ulps in the representation's own type, and NaN payloads do not part (2026-10-18 audit F-103) (elements_tracking.jl) ===
+Test Summary:                                                                                                               | Pass  Total  Time
+Cross-backend agreement counts ulps in the representation's own type, and NaN payloads do not part (2026-10-18 audit F-103) |    4      4  0.2s
+=== extracted: A compiled line's key holds no concrete tuple of more than 32 members, so the keys of two precisions compare in linear time (elements_tracking.jl) ===
+Test Summary:                                                                                                               | Pass  Total   Time
+A compiled line's key holds no concrete tuple of more than 32 members, so the keys of two precisions compare in linear time |    9      9  13.3s
+=== extracted: A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) (elements_tracking.jl) ===
+Test Summary:                                                                                              | Pass  Total   Time
+A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD) |   20     20  29.4s
+=== extracted: A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8) (elements_tracking.jl) ===
+Test Summary:                                                                                | Pass  Total   Time
+A pole-face pair is left out only where it is the identity in exact arithmetic (plan step 8) |   12     12  27.2s
+=== extracted: A Float32 magnet with every fringe computes in Float32 on both backends (elements_tracking.jl) ===
+Test Summary:                                                           | Pass  Total   Time
+A Float32 magnet with every fringe computes in Float32 on both backends |   25     25  24.2s
+=== extracted: Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3 (elements_tracking.jl) ===
+Test Summary:                                                                                                                  | Pass  Total   Time
+Strong beam stage-2 neighbour audit (docs/history/audit_strong_beam_element_2026_11_22.md): U1-1..U1-4, U1-7, U2-1, U3-1..U3-3 |   26     26  13.3s
+=== extracted run finished; failed blocks: 1 ===
+# end: 2026-12-12T02:09:50-05:00 exit 0
