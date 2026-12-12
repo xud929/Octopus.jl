@@ -1,0 +1,11 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=<503f993 (unit F1's branch tip, rebased on f2d2539, before integration) exported> --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_verify_partial.jl 400 band
+# tree: 503f993 (unit F1's branch tip, rebased on f2d2539, before integration); start 2026-12-12T13:58:32-05:00; GPU before: 3036877, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3046698, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3046849, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+the band sample ([1, 28, 54, 81, 107, 134, 161, 187, 214, 240, 267, 294, 320, 347, 373, 400]): its largest |z| 3.028, the beam's 3.028; the branch |z| in (2.7446, 3.0269): reached by 0 of the sample's particles, 96 of 400
+  (a) genuine                                                verified true  violations 0, worst px/py      11.84 ulps of scale
+  (b) the arm's w off by 1e-11 on the branch, the reference genuine verified true  violations 0, worst px/py      11.84 ulps of scale
+  (c) both: the reference narrowed on the branch only        verified false violations 1, worst px/py        NaN ulps of scale
+      problem: added: strong beam elliptic 60 x 20 um (eta 0.8) [Float64, 1 turn, 400 particles]: the 256-bit reference failed its verification: a narrowed data path: an output's response to one input coordinate does not scale with the nudge (the steps 2^-180 and +-2^-40 on 16 particles: input y, output py, |log2(ratio) - 140| = 0.00039 > 9.5e-7; 0 of 432 judged responses answer the large step and not the small
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-12T13:59:37-05:00; GPU after: 3036877, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3046698, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3046849, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
