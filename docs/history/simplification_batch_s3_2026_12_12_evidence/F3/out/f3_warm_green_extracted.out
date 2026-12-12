@@ -1,0 +1,16 @@
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a1e5467b5ee67e158; numactl --cpunodebind=1 --membind=1 jl-F3 --project=. --threads=4 test/run_extracted_testsets.jl <1 titles>
+#   title: Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3)
+# tree: F3 worktree, 1e7495d + the RV-10 change; start 2026-12-12T11:34:09-05:00
+Precompiling packages...
+  34958.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+Precompiling packages...
+   7561.0 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3) (elements_tracking.jl) ===
+  MPFR's constant caches after `using Octopus` in a fresh process: Dict{SubString{String}, Int64}("catalan" => 4096, "log2" => 4573, "pi" => 4505, "euler" => 4096) (warmed at 4096 bits)
+Test Summary:                                                                                                                                                                                                                    | Pass  Total  Time
+Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3) |    4      4  6.2s
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 end 2026-12-12T11:35:11-05:00

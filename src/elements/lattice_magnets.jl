@@ -2202,6 +2202,35 @@ end
 const _DESIGN_PRECISION = 256
 
 """
+    _DESIGN_MPFR_WARM_BITS
+    _warm_design_mpfr_caches() -> nothing
+
+MPFR's constant caches (pi, log 2, Euler's and Catalan's constants) filled at
+`_DESIGN_MPFR_WARM_BITS` bits, `max(4096, 4 _DESIGN_PRECISION)` (the rule of
+`_with_exact_reference`, src/contracts/Contracts.jl, at the designs' precision), on the
+loading task by the module's `__init__` (lead RV-10 of the rounding simplification batch's
+first review; unit F3 of its third session). A compile forms its stored designs in 256-bit
+BigFloat (`_formed_design_wide`; `_design_partials` at 128 bits) on whatever task compiles,
+outside `_with_exact_reference`, and compiles run on several tasks at once (unit U6's
+eight-task verdict test, a user's threaded compiles); a formation that grows a cache does so
+under MPFR's process-wide lock while allocating through Julia's allocator, the deadlock of
+docs/experiences.md, "Threaded BigFloat code can deadlock in MPFR's constant cache". Filled
+once at load, the caches are only read by every later formation at or below these bits.
+Measured (unit F3's evidence, `simplification_batch_s3_2026_12_12_evidence/F3/out/`, the
+development host): the warm 3.4 ms from cold at 4096 bits, the caches then at pi 4505, log 2
+4573, Euler 4096 and Catalan 4096 bits; the load's `__init__` 0.1 ms before, 4.4 ms after,
+of a load of about 0.53 s (`f3_mpfr_warm_cost.out`). Today's forms read none of the four
+constants (the series of `_ExactForms`, square roots): on the tree before this, 120 designs
+and the large-step warning's 74 formed on one task and on eight left every cache at 0 bits,
+so the warming is a guard for a form that will (an `exp`, a `log`, a trigonometric
+function), not a fix of a deadlock seen. MPFR's results are correctly rounded, so no design
+depends on the caches' width: the 194 designs' digests are the same on both trees, serial and
+on eight tasks (`f3_design_bits_base.out`, `f3_design_bits_fixed.out`).
+"""
+const _DESIGN_MPFR_WARM_BITS = max(4096, 4 * _DESIGN_PRECISION)
+_warm_design_mpfr_caches() = _warm_mpfr_constant_caches(_DESIGN_MPFR_WARM_BITS)
+
+"""
     _design_wide(T) -> Type
     _design_round(T, x)
 

@@ -6719,6 +6719,37 @@ end
     end
     O._design_memo_reset!()
 end
+@testset "Loading the package warms MPFR's constant caches at the designs' working precision: a fresh process reads every cache at _DESIGN_MPFR_WARM_BITS or more (lead RV-10; the rounding simplification batch's third session, unit F3)" begin
+    # Lead RV-10 of the batch's first review: a compile forms its stored designs in 256-bit BigFloat
+    # (`_formed_design_wide`) on whatever task compiles, outside `_with_exact_reference`'s warming, and unit U6's
+    # eight-task verdict test forms them concurrently; a constant cache grown under MPFR's process-wide lock while
+    # Julia's allocator starts a collection deadlocks (docs/experiences.md, "Threaded BigFloat code can deadlock in
+    # MPFR's constant cache"). `__init__` fills the caches once (`_warm_design_mpfr_caches`). Read in a fresh
+    # process, since this one's earlier testsets warm them anyway: MPFR's `__gmpfr_cache_const_*` objects, the
+    # first field of each `mpfr_t` its precision (0 while empty). Red on df4f7f0: every cache at 0 bits after the
+    # load (`F3/out/f3_design_bits_base.out`) and `_DESIGN_MPFR_WARM_BITS` undefined.
+    O = Octopus
+    @test O._DESIGN_MPFR_WARM_BITS >= 4 * O._DESIGN_PRECISION >= 4 * O._DESIGN_PARTIALS_PRECISION
+    script = """
+        using Octopus
+        h = Libc.Libdl.dlopen(Base.MPFR.libmpfr)
+        for n in ("pi", "log2", "euler", "catalan")
+            println("CACHE ", n, " ", unsafe_load(Ptr{Clong}(Libc.Libdl.dlsym(h, Symbol("__gmpfr_cache_const_", n)))))
+        end
+        """
+    buf = IOBuffer()
+    cmd = `$(Base.julia_cmd()) --startup-file=no --threads=1 --project=$(pkgdir(Octopus)) -e $(script)`
+    proc = run(pipeline(cmd; stdout=buf, stderr=buf); wait=false)
+    wait(proc)
+    text = String(take!(buf))
+    success(proc) || @info "the cache-reading child failed" out=last(text, 2000)
+    @test success(proc)
+    precisions = Dict(m[1] => parse(Int, m[2]) for m in eachmatch(r"CACHE (\w+) (\d+)", text))
+    println("  MPFR's constant caches after `using Octopus` in a fresh process: ", precisions,
+            " (warmed at ", O._DESIGN_MPFR_WARM_BITS, " bits)")
+    @test sort!(collect(keys(precisions))) == ["catalan", "euler", "log2", "pi"]
+    @test all(>=(O._DESIGN_MPFR_WARM_BITS), values(precisions))
+end
 @testset "A bend with a stored design tracks on the device within the generic rounding rule G (plan step 9d unit SD)" begin
     # The CUDA lane of the stored designs: the device reads the same stored numbers as the host, so a bend's
     # CPU and CUDA tracks part only by the kernels' own rounding, held to G (the rounding policy's generic rule:

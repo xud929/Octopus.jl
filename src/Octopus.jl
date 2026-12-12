@@ -242,6 +242,9 @@ function __init__()
     _design_memo_reset!()
     _design_memo_reset!(_DK_SURVIVAL_MEMO)
     _design_memo_reset!(_DK_SURVIVAL_DESIGNS)
+    # MPFR's constant caches at the designs' working precision before any threaded compile forms one
+    # (`_warm_design_mpfr_caches`, src/elements/lattice_magnets.jl; lead RV-10)
+    _warm_design_mpfr_caches()
     return nothing
 end
 

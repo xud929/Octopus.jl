@@ -1,0 +1,26 @@
+# numactl --cpunodebind=1 --membind=1 jl-F3 --startup-file=no F3/probes/f3_mpfr_warm_cost.jl <bits> (no Octopus loaded; julia 1.12.4), 2026-12-12T11:33:33-05:00
+# julia 1.12.4, MPFR 4.2.2, bits 1024
+before: pi=0 log2=0 euler=0 catalan=0
+after the first call (compilation included): pi=1126 log2=1185 euler=1024 catalan=1024; 28.9 ms
+after mpfr_free_cache: pi=0 log2=0 euler=0 catalan=0
+after a warm from cold (compiled): pi=1126 log2=1185 euler=1024 catalan=1024; 1.04 ms
+a second call (caches already that wide): 0.121 ms
+# julia 1.12.4, MPFR 4.2.2, bits 4096
+before: pi=0 log2=0 euler=0 catalan=0
+after the first call (compilation included): pi=4505 log2=4573 euler=4096 catalan=4096; 21.82 ms
+after mpfr_free_cache: pi=0 log2=0 euler=0 catalan=0
+after a warm from cold (compiled): pi=4505 log2=4573 euler=4096 catalan=4096; 3.42 ms
+a second call (caches already that wide): 0.369 ms
+
+# the package load's __init__, @time_imports in a fresh process, twice per tree:
+#   numactl --cpunodebind=1 --membind=1 jl-F3 --project=<tree> --startup-file=no -e 'using InteractiveUtils; @time_imports using Octopus'
+## base (df4f7f0)
+               ┌ 0.1 ms Octopus.__init__()
+    551.8 ms  Octopus
+               ┌ 0.1 ms Octopus.__init__()
+    518.4 ms  Octopus
+## fixed (F3 worktree, 1e7495d + the RV-10 change)
+               ┌ 4.3 ms Octopus.__init__()
+    524.8 ms  Octopus
+               ┌ 4.4 ms Octopus.__init__()
+    526.8 ms  Octopus
