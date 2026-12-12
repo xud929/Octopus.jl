@@ -3058,12 +3058,15 @@ The compile-time warning for a drift-kick body whose integration, repeated alone
 loses a particle its `:exact` twin keeps (the owner's answer 2 at plan step 9d's
 interview, 2026-12-10, its trigger replaced by a survival criterion at the
 owner's answer 1 of 2026-12-11, the rounding simplification batch's unit U6,
-`docs/design/rounding_simplification.md`, section 7). Scope (unchanged since plan
-step 9d; question 5 of the note kept it): a curved magnet whose kick carries a
-dipole (`bend_model = :drift_kick`, or a curved magnet given K0 directly; the
-composed body `BEND = :drift_kick`, the plain one outside `_dk_route`'s window,
-and a magnet with a `b0` in its exact map beside the kick's dipole alike) at
-`integrator_order = 4`.
+`docs/design/rounding_simplification.md`, section 7). Scope: a curved magnet whose
+kick carries a dipole (`bend_model = :drift_kick`, or a curved magnet given K0
+directly; the composed body `BEND = :drift_kick`, the plain one outside
+`_dk_route`'s window, and a magnet with a `b0` in its exact map beside the kick's
+dipole alike) at every integrator order, 2 and 4: order 4 since plan step 9d,
+order 2 since the owner's answer 2 of 2026-12-11 (the simplification batch's
+second session, unit U7), with the same criterion, measured at order 2 first
+(below). The translator's bends (`translate_madx`, `bend_model = :drift_kick` at
+its default `integrator_order = 2`) are judged with it.
 
 The criterion (C3o, `_dk_survival_verdict`): a probe particle
 `(a, 0, a, 0, 0, 0)`, `a = _DK_SURVIVAL_AMPLITUDE` (1e-4 m), tracked through the
@@ -3100,6 +3103,46 @@ beam that lives (a particle 1e-4 off the axis leaves an angle of 0.6 in one step
 at px 0.045 against 3e-5 under `:exact`: the model's own, as in PTC's drift-kick
 integration).
 
+At order 2 (unit U7; `docs/history/simplification_batch_s2_2026_12_11_evidence/U7/`),
+measured on the base before the scope was widened, with the same truth and the
+same settings: on FX1's two order-2 grids (7722 instances) it leaves 5 of the 103
+magnets that lose where the twin keeps everything silent (four lose particles of
+the beam while the probe lives, one the probe at pass 74) and warns on none
+of the 1082 whose drift-kick model keeps everything; on an independent order-2
+grid (8064 multipoles, L 0.5 and 2, K0 off h by 1e-3 to 1e-1, k1 -3 to 3, nst 1
+to 16, 0.1 to 1.5 rad per pass) 1 of 95 and none of 2114; on 3024 translated-style
+bends (`bend_model = :drift_kick`, the hard-edge fringe on, faces 0 or half the
+angle, L 0.5 to 2) none of 637 warned, and 22 of the 60 losses silent, every one
+a rectangular bend: repeated alone it is a drift in x (cos mu_x = 1 under
+`:exact`), so the order-2 design's per-pass residual (the on-axis particle leaves
+with px -2.6e-3 after one 0.25 rad step) grows pass after pass and the loss comes
+after the 30 passes or in the beam alone. 10 passes, a margin of 1.5 or 3 and the
+amplitudes 1e-6 to 1e-3 moved the counts as at order 4; 50 passes would catch 8
+more of the rectangular bends' late losses; the settings are kept. Where the kick
+dipole is off h, a twin that "keeps" the probe often keeps it on an orbit 0.1 to
+1 m off the axis (R1's rule; 45 of the 48 FX1a losses it warns on, 34 of FX1b's
+50). On whole rings (400 particles, 1000 turns, each against the same ring with
+`bend_model = :exact`) the single-magnet proxy agrees less at order 2 than at
+order 4, where U6 found one false alarm and no silent loss: three rings lose
+their beam where `:exact` keeps it while no bend's verdict fires (the DBA ring
+at 0.6 rad per bend in one step, from turn 14, its cos mu_x -1.067 against
+-0.964; the DBA ring at 1.2 rad per bend in one step, at turn 1; four
+combined-function cells of 0.79 rad, k1 +-0.4, nst 1, at turn 3), and three
+keep every particle while it warns (the DBA ring with rectangular bends of 0.4
+rad, nst 1; the combined-function rings of eight cells at nst 1 and
+of six at nst 2): the order-2 step moves a ring's optics, which no single
+magnet's survival shows. The translated ESR (747 drift-kick bodies, 21 distinct)
+and HSR (205 and 199, 12 distinct) compile silent at nst 1, 2, 4 and 8.
+Cost at order 2 (pinned to one core, one thread, three interleaved rounds against
+7931719, other units' work on the machine, load 12 to 18): a fresh compile of a
+magnet whose probe lives the 30 passes 92-132 -> 189-225 us, of one both models
+lose 251-276 -> 353-370 us, of a warned one whose remedy is nst 10 (K0 = 1.001 h,
+1.0 rad, nst 4, k1 -2) 250-264 -> 3030-3410 us; a memo hit and an out-of-scope
+magnet unchanged (14 to 27 us); the translated ESR line at the translator's
+defaults 118-135 ms against 120-121 cold, and a knob scan moving an order-2
+drift-kick bend's k1 every step 596-662 against 637-653 us a step, both within
+the rounds' spread; the first judged compile of a session 0.3 to 1 s of JIT more.
+
 Evaluated on the magnet's values in Float64 (`_dk_survival_magnet`): the element
 itself in Float64; for any other number type (Float32, a ForwardDiff dual, a
 complex step, a BigFloat reference) the Float64 magnet of its primal values, so a
@@ -3107,14 +3150,16 @@ derivative's compile warns as its Float64 evaluation does and a dual is never a
 memo key (docs/experiences.md, "A memo keys a function, not its methods, and a
 dual is not a key"). The verdict is memoized per distinct magnet and process
 (`_DK_SURVIVAL_MEMO`, a `_DesignMemo` of its own keyed on that Float64 magnet,
-whose values and type are the whole of what the criterion reads; thread-safe as
+whose values and type are the whole of what the criterion reads, the type
+carrying the integrator order, so an order-2 and an order-4 magnet of the same
+values are two keys with verdicts of their own; thread-safe as
 the design memo is; emptied at module load); the magnets it builds to judge one
 (the twin, the remedy's step counts) memoize their designs in `_DK_SURVIVAL_DESIGNS`,
 never in `_DESIGN_MEMO`, which holds compiled elements' designs only
 (`_DK_SURVIVAL_FORMING`), and the warning is logged once per
-magnet (`maxlog`, keyed on the same magnet). Cost (unit U6, pinned to one core, one thread,
-three interleaved rounds against 65d772b): a fresh compile of a magnet whose probe
-lives the 30 passes 160-200 -> 260-310 us, of one both models lose 450-500 ->
+magnet (`maxlog`, keyed on the same magnet). Cost at order 4 (unit U6, pinned to
+one core, one thread, three interleaved rounds against 65d772b): a fresh compile
+of a magnet whose probe lives the 30 passes 160-200 -> 260-310 us, of one both models lose 450-500 ->
 640-740 us, of a warned one 140 -> 430 us (the remedy's search included; 1.2 rad
 at nst 2, 220 -> 470-520 us); a repeated compile (memo hit) and an out-of-scope
 magnet unchanged (14 to 28 us); the translated ESR's line (747 drift-kick bodies,
@@ -3126,7 +3171,7 @@ first judged compile of a session about 1.6 s of JIT more.
 not read it.
 """
 function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,ORDER,F,MC,NC,C}
-    (ORDER == 4 && C && (N > 0 || NC > 0)) || return nothing
+    (C && (N > 0 || NC > 0)) || return nothing
     iszero(_primal(real(_dk_dipole(op.kn, op.psi)))) && return nothing
     v, m = Base.ScopedValues.with(() -> _dk_survival_judged(op), _DK_SURVIVAL_FORMING => true)
     v.warns || return nothing
@@ -3135,12 +3180,12 @@ function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,
         "Set nst >= $(v.nst_needed) (the smallest step count at which the criterion is silent), or bend_model = :exact."
     twin = v.twin_pass == 0 ? "keeps it through pass $(_DK_SURVIVAL_TWIN_PASSES)" : "loses it at pass $(v.twin_pass)"
     @warn "ElementSpec{$(repr(kind(spec)))} (L = $(m.L), h = $(m.h), b0 = $(m.b0), kick dipole K0 = $(m.kn[1]), " *
-          "nst = $(m.nst), integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle " *
+          "nst = $(m.nst), integrator_order = $(ORDER)): repeated alone, its drift-kick integration loses a probe particle " *
           "$(_DK_SURVIVAL_AMPLITUDE) m off the axis in x and y at pass $(v.lost_pass), where its :exact twin (the " *
           "kick's dipole in the exact map, b0 + K0) $twin (the large-step survival criterion: lost within " *
           "$(_DK_SURVIVAL_PASSES) passes, the twin keeping it at least $(_DK_SURVIVAL_MARGIN) times as long); in a " *
           "lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the " *
-          "loss. " * remedy kind = kind(spec) L = m.L h = m.h b0 = m.b0 K0 = m.kn[1] nst = m.nst lost_pass = v.lost_pass twin_pass = v.twin_pass nst_needed = v.nst_needed maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash(m))
+          "loss. " * remedy kind = kind(spec) L = m.L h = m.h b0 = m.b0 K0 = m.kn[1] nst = m.nst integrator_order = ORDER lost_pass = v.lost_pass twin_pass = v.twin_pass nst_needed = v.nst_needed maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash(m))
     return nothing
 end
 

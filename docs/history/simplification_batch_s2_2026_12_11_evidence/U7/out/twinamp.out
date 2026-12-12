@@ -1,0 +1,123 @@
+# python3 probes/twinamp_score.py <bulk>/grids/grids_*.tsv -- <bulk>/twinamp/twinamp_*.tsv  (twinamp.jl, 12 shards, base tree 7931719, order 2)
+warned instances: 1459
+G1o2: warned 34; the twin keeps the probe 100 passes on 0, its max |x|,|y| <1 mm 0, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0; of those linearly unstable on the axis 0
+   of the warned, truth P's SW: 0, the twin's max <1 mm 0, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0; linearly unstable twin 0
+G2o2: warned 16; the twin keeps the probe 100 passes on 0, its max |x|,|y| <1 mm 0, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0; of those linearly unstable on the axis 0
+   of the warned, truth P's SW: 0, the twin's max <1 mm 0, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0; linearly unstable twin 0
+FX1a: warned 180; the twin keeps the probe 100 passes on 49, its max |x|,|y| <1 mm 3, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 46; of those linearly unstable on the axis 4
+   of the warned, truth P's SW: 48, the twin's max <1 mm 3, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 45; linearly unstable twin 3
+FX1b: warned 220; the twin keeps the probe 100 passes on 52, its max |x|,|y| <1 mm 0, 1 mm-1 cm 4, 1-10 cm 12, 10 cm-1 m 36; of those linearly unstable on the axis 34
+   of the warned, truth P's SW: 50, the twin's max <1 mm 0, 1 mm-1 cm 4, 1-10 cm 12, 10 cm-1 m 34; linearly unstable twin 32
+IG2a: warned 543; the twin keeps the probe 100 passes on 94, its max |x|,|y| <1 mm 12, 1 mm-1 cm 18, 1-10 cm 36, 10 cm-1 m 28; of those linearly unstable on the axis 12
+   of the warned, truth P's SW: 94, the twin's max <1 mm 12, 1 mm-1 cm 18, 1-10 cm 36, 10 cm-1 m 28; linearly unstable twin 12
+IG2b: warned 466; the twin keeps the probe 100 passes on 115, its max |x|,|y| <1 mm 115, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0; of those linearly unstable on the axis 0
+   of the warned, truth P's SW: 38, the twin's max <1 mm 38, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0; linearly unstable twin 0
+
+SW warned instances whose twin carries the probe beyond 10 cm (all listed):
+  FX1a angle=0.8 nst=1 k1=0.0 kfac=1.5                twin max 0.833 m, linearly unstable False
+  FX1a angle=1.0 nst=1 k1=-0.3 kfac=1.5               twin max 0.741 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=-0.3 kfac=1.5               twin max 0.598 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=-0.3 kfac=1.2               twin max 0.264 m, linearly unstable False
+  FX1a angle=1.4 nst=2 k1=-2.0 kfac=1.5               twin max 0.65 m, linearly unstable False
+  FX1b angle=0.8 nst=4 k1=-1.0 kfac=1.001             twin max 0.678 m, linearly unstable True
+  FX1b angle=1.0 nst=6 k1=-2.0 kfac=1.001             twin max 0.751 m, linearly unstable True
+  FX1b angle=1.2 nst=1 k1=-2.0 kfac=1.05              twin max 0.458 m, linearly unstable True
+  IG2a L=0.5 angle=0.7 nst=3 k1=-3.0 d=0.001          twin max 0.373 m, linearly unstable True
+  IG2a L=2.0 angle=1.5 nst=1 k1=0.0 d=0.1             twin max 0.242 m, linearly unstable False
+  FX1a angle=0.6 nst=1 k1=-0.3 kfac=1.2               twin max 0.968 m, linearly unstable False
+  FX1a angle=0.8 nst=1 k1=-0.3 kfac=1.4               twin max 0.871 m, linearly unstable False
+  FX1a angle=1.0 nst=1 k1=-1.0 kfac=1.5               twin max 0.901 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=-0.3 kfac=1.2               twin max 0.32 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=-1.0 kfac=1.5               twin max 0.57 m, linearly unstable False
+  FX1a angle=1.4 nst=2 k1=-3.0 kfac=1.4               twin max 0.677 m, linearly unstable False
+  FX1b angle=1.0 nst=1 k1=-2.0 kfac=1.05              twin max 0.806 m, linearly unstable True
+  FX1b angle=1.2 nst=1 k1=-2.0 kfac=1.001             twin max 0.309 m, linearly unstable True
+  FX1b angle=1.2 nst=6 k1=-3.0 kfac=1.001             twin max 0.65 m, linearly unstable True
+  FX1b angle=1.4 nst=1 k1=-2.0 kfac=1.05              twin max 0.243 m, linearly unstable False
+  IG2a L=0.5 angle=0.7 nst=1 k1=-3.0 d=0.01           twin max 0.386 m, linearly unstable True
+  IG2a L=0.5 angle=1.3 nst=1 k1=-3.0 d=0.1            twin max 0.105 m, linearly unstable False
+  IG2a L=2.0 angle=1.5 nst=1 k1=-0.5 d=-0.03          twin max 0.648 m, linearly unstable False
+  FX1a angle=0.6 nst=1 k1=0.0 kfac=1.4                twin max 0.953 m, linearly unstable False
+  FX1a angle=0.8 nst=1 k1=-0.3 kfac=1.5               twin max 0.98 m, linearly unstable False
+  FX1a angle=1.0 nst=1 k1=-0.3 kfac=1.4               twin max 0.651 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=-0.3 kfac=1.4               twin max 0.519 m, linearly unstable False
+  FX1b angle=0.8 nst=3 k1=-1.0 kfac=1.001             twin max 0.677 m, linearly unstable True
+  FX1b angle=1.0 nst=4 k1=-2.0 kfac=1.001             twin max 0.751 m, linearly unstable True
+  FX1b angle=1.2 nst=1 k1=-2.0 kfac=1.01              twin max 0.351 m, linearly unstable True
+  FX1b angle=1.2 nst=8 k1=-3.0 kfac=1.001             twin max 0.651 m, linearly unstable True
+  FX1b angle=1.4 nst=1 k1=-1.0 kfac=1.05              twin max 0.119 m, linearly unstable False
+  IG2a L=0.5 angle=0.7 nst=2 k1=-3.0 d=0.001          twin max 0.372 m, linearly unstable True
+  IG2a L=2.0 angle=1.5 nst=1 k1=-0.5 d=-0.01          twin max 0.138 m, linearly unstable False
+  FX1a angle=1.0 nst=1 k1=0.0 kfac=1.4                twin max 0.572 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=0.0 kfac=1.2                twin max 0.278 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=-3.0 kfac=1.2               twin max 0.581 m, linearly unstable True
+  FX1a angle=1.4 nst=1 k1=-0.3 kfac=1.4               twin max 0.437 m, linearly unstable False
+  FX1b angle=1.0 nst=8 k1=-2.0 kfac=1.001             twin max 0.751 m, linearly unstable True
+  FX1b angle=1.4 nst=2 k1=-3.0 kfac=1.001             twin max 0.368 m, linearly unstable True
+  IG2a L=0.5 angle=0.55 nst=1 k1=-3.0 d=0.01          twin max 0.821 m, linearly unstable True
+  FX1a angle=1.0 nst=1 k1=0.0 kfac=1.5                twin max 0.667 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=0.0 kfac=1.4                twin max 0.476 m, linearly unstable False
+  FX1a angle=1.2 nst=2 k1=-3.0 kfac=1.2               twin max 0.785 m, linearly unstable True
+  FX1a angle=1.4 nst=1 k1=-0.3 kfac=1.5               twin max 0.504 m, linearly unstable False
+  FX1b angle=1.4 nst=1 k1=-3.0 kfac=1.001             twin max 0.343 m, linearly unstable True
+  FX1b angle=1.4 nst=2 k1=-3.0 kfac=1.01              twin max 0.386 m, linearly unstable True
+  IG2a L=0.5 angle=0.55 nst=1 k1=-3.0 d=0.03          twin max 0.833 m, linearly unstable True
+  IG2a L=2.0 angle=0.4 nst=1 k1=0.0 d=0.1             twin max 0.909 m, linearly unstable False
+  IG2a L=2.0 angle=1.5 nst=1 k1=-0.5 d=0.01           twin max 0.104 m, linearly unstable False
+  FX1a angle=0.8 nst=2 k1=-0.3 kfac=1.5               twin max 0.98 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=0.0 kfac=1.5                twin max 0.556 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=0.0 kfac=0.6                twin max 0.952 m, linearly unstable False
+  FX1b angle=1.4 nst=1 k1=-3.0 kfac=1.01              twin max 0.368 m, linearly unstable True
+  FX1b angle=1.4 nst=3 k1=-3.0 kfac=1.001             twin max 0.37 m, linearly unstable True
+  IG2a L=0.5 angle=0.55 nst=2 k1=-3.0 d=0.001         twin max 0.814 m, linearly unstable True
+  IG2a L=2.0 angle=1.3 nst=1 k1=0.0 d=0.1             twin max 0.279 m, linearly unstable False
+  IG2a L=2.0 angle=1.5 nst=1 k1=-0.5 d=0.03           twin max 0.258 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=-2.0 kfac=1.2               twin max 0.639 m, linearly unstable False
+  FX1a angle=1.2 nst=2 k1=-2.0 kfac=1.4               twin max 0.768 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=0.0 kfac=0.8                twin max 0.357 m, linearly unstable False
+  FX1b angle=1.2 nst=2 k1=-3.0 kfac=1.01              twin max 0.659 m, linearly unstable True
+  FX1b angle=1.4 nst=1 k1=-3.0 kfac=1.05              twin max 0.443 m, linearly unstable True
+  FX1b angle=1.4 nst=4 k1=-3.0 kfac=1.001             twin max 0.372 m, linearly unstable True
+  IG2a L=0.5 angle=0.55 nst=2 k1=-3.0 d=0.01          twin max 0.82 m, linearly unstable True
+  IG2a L=2.0 angle=1.3 nst=1 k1=-0.5 d=0.001          twin max 0.142 m, linearly unstable True
+  IG2a L=2.0 angle=1.5 nst=1 k1=-0.5 d=0.1            twin max 0.563 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=-2.0 kfac=1.4               twin max 0.786 m, linearly unstable False
+  FX1a angle=1.2 nst=2 k1=-2.0 kfac=1.5               twin max 0.819 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=-2.0 kfac=1.2               twin max 0.462 m, linearly unstable False
+  FX1b angle=1.2 nst=2 k1=-2.0 kfac=1.001             twin max 0.345 m, linearly unstable True
+  FX1b angle=1.4 nst=6 k1=-3.0 kfac=1.001             twin max 0.373 m, linearly unstable True
+  IG2a L=0.5 angle=0.55 nst=3 k1=-3.0 d=0.001         twin max 0.814 m, linearly unstable True
+  IG2a L=2.0 angle=1.3 nst=1 k1=-0.5 d=0.01           twin max 0.356 m, linearly unstable False
+  IG2a L=2.0 angle=1.5 nst=1 k1=0.0 d=-0.1            twin max 0.296 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=-2.0 kfac=1.4               twin max 0.607 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=0.0 kfac=1.2                twin max 0.238 m, linearly unstable False
+  FX1b angle=1.0 nst=2 k1=-2.0 kfac=1.001             twin max 0.751 m, linearly unstable True
+  FX1b angle=1.2 nst=3 k1=-3.0 kfac=1.001             twin max 0.651 m, linearly unstable True
+  IG2a L=0.5 angle=0.55 nst=5 k1=-3.0 d=0.001         twin max 0.814 m, linearly unstable True
+  IG2a L=2.0 angle=1.1 nst=1 k1=0.0 d=0.1             twin max 0.331 m, linearly unstable False
+  IG2a L=2.0 angle=1.3 nst=1 k1=-0.5 d=0.03           twin max 0.547 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=-1.0 kfac=1.2               twin max 0.444 m, linearly unstable False
+  FX1a angle=1.2 nst=3 k1=-2.0 kfac=1.5               twin max 0.817 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=0.0 kfac=1.4                twin max 0.408 m, linearly unstable False
+  FX1b angle=1.0 nst=2 k1=-2.0 kfac=1.01              twin max 0.762 m, linearly unstable True
+  FX1b angle=1.2 nst=3 k1=-3.0 kfac=1.01              twin max 0.659 m, linearly unstable True
+  IG2a L=0.5 angle=0.55 nst=7 k1=-3.0 d=0.001         twin max 0.814 m, linearly unstable True
+  IG2a L=2.0 angle=1.3 nst=1 k1=-0.5 d=0.1            twin max 0.854 m, linearly unstable False
+  FX1a angle=1.0 nst=1 k1=-2.0 kfac=1.2               twin max 0.932 m, linearly unstable True
+  FX1a angle=1.2 nst=1 k1=-1.0 kfac=1.4               twin max 0.633 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=-1.0 kfac=1.2               twin max 0.337 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=0.0 kfac=1.5                twin max 0.476 m, linearly unstable False
+  FX1b angle=0.8 nst=1 k1=-1.0 kfac=1.001             twin max 0.668 m, linearly unstable True
+  FX1b angle=0.8 nst=2 k1=-1.0 kfac=1.001             twin max 0.67 m, linearly unstable True
+  FX1b angle=1.2 nst=3 k1=-2.0 kfac=1.001             twin max 0.344 m, linearly unstable True
+  IG2a L=0.5 angle=1.5 nst=1 k1=-3.0 d=-0.1           twin max 0.133 m, linearly unstable False
+  IG2a L=2.0 angle=1.3 nst=1 k1=0.0 d=-0.1            twin max 0.341 m, linearly unstable False
+  FX1a angle=1.0 nst=1 k1=-1.0 kfac=1.4               twin max 0.834 m, linearly unstable False
+  FX1a angle=1.2 nst=1 k1=-1.0 kfac=1.5               twin max 0.697 m, linearly unstable False
+  FX1a angle=1.2 nst=4 k1=-2.0 kfac=1.5               twin max 0.817 m, linearly unstable False
+  FX1a angle=1.4 nst=1 k1=-1.0 kfac=1.4               twin max 0.504 m, linearly unstable False
+  FX1b angle=0.8 nst=1 k1=-1.0 kfac=1.01              twin max 0.698 m, linearly unstable True
+  FX1b angle=1.0 nst=1 k1=-2.0 kfac=1.01              twin max 0.762 m, linearly unstable True
+  FX1b angle=1.0 nst=3 k1=-2.0 kfac=1.001             twin max 0.751 m, linearly unstable True
+  FX1b angle=1.2 nst=4 k1=-3.0 kfac=1.001             twin max 0.651 m, linearly unstable True
+  IG2a L=0.5 angle=0.7 nst=1 k1=-3.0 d=0.001          twin max 0.368 m, linearly unstable True

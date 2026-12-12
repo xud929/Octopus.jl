@@ -1028,16 +1028,35 @@ and a normal gradient, $q \le 0.25$ rad per step, $|g|\,\mathrm{hstep}^2 \le 1$
 and the frame turns at most 1.2 rad per pass under Forest-Ruth and 1 rad at
 order 2, UNMEASURED beyond; above $q \approx 0.25$ the point's beam dies within
 three turns (at 0.8 rad in one step, a pure dipole, on the first pass), where
-the `:exact` model keeps it. The compile's warning under Forest-Ruth
-(`_warn_dk_large_step`) does not read that edge: since the rounding
-simplification batch (unit U6) it judges survival against the magnet's `:exact`
+the `:exact` model keeps it. The compile's warning (`_warn_dk_large_step`,
+under Forest-Ruth since plan step 9d and at order 2 too since the rounding
+simplification batch's second session, unit U7) does not read that edge: since
+the batch's unit U6 it judges survival against the magnet's `:exact`
 twin (its kick's dipole moved into the exact map, $b_0 + K_0$), warning where a
 probe $10^{-4}$ off the axis in $x$ and $y$ is lost within 30 passes of the
 magnet repeated alone while the twin keeps it at least twice as long, and naming
-the smallest `nst` at which that no longer holds (on 1.2 rad in one step, 3;
+the smallest `nst` at the magnet's own order at which that no longer holds (on
+1.2 rad in one step under Forest-Ruth, 3;
 the design term $q$ missed losses at $q = 0$ and $q = 0.216$ and fired on
 magnets whose beam lives; measured on fix unit FX1's grids,
-`docs/history/simplification_batch_s1_2026_12_11_evidence/U6/`); a magnet in the window whose full-kick design does not
+`docs/history/simplification_batch_s1_2026_12_11_evidence/U6/`). At order 2 the
+same criterion, measured before it was widened
+(`docs/history/simplification_batch_s2_2026_12_11_evidence/U7/`), leaves 5 of
+the 103 magnets of FX1's order-2 grids that lose where the twin keeps everything
+silent and warns on none of the 1082 whose drift-kick model keeps everything; on
+an independent order-2 grid ($K_0$ off $h$ by $10^{-3}$ to $10^{-1}$, $L$ 0.5 and
+2, `nst` 1 to 16) 1 of 95 and none of 2114. What it does not judge at order 2: a
+rectangular dipole repeated alone (faces $e_1 = e_2 = \alpha/2$) is a drift in
+$x$ ($\cos\mu_x = 1$ under `:exact`), so the drift-kick design's per-pass
+residual (its on-axis particle leaves with $p_x \approx -2.6\times10^{-3}$ after
+one 0.25 rad step) grows pass after pass and loses the probe or the beam where
+the twin keeps both, a loss of the repeated element's marginal optics that the
+30 passes leave silent when it comes later (22 of the 46 losses of the
+independent grid's rectangular bends: the probe lost at pass 31 to 100, or the
+beam alone); and
+on magnets whose kick dipole is off $h$ the twin often keeps the probe only on
+an orbit 0.1 to 1 m off the axis (R1's loss rule counts it kept to 1 m). A
+magnet in the window whose full-kick design does not
 exist compiles to the plain body, which kills the design's own particle, the
 on-axis one, too, and is UNMEASURED as well at either order (`_dk_design_dies`).
 Two edges come first at both orders (fix unit FX1, the second review pass's

@@ -7084,8 +7084,9 @@ end
         @test isempty(dkwarnings(mk(; angle, k1, nst = need)))
         @test all(isfinite, passes(compile_runtime(mk(; angle, k1, nst = need)), 3))
     end
-    # silent: order 2 (the warning's scope, question 5 of the simplification note), `:exact`, a dipole whose probe
-    # lives (0.2 rad in one step), a straight quadrupole of a large gradient at order 4
+    # silent: the same 0.8 rad in one step at order 2, whose probe and beam live (in the warning's scope since the
+    # simplification batch's second session, unit U7: the testset below), `:exact`, a dipole whose probe lives (0.2
+    # rad in one step), a straight quadrupole of a large gradient at order 4
     @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, order = 2)))
     @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, model = :exact)))
     @test isempty(dkwarnings(mk(; angle = 0.2, nst = 1)))
@@ -7144,6 +7145,80 @@ end
     verdicts = fetch.([Threads.@spawn O._memoized(() -> O._dk_survival_verdict(op), memo, op) for _ in 1:8])
     @test all(==(verdicts[1]), verdicts) && verdicts[1].warns && verdicts[1].lost_pass == 1
     @test O._design_memo_stats(memo).entries == 1
+end
+@testset "The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)" begin
+    # The owner's answer 2 of 2026-12-11 (the simplification batch's second session, docs/HANDOFF.md section 8; the
+    # todo row "The order-2 drift-kick body's silent losses"): the warning's scope widened from integrator order 4 to
+    # order 2 with the same criterion C3o (the testsets above), measured at order 2 first (unit U7's evidence,
+    # docs/history/simplification_batch_s2_2026_12_11_evidence/U7/). Unit U6 found FX1's order-2 grids holding 103
+    # drift-kick bodies that lose the probe or the class point's beam within 100 passes while the `:exact` twin keeps
+    # both, with no warning; eight of them at 0.25 rad per step or less (K0 = 1.001 h, k1 -1 to -3, nst 4 to 8, 0.8
+    # to 1.4 rad per pass). Red on 7931719 (the scope order 4 only): every order-2 warning below absent.
+    O = Octopus
+    dkwarnings(spec) = filter(l -> l.level == Base.CoreLogging.Warn && startswith(string(l.id), "lattice_dk_large_step"),
+                              Test.collect_test_logs(() -> compile_runtime(spec))[1])
+    function lost_at(op, n)
+        v = (1.0e-4, 0.0, 1.0e-4, 0.0, 0.0, 0.0)
+        for k in 1:n
+            v = op(v...)
+            (all(isfinite, v) && abs(v[1]) <= 1 && abs(v[3]) <= 1) || return k
+        end
+        return 0
+    end
+    quiet(f) = Base.CoreLogging.with_logger(f, Base.CoreLogging.NullLogger())
+    cr(spec) = quiet(() -> compile_runtime(spec))      # a compile whose warning the check does not read
+    fx1b(; angle, nst, k1, order = 2) = MultipoleSpec(L = 1.0, h = angle, kn = (1.001 * angle, k1), nst = nst, integrator_order = order)
+    fx1b_twin(; angle, nst, k1) = MultipoleSpec(L = 1.0, h = angle, b0 = 1.001 * angle, kn = (0.0, k1), nst = nst, integrator_order = 2)
+    # seven of the eight: the probe lost at the pass U6 read, the twin keeping it 100 passes; the warning names the
+    # order, the passes and the smallest nst at which C3o is silent (searched at order 2), and is silent there
+    for (angle, nst, k1, lost, need) in ((0.8, 4, -1.0, 13, 5), (1.0, 4, -2.0, 6, 10), (1.0, 6, -2.0, 7, 10), (1.0, 8, -2.0, 8, 10),
+                                         (1.2, 6, -3.0, 5, 13), (1.2, 8, -3.0, 6, 13), (1.4, 6, -3.0, 7, 8))
+        @testset let case = (; angle, nst, k1)
+            @test lost_at(cr(fx1b(; angle, nst, k1)), 100) == lost
+            @test lost_at(cr(fx1b_twin(; angle, nst, k1)), 100) == 0
+            w = dkwarnings(fx1b(; angle, nst, k1))
+            @test length(w) == 1
+            @test !isempty(w) && w[1].kwargs[:lost_pass] == lost && w[1].kwargs[:twin_pass] == 0 &&
+                  w[1].kwargs[:nst_needed] == need && w[1].kwargs[:integrator_order] == 2
+            @test !isempty(w) && occursin("integrator_order = 2)", string(w[1].message)) &&
+                  occursin("at pass $lost", string(w[1].message)) && occursin("nst >= $need", string(w[1].message))
+            @test isempty(dkwarnings(fx1b(; angle, nst = need, k1)))
+        end
+    end
+    # the eighth (1.4 rad, nst 8, k1 -3): the probe lives 100 passes and the class point's beam loses 99 of 400
+    # off-momentum particles; C3o, an on-momentum probe, does not judge it (U6's documented miss): silent
+    @test lost_at(cr(fx1b(; angle = 1.4, nst = 8, k1 = -3.0)), 100) == 0
+    @test isempty(dkwarnings(fx1b(; angle = 1.4, nst = 8, k1 = -3.0)))
+    # an order-2 magnet whose probe and beam live: 0.8 rad in one step, a pure dipole (FX1a: all 400 kept 100
+    # passes): silent at order 2, while the same magnet at order 4 is lost at pass 1 and warns
+    mk(; angle, nst, order, x...) = SBendSpec(L = 1.0, angle = angle, nst = nst, integrator_order = order, bend_model = :drift_kick,
+                                              bend_fringe = false, x...)
+    @test lost_at(cr(mk(; angle = 0.8, nst = 1, order = 2)), 100) == 0
+    @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, order = 2)))
+    # one verdict per order: the memo's key is the Float64 magnet, whose type carries the integrator order, so the
+    # order-2 and the order-4 magnet of the same values are two entries with their own verdicts, each read back
+    memo = O._DK_SURVIVAL_MEMO
+    O._design_memo_reset!(memo)
+    @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, order = 2)))
+    w4 = dkwarnings(mk(; angle = 0.8, nst = 1, order = 4))
+    @test length(w4) == 1 && w4[1].kwargs[:integrator_order] == 4 && w4[1].kwargs[:lost_pass] == 1
+    s = O._design_memo_stats(memo)
+    @test s.entries == 2 && s.misses == 2 && s.hits == 0
+    @test isempty(dkwarnings(mk(; angle = 0.8, nst = 1, order = 2))) && length(dkwarnings(mk(; angle = 0.8, nst = 1, order = 4))) == 1
+    @test O._design_memo_stats(memo).hits == 2
+    k2, k4 = (O._dk_survival_magnet(cr(mk(; angle = 0.8, nst = 1, order = o))) for o in (2, 4))
+    @test !isequal(k2, k4) && typeof(k2).parameters[4] == 2 && typeof(k4).parameters[4] == 4
+    # a translated bend's case at order 2 (`bend_model = :drift_kick`, its hard-edge fringe on): 1.5 rad in one step
+    # is lost at pass 1 where `:exact` keeps it 100 passes, warns and names nst 2, which is silent; every number
+    # type is judged on its Float64 magnet as at order 4 (a dual's primal, a complex step, BigFloat, Float32)
+    sb(angle; nst = 1, model = :drift_kick) = SBendSpec(L = 1.0, angle = angle, nst = nst, integrator_order = 2, bend_model = model)
+    @test lost_at(cr(sb(1.5)), 100) == 1 && lost_at(cr(sb(1.5; model = :exact)), 100) == 0
+    for spec in (sb(1.5), sb(ForwardDiff.Dual(1.5, 1.0)), sb(complex(1.5, 1.0e-20)), sb(big(1.5)),
+                 SBendSpec{Float32}(L = 1.0, angle = 1.5, nst = 1, integrator_order = 2, bend_model = :drift_kick))
+        w = dkwarnings(spec)
+        @test length(w) == 1 && w[1].kwargs[:nst_needed] == 2 && w[1].kwargs[:lost_pass] == 1 && w[1].kwargs[:integrator_order] == 2
+    end
+    @test isempty(dkwarnings(sb(1.5; nst = 2)))
 end
 @testset "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)" begin
     # Plan step 9d (unit SD; the owner's decision of 2026-12-10, `docs/todo.md` "The designs formed at compile"):

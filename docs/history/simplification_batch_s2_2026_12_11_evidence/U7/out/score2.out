@@ -1,0 +1,871 @@
+# python3 probes/score2.py <bulk>/grids/grids_*.tsv  (grids.jl in 24 shards, run_grids.sh; base tree 7931719, CPU, Float64, every instance at integrator order 2)
+rows read: 19318 ; not measured: {}
+instances per grid (all order 2): {'G1o2': 280, 'G2o2': 216, 'G3o2': 12, 'FX1a': 4158, 'FX1b': 3564, 'IG2a': 8064, 'IG2b': 3024}
+routes per grid: {'G1o2': {'drift_kick': 277, 'false': 3}, 'G2o2': {'false': 48, 'true': 144, 'drift_kick': 24}, 'G3o2': {'true': 12}, 'FX1a': {'drift_kick': 3858, 'false': 300}, 'FX1b': {'drift_kick': 3502, 'false': 62}, 'IG2a': {'drift_kick': 7822, 'false': 242}, 'IG2b': {'drift_kick': 2942, 'false': 82}}
+twin rebuilt from the magnet bitwise the spec twin's (probe, one pass, and route): {'G1o2': {'true': 280}, 'G2o2': {'true': 204, 'false': 12}, 'G3o2': {'false': 8, 'true': 3, 'ERR:FieldError: type Nothing has no field `method`; Nothing has ': 1}, 'FX1a': {'true': 4158}, 'FX1b': {'true': 3564}, 'IG2a': {'true': 8064}, 'IG2b': {'true': 3024}}
+
+==================== loss definition: R1's (non-finite or |x|,|y| > 1 m) ====================
+
+-- G1o2, integrator order 2, 280 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   24 | IND  185 warned   40
+  truth P  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   24 | IND  185 warned    9
+  truth P  C3o n=10 m=3 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   11 | IND  185 warned    0
+  truth P  C3o n=20 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   46
+  truth P  C3o n=20 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned    9
+  truth P  C3o n=20 m=3 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   11 | IND  185 warned    0
+  truth P  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   46
+  truth P  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned    9
+  truth P  C3o n=30 m=3 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   11 | IND  185 warned    0
+  truth P  C3o n=50 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   46
+  truth P  C3o n=50 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned    9
+  truth P  C3o n=50 m=3 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   11 | IND  185 warned    0
+  truth P  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   53
+  truth P  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   28
+  truth P  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   14 | IND  185 warned    0
+  truth B  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   33
+  truth B  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   71
+  truth B  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   34
+  truth B  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   78
+  truth B  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   53
+  truth B  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   14
+  truth F  C3o n=10 m=2 a=1e-4      SW   20 silent    0 | MNW  260 warned   13 | IND    0 warned    0
+  truth F  C3o n=30 m=1.5 a=1e-4    SW   20 silent    0 | MNW  260 warned   51 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-4      SW   20 silent    0 | MNW  260 warned   14 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-6      SW   20 silent    0 | MNW  260 warned   58 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-5      SW   20 silent    0 | MNW  260 warned   33 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-3      SW   20 silent   12 | MNW  260 warned    6 | IND    0 warned    0
+
+-- G2o2, integrator order 2, 216 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   10 | IND  103 warned    0
+  truth P  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   10 | IND  103 warned    0
+  truth P  C3o n=10 m=3 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned    8 | IND  103 warned    0
+  truth P  C3o n=20 m=1.5 a=1e-4    SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   15 | IND  103 warned    2
+  truth P  C3o n=20 m=2 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   15 | IND  103 warned    1
+  truth P  C3o n=20 m=3 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned    8 | IND  103 warned    0
+  truth P  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   15 | IND  103 warned    2
+  truth P  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   15 | IND  103 warned    1
+  truth P  C3o n=30 m=3 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned    8 | IND  103 warned    0
+  truth P  C3o n=50 m=1.5 a=1e-4    SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   15 | IND  103 warned    2
+  truth P  C3o n=50 m=2 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   15 | IND  103 warned    1
+  truth P  C3o n=50 m=3 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned    8 | IND  103 warned    0
+  truth P  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   15 | IND  103 warned    2
+  truth P  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   15 | IND  103 warned    2
+  truth P  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW   98 warned    0 | ACC   15 warned   10 | IND  103 warned    0
+  truth B  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | IND  118 warned   10
+  truth B  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW   98 warned    0 | IND  118 warned   17
+  truth B  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW   98 warned    0 | IND  118 warned   16
+  truth B  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW   98 warned    0 | IND  118 warned   17
+  truth B  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW   98 warned    0 | IND  118 warned   17
+  truth B  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW   98 warned    0 | IND  118 warned   10
+  truth F  C3o n=10 m=2 a=1e-4      SW    2 silent    0 | MNW  180 warned    8 | IND   34 warned    0
+  truth F  C3o n=30 m=1.5 a=1e-4    SW    2 silent    0 | MNW  180 warned   15 | IND   34 warned    0
+  truth F  C3o n=30 m=2 a=1e-4      SW    2 silent    0 | MNW  180 warned   14 | IND   34 warned    0
+  truth F  C3o n=30 m=2 a=1e-6      SW    2 silent    0 | MNW  180 warned   15 | IND   34 warned    0
+  truth F  C3o n=30 m=2 a=1e-5      SW    2 silent    0 | MNW  180 warned   15 | IND   34 warned    0
+  truth F  C3o n=30 m=2 a=1e-3      SW    2 silent    0 | MNW  180 warned    8 | IND   34 warned    0
+
+-- G3o2, integrator order 2, 12 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=10 m=3 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=20 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=20 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=20 m=3 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=3 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=50 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=50 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=50 m=3 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth B  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth F  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+
+-- FX1a, integrator order 2, 4158 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW   49 silent    2 | MNW  402 warned    0 | ACC   99 warned   98 | IND 3608 warned  103
+  truth P  C3o n=10 m=2 a=1e-4      SW   49 silent    2 | MNW  402 warned    0 | ACC   99 warned   98 | IND 3608 warned   33
+  truth P  C3o n=10 m=3 a=1e-4      SW   49 silent    2 | MNW  402 warned    0 | ACC   99 warned   75 | IND 3608 warned    1
+  truth P  C3o n=20 m=1.5 a=1e-4    SW   49 silent    2 | MNW  402 warned    0 | ACC   99 warned   99 | IND 3608 warned  110
+  truth P  C3o n=20 m=2 a=1e-4      SW   49 silent    2 | MNW  402 warned    0 | ACC   99 warned   99 | IND 3608 warned   33
+  truth P  C3o n=20 m=3 a=1e-4      SW   49 silent    2 | MNW  402 warned    0 | ACC   99 warned   75 | IND 3608 warned    1
+  truth P  C3o n=30 m=1.5 a=1e-4    SW   49 silent    1 | MNW  402 warned    0 | ACC   99 warned   99 | IND 3608 warned  110
+  truth P  C3o n=30 m=2 a=1e-4      SW   49 silent    1 | MNW  402 warned    0 | ACC   99 warned   99 | IND 3608 warned   33
+  truth P  C3o n=30 m=3 a=1e-4      SW   49 silent    1 | MNW  402 warned    0 | ACC   99 warned   75 | IND 3608 warned    1
+  truth P  C3o n=50 m=1.5 a=1e-4    SW   49 silent    1 | MNW  402 warned    0 | ACC   99 warned   99 | IND 3608 warned  110
+  truth P  C3o n=50 m=2 a=1e-4      SW   49 silent    1 | MNW  402 warned    0 | ACC   99 warned   99 | IND 3608 warned   33
+  truth P  C3o n=50 m=3 a=1e-4      SW   49 silent    1 | MNW  402 warned    0 | ACC   99 warned   75 | IND 3608 warned    1
+  truth P  C3o n=30 m=2 a=1e-6      SW   49 silent    1 | MNW  402 warned    0 | ACC   99 warned   99 | IND 3608 warned  111
+  truth P  C3o n=30 m=2 a=1e-5      SW   49 silent    1 | MNW  402 warned    0 | ACC   99 warned   99 | IND 3608 warned   66
+  truth P  C3o n=30 m=2 a=1e-3      SW   49 silent    2 | MNW  402 warned    0 | ACC   99 warned   85 | IND 3608 warned    9
+  truth B  C3o n=10 m=2 a=1e-4      SW   49 silent    2 | MNW  402 warned    0 | IND 3707 warned  131
+  truth B  C3o n=30 m=1.5 a=1e-4    SW   49 silent    1 | MNW  402 warned    0 | IND 3707 warned  209
+  truth B  C3o n=30 m=2 a=1e-4      SW   49 silent    1 | MNW  402 warned    0 | IND 3707 warned  132
+  truth B  C3o n=30 m=2 a=1e-6      SW   49 silent    1 | MNW  402 warned    0 | IND 3707 warned  210
+  truth B  C3o n=30 m=2 a=1e-5      SW   49 silent    1 | MNW  402 warned    0 | IND 3707 warned  165
+  truth B  C3o n=30 m=2 a=1e-3      SW   49 silent    2 | MNW  402 warned    0 | IND 3707 warned   94
+  truth F  C3o n=10 m=2 a=1e-4      SW  141 silent   15 | MNW 3151 warned   44 | IND  866 warned    8
+  truth F  C3o n=30 m=1.5 a=1e-4    SW  141 silent   13 | MNW 3151 warned  102 | IND  866 warned   27
+  truth F  C3o n=30 m=2 a=1e-4      SW  141 silent   15 | MNW 3151 warned   46 | IND  866 warned    8
+  truth F  C3o n=30 m=2 a=1e-6      SW  141 silent   15 | MNW 3151 warned  124 | IND  866 warned    8
+  truth F  C3o n=30 m=2 a=1e-5      SW  141 silent   15 | MNW 3151 warned   79 | IND  866 warned    8
+  truth F  C3o n=30 m=2 a=1e-3      SW  141 silent   29 | MNW 3151 warned   21 | IND  866 warned    8
+
+-- FX1b, integrator order 2, 3564 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW   54 silent    5 | MNW  680 warned    0 | ACC  112 warned  111 | IND 2718 warned  190
+  truth P  C3o n=10 m=2 a=1e-4      SW   54 silent    5 | MNW  680 warned    0 | ACC  112 warned  111 | IND 2718 warned   58
+  truth P  C3o n=10 m=3 a=1e-4      SW   54 silent    5 | MNW  680 warned    0 | ACC  112 warned   70 | IND 2718 warned    2
+  truth P  C3o n=20 m=1.5 a=1e-4    SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned  112 | IND 2718 warned  197
+  truth P  C3o n=20 m=2 a=1e-4      SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned  112 | IND 2718 warned   58
+  truth P  C3o n=20 m=3 a=1e-4      SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned   70 | IND 2718 warned    2
+  truth P  C3o n=30 m=1.5 a=1e-4    SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned  112 | IND 2718 warned  197
+  truth P  C3o n=30 m=2 a=1e-4      SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned  112 | IND 2718 warned   58
+  truth P  C3o n=30 m=3 a=1e-4      SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned   70 | IND 2718 warned    2
+  truth P  C3o n=50 m=1.5 a=1e-4    SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned  112 | IND 2718 warned  197
+  truth P  C3o n=50 m=2 a=1e-4      SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned  112 | IND 2718 warned   58
+  truth P  C3o n=50 m=3 a=1e-4      SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned   70 | IND 2718 warned    2
+  truth P  C3o n=30 m=2 a=1e-6      SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned  108 | IND 2718 warned   58
+  truth P  C3o n=30 m=2 a=1e-5      SW   54 silent    4 | MNW  680 warned    0 | ACC  112 warned  108 | IND 2718 warned   57
+  truth P  C3o n=30 m=2 a=1e-3      SW   54 silent    5 | MNW  680 warned    1 | ACC  112 warned   99 | IND 2718 warned   30
+  truth B  C3o n=10 m=2 a=1e-4      SW   54 silent    5 | MNW  680 warned    0 | IND 2830 warned  169
+  truth B  C3o n=30 m=1.5 a=1e-4    SW   54 silent    4 | MNW  680 warned    0 | IND 2830 warned  309
+  truth B  C3o n=30 m=2 a=1e-4      SW   54 silent    4 | MNW  680 warned    0 | IND 2830 warned  170
+  truth B  C3o n=30 m=2 a=1e-6      SW   54 silent    4 | MNW  680 warned    0 | IND 2830 warned  166
+  truth B  C3o n=30 m=2 a=1e-5      SW   54 silent    4 | MNW  680 warned    0 | IND 2830 warned  165
+  truth B  C3o n=30 m=2 a=1e-3      SW   54 silent    5 | MNW  680 warned    1 | IND 2830 warned  129
+  truth F  C3o n=10 m=2 a=1e-4      SW  209 silent   64 | MNW 3314 warned   73 | IND   41 warned    0
+  truth F  C3o n=30 m=1.5 a=1e-4    SW  209 silent   41 | MNW 3314 warned  186 | IND   41 warned    5
+  truth F  C3o n=30 m=2 a=1e-4      SW  209 silent   64 | MNW 3314 warned   75 | IND   41 warned    0
+  truth F  C3o n=30 m=2 a=1e-6      SW  209 silent   60 | MNW 3314 warned   67 | IND   41 warned    0
+  truth F  C3o n=30 m=2 a=1e-5      SW  209 silent   60 | MNW 3314 warned   66 | IND   41 warned    0
+  truth F  C3o n=30 m=2 a=1e-3      SW  209 silent   81 | MNW 3314 warned   51 | IND   41 warned    0
+
+-- IG2a, integrator order 2, 8064 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW   95 silent   10 | MNW 2114 warned    0 | ACC  304 warned  304 | IND 5551 warned  480
+  truth P  C3o n=10 m=2 a=1e-4      SW   95 silent   10 | MNW 2114 warned    0 | ACC  304 warned  304 | IND 5551 warned  145
+  truth P  C3o n=10 m=3 a=1e-4      SW   95 silent   10 | MNW 2114 warned    0 | ACC  304 warned  243 | IND 5551 warned    0
+  truth P  C3o n=20 m=1.5 a=1e-4    SW   95 silent    1 | MNW 2114 warned    0 | ACC  304 warned  304 | IND 5551 warned  485
+  truth P  C3o n=20 m=2 a=1e-4      SW   95 silent    1 | MNW 2114 warned    0 | ACC  304 warned  304 | IND 5551 warned  145
+  truth P  C3o n=20 m=3 a=1e-4      SW   95 silent    1 | MNW 2114 warned    0 | ACC  304 warned  243 | IND 5551 warned    0
+  truth P  C3o n=30 m=1.5 a=1e-4    SW   95 silent    1 | MNW 2114 warned    0 | ACC  304 warned  304 | IND 5551 warned  485
+  truth P  C3o n=30 m=2 a=1e-4      SW   95 silent    1 | MNW 2114 warned    0 | ACC  304 warned  304 | IND 5551 warned  145
+  truth P  C3o n=30 m=3 a=1e-4      SW   95 silent    1 | MNW 2114 warned    0 | ACC  304 warned  243 | IND 5551 warned    0
+  truth P  C3o n=50 m=1.5 a=1e-4    SW   95 silent    0 | MNW 2114 warned    0 | ACC  304 warned  304 | IND 5551 warned  485
+  truth P  C3o n=50 m=2 a=1e-4      SW   95 silent    0 | MNW 2114 warned    0 | ACC  304 warned  304 | IND 5551 warned  145
+  truth P  C3o n=50 m=3 a=1e-4      SW   95 silent    0 | MNW 2114 warned    0 | ACC  304 warned  243 | IND 5551 warned    0
+  truth P  C3o n=30 m=2 a=1e-6      SW   95 silent    3 | MNW 2114 warned    0 | ACC  304 warned  303 | IND 5551 warned  150
+  truth P  C3o n=30 m=2 a=1e-5      SW   95 silent    3 | MNW 2114 warned    0 | ACC  304 warned  303 | IND 5551 warned  153
+  truth P  C3o n=30 m=2 a=1e-3      SW   95 silent    5 | MNW 2114 warned    1 | ACC  304 warned  299 | IND 5551 warned  103
+  truth B  C3o n=10 m=2 a=1e-4      SW   95 silent   10 | MNW 2114 warned    0 | IND 5855 warned  449
+  truth B  C3o n=30 m=1.5 a=1e-4    SW   95 silent    1 | MNW 2114 warned    0 | IND 5855 warned  789
+  truth B  C3o n=30 m=2 a=1e-4      SW   95 silent    1 | MNW 2114 warned    0 | IND 5855 warned  449
+  truth B  C3o n=30 m=2 a=1e-6      SW   95 silent    3 | MNW 2114 warned    0 | IND 5855 warned  453
+  truth B  C3o n=30 m=2 a=1e-5      SW   95 silent    3 | MNW 2114 warned    0 | IND 5855 warned  456
+  truth B  C3o n=30 m=2 a=1e-3      SW   95 silent    5 | MNW 2114 warned    1 | IND 5855 warned  402
+  truth F  C3o n=10 m=2 a=1e-4      SW  500 silent  150 | MNW 6112 warned   54 | IND 1452 warned  130
+  truth F  C3o n=30 m=1.5 a=1e-4    SW  500 silent   96 | MNW 6112 warned  116 | IND 1452 warned  363
+  truth F  C3o n=30 m=2 a=1e-4      SW  500 silent  150 | MNW 6112 warned   63 | IND 1452 warned  130
+  truth F  C3o n=30 m=2 a=1e-6      SW  500 silent  137 | MNW 6112 warned   63 | IND 1452 warned  119
+  truth F  C3o n=30 m=2 a=1e-5      SW  500 silent  136 | MNW 6112 warned   63 | IND 1452 warned  121
+  truth F  C3o n=30 m=2 a=1e-3      SW  500 silent  177 | MNW 6112 warned   48 | IND 1452 warned  122
+
+-- IG2b, integrator order 2, 3024 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW   60 silent   27 | MNW  637 warned    0 | ACC  266 warned  257 | IND 2061 warned  365
+  truth P  C3o n=10 m=2 a=1e-4      SW   60 silent   27 | MNW  637 warned    0 | ACC  266 warned  257 | IND 2061 warned  118
+  truth P  C3o n=10 m=3 a=1e-4      SW   60 silent   27 | MNW  637 warned    0 | ACC  266 warned  150 | IND 2061 warned   35
+  truth P  C3o n=20 m=1.5 a=1e-4    SW   60 silent   23 | MNW  637 warned    0 | ACC  266 warned  266 | IND 2061 warned  407
+  truth P  C3o n=20 m=2 a=1e-4      SW   60 silent   23 | MNW  637 warned    0 | ACC  266 warned  266 | IND 2061 warned  140
+  truth P  C3o n=20 m=3 a=1e-4      SW   60 silent   23 | MNW  637 warned    0 | ACC  266 warned  150 | IND 2061 warned   55
+  truth P  C3o n=30 m=1.5 a=1e-4    SW   60 silent   22 | MNW  637 warned    0 | ACC  266 warned  266 | IND 2061 warned  430
+  truth P  C3o n=30 m=2 a=1e-4      SW   60 silent   22 | MNW  637 warned    0 | ACC  266 warned  266 | IND 2061 warned  162
+  truth P  C3o n=30 m=3 a=1e-4      SW   60 silent   22 | MNW  637 warned    0 | ACC  266 warned  150 | IND 2061 warned   77
+  truth P  C3o n=50 m=1.5 a=1e-4    SW   60 silent   14 | MNW  637 warned    0 | ACC  266 warned  266 | IND 2061 warned  455
+  truth P  C3o n=50 m=2 a=1e-4      SW   60 silent   14 | MNW  637 warned    0 | ACC  266 warned  266 | IND 2061 warned  187
+  truth P  C3o n=50 m=3 a=1e-4      SW   60 silent   14 | MNW  637 warned    0 | ACC  266 warned  150 | IND 2061 warned  102
+  truth P  C3o n=30 m=2 a=1e-6      SW   60 silent   22 | MNW  637 warned    0 | ACC  266 warned  266 | IND 2061 warned  548
+  truth P  C3o n=30 m=2 a=1e-5      SW   60 silent   22 | MNW  637 warned    0 | ACC  266 warned  266 | IND 2061 warned  357
+  truth P  C3o n=30 m=2 a=1e-3      SW   60 silent   21 | MNW  637 warned    0 | ACC  266 warned  218 | IND 2061 warned   80
+  truth B  C3o n=10 m=2 a=1e-4      SW   60 silent   27 | MNW  637 warned    0 | IND 2327 warned  375
+  truth B  C3o n=30 m=1.5 a=1e-4    SW   60 silent   22 | MNW  637 warned    0 | IND 2327 warned  696
+  truth B  C3o n=30 m=2 a=1e-4      SW   60 silent   22 | MNW  637 warned    0 | IND 2327 warned  428
+  truth B  C3o n=30 m=2 a=1e-6      SW   60 silent   22 | MNW  637 warned    0 | IND 2327 warned  814
+  truth B  C3o n=30 m=2 a=1e-5      SW   60 silent   22 | MNW  637 warned    0 | IND 2327 warned  623
+  truth B  C3o n=30 m=2 a=1e-3      SW   60 silent   21 | MNW  637 warned    0 | IND 2327 warned  298
+  truth F  C3o n=10 m=2 a=1e-4      SW  331 silent   78 | MNW 2455 warned  129 | IND  238 warned   26
+  truth F  C3o n=30 m=1.5 a=1e-4    SW  331 silent   47 | MNW 2455 warned  348 | IND  238 warned  102
+  truth F  C3o n=30 m=2 a=1e-4      SW  331 silent   78 | MNW 2455 warned  187 | IND  238 warned   26
+  truth F  C3o n=30 m=2 a=1e-6      SW  331 silent   12 | MNW 2455 warned  431 | IND  238 warned  102
+  truth F  C3o n=30 m=2 a=1e-5      SW  331 silent   52 | MNW 2455 warned  284 | IND  238 warned   98
+  truth F  C3o n=30 m=2 a=1e-3      SW  331 silent  121 | MNW 2455 warned  116 | IND  238 warned   11
+
+==================== loss definition: the kernel's (non-finite) ====================
+
+-- G1o2, integrator order 2, 280 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   24 | IND  185 warned   39
+  truth P  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   24 | IND  185 warned    7
+  truth P  C3o n=10 m=3 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned    8 | IND  185 warned    0
+  truth P  C3o n=20 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   46
+  truth P  C3o n=20 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned    7
+  truth P  C3o n=20 m=3 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned    8 | IND  185 warned    0
+  truth P  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   46
+  truth P  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned    7
+  truth P  C3o n=30 m=3 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned    8 | IND  185 warned    0
+  truth P  C3o n=50 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   46
+  truth P  C3o n=50 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned    7
+  truth P  C3o n=50 m=3 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned    8 | IND  185 warned    0
+  truth P  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   53
+  truth P  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   25 | IND  185 warned   27
+  truth P  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW   70 warned    0 | ACC   25 warned   12 | IND  185 warned    0
+  truth B  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   31
+  truth B  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   71
+  truth B  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   32
+  truth B  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   78
+  truth B  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   52
+  truth B  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW   70 warned    0 | IND  210 warned   12
+  truth F  C3o n=10 m=2 a=1e-4      SW   18 silent    0 | MNW  262 warned   13 | IND    0 warned    0
+  truth F  C3o n=30 m=1.5 a=1e-4    SW   18 silent    0 | MNW  262 warned   53 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-4      SW   18 silent    0 | MNW  262 warned   14 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-6      SW   18 silent    0 | MNW  262 warned   60 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-5      SW   18 silent    0 | MNW  262 warned   34 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-3      SW   18 silent   10 | MNW  262 warned    4 | IND    0 warned    0
+
+-- G2o2, integrator order 2, 216 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned    9 | IND   92 warned    0
+  truth P  C3o n=10 m=2 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned    9 | IND   92 warned    0
+  truth P  C3o n=10 m=3 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned    6 | IND   92 warned    0
+  truth P  C3o n=20 m=1.5 a=1e-4    SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    7
+  truth P  C3o n=20 m=2 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    5
+  truth P  C3o n=20 m=3 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned    6 | IND   92 warned    0
+  truth P  C3o n=30 m=1.5 a=1e-4    SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    7
+  truth P  C3o n=30 m=2 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    5
+  truth P  C3o n=30 m=3 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned    6 | IND   92 warned    0
+  truth P  C3o n=50 m=1.5 a=1e-4    SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    7
+  truth P  C3o n=50 m=2 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    5
+  truth P  C3o n=50 m=3 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned    6 | IND   92 warned    0
+  truth P  C3o n=30 m=2 a=1e-6      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    7
+  truth P  C3o n=30 m=2 a=1e-5      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    7
+  truth P  C3o n=30 m=2 a=1e-3      SW    1 silent    0 | MNW  113 warned    0 | ACC   10 warned   10 | IND   92 warned    0
+  truth B  C3o n=10 m=2 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | IND  102 warned    9
+  truth B  C3o n=30 m=1.5 a=1e-4    SW    1 silent    0 | MNW  113 warned    0 | IND  102 warned   17
+  truth B  C3o n=30 m=2 a=1e-4      SW    1 silent    0 | MNW  113 warned    0 | IND  102 warned   15
+  truth B  C3o n=30 m=2 a=1e-6      SW    1 silent    0 | MNW  113 warned    0 | IND  102 warned   17
+  truth B  C3o n=30 m=2 a=1e-5      SW    1 silent    0 | MNW  113 warned    0 | IND  102 warned   17
+  truth B  C3o n=30 m=2 a=1e-3      SW    1 silent    0 | MNW  113 warned    0 | IND  102 warned   10
+  truth F  C3o n=10 m=2 a=1e-4      SW    2 silent    0 | MNW  197 warned    8 | IND   17 warned    0
+  truth F  C3o n=30 m=1.5 a=1e-4    SW    2 silent    0 | MNW  197 warned   16 | IND   17 warned    0
+  truth F  C3o n=30 m=2 a=1e-4      SW    2 silent    0 | MNW  197 warned   14 | IND   17 warned    0
+  truth F  C3o n=30 m=2 a=1e-6      SW    2 silent    0 | MNW  197 warned   16 | IND   17 warned    0
+  truth F  C3o n=30 m=2 a=1e-5      SW    2 silent    0 | MNW  197 warned   16 | IND   17 warned    0
+  truth F  C3o n=30 m=2 a=1e-3      SW    2 silent    0 | MNW  197 warned    9 | IND   17 warned    0
+
+-- G3o2, integrator order 2, 12 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=10 m=3 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=20 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=20 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=20 m=3 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=3 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=50 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=50 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=50 m=3 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth P  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW    3 warned    0 | ACC    0 warned    0 | IND    9 warned    0
+  truth B  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth B  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW    3 warned    0 | IND    9 warned    0
+  truth F  C3o n=10 m=2 a=1e-4      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=1.5 a=1e-4    SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-4      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-6      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-5      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+  truth F  C3o n=30 m=2 a=1e-3      SW    0 silent    0 | MNW   12 warned    0 | IND    0 warned    0
+
+-- FX1a, integrator order 2, 4158 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW   48 silent    3 | MNW  709 warned    0 | ACC   98 warned   97 | IND 3303 warned   94
+  truth P  C3o n=10 m=2 a=1e-4      SW   48 silent    3 | MNW  709 warned    0 | ACC   98 warned   97 | IND 3303 warned   28
+  truth P  C3o n=10 m=3 a=1e-4      SW   48 silent    3 | MNW  709 warned    0 | ACC   98 warned   72 | IND 3303 warned    2
+  truth P  C3o n=20 m=1.5 a=1e-4    SW   48 silent    3 | MNW  709 warned    0 | ACC   98 warned   98 | IND 3303 warned  102
+  truth P  C3o n=20 m=2 a=1e-4      SW   48 silent    3 | MNW  709 warned    0 | ACC   98 warned   98 | IND 3303 warned   28
+  truth P  C3o n=20 m=3 a=1e-4      SW   48 silent    3 | MNW  709 warned    0 | ACC   98 warned   72 | IND 3303 warned    2
+  truth P  C3o n=30 m=1.5 a=1e-4    SW   48 silent    1 | MNW  709 warned    0 | ACC   98 warned   98 | IND 3303 warned  102
+  truth P  C3o n=30 m=2 a=1e-4      SW   48 silent    1 | MNW  709 warned    0 | ACC   98 warned   98 | IND 3303 warned   28
+  truth P  C3o n=30 m=3 a=1e-4      SW   48 silent    1 | MNW  709 warned    0 | ACC   98 warned   72 | IND 3303 warned    2
+  truth P  C3o n=50 m=1.5 a=1e-4    SW   48 silent    1 | MNW  709 warned    0 | ACC   98 warned   98 | IND 3303 warned  102
+  truth P  C3o n=50 m=2 a=1e-4      SW   48 silent    1 | MNW  709 warned    0 | ACC   98 warned   98 | IND 3303 warned   28
+  truth P  C3o n=50 m=3 a=1e-4      SW   48 silent    1 | MNW  709 warned    0 | ACC   98 warned   72 | IND 3303 warned    2
+  truth P  C3o n=30 m=2 a=1e-6      SW   48 silent    1 | MNW  709 warned    0 | ACC   98 warned   97 | IND 3303 warned  110
+  truth P  C3o n=30 m=2 a=1e-5      SW   48 silent    1 | MNW  709 warned    0 | ACC   98 warned   97 | IND 3303 warned   65
+  truth P  C3o n=30 m=2 a=1e-3      SW   48 silent    2 | MNW  709 warned    0 | ACC   98 warned   82 | IND 3303 warned    8
+  truth B  C3o n=10 m=2 a=1e-4      SW   48 silent    3 | MNW  709 warned    0 | IND 3401 warned  125
+  truth B  C3o n=30 m=1.5 a=1e-4    SW   48 silent    1 | MNW  709 warned    0 | IND 3401 warned  200
+  truth B  C3o n=30 m=2 a=1e-4      SW   48 silent    1 | MNW  709 warned    0 | IND 3401 warned  126
+  truth B  C3o n=30 m=2 a=1e-6      SW   48 silent    1 | MNW  709 warned    0 | IND 3401 warned  207
+  truth B  C3o n=30 m=2 a=1e-5      SW   48 silent    1 | MNW  709 warned    0 | IND 3401 warned  162
+  truth B  C3o n=30 m=2 a=1e-3      SW   48 silent    2 | MNW  709 warned    0 | IND 3401 warned   90
+  truth F  C3o n=10 m=2 a=1e-4      SW  134 silent   11 | MNW 3266 warned   41 | IND  758 warned    6
+  truth F  C3o n=30 m=1.5 a=1e-4    SW  134 silent    9 | MNW 3266 warned  104 | IND  758 warned   18
+  truth F  C3o n=30 m=2 a=1e-4      SW  134 silent   11 | MNW 3266 warned   44 | IND  758 warned    6
+  truth F  C3o n=30 m=2 a=1e-6      SW  134 silent   11 | MNW 3266 warned  126 | IND  758 warned    5
+  truth F  C3o n=30 m=2 a=1e-5      SW  134 silent   11 | MNW 3266 warned   81 | IND  758 warned    5
+  truth F  C3o n=30 m=2 a=1e-3      SW  134 silent   23 | MNW 3266 warned   20 | IND  758 warned    5
+
+-- FX1b, integrator order 2, 3564 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW   62 silent    9 | MNW  734 warned    0 | ACC  109 warned  109 | IND 2659 warned  188
+  truth P  C3o n=10 m=2 a=1e-4      SW   62 silent    9 | MNW  734 warned    0 | ACC  109 warned  109 | IND 2659 warned   52
+  truth P  C3o n=10 m=3 a=1e-4      SW   62 silent    9 | MNW  734 warned    0 | ACC  109 warned   72 | IND 2659 warned    2
+  truth P  C3o n=20 m=1.5 a=1e-4    SW   62 silent    6 | MNW  734 warned    0 | ACC  109 warned  109 | IND 2659 warned  197
+  truth P  C3o n=20 m=2 a=1e-4      SW   62 silent    6 | MNW  734 warned    0 | ACC  109 warned  109 | IND 2659 warned   53
+  truth P  C3o n=20 m=3 a=1e-4      SW   62 silent    6 | MNW  734 warned    0 | ACC  109 warned   72 | IND 2659 warned    2
+  truth P  C3o n=30 m=1.5 a=1e-4    SW   62 silent    5 | MNW  734 warned    0 | ACC  109 warned  109 | IND 2659 warned  197
+  truth P  C3o n=30 m=2 a=1e-4      SW   62 silent    5 | MNW  734 warned    0 | ACC  109 warned  109 | IND 2659 warned   53
+  truth P  C3o n=30 m=3 a=1e-4      SW   62 silent    5 | MNW  734 warned    0 | ACC  109 warned   72 | IND 2659 warned    2
+  truth P  C3o n=50 m=1.5 a=1e-4    SW   62 silent    5 | MNW  734 warned    0 | ACC  109 warned  109 | IND 2659 warned  197
+  truth P  C3o n=50 m=2 a=1e-4      SW   62 silent    5 | MNW  734 warned    0 | ACC  109 warned  109 | IND 2659 warned   53
+  truth P  C3o n=50 m=3 a=1e-4      SW   62 silent    5 | MNW  734 warned    0 | ACC  109 warned   72 | IND 2659 warned    2
+  truth P  C3o n=30 m=2 a=1e-6      SW   62 silent    6 | MNW  734 warned    0 | ACC  109 warned  106 | IND 2659 warned   49
+  truth P  C3o n=30 m=2 a=1e-5      SW   62 silent    6 | MNW  734 warned    0 | ACC  109 warned  107 | IND 2659 warned   49
+  truth P  C3o n=30 m=2 a=1e-3      SW   62 silent    9 | MNW  734 warned    1 | ACC  109 warned   95 | IND 2659 warned   22
+  truth B  C3o n=10 m=2 a=1e-4      SW   62 silent    9 | MNW  734 warned    0 | IND 2768 warned  161
+  truth B  C3o n=30 m=1.5 a=1e-4    SW   62 silent    5 | MNW  734 warned    0 | IND 2768 warned  306
+  truth B  C3o n=30 m=2 a=1e-4      SW   62 silent    5 | MNW  734 warned    0 | IND 2768 warned  162
+  truth B  C3o n=30 m=2 a=1e-6      SW   62 silent    6 | MNW  734 warned    0 | IND 2768 warned  155
+  truth B  C3o n=30 m=2 a=1e-5      SW   62 silent    6 | MNW  734 warned    0 | IND 2768 warned  156
+  truth B  C3o n=30 m=2 a=1e-3      SW   62 silent    9 | MNW  734 warned    1 | IND 2768 warned  117
+  truth F  C3o n=10 m=2 a=1e-4      SW  198 silent   67 | MNW 3330 warned   83 | IND   36 warned    0
+  truth F  C3o n=30 m=1.5 a=1e-4    SW  198 silent   42 | MNW 3330 warned  203 | IND   36 warned    4
+  truth F  C3o n=30 m=2 a=1e-4      SW  198 silent   67 | MNW 3330 warned   88 | IND   36 warned    0
+  truth F  C3o n=30 m=2 a=1e-6      SW  198 silent   65 | MNW 3330 warned   78 | IND   36 warned    0
+  truth F  C3o n=30 m=2 a=1e-5      SW  198 silent   65 | MNW 3330 warned   79 | IND   36 warned    0
+  truth F  C3o n=30 m=2 a=1e-3      SW  198 silent   82 | MNW 3330 warned   55 | IND   36 warned    0
+
+-- IG2a, integrator order 2, 8064 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW  124 silent   21 | MNW 2288 warned    0 | ACC  265 warned  265 | IND 5387 warned  490
+  truth P  C3o n=10 m=2 a=1e-4      SW  124 silent   21 | MNW 2288 warned    0 | ACC  265 warned  265 | IND 5387 warned  145
+  truth P  C3o n=10 m=3 a=1e-4      SW  124 silent   21 | MNW 2288 warned    0 | ACC  265 warned  206 | IND 5387 warned    8
+  truth P  C3o n=20 m=1.5 a=1e-4    SW  124 silent    7 | MNW 2288 warned    0 | ACC  265 warned  265 | IND 5387 warned  493
+  truth P  C3o n=20 m=2 a=1e-4      SW  124 silent    7 | MNW 2288 warned    0 | ACC  265 warned  265 | IND 5387 warned  145
+  truth P  C3o n=20 m=3 a=1e-4      SW  124 silent    7 | MNW 2288 warned    0 | ACC  265 warned  206 | IND 5387 warned    8
+  truth P  C3o n=30 m=1.5 a=1e-4    SW  124 silent    6 | MNW 2288 warned    0 | ACC  265 warned  265 | IND 5387 warned  493
+  truth P  C3o n=30 m=2 a=1e-4      SW  124 silent    6 | MNW 2288 warned    0 | ACC  265 warned  265 | IND 5387 warned  145
+  truth P  C3o n=30 m=3 a=1e-4      SW  124 silent    6 | MNW 2288 warned    0 | ACC  265 warned  206 | IND 5387 warned    8
+  truth P  C3o n=50 m=1.5 a=1e-4    SW  124 silent    3 | MNW 2288 warned    0 | ACC  265 warned  265 | IND 5387 warned  493
+  truth P  C3o n=50 m=2 a=1e-4      SW  124 silent    3 | MNW 2288 warned    0 | ACC  265 warned  265 | IND 5387 warned  145
+  truth P  C3o n=50 m=3 a=1e-4      SW  124 silent    3 | MNW 2288 warned    0 | ACC  265 warned  206 | IND 5387 warned    8
+  truth P  C3o n=30 m=2 a=1e-6      SW  124 silent    8 | MNW 2288 warned    0 | ACC  265 warned  262 | IND 5387 warned  152
+  truth P  C3o n=30 m=2 a=1e-5      SW  124 silent    8 | MNW 2288 warned    0 | ACC  265 warned  262 | IND 5387 warned  153
+  truth P  C3o n=30 m=2 a=1e-3      SW  124 silent   14 | MNW 2288 warned    2 | ACC  265 warned  258 | IND 5387 warned   88
+  truth B  C3o n=10 m=2 a=1e-4      SW  124 silent   21 | MNW 2288 warned    0 | IND 5652 warned  410
+  truth B  C3o n=30 m=1.5 a=1e-4    SW  124 silent    6 | MNW 2288 warned    0 | IND 5652 warned  758
+  truth B  C3o n=30 m=2 a=1e-4      SW  124 silent    6 | MNW 2288 warned    0 | IND 5652 warned  410
+  truth B  C3o n=30 m=2 a=1e-6      SW  124 silent    8 | MNW 2288 warned    0 | IND 5652 warned  414
+  truth B  C3o n=30 m=2 a=1e-5      SW  124 silent    8 | MNW 2288 warned    0 | IND 5652 warned  415
+  truth B  C3o n=30 m=2 a=1e-3      SW  124 silent   14 | MNW 2288 warned    2 | IND 5652 warned  346
+  truth F  C3o n=10 m=2 a=1e-4      SW  480 silent  131 | MNW 6191 warned   73 | IND 1393 warned   91
+  truth F  C3o n=30 m=1.5 a=1e-4    SW  480 silent   75 | MNW 6191 warned  141 | IND 1393 warned  330
+  truth F  C3o n=30 m=2 a=1e-4      SW  480 silent  131 | MNW 6191 warned   88 | IND 1393 warned   91
+  truth F  C3o n=30 m=2 a=1e-6      SW  480 silent  114 | MNW 6191 warned   85 | IND 1393 warned   79
+  truth F  C3o n=30 m=2 a=1e-5      SW  480 silent  115 | MNW 6191 warned   85 | IND 1393 warned   81
+  truth F  C3o n=30 m=2 a=1e-3      SW  480 silent  167 | MNW 6191 warned   69 | IND 1393 warned   76
+
+-- IG2b, integrator order 2, 3024 instances
+  truth P  C3o n=10 m=1.5 a=1e-4    SW   75 silent   42 | MNW  676 warned    0 | ACC  248 warned  239 | IND 2025 warned  391
+  truth P  C3o n=10 m=2 a=1e-4      SW   75 silent   42 | MNW  676 warned    0 | ACC  248 warned  239 | IND 2025 warned  129
+  truth P  C3o n=10 m=3 a=1e-4      SW   75 silent   42 | MNW  676 warned    0 | ACC  248 warned  138 | IND 2025 warned   30
+  truth P  C3o n=20 m=1.5 a=1e-4    SW   75 silent   34 | MNW  676 warned    0 | ACC  248 warned  248 | IND 2025 warned  425
+  truth P  C3o n=20 m=2 a=1e-4      SW   75 silent   34 | MNW  676 warned    0 | ACC  248 warned  248 | IND 2025 warned  142
+  truth P  C3o n=20 m=3 a=1e-4      SW   75 silent   34 | MNW  676 warned    0 | ACC  248 warned  138 | IND 2025 warned   42
+  truth P  C3o n=30 m=1.5 a=1e-4    SW   75 silent   30 | MNW  676 warned    0 | ACC  248 warned  248 | IND 2025 warned  442
+  truth P  C3o n=30 m=2 a=1e-4      SW   75 silent   30 | MNW  676 warned    0 | ACC  248 warned  248 | IND 2025 warned  157
+  truth P  C3o n=30 m=3 a=1e-4      SW   75 silent   30 | MNW  676 warned    0 | ACC  248 warned  138 | IND 2025 warned   57
+  truth P  C3o n=50 m=1.5 a=1e-4    SW   75 silent   19 | MNW  676 warned    0 | ACC  248 warned  248 | IND 2025 warned  457
+  truth P  C3o n=50 m=2 a=1e-4      SW   75 silent   19 | MNW  676 warned    0 | ACC  248 warned  248 | IND 2025 warned  172
+  truth P  C3o n=50 m=3 a=1e-4      SW   75 silent   19 | MNW  676 warned    0 | ACC  248 warned  138 | IND 2025 warned   72
+  truth P  C3o n=30 m=2 a=1e-6      SW   75 silent   30 | MNW  676 warned    0 | ACC  248 warned  248 | IND 2025 warned  539
+  truth P  C3o n=30 m=2 a=1e-5      SW   75 silent   30 | MNW  676 warned    0 | ACC  248 warned  248 | IND 2025 warned  359
+  truth P  C3o n=30 m=2 a=1e-3      SW   75 silent   29 | MNW  676 warned    0 | ACC  248 warned  200 | IND 2025 warned   59
+  truth B  C3o n=10 m=2 a=1e-4      SW   75 silent   42 | MNW  676 warned    0 | IND 2273 warned  368
+  truth B  C3o n=30 m=1.5 a=1e-4    SW   75 silent   30 | MNW  676 warned    0 | IND 2273 warned  690
+  truth B  C3o n=30 m=2 a=1e-4      SW   75 silent   30 | MNW  676 warned    0 | IND 2273 warned  405
+  truth B  C3o n=30 m=2 a=1e-6      SW   75 silent   30 | MNW  676 warned    0 | IND 2273 warned  787
+  truth B  C3o n=30 m=2 a=1e-5      SW   75 silent   30 | MNW  676 warned    0 | IND 2273 warned  607
+  truth B  C3o n=30 m=2 a=1e-3      SW   75 silent   29 | MNW  676 warned    0 | IND 2273 warned  259
+  truth F  C3o n=10 m=2 a=1e-4      SW  317 silent   81 | MNW 2469 warned  139 | IND  238 warned   26
+  truth F  C3o n=30 m=1.5 a=1e-4    SW  317 silent   45 | MNW 2469 warned  362 | IND  238 warned  101
+  truth F  C3o n=30 m=2 a=1e-4      SW  317 silent   81 | MNW 2469 warned  188 | IND  238 warned   26
+  truth F  C3o n=30 m=2 a=1e-6      SW  317 silent   15 | MNW 2469 warned  428 | IND  238 warned  102
+  truth F  C3o n=30 m=2 a=1e-5      SW  317 silent   47 | MNW 2469 warned  284 | IND  238 warned   98
+  truth F  C3o n=30 m=2 a=1e-3      SW  317 silent  125 | MNW 2469 warned  103 | IND  238 warned   10
+
+==== C3o n=30 m=2 a=1e-4 loss r1: every SW left silent, every MNW or IND warned (truth P) ====
+  G1o2 angle=0.45 k1=-3.0 nst=2                         IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  G1o2 angle=0.8 k1=-1.0 nst=2                          IND warned True  probe(dk, twin) (8, 16) beam400 0/238 beam2000@3 2000/2000
+  G1o2 angle=0.6 k1=-3.0 nst=2                          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  G1o2 angle=0.6 k1=-3.0 nst=3                          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  G1o2 angle=0.3 k1=-3.0 nst=2                          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  G1o2 angle=0.6 k1=-1.0 nst=2                          IND warned True  probe(dk, twin) (6, 12) beam400 0/0 beam2000@3 2000/2000
+  G1o2 angle=1.2 k1=-3.0 nst=3                          IND warned True  probe(dk, twin) (4, 8) beam400 0/230 beam2000@3 2000/2000
+  G1o2 angle=1.2 k1=-3.0 nst=4                          IND warned True  probe(dk, twin) (4, 8) beam400 0/230 beam2000@3 2000/2000
+  G1o2 angle=0.8 k1=-3.0 nst=3                          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  G2o2 h=0.6 nst=2 k1=-0.5 f0.75                        IND warned True  probe(dk, twin) (13, 26) beam400 0/240 beam2000@3 2000/2000
+  FX1a angle=0.6 nst=2 k1=-1.0 kfac=1.0                 IND warned True  probe(dk, twin) (6, 12) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=1.4 nst=1 k1=3.0 kfac=0.5                  IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  FX1a angle=0.6 nst=2 k1=-3.0 kfac=1.0                 IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1a angle=1.0 nst=4 k1=-2.0 kfac=1.0                 IND warned True  probe(dk, twin) (5, 10) beam400 0/232 beam2000@3 2000/2000
+  FX1a angle=1.2 nst=1 k1=-2.0 kfac=1.5                 IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  FX1a angle=1.4 nst=2 k1=-3.0 kfac=1.5                 IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  FX1a angle=0.8 nst=1 k1=2.0 kfac=1.0                  IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=1.0 nst=1 k1=3.0 kfac=0.8                  IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1a angle=0.8 nst=1 k1=2.0 kfac=1.2                  IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=0.45 nst=2 k1=-3.0 kfac=1.0                IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1a angle=1.4 nst=1 k1=-3.0 kfac=0.5                 IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  FX1a angle=0.6 nst=2 k1=-2.0 kfac=1.0                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=1.4 nst=1 k1=-3.0 kfac=0.6                 IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  FX1a angle=0.8 nst=2 k1=-1.0 kfac=1.0                 IND warned True  probe(dk, twin) (8, 16) beam400 0/238 beam2000@3 2000/2000
+  FX1a angle=1.4 nst=1 k1=2.0 kfac=0.6                  IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  FX1a angle=0.8 nst=3 k1=-3.0 kfac=1.0                 IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1a angle=0.6 nst=3 k1=-3.0 kfac=1.0                 IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1a angle=1.4 nst=1 k1=3.0 kfac=0.6                  IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  FX1a angle=0.2 nst=1 k1=-2.0 kfac=1.0                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=0.8 nst=1 k1=3.0 kfac=0.8                  IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1a angle=1.0 nst=3 k1=-2.0 kfac=1.0                 IND warned True  probe(dk, twin) (5, 10) beam400 0/234 beam2000@3 2000/2000
+  FX1a angle=0.3 nst=2 k1=-3.0 kfac=1.0                 IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1a angle=0.6 nst=1 k1=2.0 kfac=1.4                  IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=1.2 nst=1 k1=-3.0 kfac=0.5                 IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  FX1a angle=1.2 nst=4 k1=-3.0 kfac=1.0                 IND warned True  probe(dk, twin) (4, 8) beam400 0/230 beam2000@3 2000/2000
+  FX1a angle=0.45 nst=2 k1=-2.0 kfac=1.0                IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=0.6 nst=1 k1=2.0 kfac=1.5                  IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=0.1 nst=1 k1=-2.0 kfac=1.0                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=0.8 nst=3 k1=-2.0 kfac=1.0                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=1.2 nst=1 k1=-3.0 kfac=1.2                 IND warned True  probe(dk, twin) (3, 0) beam400 0/356 beam2000@3 0/2000
+  FX1a angle=1.2 nst=3 k1=-3.0 kfac=1.0                 IND warned True  probe(dk, twin) (4, 8) beam400 0/230 beam2000@3 2000/2000
+  FX1a angle=0.6 nst=2 k1=-0.3 kfac=1.2                 SW  warned False probe(dk, twin) (74, 0) beam400 137/400 beam2000@3 2000/2000
+  FX1a angle=0.6 nst=3 k1=-2.0 kfac=1.0                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1a angle=1.0 nst=1 k1=2.0 kfac=1.0                  IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.2 nst=1 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.45 nst=1 k1=-3.0 kfac=0.999              IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=1.0 nst=3 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.1 nst=1 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.3 nst=1 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.45 nst=2 k1=-2.0 kfac=1.001              IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.8 nst=2 k1=-2.0 kfac=1.001               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.8 nst=3 k1=-3.0 kfac=1.001               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.1 nst=1 k1=-3.0 kfac=1.01                IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.45 nst=1 k1=-1.0 kfac=1.01               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.6 nst=1 k1=-3.0 kfac=1.05                IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=1.0 nst=1 k1=-3.0 kfac=1.05                IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=2.0 kfac=0.95                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.0 nst=1 k1=-2.0 kfac=0.95                IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=1.4 nst=1 k1=-2.0 kfac=0.95                IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=2.0 kfac=0.99                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.3 nst=2 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.6 nst=2 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=2.0 kfac=0.999                IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.0 nst=2 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.1 nst=1 k1=-2.0 kfac=1.001               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.2 nst=3 k1=-2.0 kfac=1.001               IND warned True  probe(dk, twin) (5, 10) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.45 nst=3 k1=-2.0 kfac=1.001              IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.6 nst=2 k1=-3.0 kfac=1.001               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=2.0 kfac=1.001                IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.8 nst=3 k1=-2.0 kfac=1.001               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.4 nst=8 k1=-3.0 kfac=1.001               SW  warned False probe(dk, twin) (0, 0) beam400 301/400 beam2000@3 2000/2000
+  FX1b angle=0.2 nst=4 k1=-2.0 kfac=1.001               IND warned True  probe(dk, twin) (5, 10) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.3 nst=2 k1=-2.0 kfac=1.001               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.3 nst=3 k1=-3.0 kfac=1.001               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.6 nst=2 k1=-2.0 kfac=1.001               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.6 nst=3 k1=-3.0 kfac=1.001               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=1.2 nst=4 k1=-2.0 kfac=1.001               SW  warned False probe(dk, twin) (0, 0) beam400 286/400 beam2000@3 2000/2000
+  FX1b angle=0.3 nst=1 k1=-2.0 kfac=1.01                IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.6 nst=1 k1=-2.0 kfac=1.01                IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=2.0 kfac=1.01                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.8 nst=1 k1=2.0 kfac=1.05                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.45 nst=1 k1=-3.0 kfac=0.95               IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=3.0 kfac=0.95                 IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=-3.0 kfac=0.99                IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.6 nst=1 k1=-1.0 kfac=1.01                IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.2 nst=1 k1=-3.0 kfac=1.01                IND warned True  probe(dk, twin) (2, 0) beam400 0/301 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=-3.0 kfac=1.05                IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=-2.0 kfac=0.95                IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=1.0 nst=1 k1=2.0 kfac=0.95                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.2 nst=1 k1=-2.0 kfac=0.95                IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=1.0 nst=1 k1=2.0 kfac=0.99                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.2 nst=1 k1=-2.0 kfac=0.99                IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.45 nst=2 k1=-3.0 kfac=0.999              IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=2 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=1.0 nst=1 k1=2.0 kfac=0.999                IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.2 nst=2 k1=-3.0 kfac=0.999               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.1 nst=2 k1=-1.0 kfac=1.001               IND warned True  probe(dk, twin) (7, 14) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.3 nst=4 k1=-3.0 kfac=1.001               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=0.6 nst=3 k1=-2.0 kfac=1.001               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.0 nst=1 k1=2.0 kfac=1.001                IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.2 nst=2 k1=-3.0 kfac=1.001               IND warned True  probe(dk, twin) (3, 0) beam400 0/399 beam2000@3 0/2000
+  FX1b angle=0.45 nst=1 k1=-2.0 kfac=1.01               IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=0.8 nst=1 k1=-2.0 kfac=1.01                IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  FX1b angle=1.0 nst=1 k1=2.0 kfac=1.01                 IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  FX1b angle=1.0 nst=3 k1=-2.0 kfac=1.01                SW  warned False probe(dk, twin) (0, 0) beam400 326/400 beam2000@3 2000/2000
+  FX1b angle=1.2 nst=2 k1=-3.0 kfac=1.05                SW  warned False probe(dk, twin) (0, 0) beam400 369/400 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=-3.0 d=-0.01            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=3.0 d=-0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.25 nst=1 k1=-1.5 d=-0.01           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.3 nst=2 k1=-3.0 d=-0.01            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.1 nst=1 k1=-1.5 d=0.001            IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=2 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1698
+  IG2a L=2.0 angle=0.1 nst=3 k1=-0.5 d=0.001            IND warned True  probe(dk, twin) (5, 10) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.25 nst=3 k1=-3.0 d=0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/973
+  IG2a L=2.0 angle=0.4 nst=1 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.4 nst=5 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/725
+  IG2a L=2.0 angle=0.55 nst=2 k1=-3.0 d=0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1081
+  IG2a L=2.0 angle=0.55 nst=7 k1=-3.0 d=0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/566
+  IG2a L=2.0 angle=0.7 nst=3 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/690
+  IG2a L=2.0 angle=0.7 nst=10 k1=-3.0 d=0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/513
+  IG2a L=2.0 angle=0.9 nst=2 k1=-0.5 d=0.001            IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.9 nst=5 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/468
+  IG2a L=2.0 angle=1.1 nst=3 k1=-0.5 d=0.001            IND warned True  probe(dk, twin) (5, 10) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.25 nst=2 k1=-1.5 d=0.01            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.55 nst=1 k1=-1.5 d=0.01            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.3 nst=2 k1=-1.5 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.5 nst=3 k1=-1.5 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.1 nst=2 k1=-3.0 d=0.03             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.9 nst=1 k1=-3.0 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.1 nst=1 k1=-1.5 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=1 k1=-3.0 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.55 nst=1 k1=1.5 d=-0.1             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.7 nst=1 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.9 nst=1 k1=-1.5 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.9 nst=1 k1=0.5 d=-0.1              IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.9 nst=2 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.1 nst=3 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=1 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=1 k1=-1.5 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=2 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.25 nst=1 k1=3.0 d=-0.03            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.55 nst=1 k1=-0.5 d=-0.03           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.7 nst=1 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.9 nst=1 k1=0.5 d=-0.03             IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.9 nst=2 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.1 nst=1 k1=-0.5 d=-0.03            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.3 nst=1 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=2 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=2 k1=3.0 d=-0.03             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.25 nst=1 k1=3.0 d=-0.01            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.4 nst=1 k1=-1.5 d=-0.01            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=1 k1=0.5 d=-0.01             IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=1.5 nst=2 k1=-3.0 d=-0.01            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.25 nst=1 k1=-3.0 d=-0.001          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.25 nst=1 k1=3.0 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.55 nst=2 k1=-1.5 d=-0.001          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.7 nst=2 k1=-0.5 d=-0.001           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.7 nst=3 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=1 k1=0.5 d=-0.001            IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=1.1 nst=2 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.3 nst=3 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=0.5 angle=0.25 nst=1 k1=-3.0 d=0.001           IND warned True  probe(dk, twin) (6, 12) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.25 nst=1 k1=3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.25 nst=3 k1=-1.5 d=0.001           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.4 nst=2 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1244
+  IG2a L=2.0 angle=0.4 nst=7 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/670
+  IG2a L=2.0 angle=0.55 nst=3 k1=-3.0 d=0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/821
+  IG2a L=2.0 angle=0.55 nst=10 k1=-3.0 d=0.001          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/549
+  IG2a L=2.0 angle=0.7 nst=5 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/611
+  IG2a L=2.0 angle=0.7 nst=12 k1=-3.0 d=0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/503
+  IG2a L=2.0 angle=0.9 nst=1 k1=0.5 d=0.001             IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.9 nst=2 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/821
+  IG2a L=2.0 angle=0.9 nst=3 k1=-0.5 d=0.001            IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.9 nst=7 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/449
+  IG2a L=2.0 angle=0.25 nst=1 k1=3.0 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.4 nst=1 k1=-1.5 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=1 k1=-1.5 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=1 k1=0.5 d=0.01              IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=1.3 nst=3 k1=-1.5 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=-3.0 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=3.0 d=-0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.4 nst=2 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.55 nst=2 k1=-0.5 d=-0.001          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.55 nst=3 k1=-1.5 d=-0.001          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=2 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.1 nst=3 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.5 nst=2 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.25 nst=1 k1=3.0 d=0.03             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=1 k1=0.5 d=0.03              IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=1.3 nst=1 k1=-3.0 d=0.03             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=2 k1=-3.0 d=0.03             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.7 nst=1 k1=-3.0 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=1 k1=-3.0 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=1 k1=-1.5 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=2 k1=-3.0 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=2 k1=3.0 d=0.1               IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=3.0 d=-0.1              IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.55 nst=1 k1=-3.0 d=-0.1            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.1 nst=1 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=1 k1=-1.5 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=2 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=3 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.1 nst=1 k1=3.0 d=-0.03             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=1 k1=-0.5 d=-0.03            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.1 nst=1 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=2 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=3 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.1 nst=1 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=3.0 d=0.001             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=2 k1=-0.5 d=0.001            IND warned True  probe(dk, twin) (5, 10) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.25 nst=2 k1=-3.0 d=0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1429
+  IG2a L=2.0 angle=0.4 nst=3 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/911
+  IG2a L=2.0 angle=0.7 nst=2 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/875
+  IG2a L=2.0 angle=0.7 nst=7 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/550
+  IG2a L=2.0 angle=0.9 nst=3 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/573
+  IG2a L=2.0 angle=1.5 nst=3 k1=-3.0 d=0.001            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/738
+  IG2a L=2.0 angle=0.1 nst=1 k1=-3.0 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=3.0 d=0.01              IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.25 nst=1 k1=-1.5 d=0.01            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.4 nst=2 k1=-1.5 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1692
+  IG2a L=2.0 angle=0.7 nst=1 k1=-1.5 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.5 nst=2 k1=-1.5 d=0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=3.0 d=0.03              IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.1 nst=1 k1=-3.0 d=0.03             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=2 k1=-3.0 d=0.03             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=0.5 angle=0.55 nst=1 k1=-3.0 d=0.1             SW  warned False probe(dk, twin) (41, 0) beam400 29/400 beam2000@3 2000/2000
+  IG2a L=2.0 angle=0.1 nst=1 k1=3.0 d=0.1               IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.55 nst=1 k1=-3.0 d=0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.7 nst=1 k1=0.5 d=0.1               IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2a L=2.0 angle=1.1 nst=1 k1=-3.0 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=1 k1=-1.5 d=0.1              IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.9 nst=1 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.1 nst=1 k1=-1.5 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.1 nst=2 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=3 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=1 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.5 nst=5 k1=-3.0 d=-0.1             IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.4 nst=1 k1=3.0 d=-0.03             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.7 nst=1 k1=-0.5 d=-0.03            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=1 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.1 nst=2 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=1.3 nst=1 k1=-0.5 d=-0.03            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.5 nst=1 k1=-3.0 d=-0.03            IND warned True  probe(dk, twin) (1, 2) beam400 0/0 beam2000@3 0/0
+  IG2a L=2.0 angle=0.25 nst=2 k1=-1.5 d=-0.01           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.4 nst=1 k1=3.0 d=-0.01             IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.55 nst=1 k1=-1.5 d=-0.01           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.25 nst=2 k1=-1.5 d=-0.001          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.4 nst=1 k1=-3.0 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.7 nst=2 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=0.9 nst=3 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.3 nst=2 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2a L=2.0 angle=1.5 nst=3 k1=-1.5 d=-0.001           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.4 nst=2 k1=-0.5 face=0.0           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.1 nst=1 k1=3.0 face=0.0            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.5 nst=3 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1487
+  IG2b L=0.5 angle=0.25 nst=2 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (100, 0) beam400 148/400 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.7 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (26, 0) beam400 0/393 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.3 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (5, 0) beam400 0/101 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.5 nst=10 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (23, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.25 nst=2 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (62, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.4 nst=10 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (0, 0) beam400 289/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.7 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (19, 0) beam400 0/251 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.9 nst=3 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.3 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (5, 0) beam400 0/101 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=10 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (23, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.1 nst=1 k1=3.0 face=0.5            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.7 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (10, 0) beam400 0/96 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.3 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (5, 0) beam400 0/86 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.5 nst=10 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (23, 0) beam400 0/61 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.55 nst=2 k1=-3.0 face=0.0          IND warned True  probe(dk, twin) (7, 14) beam400 0/228 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.55 nst=2 k1=-3.0 face=0.0          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.9 nst=3 k1=-1.5 face=0.0           IND warned True  probe(dk, twin) (6, 12) beam400 0/234 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.1 nst=2 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1693
+  IG2b L=2.0 angle=0.55 nst=2 k1=-3.0 face=0.0          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1496
+  IG2b L=0.5 angle=0.4 nst=1 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (31, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.9 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (5, 0) beam400 0/323 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.5 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (1, 0) beam400 0/66 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.55 nst=2 k1=-3.0 face=0.5          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.9 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (5, 0) beam400 0/280 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.1 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.1 nst=3 k1=1.5 face=0.5            SW  warned False probe(dk, twin) (50, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (1, 0) beam400 0/66 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.1 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1671
+  IG2b L=2.0 angle=0.4 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (11, 0) beam400 0/165 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.55 nst=2 k1=-3.0 face=0.5          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1142
+  IG2b L=2.0 angle=0.9 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (4, 0) beam400 0/79 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.9 nst=3 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.1 nst=7 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (23, 0) beam400 0/72 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.5 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (1, 0) beam400 0/61 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.5 nst=3 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1861
+  IG2b L=0.5 angle=0.25 nst=1 k1=-3.0 face=0.0          IND warned True  probe(dk, twin) (6, 12) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.25 nst=1 k1=-3.0 face=0.0          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.4 nst=3 k1=-0.5 face=0.0           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.9 nst=1 k1=0.5 face=0.0            IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.25 nst=1 k1=-3.0 face=0.5          IND warned True  probe(dk, twin) (6, 12) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.3 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (16, 0) beam400 0/101 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.55 nst=2 k1=-1.5 face=0.5          IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.9 nst=3 k1=-0.5 face=0.5           IND warned True  probe(dk, twin) (7, 14) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.3 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (16, 0) beam400 0/101 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.25 nst=1 k1=-3.0 face=0.5          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.7 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (26, 0) beam400 0/96 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.3 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (16, 0) beam400 0/86 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.55 nst=2 k1=-0.5 face=0.0          IND warned True  probe(dk, twin) (11, 22) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.25 nst=1 k1=-1.5 face=0.5          IND warned True  probe(dk, twin) (8, 16) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.4 nst=3 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (94, 0) beam400 98/400 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.9 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (23, 0) beam400 0/323 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.5 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (6, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.4 nst=3 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (50, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.9 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (23, 0) beam400 0/280 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (6, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=7 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.9 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (12, 0) beam400 0/79 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.3 nst=2 k1=3.0 face=0.5            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.5 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (6, 0) beam400 0/61 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.7 nst=3 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.3 nst=3 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (4, 8) beam400 0/232 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.3 nst=3 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1254
+  IG2b L=0.5 angle=0.55 nst=2 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (45, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.1 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (8, 0) beam400 0/163 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.55 nst=2 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (23, 0) beam400 0/309 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.7 nst=3 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.1 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (8, 0) beam400 0/147 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.3 nst=3 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.55 nst=2 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (14, 0) beam400 0/119 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.1 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (8, 0) beam400 0/72 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.3 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (9, 0) beam400 0/101 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.5 nst=12 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (28, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.25 nst=3 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (93, 0) beam400 112/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.4 nst=12 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (0, 0) beam400 326/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.7 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (28, 0) beam400 0/251 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.3 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (9, 0) beam400 0/101 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=12 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (28, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.7 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (15, 0) beam400 0/96 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.3 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (9, 0) beam400 0/86 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.5 nst=12 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (28, 0) beam400 0/61 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.4 nst=2 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.7 nst=3 k1=-1.5 face=0.0           IND warned True  probe(dk, twin) (5, 10) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.4 nst=2 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1511
+  IG2b L=2.0 angle=0.9 nst=2 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1566
+  IG2b L=0.5 angle=0.25 nst=1 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (50, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.7 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (11, 0) beam400 0/393 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.3 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (1, 0) beam400 0/101 beam2000@3 0/2000
+  IG2b L=0.5 angle=1.5 nst=7 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (15, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.25 nst=1 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (31, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.4 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.4 nst=7 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (0, 0) beam400 205/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.7 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (11, 0) beam400 0/251 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.9 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.1 nst=5 k1=-0.5 face=0.5           IND warned True  probe(dk, twin) (7, 14) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.3 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (1, 0) beam400 0/101 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.3 nst=3 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.5 nst=7 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (15, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.25 nst=1 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (21, 0) beam400 0/288 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.4 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1281
+  IG2b L=2.0 angle=0.7 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (5, 0) beam400 0/96 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.7 nst=3 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.9 nst=7 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (27, 0) beam400 0/79 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.3 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (1, 0) beam400 0/86 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.3 nst=3 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.5 nst=7 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (15, 0) beam400 0/61 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.1 nst=1 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.25 nst=3 k1=-0.5 face=0.0          IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.7 nst=3 k1=-0.5 face=0.0           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.55 nst=5 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (0, 0) beam400 289/400 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.1 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (25, 0) beam400 0/163 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.4 nst=2 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.7 nst=1 k1=0.5 face=0.5            SW  warned False probe(dk, twin) (76, 0) beam400 7/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.9 nst=2 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.1 nst=2 k1=1.5 face=0.5            SW  warned False probe(dk, twin) (32, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.1 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (25, 0) beam400 0/147 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=12 k1=-0.5 face=0.5          IND warned True  probe(dk, twin) (7, 14) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.1 nst=1 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.55 nst=1 k1=-3.0 face=0.5          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.1 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (17, 0) beam400 0/72 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.55 nst=3 k1=-3.0 face=0.0          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.1 nst=1 k1=-0.5 face=0.0           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.25 nst=1 k1=3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=0.5 angle=0.4 nst=2 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (63, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.9 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (14, 0) beam400 0/323 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.5 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (3, 0) beam400 0/66 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.4 nst=2 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (33, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.55 nst=1 k1=-0.5 face=0.5          IND warned True  probe(dk, twin) (7, 14) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.55 nst=3 k1=-3.0 face=0.5          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.9 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (14, 0) beam400 0/280 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.1 nst=3 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.3 nst=7 k1=-0.5 face=0.5           IND warned True  probe(dk, twin) (7, 14) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (3, 0) beam400 0/66 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.5 nst=5 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.1 nst=1 k1=-0.5 face=0.5           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.25 nst=1 k1=3.0 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.4 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (22, 0) beam400 0/165 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.9 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (8, 0) beam400 0/79 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.5 nst=2 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (3, 0) beam400 0/61 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.25 nst=2 k1=-3.0 face=0.0          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.7 nst=2 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.25 nst=2 k1=-3.0 face=0.0          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1565
+  IG2b L=2.0 angle=0.7 nst=2 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1533
+  IG2b L=0.5 angle=1.1 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (2, 0) beam400 0/163 beam2000@3 0/2000
+  IG2b L=0.5 angle=1.3 nst=7 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (23, 0) beam400 0/101 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.1 nst=1 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (0, 0) beam400 342/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.25 nst=2 k1=-3.0 face=0.5          IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=0.55 nst=1 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (11, 0) beam400 0/309 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.7 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.1 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (2, 0) beam400 0/147 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.3 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (3, 6) beam400 0/0 beam2000@3 0/2000
+  IG2b L=1.0 angle=1.3 nst=7 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (23, 0) beam400 0/101 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.1 nst=1 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (79, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.25 nst=2 k1=-3.0 face=0.5          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1455
+  IG2b L=2.0 angle=0.55 nst=1 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (7, 0) beam400 0/119 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.55 nst=3 k1=-1.5 face=0.5          IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.7 nst=2 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/1046
+  IG2b L=2.0 angle=1.1 nst=1 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (2, 0) beam400 0/72 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.1 nst=3 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=1.3 nst=7 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (23, 0) beam400 0/86 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.4 nst=1 k1=-3.0 face=0.0           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.55 nst=3 k1=-0.5 face=0.0          IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.7 nst=2 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (8, 16) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.3 nst=12 k1=-0.5 face=0.5          IND warned True  probe(dk, twin) (13, 26) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.5 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (10, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.4 nst=5 k1=0.0 face=0.5            SW  warned False probe(dk, twin) (83, 0) beam400 71/400 beam2000@3 2000/2000
+  IG2b L=1.0 angle=0.7 nst=2 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (10, 0) beam400 0/66 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.4 nst=1 k1=-3.0 face=0.5           IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+  IG2b L=2.0 angle=0.9 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (19, 0) beam400 0/79 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.5 nst=5 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (10, 0) beam400 0/61 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.25 nst=2 k1=-0.5 face=0.0          IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.4 nst=1 k1=-1.5 face=0.5           IND warned True  probe(dk, twin) (8, 16) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=0.5 angle=0.55 nst=3 k1=0.0 face=0.5           SW  warned False probe(dk, twin) (71, 0) beam400 0/400 beam2000@3 2000/2000
+  IG2b L=0.5 angle=1.1 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (14, 0) beam400 0/163 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.1 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (14, 0) beam400 0/147 beam2000@3 2000/2000
+  IG2b L=1.0 angle=1.5 nst=10 k1=-0.5 face=0.5          IND warned True  probe(dk, twin) (7, 14) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.25 nst=2 k1=-0.5 face=0.5          IND warned True  probe(dk, twin) (4, 8) beam400 0/0 beam2000@3 2000/2000
+  IG2b L=2.0 angle=0.55 nst=3 k1=0.0 face=0.5           IND warned True  probe(dk, twin) (21, 0) beam400 0/119 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.1 nst=3 k1=0.0 face=0.5            IND warned True  probe(dk, twin) (10, 0) beam400 0/72 beam2000@3 2000/2000
+  IG2b L=2.0 angle=1.5 nst=2 k1=3.0 face=0.5            IND warned True  probe(dk, twin) (2, 4) beam400 0/0 beam2000@3 0/2000
+
+==== the implementation's verdict (_dk_survival_verdict, called on the order-2 magnet) against the harness's C3o n=30 m=2 a=1e-4 R1 ====
+  G1o2: verdict agrees 280 of 280, scope agrees 280 of 280, lost pass agrees on 280 of 280; warned 34; remedy nst named {'2': 13, '3': 8, '4': 9, '5': 4}
+  G2o2: verdict agrees 216 of 216, scope agrees 216 of 216, lost pass agrees on 216 of 216; warned 16; remedy nst named {'2': 4, '3': 12}
+  G3o2: verdict agrees 12 of 12, scope agrees 12 of 12, lost pass agrees on 12 of 12; warned 0; remedy nst named {}
+  FX1a: verdict agrees 4158 of 4158, scope agrees 4158 of 4158, lost pass agrees on 4158 of 4158; warned 180; remedy nst named {'2': 126, '3': 24, '4': 18, '5': 12}
+  FX1b: verdict agrees 3564 of 3564, scope agrees 3564 of 3564, lost pass agrees on 3564 of 3564; warned 220; remedy nst named {'2': 142, '3': 24, '4': 24, '5': 9, '6': 4, '8': 5, '10': 6, '13': 6}
+  IG2a: verdict agrees 8064 of 8064, scope agrees 8064 of 8064, lost pass agrees on 8064 of 8064; warned 543; remedy nst named {'2': 373, '3': 66, '4': 51, '5': 21, '6': 4, '8': 5, '9': 5, '10': 5, '12': 6, '13': 7}
+  IG2b: verdict agrees 3024 of 3024, scope agrees 3024 of 3024, lost pass agrees on 3024 of 3024; warned 466; remedy nst named {'2': 125, '3': 92, '4': 88, '5': 39, '6': 16, '7': 8, '8': 15, '9': 10, '10': 25, '11': 6, '13': 7, '14': 28, '15': 7}
+
+==== order 2: SW instances under truth P (R1's loss), truth B and F, and how many C3o n=30 m=2 a=1e-4 catches ====
+  G1o2: SW(P) 0 (C3o catches 0), SW(B) 0 (catches 0), SW(F, 3 passes) 20 (catches 20)
+  G2o2: SW(P) 0 (C3o catches 0), SW(B) 0 (catches 0), SW(F, 3 passes) 2 (catches 2)
+  G3o2: SW(P) 0 (C3o catches 0), SW(B) 0 (catches 0), SW(F, 3 passes) 0 (catches 0)
+  FX1a: SW(P) 49 (C3o catches 48), SW(B) 49 (catches 48), SW(F, 3 passes) 141 (catches 126)
+  FX1b: SW(P) 54 (C3o catches 50), SW(B) 54 (catches 50), SW(F, 3 passes) 209 (catches 145)
+  IG2a: SW(P) 95 (C3o catches 94), SW(B) 95 (catches 94), SW(F, 3 passes) 500 (catches 350)
+  IG2b: SW(P) 60 (C3o catches 38), SW(B) 60 (catches 38), SW(F, 3 passes) 331 (catches 253)

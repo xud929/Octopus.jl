@@ -1,0 +1,480 @@
+# RED: JULIA_LOAD_PATH=@:<scratch env with ForwardDiff>:@stdlib TREE=basetree(src of 7931719, test/ of the new tree) sh run.sh 4 basetree/test/run_extracted_testsets.jl "The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)"  (the new testset run against the base's src)
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7) (elements_tracking.jl) ===
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 0.8, nst = 4, k1 = -1.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == lost && ((w[1]).kwargs[:twin_pass] == 0 && ((w[1]).kwargs[:nst_needed] == need && (w[1]).kwargs[:integrator_order] == 2)))
+     Context: case = (angle = 0.8, nst = 4, k1 = -1.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33
+  Expression: !(isempty(w)) && (occursin("integrator_order = 2)", string((w[1]).message)) && (occursin("at pass $(lost)", string((w[1]).message)) && occursin("nst >= $(need)", string((w[1]).message))))
+     Context: case = (angle = 0.8, nst = 4, k1 = -1.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 1.0, nst = 4, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == lost && ((w[1]).kwargs[:twin_pass] == 0 && ((w[1]).kwargs[:nst_needed] == need && (w[1]).kwargs[:integrator_order] == 2)))
+     Context: case = (angle = 1.0, nst = 4, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33
+  Expression: !(isempty(w)) && (occursin("integrator_order = 2)", string((w[1]).message)) && (occursin("at pass $(lost)", string((w[1]).message)) && occursin("nst >= $(need)", string((w[1]).message))))
+     Context: case = (angle = 1.0, nst = 4, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 1.0, nst = 6, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == lost && ((w[1]).kwargs[:twin_pass] == 0 && ((w[1]).kwargs[:nst_needed] == need && (w[1]).kwargs[:integrator_order] == 2)))
+     Context: case = (angle = 1.0, nst = 6, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33
+  Expression: !(isempty(w)) && (occursin("integrator_order = 2)", string((w[1]).message)) && (occursin("at pass $(lost)", string((w[1]).message)) && occursin("nst >= $(need)", string((w[1]).message))))
+     Context: case = (angle = 1.0, nst = 6, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 1.0, nst = 8, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == lost && ((w[1]).kwargs[:twin_pass] == 0 && ((w[1]).kwargs[:nst_needed] == need && (w[1]).kwargs[:integrator_order] == 2)))
+     Context: case = (angle = 1.0, nst = 8, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33
+  Expression: !(isempty(w)) && (occursin("integrator_order = 2)", string((w[1]).message)) && (occursin("at pass $(lost)", string((w[1]).message)) && occursin("nst >= $(need)", string((w[1]).message))))
+     Context: case = (angle = 1.0, nst = 8, k1 = -2.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 1.2, nst = 6, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == lost && ((w[1]).kwargs[:twin_pass] == 0 && ((w[1]).kwargs[:nst_needed] == need && (w[1]).kwargs[:integrator_order] == 2)))
+     Context: case = (angle = 1.2, nst = 6, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33
+  Expression: !(isempty(w)) && (occursin("integrator_order = 2)", string((w[1]).message)) && (occursin("at pass $(lost)", string((w[1]).message)) && occursin("nst >= $(need)", string((w[1]).message))))
+     Context: case = (angle = 1.2, nst = 6, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 1.2, nst = 8, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == lost && ((w[1]).kwargs[:twin_pass] == 0 && ((w[1]).kwargs[:nst_needed] == need && (w[1]).kwargs[:integrator_order] == 2)))
+     Context: case = (angle = 1.2, nst = 8, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33
+  Expression: !(isempty(w)) && (occursin("integrator_order = 2)", string((w[1]).message)) && (occursin("at pass $(lost)", string((w[1]).message)) && occursin("nst >= $(need)", string((w[1]).message))))
+     Context: case = (angle = 1.2, nst = 8, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30
+  Expression: length(w) == 1
+   Evaluated: 0 == 1
+     Context: case = (angle = 1.4, nst = 6, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:30 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31
+  Expression: !(isempty(w)) && ((w[1]).kwargs[:lost_pass] == lost && ((w[1]).kwargs[:twin_pass] == 0 && ((w[1]).kwargs[:nst_needed] == need && (w[1]).kwargs[:integrator_order] == 2)))
+     Context: case = (angle = 1.4, nst = 6, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:31 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33
+  Expression: !(isempty(w)) && (occursin("integrator_order = 2)", string((w[1]).message)) && (occursin("at pass $(lost)", string((w[1]).message)) && occursin("nst >= $(need)", string((w[1]).message))))
+     Context: case = (angle = 1.4, nst = 6, k1 = -3.0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:26 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:33 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Error During Test at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:54
+  Test threw exception
+  Expression: length(w4) == 1 && ((w4[1]).kwargs[:integrator_order] == 4 && (w4[1]).kwargs[:lost_pass] == 1)
+  FieldError: type NamedTuple has no field `integrator_order`, available fields: `kind`, `L`, `h`, `b0`, `K0`, `nst`, `lost_pass`, `twin_pass`, `nst_needed`, `maxlog`
+  Stacktrace:
+   [1] getindex
+     @ ./namedtuple.jl:166 [inlined]
+   [2] getindex(v::@Kwargs{kind::Symbol, L::Float64, h::Float64, b0::Float64, K0::Float64, nst::Int64, lost_pass::Int64, twin_pass::Int64, nst_needed::Int64, maxlog::Int64}, key::Symbol)
+     @ Base.Iterators ./iterators.jl:313
+   [3] top-level scope
+     @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+   [4] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [5] macro expansion
+     @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:54 [inlined]
+   [6] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [7] macro expansion
+     @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:54 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:56
+  Expression: s.entries == 2 && (s.misses == 2 && s.hits == 0)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:56 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:58
+  Expression: (O._design_memo_stats(memo)).hits == 2
+   Evaluated: 1 == 2
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:58 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70
+  Expression: length(w) == 1 && ((w[1]).kwargs[:nst_needed] == 2 && ((w[1]).kwargs[:lost_pass] == 1 && (w[1]).kwargs[:integrator_order] == 2))
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70
+  Expression: length(w) == 1 && ((w[1]).kwargs[:nst_needed] == 2 && ((w[1]).kwargs[:lost_pass] == 1 && (w[1]).kwargs[:integrator_order] == 2))
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70
+  Expression: length(w) == 1 && ((w[1]).kwargs[:nst_needed] == 2 && ((w[1]).kwargs[:lost_pass] == 1 && (w[1]).kwargs[:integrator_order] == 2))
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70
+  Expression: length(w) == 1 && ((w[1]).kwargs[:nst_needed] == 2 && ((w[1]).kwargs[:lost_pass] == 1 && (w[1]).kwargs[:integrator_order] == 2))
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7): Test Failed at elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70
+  Expression: length(w) == 1 && ((w[1]).kwargs[:nst_needed] == 2 && ((w[1]).kwargs[:lost_pass] == 1 && (w[1]).kwargs[:integrator_order] == 2))
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:9
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)]:70 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                                                                                   | Pass  Fail  Error  Total   Time
+The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7) |   30    28      1     59  15.1s
+RNG of the outermost testset: Xoshiro(0x0e411e790b7423bb, 0xa4e66345c1602d17, 0x4dcce66c4b6a1e76, 0x99998c088323721b, 0xb5279ca35e9f620b)
+!!! block failed: The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7) -- Some tests did not pass: 30 passed, 28 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: The large-step warning judges the order-2 drift-kick body too: FX1's silent losses at 0.25 rad per step or less warn, a living order-2 magnet does not, one verdict per order (simplification batch s2 unit U7)

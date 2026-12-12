@@ -1,0 +1,87 @@
+# TREE=newtree(7931719 + U7) sh run.sh 1 probes/lattices2.jl (pinned to NUMA node 1, one thread)
+== A. the DBA ring, its bends order-2 drift-kick bodies
+DBA h = 0.2 (angle 0.2 per bend)         :exact            cos mu (x, y) = (-0.004, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.2 (angle 0.2 per bend)         :drift_kick nst 1  cos mu (x, y) = (-0.006, 0.057)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.2 (angle 0.2 per bend)         :drift_kick nst 2  cos mu (x, y) = (-0.004, 0.060)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.4 (angle 0.4 per bend)         :exact            cos mu (x, y) = (-0.445, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.4 (angle 0.4 per bend)         :drift_kick nst 1  cos mu (x, y) = (-0.480, 0.037)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.4 (angle 0.4 per bend)         :drift_kick nst 2  cos mu (x, y) = (-0.453, 0.055)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.6 (angle 0.6 per bend)         :exact            cos mu (x, y) = (-0.964, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.6 (angle 0.6 per bend)         :drift_kick nst 1  cos mu (x, y) = (-1.067, -0.010)  alive   0 / 400 after 1000 turns, first loss   14, warnings 0
+DBA h = 0.6 (angle 0.6 per bend)         :drift_kick nst 2  cos mu (x, y) = (-0.988, 0.044)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 0.8 (angle 0.8 per bend)         :exact            cos mu (x, y) = (-1.301, 0.061)  alive   0 / 400 after 1000 turns, first loss   11, warnings 0
+DBA h = 0.8 (angle 0.8 per bend)         :drift_kick nst 1  cos mu (x, y) = (-1.259, -0.007)  alive   0 / 400 after 1000 turns, first loss    5, warnings 0
+DBA h = 0.8 (angle 0.8 per bend)         :drift_kick nst 2  cos mu (x, y) = (-1.311, 0.035)  alive   0 / 400 after 1000 turns, first loss    7, warnings 0
+DBA h = 1.0 (angle 1.0 per bend)         :exact            cos mu (x, y) = (-1.207, 0.061)  alive   0 / 400 after 1000 turns, first loss   15, warnings 0
+DBA h = 1.0 (angle 1.0 per bend)         :drift_kick nst 1  cos mu (x, y) = (-0.116, 0.301)  alive   0 / 400 after 1000 turns, first loss   22, warnings 0
+DBA h = 1.0 (angle 1.0 per bend)         :drift_kick nst 2  cos mu (x, y) = (-1.074, 0.064)  alive   0 / 400 after 1000 turns, first loss   20, warnings 0
+DBA h = 1.2 (angle 1.2 per bend)         :exact            cos mu (x, y) = (-0.516, 0.061)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA h = 1.2 (angle 1.2 per bend)         :drift_kick nst 1  cos mu (x, y) = (NaN, NaN)  alive   0 / 400 after 1000 turns, first loss    1, warnings 0
+DBA h = 1.2 (angle 1.2 per bend)         :drift_kick nst 2  cos mu (x, y) = (0.007, 0.188)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+== A'. the DBA ring with rectangular bends (e1 = e2 = angle / 2), order 2
+DBA rect h = 0.2                         :exact            cos mu (x, y) = (0.172, -0.099)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.2                         :drift_kick nst 1  cos mu (x, y) = (0.169, -0.102)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.2                         :drift_kick nst 2  cos mu (x, y) = (0.171, -0.099)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.2                         :drift_kick nst 4  cos mu (x, y) = (0.172, -0.099)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.2                         :drift_kick nst 8  cos mu (x, y) = (0.172, -0.099)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.4                         :exact            cos mu (x, y) = (0.186, -0.512)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.4                         :drift_kick nst 1  cos mu (x, y) = (0.135, -0.536)  alive 400 / 400 after 1000 turns, first loss    0, warnings 1 | nst named 2
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.4, b0 = 0.0, kick dipole K0 = 0.4, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 17, where its :exact twin (the
+DBA rect h = 0.4                         :drift_kick nst 2  cos mu (x, y) = (0.174, -0.518)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.4                         :drift_kick nst 4  cos mu (x, y) = (0.183, -0.513)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.4                         :drift_kick nst 8  cos mu (x, y) = (0.185, -0.512)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+DBA rect h = 0.6                         :exact            cos mu (x, y) = (0.208, -0.996)  alive   0 / 400 after 1000 turns, first loss   26, warnings 0
+DBA rect h = 0.6                         :drift_kick nst 1  cos mu (x, y) = (-0.068, -1.059)  alive   0 / 400 after 1000 turns, first loss   32, warnings 1 | nst named 3
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, b0 = 0.0, kick dipole K0 = 0.6, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 10, where its :exact twin (the
+DBA rect h = 0.6                         :drift_kick nst 2  cos mu (x, y) = (0.146, -1.011)  alive   0 / 400 after 1000 turns, first loss   22, warnings 1 | nst named 3
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, b0 = 0.0, kick dipole K0 = 0.6, nst = 2, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 21, where its :exact twin (the
+DBA rect h = 0.6                         :drift_kick nst 4  cos mu (x, y) = (0.193, -0.999)  alive   0 / 400 after 1000 turns, first loss   26, warnings 0
+DBA rect h = 0.6                         :drift_kick nst 8  cos mu (x, y) = (0.204, -0.997)  alive   0 / 400 after 1000 turns, first loss   28, warnings 0
+DBA rect h = 0.8                         :exact            cos mu (x, y) = (0.238, -1.283)  alive   0 / 400 after 1000 turns, first loss   15, warnings 0
+DBA rect h = 0.8                         :drift_kick nst 1  cos mu (x, y) = (-0.597, -1.310)  alive   0 / 400 after 1000 turns, first loss   13, warnings 1 | nst named 3
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 7, where its :exact twin (the 
+DBA rect h = 0.8                         :drift_kick nst 2  cos mu (x, y) = (0.036, -1.295)  alive   0 / 400 after 1000 turns, first loss   16, warnings 1 | nst named 3
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 2, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 19, where its :exact twin (the
+DBA rect h = 0.8                         :drift_kick nst 4  cos mu (x, y) = (0.189, -1.286)  alive   0 / 400 after 1000 turns, first loss   14, warnings 0
+DBA rect h = 0.8                         :drift_kick nst 8  cos mu (x, y) = (0.226, -1.284)  alive   0 / 400 after 1000 turns, first loss   14, warnings 0
+DBA rect h = 1.0                         :exact            cos mu (x, y) = (0.275, -1.098)  alive   0 / 400 after 1000 turns, first loss   10, warnings 0
+DBA rect h = 1.0                         :drift_kick nst 1  cos mu (x, y) = (-1.400, -0.746)  alive   0 / 400 after 1000 turns, first loss    2, warnings 1 | nst named 5
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the 
+DBA rect h = 1.0                         :drift_kick nst 2  cos mu (x, y) = (-0.210, -1.061)  alive   0 / 400 after 1000 turns, first loss    8, warnings 1 | nst named 5
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 2, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 11, where its :exact twin (the
+DBA rect h = 1.0                         :drift_kick nst 4  cos mu (x, y) = (0.150, -1.090)  alive   0 / 400 after 1000 turns, first loss   13, warnings 1 | nst named 5
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 4, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 25, where its :exact twin (the
+DBA rect h = 1.0                         :drift_kick nst 8  cos mu (x, y) = (0.243, -1.096)  alive   0 / 400 after 1000 turns, first loss   11, warnings 0
+DBA rect h = 1.2                         :exact            cos mu (x, y) = (0.316, -0.300)  alive   0 / 400 after 1000 turns, first loss    8, warnings 0
+DBA rect h = 1.2                         :drift_kick nst 1  cos mu (x, y) = (NaN, NaN)  alive   0 / 400 after 1000 turns, first loss    1, warnings 1 | nst named 8
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the 
+DBA rect h = 1.2                         :drift_kick nst 2  cos mu (x, y) = (-0.592, -0.168)  alive   0 / 400 after 1000 turns, first loss    6, warnings 1 | nst named 8
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 6, where its :exact twin (the 
+DBA rect h = 1.2                         :drift_kick nst 4  cos mu (x, y) = (0.052, -0.271)  alive   0 / 400 after 1000 turns, first loss    9, warnings 1 | nst named 8
+      warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 4, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 15, where its :exact twin (the
+DBA rect h = 1.2                         :drift_kick nst 8  cos mu (x, y) = (0.248, -0.293)  alive   0 / 400 after 1000 turns, first loss    8, warnings 0
+== B. combined-function rings, order 2
+ncell 8: K = 0.75 (max |cos mu| 0.228)
+CF N=8 angle 0.393 k1 +-0.75             :exact            cos mu (x, y) = (-0.228, 0.048)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+CF N=8 angle 0.393 k1 +-0.75             :drift_kick nst 1  cos mu (x, y) = (0.099, 0.184)  alive 400 / 400 after 1000 turns, first loss    0, warnings 1 | nst named 2
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.39269908169872414, b0 = 0.0, kick dipole K0 = 0.39269908169872414, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pas
+CF N=8 angle 0.393 k1 +-0.75             :drift_kick nst 2  cos mu (x, y) = (-1.000, 0.929)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+CF N=8 angle 0.393 k1 +-0.75             :drift_kick nst 4  cos mu (x, y) = (-0.925, 0.628)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+ncell 6: K = 0.95 (max |cos mu| 0.224)
+CF N=6 angle 0.524 k1 +-0.95             :exact            cos mu (x, y) = (-0.065, 0.224)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+CF N=6 angle 0.524 k1 +-0.95             :drift_kick nst 1  cos mu (x, y) = (-1.210, 0.617)  alive   0 / 400 after 1000 turns, first loss    2, warnings 1 | nst named 3
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.5235987755982988, b0 = 0.0, kick dipole K0 = 0.5235987755982988, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 
+CF N=6 angle 0.524 k1 +-0.95             :drift_kick nst 2  cos mu (x, y) = (-0.999, 0.814)  alive 400 / 400 after 1000 turns, first loss    0, warnings 1 | nst named 3
+      warning: ElementSpec{:sbend} (L = 1.0, h = 0.5235987755982988, b0 = 0.0, kick dipole K0 = 0.5235987755982988, nst = 2, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 
+CF N=6 angle 0.524 k1 +-0.95             :drift_kick nst 4  cos mu (x, y) = (-0.935, 0.447)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+ncell 4: K = 0.4 (max |cos mu| 0.436)
+CF N=4 angle 0.785 k1 +-0.4              :exact            cos mu (x, y) = (0.399, -0.436)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+CF N=4 angle 0.785 k1 +-0.4              :drift_kick nst 1  cos mu (x, y) = (-1.838, -0.693)  alive   0 / 400 after 1000 turns, first loss    3, warnings 0
+CF N=4 angle 0.785 k1 +-0.4              :drift_kick nst 2  cos mu (x, y) = (0.351, -0.031)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+CF N=4 angle 0.785 k1 +-0.4              :drift_kick nst 4  cos mu (x, y) = (0.531, 0.139)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+== C. the translated ESR at the translator's defaults (nst 8, integrator order 2), against the same ring with bend_model = :exact
+ESR (747 drift-kick bodies at nst 8, order 2) :exact            cos mu (x, y) = (0.677, 0.189)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+ESR (747 drift-kick bodies at nst 8, order 2) :drift_kick nst 8  cos mu (x, y) = (0.677, 0.189)  alive 400 / 400 after 1000 turns, first loss    0, warnings 0
+Precompiling packages...
+  55852.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 58 seconds. 156 already precompiled.

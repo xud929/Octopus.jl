@@ -1,0 +1,32 @@
+# TREE=newtree(7931719 + U7) jl-U7 --threads=1 probes/routes.jl (NUMA node 1, core 41)
+== 1. the rounding instance table's rows
+  Float64 row "drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge": order 4 L 1 h 1.2 b0 0 K0 1.2 nst 2 lost 4 twin 0 nst_needed 3
+  Float64 row "drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge": order 4 L 1 h 1.2 b0 0 K0 1.2 nst 2 lost 4 twin 0 nst_needed 3
+  Float64: 194 rows; elements in the warning's family at order 2: 17 (warned 0), at order 4: 16 (warned 2)
+  Float32 row "drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge": order 4 L 1 h 1.2 b0 0 K0 1.2 nst 2 lost 4 twin 0 nst_needed 3
+  Float32 row "drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge": order 4 L 1 h 1.2 b0 0 K0 1.2 nst 2 lost 4 twin 0 nst_needed 3
+  Float32: 194 rows; elements in the warning's family at order 2: 17 (warned 0), at order 4: 16 (warned 2)
+== 2. the translated ESR at order 2
+  ESR order 2 nst 8                            elements  5446, in the family  747 (distinct  21), warnings at the line's compile 0, a warm recompile 0.186 s
+  ESR order 2 nst 4                            elements  5446, in the family  747 (distinct  21), warnings at the line's compile 0, a warm recompile 0.122 s
+  ESR order 2 nst 2                            elements  5446, in the family  747 (distinct  21), warnings at the line's compile 0, a warm recompile 0.119 s
+  ESR order 2 nst 1                            elements  5446, in the family  747 (distinct  21), warnings at the line's compile 0, a warm recompile 0.120 s
+== 3. the translated HSR at order 2
+  HSR hsr_hi_8s_2s order 2 nst 8               elements  4705, in the family  205 (distinct  12), warnings at the line's compile 0, a warm recompile 0.084 s
+  HSR hsr_hi_8s_2s order 2 nst 2               elements  4705, in the family  205 (distinct  12), warnings at the line's compile 0, a warm recompile 0.083 s
+  HSR hsr_hi_n order 2 nst 8                   elements  4469, in the family  199 (distinct  12), warnings at the line's compile 0, a warm recompile 0.080 s
+  HSR hsr_hi_n order 2 nst 2                   elements  4469, in the family  199 (distinct  12), warnings at the line's compile 0, a warm recompile 0.081 s
+== 4. the drift-kick cases the scripts name
+  fingerprint sbend_dk_nst1_o2 Float64                         warnings 0
+  fingerprint sbend_dk_nst1_o4 Float64                         warnings 0
+  fingerprint sbend_dk_nst2_o2 Float64                         warnings 0
+  fingerprint sbend_dk_nst2_o4 Float64                         warnings 0
+  fingerprint sbend_dk_nst4_o2 Float64                         warnings 0
+  fingerprint sbend_dk_nst4_o4 Float64                         warnings 0
+  fingerprint sbend_dk_nst1_o2 Float32                         warnings 0
+  fingerprint sbend_dk_nst1_o4 Float32                         warnings 0
+  fingerprint sbend_dk_nst2_o2 Float32                         warnings 0
+  fingerprint sbend_dk_nst2_o4 Float32                         warnings 0
+  fingerprint sbend_dk_nst4_o2 Float32                         warnings 0
+  fingerprint sbend_dk_nst4_o4 Float32                         warnings 0
+  fingerprint/triage drift-kick body with faces and fint       warnings 0

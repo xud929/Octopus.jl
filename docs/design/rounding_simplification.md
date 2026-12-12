@@ -583,7 +583,8 @@ between backends cannot see; the census confirms it on the device and the batch 
 the beam's amplitude where its `:exact` twin keeps it, so in a lattice the beam can be lost where `bend_model = :exact`
 keeps it. The twin is the same magnet with its kick's dipole moved into the exact map (`b0 + K0`, no kick dipole), as
 the reviewers built it. The scope stays the warning's (`_warn_dk_large_step`, `lattice_magnets.jl:3056`, called at
-:3282: order 4, a curved magnet whose kick carries a dipole; question 5 asks about order 2).
+:3282: order 4, a curved magnet whose kick carries a dipole; question 5 asks about order 2; widened to order 2
+with the same criterion by the owner's answer 2 of the second session, 2026-12-11, unit U7).
 
 **Candidates measured** (`N/warn_candidates.jl`, outputs `N/warn_candidates.out` and `N/warn_candidates_kernelloss.out`,
 CPU, on the reviewers' grids rebuilt from their probes: G1 = R1's 280 SBends of angle 0.1 to 1.2, k1 -3 to 3, nst 1 to
@@ -839,7 +840,9 @@ the Float32 off-h dipole on the device; the gate's minutes on a real eight-worke
    on the same `src/`, so 61.3 was partly the runner), so the shard's minutes are read from the first CI run (review lead
    R-17). Default: yes.
 5. **The warning's scope at integrator order 2:** default order 4 only, as decided at plan step 9d; unit U6 measures
-   order 2 on the same grids and opens a row if it finds silent losses.
+   order 2 on the same grids and opens a row if it finds silent losses. (Answered 2026-12-11 at the second session's
+   interview, `../HANDOFF.md` section 8, answer 2: U6 found 103 silent losses at order 2; the warning widened to order 2
+   with the same criterion, measured there first, unit U7.)
 6. **The fingerprint's CUDA arrays** stop being a bitwise claim across trees and are judged by G per tree; the CPU
    arrays stay bitwise. Default: yes.
 7. **CPU-CUDA bitwise pins outside the classes** (the straight drift's radicand, `elements_tracking.jl:10407`; the

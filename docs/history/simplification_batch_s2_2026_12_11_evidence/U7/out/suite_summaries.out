@@ -1,0 +1,94 @@
+# the summary tables of the seven only=<file> runs (probes/run_suites.sh, run_suite.sh: four threads, NUMA node 1, CUDA hidden), tree 7931719 + U7's change; full logs in the bulk dir result/simplification_batch_s2_2026_12_11/U7/suite/. elements_tracking's run had the docs index line for this evidence dir not yet added (core.jl's Architecture integrity failed on it, 23 core units not run); added before the other six, whose core.jl ran green
+== only=elements_tracking
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-U7 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking"], julia_args=["--threads=4"])'  (tree: 7931719 + U7's working changes)
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 26.0 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     failed      2.9 min     1     0     1       50       1        0       1
+      failed in: Architecture integrity
+  elements_tracking.jl        ok         26.0 min   128     0     0     8588       0        0      29
+  testset units expected: 153; exactly-once violations: 23
+  run directory KEPT for diagnosis: /tmp/claude-octopus-sb2/U7/tmp/octopus_parallel_gate_nYMHuD
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a0b8941c6aa508ff2/test/runtests.jl:455
+# exit 1 after 26 min
+large-step warnings printed in the log: 31 (order 2: 7)
+== only=examples_validation
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-U7 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=examples_validation"], julia_args=["--threads=4"])'  (tree: 7931719 + U7's working changes)
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 6.2 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.0 min    25     0     0      397       0        0       1
+  examples_validation.jl      ok          6.2 min     4     0     0      166       0        0       0
+  testset units expected: 29; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.6s
+# exit 0 after 6 min
+large-step warnings printed in the log: 0 (order 2: 0)
+== only=madx_ptc
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-U7 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=madx_ptc"], julia_args=["--threads=4"])'  (tree: 7931719 + U7's working changes)
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 5.0 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.0 min    25     0     0      397       0        0       1
+  madx_ptc.jl                 ok          1.9 min     2     0     0      161       0        0       0
+  testset units expected: 27; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.3s
+# exit 0 after 5 min
+large-step warnings printed in the log: 0 (order 2: 0)
+== only=madx_translator
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-U7 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=madx_translator"], julia_args=["--threads=4"])'  (tree: 7931719 + U7's working changes)
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 4.9 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.8 min    25     0     0      397       0        0       1
+  madx_translator.jl          ok          0.9 min    18     0     0      251       0        0       0
+  testset units expected: 43; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.4s
+# exit 0 after 5 min
+large-step warnings printed in the log: 0 (order 2: 0)
+== only=lattice_machine
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-U7 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=lattice_machine"], julia_args=["--threads=4"])'  (tree: 7931719 + U7's working changes)
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 17.4 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.8 min    25     0     0      397       0        0       1
+  lattice_machine.jl          ok         17.4 min    84     0     0     4560       0        0       1
+  testset units expected: 109; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+# exit 0 after 18 min
+large-step warnings printed in the log: 0 (order 2: 0)
+== only=analysis_twiss
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-U7 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=analysis_twiss"], julia_args=["--threads=4"])'  (tree: 7931719 + U7's working changes)
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 6.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.2 min    25     0     0      397       0        0       1
+  analysis_twiss.jl           ok          6.1 min   121     0     0   110992       0        0       0
+  testset units expected: 146; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+# exit 0 after 6 min
+large-step warnings printed in the log: 0 (order 2: 0)
+== only=core
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-U7 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=core"], julia_args=["--threads=4"])'  (tree: 7931719 + U7's working changes)
+=== PARALLEL GATE SUMMARY: 1 workers, at most 8 at a time, wall 4.9 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          4.9 min    25     0     0      397       0        0       1
+  testset units expected: 25; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |    7      7  0.5s
+Test Summary:                                                 | Pass  Total  Time
+# exit 0 after 5 min
+large-step warnings printed in the log: 0 (order 2: 0)
+
+== the order-2 large-step warnings elements_tracking.jl's testsets print (compiles no test collects; none asserted on; 24 order-4 ones print as on the base):
+ElementSpec{:sbend} (L = 1.0, h = 1.6, b0 = 0.0, kick dipole K0 = 1.6, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1
+ElementSpec{:sbend} (L = 1.0, h = 2.4, b0 = 0.0, kick dipole K0 = 2.4, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1
+ElementSpec{:sbend} (L = 1.0, h = 3.842865228652954, b0 = 0.0, kick dipole K0 = 3.842865228652954, nst = 3, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis i
+ElementSpec{:sbend} (L = 1.0, h = 0.6, b0 = 0.0, kick dipole K0 = 0.6, nst = 3, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3
+ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick dipole K0 = 0.3, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3
+ElementSpec{:sbend} (L = 1.0, h = 1.4, b0 = 0.0, kick dipole K0 = 1.4, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3
+ElementSpec{:multipole} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.5, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1
