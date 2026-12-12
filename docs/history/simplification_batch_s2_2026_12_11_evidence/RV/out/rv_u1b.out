@@ -1,0 +1,99 @@
+# numactl --cpunodebind=1 --membind=1 jl-RV --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/docs/history/simplification_batch_s2_2026_12_11_evidence/RV/probes/rv_u1b.jl; GPU before: 2650499, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;; start 2026-12-12T05:17:31-05:00
+Precompiling packages...
+  34149.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   b0 = 0.0
+│   K0 = 1.2
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000011999999998, b0 = 0.0, kick dipole K0 = 1.2000011999999998, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000011999999998
+│   b0 = 0.0
+│   K0 = 1.2000011999999998
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.1999999284744263, b0 = 0.0, kick dipole K0 = 1.1999999284744263, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.1999999284744263
+│   b0 = 0.0
+│   K0 = 1.1999999284744263
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000012397766113, b0 = 0.0, kick dipole K0 = 1.2000012397766113, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000012397766113
+│   b0 = 0.0
+│   K0 = 1.2000012397766113
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a6f912d245c9a6f2a/src/elements/lattice_magnets.jl:2947
+# tree c93ca78e6b923f5ff864f7bc6f8dc48bf7321a11, threads 4
+(1) Float64: whole set built twice, 268 of 274 rows with equal keys
+      differs between two whole builds: rf modulated
+      differs between two whole builds: crab modulated
+      differs between two whole builds: radiation exciting
+      differs between two whole builds: radiation exciting in maps
+      differs between two whole builds: radiation damping in maps
+      differs between two whole builds: radiation neither
+(1) Float64 class point: lumped_radiation      alone vs whole: keys equal
+(1) Float64 example: thin_crab_cavity          alone vs whole: keys equal
+(1) Float64 rf modulated                       alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float64 crab modulated                     alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float64 radiation exciting                 alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float64 radiation exciting in maps         alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float64 radiation damping in maps          alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float64 linear6d particle tunes            alone vs whole: keys equal
+(1) Float32: whole set built twice, 268 of 274 rows with equal keys
+      differs between two whole builds: rf modulated
+      differs between two whole builds: crab modulated
+      differs between two whole builds: radiation exciting
+      differs between two whole builds: radiation exciting in maps
+      differs between two whole builds: radiation damping in maps
+      differs between two whole builds: radiation neither
+(1) Float32 class point: lumped_radiation      alone vs whole: keys equal
+(1) Float32 example: thin_crab_cavity          alone vs whole: keys equal
+(1) Float32 rf modulated                       alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float32 crab modulated                     alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float32 radiation exciting                 alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float32 radiation exciting in maps         alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float32 radiation damping in maps          alone vs whole: keys DIFFER; numbers in the alone key not in the whole one:
+(1) Float32 linear6d particle tunes            alone vs whole: keys equal
+# CUDA active
+(2) quadrupole L 0.3 k1 1.2                              status passed; judged true; note: judged: within G (the line [Float64, 3 turns, 2000 particles])
+      keys: rounding_judged, rounding_note, rounding_summary, rounding_turns, rounding_violations; summary: x=2.5 px=2.0 y=2.0 py=3.0 z=0 pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+(2) quarter-turn bend alone, 3 turns                     status passed; judged true; note: judged: within G and its declared class (the line [Float64, 3 turns, 2000 particles])
+      keys: rounding_judged, rounding_note, rounding_summary, rounding_turns, rounding_violations; summary: x=13700.0 (declared 32768) px=4330.0 (declared 32768) y=1.0 py=77.0 (declared 32768) z=108.0 (declared 32768) pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x m
+(2) quarter-turn bend alone, 4 turns                     status passed; judged false; note: NOT JUDGED: the line [Float64, 4 turns, 2000 particles]: above its declared class's 3 turns ("a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", docs/todo.md: "Moderate cancellations
+      keys: rounding_diagnostic, rounding_judged, rounding_note, rounding_summary, rounding_turns; summary: x=7040.0 px=17200.0 y=1.0 py=158.0 z=215.0 pz=0
+(2) drift | quarter-turn bend | drift, 3 turns           status passed; judged false; note: NOT JUDGED: the line [Float64, 3 turns, 2000 particles]: CPU against CUDA: the line holds a member whose declared class bounds CPU against CUDA in Float64: LatticeMagnet in "a curved body turning 1.56 rad or more per body step (a quarter or
+      keys: rounding_diagnostic, rounding_judged, rounding_note, rounding_summary, rounding_turns; summary: x=2450.0 px=1260.0 y=2.0 py=54.0 z=126.0 pz=0
+(2) drift | near-round beam eta 0.02 | drift, 3 turns    status passed; judged true; note: judged: within G (the line [Float64, 3 turns, 2000 particles])
+      keys: rounding_judged, rounding_note, rounding_summary, rounding_turns, rounding_violations; summary: x=32.0 px=92.5 (envT 122.0, bound 3900.0) y=29.2 py=70.0 (envT 136.0, bound 4350.0) z=0 pz=0.5 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+(2) quadrupole, a Float32 beam                           status passed; judged true; note: judged: within G (the line [Float32, 3 turns, 2000 particles])
+      keys: rounding_judged, rounding_note, rounding_summary, rounding_turns, rounding_violations; summary: x=2.0 px=2.0 y=2.0 py=3.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+(3) drift L 0.35, CUDA px + 400 ulps         judged true, 1 violations; drift L 0.35, CUDA px + 400 ulps [Float64, 1 turn, 400 particles]: CPU against CUDA px 400.0 ulps of its scale exceeds 32 x max(envT 1.0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+(3) quarter-turn bend, CUDA x + 1000 ulps    judged true, 0 violations; judged: within G and its declared class (quarter-turn bend, CUDA x + 1000 ulps [Float64, 1 turn, 400 particles])
+# exit 0 end 2026-12-12T05:22:49-05:00; GPU after: 2650499, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2656180, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

@@ -1,4 +1,4 @@
-# Reviewer RV: leads on the rounding simplification batch, first review pass (2026-12-12, tree 283465a, read-only)
+# Reviewer RV: leads on the rounding simplification batch, first review pass (2026-12-12, trees 283465a and 532849c, read-only)
 
 The batch's first independent review (`docs/design/rounding_simplification.md`; scope approved by the owner: units UF,
 U6, U2 and U1 with the neighbour audit of the routes and the warning; U3 and U5 read where they touch it). Format of
@@ -7,10 +7,13 @@ lead with its id, severity, the note's line and the code anchor, the claim, the 
 suggested direction (never a patch). Probes in `probes/`, outputs in `out/` (first line of each: the command, the
 pinning, the tree). Every Julia run through `result/simplification_batch_s2_2026_12_11/bin/jl-RV` (a depot of its own),
 `numactl --cpunodebind=1 --membind=1`, 4 threads unless stated, on tree `283465a` (the session's base, no file outside
-this directory changed). The GPU (RTX 4500 Ada) was shared: unit U1b's suite process (pid 2559396, depot `sb2-U1b`) was
-on it from about 03:45; each output names the processes it saw. No timing claim below rests on a GPU measurement.
+this directory changed; line numbers are `283465a`'s unless a lead says `main`: on `main` after U1b the reader's lines
+before `_rounding_g` sit 2 lower). The GPU (RTX 4500 Ada) was shared: unit U1b's suite process (pid 2559396, depot
+`sb2-U1b`) was on it from about 03:45, other units' later; each output names the processes it saw. No timing claim
+below rests on a GPU measurement.
 
-Unit U1b was not on `main` when this pass ran; its review is the section "U1b" at the end (added when it lands).
+Unit U1b landed on `main` during the pass (`f431b28` .. `cb2c049`, then the coordinator's `f57d577` and `532849c`); its
+review is the section "U1b", run on this branch rebased onto `532849c`.
 
 ## Summary
 
@@ -30,15 +33,20 @@ Unit U1b was not on `main` when this pass ran; its review is the section "U1b" a
 | RV-11 | Note | Hand-copied lists in the suite with no tripwire: the witness table's `precisions`, the red-witness testset's seven todo rows (one of them named by no declaration since U3), the regime count of RV-1; the triage's copy of the suite's rule differs on a declared no-route reason | U1a / U1c |
 | RV-12 | Note | A task-managed instance is judged at its last turn only; the named sentence names 1 turn, turns 2 to turns - 1 go unnamed; a `:cpu` row's G is not named NOT RUN | U1a |
 | RV-13 | Note | `_merge_declared` takes the union of the coordinates with the larger bound, so a merged declaration bounds a coordinate by a cause that does not act on it (a Float32-only regime's text appears on a Float64 instance) | U1a |
+| RV-15 | Minor | Six drawing rows of the set (`rf modulated`, `crab modulated`, four radiation rows) take a stream id from the process's counter: two whole builds in one process differ on them, and five built alone through `labels=` differ from the whole set's, against U1b's "each exactly as the whole set builds it" | U1b (pre-existing ids) |
+| RV-16 | Note | The backend script's per-instance arm passes an instance NOT JUDGED for any reason (its line arm accepts only a declared member) | U1b |
+| RV-17 | Note | G has two implementations, the reader's and `_rounding_g` (which calls itself the one); a change to one does not reach the other | U1b |
 
-Counts: 3 Major, 6 Minor, 5 Note. Sound (re-verified, section "Checked and found sound"): the warning on every compile
-route, its memo under concurrency and its remedy's cost; UF's faces; the widening on every spec instance of the set;
-the line-member rule's behaviour; the reader's thread-count invariance; the CUDA arm on the device for every row; every declared instance within its bounds at
-N = 2000 on both arms; the declarations' witnesses beyond C_A(P) max(envX, 1).
+Counts: 3 Major, 7 Minor, 7 Note (RV-15 to RV-17 from U1b's review, section "U1b"; RV-1 fixed on `main` by
+`f57d577`). Sound (re-verified, sections "Checked and found sound" and "U1b: checked and found sound"): the warning on
+every compile route, its memo under concurrency and its remedy's cost; UF's faces; the widening on every spec instance
+of the set; the line-member rule's behaviour; the reader's thread-count invariance; the CUDA arm on the device for
+every row; every declared instance within its bounds at N = 2000 on both arms; the declarations' witnesses beyond
+C_A(P) max(envX, 1); the contract's G; the removal's readers.
 
 ## Major
 
-### RV-1 (Major): both rounding suite files are red on `main`; the testsets after the failing one do not run, and U3's "green" for the declarations rested on a testset that never ran
+### RV-1 (Major): both rounding suite files are red on `283465a` (fixed since by `f57d577`); the testsets after the failing one do not run, and U3's "green" for the declarations rested on a testset that never ran
 
 - Note: section 4.1 (the declarations' tripwires), section 10 (the two rounding workers); `AGENTS.md`, "A check only
   counts while it executes" and "Do not hand-copy knowledge".
@@ -411,16 +419,100 @@ N = 2000 on both arms; the declarations' witnesses beyond C_A(P) max(envX, 1).
   instance's `r.verified` among them) and in Float32 (1096 of 1096), CUDA active, 400 particles, every instance at its
   turns; the suite's only NAMED sentence in either precision is the phase-space reset's.
 
+## U1b (reviewed on `main` `532849c` after it landed: `f431b28`, `67a8532`, the record commits, the coordinator's `f57d577`)
+
+Read: the removal (`src/track/Track.jl`, `src/contracts/Contracts.jl`, the 20 element files), the removal tripwire
+(`test/suite/core.jl`), the contract's G (`_rounding_g`, `_contract_rounding_verdict!`), the label filter
+(`_rounding_instances(T; labels)`), the re-pointed tests (`elements_tracking.jl`'s pole-face pair, `cuda.jl`'s G on
+runs, the moved route and widening testsets), `validation/tracking_backend_consistency.jl`'s G handling,
+`validation/lattice_cells.jl`. Run: `probes/rv_u1b.jl` (`out/rv_u1b.out`), both rounding files on the rebased tree
+(`out/main_suite_rounding_float64.out`, `out/main_suite_rounding_float32.out`, tree `c93ca78` = `532849c` plus this
+directory): `rounding_float64.jl` ok, 19.0 min, 8 units, 1775 passes, no exactly-once violation (the set 15m54s, the
+declarations 53 of 53, the moved widening 7 in 4.7 s, the moved route tripwire 550 in 5.1 s, the label filter 16 in
+7.2 s, the reader's constants 31, its red witnesses 21 in 45.8 s, the coverage tripwire 1 in 1m13s);
+`rounding_float32.jl` ok, 17.1 min, 5 units, 1725 passes, no exactly-once violation; `core.jl` ok beside each (4.9 min,
+26 units, 406 passes). The near-round witness still reads 1.03 (RV-3).
+
+### RV-15 (Minor): six drawing rows of the set are not the same instance from one build to the next; the label filter's "each exactly as the whole set builds it" does not hold for five of them
+
+- Code: `src/contracts/rounding_reader.jl:873` (`fresh_id() = _unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)`,
+  `rf modulated` and `crab modulated`); the radiation rows' `LumpedRadSpec` (stream auto-assigned at construction);
+  `_rounding_instances(T; labels)` (U1b's `67a8532`: "each row exactly as the whole set builds it").
+- Claim: two whole builds of the set in one process differ in the compiled lines' keys (`_line_key`, which holds a
+  rule's or element's stream id) on six rows per precision: `rf modulated`, `crab modulated`, `radiation exciting`,
+  `radiation exciting in maps`, `radiation damping in maps`, `radiation neither` (268 of 274 equal); built alone
+  through `labels=` and in the whole set, five of them differ (the class point of the radiation element, the crab
+  cavity's example and the particle tunes are equal). Where the row draws (the white-noise rules, the radiation
+  excitation), the instance's random kicks are another realisation in each build, so a row's numbers depend on what
+  the process built before it (U1b's own check of the set by value compared two fresh processes, where the counter
+  starts equal). The reader's verdict on a build is self-consistent (its arms and reference share the build); the
+  triage's quick set holds none of these rows.
+- Reproduction: `probes/rv_u1b.jl`, `out/rv_u1b.out`, part (1).
+- Direction: give each drawing row a fixed stream id (a constant per label, claimed or unheld by construction), so a
+  row is one instance in every build and the label filter's claim holds; a test comparing two whole builds' keys in
+  one process.
+
+### RV-16 (Note): the backend script's per-instance arm accepts any NOT JUDGED reason
+
+- Code: `validation/tracking_backend_consistency.jl:419-449` (the per-instance arm collects `not_judged` and prints it,
+  passing), against :135-146 (`_line_arm_g`, which errors unless the reason is a declared member).
+- Claim: an instance whose G comes back NOT JUDGED for another reason the contract names ("no particle is finite on both
+  arms", a beam in another precision, above a declared op's turns) passes the script, named; U1b's run reads 0 NOT
+  JUDGED on 272 + 272, so nothing passes that way today.
+- Direction: the per-instance arm accepts the reasons the instance set can give (a declared member) and errors on the
+  rest, as the line arm does.
+
+### RV-17 (Note): G has two implementations
+
+- Code: `src/contracts/rounding_reader.jl` (`_rounding_read`'s G, lines 455-477 on `283465a`, the element-boundary
+  scale) and `_rounding_g` (the contract's, the input-and-last-turn scale), whose docstring calls itself "the one
+  implementation of G on a caller's runs".
+- Claim: both implement the same rule (the declared bound on the coordinates it bounds, a member bounding CPU against
+  CUDA NOT JUDGED, lazy envT, a particle lost on one backend), each with its own text and its own member search; a
+  change to one (a NOT JUDGED reason, the member rule) does not reach the other. Both read as specified here
+  (`out/rv_u1b.out` (2), (3); the suite's red witness for the reader's).
+- Direction: the reader calls `_rounding_g` at each judged turn with its scale passed in.
+
+### Carried over to `main` after U1b
+
+- RV-1: fixed (`f57d577`).
+- RV-8: U1b's literal rows keep the ten marker rows per precision (`marker x_offset` ... `marker at x_offset 1 cm`,
+  `src/contracts/rounding_reader.jl` near line 1090 on `main`), each the bare marker; the pitched-frame declaration's
+  upper edge still has no magnet row.
+- RV-14: the rows' turns are still derived (`_rounding_add!` unchanged); the survival-edge row is now itself derived
+  (`survival_edge_k1()`, a bisection of `_lattice_survives` just beyond 0.25 at 3 turns).
+- RV-2, RV-3, RV-4, RV-5, RV-6, RV-7, RV-9 to RV-13: the code they cite is unchanged by U1b.
+
+### U1b: checked and found sound
+
+- The contract's G on CPU against CUDA, 2000 particles (`out/rv_u1b.out` (2)): a quadrupole judged within G (Float64
+  and a Float32 beam); the quarter-turn bend alone judged within G and its declared class at 3 turns, NOT JUDGED above
+  its declared turns at 4 (named with the class and its row); a line holding it NOT JUDGED, naming the member; a line
+  holding a near-round beam (an exact-only declaration) judged; the metrics `:rounding_judged`, `:rounding_note`,
+  `:rounding_summary`, `:rounding_turns`, `:rounding_violations` or `:rounding_diagnostic`. On synthetic arms
+  (`_rounding_g`, (3)): a drift's CUDA px moved 400 ulps red ("exceeds 32 x max(envT 1.0, 1) = 32.0"); the quarter-turn
+  bend's CUDA x moved 1000 ulps within its declared 32768. The contract's envT members are tracked as its CPU arm is
+  (`TrackingTask(contract.line; policy=...)`, the contract's seed and method).
+- The removal: no live document outside `docs/history/`, `docs/todo.md` and the two design notes' adopted text names a
+  removed symbol (grep); the two readers that used a default index the new keys without one
+  (`tracking_backend_consistency.jl:137-138`, :419-421; `lattice_cells.jl:250-258`); the CUDA split's own beam check
+  (`_cuda_split_point_beam_holds`) is the old point's (exactly 10000 particles, bitwise the point beam, a measured
+  precision); the removal tripwire is non-vacuous (`nfiles > 300`, five synthetic hits, one synthetic pass) and covers
+  comments.
+- The re-pointed pole-face pair testset is stronger than the class bound it replaced (the pair forced back in matches
+  to 1e-60 in 256 bits over a grid of at least 100 magnets, and X and the untouched check on the pair's drift).
+
 ## Not covered
 
-- Unit U1b (not on `main` during this pass; section "U1b" below when it lands): the removal, the contract's G, the
-  backend scripts, `lattice_cells.jl`.
+- U1b's `only=` files other than the two rounding files, its validation scripts, `cuda_validation.jl`: taken from its
+  report, not re-run.
 - The validation scripts (`tracking_backend_consistency.jl`, `rounding_triage.jl`, `lattice_magnet_fingerprint.jl`):
   not run; U1c's triage and fingerprint read, not re-run.
-- `elements_tracking.jl` (U2's route tripwire and widening testsets, U6's and U7's warning testsets) and every suite
-  file but the two rounding files: not run.
+- Every suite file but the two rounding files (on `283465a` and on the rebased tree) and `elements_tracking.jl` (on
+  `283465a`, plus its unrun units extracted).
 - U6's and U7's grids (their silent-loss and false-alarm counts taken as recorded); the rings.
 - U2's 256-bit w(z) accuracy (taken from `validation/faddeeva_bigfloat.jl`'s record); U3's w(z) and U5's
   coefficients beyond what the declared instances read.
-- Device IR, CUDA timing, and the GPU at all beyond the CUDA arms of the reader (shared with U1b's suite process).
+- Device IR, CUDA timing, and the GPU at all beyond the CUDA arms of the reader and the contract (shared with U1b's
+  and other units' processes).
 - A deadlock reproduction for RV-10; a category C witness for RV-7.
