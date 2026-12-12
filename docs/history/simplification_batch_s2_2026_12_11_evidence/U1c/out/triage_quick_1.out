@@ -22,8 +22,8 @@ SUMMARY
     Float64  turns 3    points 10   (left out 0) envT 8          CPU-CUDA 6          ratio 1      (sbend pole faces 0.1)
     Float32  turns 1    points 5    (left out 0) envT 5          CPU-CUDA 2          ratio 1      (sbend pole faces 0.1)
     Float32  turns 3    points 10   (left out 0) envT 8          CPU-CUDA 4          ratio 1      (sbend pole faces 0.1)
-    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 15 of 15 points; beyond: 
-    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 15 of 15 points; beyond: 
+    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 15 of 15 points; beyond:
+    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 15 of 15 points; beyond:
   d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): 2^1: 4, 2^2: 3, 2^3: 3
   the A rows closest to C_A(P) (d / (C_A(P) max(envX, 1)), the eight largest):
     0.0713  class point: gaussian_strong_beam [Float64]

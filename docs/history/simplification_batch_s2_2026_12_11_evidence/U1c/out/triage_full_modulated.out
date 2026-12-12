@@ -21,8 +21,8 @@ SUMMARY
     Float32  turns 3    points 3    (left out 0) envT 3          CPU-CUDA 1          ratio 0.5    (rf modulated)
     Float32  turns 10   points 1    (left out 0) envT 3          CPU-CUDA 1          ratio 0.5    (crab modulated)
     Float32  turns 100  points 1    (left out 0) envT 4          CPU-CUDA 2          ratio 0.571  (crab modulated)
-    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 6 of 6 points; beyond: 
-    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 6 of 6 points; beyond: 
+    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 6 of 6 points; beyond:
+    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 6 of 6 points; beyond:
   d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): 2^1: 2, 2^3: 2
   the A rows closest to C_A(P) (d / (C_A(P) max(envX, 1)), the eight largest):
     0.0695  rf modulated [Float64]

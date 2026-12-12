@@ -17,19 +17,19 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
   5 class point: crab_dispersion                                   Float32 t=3 P=3 C_A=64 cpu=1.93 x gpu=1.5 pz cc=3 pz envT=3 x e
   6 class point: drift                                             Float64 t=3 P=3 C_A=64 cpu=1.73 y gpu=1.73 y cc=0 x envT=4 y en
   6 class point: drift                                             Float32 t=3 P=3 C_A=64 cpu=1.65 y gpu=1.65 y cc=0 x envT=4 y en
-  7 class point: gaussian_strong_beam                              Float64 t=3 P=3 C_A=64 cpu=5.47 x gpu=6.24 x cc=6 x envT=8.5 y 
-  7 class point: gaussian_strong_beam                              Float32 t=3 P=3 C_A=64 cpu=5.74 px gpu=5.85 px cc=6 py envT=10 
-  8 class point: hkicker                                           Float64 t=3 P=3 C_A=64 cpu=0.625 px gpu=0.625 px cc=0 x envT=1 
-  8 class point: hkicker                                           Float32 t=3 P=3 C_A=64 cpu=0.625 px gpu=0.625 px cc=0 x envT=1 
-  9 class point: kicker                                            Float64 t=3 P=3 C_A=64 cpu=0.75 py gpu=0.75 py cc=0 x envT=1 x 
-  9 class point: kicker                                            Float32 t=3 P=3 C_A=64 cpu=0.75 py gpu=0.75 py cc=0 x envT=1 x 
+  7 class point: gaussian_strong_beam                              Float64 t=3 P=3 C_A=64 cpu=5.47 x gpu=6.24 x cc=6 x envT=8.5 y
+  7 class point: gaussian_strong_beam                              Float32 t=3 P=3 C_A=64 cpu=5.74 px gpu=5.85 px cc=6 py envT=10
+  8 class point: hkicker                                           Float64 t=3 P=3 C_A=64 cpu=0.625 px gpu=0.625 px cc=0 x envT=1
+  8 class point: hkicker                                           Float32 t=3 P=3 C_A=64 cpu=0.625 px gpu=0.625 px cc=0 x envT=1
+  9 class point: kicker                                            Float64 t=3 P=3 C_A=64 cpu=0.75 py gpu=0.75 py cc=0 x envT=1 x
+  9 class point: kicker                                            Float32 t=3 P=3 C_A=64 cpu=0.75 py gpu=0.75 py cc=0 x envT=1 x
  10 class point: line                                              Float64 t=3 P=3 C_A=64 cpu=4.89 y gpu=4.89 y cc=5 y envT=7 y en
  10 class point: line                                              Float32 t=3 P=3 C_A=64 cpu=3.83 y gpu=3.83 y cc=5 y envT=7 y en
  11 class point: linear6d                                          Float64 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
  11 class point: linear6d                                          Float32 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
  12 class point: lorentz_boost                                     Float64 t=3 P=3 C_A=64 cpu=2.67 z gpu=2.67 z cc=1 x envT=2 x en
  12 class point: lorentz_boost                                     Float32 t=3 P=3 C_A=64 cpu=2.9 px gpu=2.9 px cc=1 x envT=2 x en
- 13 class point: lumped_radiation                                  Float64 t=3 P=3 C_A=64 cpu=2.09 py gpu=2.09 py cc=0 x envT=1 x 
+ 13 class point: lumped_radiation                                  Float64 t=3 P=3 C_A=64 cpu=2.09 py gpu=2.09 py cc=0 x envT=1 x
  13 class point: lumped_radiation                                  Float32 t=3 P=3 C_A=64 cpu=1.85 x gpu=1.85 x cc=0 x envT=1 x en
  14 class point: marker                                            Float64 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
  14 class point: marker                                            Float32 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
@@ -43,12 +43,12 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
  18 class point: patch                                             Float32 t=3 P=3 C_A=64 cpu=2.56 y gpu=2.56 y cc=1 py envT=2 y e
  19 class point: phase_space_reset                                 Float64 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
  19 class point: phase_space_reset                                 Float32 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
- 20 class point: quadrupole                                        Float64 t=3 P=3 C_A=64 cpu=2.55 z gpu=2.55 z cc=3 py envT=6 py 
+ 20 class point: quadrupole                                        Float64 t=3 P=3 C_A=64 cpu=2.55 z gpu=2.55 z cc=3 py envT=6 py
  20 class point: quadrupole                                        Float32 t=3 P=3 C_A=64 cpu=2.76 py gpu=2.39 py cc=3 py envT=5 p
  21 class point: rev_lorentz_boost                                 Float64 t=3 P=3 C_A=64 cpu=3.02 x gpu=3.2 x cc=2 x envT=3 x env
- 21 class point: rev_lorentz_boost                                 Float32 t=3 P=3 C_A=64 cpu=3.04 px gpu=3.04 px cc=2 x envT=3 x 
+ 21 class point: rev_lorentz_boost                                 Float32 t=3 P=3 C_A=64 cpu=3.04 px gpu=3.04 px cc=2 x envT=3 x
  22 class point: rf_cavity                                         Float64 t=3 P=3 C_A=64 cpu=4.48 y gpu=4.32 z cc=3.5 pz envT=4 y
- 22 class point: rf_cavity                                         Float32 t=3 P=3 C_A=64 cpu=4.65 y gpu=4.65 y cc=5 pz envT=5 pz 
+ 22 class point: rf_cavity                                         Float32 t=3 P=3 C_A=64 cpu=4.65 y gpu=4.65 y cc=5 pz envT=5 pz
  23 class point: sbend                                             Float64 t=3 P=3 C_A=64 cpu=3.19 px gpu=3.18 px cc=2 px envT=3 p
  23 class point: sbend                                             Float32 t=3 P=3 C_A=64 cpu=3.14 px gpu=2.74 px cc=2 x envT=3 px
  24 class point: sextupole                                         Float64 t=3 P=3 C_A=64 cpu=2.69 y gpu=2.69 y cc=1 py envT=4 x e
@@ -59,22 +59,22 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
  26 class point: thin_accelerating_cavity                          Float32 ERROR CUDA: ArgumentError: this line contains an accele
  27 class point: thin_crab_cavity                                  Float64 t=3 P=3 C_A=64 cpu=2.38 px gpu=2.15 py cc=2 px envT=2 p
  27 class point: thin_crab_cavity                                  Float32 t=3 P=3 C_A=64 cpu=2.06 py gpu=2.06 py cc=2 px envT=2 p
- 28 class point: thin_dipole                                       Float64 t=3 P=3 C_A=64 cpu=0.748 px gpu=0.748 px cc=0 x envT=1 
+ 28 class point: thin_dipole                                       Float64 t=3 P=3 C_A=64 cpu=0.748 px gpu=0.748 px cc=0 x envT=1
  28 class point: thin_dipole                                       Float32 t=3 P=3 C_A=64 cpu=1.25 px gpu=1.25 px cc=0 x envT=2 px
  29 class point: thin_multipole                                    Float64 t=3 P=3 C_A=64 cpu=1.65 py gpu=1.65 py cc=0.125 px envT
- 29 class point: thin_multipole                                    Float32 t=3 P=3 C_A=64 cpu=2 py gpu=2 py cc=0.375 px envT=3 py 
+ 29 class point: thin_multipole                                    Float32 t=3 P=3 C_A=64 cpu=2 py gpu=2 py cc=0.375 px envT=3 py
  30 class point: thin_quadrupole                                   Float64 t=3 P=3 C_A=64 cpu=1.62 py gpu=1.62 py cc=0 x envT=3 py
  30 class point: thin_quadrupole                                   Float32 t=3 P=3 C_A=64 cpu=1.7 py gpu=1.7 py cc=0 x envT=3 py e
  31 class point: thin_rf_cavity                                    Float64 t=3 P=3 C_A=64 cpu=4.85 pz gpu=4.85 pz cc=1 pz envT=4 p
  31 class point: thin_rf_cavity                                    Float32 t=3 P=3 C_A=64 cpu=4.29 pz gpu=4.29 pz cc=3 pz envT=3 p
  32 class point: thin_sextupole                                    Float64 t=3 P=3 C_A=64 cpu=1.5 px gpu=1.5 px cc=0 x envT=4 py e
  32 class point: thin_sextupole                                    Float32 t=3 P=3 C_A=64 cpu=1.5 py gpu=1.5 py cc=0.125 px envT=4
- 33 class point: thin_strong_beam                                  Float64 t=3 P=3 C_A=64 cpu=4.85 py gpu=5.46 px cc=4 x envT=6 x 
- 33 class point: thin_strong_beam                                  Float32 t=3 P=3 C_A=64 cpu=4.63 px gpu=4.98 px cc=4 x envT=6 x 
- 34 class point: vkicker                                           Float64 t=3 P=3 C_A=64 cpu=0.625 py gpu=0.625 py cc=0 x envT=1 
- 34 class point: vkicker                                           Float32 t=3 P=3 C_A=64 cpu=0.625 py gpu=0.625 py cc=0 x envT=1 
- 35 class point: xy_coupling                                       Float64 t=3 P=3 C_A=64 cpu=1.5 px gpu=1.5 px cc=3 px envT=4 px 
- 35 class point: xy_coupling                                       Float32 t=3 P=3 C_A=64 cpu=1.52 y gpu=1.52 y cc=3 px envT=4 px 
+ 33 class point: thin_strong_beam                                  Float64 t=3 P=3 C_A=64 cpu=4.85 py gpu=5.46 px cc=4 x envT=6 x
+ 33 class point: thin_strong_beam                                  Float32 t=3 P=3 C_A=64 cpu=4.63 px gpu=4.98 px cc=4 x envT=6 x
+ 34 class point: vkicker                                           Float64 t=3 P=3 C_A=64 cpu=0.625 py gpu=0.625 py cc=0 x envT=1
+ 34 class point: vkicker                                           Float32 t=3 P=3 C_A=64 cpu=0.625 py gpu=0.625 py cc=0 x envT=1
+ 35 class point: xy_coupling                                       Float64 t=3 P=3 C_A=64 cpu=1.5 px gpu=1.5 px cc=3 px envT=4 px
+ 35 class point: xy_coupling                                       Float32 t=3 P=3 C_A=64 cpu=1.52 y gpu=1.52 y cc=3 px envT=4 px
  36 example: corrector                                             Float64 t=3 P=3 C_A=64 cpu=3.71 z gpu=3.71 z cc=2 x envT=3 x en
  36 example: corrector                                             Float32 t=3 P=3 C_A=64 cpu=3.24 x gpu=2.99 x cc=3 x envT=4 x en
  37 example: crab_cavity                                           Float64 t=3 P=3 C_A=64 cpu=11.6 px gpu=9.75 px cc=7 px envT=6 x
@@ -82,7 +82,7 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
  38 example: crab_dispersion                                       Float64 t=3 P=3 C_A=64 cpu=1.77 x gpu=1.5 pz cc=2 x envT=3 x en
  38 example: crab_dispersion                                       Float32 t=3 P=3 C_A=64 cpu=1.96 x gpu=1.5 pz cc=2 x envT=3 x en
  39 example: gaussian_strong_beam                                  Float64 t=3 P=3 C_A=64 cpu=4.11 y gpu=229 px cc=228 px envT=4 p
- 39 example: gaussian_strong_beam                                  Float32 t=3 P=3 C_A=64 cpu=5.91 y gpu=5.91 y cc=3 px envT=3 px 
+ 39 example: gaussian_strong_beam                                  Float32 t=3 P=3 C_A=64 cpu=5.91 y gpu=5.91 y cc=3 px envT=3 px
  40 example: line                                                  Float64 t=3 P=3 C_A=64 cpu=3.9 z gpu=3.9 z cc=3 y envT=6 y envX
  40 example: line                                                  Float32 t=3 P=3 C_A=64 cpu=3.03 y gpu=3.03 y cc=3 y envT=4 y en
  41 example: multipole                                             Float64 t=3 P=3 C_A=64 cpu=2.76 x gpu=2.76 x cc=3 y envT=5 x en
@@ -98,12 +98,12 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
  46 example: sextupole                                             Float64 t=3 P=3 C_A=64 cpu=2.86 z gpu=2.86 z cc=1 py envT=4 y e
  46 example: sextupole                                             Float32 t=3 P=3 C_A=64 cpu=2.32 y gpu=2.32 y cc=1 py envT=4 y e
  47 example: solenoid                                              Float64 t=3 P=3 C_A=64 cpu=6.43 py gpu=5.16 py cc=4 px envT=3 x
- 47 example: solenoid                                              Float32 t=3 P=3 C_A=64 cpu=4.59 py gpu=4.59 py cc=2 x envT=3 x 
+ 47 example: solenoid                                              Float32 t=3 P=3 C_A=64 cpu=4.59 py gpu=4.59 py cc=2 x envT=3 x
  48 example: thin_accelerating_cavity                              Float64 ERROR CUDA: ArgumentError: this line contains an accele
  48 example: thin_accelerating_cavity                              Float32 ERROR CUDA: ArgumentError: this line contains an accele
  49 example: thin_crab_cavity                                      Float64 t=3 P=3 C_A=64 cpu=1.5 pz gpu=1.5 pz cc=1.5 px envT=2 p
  49 example: thin_crab_cavity                                      Float32 t=3 P=3 C_A=64 cpu=1.5 pz gpu=1.5 pz cc=0 x envT=2 px e
- 50 example: thin_strong_beam                                      Float64 t=3 P=3 C_A=64 cpu=4.95 py gpu=229 px cc=231 px envT=6 
+ 50 example: thin_strong_beam                                      Float64 t=3 P=3 C_A=64 cpu=4.95 py gpu=229 px cc=231 px envT=6
  50 example: thin_strong_beam                                      Float32 t=3 P=3 C_A=64 cpu=2.12 pz gpu=5.54 py cc=5.75 py envT=
  51 drift L=0.35                                                   Float64 t=3 P=3 C_A=64 cpu=1.78 x gpu=1.78 x cc=0 x envT=4 x en
  51 drift L=0.35                                                   Float32 t=3 P=3 C_A=64 cpu=1.7 x gpu=1.7 x cc=0 x envT=4 x envX
@@ -116,47 +116,47 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
  55 sext tilt                                                      Float64 t=3 P=3 C_A=64 cpu=5.42 x gpu=5.37 x cc=5 x envT=6 x en
  55 sext tilt                                                      Float32 t=3 P=3 C_A=64 cpu=6.43 x gpu=5.34 x cc=5 x envT=5 x en
  56 sbend fringe ref_tilt                                          Float64 t=3 P=3 C_A=64 cpu=9.67 y gpu=9.16 y cc=5 px envT=8 y e
- 56 sbend fringe ref_tilt                                          Float32 t=3 P=3 C_A=64 cpu=6.31 px gpu=6.43 px cc=6 y envT=7 y 
+ 56 sbend fringe ref_tilt                                          Float32 t=3 P=3 C_A=64 cpu=6.31 px gpu=6.43 px cc=6 y envT=7 y
  57 sbend pole faces 0.1                                           Float64 t=3 P=3 C_A=64 cpu=8.19 y gpu=8.19 y cc=3 x envT=3 x en
  57 sbend pole faces 0.1                                           Float32 t=3 P=3 C_A=64 cpu=3.9 x gpu=3.9 x cc=3 x envT=4 x envX
  58 sbend quarter turn (F-162)                                     Float64 t=3 P=3 C_A=64 cpu=6393 x gpu=5861 x cc=6871 x envT=318
  58 sbend quarter turn (F-162)                                     Float32 t=3 P=3 C_A=64 cpu=6075 px gpu=5621 x cc=6281 x envT=23
- 59 quad pole face, no dipole (F-162)                              Float64 t=3 P=3 C_A=64 cpu=5.67 x gpu=5.67 x cc=3 py envT=4 py 
- 59 quad pole face, no dipole (F-162)                              Float32 t=3 P=3 C_A=64 cpu=3.95 x gpu=3.95 x cc=3 py envT=4 py 
- 60 quad pole face with dipole                                     Float64 t=3 P=3 C_A=64 cpu=3.41 z gpu=3.41 z cc=2.5 z envT=3 y 
+ 59 quad pole face, no dipole (F-162)                              Float64 t=3 P=3 C_A=64 cpu=5.67 x gpu=5.67 x cc=3 py envT=4 py
+ 59 quad pole face, no dipole (F-162)                              Float32 t=3 P=3 C_A=64 cpu=3.95 x gpu=3.95 x cc=3 py envT=4 py
+ 60 quad pole face with dipole                                     Float64 t=3 P=3 C_A=64 cpu=3.41 z gpu=3.41 z cc=2.5 z envT=3 y
  60 quad pole face with dipole                                     Float32 t=3 P=3 C_A=64 cpu=2.79 z gpu=2.72 z cc=2 x envT=3 y en
  61 quad pole face, dipole 1e-9 (R1-4)                             Float64 t=3 P=3 C_A=64 cpu=3.96 px gpu=3.87 py cc=2 x envT=4 py
  61 quad pole face, dipole 1e-9 (R1-4)                             Float32 t=3 P=3 C_A=64 cpu=3.77 px gpu=3.77 px cc=3 x envT=4 py
  62 quad pole faces 0.5, every fringe                              Float64 t=3 P=3 C_A=64 cpu=7.72 x gpu=7.72 x cc=5 py envT=6 x e
  62 quad pole faces 0.5, every fringe                              Float32 t=3 P=3 C_A=64 cpu=6.5 x gpu=7.19 x cc=4.5 x envT=5 x e
  63 quad pole faces 0.49/0.45, every fringe, soft edge             Float64 t=3 P=3 C_A=64 cpu=18.1 x gpu=13.9 x cc=9 x envT=10 x e
- 63 quad pole faces 0.49/0.45, every fringe, soft edge             Float32 t=3 P=3 C_A=64 cpu=14.8 x gpu=11.2 x cc=15 x envT=11 x 
+ 63 quad pole faces 0.49/0.45, every fringe, soft edge             Float32 t=3 P=3 C_A=64 cpu=14.8 x gpu=11.2 x cc=15 x envT=11 x
  64 skew quad pole faces 0.3, every fringe, soft edge              Float64 t=3 P=3 C_A=64 cpu=14.6 x gpu=14.5 x cc=8 x envT=11 x e
  64 skew quad pole faces 0.3, every fringe, soft edge              Float32 t=3 P=3 C_A=64 cpu=12 x gpu=13 x cc=13 x envT=10 x envX
- 65 sbend k1 pole faces 0.1, every fringe, soft edge               Float64 t=3 P=3 C_A=64 cpu=7.17 py gpu=7.2 px cc=4 py envT=5 x 
+ 65 sbend k1 pole faces 0.1, every fringe, soft edge               Float64 t=3 P=3 C_A=64 cpu=7.17 py gpu=7.2 px cc=4 py envT=5 x
  65 sbend k1 pole faces 0.1, every fringe, soft edge               Float32 t=3 P=3 C_A=64 cpu=6.17 px gpu=6.17 px cc=3 x envT=6 py
  66 sbend stepped, 0.75 rad per body step (R1-3)                   Float64 t=3 P=3 C_A=64 cpu=16.8 px gpu=18.9 px cc=13 px envT=14
  66 sbend stepped, 0.75 rad per body step (R1-3)                   Float32 t=3 P=3 C_A=64 cpu=16.5 px gpu=16 px cc=13 px envT=14 p
  67 sbend, SAD fringe                                              Float64 t=3 P=3 C_A=64 cpu=3.81 x gpu=2.98 x cc=2 x envT=4 x en
  67 sbend, SAD fringe                                              Float32 t=3 P=3 C_A=64 cpu=2.8 x gpu=2.56 px cc=2 x envT=3 x en
  68 sbend, SAD fringe, pole faces 0.1, every fringe                Float64 t=3 P=3 C_A=64 cpu=6.6 px gpu=7.59 px cc=5 py envT=5 px
- 68 sbend, SAD fringe, pole faces 0.1, every fringe                Float32 t=3 P=3 C_A=64 cpu=6.8 px gpu=6.8 px cc=3 px envT=6 py 
- 69 quad with a dipole, SAD fringe                                 Float64 t=3 P=3 C_A=64 cpu=4.46 z gpu=4.46 z cc=3 px envT=6 py 
+ 68 sbend, SAD fringe, pole faces 0.1, every fringe                Float32 t=3 P=3 C_A=64 cpu=6.8 px gpu=6.8 px cc=3 px envT=6 py
+ 69 quad with a dipole, SAD fringe                                 Float64 t=3 P=3 C_A=64 cpu=4.46 z gpu=4.46 z cc=3 px envT=6 py
  69 quad with a dipole, SAD fringe                                 Float32 t=3 P=3 C_A=64 cpu=3.95 z gpu=3.95 z cc=3 y envT=5 y en
  70 sbend, SAD fringe with a soft edge                             Float64 t=3 P=3 C_A=64 cpu=3.25 z gpu=3.25 z cc=2 x envT=3 x en
  70 sbend, SAD fringe with a soft edge                             Float32 t=3 P=3 C_A=64 cpu=2.97 x gpu=2.97 x cc=2 x envT=4 x en
  71 sbend, SAD fringe with a soft edge, pole faces 0.1, every frin Float64 t=3 P=3 C_A=64 cpu=7.62 px gpu=7.43 px cc=4 py envT=5 x
- 71 sbend, SAD fringe with a soft edge, pole faces 0.1, every frin Float32 t=3 P=3 C_A=64 cpu=6.86 px gpu=6.57 z cc=4 py envT=4 x 
- 72 quad with a dipole, SAD fringe with a soft edge                Float64 t=3 P=3 C_A=64 cpu=4.75 z gpu=4.75 z cc=3 py envT=5 py 
- 72 quad with a dipole, SAD fringe with a soft edge                Float32 t=3 P=3 C_A=64 cpu=3.95 z gpu=3.95 z cc=5 py envT=5 py 
+ 71 sbend, SAD fringe with a soft edge, pole faces 0.1, every frin Float32 t=3 P=3 C_A=64 cpu=6.86 px gpu=6.57 z cc=4 py envT=4 x
+ 72 quad with a dipole, SAD fringe with a soft edge                Float64 t=3 P=3 C_A=64 cpu=4.75 z gpu=4.75 z cc=3 py envT=5 py
+ 72 quad with a dipole, SAD fringe with a soft edge                Float32 t=3 P=3 C_A=64 cpu=3.95 z gpu=3.95 z cc=5 py envT=5 py
  73 sbend, SAD soft edge below its smallest measured extent        Float64 t=3 P=3 C_A=64 cpu=4.09 py gpu=3.89 py cc=5 py envT=7 p
  73 sbend, SAD soft edge below its smallest measured extent        Float32 t=3 P=3 C_A=64 cpu=3.79 py gpu=4.51 py cc=5 py envT=7 p
  74 sbend, SAD soft edge beyond its largest measured extent        Float64 t=3 P=3 C_A=64 cpu=3.2 x gpu=3.2 x cc=2 x envT=3 x envX
  74 sbend, SAD soft edge beyond its largest measured extent        Float32 t=3 P=3 C_A=64 cpu=3.16 x gpu=3.16 x cc=2 x envT=4 py e
  75 sbend quarter turn with pole faces                             Float64 t=3 P=3 C_A=64 cpu=8465 px gpu=6301 px cc=7306 x envT=3
  75 sbend quarter turn with pole faces                             Float32 t=3 P=3 C_A=64 cpu=5772 x gpu=6347 px cc=6768 x envT=31
- 76 curved drift, 0.5 rad per pass                                 Float64 t=3 P=3 C_A=64 cpu=41.7 z gpu=35.8 x cc=30 z envT=22 x 
- 76 curved drift, 0.5 rad per pass                                 Float32 t=3 P=3 C_A=64 cpu=39.4 x gpu=31.2 x cc=30 z envT=22 x 
+ 76 curved drift, 0.5 rad per pass                                 Float64 t=3 P=3 C_A=64 cpu=41.7 z gpu=35.8 x cc=30 z envT=22 x
+ 76 curved drift, 0.5 rad per pass                                 Float32 t=3 P=3 C_A=64 cpu=39.4 x gpu=31.2 x cc=30 z envT=22 x
  77 sbend at the 1.2 rad per pass edge                             Float64 t=3 P=3 C_A=64 cpu=4.11 px gpu=4.58 px cc=4.5 px envT=5
  77 sbend at the 1.2 rad per pass edge                             Float32 t=3 P=3 C_A=64 cpu=4.56 x gpu=4.73 x cc=3.5 px envT=5 x
  78 sbend beyond the 1.2 rad per pass edge                         Float64 t=3 P=3 C_A=64 cpu=5.36 px gpu=5.05 px cc=4.5 px envT=4
@@ -172,20 +172,20 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
  83 sbend fringes, faces beyond the 0.1 rad edge                   Float64 t=3 P=3 C_A=64 cpu=6.65 px gpu=6.84 py cc=4 py envT=5 p
  83 sbend fringes, faces beyond the 0.1 rad edge                   Float32 t=3 P=3 C_A=64 cpu=6.79 px gpu=6.79 px cc=3 px envT=4 x
  84 sbend fringes, faces beyond the 0.5 rad edge                   Float64 t=3 P=3 C_A=64 cpu=7.56 y gpu=7.8 y cc=4 x envT=6 x env
- 84 sbend fringes, faces beyond the 0.5 rad edge                   Float32 t=3 P=3 C_A=64 cpu=7.19 px gpu=6.62 px cc=5 x envT=7 x 
+ 84 sbend fringes, faces beyond the 0.5 rad edge                   Float32 t=3 P=3 C_A=64 cpu=7.19 px gpu=6.62 px cc=5 x envT=7 x
  85 drift, both pole faces at 0.1 rad (the pair left out)          Float64 t=3 P=3 C_A=64 cpu=1.73 y gpu=1.73 y cc=0 x envT=4 y en
  85 drift, both pole faces at 0.1 rad (the pair left out)          Float32 t=3 P=3 C_A=64 cpu=1.65 y gpu=1.65 y cc=0 x envT=4 y en
  86 drift, an entry pole face at 0.5 rad (the pair left out)       Float64 t=3 P=3 C_A=64 cpu=1.73 y gpu=1.73 y cc=0 x envT=4 y en
  86 drift, an entry pole face at 0.5 rad (the pair left out)       Float32 t=3 P=3 C_A=64 cpu=1.65 y gpu=1.65 y cc=0 x envT=4 y en
- 87 bend of angle 1e-9, a pole face beyond the 0.5 rad edge        Float64 t=3 P=3 C_A=64 cpu=3.69 px gpu=3.69 px cc=2 x envT=3 x 
+ 87 bend of angle 1e-9, a pole face beyond the 0.5 rad edge        Float64 t=3 P=3 C_A=64 cpu=3.69 px gpu=3.69 px cc=2 x envT=3 x
  87 bend of angle 1e-9, a pole face beyond the 0.5 rad edge        Float32 t=3 P=3 C_A=64 cpu=3.13 x gpu=3.58 x cc=3 x envT=4 y en
- 88 drift-kick body, faces 0.05 and fint (the triage's instance)   Float64 t=3 P=3 C_A=64 cpu=10.4 px gpu=9.91 x cc=6 x envT=5 px 
- 88 drift-kick body, faces 0.05 and fint (the triage's instance)   Float32 t=3 P=3 C_A=64 cpu=10.4 px gpu=10.2 y cc=10 x envT=6 y 
+ 88 drift-kick body, faces 0.05 and fint (the triage's instance)   Float64 t=3 P=3 C_A=64 cpu=10.4 px gpu=9.91 x cc=6 x envT=5 px
+ 88 drift-kick body, faces 0.05 and fint (the triage's instance)   Float32 t=3 P=3 C_A=64 cpu=10.4 px gpu=10.2 y cc=10 x envT=6 y
  89 drift-kick body                                                Float64 t=3 P=3 C_A=64 cpu=10.6 x gpu=8.74 px cc=9 x envT=6 x e
- 89 drift-kick body                                                Float32 t=3 P=3 C_A=64 cpu=10.1 x gpu=9.69 x cc=11 x envT=5 px 
+ 89 drift-kick body                                                Float32 t=3 P=3 C_A=64 cpu=10.1 x gpu=9.69 x cc=11 x envT=5 px
  90 drift-kick body, 0.00125 rad per body step                     Float64 t=3 P=3 C_A=64 cpu=15.4 x gpu=12.5 x cc=10 x envT=3 x e
- 90 drift-kick body, 0.00125 rad per body step                     Float32 t=3 P=3 C_A=64 cpu=16.3 x gpu=12.6 x cc=23.5 x envT=10 
- 91 drift-kick body, 0.5 rad per body step                         Float64 t=1 P=1 C_A=64 cpu=4.7 py gpu=3.36 py cc=2.5 py envT=3 
+ 90 drift-kick body, 0.00125 rad per body step                     Float32 t=3 P=3 C_A=64 cpu=16.3 x gpu=12.6 x cc=23.5 x envT=10
+ 91 drift-kick body, 0.5 rad per body step                         Float64 t=1 P=1 C_A=64 cpu=4.7 py gpu=3.36 py cc=2.5 py envT=3
  91 drift-kick body, 0.5 rad per body step                         Float32 t=1 P=1 C_A=64 cpu=2.36 py gpu=2.69 py cc=2.56 py envT=
  92 drift-kick body, integrator order 4                            Float64 t=3 P=3 C_A=64 cpu=9.12 z gpu=9.12 z cc=9 x envT=6 x en
  92 drift-kick body, integrator order 4                            Float32 t=3 P=3 C_A=64 cpu=12.1 px gpu=10.1 px cc=13 x envT=6 x
@@ -195,11 +195,11 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
  94 curved multipole, K0 at h/2 (the drift-kick body)              Float32 t=3 P=3 C_A=64 cpu=7.13 x gpu=5.66 x cc=8 x envT=3 x en
  95 curved multipole, K0 under h/2 (the plain body)                Float64 t=3 P=3 C_A=64 cpu=8.98 x gpu=6.6 x cc=8.5 z envT=5 x e
  95 curved multipole, K0 under h/2 (the plain body)                Float32 t=3 P=3 C_A=64 cpu=8.26 z gpu=7.23 z cc=8 x envT=3 x en
- 96 sbend angle 1e-5, no pole faces                                Float64 t=3 P=3 C_A=64 cpu=3.37 px gpu=3.37 px cc=2 y envT=3 y 
+ 96 sbend angle 1e-5, no pole faces                                Float64 t=3 P=3 C_A=64 cpu=3.37 px gpu=3.37 px cc=2 y envT=3 y
  96 sbend angle 1e-5, no pole faces                                Float32 t=3 P=3 C_A=64 cpu=1.68 y gpu=1.73 y cc=3 y envT=4 y en
- 97 sbend angle 1e-7, no pole faces                                Float64 t=3 P=3 C_A=64 cpu=3.87 px gpu=3.87 px cc=2 y envT=3 y 
+ 97 sbend angle 1e-7, no pole faces                                Float64 t=3 P=3 C_A=64 cpu=3.87 px gpu=3.87 px cc=2 y envT=3 y
  97 sbend angle 1e-7, no pole faces                                Float32 t=3 P=3 C_A=64 cpu=1.68 y gpu=1.73 y cc=3 y envT=4 y en
- 98 sbend angle 1e-9, no pole faces                                Float64 t=3 P=3 C_A=64 cpu=1.68 px gpu=1.68 px cc=2 y envT=3 y 
+ 98 sbend angle 1e-9, no pole faces                                Float64 t=3 P=3 C_A=64 cpu=1.68 px gpu=1.68 px cc=2 y envT=3 y
  98 sbend angle 1e-9, no pole faces                                Float32 t=3 P=3 C_A=64 cpu=1.68 y gpu=1.73 y cc=3 y envT=4 y en
  99 straight-frame bend b0 2e-9                                    Float64 t=3 P=3 C_A=64 cpu=1.54 y gpu=1.54 y cc=2 y envT=4 y en
  99 straight-frame bend b0 2e-9                                    Float32 t=3 P=3 C_A=64 cpu=1.68 y gpu=1.73 y cc=3 y envT=4 y en
@@ -214,19 +214,19 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 104 drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)        Float64 t=3 P=3 C_A=64 cpu=18.1 px gpu=15.2 px cc=16.8 px envT=
 104 drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)        Float32 t=3 P=3 C_A=64 cpu=18.1 px gpu=21.9 px cc=17.5 px envT=
 105 drift-kick body under Forest-Ruth with a skew gradient k1s 1,  Float64 t=3 P=3 C_A=64 cpu=77.9 y gpu=75 y cc=26.9 px envT=21 p
-105 drift-kick body under Forest-Ruth with a skew gradient k1s 1,  Float32 t=3 P=3 C_A=64 cpu=121 y gpu=120 y cc=27.2 y envT=23.9 
+105 drift-kick body under Forest-Ruth with a skew gradient k1s 1,  Float32 t=3 P=3 C_A=64 cpu=121 y gpu=120 y cc=27.2 y envT=23.9
 106 drift-kick body under Forest-Ruth with a sextupole k2 5        Float64 t=3 P=3 C_A=64 cpu=16.8 x gpu=11.9 x cc=13 x envT=8 x e
 106 drift-kick body under Forest-Ruth with a sextupole k2 5        Float32 t=3 P=3 C_A=64 cpu=14.1 x gpu=12.1 px cc=15 x envT=8 px
 107 drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad p Float64 t=3 P=3 C_A=64 cpu=7.77 px gpu=9.24 x cc=10 x envT=8 px
 107 drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad p Float32 t=3 P=3 C_A=64 cpu=9.67 x gpu=9.1 px cc=8 x envT=8 px e
 108 drift-kick body under Forest-Ruth, k1 0.3, nst 3               Float64 t=3 P=3 C_A=64 cpu=8.92 px gpu=8.01 px cc=9 px envT=5 x
-108 drift-kick body under Forest-Ruth, k1 0.3, nst 3               Float32 t=3 P=3 C_A=64 cpu=11.2 px gpu=10.4 px cc=9.5 x envT=5 
+108 drift-kick body under Forest-Ruth, k1 0.3, nst 3               Float32 t=3 P=3 C_A=64 cpu=11.2 px gpu=10.4 px cc=9.5 x envT=5
 109 drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad Float64 t=3 P=3 C_A=64 cpu=34.1 px gpu=24.5 px cc=35.5 px envT=
 109 drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad Float32 t=3 P=3 C_A=64 cpu=44.9 px gpu=39.9 px cc=28 px envT=19
 110 drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at Float64 t=2 P=2 C_A=64 cpu=12.9 px gpu=13.7 z cc=14 px envT=8 p
 110 drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at Float32 t=2 P=2 C_A=64 cpu=19 px gpu=17.6 px cc=16 px envT=10 p
-111 drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad p Float64 t=2 P=2 C_A=64 cpu=13.6 px gpu=10.8 px cc=15 z envT=18 
-111 drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad p Float32 t=2 P=2 C_A=64 cpu=16.7 px gpu=16.7 z cc=16 px envT=12 
+111 drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad p Float64 t=2 P=2 C_A=64 cpu=13.6 px gpu=10.8 px cc=15 z envT=18
+111 drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad p Float32 t=2 P=2 C_A=64 cpu=16.7 px gpu=16.7 z cc=16 px envT=12
 112 drift-kick body under Forest-Ruth, its design term beyond the  Float64 t=3 P=3 C_A=64 cpu=23 px gpu=21.4 px cc=28 px envT=18 p
 112 drift-kick body under Forest-Ruth, its design term beyond the  Float32 t=3 P=3 C_A=64 cpu=22.6 px gpu=25.6 px cc=33 px envT=15
 113 drift-kick body under Forest-Ruth, its step focusing beyond th Float64 t=3 P=3 C_A=64 cpu=15.7 px gpu=14.6 px cc=10.2 px envT=
@@ -235,7 +235,7 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 114 drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R Float32 t=3 P=3 C_A=64 cpu=20.4 px gpu=17.5 px cc=13.8 px envT=
 115 drift-kick body under Forest-Ruth, k1 1, its kick dipole beyon Float64 t=3 P=3 C_A=64 cpu=13.3 px gpu=13.4 px cc=13.9 px envT=
 115 drift-kick body under Forest-Ruth, k1 1, its kick dipole beyon Float32 t=3 P=3 C_A=64 cpu=17.8 px gpu=19.7 px cc=15.6 px envT=
-116 drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad pe Float64 t=3 P=3 C_A=64 cpu=13 px gpu=11.3 px cc=14.5 px envT=7 
+116 drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad pe Float64 t=3 P=3 C_A=64 cpu=13 px gpu=11.3 px cc=14.5 px envT=7
 116 drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad pe Float32 t=3 P=3 C_A=64 cpu=15.6 px gpu=14.7 px cc=10.5 px envT=
 117 drift-kick pure dipole at order 2 beyond the 0.05 rad per body Float64 t=3 P=3 C_A=64 cpu=5.75 z gpu=5.75 z cc=5 px envT=5 x e
 117 drift-kick pure dipole at order 2 beyond the 0.05 rad per body Float32 t=3 P=3 C_A=64 cpu=8.2 px gpu=7.1 px cc=6 x envT=4 x en
@@ -245,14 +245,14 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 119 solenoid kn                                                    Float32 t=3 P=3 C_A=64 cpu=12.5 px gpu=8.09 px cc=10 px envT=10
 120 solenoid kn, 1.1 rad per body step                             Float64 t=3 P=3 C_A=64 cpu=28.1 py gpu=28.1 py cc=14.1 py envT=
 120 solenoid kn, 1.1 rad per body step                             Float32 t=3 P=3 C_A=64 cpu=35.4 py gpu=33.3 py cc=28.1 py envT=
-121 solenoid at the 3.14 rad per step edge                         Float64 t=3 P=3 C_A=64 cpu=131 px gpu=107 px cc=124 px envT=34 
+121 solenoid at the 3.14 rad per step edge                         Float64 t=3 P=3 C_A=64 cpu=131 px gpu=107 px cc=124 px envT=34
 121 solenoid at the 3.14 rad per step edge                         Float32 t=3 P=3 C_A=64 cpu=91.4 px gpu=91.7 px cc=29 px envT=10
-122 solenoid beyond the 3.14 rad per step edge                     Float64 t=3 P=3 C_A=64 cpu=120 px gpu=118 px cc=115 px envT=32 
+122 solenoid beyond the 3.14 rad per step edge                     Float64 t=3 P=3 C_A=64 cpu=120 px gpu=118 px cc=115 px envT=32
 122 solenoid beyond the 3.14 rad per step edge                     Float32 t=3 P=3 C_A=64 cpu=91.9 px gpu=91 py cc=35.1 px envT=96
 123 thin skew+normal quad                                          Float64 t=3 P=3 C_A=64 cpu=1.9 px gpu=1.72 px cc=3 px envT=4 px
 123 thin skew+normal quad                                          Float32 t=3 P=3 C_A=64 cpu=1.98 px gpu=1.72 px cc=3 px envT=4 p
 124 rf thick                                                       Float64 t=3 P=3 C_A=64 cpu=5.18 z gpu=5.18 z cc=2 pz envT=4 y e
-124 rf thick                                                       Float32 t=3 P=3 C_A=64 cpu=4.09 pz gpu=4.09 pz cc=1 z envT=4 y 
+124 rf thick                                                       Float32 t=3 P=3 C_A=64 cpu=4.09 pz gpu=4.09 pz cc=1 z envT=4 y
 125 rf zero voltage, thin                                          Float64 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
 125 rf zero voltage, thin                                          Float32 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
 126 rf zero voltage, thick                                         Float64 t=3 P=3 C_A=64 cpu=4.44 z gpu=4.44 z cc=0 x envT=7 y en
@@ -279,7 +279,7 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 136 accelerating cavity zero voltage, thin                         Float32 ERROR CUDA: ArgumentError: this line contains an accele
 137 accelerating cavity zero voltage, thick                        Float64 ERROR CUDA: ArgumentError: this line contains an accele
 137 accelerating cavity zero voltage, thick                        Float32 ERROR CUDA: ArgumentError: this line contains an accele
-138 corrector zero length                                          Float64 t=3 P=3 C_A=64 cpu=0.748 px gpu=0.748 px cc=0 x envT=1 
+138 corrector zero length                                          Float64 t=3 P=3 C_A=64 cpu=0.748 px gpu=0.748 px cc=0 x envT=1
 138 corrector zero length                                          Float32 t=3 P=3 C_A=64 cpu=1.25 px gpu=1.25 px cc=0 x envT=2 px
 139 ptc cavity zero length                                         Float64 t=3 P=3 C_A=64 cpu=1.72 pz gpu=1.22 pz cc=2 pz envT=2 p
 139 ptc cavity zero length                                         Float32 t=3 P=3 C_A=64 cpu=1.61 pz gpu=1.21 pz cc=2 pz envT=2 p
@@ -287,23 +287,23 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 140 ptc crab cavity zero length                                    Float32 t=3 P=3 C_A=64 cpu=1.73 px gpu=1.64 px cc=1 px envT=3 p
 141 radiation exciting                                             Float64 t=3 P=3 C_A=64 cpu=2.92 x gpu=2.68 z cc=2 x envT=2 x en
 141 radiation exciting                                             Float32 t=3 P=3 C_A=64 cpu=2.4 x gpu=2.46 x cc=2 x envT=2 x env
-142 radiation exciting in maps                                     Float64 t=3 P=3 C_A=64 cpu=3.61 pz gpu=3.61 pz cc=3 x envT=2 x 
+142 radiation exciting in maps                                     Float64 t=3 P=3 C_A=64 cpu=3.61 pz gpu=3.61 pz cc=3 x envT=2 x
 142 radiation exciting in maps                                     Float32 t=3 P=3 C_A=64 cpu=3.37 py gpu=3.05 x cc=2 x envT=2 x e
 143 radiation damping in maps                                      Float64 t=3 P=3 C_A=64 cpu=140 py gpu=135 py cc=60 py envT=64 p
 143 radiation damping in maps                                      Float32 t=3 P=3 C_A=64 cpu=126 py gpu=108 py cc=54 py envT=64 p
 144 radiation neither                                              Float64 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
 144 radiation neither                                              Float32 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 x envX=1 x
-145 strong beam chromatic                                          Float64 t=3 P=3 C_A=64 cpu=5.23 px gpu=5.23 px cc=4 x envT=6 x 
+145 strong beam chromatic                                          Float64 t=3 P=3 C_A=64 cpu=5.23 px gpu=5.23 px cc=4 x envT=6 x
 145 strong beam chromatic                                          Float32 t=3 P=3 C_A=64 cpu=5.31 px gpu=4.99 y cc=4 x envT=7 x e
 146 strong beam chromatic, 3 slices                                Float64 t=3 P=3 C_A=64 cpu=7.22 x gpu=7.93 x cc=6 x envT=12 x e
 146 strong beam chromatic, 3 slices                                Float32 t=3 P=3 C_A=64 cpu=7.78 x gpu=7.32 y cc=7 x envT=11 x e
 147 strong beam elliptic chromatic                                 Float64 t=3 P=3 C_A=64 cpu=12 px gpu=607 px cc=608 px envT=12 p
 147 strong beam elliptic chromatic                                 Float32 t=3 P=3 C_A=64 cpu=5.7 px gpu=12.6 px cc=12 px envT=5 p
-148 strong beam exact                                              Float64 t=3 P=3 C_A=64 cpu=6.08 px gpu=5.08 px cc=4 x envT=7 x 
-148 strong beam exact                                              Float32 t=3 P=3 C_A=64 cpu=5.15 px gpu=4.99 px cc=4 x envT=6 x 
+148 strong beam exact                                              Float64 t=3 P=3 C_A=64 cpu=6.08 px gpu=5.08 px cc=4 x envT=7 x
+148 strong beam exact                                              Float32 t=3 P=3 C_A=64 cpu=5.15 px gpu=4.99 px cc=4 x envT=6 x
 149 strong beam elliptic                                           Float64 t=3 P=3 C_A=64 cpu=8.89 px gpu=605 px cc=606 px envT=12
-149 strong beam elliptic                                           Float32 t=3 P=3 C_A=64 cpu=5.75 px gpu=12.7 px cc=12 px envT=5 
-150 strong beam elliptic exact                                     Float64 t=3 P=3 C_A=64 cpu=9.8 px gpu=605 px cc=608 px envT=11 
+149 strong beam elliptic                                           Float32 t=3 P=3 C_A=64 cpu=5.75 px gpu=12.7 px cc=12 px envT=5
+150 strong beam elliptic exact                                     Float64 t=3 P=3 C_A=64 cpu=9.8 px gpu=605 px cc=608 px envT=11
 150 strong beam elliptic exact                                     Float32 t=3 P=3 C_A=64 cpu=5.7 px gpu=12.6 px cc=12 px envT=5 p
 151 strong beam round at IP, alpha (F-118)                         Float64 t=3 P=3 C_A=64 cpu=1029 px gpu=774 py cc=1000 px envT=1
 151 strong beam round at IP, alpha (F-118)                         Float32 t=3 P=3 C_A=64 cpu=5.22 px gpu=5.21 px cc=2 px envT=6 p
@@ -328,10 +328,10 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 161 strong beam near round, eta 0.002, chromatic drift             Float64 t=3 P=3 C_A=64 cpu=410 px gpu=823 px cc=787 px envT=492
 161 strong beam near round, eta 0.002, chromatic drift             Float32 t=3 P=3 C_A=64 cpu=4.81 px gpu=4.81 px cc=2 px envT=5 p
 162 strong beam round at IP, 3 slices (F-118)                      Float64 t=3 P=3 C_A=64 cpu=218 px gpu=312 py cc=318 py envT=174
-162 strong beam round at IP, 3 slices (F-118)                      Float32 t=3 P=3 C_A=64 cpu=4.33 y gpu=4.33 y cc=3 px envT=4 px 
+162 strong beam round at IP, 3 slices (F-118)                      Float32 t=3 P=3 C_A=64 cpu=4.33 y gpu=4.33 y cc=3 px envT=4 px
 163 chromaticity kick with zeta                                    Float64 t=3 P=3 C_A=64 cpu=7.64 px gpu=6.13 px cc=4 x envT=5 px
 163 chromaticity kick with zeta                                    Float32 t=3 P=3 C_A=64 cpu=13.8 px gpu=13.2 px cc=4 px envT=5 x
-164 linear6d z-pz row                                              Float64 t=3 P=3 C_A=64 cpu=1.06 z gpu=0.75 z cc=1.5 z envT=2 z 
+164 linear6d z-pz row                                              Float64 t=3 P=3 C_A=64 cpu=1.06 z gpu=0.75 z cc=1.5 z envT=2 z
 164 linear6d z-pz row                                              Float32 t=3 P=3 C_A=64 cpu=1.12 z gpu=0.75 z cc=1 z envT=2 z en
 165 linear6d particle tunes                                        Float64 t=3 P=3 C_A=64 cpu=5.71 px gpu=5.71 px cc=0 x envT=5 py
 165 linear6d particle tunes                                        Float32 t=3 P=3 C_A=64 cpu=4.87 z gpu=4.87 z cc=0 x envT=5 py e
@@ -348,17 +348,17 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 171 xy coupling beyond the edge                                    Float64 t=3 P=3 C_A=64 cpu=1.25 y gpu=1.25 y cc=2 px envT=3 y e
 171 xy coupling beyond the edge                                    Float32 t=3 P=3 C_A=64 cpu=1.25 y gpu=1.25 y cc=2 px envT=3 y e
 172 lorentz boost beyond the 0.03 rad edge                         Float64 t=3 P=3 C_A=64 cpu=2.7 px gpu=2.7 px cc=1 x envT=2 x en
-172 lorentz boost beyond the 0.03 rad edge                         Float32 t=3 P=3 C_A=64 cpu=2.92 px gpu=2.92 px cc=1 x envT=2 x 
-173 lorentz boost at 41.5 mrad (SuperKEKB)                         Float64 t=3 P=3 C_A=64 cpu=2.88 px gpu=2.88 px cc=1 x envT=3 x 
+172 lorentz boost beyond the 0.03 rad edge                         Float32 t=3 P=3 C_A=64 cpu=2.92 px gpu=2.92 px cc=1 x envT=2 x
+173 lorentz boost at 41.5 mrad (SuperKEKB)                         Float64 t=3 P=3 C_A=64 cpu=2.88 px gpu=2.88 px cc=1 x envT=3 x
 173 lorentz boost at 41.5 mrad (SuperKEKB)                         Float32 t=3 P=3 C_A=64 cpu=3.1 px gpu=3.1 px cc=2 x envT=2 x en
 174 lorentz boost beyond the 0.05 rad edge                         Float64 t=3 P=3 C_A=64 cpu=3.75 x gpu=2.92 z cc=2 x envT=3 x en
-174 lorentz boost beyond the 0.05 rad edge                         Float32 t=3 P=3 C_A=64 cpu=2.87 px gpu=2.87 px cc=2 x envT=3 x 
+174 lorentz boost beyond the 0.05 rad edge                         Float32 t=3 P=3 C_A=64 cpu=2.87 px gpu=2.87 px cc=2 x envT=3 x
 175 inverse lorentz boost beyond the 0.03 rad edge                 Float64 t=3 P=3 C_A=64 cpu=3.34 x gpu=2.91 z cc=2 x envT=3 x en
 175 inverse lorentz boost beyond the 0.03 rad edge                 Float32 t=3 P=3 C_A=64 cpu=3.14 x gpu=3.14 x cc=2 x envT=3 x en
-176 inverse lorentz boost at 41.5 mrad (SuperKEKB)                 Float64 t=3 P=3 C_A=64 cpu=3.02 px gpu=3.02 px cc=1 x envT=2 x 
-176 inverse lorentz boost at 41.5 mrad (SuperKEKB)                 Float32 t=3 P=3 C_A=64 cpu=3.16 px gpu=3.16 px cc=1 x envT=2 x 
+176 inverse lorentz boost at 41.5 mrad (SuperKEKB)                 Float64 t=3 P=3 C_A=64 cpu=3.02 px gpu=3.02 px cc=1 x envT=2 x
+176 inverse lorentz boost at 41.5 mrad (SuperKEKB)                 Float32 t=3 P=3 C_A=64 cpu=3.16 px gpu=3.16 px cc=1 x envT=2 x
 177 inverse lorentz boost beyond the 0.05 rad edge                 Float64 t=3 P=3 C_A=64 cpu=2.71 z gpu=2.71 z cc=1 x envT=2 x en
-177 inverse lorentz boost beyond the 0.05 rad edge                 Float32 t=3 P=3 C_A=64 cpu=3.13 px gpu=3.13 px cc=1 x envT=2 x 
+177 inverse lorentz boost beyond the 0.05 rad edge                 Float32 t=3 P=3 C_A=64 cpu=3.13 px gpu=3.13 px cc=1 x envT=2 x
 178 marker x_offset                                                Float64 t=3 P=3 C_A=64 cpu=1 x gpu=1 x cc=0 x envT=2 x envX=1 x
 178 marker x_offset                                                Float32 t=3 P=3 C_A=64 cpu=1 x gpu=1 x cc=0 x envT=2 x envX=1 x
 179 marker z_offset                                                Float64 t=3 P=3 C_A=64 cpu=1 z gpu=1 z cc=0 x envT=2 z envX=1 x
@@ -402,15 +402,15 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 198 an elliptic strong beam between drifts, misaligned (cuda.jl su Float64 t=3 P=9 C_A=64 cpu=13.4 py gpu=627 py cc=630 py envT=17
 198 an elliptic strong beam between drifts, misaligned (cuda.jl su Float32 t=3 P=9 C_A=64 cpu=2.68 py gpu=17.2 py cc=18.6 py envT=
 199 two strong beams in one misaligned line (cuda.jl attribution)  Float64 t=3 P=9 C_A=64 cpu=32.5 py gpu=1345 py cc=1332 py envT=
-199 two strong beams in one misaligned line (cuda.jl attribution)  Float32 t=3 P=9 C_A=64 cpu=4.4 x gpu=27 py cc=22.9 py envT=4 x 
+199 two strong beams in one misaligned line (cuda.jl attribution)  Float32 t=3 P=9 C_A=64 cpu=4.4 x gpu=27 py cc=22.9 py envT=4 x
 200 the backend-consistency script's composed line                 Float64 ERROR CUDA: ArgumentError: the turn table "contract_cra
 200 the backend-consistency script's composed line                 Float32 ERROR CUDA: ArgumentError: the turn table "contract_cra
-201 thin lens k1l 100 then a 1 cm drift (R1-1)                     Float64 t=3 P=6 C_A=64 cpu=3.56 px gpu=3.55 px cc=3 x envT=4 x 
+201 thin lens k1l 100 then a 1 cm drift (R1-1)                     Float64 t=3 P=6 C_A=64 cpu=3.56 px gpu=3.55 px cc=3 x envT=4 x
 201 thin lens k1l 100 then a 1 cm drift (R1-1)                     Float32 t=3 P=6 C_A=64 cpu=3.52 x gpu=3.11 px cc=2 x envT=4 x e
 202 thin lens -100 with skew, then an exact +100 lens (R1-7)       Float64 t=3 P=6 C_A=64 cpu=1.96 px gpu=3.19 px cc=3 px envT=3 p
 202 thin lens -100 with skew, then an exact +100 lens (R1-7)       Float32 t=3 P=6 C_A=64 cpu=1.93 px gpu=3.18 py cc=3 px envT=3 p
 203 sextupole translated at the 0.0001 m edge                      Float64 t=3 P=3 C_A=64 cpu=9.06 x gpu=9.06 x cc=3.9e-03 px envT
-203 sextupole translated at the 0.0001 m edge                      Float32 t=3 P=3 C_A=64 cpu=11.1 y gpu=11.1 y cc=0.25 px envT=8 
+203 sextupole translated at the 0.0001 m edge                      Float32 t=3 P=3 C_A=64 cpu=11.1 y gpu=11.1 y cc=0.25 px envT=8
 204 octupole translated at the 0.0001 m edge                       Float64 t=3 P=3 C_A=64 cpu=8.96 y gpu=8.96 y cc=0 x envT=6 x en
 204 octupole translated at the 0.0001 m edge                       Float32 t=3 P=3 C_A=64 cpu=12.3 y gpu=12.3 y cc=0 x envT=12 x e
 205 sextupole translated beyond the 0.0001 m edge                  Float64 t=3 P=3 C_A=64 cpu=9.25 x gpu=9.25 x cc=0.125 px envT=6
@@ -421,8 +421,8 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 207 octupole at x and y offsets 1 cm (R1-8)                        Float32 t=3 P=3 C_A=64 cpu=761 x gpu=761 x cc=3 py envT=256 x e
 208 quadrupole with fringes at x and y offsets 1 cm                Float64 t=3 P=3 C_A=64 cpu=19.9 y gpu=19.9 y cc=12 y envT=8 y e
 208 quadrupole with fringes at x and y offsets 1 cm                Float32 t=3 P=3 C_A=64 cpu=23.5 y gpu=21.6 y cc=28 y envT=4 x e
-209 multipole at y_offset 1 cm                                     Float64 t=3 P=3 C_A=64 cpu=21.1 y gpu=21.1 y cc=12 y envT=12 y 
-209 multipole at y_offset 1 cm                                     Float32 t=3 P=3 C_A=64 cpu=22.5 y gpu=22.5 y cc=16 y envT=16 y 
+209 multipole at y_offset 1 cm                                     Float64 t=3 P=3 C_A=64 cpu=21.1 y gpu=21.1 y cc=12 y envT=12 y
+209 multipole at y_offset 1 cm                                     Float32 t=3 P=3 C_A=64 cpu=22.5 y gpu=22.5 y cc=16 y envT=16 y
 210 marker at x_offset 1 cm                                        Float64 t=3 P=3 C_A=64 cpu=64 x gpu=64 x cc=0 x envT=128 x envX
 210 marker at x_offset 1 cm                                        Float32 t=3 P=3 C_A=64 cpu=64 x gpu=64 x cc=0 x envT=128 x envX
 211 elliptic strong beam at x_offset 1 cm                          Float64 t=3 P=3 C_A=64 cpu=175 x gpu=175 x cc=3 px envT=128 x e
@@ -430,26 +430,26 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 212 sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)       Float64 t=3 P=3 C_A=64 cpu=728 px gpu=696 px cc=441 px envT=256
 212 sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)       Float32 t=3 P=3 C_A=64 cpu=776 px gpu=621 px cc=539 px envT=320
 213 sextupole translated beyond the 0.01 m edge                    Float64 t=3 P=3 C_A=64 cpu=298 x gpu=298 x cc=128 x envT=64 x e
-213 sextupole translated beyond the 0.01 m edge                    Float32 t=3 P=3 C_A=64 cpu=283 x gpu=283 x cc=128 x envT=192 x 
-214 pitched sextupole inside the 0.0001 m offset edge              Float64 t=3 P=3 C_A=64 cpu=155 px gpu=149 px cc=110 px envT=64 
-214 pitched sextupole inside the 0.0001 m offset edge              Float32 t=3 P=3 C_A=64 cpu=146 px gpu=150 px cc=112 px envT=32 
-215 pitched sextupole at x_offset 1 cm                             Float64 t=3 P=3 C_A=64 cpu=562 x gpu=562 x cc=128 x envT=128 x 
-215 pitched sextupole at x_offset 1 cm                             Float32 t=3 P=3 C_A=64 cpu=391 x gpu=391 x cc=128 x envT=128 x 
-216 aperture killing                                               Float64 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 px envX=1 
-216 aperture killing                                               Float32 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 px envX=1 
-217 added: strong long magnet dk o4 L2.5 k1 2.5 nst8               Float64 t=2 P=2 C_A=64 cpu=17.8 x gpu=17.8 z cc=16 x envT=13 y 
-217 added: strong long magnet dk o4 L2.5 k1 2.5 nst8               Float32 t=2 P=2 C_A=64 cpu=15.8 x gpu=14.5 x cc=13 y envT=13 y 
+213 sextupole translated beyond the 0.01 m edge                    Float32 t=3 P=3 C_A=64 cpu=283 x gpu=283 x cc=128 x envT=192 x
+214 pitched sextupole inside the 0.0001 m offset edge              Float64 t=3 P=3 C_A=64 cpu=155 px gpu=149 px cc=110 px envT=64
+214 pitched sextupole inside the 0.0001 m offset edge              Float32 t=3 P=3 C_A=64 cpu=146 px gpu=150 px cc=112 px envT=32
+215 pitched sextupole at x_offset 1 cm                             Float64 t=3 P=3 C_A=64 cpu=562 x gpu=562 x cc=128 x envT=128 x
+215 pitched sextupole at x_offset 1 cm                             Float32 t=3 P=3 C_A=64 cpu=391 x gpu=391 x cc=128 x envT=128 x
+216 aperture killing                                               Float64 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 px envX=1
+216 aperture killing                                               Float32 t=3 P=3 C_A=64 cpu=0 x gpu=0 x cc=0 x envT=1 px envX=1
+217 added: strong long magnet dk o4 L2.5 k1 2.5 nst8               Float64 t=2 P=2 C_A=64 cpu=17.8 x gpu=17.8 z cc=16 x envT=13 y
+217 added: strong long magnet dk o4 L2.5 k1 2.5 nst8               Float32 t=2 P=2 C_A=64 cpu=15.8 x gpu=14.5 x cc=13 y envT=13 y
 218 added: strong long magnet dk o2 L2.5 k1 2.5 nst8               Float64 t=2 P=2 C_A=64 cpu=16.4 px gpu=17.5 px cc=18 px envT=13
 218 added: strong long magnet dk o2 L2.5 k1 2.5 nst8               Float32 t=2 P=2 C_A=64 cpu=23.6 px gpu=16.8 px cc=24 px envT=11
 219 added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8  Float64 t=2 P=2 C_A=64 cpu=21.2 px gpu=16.6 px cc=19 px envT=19
 219 added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8  Float32 t=2 P=2 C_A=64 cpu=24.1 x gpu=22.6 x cc=17 px envT=16 p
-220 added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 n Float64 t=2 P=2 C_A=64 cpu=11.8 y gpu=11.4 z cc=11 z envT=13 y 
-220 added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 n Float32 t=2 P=2 C_A=64 cpu=12.5 z gpu=12.5 z cc=13.5 x envT=12 
+220 added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 n Float64 t=2 P=2 C_A=64 cpu=11.8 y gpu=11.4 z cc=11 z envT=13 y
+220 added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 n Float32 t=2 P=2 C_A=64 cpu=12.5 z gpu=12.5 z cc=13.5 x envT=12
 221 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, fac Float64 t=3 P=3 C_A=64 cpu=370 px gpu=313 px cc=95 px envT=17 x
-221 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, fac Float32 t=3 P=3 C_A=64 cpu=524 px gpu=494 px cc=387 px envT=17 
+221 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, fac Float32 t=3 P=3 C_A=64 cpu=524 px gpu=494 px cc=387 px envT=17
 222 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4 Float64 t=3 P=3 C_A=64 cpu=522 px gpu=516 px cc=48.5 x envT=7.5
-222 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4 Float32 t=3 P=3 C_A=64 cpu=882 x gpu=796 px cc=299 x envT=18.5 
-223 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, fac Float64 t=3 P=3 C_A=64 cpu=358 px gpu=332 px cc=106 px envT=16 
+222 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4 Float32 t=3 P=3 C_A=64 cpu=882 x gpu=796 px cc=299 x envT=18.5
+223 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, fac Float64 t=3 P=3 C_A=64 cpu=358 px gpu=332 px cc=106 px envT=16
 223 added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, fac Float32 t=3 P=3 C_A=64 cpu=525 x gpu=489 px cc=411 px envT=18 x
 224 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4 Float64 t=3 P=3 C_A=64 cpu=515 px gpu=507 px cc=70.2 x envT=7 x
 224 added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4 Float32 t=3 P=3 C_A=64 cpu=874 x gpu=780 px cc=298 x envT=7 x e
@@ -466,17 +466,17 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 230 added: strong beam near round, eta 0.2                         Float64 t=3 P=3 C_A=64 cpu=39.1 py gpu=443 px cc=444 px envT=47
 230 added: strong beam near round, eta 0.2                         Float32 t=3 P=3 C_A=64 cpu=6.96 py gpu=45.6 py cc=49.6 py envT=
 231 added: strong beam elliptic 60 x 20 um (eta 0.8)               Float64 t=3 P=3 C_A=64 cpu=13.3 py gpu=803 px cc=799 px envT=16
-231 added: strong beam elliptic 60 x 20 um (eta 0.8)               Float32 t=3 P=3 C_A=64 cpu=3.78 py gpu=13.5 px cc=13 px envT=4 
+231 added: strong beam elliptic 60 x 20 um (eta 0.8)               Float32 t=3 P=3 C_A=64 cpu=3.78 py gpu=13.5 px cc=13 px envT=4
 232 added: strong beam flat 200 x 3 um                             Float64 t=3 P=3 C_A=64 cpu=10 px gpu=647 px cc=648 px envT=10 p
 232 added: strong beam flat 200 x 3 um                             Float32 t=3 P=3 C_A=64 cpu=4.49 px gpu=11.2 px cc=9 px envT=4 p
 233 added: dk pure dipole o2 angle 0.01 nst 8                      Float64 t=3 P=3 C_A=64 cpu=18.5 x gpu=15.2 x cc=16 x envT=4 x e
-233 added: dk pure dipole o2 angle 0.01 nst 8                      Float32 t=3 P=3 C_A=64 cpu=32.3 x gpu=23.2 x cc=41.5 x envT=19 
+233 added: dk pure dipole o2 angle 0.01 nst 8                      Float32 t=3 P=3 C_A=64 cpu=32.3 x gpu=23.2 x cc=41.5 x envT=19
 234 added: dk pure dipole o4 angle 0.01 nst 6                      Float64 t=3 P=3 C_A=64 cpu=21.1 x gpu=15.7 x cc=20 x envT=5 x e
 234 added: dk pure dipole o4 angle 0.01 nst 6                      Float32 t=3 P=3 C_A=64 cpu=58 x gpu=22.5 x cc=47 x envT=18 y en
 235 added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h          Float64 t=3 P=3 C_A=64 cpu=20.3 x gpu=15.8 z cc=13 x envT=5 x e
 235 added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h          Float32 t=3 P=3 C_A=64 cpu=24 x gpu=18.9 z cc=28 x envT=22 y en
 236 added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h          Float64 t=3 P=3 C_A=64 cpu=21.8 x gpu=14 x cc=17 x envT=4 x env
-236 added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h          Float32 t=3 P=3 C_A=64 cpu=63.5 x gpu=21.3 x cc=53 x envT=14 y 
+236 added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h          Float32 t=3 P=3 C_A=64 cpu=63.5 x gpu=21.3 x cc=53 x envT=14 y
 237 added: exact sector bend angle 1.0                             Float64 t=3 P=3 C_A=64 cpu=3.36 px gpu=3.63 px cc=3 px envT=3 p
 237 added: exact sector bend angle 1.0                             Float32 t=3 P=3 C_A=64 cpu=3.37 px gpu=2.94 px cc=2.69 px envT=
 238 added: exact sector bend angle 1.0 nst 3 order 4               Float64 t=3 P=3 C_A=64 cpu=3.36 px gpu=3.63 px cc=3 px envT=3 p
@@ -484,51 +484,51 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 239 added: fingerprint sbend_misaligned                            Float64 t=3 P=3 C_A=64 cpu=759 px gpu=758 px cc=4 x envT=4 x en
 239 added: fingerprint sbend_misaligned                            Float32 t=3 P=3 C_A=64 cpu=477 x gpu=478 x cc=4 x envT=4 x envX
 240 added: sbend angle 0.1 nst 2, x_offset 1e-4 only               Float64 t=3 P=3 C_A=64 cpu=159 x gpu=159 x cc=3 x envT=4 x envX
-240 added: sbend angle 0.1 nst 2, x_offset 1e-4 only               Float32 t=3 P=3 C_A=64 cpu=1521 px gpu=1521 px cc=3 x envT=4 x 
+240 added: sbend angle 0.1 nst 2, x_offset 1e-4 only               Float32 t=3 P=3 C_A=64 cpu=1521 px gpu=1521 px cc=3 x envT=4 x
 241 added: sbend angle 0.1 nst 2, tilt 0.01 only                   Float64 t=3 P=3 C_A=64 cpu=1081 x gpu=1081 x cc=3 x envT=4 x en
 241 added: sbend angle 0.1 nst 2, tilt 0.01 only                   Float32 t=3 P=3 C_A=64 cpu=568 x gpu=567 x cc=3 x envT=4 x envX
 242 added: dk body h 0.1 K0 h nst 32 o2                            Float64 t=3 P=3 C_A=64 cpu=40.9 z gpu=40.9 z cc=22 x envT=6 x e
-242 added: dk body h 0.1 K0 h nst 32 o2                            Float32 t=3 P=3 C_A=64 cpu=57.1 px gpu=52.7 px cc=11 px envT=7 
+242 added: dk body h 0.1 K0 h nst 32 o2                            Float32 t=3 P=3 C_A=64 cpu=57.1 px gpu=52.7 px cc=11 px envT=7
 243 added: dk body h 0.1 K0 h nst 64 o2                            Float64 t=3 P=3 C_A=64 cpu=91.8 px gpu=86.8 px cc=36.5 x envT=5
 243 added: dk body h 0.1 K0 h nst 64 o2                            Float32 t=3 P=3 C_A=64 cpu=204 x gpu=108 z cc=212 x envT=7 y en
 244 added: dk body h 0.1 K0 h nst 32 o4                            Float64 t=3 P=3 C_A=64 cpu=55.5 px gpu=52.3 px cc=36.5 x envT=8
-244 added: dk body h 0.1 K0 h nst 32 o4                            Float32 t=3 P=3 C_A=64 cpu=141 x gpu=83.3 y cc=150 x envT=10 x 
-245 added: dk body h 0.1 K0 h nst 64 o4                            Float64 t=3 P=3 C_A=64 cpu=174 px gpu=168 px cc=58.8 x envT=15 
+244 added: dk body h 0.1 K0 h nst 32 o4                            Float32 t=3 P=3 C_A=64 cpu=141 x gpu=83.3 y cc=150 x envT=10 x
+245 added: dk body h 0.1 K0 h nst 64 o4                            Float64 t=3 P=3 C_A=64 cpu=174 px gpu=168 px cc=58.8 x envT=15
 245 added: dk body h 0.1 K0 h nst 64 o4                            Float32 t=3 P=3 C_A=64 cpu=309 x gpu=174 y cc=298 x envT=9 x en
-246 added: sextupole x_pitch 0.0001                                Float64 t=3 P=3 C_A=64 cpu=22.9 px gpu=22.3 px cc=14 px envT=8 
+246 added: sextupole x_pitch 0.0001                                Float64 t=3 P=3 C_A=64 cpu=22.9 px gpu=22.3 px cc=14 px envT=8
 246 added: sextupole x_pitch 0.0001                                Float32 t=3 P=3 C_A=64 cpu=11.2 z gpu=11.2 z cc=4 x envT=6 x en
 247 added: sextupole x_pitch 0.0002                                Float64 t=3 P=3 C_A=64 cpu=58.6 px gpu=49 px cc=27.9 px envT=16
-247 added: sextupole x_pitch 0.0002                                Float32 t=3 P=3 C_A=64 cpu=41.6 px gpu=42.6 px cc=28 px envT=8 
-248 added: sextupole x_offset 0.001 (the R1-8 sextupole)           Float64 t=3 P=3 C_A=64 cpu=74.5 x gpu=74.5 x cc=2 px envT=32 x 
-248 added: sextupole x_offset 0.001 (the R1-8 sextupole)           Float32 t=3 P=3 C_A=64 cpu=78.2 x gpu=78.2 x cc=1 px envT=32 x 
+247 added: sextupole x_pitch 0.0002                                Float32 t=3 P=3 C_A=64 cpu=41.6 px gpu=42.6 px cc=28 px envT=8
+248 added: sextupole x_offset 0.001 (the R1-8 sextupole)           Float64 t=3 P=3 C_A=64 cpu=74.5 x gpu=74.5 x cc=2 px envT=32 x
+248 added: sextupole x_offset 0.001 (the R1-8 sextupole)           Float32 t=3 P=3 C_A=64 cpu=78.2 x gpu=78.2 x cc=1 px envT=32 x
 249 added: octupole x and y offsets 0.001 (the R1-8 octupole)      Float64 t=3 P=3 C_A=64 cpu=68 x gpu=68 x cc=0.25 py envT=32 x e
-249 added: octupole x and y offsets 0.001 (the R1-8 octupole)      Float32 t=3 P=3 C_A=64 cpu=47.6 x gpu=47.6 x cc=1 py envT=48 x 
+249 added: octupole x and y offsets 0.001 (the R1-8 octupole)      Float32 t=3 P=3 C_A=64 cpu=47.6 x gpu=47.6 x cc=1 py envT=48 x
 250 added: sextupole x_offset 0.003 (the R1-8 sextupole)           Float64 t=3 P=3 C_A=64 cpu=130 x gpu=130 x cc=64 x envT=64 x en
 250 added: sextupole x_offset 0.003 (the R1-8 sextupole)           Float32 t=3 P=3 C_A=64 cpu=137 x gpu=137 x cc=32 x envT=64 x en
 251 added: octupole x and y offsets 0.003 (the R1-8 octupole)      Float64 t=3 P=3 C_A=64 cpu=154 x gpu=154 x cc=1 px envT=64 x en
 251 added: octupole x and y offsets 0.003 (the R1-8 octupole)      Float32 t=3 P=3 C_A=64 cpu=198 y gpu=198 y cc=1 px envT=64 y en
 252 added: case L, BBSCL ring at 32 cells (321 elements)           Float64 t=3 P=963 C_A=497 cpu=83.4 px gpu=73.8 px cc=66.5 px en
 252 added: case L, BBSCL ring at 32 cells (321 elements)           Float32 t=3 P=963 C_A=497 cpu=96.4 px gpu=109 py cc=91 px envT=
-253 backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)       Float64 t=3 P=3 C_A=64 cpu=3.37 px gpu=3.37 px cc=2 y envT=3 y 
+253 backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)       Float64 t=3 P=3 C_A=64 cpu=3.37 px gpu=3.37 px cc=2 y envT=3 y
 253 backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)       Float32 t=3 P=3 C_A=64 cpu=1.68 y gpu=1.73 y cc=3 y envT=4 y en
-254 backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)       Float64 t=3 P=3 C_A=64 cpu=3.87 px gpu=3.87 px cc=2 y envT=3 y 
+254 backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)       Float64 t=3 P=3 C_A=64 cpu=3.87 px gpu=3.87 px cc=2 y envT=3 y
 254 backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)       Float32 t=3 P=3 C_A=64 cpu=1.68 y gpu=1.73 y cc=3 y envT=4 y en
-255 backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)       Float64 t=3 P=3 C_A=64 cpu=1.68 px gpu=1.68 px cc=2 y envT=3 y 
+255 backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)       Float64 t=3 P=3 C_A=64 cpu=1.68 px gpu=1.68 px cc=2 y envT=3 y
 255 backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)       Float32 t=3 P=3 C_A=64 cpu=1.68 y gpu=1.73 y cc=3 y envT=4 y en
-256 backlog: drift-kick body with faces and fint                   Float64 t=3 P=3 C_A=64 cpu=10.4 px gpu=9.91 x cc=6 x envT=5 px 
-256 backlog: drift-kick body with faces and fint                   Float32 t=3 P=3 C_A=64 cpu=10.4 px gpu=10.2 y cc=10 x envT=6 y 
+256 backlog: drift-kick body with faces and fint                   Float64 t=3 P=3 C_A=64 cpu=10.4 px gpu=9.91 x cc=6 x envT=5 px
+256 backlog: drift-kick body with faces and fint                   Float32 t=3 P=3 C_A=64 cpu=10.4 px gpu=10.2 y cc=10 x envT=6 y
 257 backlog: lorentz boost 0.06                                    Float64 t=3 P=3 C_A=64 cpu=3.09 x gpu=2.94 x cc=2 x envT=3 x en
 257 backlog: lorentz boost 0.06                                    Float32 t=3 P=3 C_A=64 cpu=2.63 x gpu=2.6 px cc=2 x envT=4 x en
 258 backlog: inverse lorentz boost 0.06                            Float64 t=3 P=3 C_A=64 cpu=3.28 x gpu=2.9 x cc=2 x envT=3 x env
 258 backlog: inverse lorentz boost 0.06                            Float32 t=3 P=3 C_A=64 cpu=3.02 x gpu=3.02 x cc=2 x envT=3 x en
 259 backlog: lorentz boost 0.1                                     Float64 t=3 P=3 C_A=64 cpu=4.32 x gpu=3.46 x cc=2 x envT=3 x en
-259 backlog: lorentz boost 0.1                                     Float32 t=3 P=3 C_A=64 cpu=2.67 px gpu=2.67 px cc=2 x envT=3 x 
-260 backlog: inverse lorentz boost 0.1                             Float64 t=3 P=3 C_A=64 cpu=3.12 px gpu=3.12 px cc=1 x envT=2 x 
+259 backlog: lorentz boost 0.1                                     Float32 t=3 P=3 C_A=64 cpu=2.67 px gpu=2.67 px cc=2 x envT=3 x
+260 backlog: inverse lorentz boost 0.1                             Float64 t=3 P=3 C_A=64 cpu=3.12 px gpu=3.12 px cc=1 x envT=2 x
 260 backlog: inverse lorentz boost 0.1                             Float32 t=3 P=3 C_A=64 cpu=2.77 x gpu=2.83 x cc=1 x envT=2 x en
 261 backlog: lorentz boost 0.3                                     Float64 t=3 P=3 C_A=64 cpu=3.02 z gpu=3.02 z cc=1 x envT=4 px e
 261 backlog: lorentz boost 0.3                                     Float32 t=3 P=3 C_A=64 cpu=3.33 px gpu=3.33 px cc=1 x envT=4 px
-262 backlog: inverse lorentz boost 0.3                             Float64 t=3 P=3 C_A=64 cpu=2.88 px gpu=2.88 px cc=1 x envT=2 x 
-262 backlog: inverse lorentz boost 0.3                             Float32 t=3 P=3 C_A=64 cpu=2.45 px gpu=2.45 px cc=1 x envT=2 x 
+262 backlog: inverse lorentz boost 0.3                             Float64 t=3 P=3 C_A=64 cpu=2.88 px gpu=2.88 px cc=1 x envT=2 x
+262 backlog: inverse lorentz boost 0.3                             Float32 t=3 P=3 C_A=64 cpu=2.45 px gpu=2.45 px cc=1 x envT=2 x
 263 backlog: quad pole faces 0.7, every fringe, soft edge          Float64 t=3 P=3 C_A=64 cpu=11 x gpu=8.86 x cc=5.5 x envT=5.5 px
 263 backlog: quad pole faces 0.7, every fringe, soft edge          Float32 t=3 P=3 C_A=64 cpu=9.69 x gpu=9.06 x cc=11.5 x envT=4.5
 264 backlog: sbend k1 pole faces 0.7, every fringe, soft edge      Float64 t=3 P=3 C_A=64 cpu=8.46 x gpu=8.1 y cc=7 x envT=7 x env
@@ -541,7 +541,7 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 267 backlog: exact fringe, faces 0.05, FINT*HGAP 0.05              Float32 t=3 P=3 C_A=64 cpu=5.03 x gpu=5.7 x cc=2 x envT=4 y env
 268 backlog: exact fringe, faces 0.05, FINT*HGAP 0.2               Float64 t=3 P=3 C_A=64 cpu=4.52 x gpu=4.52 x cc=2 x envT=3 x en
 268 backlog: exact fringe, faces 0.05, FINT*HGAP 0.2               Float32 t=3 P=3 C_A=64 cpu=4.76 x gpu=5.76 x cc=2 x envT=3 x en
-269 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)      Float64 t=3 P=3 C_A=64 cpu=17.3 px gpu=17.3 px cc=8 x envT=3 x 
+269 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)      Float64 t=3 P=3 C_A=64 cpu=17.3 px gpu=17.3 px cc=8 x envT=3 x
 269 backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)      Float32 t=3 P=3 C_A=64 cpu=101 z gpu=101 z cc=9 x envT=3 x envX
 270 backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)        Float64 t=3 P=3 C_A=64 cpu=7.97 x gpu=7.72 y cc=7 py envT=10 py
 270 backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)        Float32 t=3 P=3 C_A=64 cpu=6.91 py gpu=6.95 py cc=5.5 py envT=1
@@ -550,7 +550,7 @@ the instance set `_rounding_instances` built in both precisions in 203.3 s
 272 backlog: solenoid | patch | drift (the split residual)         Float64 t=3 P=9 C_A=64 cpu=4.75 px gpu=4.82 px cc=6 px envT=4 p
 272 backlog: solenoid | patch | drift (the split residual)         Float32 t=3 P=9 C_A=64 cpu=6.12 py gpu=4.91 py cc=6 px envT=5 p
 273 backlog: misaligned quad | ref-tilted faced bend | patch (the  Float64 t=3 P=9 C_A=64 cpu=9.51 y gpu=9.51 y cc=5 x envT=6 y en
-273 backlog: misaligned quad | ref-tilted faced bend | patch (the  Float32 t=3 P=9 C_A=64 cpu=10.3 px gpu=9.34 px cc=6 x envT=7 y 
+273 backlog: misaligned quad | ref-tilted faced bend | patch (the  Float32 t=3 P=9 C_A=64 cpu=10.3 px gpu=9.34 px cc=6 x envT=7 y
 274 backlog: case L, BBSCL ring at 8 cells (81 elements)           Float64 t=3 P=243 C_A=249 cpu=43.3 px gpu=44.1 px cc=41.8 px en
 274 backlog: case L, BBSCL ring at 8 cells (81 elements)           Float32 t=3 P=243 C_A=249 cpu=41.8 px gpu=42.9 px cc=36.5 px en
 # ---- the ERROR and READER RED lines, whole; then the process's own error lines (stderr, unbuffered, so earlier in the file)
@@ -643,13 +643,13 @@ SUMMARY
     F  strong beam elliptic chromatic [Float32]: F: T1 CUDA px Float32/Float64 = 12.6/607 ulps = 0.0208; F: T1 CUDA py Float32/Float64 = 6.18/206 ulps = 0.03
     F  strong beam elliptic [Float64]: F: T1 CUDA px Float32/Float64 = 12.7/605 ulps = 0.021; F: T1 CUDA py Float32/Float64 = 6.06/202 ulps = 0.03; F: only CUDA far from exact in px: CPU 8.89, CUDA 605 against 121 (a backend-specific term or a second algorithm) (declared: "a strong beam not round wh
     F  strong beam elliptic [Float32]: F: T1 CUDA px Float32/Float64 = 12.7/605 ulps = 0.021; F: T1 CUDA py Float32/Float64 = 6.06/202 ulps = 0.03
-    F  strong beam elliptic exact [Float64]: F: T1 CUDA px Float32/Float64 = 12.6/605 ulps = 0.0208; F: T1 CUDA py Float32/Float64 = 6.18/208 ulps = 0.0296; F: only CUDA far from exact in px: CPU 9.8, CUDA 605 against 121 (a backend-specific term or a second algorithm) (declared: "a strong beam not 
+    F  strong beam elliptic exact [Float64]: F: T1 CUDA px Float32/Float64 = 12.6/605 ulps = 0.0208; F: T1 CUDA py Float32/Float64 = 6.18/208 ulps = 0.0296; F: only CUDA far from exact in px: CPU 9.8, CUDA 605 against 121 (a backend-specific term or a second algorithm) (declared: "a strong beam not
     F  strong beam elliptic exact [Float32]: F: T1 CUDA px Float32/Float64 = 12.6/605 ulps = 0.0208; F: T1 CUDA py Float32/Float64 = 6.18/208 ulps = 0.0296
     F  strong beam round at IP, alpha (F-118) [Float64]: F: T1 CPU px Float32/Float64 = 5.22/1029 ulps = 5.1e-03; F: T1 CPU py Float32/Float64 = 3.51/350 ulps = 0.01; F: T1 CUDA px Float32/Float64 = 5.21/457 ulps = 0.0114; F: T1 CUDA py Float32/Float64 = 3.51/774 ulps = 4.5e-03; B: px 1029 ulps of s
     F  strong beam round at IP, alpha (F-118) [Float32]: F: T1 CPU px Float32/Float64 = 5.22/1029 ulps = 5.1e-03; F: T1 CPU py Float32/Float64 = 3.51/350 ulps = 0.01; F: T1 CUDA px Float32/Float64 = 5.21/457 ulps = 0.0114; F: T1 CUDA py Float32/Float64 = 3.51/774 ulps = 4.5e-03
     F  strong beam round at IP, x-py (F-118) [Float64]: F: T1 CPU px Float32/Float64 = 5.59/383 ulps = 0.0146; F: T1 CPU py Float32/Float64 = 4.37/767 ulps = 5.7e-03; F: T1 CUDA px Float32/Float64 = 5.88/572 ulps = 0.0103; F: T1 CUDA py Float32/Float64 = 4.53/279 ulps = 0.0163; B: py 767 ulps of sca
     F  strong beam round at IP, x-py (F-118) [Float32]: F: T1 CPU px Float32/Float64 = 5.59/383 ulps = 0.0146; F: T1 CPU py Float32/Float64 = 4.37/767 ulps = 5.7e-03; F: T1 CUDA px Float32/Float64 = 5.88/572 ulps = 0.0103; F: T1 CUDA py Float32/Float64 = 4.53/279 ulps = 0.0163
-    F  strong beam near round, eta 0.002 [Float64]: F: T1 CPU px Float32/Float64 = 4.42/343 ulps = 0.0129; F: T1 CPU py Float32/Float64 = 3.85/228 ulps = 0.0169; F: T1 CUDA px Float32/Float64 = 5.37/796 ulps = 6.7e-03; F: T1 CUDA py Float32/Float64 = 3.85/481 ulps = 8.0e-03; B: px 796 ulps of scale 
+    F  strong beam near round, eta 0.002 [Float64]: F: T1 CPU px Float32/Float64 = 4.42/343 ulps = 0.0129; F: T1 CPU py Float32/Float64 = 3.85/228 ulps = 0.0169; F: T1 CUDA px Float32/Float64 = 5.37/796 ulps = 6.7e-03; F: T1 CUDA py Float32/Float64 = 3.85/481 ulps = 8.0e-03; B: px 796 ulps of scale
     F  strong beam near round, eta 0.002 [Float32]: F: T1 CPU px Float32/Float64 = 4.42/343 ulps = 0.0129; F: T1 CPU py Float32/Float64 = 3.85/228 ulps = 0.0169; F: T1 CUDA px Float32/Float64 = 5.37/796 ulps = 6.7e-03; F: T1 CUDA py Float32/Float64 = 3.85/481 ulps = 8.0e-03
     F  strong beam near round at the 0.01 eta edge [Float64]: F: T1 CPU px Float32/Float64 = 5.29/139 ulps = 0.038; F: T1 CPU py Float32/Float64 = 4.02/141 ulps = 0.0285; F: T1 CUDA px Float32/Float64 = 5.2/721 ulps = 7.2e-03; F: T1 CUDA py Float32/Float64 = 4.09/477 ulps = 8.6e-03; B: px 721 ulps o
     F  strong beam near round at the 0.01 eta edge [Float32]: F: T1 CPU px Float32/Float64 = 5.29/139 ulps = 0.038; F: T1 CPU py Float32/Float64 = 4.02/141 ulps = 0.0285; F: T1 CUDA px Float32/Float64 = 5.2/721 ulps = 7.2e-03; F: T1 CUDA py Float32/Float64 = 4.09/477 ulps = 8.6e-03
@@ -659,13 +659,13 @@ SUMMARY
     F  strong beam near round, eta 0.001 [Float32]: F: T1 CPU px Float32/Float64 = 5.55/597 ulps = 9.3e-03; F: T1 CPU py Float32/Float64 = 4.63/271 ulps = 0.0171; F: T1 CUDA px Float32/Float64 = 5.12/789 ulps = 6.5e-03; F: T1 CUDA py Float32/Float64 = 3.71/423 ulps = 8.8e-03
     F  strong beam near round, eta 5e-4 [Float64]: F: T1 CPU px Float32/Float64 = 5/791 ulps = 6.3e-03; F: T1 CPU py Float32/Float64 = 3.92/378 ulps = 0.0104; F: T1 CUDA px Float32/Float64 = 4/471 ulps = 8.5e-03; F: T1 CUDA py Float32/Float64 = 3.92/754 ulps = 5.2e-03; B: px 791 ulps of scale from e
     F  strong beam near round, eta 5e-4 [Float32]: F: T1 CPU px Float32/Float64 = 5/791 ulps = 6.3e-03; F: T1 CPU py Float32/Float64 = 3.92/378 ulps = 0.0104; F: T1 CUDA px Float32/Float64 = 4/471 ulps = 8.5e-03; F: T1 CUDA py Float32/Float64 = 3.92/754 ulps = 5.2e-03
-    F  strong beam near round, eta 3e-4 (the series blend) [Float64]: F: T1 CPU px Float32/Float64 = 5.42/252 ulps = 0.0215; F: T1 CPU py Float32/Float64 = 3.66/86.3 ulps = 0.0423; F: T1 CUDA px Float32/Float64 = 4.58/170 ulps = 0.0269; B: px 252 ulps of scale from exact against C_A(3) max(envX, 1) 
+    F  strong beam near round, eta 3e-4 (the series blend) [Float64]: F: T1 CPU px Float32/Float64 = 5.42/252 ulps = 0.0215; F: T1 CPU py Float32/Float64 = 3.66/86.3 ulps = 0.0423; F: T1 CUDA px Float32/Float64 = 4.58/170 ulps = 0.0269; B: px 252 ulps of scale from exact against C_A(3) max(envX, 1)
     F  strong beam near round, eta 3e-4 (the series blend) [Float32]: F: T1 CPU px Float32/Float64 = 5.42/252 ulps = 0.0215; F: T1 CPU py Float32/Float64 = 3.66/86.3 ulps = 0.0423; F: T1 CUDA px Float32/Float64 = 4.58/170 ulps = 0.0269
     F  strong beam near round, eta 0.002, exact drift [Float64]: F: T1 CPU px Float32/Float64 = 4.81/401 ulps = 0.012; F: T1 CPU py Float32/Float64 = 4.14/215 ulps = 0.0192; F: T1 CUDA px Float32/Float64 = 4.81/796 ulps = 6.0e-03; F: T1 CUDA py Float32/Float64 = 3.84/449 ulps = 8.6e-03; B: px 796 ul
     F  strong beam near round, eta 0.002, exact drift [Float32]: F: T1 CPU px Float32/Float64 = 4.81/401 ulps = 0.012; F: T1 CPU py Float32/Float64 = 4.14/215 ulps = 0.0192; F: T1 CUDA px Float32/Float64 = 4.81/796 ulps = 6.0e-03; F: T1 CUDA py Float32/Float64 = 3.84/449 ulps = 8.6e-03
     F  strong beam near round, eta 0.002, chromatic drift [Float64]: F: T1 CPU px Float32/Float64 = 4.81/410 ulps = 0.0117; F: T1 CPU py Float32/Float64 = 4.14/248 ulps = 0.0167; F: T1 CUDA px Float32/Float64 = 4.81/823 ulps = 5.8e-03; F: T1 CUDA py Float32/Float64 = 3.84/483 ulps = 8.0e-03; B: px 8
     F  strong beam near round, eta 0.002, chromatic drift [Float32]: F: T1 CPU px Float32/Float64 = 4.81/410 ulps = 0.0117; F: T1 CPU py Float32/Float64 = 4.14/248 ulps = 0.0167; F: T1 CUDA px Float32/Float64 = 4.81/823 ulps = 5.8e-03; F: T1 CUDA py Float32/Float64 = 3.84/483 ulps = 8.0e-03
-    F  strong beam round at IP, 3 slices (F-118) [Float64]: F: T1 CPU px Float32/Float64 = 3.85/218 ulps = 0.0177; F: T1 CPU py Float32/Float64 = 3.24/168 ulps = 0.0193; F: T1 CUDA px Float32/Float64 = 3.41/265 ulps = 0.0129; F: T1 CUDA py Float32/Float64 = 4.24/312 ulps = 0.0136; B: py 312 ulps of 
+    F  strong beam round at IP, 3 slices (F-118) [Float64]: F: T1 CPU px Float32/Float64 = 3.85/218 ulps = 0.0177; F: T1 CPU py Float32/Float64 = 3.24/168 ulps = 0.0193; F: T1 CUDA px Float32/Float64 = 3.41/265 ulps = 0.0129; F: T1 CUDA py Float32/Float64 = 4.24/312 ulps = 0.0136; B: py 312 ulps of
     F  strong beam round at IP, 3 slices (F-118) [Float32]: F: T1 CPU px Float32/Float64 = 3.85/218 ulps = 0.0177; F: T1 CPU py Float32/Float64 = 3.24/168 ulps = 0.0193; F: T1 CUDA px Float32/Float64 = 3.41/265 ulps = 0.0129; F: T1 CUDA py Float32/Float64 = 4.24/312 ulps = 0.0136
     A +growth  patch beyond the angle edge [Float64]: growth: x from exact x28042 over turns 1->100 against envT x27 and linear accumulation x100
     B  marker x_pitch [Float64]: B: px 428 ulps of scale from exact against C_A(3) max(envX, 1) = 64 (envX 1) (declared: "a pitched frame (a misalignment's pitch up to 10 mrad)")
@@ -678,8 +678,8 @@ SUMMARY
     B  marker y_pitch at the 10 mrad edge [Float32]: B: py 6314 ulps of scale from exact against C_A(3) max(envX, 1) = 64 (envX 1) (declared: "a pitched frame (a misalignment's pitch up to 10 mrad)")
     B  marker y_pitch beyond the 10 mrad edge [Float64]: B: py 6820 ulps of scale from exact against C_A(3) max(envX, 1) = 64 (envX 1) (declared: "a pitched frame (a misalignment's pitch up to 10 mrad)")
     B  marker y_pitch beyond the 10 mrad edge [Float32]: B: py 6314 ulps of scale from exact against C_A(3) max(envX, 1) = 64 (envX 1) (declared: "a pitched frame (a misalignment's pitch up to 10 mrad)")
-    F  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float64]: F: T1 CUDA x Float32/Float64 = 5.44/155 ulps = 0.0352; F: T1 CUDA px Float32/Float64 = 4.76/130 ulps = 0.0367; F: T1 CUDA y Float32/Float64 = 13.1/423 ulps = 0.0309; F: T1 CUDA py Float32/Float64 = 17.2/627 ulps 
-    F  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float32]: F: T1 CUDA x Float32/Float64 = 5.44/155 ulps = 0.0352; F: T1 CUDA px Float32/Float64 = 4.76/130 ulps = 0.0367; F: T1 CUDA y Float32/Float64 = 13.1/423 ulps = 0.0309; F: T1 CUDA py Float32/Float64 = 17.2/627 ulps 
+    F  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float64]: F: T1 CUDA x Float32/Float64 = 5.44/155 ulps = 0.0352; F: T1 CUDA px Float32/Float64 = 4.76/130 ulps = 0.0367; F: T1 CUDA y Float32/Float64 = 13.1/423 ulps = 0.0309; F: T1 CUDA py Float32/Float64 = 17.2/627 ulps
+    F  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) [Float32]: F: T1 CUDA x Float32/Float64 = 5.44/155 ulps = 0.0352; F: T1 CUDA px Float32/Float64 = 4.76/130 ulps = 0.0367; F: T1 CUDA y Float32/Float64 = 13.1/423 ulps = 0.0309; F: T1 CUDA py Float32/Float64 = 17.2/627 ulps
     F  two strong beams in one misaligned line (cuda.jl attribution) [Float64]: F: T1 CUDA px Float32/Float64 = 7.09/160 ulps = 0.0443; F: T1 CUDA y Float32/Float64 = 20.2/1100 ulps = 0.0184; F: T1 CUDA py Float32/Float64 = 27/1345 ulps = 0.0201; F: only CUDA far from exact in y: CPU 24.8, CUDA 1100
     F  two strong beams in one misaligned line (cuda.jl attribution) [Float32]: F: T1 CUDA px Float32/Float64 = 7.09/160 ulps = 0.0443; F: T1 CUDA y Float32/Float64 = 20.2/1100 ulps = 0.0184; F: T1 CUDA py Float32/Float64 = 27/1345 ulps = 0.0201
     B  sextupole at x_offset 1 cm (R1-8) [Float64]: B: x 291 ulps of scale from exact against C_A(3) max(envX, 1) = 64 (envX 0.603) (declared: "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)")
@@ -709,10 +709,10 @@ SUMMARY
     F  added: strong beam near round, eta 0.02 [Float64]: F: T1 CPU py Float32/Float64 = 4.71/120 ulps = 0.0391; F: T1 CUDA px Float32/Float64 = 5.18/786 ulps = 6.6e-03; F: T1 CUDA py Float32/Float64 = 4.71/416 ulps = 0.0113; B: px 786 ulps of scale from exact against C_A(3) max(envX, 1) = 85.7 (env
     F  added: strong beam near round, eta 0.02 [Float32]: F: T1 CPU py Float32/Float64 = 4.71/120 ulps = 0.0391; F: T1 CUDA px Float32/Float64 = 5.18/786 ulps = 6.6e-03; F: T1 CUDA py Float32/Float64 = 4.71/416 ulps = 0.0113
     B  added: strong beam near round, eta 0.05 [Float64]: B: px 631 ulps of scale from exact against C_A(3) max(envX, 1) = 83.2 (envX 1.3) (declared: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates:
-    F  added: strong beam near round, eta 0.1 [Float64]: F: only CUDA far from exact in px: CPU 28.8, CUDA 541 against 79.1 (a backend-specific term or a second algorithm) (declared: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not 
+    F  added: strong beam near round, eta 0.1 [Float64]: F: only CUDA far from exact in px: CPU 28.8, CUDA 541 against 79.1 (a backend-specific term or a second algorithm) (declared: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not
     F  added: strong beam near round, eta 0.2 [Float64]: F: T1 CUDA px Float32/Float64 = 20.4/443 ulps = 0.046; F: only CUDA far from exact in px: CPU 15.5, CUDA 443 against 70.9 (a backend-specific term or a second algorithm) (declared: "a strong beam nearly round where the kernel evaluates (its ro
     F  added: strong beam near round, eta 0.2 [Float32]: F: T1 CUDA px Float32/Float64 = 20.4/443 ulps = 0.046
-    F  added: strong beam elliptic 60 x 20 um (eta 0.8) [Float64]: F: T1 CUDA px Float32/Float64 = 13.5/803 ulps = 0.0168; F: T1 CUDA py Float32/Float64 = 11/481 ulps = 0.023; F: only CUDA far from exact in py: CPU 13.3, CUDA 481 against 64 (a backend-specific term or a second algorithm) (declared: 
+    F  added: strong beam elliptic 60 x 20 um (eta 0.8) [Float64]: F: T1 CUDA px Float32/Float64 = 13.5/803 ulps = 0.0168; F: T1 CUDA py Float32/Float64 = 11/481 ulps = 0.023; F: only CUDA far from exact in py: CPU 13.3, CUDA 481 against 64 (a backend-specific term or a second algorithm) (declared:
     F  added: strong beam elliptic 60 x 20 um (eta 0.8) [Float32]: F: T1 CUDA px Float32/Float64 = 13.5/803 ulps = 0.0168; F: T1 CUDA py Float32/Float64 = 11/481 ulps = 0.023
     F  added: strong beam flat 200 x 3 um [Float64]: F: T1 CUDA px Float32/Float64 = 11.2/647 ulps = 0.0173; F: only CUDA far from exact in px: CPU 10, CUDA 647 against 103 (a backend-specific term or a second algorithm)┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2
 │   kind = :sbend
@@ -781,7 +781,7 @@ in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/ag
     F  added: strong beam flat 200 x 3 um [Float32]: F: T1 CUDA px Float32/Float64 = 11.2/647 ulps = 0.0173
     F  added: fingerprint sbend_misaligned [Float64]: F: T1 CPU px Float32/Float64 = 8.98/759 ulps = 0.0118; F: T1 CPU z Float32/Float64 = 289/6.06 ulps = 47.8; F: T1 CUDA px Float32/Float64 = 8.88/758 ulps = 0.0117; F: T1 CUDA z Float32/Float64 = 289/6.06 ulps = 47.8; B: px 759 ulps of scale from e
     F  added: fingerprint sbend_misaligned [Float32]: F: T1 CPU px Float32/Float64 = 8.98/759 ulps = 0.0118; F: T1 CPU z Float32/Float64 = 289/6.06 ulps = 47.8; F: T1 CUDA px Float32/Float64 = 8.88/758 ulps = 0.0117; F: T1 CUDA z Float32/Float64 = 289/6.06 ulps = 47.8; B: x 478 ulps of scale from ex
-    F  added: sbend angle 0.1 nst 2, x_offset 1e-4 only [Float64]: F: T1 CPU px Float32/Float64 = 1521/5.77 ulps = 264; F: T1 CUDA px Float32/Float64 = 1521/5.53 ulps = 275; B: x 159 ulps of scale from exact against C_A(3) max(envX, 1) = 84.3 (envX 1.32) (declared: "a misaligned curved element (any 
+    F  added: sbend angle 0.1 nst 2, x_offset 1e-4 only [Float64]: F: T1 CPU px Float32/Float64 = 1521/5.77 ulps = 264; F: T1 CUDA px Float32/Float64 = 1521/5.53 ulps = 275; B: x 159 ulps of scale from exact against C_A(3) max(envX, 1) = 84.3 (envX 1.32) (declared: "a misaligned curved element (any
     F  added: sbend angle 0.1 nst 2, x_offset 1e-4 only [Float32]: F: T1 CPU px Float32/Float64 = 1521/5.77 ulps = 264; F: T1 CUDA px Float32/Float64 = 1521/5.53 ulps = 275; B: px 1521 ulps of scale from exact against C_A(3) max(envX, 1) = 84.2 (envX 1.32) (declared: "a pitched frame (a misalignment
     F  added: sbend angle 0.1 nst 2, tilt 0.01 only [Float64]: F: T1 CPU px Float32/Float64 = 10.8/751 ulps = 0.0143; F: T1 CUDA px Float32/Float64 = 10.2/750 ulps = 0.0137; B: x 1081 ulps of scale from exact against C_A(3) max(envX, 1) = 84.3 (envX 1.32) (declared: "a pitched frame (a misalignment'
     F  added: sbend angle 0.1 nst 2, tilt 0.01 only [Float32]: F: T1 CPU px Float32/Float64 = 10.8/751 ulps = 0.0143; F: T1 CUDA px Float32/Float64 = 10.2/750 ulps = 0.0137; B: x 568 ulps of scale from exact against C_A(3) max(envX, 1) = 84.3 (envX 1.32) (declared: "a pitched frame (a misalignment's

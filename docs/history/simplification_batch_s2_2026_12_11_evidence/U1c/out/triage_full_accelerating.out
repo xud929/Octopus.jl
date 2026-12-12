@@ -21,8 +21,8 @@ SUMMARY
   generic-bound data (the A rows with a 256-bit reference or none, every turn count measured; a point whose envT exceeds X_C is sensitive at that turn count (C there) and left out, counted; per precision and turn count: largest envT, largest CPU-CUDA, largest CPU-CUDA / max(envT, 1) and its instance):
     Float64  turns 1    points 10   (left out 0) envT 31.2       CPU-CUDA 17         ratio 1      (class point: thin_accelerating_cavity)
     Float32  turns 1    points 10   (left out 0) envT 16         CPU-CUDA 31         ratio 1.94   (class point: thin_accelerating_cavity)
-    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 10 of 10 points; beyond: 
-    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 10 of 10 points; beyond: 
+    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 10 of 10 points; beyond:
+    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 10 of 10 points; beyond:
   d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): 2^0: 3, 2^1: 1, 2^2: 2, 2^4: 4
   the A rows closest to C_A(P) (d / (C_A(P) max(envX, 1)), the eight largest):
     0.173  class point: thin_accelerating_cavity [Float64]

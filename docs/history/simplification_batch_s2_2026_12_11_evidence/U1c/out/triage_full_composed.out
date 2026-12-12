@@ -1,5 +1,5 @@
 # cmd: env OCTOPUS_TRIAGE_MODE=full OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_TRIAGE_ONLY=composed line OCTOPUS_TRIAGE_OUT=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_composed_out numactl --cpunodebind=1 --membind=1 jl-U1c --project=. --threads=8 validation/rounding_triage.jl (HEAD d326bf7 plus the working tree's validation/rounding_triage.jl); start Sat Dec 12 03:23:49 AM EST 2026
-# GPU before: 
+# GPU before:
 ROUNDING TRIAGE mode=full N=2000 N_LONG=400 members=8 bits=256 threads=8 gpu=NVIDIA RTX 4500 Ada Generation source=included rng=(seed = 0x00000000075bcd15, method = :philox)
 constants (Octopus's): G=32.0 C_A(P)=max(64, 16 sqrt(P)) X_C=1024.0 members=8; the triage's: REL_D=0.1 T1_WINDOW=16.0 T1_FLOOR=8.0 GROWTH=4.0; metric element_boundary; classifier self-test passed (A, B, C, D, E, F, a one-sided F, C_A(P))
 the instance set `_rounding_instances` built in both precisions in 167.7 s
@@ -17,8 +17,8 @@ SUMMARY
   Float32: A 1; the reader: green 1, red 0, not read 0
   generic-bound data (the A rows with a 256-bit reference or none, every turn count measured; a point whose envT exceeds X_C is sensitive at that turn count (C there) and left out, counted; per precision and turn count: largest envT, largest CPU-CUDA, largest CPU-CUDA / max(envT, 1) and its instance):
     Float32  turns 2    points 1    (left out 0) envT 16         CPU-CUDA 18.5       ratio 1.5    (the backend-consistency script's composed line)
-    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 0 of 0 points; beyond: 
-    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 1 of 1 points; beyond: 
+    Float64: CPU-CUDA within G = 32 x max(envT, 1) at 0 of 0 points; beyond:
+    Float32: CPU-CUDA within G = 32 x max(envT, 1) at 1 of 1 points; beyond:
   d / max(envX, 1) over the rows with a 256-bit reference (both precisions; bin <= 2^k: rows): 2^5: 1, 2^8: 1
   the A rows closest to C_A(P) (d / (C_A(P) max(envX, 1)), the eight largest):
     0.147  the backend-consistency script's composed line [Float32]
@@ -29,5 +29,5 @@ SUMMARY
 wrote /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_composed_out/rounding_triage_table.md and /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s2_2026_12_11/U1c/triage_full_composed_out/rounding_triage.tsv
 runtime: 399.8 s after the package load
 ROUNDING TRIAGE COMPLETE: 2 instance-precision rows classified (A 1, B 1), every 256-bit reference verified; the reader: green 2, red 0
-# GPU after: 
+# GPU after:
 # exit 0 end Sat Dec 12 03:31:38 AM EST 2026

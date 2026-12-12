@@ -346,5 +346,5 @@ The run left every package image this process mapped in place |    2      2  0.2
   not run: rounding_float32.jl
 An only= run is a development checkpoint, not a finish line: the full-suite
 gate at CI settings is still owed before any push (owner decision 2026-09-04).
-     Testing Octopus tests passed 
+     Testing Octopus tests passed
 # exit 0 end Sat Dec 12 01:47:50 AM EST 2026
