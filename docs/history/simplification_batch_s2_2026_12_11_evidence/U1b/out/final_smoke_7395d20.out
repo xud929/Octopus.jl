@@ -1,0 +1,28 @@
+# numactl --cpunodebind=0 --membind=0 jl-U1b --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0 --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/docs/history/simplification_batch_s2_2026_12_11_evidence/U1b/probes/u1b_smoke.jl   (the rebased tree 7395d20; 2026-12-12 04:36)
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/src/elements/radiation.jl:459
+validate_element_metadata() = (passed = true, errors = String[], default_pairs = 666, defaults_checked = 666, runtime_variant_pairs = 37, runtime_variants_checked = 37, defaults_on_required_base = [(:quadrupole, :k1), (:sextupole, :k2), (:octupole, :k3), (:multipole, :k1), (:multipole, :k2), (:sbend, :angle), (:thin_multipole, :k1l), (:thin_multipole, :k2l), (:thin_dipole, :k0l), (:thin_quadrupole, :k1l), (:thin_sextupole, :k2l)])
+Element kind: :quadrupole
+Description: Thick quadrupole: exact drift interleaved with multipole kicks.
+Spec type: QuadrupoleSpec
+Construction:
+  Friendly constructor: QuadrupoleSpec(; L, k1=0, k1s=0,
+Element kind: :quadrupole
+Description: Thick quadrupole: exact drift interleaved with multipole kicks.
+Spec type: ElementSpec{:quadrupole}
+Construction:
+  Friendly constructor: QuadrupoleSpec(; L, k1=
+instances Float64: 274 (2 on the CPU arm alone); turns 2: ["drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge", "drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge", "drift-kick body at order 2, just beyond the survival threshold at 3 turns", "the backend-consistency script's composed line", "added: strong long magnet dk o4 L2.5 k1 2.5 nst8", "added: strong long magnet dk o2 L2.5 k1 2.5 nst8", "added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8", "added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8"]
+instances Float32: 274 (2 on the CPU arm alone); turns 2: ["drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge", "drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge", "drift-kick body at order 2, just beyond the survival threshold at 3 turns", "the backend-consistency script's composed line", "added: strong long magnet dk o4 L2.5 k1 2.5 nst8", "added: strong long magnet dk o2 L2.5 k1 2.5 nst8", "added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8", "added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8"]
+CPU/CPU: passed Pair{Symbol}[:rounding_diagnostic => String[], :rounding_judged => false, :rounding_note => "NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm", :rounding_summary => "not compared", :rounding_turns => 2]
+CPU/CUDA (ElementSpec{:quadrupole}(Dict{Symbol, Any}(:kn => (0.0, 1.2), :L => 0.3)),): passed judged=true judged: within G (the line [Float64, 3 turns, 400 particles]) | x=2.0 px=1.0 y=2.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+CPU/CUDA (ElementSpec{:sbend}(Dict{Symbol, Any}(:L => 1.0, :h => 2.5, :b0 => 2.5)),): passed judged=true judged: within G and its declared class (the line [Float64, 3 turns, 400 particles]) | x=11000.0 (declared 32768) px=3890.0 (declared 32768) y=2.0 py=61.0 (declared 32768) z=97.2 (declared 32768) pz=0 [Float64, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+CPU/CUDA (ElementSpec{:drift}(Dict{Symbol, Any}(:L => 0.5)), ElementSpec{:sbend}(Dict{Symbol, Any}(:L => 1.0, :h => 2.5, :b0 => 2.5))): passed judged=false NOT JUDGED: the line [Float64, 3 turns, 400 particles]: CPU against CUDA: the line holds a member whose declared class bounds CPU against CUDA in Float64: LatticeMagnet in "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces" (docs/todo.md: "Moderate cancellations the rounding triage found") | x=5250.0 px=2230.0 y=1.0 py=94.0 z=112.0 pz=0
+O._cuda_split_point_beam_holds(O._cuda_split_point_beam(Float64)) = true
+O._LATTICE_SURVIVAL_THRESHOLD = 0.25
+smoke done in 312.8 s
+# exit 0  2026-12-12 04:41

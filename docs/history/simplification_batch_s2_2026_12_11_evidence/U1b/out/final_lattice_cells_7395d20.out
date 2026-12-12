@@ -1,0 +1,28 @@
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; env OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_LATTICE_N=contract OCTOPUS_LATTICE_TURNS=2 OCTOPUS_LATTICE_LONG=200 numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 validation/lattice_cells.jl
+# tree 7395d20566ae71346ffdf08b760002f58613c8ac, start 2026-12-12T04:34:24-05:00
+# GPU compute processes before: 2594558, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2594683, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2602071, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2607029, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+stable working points: FODO kq=1.60 | DBA kf=1.50 kd=-1.10 | TBA kf=0.90 kd=-1.00
+
+Lattice cells built from LatticeMagnet elements
+nst = 4, integrator_order = 4, particles = 1024, backend turns = 2
+
+cell          elems   symplectic   |tr_x|   |tr_y|    inv drift
+FODO              4     1.33e-15   1.5510   1.5510     3.56e-09
+FODO+sext         5     1.22e-15   1.4861   1.4867     8.29e-04
+DBA               9     4.44e-16   0.0066   0.1219     9.31e-05
+DBA+sext         10     4.44e-16   0.1306   0.1006     7.18e-04
+TBA              13     8.88e-16   0.1422   0.0802     7.34e-05
+TBA+sext         14     4.44e-16   0.2454   0.0686     1.40e-03
+
+CPU/CUDA consistency (ElementTrackingBackendConsistencyContract)
+  FODO       cpu/cpu passed    cpu/cuda passed    max|Δ| = 1.897e-19  turns = 2  (G JUDGED: x=7.0 px=5.5 y=6.0 py=7.0 z=0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)])
+  FODO+sext  cpu/cpu passed    cpu/cuda passed    max|Δ| = 1.626e-19  turns = 2  (G JUDGED: x=6.0 px=4.5 y=12.0 py=6.0 z=0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)])
+  DBA        cpu/cpu passed    cpu/cuda passed    max|Δ| = 1.735e-18  turns = 2  (G JUDGED: x=8.0 px=151.0 (envT 212.0, bound 6780.0) y=24.0 py=8.0 z=1.0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)])
+  DBA+sext   cpu/cpu passed    cpu/cuda passed    max|Δ| = 3.469e-18  turns = 2  (G JUDGED: x=13.0 px=105.0 (envT 104.0, bound 3330.0) y=27.5 py=6.5 z=2.0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)])
+  TBA        cpu/cpu passed    cpu/cuda passed    max|Δ| = 3.469e-18  turns = 2  (G JUDGED: x=12.0 px=63.0 (envT 78.0, bound 2500.0) y=48.6 (envT 48.6, bound 1560.0) py=7.5 z=2.0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)])
+  TBA+sext   cpu/cpu passed    cpu/cuda passed    max|Δ| = 1.735e-18  turns = 2  (G JUDGED: x=11.0 px=43.0 (envT 45.0, bound 1440.0) y=46.5 (envT 44.8, bound 1430.0) py=7.5 z=1.0 pz=0 [Float64, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)])
+
+TSV written to result/lattice_cells.tsv
+all cells gated: symplectic, linearly stable, invariant-conserving, and backend-consistent on CPU/CPU and CPU/CUDA to the stated tolerance and within the generic rounding rule G
+# GPU compute processes after: 2594558, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2594683, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2602071, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2607029, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# end 2026-12-12T04:36:33-05:00 exit 0, wall 129 s (the gate arm's guard 1800 s)

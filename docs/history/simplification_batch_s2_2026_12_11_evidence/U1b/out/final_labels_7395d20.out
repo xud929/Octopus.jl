@@ -1,0 +1,20 @@
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 test/run_extracted_testsets.jl <the titles>
+# start: 2026-12-12T04:29:42-05:00
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Float64 instance set builds the rows a caller names alone, each as the whole set builds it, an unknown label refused by name (the rounding simplification batch, unit U1b) (rounding_float64.jl) ===
+Test Summary:                                                                                                                                                                  | Pass  Total     Time
+The Float64 instance set builds the rows a caller names alone, each as the whole set builds it, an unknown label refused by name (the rounding simplification batch, unit U1b) |   16     16  2m08.7s
+=== extracted: The Float32 instance set builds the rows a caller names alone, each as the whole set builds it, an unknown label refused by name (the rounding simplification batch, unit U1b) (rounding_float32.jl) ===
+Test Summary:                                                                                                                                                                  | Pass  Total     Time
+The Float32 instance set builds the rows a caller names alone, each as the whole set builds it, an unknown label refused by name (the rounding simplification batch, unit U1b) |   16     16  1m01.6s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.1s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: No tracked source or document holds a control character other than newline and tab (core.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.5s
+=== extracted run finished; failed blocks: 0 ===
+# end: 2026-12-12T04:33:08-05:00 exit 0

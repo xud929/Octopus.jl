@@ -1,0 +1,819 @@
+# excerpt of result/simplification_batch_s2_2026_12_11/U1b/final/final_tracking_backend_consistency.out, under 125 kB: the whole log but the detail lines of its warnings (those starting with the box-drawing bar), and each row's repeated rule text "scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)" written as "(rule)"
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0; env OCTOPUS_REQUIRE_GPU_CONTRACT=1 OCTOPUS_CONTRACT_N=gate numactl --cpunodebind=0 --membind=0 jl-U1b --project=. --threads=4 validation/tracking_backend_consistency.jl
+# tree 7395d20566ae71346ffdf08b760002f58613c8ac, start 2026-12-12T04:20:20-05:00
+# GPU compute processes before:
+CPU/CPU tracking backend consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_diagnostic = String[]
+  rounding_judged = false
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  rounding_summary = not compared
+  rounding_turns = 2
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/GPU tracking backend consistency
+  status = passed
+  message = Tracking backends agree within tolerance. Within the generic rounding rule G (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale).
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = false
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 1.61057883553905e-15
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 1.6653345369377348e-16
+  max_allowed_ratio = 1.5608642434718494e-6
+  max_component_rel_error = 1.8475473708438644e-12
+  max_component_rel_scale = 1.7059425086858084e-6
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_judged = true
+  rounding_note = judged: within G (the line [Float64, 2 turns, 2000 particles])
+  rounding_summary = x=15.0 px=21.5 y=12.0 py=9.0 z=2.5 pz=4.0 [Float64, 2 turn(s), (rule)]
+  rounding_turns = 2
+  rounding_violations = String[]
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+  CPU/GPU tracking backend consistency: G JUDGED, within it: x=15.0 px=21.5 y=12.0 py=9.0 z=2.5 pz=4.0 [Float64, 2 turn(s), (rule)]
+CPU/CPU accelerating-cavity single-pass consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_diagnostic = String[]
+  rounding_judged = false
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  rounding_summary = not compared
+  rounding_turns = 1
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+CPU/GPU accelerating-cavity single-pass consistency
+  status = passed
+  message = Tracking backends agree within tolerance. Within the generic rounding rule G (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale).
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = false
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 3.5778626021578277e-16
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 3.577867169202165e-18
+  max_allowed_ratio = 3.575551240343254e-8
+  max_component_rel_error = 1.0985288251086833e-11
+  max_component_rel_scale = 3.098605789723402e-7
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_judged = true
+  rounding_note = judged: within G (the line [Float64, 1 turn, 2000 particles])
+  rounding_summary = x=0 px=0 y=0 py=0 z=1.0 pz=16.5 [Float64, 1 turn(s), (rule)]
+  rounding_turns = 1
+  rounding_violations = String[]
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  CPU/GPU accelerating-cavity single-pass consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=1.0 pz=16.5 [Float64, 1 turn(s), (rule)]
+CPU/CPU phase-space reset consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_diagnostic = String[]
+  rounding_judged = false
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  rounding_summary = not compared
+  rounding_turns = 2
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+CPU/GPU phase-space reset consistency
+  status = passed
+  message = Tracking backends agree within tolerance. Within the generic rounding rule G (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale).
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = true
+  compared_coordinates = 12000
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 0
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_judged = true
+  rounding_note = judged: within G (the line [Float64, 2 turns, 2000 particles])
+  rounding_summary = x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 2 turn(s), (rule)]
+  rounding_turns = 2
+  rounding_violations = String[]
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 2
+
+  CPU/GPU phase-space reset consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 2 turn(s), (rule)]
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+CPU/CPU aperture loss consistency
+  status = passed
+  message = Tracking backends agree within tolerance.
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CPUThreadsBackend
+  bitwise = true
+  compared_coordinates = 3780
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 8220
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_diagnostic = String[]
+  rounding_judged = false
+  rounding_note = NOT JUDGED: both arms ran on CPUThreadsBackend; G compares a CPU arm against a CUDA arm
+  rounding_summary = not compared
+  rounding_turns = 1
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  killed 8220 of 12000 coordinate slots, compared 3780
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+CPU/GPU aperture loss consistency
+  status = passed
+  message = Tracking backends agree within tolerance. Within the generic rounding rule G (CPU against CUDA within 32 x max(envT, 1) ulps of each coordinate's scale).
+  atol = 1.0e-10
+  backend_a = CPUThreadsBackend
+  backend_b = CUDABackend
+  bitwise = true
+  compared_coordinates = 3780
+  cpu_threads = 4
+  global_rel_error = 0.0
+  lost_both_backends = 8220
+  lost_one_backend = 0
+  max_abs_error = 0.0
+  max_allowed_ratio = 0.0
+  max_component_rel_error = 0.0
+  max_component_rel_scale = 0.0
+  n_particles = 2000
+  passed_tolerance = true
+  rng_method = philox
+  rounding_judged = true
+  rounding_note = judged: within G (the line [Float64, 1 turn, 2000 particles])
+  rounding_summary = x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 1 turn(s), (rule)]
+  rounding_turns = 1
+  rounding_violations = String[]
+  rtol = 1.0e-10
+  seed = 123456789
+  turns = 1
+
+  CPU/GPU aperture loss consistency: G JUDGED, within it: x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 1 turn(s), (rule)]
+  killed 8220 of 12000 coordinate slots, compared 3780
+
+Per instance of the rounding set (`_rounding_instances`), G CPU against CUDA, each at its row's turns
+  -- in Float64
+  class point: aperture                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: chromaticity_kick                               t=3 x=0.25 px=3.0 y=1.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: corrector                                       t=3 x=3.0 px=0 y=3.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: crab_cavity                                     t=3 x=6.0 px=4.5 y=5.0 py=3.5 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  class point: crab_dispersion                                 t=3 x=2.0 px=0 y=0 py=0 z=0 pz=1.5 [Float64, 3 turn(s), (rule)]
+  class point: drift                                           t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: gaussian_strong_beam                            t=3 x=6.0 px=6.0 y=5.5 py=4.0 z=0 pz=4.0 [Float64, 3 turn(s), (rule)]
+  class point: hkicker                                         t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: kicker                                          t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: line                                            t=3 x=2.12 px=2.0 y=5.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: linear6d                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: lorentz_boost                                   t=3 x=1.0 px=0 y=0 py=0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  class point: lumped_radiation                                t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: marker                                          t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: momentum_dispersion                             t=3 x=2.0 px=0 y=0 py=0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: multipole                                       t=3 x=2.0 px=2.0 y=2.5 py=1.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: octupole                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: patch                                           t=3 x=0 px=0 y=1.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: phase_space_reset                               t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: quadrupole                                      t=3 x=2.5 px=2.0 y=2.0 py=3.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: rev_lorentz_boost                               t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.0312 [Float64, 3 turn(s), (rule)]
+  class point: rf_cavity                                       t=3 x=1.25 px=0 y=3.0 py=0 z=0 pz=3.5 [Float64, 3 turn(s), (rule)]
+  class point: sbend                                           t=3 x=1.5 px=2.0 y=1.0 py=0 z=0.25 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: sextupole                                       t=3 x=0 px=0.0312 y=0 py=1.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: solenoid                                        t=3 x=3.0 px=10.0 y=5.0 py=11.7 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: thin_accelerating_cavity                        t=1 x=0 px=0 y=0 py=0 z=1.0 pz=17.0 [Float64, 1 turn(s), (rule)]
+  class point: thin_crab_cavity                                t=3 x=0 px=2.0 y=0 py=2.0 z=0 pz=1.5 [Float64, 3 turn(s), (rule)]
+  class point: thin_dipole                                     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: thin_multipole                                  t=3 x=0 px=0.125 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: thin_quadrupole                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: thin_rf_cavity                                  t=3 x=0 px=0 y=0 py=0 z=0.5 pz=1.0 [Float64, 3 turn(s), (rule)]
+  class point: thin_sextupole                                  t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: thin_strong_beam                                t=3 x=4.0 px=4.0 y=3.0 py=2.0 z=0 pz=2.0 [Float64, 3 turn(s), (rule)]
+  class point: vkicker                                         t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  class point: xy_coupling                                     t=3 x=0 px=3.0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: corrector                                           t=3 x=2.0 px=0 y=1.5 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: crab_cavity                                         t=3 x=3.0 px=7.0 y=2.0 py=0 z=0 pz=0.125 [Float64, 3 turn(s), (rule)]
+  example: crab_dispersion                                     t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.00049 [Float64, 3 turn(s), (rule)]
+  example: gaussian_strong_beam                                t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: line                                                t=3 x=3.0 px=1.0 y=3.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: multipole                                           t=3 x=2.0 px=1.5 y=3.0 py=1.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: octupole                                            t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: quadrupole                                          t=3 x=2.0 px=1.0 y=3.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: rf_cavity                                           t=3 x=1.0 px=0 y=2.0 py=0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  example: sbend                                               t=3 x=2.0 px=2.0 y=1.5 py=0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: sextupole                                           t=3 x=0 px=0.002 y=0 py=1.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: solenoid                                            t=3 x=2.0 px=4.0 y=2.0 py=4.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: thin_accelerating_cavity                            t=1 x=0 px=0 y=0 py=0 z=0 pz=1.0 [Float64, 1 turn(s), (rule)]
+  example: thin_crab_cavity                                    t=3 x=0 px=1.5 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  example: thin_strong_beam                                    t=3 x=1.0 px=2.16 y=1.0 py=3.5 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift L=0.35                                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift L=100                                                  t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift curved                                                 t=3 x=5.0 px=1.0 y=2.0 py=0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  quad fringe+offset                                           t=3 x=8.0 px=5.0 y=4.0 py=6.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  sext tilt                                                    t=3 x=5.0 px=4.0 y=2.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend fringe ref_tilt                                        t=3 x=4.0 px=5.0 y=5.0 py=4.0 z=0.5 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend pole faces 0.1                                         t=3 x=3.0 px=2.0 y=2.0 py=2.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend quarter turn (F-162)                                   t=3 x=13700.0 (declared 32768) px=4330.0 (declared 32768) y=1.0 py=77.0 (declared 32768) z=108.0 (declared 32768) pz=0 [Float64, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  quad pole face, no dipole (F-162)                            t=3 x=2.0 px=2.0 y=2.0 py=3.0 z=0.5 pz=0 [Float64, 3 turn(s), (rule)]
+  quad pole face with dipole                                   t=3 x=2.0 px=1.0 y=1.5 py=1.0 z=2.5 pz=0 [Float64, 3 turn(s), (rule)]
+  quad pole face, dipole 1e-9 (R1-4)                           t=3 x=2.0 px=2.0 y=1.0 py=2.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  quad pole faces 0.5, every fringe                            t=3 x=4.0 px=4.0 y=3.0 py=5.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  quad pole faces 0.49/0.45, every fringe, soft edge           t=3 x=9.0 px=3.0 y=2.5 py=3.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  skew quad pole faces 0.3, every fringe, soft edge            t=3 x=8.0 px=6.5 y=5.0 py=5.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend k1 pole faces 0.1, every fringe, soft edge             t=3 x=3.0 px=3.0 y=2.5 py=4.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend stepped, 0.75 rad per body step (R1-3)                 t=3 x=5.0 px=13.0 y=2.0 py=3.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend, SAD fringe                                            t=3 x=2.0 px=2.0 y=1.0 py=1.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend, SAD fringe, pole faces 0.1, every fringe              t=3 x=3.0 px=2.0 y=2.5 py=5.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  quad with a dipole, SAD fringe                               t=3 x=2.0 px=3.0 y=3.0 py=3.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend, SAD fringe with a soft edge                           t=3 x=2.0 px=2.0 y=1.0 py=1.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe t=3 x=3.0 px=2.0 y=2.5 py=4.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  quad with a dipole, SAD fringe with a soft edge              t=3 x=2.0 px=2.0 y=2.0 py=3.0 z=3.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend, SAD soft edge below its smallest measured extent      t=3 x=2.0 px=1.0 y=1.5 py=5.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend, SAD soft edge beyond its largest measured extent      t=3 x=2.0 px=1.5 y=1.0 py=2.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend quarter turn with pole faces                           t=3 x=14600.0 (declared 32768) px=4600.0 (declared 32768) y=2.5 py=10.8 (declared 32768) z=122.0 (declared 32768) pz=0 [Float64, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  curved drift, 0.5 rad per pass                               t=3 x=29.0 px=2.0 y=14.0 py=0 z=30.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend at the 1.2 rad per pass edge                           t=3 x=2.0 px=9.0 y=1.0 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend beyond the 1.2 rad per pass edge                       t=3 x=3.0 px=9.0 y=1.5 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend just under the quarter-turn edge                       t=3 x=6.0 px=5.0 y=1.0 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend at the quarter-turn edge                               t=3 x=5.0 (declared 32768) px=5.0 (declared 32768) y=1.0 py=1.0 (declared 32768) z=2.0 (declared 32768) pz=0 [Float64, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  sbend at the half-turn edge                                  t=3 x=6050.0 (declared 32768) px=332.0 (declared 32768) y=1.0 py=2.0 (declared 32768) z=1.0 (declared 32768) pz=0 [Float64, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  sbend beyond the half-turn edge                              t=3 x=6190.0 (declared 32768) px=330.0 (declared 32768) y=1.0 py=1.0 (declared 32768) z=1.0 (declared 32768) pz=0 [Float64, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  sbend fringes, faces beyond the 0.1 rad edge                 t=3 x=3.0 px=3.0 y=3.0 py=4.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend fringes, faces beyond the 0.5 rad edge                 t=3 x=4.0 px=3.0 y=4.0 py=4.0 z=1.5 pz=0 [Float64, 3 turn(s), (rule)]
+  drift, both pole faces at 0.1 rad (the pair left out)        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift, an entry pole face at 0.5 rad (the pair left out)     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  bend of angle 1e-9, a pole face beyond the 0.5 rad edge      t=3 x=2.0 px=0 y=2.0 py=0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body, faces 0.05 and fint (the triage's instance) t=3 x=6.0 px=5.0 y=2.0 py=1.5 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body                                              t=3 x=9.0 px=6.0 y=2.0 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body, 0.00125 rad per body step                   t=3 x=10.0 px=5.0 y=1.0 py=0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body, 0.5 rad per body step                       t=1 x=1.0 px=1.0 y=2.0 py=2.5 z=1.0 pz=0 [Float64, 1 turn(s), (rule)]
+  drift-kick body, integrator order 4                          t=3 x=10.0 px=6.0 y=2.0 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick combined-function body                            t=3 x=4.0 px=6.0 y=2.5 py=3.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  curved multipole, K0 at h/2 (the drift-kick body)            t=3 x=8.0 px=4.0 y=1.0 py=0 z=5.0 pz=0 [Float64, 3 turn(s), (rule)]
+  curved multipole, K0 under h/2 (the plain body)              t=3 x=8.0 px=5.0 y=1.5 py=0 z=8.5 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend angle 1e-5, no pole faces                              t=3 x=1.0 px=0.0312 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend angle 1e-7, no pole faces                              t=3 x=1.0 px=0 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  sbend angle 1e-9, no pole faces                              t=3 x=0 px=0 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  straight-frame bend b0 2e-9                                  t=3 x=0 px=0 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  weak curved frame h 2e-5, b0 1.1e-5 (departure form)         t=3 x=1.0 px=0.25 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)         t=3 x=1.0 px=1.0 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  straight quadrupole with b0 0.01, order 4 (the chord form)   t=3 x=4.0 px=8.0 y=8.0 py=5.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  straight sextupole with b0 -0.02, order 4 (the chord form)   t=3 x=1.0 px=1.0 y=2.0 py=2.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)      t=3 x=12.0 px=63.0 (envT 36.5, bound 1170.0) y=7.0 py=7.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step t=3 x=20.0 px=25.0 y=28.5 py=25.0 z=3.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth with a sextupole k2 5      t=3 x=13.0 px=9.0 y=1.5 py=3.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge t=3 x=7.0 px=7.0 y=1.0 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, k1 0.3, nst 3             t=3 x=6.0 px=7.0 y=4.0 py=5.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) t=3 x=140.0 (envT 84.6, bound 2710.0) px=1310.0 (envT 752.0, bound 24100.0) y=5.0 py=8.0 z=5.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge t=2 x=5.0 px=15.0 y=3.0 py=8.0 z=14.0 pz=0 [Float64, 2 turn(s), (rule)]
+  drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge t=2 x=5.0 px=14.0 y=4.0 py=7.0 z=12.0 pz=0 [Float64, 2 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge t=3 x=6.0 px=26.0 y=5.0 py=4.0 z=13.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 t=3 x=6.0 px=49.0 (envT 32.0, bound 1020.0) y=6.0 py=5.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1) t=3 x=6.0 px=704.0 (envT 432.0, bound 13800.0) y=7.0 py=6.0 z=2.5 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge t=3 x=9.0 px=113.0 (envT 48.0, bound 1540.0) y=6.0 py=7.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge t=3 x=6.0 px=58.0 (envT 28.0, bound 896.0) y=4.0 py=3.0 z=7.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge t=3 x=4.0 px=5.0 y=1.5 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  drift-kick body at order 2, just beyond the survival threshold at 3 turns t=2 x=7.0 px=5.0 y=3.0 py=12.0 z=3.0 pz=0 [Float64, 2 turn(s), (rule)]
+  solenoid kn                                                  t=3 x=4.5 px=8.0 y=5.0 py=7.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  solenoid kn, 1.1 rad per body step                           t=3 x=9.0 px=17.0 y=10.0 py=113.0 (envT 112.0, bound 3580.0) z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  solenoid at the 3.14 rad per step edge                       t=3 x=17.0 px=124.0 (envT 34.0, bound 1090.0) y=21.0 py=98.6 (envT 24.0, bound 768.0) z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  solenoid beyond the 3.14 rad per step edge                   t=3 x=15.0 px=115.0 (envT 32.0, bound 1020.0) y=18.0 py=112.0 (envT 24.0, bound 768.0) z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  thin skew+normal quad                                        t=3 x=0 px=3.0 y=0 py=1.5 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  rf thick                                                     t=3 x=0 px=0 y=0 py=0 z=0.0625 pz=2.0 [Float64, 3 turn(s), (rule)]
+  rf zero voltage, thin                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  rf zero voltage, thick                                       t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  rf bare, zero voltage, thin                                  t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  rf bare, zero voltage, thick                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  rf surveyed, zero voltage, thin                              t=3 x=0 px=0 y=0 py=0 z=3.0 pz=0 [Float64, 3 turn(s), (rule)]
+  rf surveyed, zero voltage, thick                             t=3 x=0 px=0 y=0 py=0 z=3.0 pz=0 [Float64, 3 turn(s), (rule)]
+  rf modulated                                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  crab modulated                                               t=3 x=0 px=1.0 y=0 py=1.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  thin crab beyond the harmonic edge                           t=3 x=0 px=2.0 y=0 py=0 z=0 pz=2.0 [Float64, 3 turn(s), (rule)]
+  thin crab beyond the strength edge                           t=3 x=0 px=2.0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  accelerating cavity thick                                    t=1 x=0.25 px=0 y=0 py=0 z=1.0 pz=17.0 [Float64, 1 turn(s), (rule)]
+  accelerating cavity zero voltage, thin                       t=1 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 1 turn(s), (rule)]
+  accelerating cavity zero voltage, thick                      t=1 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 1 turn(s), (rule)]
+  corrector zero length                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  ptc cavity zero length                                       t=3 x=0 px=0 y=0 py=0 z=0 pz=2.0 [Float64, 3 turn(s), (rule)]
+  ptc crab cavity zero length                                  t=3 x=0 px=1.5 y=0 py=1.0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  radiation exciting                                           t=3 x=2.0 px=1.0 y=1.0 py=0.5 z=2.0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  radiation exciting in maps                                   t=3 x=3.0 px=1.5 y=1.5 py=2.0 z=1.5 pz=2.0 [Float64, 3 turn(s), (rule)]
+  radiation damping in maps                                    t=3 x=3.0 px=14.0 y=10.0 py=60.0 (envT 64.0, bound 2050.0) z=1.0 pz=1.5 [Float64, 3 turn(s), (rule)]
+  radiation neither                                            t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  strong beam chromatic                                        t=3 x=4.0 px=4.0 y=4.0 py=3.0 z=1.0 pz=3.0 [Float64, 3 turn(s), (rule)]
+  strong beam chromatic, 3 slices                              t=3 x=6.0 px=5.0 y=6.0 py=5.0 z=0.5 pz=4.0 [Float64, 3 turn(s), (rule)]
+  strong beam elliptic chromatic                               t=3 x=1.0 px=6.0 y=2.0 py=4.25 z=0 pz=0.25 [Float64, 3 turn(s), (rule)]
+  strong beam exact                                            t=3 x=4.0 px=4.0 y=4.0 py=3.0 z=0.25 pz=3.0 [Float64, 3 turn(s), (rule)]
+  strong beam elliptic                                         t=3 x=1.0 px=7.0 y=2.0 py=5.0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  strong beam elliptic exact                                   t=3 x=1.0 px=6.0 y=1.0 py=4.5 z=0 pz=0.125 [Float64, 3 turn(s), (rule)]
+  strong beam round at IP, alpha (F-118)                       t=3 x=1.0 px=62.9 (envT 126.0, bound 4050.0) y=1.0 py=89.5 (envT 130.0, bound 4150.0) z=0 pz=1.5 [Float64, 3 turn(s), (rule)]
+  strong beam round at IP, beta (F-118)                        t=3 x=1.0 px=13.0 y=1.0 py=14.0 z=0 pz=3.0 [Float64, 3 turn(s), (rule)]
+  strong beam round at IP, x-py (F-118)                        t=3 x=2.0 px=190.0 (envT 135.0, bound 4330.0) y=1.0 py=85.8 (envT 92.9, bound 2970.0) z=0 pz=1.5 [Float64, 3 turn(s), (rule)]
+  strong beam near round, eta 0.002                            t=3 x=1.0 px=82.5 (envT 146.0, bound 4680.0) y=1.0 py=82.5 (envT 97.2, bound 3110.0) z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  strong beam near round at the 0.01 eta edge                  t=3 x=2.0 px=86.5 (envT 108.0, bound 3460.0) y=1.0 py=117.0 (envT 152.0, bound 4860.0) z=0 pz=0.0078 [Float64, 3 turn(s), (rule)]
+  strong beam near round beyond the 0.01 eta edge              t=3 x=1.0 px=79.8 (envT 216.0, bound 6920.0) y=1.0 py=72.6 (envT 130.0, bound 4160.0) z=0 pz=0.00024 [Float64, 3 turn(s), (rule)]
+  strong beam near round, eta 0.001                            t=3 x=1.0 px=70.5 (envT 155.0, bound 4960.0) y=1.0 py=59.3 (envT 120.0, bound 3850.0) z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  strong beam near round, eta 5e-4                             t=3 x=1.0 px=58.2 (envT 122.0, bound 3890.0) y=1.0 py=52.2 (envT 97.5, bound 3120.0) z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  strong beam near round, eta 3e-4 (the series blend)          t=3 x=1.0 px=9.75 y=1.0 py=15.0 z=0 pz=0.0625 [Float64, 3 turn(s), (rule)]
+  strong beam near round, eta 0.002, exact drift               t=3 x=2.0 px=59.5 (envT 170.0, bound 5450.0) y=1.0 py=83.0 (envT 122.0, bound 3900.0) z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  strong beam near round, eta 0.002, chromatic drift           t=3 x=1.0 px=68.0 (envT 219.0, bound 7010.0) y=1.0 py=79.0 (envT 122.0, bound 3900.0) z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  strong beam round at IP, 3 slices (F-118)                    t=3 x=1.0 px=30.2 y=2.0 py=30.0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  chromaticity kick with zeta                                  t=3 x=4.0 px=4.0 y=1.0 py=3.0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  linear6d z-pz row                                            t=3 x=0 px=0 y=0 py=0 z=1.5 pz=0 [Float64, 3 turn(s), (rule)]
+  linear6d particle tunes                                      t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  crab dispersion zero                                         t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  momentum dispersion zero                                     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  patch                                                        t=3 x=2.0 px=3.0 y=1.0 py=2.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  patch beyond the angle edge                                  t=3 x=2.0 px=1.0 y=0 py=0 z=0.5 pz=0 [Float64, 3 turn(s), (rule)]
+  patch beyond the offset edge                                 t=3 x=2.0 px=0 y=1.5 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  xy coupling beyond the edge                                  t=3 x=0 px=2.0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  lorentz boost beyond the 0.03 rad edge                       t=3 x=1.0 px=0 y=0 py=0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  lorentz boost at 41.5 mrad (SuperKEKB)                       t=3 x=1.0 px=0 y=0 py=0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  lorentz boost beyond the 0.05 rad edge                       t=3 x=2.0 px=0 y=0 py=0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  inverse lorentz boost beyond the 0.03 rad edge               t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  inverse lorentz boost at 41.5 mrad (SuperKEKB)               t=3 x=1.0 px=0 y=0 py=0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  inverse lorentz boost beyond the 0.05 rad edge               t=3 x=1.0 px=0 y=0 py=0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  marker x_offset                                              t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker z_offset                                              t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker x_pitch                                               t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker y_pitch at the 1 mrad edge                            t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker y_pitch beyond the 1 mrad edge                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker y_pitch at the 10 mrad edge                           t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker y_pitch beyond the 10 mrad edge                       t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker roll                                                  t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker ref_tilt                                              t=3 x=6.0 px=6.0 y=6.0 py=6.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker ref_tilt 3.0                                          t=3 x=6.0 px=6.0 y=6.0 py=7.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker ref_tilt -2.0                                         t=3 x=3.0 px=3.0 y=4.0 py=7.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  line misaligned                                              t=3 x=4.0 px=2.5 y=4.0 py=4.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  line markers                                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  lattice cell FODO                                            t=3 x=15.0 px=14.5 y=18.0 py=11.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  lattice cell FODO+sext                                       t=3 x=7.0 px=20.0 y=19.0 py=10.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  lattice cell DBA                                             t=3 x=22.0 px=18.5 y=11.5 py=27.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  lattice cell DBA+sext                                        t=3 x=29.0 px=21.5 y=12.5 py=27.5 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  lattice cell TBA                                             t=3 x=25.0 px=18.0 y=16.0 py=41.0 (envT 42.0, bound 1340.0) z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  lattice cell TBA+sext                                        t=3 x=23.0 px=23.0 y=20.0 py=31.5 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  a round strong beam between drifts (cuda.jl sub-line)        t=3 x=3.0 px=2.0 y=3.0 py=3.0 z=0 pz=0.00012 [Float64, 3 turn(s), (rule)]
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) t=3 x=2.0 px=3.0 y=4.62 py=6.12 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  two strong beams in one misaligned line (cuda.jl attribution) t=3 x=6.0 px=6.0 y=12.5 py=13.8 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  the backend-consistency script's composed line               t=2 x=15.0 px=21.5 y=12.0 py=9.0 z=2.5 pz=4.0 [Float64, 2 turn(s), (rule)]
+  thin lens k1l 100 then a 1 cm drift (R1-1)                   t=3 x=3.0 px=384.0 (envT 384.0, bound 12300.0) y=2.0 py=3.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  thin lens -100 with skew, then an exact +100 lens (R1-7)     t=3 x=0 px=768.0 (envT 768.0, bound 24600.0) y=0 py=768.0 (envT 384.0, bound 12300.0) z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  sextupole translated at the 0.0001 m edge                    t=3 x=0 px=0.0039 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  octupole translated at the 0.0001 m edge                     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  sextupole translated beyond the 0.0001 m edge                t=3 x=0 px=0.125 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  sextupole at x_offset 1 cm (R1-8)                            t=3 x=0 px=1.0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  octupole at x and y offsets 1 cm (R1-8)                      t=3 x=0 px=1.12 y=0 py=3.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  quadrupole with fringes at x and y offsets 1 cm              t=3 x=9.0 px=4.0 y=12.0 py=6.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  multipole at y_offset 1 cm                                   t=3 x=3.0 px=2.5 y=12.0 py=3.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  marker at x_offset 1 cm                                      t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  elliptic strong beam at x_offset 1 cm                        t=3 x=0 px=3.0 y=0 py=0.125 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)     t=3 x=384.0 (envT 256.0, bound 8190.0) px=441.0 (envT 128.0, bound 4100.0) y=2.0 py=6.0 z=3.0 pz=0 [Float64, 3 turn(s), (rule)]
+  sextupole translated beyond the 0.01 m edge                  t=3 x=128.0 (envT 64.0, bound 2050.0) px=2.0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  pitched sextupole inside the 0.0001 m offset edge            t=3 x=18.0 px=110.0 (envT 64.0, bound 2050.0) y=0 py=1.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  pitched sextupole at x_offset 1 cm                           t=3 x=128.0 (envT 128.0, bound 4100.0) px=17.0 y=0 py=0.5 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+  aperture killing                                             t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: strong long magnet dk o4 L2.5 k1 2.5 nst8             t=2 x=30.0 px=13.0 y=12.0 py=10.0 z=8.0 pz=0 [Float64, 2 turn(s), (rule)]
+  added: strong long magnet dk o2 L2.5 k1 2.5 nst8             t=2 x=9.0 px=18.0 y=10.0 py=7.0 z=7.0 pz=0 [Float64, 2 turn(s), (rule)]
+  added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8 t=2 x=15.2 px=17.0 y=12.0 py=9.0 z=9.0 pz=0 [Float64, 2 turn(s), (rule)]
+  added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8 t=2 x=10.2 px=9.0 y=10.0 py=7.0 z=9.0 pz=0 [Float64, 2 turn(s), (rule)]
+  added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off t=3 x=108.0 (envT 19.0, bound 608.0) px=117.0 (envT 12.0, bound 384.0) y=2.0 py=0 z=4.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off t=3 x=49.0 (envT 11.0, bound 352.0) px=30.0 y=1.5 py=0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap t=3 x=105.0 (envT 20.0, bound 640.0) px=141.0 (envT 16.0, bound 512.0) y=2.0 py=1.0 z=3.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap t=3 x=69.0 (envT 7.5, bound 240.0) px=26.0 y=2.0 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05 t=3 x=9.0 px=3.5 y=4.0 py=3.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.005                     t=3 x=1.0 px=76.8 (envT 169.0, bound 5410.0) y=2.0 py=87.5 (envT 108.0, bound 3440.0) z=0 pz=6.1e-5 [Float64, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.02                      t=3 x=1.0 px=62.2 (envT 107.0, bound 3420.0) y=1.0 py=69.8 (envT 107.0, bound 3420.0) z=0 pz=0.125 [Float64, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.05                      t=3 x=1.0 px=41.2 (envT 66.5, bound 2130.0) y=1.0 py=73.7 (envT 124.0, bound 3950.0) z=0 pz=0.25 [Float64, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.1                       t=3 x=1.0 px=18.0 y=2.0 py=35.4 (envT 72.0, bound 2300.0) z=0 pz=0.0156 [Float64, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.2                       t=3 x=1.0 px=10.0 y=1.0 py=44.4 (envT 48.1, bound 1540.0) z=0 pz=0.0625 [Float64, 3 turn(s), (rule)]
+  added: strong beam elliptic 60 x 20 um (eta 0.8)             t=3 x=1.0 px=7.0 y=1.0 py=7.94 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  added: strong beam flat 200 x 3 um                           t=3 x=1.0 px=6.0 y=1.0 py=5.25 z=0 pz=0.00012 [Float64, 3 turn(s), (rule)]
+  added: dk pure dipole o2 angle 0.01 nst 8                    t=3 x=16.0 px=8.0 y=2.0 py=0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: dk pure dipole o4 angle 0.01 nst 6                    t=3 x=21.0 px=8.0 y=2.0 py=0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h        t=3 x=13.0 px=5.0 y=1.0 py=0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h        t=3 x=14.0 px=8.0 y=1.5 py=0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: exact sector bend angle 1.0                           t=3 x=2.0 px=24.0 y=1.5 py=1.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: exact sector bend angle 1.0 nst 3 order 4             t=3 x=2.0 px=24.0 y=1.5 py=1.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: fingerprint sbend_misaligned                          t=3 x=4.0 px=3.0 y=3.0 py=3.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: sbend angle 0.1 nst 2, x_offset 1e-4 only             t=3 x=3.0 px=1.0 y=1.0 py=0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: sbend angle 0.1 nst 2, tilt 0.01 only                 t=3 x=3.0 px=3.0 y=2.0 py=3.0 z=0.5 pz=0 [Float64, 3 turn(s), (rule)]
+  added: dk body h 0.1 K0 h nst 32 o2                          t=3 x=22.0 px=15.0 y=1.0 py=1.0 z=3.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: dk body h 0.1 K0 h nst 64 o2                          t=3 x=36.5 (envT 4.5, bound 144.0) px=23.0 y=1.0 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: dk body h 0.1 K0 h nst 32 o4                          t=3 x=36.0 (envT 7.0, bound 224.0) px=20.0 y=1.0 py=1.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: dk body h 0.1 K0 h nst 64 o4                          t=3 x=58.2 (envT 9.5, bound 304.0) px=27.0 y=1.5 py=1.0 z=3.0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: sextupole x_pitch 0.0001                              t=3 x=5.0 px=14.0 y=0 py=0.0156 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: sextupole x_pitch 0.0002                              t=3 x=7.0 px=27.9 y=0 py=1.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: sextupole x_offset 0.001 (the R1-8 sextupole)         t=3 x=0 px=2.0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: octupole x and y offsets 0.001 (the R1-8 octupole)    t=3 x=0 px=0.125 y=0 py=0.25 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: sextupole x_offset 0.003 (the R1-8 sextupole)         t=3 x=64.0 (envT 64.0, bound 2050.0) px=2.0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  added: octupole x and y offsets 0.003 (the R1-8 octupole)    t=3 x=0 px=1.0 y=0 py=1.0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)     t=3 x=1.0 px=0.0312 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)     t=3 x=1.0 px=0 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)     t=3 x=0 px=0 y=2.0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: drift-kick body with faces and fint                 t=3 x=6.0 px=5.0 y=2.0 py=1.5 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: lorentz boost 0.06                                  t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  backlog: inverse lorentz boost 0.06                          t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  backlog: lorentz boost 0.1                                   t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  backlog: inverse lorentz boost 0.1                           t=3 x=1.0 px=0 y=0 py=0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  backlog: lorentz boost 0.3                                   t=3 x=1.0 px=0 y=0 py=0 z=0 pz=0.5 [Float64, 3 turn(s), (rule)]
+  backlog: inverse lorentz boost 0.3                           t=3 x=1.0 px=0 y=1.0 py=0 z=0 pz=1.0 [Float64, 3 turn(s), (rule)]
+  backlog: quad pole faces 0.7, every fringe, soft edge        t=3 x=5.5 px=4.5 y=3.0 py=2.5 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: sbend k1 pole faces 0.7, every fringe, soft edge    t=3 x=7.0 px=2.0 y=5.0 py=3.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: drift, an entry pole face at 0.7                    t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.01            t=3 x=2.0 px=2.0 y=2.0 py=1.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.05            t=3 x=2.0 px=1.5 y=2.0 py=1.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.2             t=3 x=2.0 px=2.0 y=1.0 py=0.5 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)    t=3 x=8.0 px=7.0 y=3.0 py=2.0 z=2.5 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)      t=3 x=4.5 px=2.5 y=5.0 py=7.0 z=0.5 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: patch angles 0.05 with offsets (_patch_map radicand) t=3 x=4.0 px=2.0 y=4.0 py=2.0 z=4.0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: solenoid | patch | drift (the split residual)       t=3 x=4.0 px=6.0 y=3.0 py=4.0 z=2.0 pz=0 [Float64, 3 turn(s), (rule)]
+  backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context) t=3 x=5.0 px=4.0 y=5.0 py=5.0 z=1.0 pz=0 [Float64, 3 turn(s), (rule)]
+  -- in Float32
+  class point: aperture                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: chromaticity_kick                               t=3 x=1.0 px=3.0 y=1.0 py=2.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: corrector                                       t=3 x=3.0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: crab_cavity                                     t=3 x=6.0 px=5.0 y=6.0 py=4.0 z=0.0625 pz=1.0 [Float32, 3 turn(s), (rule)]
+  class point: crab_dispersion                                 t=3 x=2.0 px=0 y=0 py=0 z=0 pz=3.0 [Float32, 3 turn(s), (rule)]
+  class point: drift                                           t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: gaussian_strong_beam                            t=3 x=5.0 px=4.0 y=4.5 py=6.0 z=0 pz=4.0 [Float32, 3 turn(s), (rule)]
+  class point: hkicker                                         t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: kicker                                          t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: line                                            t=3 x=2.5 px=2.0 y=5.0 py=2.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: linear6d                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: lorentz_boost                                   t=3 x=1.0 px=0 y=0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  class point: lumped_radiation                                t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: marker                                          t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: momentum_dispersion                             t=3 x=2.0 px=0 y=0 py=0 z=0.25 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: multipole                                       t=3 x=2.0 px=2.0 y=3.0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: octupole                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: patch                                           t=3 x=0 px=0 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: phase_space_reset                               t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: quadrupole                                      t=3 x=2.0 px=2.0 y=2.0 py=3.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: rev_lorentz_boost                               t=3 x=2.0 px=0 y=0 py=0 z=0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  class point: rf_cavity                                       t=3 x=2.0 px=0 y=3.0 py=0 z=0 pz=5.0 [Float32, 3 turn(s), (rule)]
+  class point: sbend                                           t=3 x=2.0 px=2.0 y=1.0 py=0 z=0.25 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: sextupole                                       t=3 x=0 px=0.125 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: solenoid                                        t=3 x=3.5 px=7.0 y=6.0 py=15.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: thin_accelerating_cavity                        t=1 x=0 px=0 y=0 py=0 z=1.0 pz=31.0 [Float32, 1 turn(s), (rule)]
+  class point: thin_crab_cavity                                t=3 x=0 px=2.0 y=0 py=2.0 z=0 pz=1.5 [Float32, 3 turn(s), (rule)]
+  class point: thin_dipole                                     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: thin_multipole                                  t=3 x=0 px=0.375 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: thin_quadrupole                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: thin_rf_cavity                                  t=3 x=0 px=0 y=0 py=0 z=1.0 pz=3.0 [Float32, 3 turn(s), (rule)]
+  class point: thin_sextupole                                  t=3 x=0 px=0.125 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: thin_strong_beam                                t=3 x=4.0 px=3.0 y=4.0 py=3.0 z=0 pz=3.0 [Float32, 3 turn(s), (rule)]
+  class point: vkicker                                         t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  class point: xy_coupling                                     t=3 x=0 px=3.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: corrector                                           t=3 x=3.0 px=0 y=1.25 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: crab_cavity                                         t=3 x=3.5 px=10.5 y=8.0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  example: crab_dispersion                                     t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.0117 [Float32, 3 turn(s), (rule)]
+  example: gaussian_strong_beam                                t=3 x=1.0 px=1.0 y=2.0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: line                                                t=3 x=4.0 px=1.0 y=3.0 py=3.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: multipole                                           t=3 x=1.0 px=2.0 y=1.0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: octupole                                            t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: quadrupole                                          t=3 x=2.0 px=1.0 y=2.0 py=3.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: rf_cavity                                           t=3 x=2.0 px=0 y=2.0 py=0 z=0 pz=3.0 [Float32, 3 turn(s), (rule)]
+  example: sbend                                               t=3 x=3.0 px=2.0 y=2.0 py=0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: sextupole                                           t=3 x=0 px=0 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: solenoid                                            t=3 x=2.0 px=2.0 y=1.0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: thin_accelerating_cavity                            t=1 x=0 px=0 y=0 py=0 z=0 pz=1.0 [Float32, 1 turn(s), (rule)]
+  example: thin_crab_cavity                                    t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  example: thin_strong_beam                                    t=3 x=0.25 px=2.0 y=0.5 py=1.5 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift L=0.35                                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift L=100                                                  t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift curved                                                 t=3 x=4.0 px=1.0 y=2.0 py=0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  quad fringe+offset                                           t=3 x=9.0 px=6.0 y=7.0 py=11.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  sext tilt                                                    t=3 x=5.0 px=5.0 y=1.0 py=2.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend fringe ref_tilt                                        t=3 x=4.0 px=4.0 y=6.0 py=5.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend pole faces 0.1                                         t=3 x=3.0 px=2.0 y=2.0 py=2.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend quarter turn (F-162)                                   t=3 x=12600.0 (declared 32768) px=4330.0 (declared 32768) y=1.0 py=60.0 (declared 32768) z=108.0 (declared 32768) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  quad pole face, no dipole (F-162)                            t=3 x=2.0 px=2.0 y=2.0 py=3.0 z=0.00098 pz=0 [Float32, 3 turn(s), (rule)]
+  quad pole face with dipole                                   t=3 x=2.0 px=1.0 y=1.5 py=1.5 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  quad pole face, dipole 1e-9 (R1-4)                           t=3 x=3.0 px=2.0 y=2.0 py=3.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  quad pole faces 0.5, every fringe                            t=3 x=4.5 px=3.5 y=2.0 py=3.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  quad pole faces 0.49/0.45, every fringe, soft edge           t=3 x=15.0 px=3.25 y=6.0 py=3.5 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  skew quad pole faces 0.3, every fringe, soft edge            t=3 x=13.0 px=9.0 y=8.0 py=4.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend k1 pole faces 0.1, every fringe, soft edge             t=3 x=3.0 px=3.0 y=3.0 py=3.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend stepped, 0.75 rad per body step (R1-3)                 t=3 x=5.0 px=13.0 y=3.0 py=2.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend, SAD fringe                                            t=3 x=2.0 px=1.0 y=1.0 py=0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend, SAD fringe, pole faces 0.1, every fringe              t=3 x=2.5 px=3.0 y=2.5 py=3.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  quad with a dipole, SAD fringe                               t=3 x=2.0 px=2.0 y=3.0 py=3.0 z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend, SAD fringe with a soft edge                           t=3 x=2.0 px=1.0 y=1.0 py=0.5 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend, SAD fringe with a soft edge, pole faces 0.1, every fringe t=3 x=3.0 px=3.0 y=2.0 py=4.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  quad with a dipole, SAD fringe with a soft edge              t=3 x=3.0 px=2.0 y=3.0 py=5.0 z=2.5 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend, SAD soft edge below its smallest measured extent      t=3 x=2.0 px=1.0 y=2.5 py=5.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend, SAD soft edge beyond its largest measured extent      t=3 x=2.0 px=2.0 y=1.5 py=2.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend quarter turn with pole faces                           t=3 x=13500.0 (declared 32768) px=4600.0 (declared 32768) y=2.38 py=8.5 (declared 32768) z=123.0 (declared 32768) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  curved drift, 0.5 rad per pass                               t=3 x=29.0 px=2.0 y=13.5 py=0 z=30.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend at the 1.2 rad per pass edge                           t=3 x=3.0 px=7.0 y=1.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend beyond the 1.2 rad per pass edge                       t=3 x=3.0 px=8.0 y=1.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend just under the quarter-turn edge                       t=3 x=5.0 px=5.0 y=1.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend at the quarter-turn edge                               t=3 x=5.0 px=5.0 y=1.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend at the half-turn edge                                  t=3 x=5420.0 (declared 32768) px=259.0 (declared 32768) y=1.0 py=1.0 (declared 32768) z=1.0 (declared 32768) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  sbend beyond the half-turn edge                              t=3 x=5450.0 (declared 32768) px=254.0 (declared 32768) y=1.0 py=1.0 (declared 32768) z=1.0 (declared 32768) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces"]
+  sbend fringes, faces beyond the 0.1 rad edge                 t=3 x=2.5 px=3.0 y=2.0 py=3.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend fringes, faces beyond the 0.5 rad edge                 t=3 x=5.0 px=3.0 y=4.0 py=3.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift, both pole faces at 0.1 rad (the pair left out)        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift, an entry pole face at 0.5 rad (the pair left out)     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  bend of angle 1e-9, a pole face beyond the 0.5 rad edge      t=3 x=3.0 px=0 y=3.0 py=0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body, faces 0.05 and fint (the triage's instance) t=3 x=10.0 px=6.0 y=4.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body                                              t=3 x=11.0 px=5.0 y=1.5 py=0.5 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body, 0.00125 rad per body step                   t=3 x=23.5 px=6.0 y=3.5 py=0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body, 0.5 rad per body step                       t=1 x=1.0 px=1.0 y=2.0 py=2.56 z=1.0 pz=0 [Float32, 1 turn(s), (rule)]
+  drift-kick body, integrator order 4                          t=3 x=13.0 px=8.0 y=1.0 py=0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick combined-function body                            t=3 x=7.0 px=5.0 y=3.0 py=3.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  curved multipole, K0 at h/2 (the drift-kick body)            t=3 x=8.0 px=4.0 y=1.25 py=0 z=4.0 pz=0 [Float32, 3 turn(s), (rule)]
+  curved multipole, K0 under h/2 (the plain body)              t=3 x=8.0 px=5.0 y=1.5 py=0 z=7.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend angle 1e-5, no pole faces                              t=3 x=0.5 px=1.5 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend angle 1e-7, no pole faces                              t=3 x=0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  sbend angle 1e-9, no pole faces                              t=3 x=0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  straight-frame bend b0 2e-9                                  t=3 x=0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  weak curved frame h 2e-5, b0 1.1e-5 (departure form)         t=3 x=0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  weak curved frame h 2e-5, b0 0.9e-5 (frame-arc form)         t=3 x=0 px=0.125 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  straight quadrupole with b0 0.01, order 4 (the chord form)   t=3 x=5.0 px=8.0 y=7.0 py=3.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  straight sextupole with b0 -0.02, order 4 (the chord form)   t=3 x=1.0 px=1.0 y=2.0 py=2.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)      t=3 x=12.0 px=77.0 (envT 32.5, bound 1040.0) y=8.0 py=8.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step t=3 x=17.0 px=22.0 y=24.0 py=21.8 z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth with a sextupole k2 5      t=3 x=15.0 px=12.0 y=2.0 py=2.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick pure dipole under Forest-Ruth beyond the 0.07 rad per body step edge t=3 x=8.0 px=9.0 y=1.0 py=1.0 z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, k1 0.3, nst 3             t=3 x=8.0 px=9.0 y=3.5 py=4.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, k1 3, nst 6, at the 1.2 rad per pass edge (the grid's worst) t=3 x=110.0 (envT 93.0, bound 2980.0) px=912.0 (envT 688.0, bound 22000.0) y=6.0 py=11.0 z=5.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge t=2 x=5.0 px=16.0 y=3.0 py=9.0 z=13.0 pz=0 [Float32, 2 turn(s), (rule)]
+  drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge t=2 x=5.0 px=16.0 y=3.0 py=7.0 z=12.0 pz=0 [Float32, 2 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, its design term beyond the 0.25 rad per step edge t=3 x=6.0 px=28.0 y=3.0 py=4.0 z=10.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, its step focusing beyond the edge 1 t=3 x=5.0 px=49.0 (envT 32.0, bound 1020.0) y=5.0 py=4.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body at order 2, k1 1.0, nst 6, 0.3 rad per pass (R2-1) t=3 x=8.0 px=880.0 (envT 320.0, bound 10200.0) y=7.0 py=6.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body under Forest-Ruth, k1 1, its kick dipole beyond the 0.001 h mismatch edge t=3 x=8.0 px=113.0 (envT 52.0, bound 1660.0) y=7.0 py=7.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body at order 2, k1 0.3, nst 4, beyond the 1 rad per pass edge t=3 x=6.0 px=42.0 (envT 48.0, bound 1540.0) y=3.0 py=3.0 z=8.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge t=3 x=6.0 px=6.0 y=1.5 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  drift-kick body at order 2, just beyond the survival threshold at 3 turns t=2 x=8.0 px=6.0 y=3.0 py=10.0 z=4.0 pz=0 [Float32, 2 turn(s), (rule)]
+  solenoid kn                                                  t=3 x=6.0 px=10.0 y=5.0 py=6.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  solenoid kn, 1.1 rad per body step                           t=3 x=17.0 px=24.0 y=20.0 py=225.0 (envT 128.0, bound 4100.0) z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  solenoid at the 3.14 rad per step edge                       t=3 x=1.0 px=29.0 y=1.0 py=12.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  solenoid beyond the 3.14 rad per step edge                   t=3 x=1.0 px=35.1 (envT 96.0, bound 3070.0) y=1.0 py=12.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  thin skew+normal quad                                        t=3 x=0 px=3.0 y=0 py=1.5 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  rf thick                                                     t=3 x=0 px=0 y=0 py=0 z=1.0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  rf zero voltage, thin                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  rf zero voltage, thick                                       t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  rf bare, zero voltage, thin                                  t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  rf bare, zero voltage, thick                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  rf surveyed, zero voltage, thin                              t=3 x=0 px=0 y=0 py=0 z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  rf surveyed, zero voltage, thick                             t=3 x=0 px=0 y=0 py=0 z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  rf modulated                                                 t=3 x=0 px=0 y=0 py=0 z=1.0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  crab modulated                                               t=3 x=0 px=1.0 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  thin crab beyond the harmonic edge                           t=3 x=0 px=2.0 y=0 py=0 z=0 pz=2.0 [Float32, 3 turn(s), (rule)]
+  thin crab beyond the strength edge                           t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  accelerating cavity thick                                    t=1 x=0.25 px=0 y=0.0312 py=0 z=1.0 pz=31.0 [Float32, 1 turn(s), (rule)]
+  accelerating cavity zero voltage, thin                       t=1 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 1 turn(s), (rule)]
+  accelerating cavity zero voltage, thick                      t=1 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 1 turn(s), (rule)]
+  corrector zero length                                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  ptc cavity zero length                                       t=3 x=0 px=0 y=0 py=0 z=0 pz=2.0 [Float32, 3 turn(s), (rule)]
+  ptc crab cavity zero length                                  t=3 x=0 px=1.0 y=0 py=1.0 z=0 pz=0.25 [Float32, 3 turn(s), (rule)]
+  radiation exciting                                           t=3 x=2.0 px=2.0 y=2.0 py=1.0 z=2.0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  radiation exciting in maps                                   t=3 x=2.0 px=1.0 y=2.0 py=2.0 z=1.0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  radiation damping in maps                                    t=3 x=3.0 px=11.0 y=7.0 py=54.0 (envT 64.0, bound 2050.0) z=1.0 pz=1.5 [Float32, 3 turn(s), (rule)]
+  radiation neither                                            t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  strong beam chromatic                                        t=3 x=4.0 px=3.0 y=4.0 py=3.0 z=0.5 pz=3.0 [Float32, 3 turn(s), (rule)]
+  strong beam chromatic, 3 slices                              t=3 x=7.0 px=5.0 y=6.0 py=5.0 z=0.25 pz=5.0 [Float32, 3 turn(s), (rule)]
+  strong beam elliptic chromatic                               t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.0625 [Float32, 3 turn(s), (rule)]
+  strong beam exact                                            t=3 x=4.0 px=3.0 y=4.0 py=3.0 z=0 pz=3.0 [Float32, 3 turn(s), (rule)]
+  strong beam elliptic                                         t=3 x=1.0 px=2.0 y=1.0 py=1.5 z=0 pz=0.00024 [Float32, 3 turn(s), (rule)]
+  strong beam elliptic exact                                   t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.00012 [Float32, 3 turn(s), (rule)]
+  strong beam round at IP, alpha (F-118)                       t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.0625 [Float32, 3 turn(s), (rule)]
+  strong beam round at IP, beta (F-118)                        t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=6.1e-5 [Float32, 3 turn(s), (rule)]
+  strong beam round at IP, x-py (F-118)                        t=3 x=2.0 px=5.0 y=1.0 py=5.0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  strong beam near round, eta 0.002                            t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.00012 [Float32, 3 turn(s), (rule)]
+  ┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000011999999998, b0 = 0.0, kick dipole K0 = 1.2000011999999998, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.1999999284744263, b0 = 0.0, kick dipole K0 = 1.1999999284744263, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000012397766113, b0 = 0.0, kick dipole K0 = 1.2000012397766113, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a8673147e0570a1a0/src/elements/lattice_magnets.jl:2947
+strong beam near round at the 0.01 eta edge                  t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.0039 [Float32, 3 turn(s), (rule)]
+  strong beam near round beyond the 0.01 eta edge              t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.0039 [Float32, 3 turn(s), (rule)]
+  strong beam near round, eta 0.001                            t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.00024 [Float32, 3 turn(s), (rule)]
+  strong beam near round, eta 5e-4                             t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.00012 [Float32, 3 turn(s), (rule)]
+  strong beam near round, eta 3e-4 (the series blend)          t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=6.1e-5 [Float32, 3 turn(s), (rule)]
+  strong beam near round, eta 0.002, exact drift               t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.00012 [Float32, 3 turn(s), (rule)]
+  strong beam near round, eta 0.002, chromatic drift           t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.00012 [Float32, 3 turn(s), (rule)]
+  strong beam round at IP, 3 slices (F-118)                    t=3 x=1.0 px=3.0 y=1.0 py=2.0 z=0 pz=0.125 [Float32, 3 turn(s), (rule)]
+  chromaticity kick with zeta                                  t=3 x=3.0 px=4.0 y=1.0 py=3.0 z=0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  linear6d z-pz row                                            t=3 x=0 px=0 y=0 py=0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  linear6d particle tunes                                      t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  crab dispersion zero                                         t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  momentum dispersion zero                                     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  patch                                                        t=3 x=2.5 px=3.0 y=1.0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  patch beyond the angle edge                                  t=3 x=2.0 px=1.0 y=0 py=0 z=0.5 pz=0 [Float32, 3 turn(s), (rule)]
+  patch beyond the offset edge                                 t=3 x=2.0 px=0 y=1.5 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  xy coupling beyond the edge                                  t=3 x=0 px=2.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  lorentz boost beyond the 0.03 rad edge                       t=3 x=1.0 px=0 y=0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  lorentz boost at 41.5 mrad (SuperKEKB)                       t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  lorentz boost beyond the 0.05 rad edge                       t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  inverse lorentz boost beyond the 0.03 rad edge               t=3 x=2.0 px=0 y=0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  inverse lorentz boost at 41.5 mrad (SuperKEKB)               t=3 x=1.0 px=0 y=0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  inverse lorentz boost beyond the 0.05 rad edge               t=3 x=1.0 px=0 y=0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  marker x_offset                                              t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker z_offset                                              t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker x_pitch                                               t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker y_pitch at the 1 mrad edge                            t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker y_pitch beyond the 1 mrad edge                        t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker y_pitch at the 10 mrad edge                           t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker y_pitch beyond the 10 mrad edge                       t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker roll                                                  t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker ref_tilt                                              t=3 x=6.0 px=6.0 y=6.0 py=6.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker ref_tilt 3.0                                          t=3 x=6.0 px=6.0 y=6.0 py=7.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  marker ref_tilt -2.0                                         t=3 x=4.0 px=4.0 y=4.0 py=7.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  line misaligned                                              t=3 x=3.0 px=2.5 y=4.0 py=4.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  line markers                                                 t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  lattice cell FODO                                            t=3 x=8.0 px=8.0 y=18.0 py=12.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  lattice cell FODO+sext                                       t=3 x=11.0 px=21.0 y=18.5 py=10.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  lattice cell DBA                                             t=3 x=25.0 px=20.0 y=11.0 py=24.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  lattice cell DBA+sext                                        t=3 x=27.0 px=19.5 y=10.5 py=26.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  lattice cell TBA                                             t=3 x=23.5 px=18.5 y=17.0 py=43.0 (envT 38.0, bound 1220.0) z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  lattice cell TBA+sext                                        t=3 x=22.5 px=23.5 y=18.0 py=31.0 z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  a round strong beam between drifts (cuda.jl sub-line)        t=3 x=3.0 px=2.0 y=2.0 py=2.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) t=3 x=2.0 px=1.0 y=2.88 py=3.88 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  two strong beams in one misaligned line (cuda.jl attribution) t=3 x=4.0 px=3.0 y=3.75 py=3.75 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  the backend-consistency script's composed line               t=2 x=14.5 px=18.5 y=15.0 py=11.0 z=3.0 pz=3.5 [Float32, 2 turn(s), (rule)]
+  thin lens k1l 100 then a 1 cm drift (R1-1)                   t=3 x=2.0 px=256.0 (envT 384.0, bound 12300.0) y=2.0 py=2.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  thin lens -100 with skew, then an exact +100 lens (R1-7)     t=3 x=0 px=768.0 (envT 768.0, bound 24600.0) y=0 py=768.0 (envT 768.0, bound 24600.0) z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  sextupole translated at the 0.0001 m edge                    t=3 x=0 px=0.25 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  octupole translated at the 0.0001 m edge                     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  sextupole translated beyond the 0.0001 m edge                t=3 x=0 px=0.00098 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  sextupole at x_offset 1 cm (R1-8)                            t=3 x=64.0 (envT 64.0, bound 2050.0) px=2.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  octupole at x and y offsets 1 cm (R1-8)                      t=3 x=0 px=1.5 y=0 py=3.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  quadrupole with fringes at x and y offsets 1 cm              t=3 x=9.0 px=5.0 y=28.0 py=10.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  multipole at y_offset 1 cm                                   t=3 x=2.0 px=2.5 y=16.0 py=3.0 z=0.125 pz=0 [Float32, 3 turn(s), (rule)]
+  marker at x_offset 1 cm                                      t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  elliptic strong beam at x_offset 1 cm                        t=3 x=0 px=3.0 y=0 py=0.188 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)     t=3 x=448.0 (envT 320.0, bound 10200.0) px=539.0 (envT 256.0, bound 8190.0) y=1.5 py=7.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  sextupole translated beyond the 0.01 m edge                  t=3 x=128.0 (envT 192.0, bound 6140.0) px=2.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  pitched sextupole inside the 0.0001 m offset edge            t=3 x=16.0 px=112.0 (envT 32.0, bound 1020.0) y=1.0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  pitched sextupole at x_offset 1 cm                           t=3 x=128.0 (envT 128.0, bound 4100.0) px=18.0 y=0 py=1.0 z=0.125 pz=0 [Float32, 3 turn(s), (rule)]
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+loss summary: 1370 of 2000 particles lost (630 live)
+  aperture_1              1370
+  aperture killing                                             t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: strong long magnet dk o4 L2.5 k1 2.5 nst8             t=2 x=26.0 px=13.0 y=11.0 py=9.0 z=9.5 pz=0 [Float32, 2 turn(s), (rule)]
+  added: strong long magnet dk o2 L2.5 k1 2.5 nst8             t=2 x=13.0 px=24.0 y=9.0 py=6.0 z=7.0 pz=0 [Float32, 2 turn(s), (rule)]
+  added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8 t=2 x=17.5 px=18.0 y=14.0 py=9.0 z=9.0 pz=0 [Float32, 2 turn(s), (rule)]
+  added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8 t=2 x=13.5 px=9.0 y=10.0 py=7.0 z=12.0 pz=0 [Float32, 2 turn(s), (rule)]
+  added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off t=3 x=212.0 (declared 4096) px=290.0 (declared 4096) y=8.12 (declared 4096) py=0 z=2.0 (declared 4096) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]
+  added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off t=3 x=297.0 (declared 4096) px=122.0 (declared 4096) y=9.0 (declared 4096) py=0 z=8.0 (declared 4096) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]
+  added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap t=3 x=194.0 (declared 4096) px=303.0 (declared 4096) y=3.75 (declared 4096) py=1.0 z=4.0 (declared 4096) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]
+  added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap t=3 x=298.0 (declared 4096) px=123.0 (declared 4096) y=3.5 (declared 4096) py=1.0 z=6.0 (declared 4096) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]
+  added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05 t=3 x=10.0 px=6.0 y=5.0 py=4.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.005                     t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.02                      t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.0078 [Float32, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.05                      t=3 x=1.0 px=6.5 y=1.0 py=12.6 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.1                       t=3 x=1.0 px=4.0 y=1.0 py=8.78 z=0 pz=0.0039 [Float32, 3 turn(s), (rule)]
+  added: strong beam near round, eta 0.2                       t=3 x=1.0 px=3.0 y=1.0 py=5.97 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: strong beam elliptic 60 x 20 um (eta 0.8)             t=3 x=1.0 px=2.0 y=1.0 py=3.0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  added: strong beam flat 200 x 3 um                           t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  added: dk pure dipole o2 angle 0.01 nst 8                    t=3 x=41.5 (envT 4.0, bound 128.0) px=12.0 y=5.5 py=0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: dk pure dipole o4 angle 0.01 nst 6                    t=3 x=47.0 (envT 6.0, bound 192.0) px=15.0 y=17.5 py=0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h        t=3 x=28.0 px=7.0 y=15.0 py=0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h        t=3 x=53.0 (envT 5.0, bound 160.0) px=11.0 y=11.5 py=0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: exact sector bend angle 1.0                           t=3 x=2.0 px=21.5 y=1.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: exact sector bend angle 1.0 nst 3 order 4             t=3 x=2.0 px=21.5 y=1.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: fingerprint sbend_misaligned                          t=3 x=4.0 px=3.0 y=3.0 py=2.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: sbend angle 0.1 nst 2, x_offset 1e-4 only             t=3 x=3.0 px=2.0 y=1.0 py=0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: sbend angle 0.1 nst 2, tilt 0.01 only                 t=3 x=3.0 px=3.0 y=3.0 py=2.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: dk body h 0.1 K0 h nst 32 o2                          t=3 x=9.0 (declared 4096) px=11.0 (declared 4096) y=4.12 (declared 4096) py=0.00098 z=1.0 (declared 4096) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 64 o2                          t=3 x=212.0 (declared 4096) px=52.0 (declared 4096) y=6.25 (declared 4096) py=1.0 z=4.0 (declared 4096) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 32 o4                          t=3 x=150.0 (declared 4096) px=33.0 (declared 4096) y=6.0 (declared 4096) py=0.00098 z=3.0 (declared 4096) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 64 o4                          t=3 x=297.0 (declared 4096) px=127.0 (declared 4096) y=5.5 (declared 4096) py=1.0 z=5.0 (declared 4096) pz=0 [Float32, 3 turn(s), (rule); declared: "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]
+  added: sextupole x_pitch 0.0001                              t=3 x=4.0 px=4.0 y=0 py=0.0625 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: sextupole x_pitch 0.0002                              t=3 x=8.0 px=28.0 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: sextupole x_offset 0.001 (the R1-8 sextupole)         t=3 x=0 px=1.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: octupole x and y offsets 0.001 (the R1-8 octupole)    t=3 x=0 px=0.002 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: sextupole x_offset 0.003 (the R1-8 sextupole)         t=3 x=32.0 px=2.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  added: octupole x and y offsets 0.003 (the R1-8 octupole)    t=3 x=0 px=1.0 y=0 py=0.5 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)     t=3 x=0.5 px=1.5 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)     t=3 x=0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)     t=3 x=0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: drift-kick body with faces and fint                 t=3 x=10.0 px=6.0 y=4.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: lorentz boost 0.06                                  t=3 x=2.0 px=0 y=0 py=0 z=0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  backlog: inverse lorentz boost 0.06                          t=3 x=2.0 px=0 y=0 py=0 z=0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  backlog: lorentz boost 0.1                                   t=3 x=2.0 px=0 y=0.00049 py=0 z=0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  backlog: inverse lorentz boost 0.1                           t=3 x=1.0 px=0 y=0 py=0 z=0 pz=0.5 [Float32, 3 turn(s), (rule)]
+  backlog: lorentz boost 0.3                                   t=3 x=1.0 px=0 y=0.125 py=0 z=0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  backlog: inverse lorentz boost 0.3                           t=3 x=1.0 px=0 y=0.5 py=0 z=0 pz=1.0 [Float32, 3 turn(s), (rule)]
+  backlog: quad pole faces 0.7, every fringe, soft edge        t=3 x=11.5 px=7.75 y=6.0 py=3.5 z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: sbend k1 pole faces 0.7, every fringe, soft edge    t=3 x=7.0 px=2.0 y=5.0 py=3.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: drift, an entry pole face at 0.7                    t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.01            t=3 x=2.0 px=2.0 y=3.0 py=1.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.05            t=3 x=2.0 px=2.0 y=2.0 py=1.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.2             t=3 x=2.0 px=2.0 y=1.0 py=1.0 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)    t=3 x=9.0 px=6.0 y=3.0 py=3.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)      t=3 x=4.0 px=2.0 y=4.0 py=5.5 z=1.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: patch angles 0.05 with offsets (_patch_map radicand) t=3 x=4.0 px=2.0 y=4.0 py=1.0 z=3.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: solenoid | patch | drift (the split residual)       t=3 x=4.0 px=6.0 y=3.0 py=5.0 z=2.0 pz=0 [Float32, 3 turn(s), (rule)]
+  backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context) t=3 x=6.0 px=5.0 y=4.0 py=5.0 z=0.125 pz=0 [Float32, 3 turn(s), (rule)]
+  per-instance arm: 683.2 s
+  272 in Float64 and 272 in Float32 instances within G on CPU/CPU and CPU/GPU, each at its row's turns; 0 in Float64 and 0 in Float32 NOT JUDGED (named above); 2 in Float64 and 2 in Float32 row(s) on the CPU arm alone (the suite's X)
+tracking backend consistency validation complete
+# GPU compute processes after: 2594558, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2594683, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2602071, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2607029, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# end 2026-12-12T04:34:24-05:00 exit 0, wall 844 s (the gate arm's guard 1800 s)
