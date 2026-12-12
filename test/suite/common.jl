@@ -654,20 +654,56 @@ end
 # label, turns, arms, runtime label, aperture and its compiled line by value, the printed `_line_key`, a type printing by
 # its name), in the set's order whatever the order named, the survival edge's bisection and case L among them; an
 # unknown label and a bare label refused by name. Red on dd5ae9f (no such keyword: a MethodError).
+# One instance in every build (the first review pass's lead RV-15, unit F4 of the third session): EVERY row built alone
+# and a second whole build in this process, equal to the set the judge read row by row; the drawing rows' stream ids
+# (`_ROUNDING_STREAM_IDS`) claimed by their own class alone, no automatic assignment before them. Red on df4f7f0 (the
+# six drawing rows took their ids from the process's counter: 268 of 274 rows equal between two whole builds, five of
+# them built alone differing from the whole set's).
 function rounding_suite_labels(::Type{T}) where {T}
     O = Octopus
+    key(r) = sprint(show, O._line_key(Tuple(O._rounding_compiled_ops(r.element))); context=:limit => false)
+    same(a, b) = (a.label, a.turns, a.arms, a.runtime_label, a.aperture) == (b.label, b.turns, b.arms, b.runtime_label, b.aperture)
+    set = rounding_suite_instances(T)
+    keys_set = Dict(r.label => key(r) for r in set)
     picked = ["backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)", "added: case L, BBSCL ring at 32 cells (321 elements)",
               "rf bare, zero voltage, thin", "drift-kick body at order 2, just beyond the survival threshold at 3 turns",
               "class point: gaussian_strong_beam", "class point: drift"]
     sub = Logging.with_logger(() -> O._rounding_instances(T; labels=picked), Logging.NullLogger())
-    whole = [r for r in rounding_suite_instances(T) if r.label in picked]
+    whole = [r for r in set if r.label in picked]
     @test length(whole) == length(picked)
     @test [r.label for r in sub] == [r.label for r in whole]
-    key(r) = sprint(show, O._line_key(Tuple(O._rounding_compiled_ops(r.element))); context=:limit => false)
     for (a, b) in zip(sub, whole)
-        @testset let row = a.label, T = T
-            @test (a.turns, a.arms, a.runtime_label, a.aperture) == (b.turns, b.arms, b.runtime_label, b.aperture)
-            @test key(a) == key(b)
+        @testset let row = a.label, T = T, built = "named with five others"
+            @test same(a, b)
+            @test key(a) == keys_set[b.label]
+        end
+    end
+    # every row alone, then a second whole build
+    for b in set
+        a = only(Logging.with_logger(() -> O._rounding_instances(T; labels=[b.label]), Logging.NullLogger()))
+        @testset let row = b.label, T = T, built = "alone"
+            @test same(a, b)
+            @test key(a) == keys_set[b.label]
+        end
+    end
+    again = Logging.with_logger(() -> O._rounding_instances(T), Logging.NullLogger())
+    @test [r.label for r in again] == [r.label for r in set]
+    for (a, b) in zip(again, set)
+        @testset let row = b.label, T = T, built = "a second whole build"
+            @test same(a, b)
+            @test key(a) == keys_set[b.label]
+        end
+    end
+    # the drawing rows' ids: each a label of the set, distinct, claimed by its row's class alone with no automatic
+    # assignment before the claim (unheld by construction: far above any counter this suite reaches)
+    ids = O._ROUNDING_STREAM_IDS
+    @test !isempty(ids) && issubset(keys(ids), Set(r.label for r in set)) && allunique(values(ids))
+    for (label, id) in ids
+        claim = get(O._RNG_ID_REGISTRY.explicit, id, nothing)
+        class = startswith(label, "radiation") ? :lumped_radiation : :turn_rule
+        @testset let row = label, id = id
+            @test claim !== nothing && claim.auto === nothing && claim.classes == [class]
+            @test occursin(repr(id), keys_set[label]) || occursin(string(id), keys_set[label])   # the compiled line holds it
         end
     end
     @test_throws "holds no row labelled \"no such row\"" O._rounding_instances(T; labels=["class point: drift", "no such row"])

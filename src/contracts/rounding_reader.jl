@@ -837,12 +837,36 @@ const _ROUNDING_ROW_TURNS = Dict{String,Int}(
 )
 
 """
+    _ROUNDING_STREAM_IDS
+
+The drawing rows' stream ids (the first review pass's lead RV-15): one fixed explicit id per
+row whose element or rule holds a counter-RNG stream, so the row is one instance in every
+build (two whole builds in one process, a row built alone through `labels=` and the whole
+set's, the Float64 and the Float32 set). Each id is claimed at construction by its row's
+class (`WhiteNoise`: `:turn_rule`; `LumpedRadSpec`: `:lumped_radiation`; `claim_rng_id!`),
+silently again at every rebuild (one class reusing its id), and is unheld before the claim
+by construction: `0x726f756e64` ("round" in ASCII) in the top five bytes puts it about 8.2e18
+above an automatic counter that issues one id per consumer, and no other site of Octopus or
+its suite claims that band. Until this table the rows took
+`_unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)` (the two rules) or an automatic id at
+construction (the four radiation rows): another realisation in each build.
+"""
+const _ROUNDING_STREAM_IDS = Dict{String,UInt64}(
+    "rf modulated" => 0x726f756e64000001,
+    "crab modulated" => 0x726f756e64000002,
+    "radiation exciting" => 0x726f756e64000003,
+    "radiation exciting in maps" => 0x726f756e64000004,
+    "radiation damping in maps" => 0x726f756e64000005,
+    "radiation neither" => 0x726f756e64000006,
+)
+
+"""
     _rounding_turns_problems(rows; whole) -> Vector{String}
 
 Each row of the instance set whose derived turns differ from its pinned turns
 (`_ROUNDING_ROW_TURNS`, 3 for a row the table does not list), in words; and, for a `whole`
-set, each label of the table the set does not hold (a renamed row leaves no stale pin).
-Empty when every row holds.
+set, each label of the turns or stream-id table the set does not hold (a renamed row leaves
+no stale pin). Empty when every row holds.
 """
 function _rounding_turns_problems(rows; whole::Bool)
     out = String[]
@@ -852,8 +876,10 @@ function _rounding_turns_problems(rows; whole::Bool)
     end
     if whole
         held = Set(r.label for r in rows)
-        for label in sort!(collect(setdiff(keys(_ROUNDING_ROW_TURNS), held)))
-            push!(out, "_ROUNDING_ROW_TURNS names $(repr(label)), which the set does not hold")
+        for (what, table) in (("_ROUNDING_ROW_TURNS", _ROUNDING_ROW_TURNS), ("_ROUNDING_STREAM_IDS", _ROUNDING_STREAM_IDS))
+            for label in sort!(collect(setdiff(keys(table), held)))
+                push!(out, "$(what) names $(repr(label)), which the set does not hold")
+            end
         end
     end
     return out
@@ -897,7 +923,9 @@ Float64 set label for label.
 the whole set builds it: a row not named is not compiled, its survival turns are not tracked,
 and the survival edge's bisection and case L's lines run only for a row that names them (a
 caller running a few rows, the triage's quick mode, skips the minutes of the whole set's
-build). A label the set does not hold is refused by name, as is one label given bare.
+build). A label the set does not hold is refused by name, as is one label given bare. A row
+that draws holds a fixed stream id (`_ROUNDING_STREAM_IDS`), so a row is one instance in every
+build: alone or in the whole set, the first build of a process or a later one.
 """
 function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,Float64}}
     labels isa AbstractString && throw(ArgumentError("_rounding_instances: `labels` is a collection of labels, " *
@@ -939,7 +967,7 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
     # a nearly round beam of roundness `eta` (beta (1, 1), alpha 0: eta the same at every S)
     near_round(eta; kw...) = GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8, beta=(1.0, 1.0),
         sigma=(100.0e-6 * sqrt((1 + eta) / (1 - eta)), 100.0e-6), kw...))
-    fresh_id() = _unheld_rng_id(_GLOBAL_RNG_ID_COUNTER[] + 1_000_000)
+    stream(label) = _ROUNDING_STREAM_IDS[label]     # a drawing row's fixed stream id (lead RV-15)
     rows = Any[
         # lattice magnets: the straight drift at two lengths, the curved frame, the fringes, the faces
         ("drift L=0.35", DriftSpec(L=0.35)),
@@ -1090,9 +1118,9 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         _cross_backend_runtime_rows(P, 100.0)...,
         ("rf modulated", ThinRFCavitySpec(197.0e6; strength=1.0e-4, gamma0=reference_gamma(51.1e6, 0.511e6),
                                           phase_noise=TurnTable(T[0.02 * cos(2pi * k / 5) for k in 1:16]; name="regime_rf_phase"),
-                                          strength_noise=WhiteNoise(5.0e-3; rng_id=fresh_id()))),
+                                          strength_noise=WhiteNoise(5.0e-3; rng_id=stream("rf modulated")))),
         ("crab modulated", ThinCrabCavitySpec{2}(197.0e6; strengthX=(1.0e-5, -2.0e-6), strengthY=(3.0e-6, 0.0), phase=(0.0, 0.2),
-                                                 phase_noise=(WhiteNoise(2.0e-3; rng_id=fresh_id()), nothing))),
+                                                 phase_noise=(WhiteNoise(2.0e-3; rng_id=stream("crab modulated")), nothing))),
         ("thin crab beyond the harmonic edge", ThinCrabCavitySpec(; frequency=1.0e8, strengthX=ntuple(i -> 1.0 / i, 8 + 1))),
         ("thin crab beyond the strength edge", ThinCrabCavitySpec(; frequency=1.0e8, strengthX=(100.0 * (1 + 1.0e-6), 0.0))),
         ("accelerating cavity thick", ThinAcceleratingCavitySpec(1.3e9; voltage=25.0e6, e0=1.0e9, mc2=EMASS_EV, L=0.5)),
@@ -1102,10 +1130,14 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("ptc cavity zero length", RFCavitySpec(L=0.0, frequency=197.0e6, strength=0.003, phase=0.2, gamma0=3.2)),
         ("ptc crab cavity zero length", CrabCavitySpec(L=0.0, frequency=197.0e6, strengthX=0.002, strengthY=-0.001, gamma0=3.2)),
         # radiation: excitation, the maps, the identity
-        ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2)),
-        ("radiation exciting in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2, maps...)),
-        ("radiation damping in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), is_excitation=false, maps...)),
-        ("radiation neither", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), is_damping=false, is_excitation=false)),
+        ("radiation exciting", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2,
+                                             rng_id=stream("radiation exciting"))),
+        ("radiation exciting in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), emit=(1.0e-4, 8.0e-5, 1.0e-2) .^ 2, maps...,
+                                                     rng_id=stream("radiation exciting in maps"))),
+        ("radiation damping in maps", LumpedRadSpec(; damping_turns=(10.0, 20.0, 30.0), is_excitation=false, maps...,
+                                                    rng_id=stream("radiation damping in maps"))),
+        ("radiation neither", LumpedRadSpec(damping_turns=(1000.0, 1000.0, 500.0), is_damping=false, is_excitation=false,
+                                            rng_id=stream("radiation neither"))),
         # strong beams: the virtual drifts, the elliptic beam, beams round at the IP only
         ("strong beam chromatic", GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()))),
         ("strong beam chromatic, 3 slices", GaussianStrongBeamSpec(; thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0), sigma=(1.0e-3, 1.0e-3), virtual_drift=ChromaticDrift()),

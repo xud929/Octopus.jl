@@ -1,0 +1,39 @@
+# F4_ALONE=all numactl --cpunodebind=1 --membind=1 jl-F4 --project=. --threads=4 f4_set_audit.jl; tree 2fe320c (diff vs HEAD:  1 file changed, 44 insertions(+), 12 deletions(-)); NUMA node 1; start 2026-12-12T11:24:23-05:00
+# tree 2fe320c, threads 4
+(0) Float64: 274 rows; whole build 124.7 s, again 0.1 s
+(1) Float64: 14 rows below 3 turns
+      1  class point: thin_accelerating_cavity
+      1  example: thin_accelerating_cavity
+      1  drift-kick body, 0.5 rad per body step
+      2  drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge
+      2  drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+      2  drift-kick body at order 2, just beyond the survival threshold at 3 turns
+      1  accelerating cavity thick
+      1  accelerating cavity zero voltage, thin
+      1  accelerating cavity zero voltage, thick
+      2  the backend-consistency script's composed line
+      2  added: strong long magnet dk o4 L2.5 k1 2.5 nst8
+      2  added: strong long magnet dk o2 L2.5 k1 2.5 nst8
+      2  added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8
+      2  added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8
+(2) Float64: two whole builds, 274 of 274 rows with equal keys
+(3) Float64: 274 of 274 rows built alone equal to the whole set's (6.4 s)
+(0) Float32: 274 rows; whole build 63.8 s, again 0.1 s
+(1) Float32: 14 rows below 3 turns
+      1  class point: thin_accelerating_cavity
+      1  example: thin_accelerating_cavity
+      1  drift-kick body, 0.5 rad per body step
+      2  drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge
+      2  drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+      2  drift-kick body at order 2, just beyond the survival threshold at 3 turns
+      1  accelerating cavity thick
+      1  accelerating cavity zero voltage, thin
+      1  accelerating cavity zero voltage, thick
+      2  the backend-consistency script's composed line
+      2  added: strong long magnet dk o4 L2.5 k1 2.5 nst8
+      2  added: strong long magnet dk o2 L2.5 k1 2.5 nst8
+      2  added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8
+      2  added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8
+(2) Float32: two whole builds, 274 of 274 rows with equal keys
+(3) Float32: 274 of 274 rows built alone equal to the whole set's (4.6 s)
+# end 2026-12-12T11:28:34-05:00
