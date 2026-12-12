@@ -377,6 +377,14 @@ design's set; the misaligned identity on every route the brief names.
 - **RV-10, MPFR's caches**: read. The warm at load (3.4 ms, 4096 bits) guards a formation that reads MPFR's constants;
   F3 measured that none does today (every cache at 0 bits after 194 formations on the base), so the change is a guard,
   as its docstring says; its test reads the four caches in a fresh process.
+- **F3's branch rebased on `f2d2539` (tip `a665205`, before integration), read again.** The widening probe re-run on
+  the tip's export (`out/rv2_widen_f3tip.out`): every line equal to `out/rv2_widen_f3.out` (the two SpectralNoise
+  tables and the knob reference 0 leaves off, every reference verified). Its later commits read: `dd153f5`
+  (`resolve_knobs` evaluates each knob parameter once again, the receipt and the flag rule's input one evaluation:
+  the loop's `r` passed as `resolved=`; correct by reading); `8675d84` and `a665205` (the backend script accepts only
+  the declared-member NOT JUDGED, the phrase checked against the reader's source read relative to the script): the
+  phrase is still `_rounding_g`'s on F1's tip (`503f993`, `rounding_reader.jl:153`), so the two units agree; the
+  check reads the phrase anywhere in the file, not in `_rounding_g` itself, a narrow tripwire of RV2-4's kind.
 
 ### F4 (`2fe320c` turns pinned, `79be284` stream ids, `90c7709` the kick fingerprint; read on F4's branch)
 
