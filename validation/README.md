@@ -752,7 +752,9 @@ same set at 400 particles). The composed line's arms (the multi-turn line, the s
 aperture lines) are judged directly by G on their own runs: no bound composes over a line's members and no table of
 measured lines exists. A line holding a member whose declared class (`DeclaredClass`, `_declared_class`) bounds CPU
 against CUDA in that precision is NOT JUDGED by G and named with the member and its `docs/todo.md` row (the note's
-section 1, item 5). Since unit U3's one Faddeeva function on both backends (2026-12-12) no strong beam declares a
+section 1, item 5); that is the one NOT JUDGED reason the script accepts, on a line arm and on an instance of the
+set alike: any other reason G names (a beam lost whole, an instance above its declaration's turns, another
+precision) fails the run by name (lead RV-16 of the batch's first review; the third session's unit F3). Since unit U3's one Faddeeva function on both backends (2026-12-12) no strong beam declares a
 CPU-CUDA bound (the device's Float64 algorithm class is gone), so the composed line, which holds the elliptic strong
 beam, is judged by G in both precisions and needs no twin without the beam (the note's interim twin was never
 built). The CPU/CPU arm stays bitwise (the determinism claim). Until 2026-12-12 each kind

@@ -85,7 +85,10 @@ CUDA through the contract (a runtime row and the phase-space reset, which a
 contract cannot be handed or which measures by mutate and restore, by the same G
 on the script's own runs, `Octopus._rounding_g`). A violation fails the run by
 name; a NOT JUDGED instance is printed with its reason and counted, never
-passed. Until the rounding simplification batch this arm judged each instance's
+passed, and only for the one reason an instance of the set can give, a line
+holding a declared member; any other NOT JUDGED reason fails the run by name
+(lead RV-16 of the batch's first review; before unit F3 of its third session
+the arm counted every reason). Until the rounding simplification batch this arm judged each instance's
 per-kind cross-backend rounding class at its measurement point, at every turn
 count up to the class's.
 =#
@@ -127,6 +130,27 @@ require_gpu = Octopus._require_gpu_contract()   # U25-10: one parser, in Octopus
 
 table_turns = max(turns, 16)
 
+# The one NOT JUDGED reason this script accepts, on a line arm and on an instance of the rounding set
+# alike: the line holds a member whose declared class bounds CPU against CUDA in its precision (the
+# owner's answer 15 of 2026-12-11), by the phrase G writes (`_rounding_g`, src/contracts/rounding_reader.jl,
+# read below so that a reworded reason fails here by name rather than everywhere it is met). Every other
+# reason `_rounding_g` or the element contract can give is one no instance of the set and no line arm here
+# should (lead RV-16 of the rounding simplification batch's first review; unit F3 of its third session):
+#   - "a <T> beam; G holds in Float64 and Float32": every arm here is built in `_CROSS_BACKEND_POINT_PRECISIONS`;
+#   - "no particle is finite on both arms": a beam lost whole compares nothing (each row's turns keep its
+#     lattice magnets' survivors, `_rounding_survival_turns`), so it is a defect of the row, as the aperture
+#     arm's "killed every particle" is;
+#   - "above its declared class's <n> turns": this script reads each instance at its row's turns only, so an
+#     instance NOT JUDGED there is judged nowhere here (the suite's reader reads every turn up to them): a row
+#     whose turns exceed its declaration's is a defect of the row or of the declaration;
+#   - "both arms ran on <backend>" (the contract's): every arm here is CPU against CUDA.
+# Until unit F3 the per-instance arm printed and counted a NOT JUDGED instance of any reason and passed it.
+const _ACCEPTED_NOT_JUDGED = "the line holds a member whose declared class bounds CPU against CUDA"
+occursin(_ACCEPTED_NOT_JUDGED, read(joinpath(pkgdir(Octopus), "src", "contracts", "rounding_reader.jl"), String)) ||
+    error("the accepted NOT JUDGED reason \"$(_ACCEPTED_NOT_JUDGED)\" is no longer a phrase of _rounding_g " *
+          "(src/contracts/rounding_reader.jl): re-read G's reasons and this script's acceptance together")
+_not_judged_accepted(note) = occursin(_ACCEPTED_NOT_JUDGED, note)
+
 # The CPU/GPU line arms judge G (the rounding policy's generic rule) through the contract on their own
 # runs (the header states the rule): each arm must come back JUDGED and within G, the contract's metrics
 # indexed with no default. The one exception the rule names: a line holding a member whose declared
@@ -139,7 +163,7 @@ function _line_arm_g(label, result)
         println("  ", label, ": G JUDGED, within it: ", m[:rounding_summary])
         return true
     end
-    occursin("holds a member whose declared class bounds CPU against CUDA", m[:rounding_note]) ||
+    _not_judged_accepted(m[:rounding_note]) ||
         error("$(label): G NOT JUDGED, and not for a declared member: " * m[:rounding_note])
     println("  ", label, ": G NOT JUDGED (a declared member): ", m[:rounding_note])
     return false
@@ -431,6 +455,11 @@ for T in Octopus._CROSS_BACKEND_POINT_PRECISIONS
                     judged && append!(violations, g.violations)
                 end
                 println("  ", rpad(label, 60), " t=", t, " ", judged ? summary : note)
+                # a NOT JUDGED instance is named and counted only for the one reason a set instance can give
+                # (`_ACCEPTED_NOT_JUDGED`, above); any other fails the run here, by name
+                judged || _not_judged_accepted(note) || error(
+                    "$(label) [$(T)] at $(t) turn(s): G NOT JUDGED for a reason no instance of the rounding set " *
+                    "should give (the one accepted is a declared member: \"$(_ACCEPTED_NOT_JUDGED)\"): " * note)
                 judged || push!(not_judged, "$(label) [$(T)]: " * note)
             else
                 println("  ", rpad(label, 60), " t=", t, " CPU/CPU bitwise; CPU/GPU not run")
@@ -440,8 +469,8 @@ for T in Octopus._CROSS_BACKEND_POINT_PRECISIONS
         set_global_rng!(seed=old_seed, method=old_method)
     end
     if !isempty(not_judged)
-        println("  G NOT JUDGED in $(T) (a line holding a member whose declared class bounds CPU against CUDA, or ",
-                "another case the rule names; never a pass):")
+        println("  G NOT JUDGED in $(T) (a line holding a member whose declared class bounds CPU against CUDA, the ",
+                "one reason accepted; never a pass):")
         foreach(d -> println("    ", d), not_judged)
     end
     isempty(violations) || error("the rounding set's instances violate G in $(T) (the kernel or a declaration is wrong; the measurement wins):\n  " *
