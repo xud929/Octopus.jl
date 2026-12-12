@@ -751,9 +751,10 @@ same set at 400 particles). The composed line's arms (the multi-turn line, the s
 aperture lines) are judged directly by G on their own runs: no bound composes over a line's members and no table of
 measured lines exists. A line holding a member whose declared class (`DeclaredClass`, `_declared_class`) bounds CPU
 against CUDA in that precision is NOT JUDGED by G and named with the member and its `docs/todo.md` row (the note's
-section 1, item 5); so that the CUDA arm keeps a composed-line G check while the composed line holds the elliptic
-strong beam (the device's Float64 algorithm class, until unit U3's one Faddeeva function lands), its twin without the
-beam runs beside it in Float64. The CPU/CPU arm stays bitwise (the determinism claim). Until 2026-12-12 each kind
+section 1, item 5). Since unit U3's one Faddeeva function on both backends (2026-12-12) no strong beam declares a
+CPU-CUDA bound (the device's Float64 algorithm class is gone), so the composed line, which holds the elliptic strong
+beam, is judged by G in both precisions and needs no twin without the beam (the note's interim twin was never
+built). The CPU/CPU arm stays bitwise (the determinism claim). Until 2026-12-12 each kind
 declared a per-kind cross-backend class, judged here at a measurement point (fixed turns, particle counts and seed;
 fix I of the 2026-10-16 neighbour audit, plan steps 6 and 7); the rounding simplification batch removed those
 classes (the note's section 4.3), and `docs/current_runtime.md`, "Current Backends", states the rule that replaced
