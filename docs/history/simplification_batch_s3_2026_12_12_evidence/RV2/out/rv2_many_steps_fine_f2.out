@@ -1,0 +1,13 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/RV2/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV2 --project=<2818aee (unit F2's declarations; = 1782a0b rebased) exported> --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/probes/rv2_many_steps_fine.jl
+# tree: 2818aee (unit F2's declarations; = 1782a0b rebased); start 2026-12-12T12:58:45-05:00; GPU before: 2912743, julia;2948531, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2948684, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2962578, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2963429, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+  nst 50: declared false violations 1 | worst   77.13 ulps (z, t3), largest fraction of its bound 1.198 (85 s)
+  nst 52: declared false violations 1 | worst   90.72 ulps (z, t3), largest fraction of its bound 1.409 (50 s)
+  nst 54: declared false violations 0 | worst   79.63 ulps (x, t2), largest fraction of its bound 0.932 (53 s)
+  nst 56: declared false violations 6 | worst  151.41 ulps (px, t3), largest fraction of its bound 1.797 (55 s)
+  nst 58: declared false violations 2 | worst   92.50 ulps (x, t2), largest fraction of its bound 1.392 (59 s)
+  nst 60: declared false violations 3 | worst  117.01 ulps (x, t2), largest fraction of its bound 1.190 (60 s)
+  nst 62: declared false violations 0 | worst   87.60 ulps (x, t2), largest fraction of its bound 0.891 (61 s)
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-12T13:05:57-05:00; GPU after: 2962578, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2963429, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;2981391, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

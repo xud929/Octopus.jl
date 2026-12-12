@@ -24,7 +24,7 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-6 | Note | On the base the reference's verification runs on the beam's first 16 particles and a reference narrowed on a branch none of them reaches verifies while X passes the arm's defect there (150.8 ulps red -> 11.84 green); F1's spread sample (`c635477`) reaches the beam's extent and catches the branch-narrowed witnesses tried; a branch reached by fewer particles than the sample's spacing stays possible in principle | U1a / F1 |
 | RV2-7 | Note | (F5, measured on `b576193`) Under the 0.1 m loss rule the large-step warning's remedy for a rectangular drift-kick bend at order 2 grows with angle and length (nst 13 to 62 on L 1 and 2 m, 0.6 to 1.7 rad; 2 to 4 for the sector bend) and passes the search's 64 on L 3 m from 1.3 to 1.7 rad ("no nst up to 64", 7 of 45 magnets), falling again from 1.8 rad where the twin loses the probe itself: loud, but no nst helps there | F5 |
 | RV2-8 | Minor | (the integration of F1 and F2) F2's per-coordinate declared bound edits the reader's G and `_rounding_g`'s `db` lines on the base; F1's `50a0be3` moved G into `_rounding_g`, whose line still reads the two-argument summary bound (and X's line and the walk too): a resolution that keeps it passes every test (F2's merge testset reads X's notes only) while G bounds a coordinate by a cause that does not name it | F1 / F2 |
-| RV2-9 | Major | (F2, `2818aee` = `1782a0b` rebased) Four narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans did not use: a 3 m quadrupole pitched 0.7e-4 in x and y reads z 551 ulps against 66.3, a 2 m sextupole pitched 5e-5 173 against 64, a near-round beam at eta 0.085 90.5 against 80.2, a Float32 octupole offset 0.45 mm 77.6 against 76.0, a drift-kick body of skew content 0.025 py 79.1 / 86.1 against 67.6 (Float64 / Float32): red on F2's tree, declared and green on the base; the pitched B is not monotonic in the pitch; the many-steps, solenoid and patch edges read green on the instances tried | F2 |
+| RV2-9 | Major | (F2, `2818aee` = `1782a0b` rebased) Five narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans did not use: a 3 m quadrupole pitched 0.7e-4 in x and y reads z 551 ulps against 66.3, a 2 m sextupole pitched 5e-5 173 against 64, a near-round beam at eta 0.085 90.5 against 80.2, a Float32 octupole offset 0.45 mm 77.6 against 76.0, a drift-kick body of skew content 0.025 py 79.1 / 86.1 against 67.6 (Float64 / Float32), and F2's own many-steps magnet (1 m, 0.1 rad, drift-kick, order 4) at 5 of 7 step counts between its scan points 48 and 64 (1.80 of the bound at nst 56; stronger bodies from nst 40 or 48): red on F2's tree, declared and green on the base; the B is not monotonic in the pitch or the step count; the solenoid and patch edges read green on the instances tried | F2 |
 | RV2-10 | Minor | (pre-existing; `main` `9c6fba8`) Every lattice-magnet declaration is gated on survival at 3 turns while a row's turns are the survival check's (F4 pins 14 rows below 3): an `:exact` sbend of nst 48 surviving 2 turns reads x 79.6 ulps against 64 at its 2 turns, undeclared and RED; with the gate alone bypassed the many-steps cause declares it, green. No set row red today | U0 / F4 |
 | RV2-11 | Note | (F4, test structure) One row off its pinned turns makes `_rounding_instances` throw, so every testset of its rounding file errors at its first read of the set and no row is judged (F4's own synthetic defect: 6 of 6 Float32 blocks errored, 0 of 274 rows read); loud, but a second red in the file stays hidden until the pin is fixed | F4 |
 
@@ -464,8 +464,9 @@ design's set; the misaligned identity on every route the brief names.
   returns nothing in the judging paths, and the merge testset gains a G line (a merged declaration with different
   CPU-CUDA bounds per coordinate, `_rounding_g` on synthetic arms reading the smaller one).
 
-- **RV2-9 (Major, F2): four narrowed guards leave a B undeclared just outside their new edges, on magnets F2's scans
-  did not use** (the skew edge's instance added after the first commit of this lead). Note: section 4.1 ("its guard reads the kernel's own quantity"); F2's brief item 2 ("move the edge to
+- **RV2-9 (Major, F2): five narrowed guards leave a B undeclared just outside their new edges, four on magnets F2's
+  scans did not use, the many-steps one on F2's own magnet** (the skew and many-steps instances added after the first
+  commit of this lead). Note: section 4.1 ("its guard reads the kernel's own quantity"); F2's brief item 2 ("move the edge to
   [the B's onset]; where the onset cannot be separated from A (a B that comes and goes with the parameters), keep the
   edge and state the factor"); `docs/experiences.md`, "A B lives in a parameter range, not in a branch". Code: F2's
   `2818aee`, the pitched frame's guard (a pitch sine above 1e-4, `src/elements/misalignment.jl`), the translation's
@@ -493,7 +494,9 @@ design's set; the misaligned identity on every route the brief names.
   0.1 mm) and state the factor in the `why`, as the brief's alternative says, or find a guard quantity that scales with
   the B (the length and the strength enter); for the near round, move the edge to where the scan's ratio falls clearly
   below 1 (0.1 read 0.78) and re-read 0.085 to 0.1 on both arms at N = 2000; for the skew content, the same choice as
-  the pitch (the base's "any skew content" with its factor, or a quantity carrying the body's length and angle); add a
+  the pitch (the base's "any skew content" with its factor, or a quantity carrying the body's length and angle); for
+  the many steps in Float64, the base's 32 (the fractions above read at most 0.81 at nst 40 but for the 3 m body's
+  1.05, so the base's own edge wants a long body at nst 32 read too); add a
   row just outside each kept edge on a long magnet (the 3 m quadrupole) so the set sees the next narrowing.
 - The other moved guards, read the same way (`probes/rv2_guard_edges2.jl`; `out/rv2_guard_edges2_f2.out` on F2's tree,
   `out/rv2_guard_edges2_base.out` on `main` (started on `b576193`, the worktree rebased onto `9c6fba8` while it ran;
@@ -501,9 +504,27 @@ design's set; the misaligned identity on every route the brief names.
   precisions; a second skew body, L 2, angle 0.5, k1s 0.02 with k1 1, nst 4, reads 21.9 / 23.2 ulps, green: the skew B
   depends on the magnet as the pitched one does); the many-steps edge (64 in Float64, 24 in Float32): undeclared on F2
   and green on drift-kick bodies of nst 56 (order 2, 56.0 ulps) and 60 (k2 5, order 4, 65.4 ulps at t2, near its 67.6)
-  in Float64 and nst 22 in Float32 (51.2); the `:exact` sbend at nst 48 / 60 (Float64) and 20 (Float32) is red on both
+  in Float64 and nst 22 in Float32 (51.2), but red at other step counts (the next item); the `:exact` sbend at nst 48 / 60 (Float64) and 20 (Float32) is red on both
   trees, undeclared on both by the survival gate (RV2-10; at nst 60 and nst 20 only at t3, beyond its 2 surviving
   turns); the solenoid's band (within 0.1 rad of pi): 3.0 and 3.27 rad per step, with and without a normal
   quadrupole, undeclared on F2, every reading at most 65.5 ulps, green in both precisions; the patch's 1 mm edge: four
   patches at 0.9 mm, undeclared on F2, at most 28.7 ulps, green. Every reading other than those named is equal on the
   two trees (the declarations change verdicts, not the tracking).
+- **The many-steps edge (64 in Float64) lies above the B on F2's own magnet** (the fifth guard, added after the lead's
+  second commit; `probes/rv2_many_steps.jl` and `probes/rv2_many_steps_fine.jl`, `out/rv2_many_steps_f2.out` and
+  `out/rv2_many_steps_fine_f2.out`, F2's tree, CPU arm, N = 2000, 3 turns, every magnet surviving 3 turns, each
+  reading the largest over the turns and coordinates of d / (C_A(t) max(envX, 1))). F2 scanned its row "dk body h 0.1
+  K0 h" (a 1 m drift-kick body of 0.1 rad, order 4) at nst 8, 16, 24, 32, 40, 48 and 64 and put the edge at its first
+  B, 64 (`result/simplification_batch_s3_2026_12_12/F2/base/scan_all_Float64_n2000.out`). Between its last two scan
+  points the same magnet reads B, undeclared and red, at 5 of 7 step counts:
+
+  | nst (F2's own magnet, Float64) | 48 | 50 | 52 | 54 | 56 | 58 | 60 | 62 |
+  |---|---|---|---|---|---|---|---|---|
+  | fraction of the bound | 0.95 | 1.20 | 1.41 | 0.93 | 1.80 | 1.39 | 1.19 | 0.89 |
+
+  (nst 56: six violations, px 151 ulps against 84.2 at t3.) Stronger and longer bodies read B from nst 48, one from 40
+  (fractions at nst 40 / 48 / 56): L 2, 0.2 rad, k2 5: 0.73 / 1.19 / 1.58; k2 10: 0.80 / 1.12 / 1.65; L 2, 0.4 rad,
+  k1 0.5: 0.81 / 1.23 / 1.54; L 3, 0.3 rad, k1 0.2: 1.05 / 1.52 / 0.91. Each is declared from nst 32 (bound 4096) and
+  green on the base. The B is not monotonic in the step count (A at 54 and 62 between B's; the k2 5 body read A at nst
+  60 in `rv2_guard_edges2`, 0.97), which is the brief's case for keeping the edge and stating the factor. The Float32
+  edge (24) holds on the instances tried: nst 16 and 20 read 0.55 to 0.85 on the same five bodies.
