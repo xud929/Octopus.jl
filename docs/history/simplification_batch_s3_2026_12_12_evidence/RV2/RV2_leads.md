@@ -23,8 +23,9 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-5 | Note | The near-round declaration's B is the w's own 2 to 4 eps amplified by the difference: with the 256-bit w correctly rounded the set's near-round rows read 2.3 to 7 times less (eta 0.02: 144.1 -> 30.6 ulps; worst 43.8, under C_A = 64), so the declaration's bound moves with any change to w (F2's re-derivation, F6's Float32 w) | U3 / F2 |
 | RV2-6 | Note | On the base the reference's verification runs on the beam's first 16 particles and a reference narrowed on a branch none of them reaches verifies while X passes the arm's defect there (150.8 ulps red -> 11.84 green); F1's spread sample (`c635477`) reaches the beam's extent and catches the branch-narrowed witnesses tried; a branch reached by fewer particles than the sample's spacing stays possible in principle | U1a / F1 |
 | RV2-7 | Note | (F5, measured on `b576193`) Under the 0.1 m loss rule the large-step warning's remedy for a rectangular drift-kick bend at order 2 grows with angle and length (nst 13 to 62 on L 1 and 2 m, 0.6 to 1.7 rad; 2 to 4 for the sector bend) and passes the search's 64 on L 3 m from 1.3 to 1.7 rad ("no nst up to 64", 7 of 45 magnets), falling again from 1.8 rad where the twin loses the probe itself: loud, but no nst helps there | F5 |
+| RV2-8 | Minor | (the integration of F1 and F2) F2's per-coordinate declared bound edits the reader's G and `_rounding_g`'s `db` lines on the base; F1's `50a0be3` moved G into `_rounding_g`, whose line still reads the two-argument summary bound (and X's line and the walk too): a resolution that keeps it passes every test (F2's merge testset reads X's notes only) while G bounds a coordinate by a cause that does not name it | F1 / F2 |
 
-Counts: 0 Critical, 1 Major, 1 Minor, 5 Note (RV2-7 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
+Counts: 0 Critical, 1 Major, 2 Minor, 5 Note (RV2-7 and RV2-8 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
@@ -371,3 +372,20 @@ design's set; the misaligned identity on every route the brief names.
   set's build in each precision, the Float32 row's text carrying the Float32 h (0.30000001192092896); their turns are
   the survival check's, unchanged. No lead: the warning stays loud where no nst helps; the size of the rectangular
   bends' remedy at order 2 is F5's own surprise, here bounded (a Note for the owner's later ring-level check).
+
+### F2 (`2818aee`, the declarations; read on F2's branch before integration) and its integration with F1
+
+- **RV2-8 (Minor, for the integration of F1 and F2): the per-coordinate bound must reach G in F1's `_rounding_g`.**
+  F2 (RV-13) bounds each coordinate by the causes that name it (`_declared_exact(d, T, c)`, `_declared_cpu_cuda(d, T,
+  c)`) and edits four lines of the reader's judging half on the base: the walk (`_declared_for`), X's `db` line, the
+  reader's own G `db` line and `_rounding_g`'s `db` line. F1's `50a0be3` (RV-17) removed the reader's G into
+  `_rounding_g`, which on F1's branch still reads the two-argument summary bound,
+  `db = (declared !== nothing && c in declared.coordinates) ? _declared_cpu_cuda(declared, T) : nothing`
+  (`50a0be3:src/contracts/rounding_reader.jl:770`), as does X's line at :613 (`_declared_exact(declared, T)`) and the
+  walk at :121 (`_declared_class(op)`, not `_declared_for`). F2's merge testset (`rounding_float64.jl`, "A merged
+  declaration bounds each coordinate ...") checks the per-coordinate bound through the reader's X notes only (the faced
+  bend's y within 4096); no test reads G's bound per coordinate, so a resolution that keeps `_rounding_g`'s two-argument
+  call passes every test while G bounds a coordinate by a cause that does not name it (RV-13 back, on G alone).
+  Direction for the cherry-pick: after integrating both, `grep -n '_declared_cpu_cuda(declared, T)\|_declared_exact(declared, T)\|= _declared_class(op)$' src/contracts/rounding_reader.jl`
+  returns nothing in the judging paths, and the merge testset gains a G line (a merged declaration with different
+  CPU-CUDA bounds per coordinate, `_rounding_g` on synthetic arms reading the smaller one).
