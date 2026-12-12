@@ -1,0 +1,7 @@
+# cmd: (cd a copy of 7931719) numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=4 test/run_extracted_testsets.jl <F-29 testset> ; start Fri Dec 11 11:21:33 PM EST 2026
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29) (strong_strong.jl) ===
+Test Summary:                                                                                     | Pass  Total   Time
+The wavefront Gaussian route applies the solver's min_sigma, not the beam's rounding of it (F-29) |    7      7  59.5s
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 ; end Fri Dec 11 11:22:44 PM EST 2026

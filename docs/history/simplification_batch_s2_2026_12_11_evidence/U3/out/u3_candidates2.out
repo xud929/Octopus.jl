@@ -1,0 +1,31 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=1 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_candidates2.jl ; tree 7931719 ; start Fri Dec 11 09:31:12 PM EST 2026
+dense near-axis 33011      Float64 host erfcx     max    145.6 eps at (9.47, 1e-12); points above 8 eps: 3039
+dense near-axis 33011      Float64 W N=36 fused   max    34.02 eps at (6.13, 0.0001); points above 8 eps: 7448
+dense near-axis 33011      Float64 W N=38 fused   max    9.799 eps at (5.06, 0.0001); points above 8 eps: 474
+dense near-axis 33011      Float64 W N=40 fused   max    5.702 eps at (6.01, 0.5); points above 8 eps: 0
+dense near-axis 33011      Float64 W N=44 fused   max    5.702 eps at (6.01, 0.5); points above 8 eps: 0
+dense near-axis 33011      Float64 W N=48 fused   max    6.097 eps at (0.49, 0.0001); points above 8 eps: 0
+random [0,30]x[0,8] 4000   Float64 host erfcx     max    47.63 eps at (5.67, 5.78); points above 8 eps: 250
+random [0,30]x[0,8] 4000   Float64 W N=36 fused   max    17.69 eps at (4.49, 0.0619); points above 8 eps: 2
+random [0,30]x[0,8] 4000   Float64 W N=38 fused   max     5.51 eps at (3.40, 0.019); points above 8 eps: 0
+random [0,30]x[0,8] 4000   Float64 W N=40 fused   max     2.63 eps at (6.12, 1.27); points above 8 eps: 0
+random [0,30]x[0,8] 4000   Float64 W N=44 fused   max     2.63 eps at (6.12, 1.27); points above 8 eps: 0
+random [0,30]x[0,8] 4000   Float64 W N=48 fused   max    2.893 eps at (0.97, 0.232); points above 8 eps: 0
+
+== host cost per call (ns, median of 9 sweeps; 4000 interior points x, y in [0, 6] (the kick's) and 4000 CF points) ==
+Float64 host erfcx                   interior   135.2 ns/call, CF region    32.1 ns/call
+Float64 src N=32 (device today)      interior    72.4 ns/call, CF region    24.8 ns/call
+Float64 W N=36 fused                 interior    57.9 ns/call, CF region    25.1 ns/call
+Float64 W N=38 fused                 interior    61.6 ns/call, CF region    25.2 ns/call
+Float64 W N=40 fused                 interior    66.1 ns/call, CF region    25.0 ns/call
+Float64 W N=44 fused                 interior    74.7 ns/call, CF region    25.0 ns/call
+Float64 W N=48 fused                 interior    85.0 ns/call, CF region    25.0 ns/call
+Float32 host erfcx                   interior   174.8 ns/call, CF region    40.2 ns/call
+Float32 src N=32 (device today)      interior    72.1 ns/call, CF region    25.2 ns/call
+Float32 W N=36 fused                 interior    61.9 ns/call, CF region    25.1 ns/call
+Float32 W N=38 fused                 interior    64.7 ns/call, CF region    25.3 ns/call
+Float32 W N=40 fused                 interior    68.0 ns/call, CF region    25.5 ns/call
+Float32 W N=44 fused                 interior    76.5 ns/call, CF region    25.3 ns/call
+Float32 W N=48 fused                 interior    85.6 ns/call, CF region    25.6 ns/call
+Float32 W N=40 fused, F32 in F64     interior    68.1 ns/call, CF region    26.8 ns/call
+# exit 0 ; end Fri Dec 11 09:31:37 PM EST 2026

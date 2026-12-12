@@ -523,8 +523,19 @@ if abspath(PROGRAM_FILE) == @__FILE__
         # from. Nominal 64.0 / 8.0; measured 61.94 / 4.95. The Float32 gap is a
         # factor 1.6 and is why the bound is stated as a RATIO band rather than
         # an absolute: what matters is that the calibration still describes the
-        # function, not that it matches to three digits.
-        0.4 <= observed / nominal <= 2.5 || error(
+        # function, not that it matches to three digits. Since the rounding
+        # simplification batch's unit U3 (2026-12-11) both backends evaluate a
+        # Float64-accurate w(z) (Float32 evaluated in Float64 and rounded), and
+        # the measured factors fell to 40.5 / 2.945 (ratios 0.63 / 0.368): the
+        # calibration now overestimates the Float32 difference's conditioning,
+        # the conservative side. Halving the Float32 factor to 4 was measured and
+        # not taken: it raised the Float32 force error from 5.5e-6 to 6.0e-6 and
+        # the outer response gap from 4.0e-3 to 6.9e-3
+        # (docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/
+        # u3_near_round_calibration.out). The floor went from 0.4 to 0.25 (the
+        # measured 0.368 over 1.5); the ceiling, the side where the switch would
+        # trust a Faddeeva difference worse than it is sized for, is unchanged.
+        0.25 <= observed / nominal <= 2.5 || error(
             "near-round outer conditioning factor drifted from its calibration: " *
             "$(T) observed $(observed) against nominal $(nominal)")
     end

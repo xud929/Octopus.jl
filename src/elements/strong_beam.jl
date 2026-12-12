@@ -820,31 +820,34 @@ end
 
 # The elliptic strong beam's class, one source for the thin kernel and the
 # sliced element (2026-10-18 audit F-101, option 2b; F-118): an ALGORITHM
-# class as well as a rounding one, measured at 3 turns on the measurement
-# point's beam (the first 10000 particles of `_contract_default_initial_rep`,
-# plan step 6 FX1): 610.5 and 210.3 ulps of px's and py's scale on the 110 by
-# 12 um beam (605.5 on 400 particles); since plan step 7 a beam whose roundness
-# reaches `_ROUNDING_EDGE_NEAR_ROUND_ETA` where the kernel evaluates is of the
-# near-round class (the beams round at the IP but not at the collision point,
-# 1009.5, among them); the bound is the widest times four, rounded up to a
-# power of two.
+# class as well as a rounding one until the rounding simplification batch's
+# unit U3 (2026-12-11) gave both backends one Faddeeva algorithm, measured at
+# 3 turns on the measurement point's beam (the first 10000 particles of
+# `_contract_default_initial_rep`, plan step 6 FX1): 610.5 and 210.3 ulps of
+# px's and py's scale on the 110 by 12 um beam (605.5 on 400 particles); since
+# plan step 7 a beam whose roundness reaches `_ROUNDING_EDGE_NEAR_ROUND_ETA`
+# where the kernel evaluates is of the near-round class (the beams round at the
+# IP but not at the collision point, 1009.5, among them); the bound is the
+# widest times four, rounded up to a power of two. Unit U1 of the same session
+# removes these classes.
 const _ELLIPTIC_STRONG_BEAM_BOUND = 4096
 const _ELLIPTIC_STRONG_BEAM_WHY =
     "an elliptic beam's Bassetti-Erskine kick, the difference of two Faddeeva functions, cancels and " *
-    "amplifies the last bit, and the two backends evaluate the Faddeeva function by TWO ALGORITHMS, " *
-    "`erfcx(-im z)` (SpecialFunctions) on the host and the N = 32 Weideman rational form " *
-    "(`faddeeva_w_upper_reim`) on the device, which differ by up to 3e-13 relative (1393 eps) on the " *
-    "real axis near 5; evaluated both on the host on the same arguments, the two kicks differ by 599.5 " *
-    "and 209.9 ulps of Kx's and Ky's scale on the 110 by 12 um fixture (6 of 400 equal), the algorithm " *
-    "class within the bound; end to end, CPU against CUDA, 610.5 and 210.3 ulps of px's and py's scale " *
-    "over 3 turns there (10000 particles), 892 at the near-round edge's outside (eta 0.01)"
+    "amplifies the last bit; both backends evaluate the Faddeeva function by one algorithm, " *
+    "`faddeeva_w_upper_reim` (the N = 40 Weideman form inside Johnson's continued fraction, within 7 eps " *
+    "of the exact w in Float64), so CPU against CUDA is the arithmetic's alone (the rounding simplification " *
+    "batch, unit U3, 2026-12-11). The bound was measured when the host evaluated `erfcx(-im z)` and the " *
+    "device the N = 32 Weideman form, 1393 eps apart: 599.5 and 209.9 ulps of Kx's and Ky's scale on the " *
+    "host on the 110 by 12 um fixture, 610.5 and 210.3 ulps of px's and py's scale CPU against CUDA over " *
+    "3 turns there (10000 particles), 892 at the near-round edge's outside (eta 0.01)"
 const _NEAR_ROUND_STRONG_BEAM_WHY =
     "a nearly round beam's Bassetti-Erskine kick cancels the two Faddeeva functions more as the beam " *
-    "nears round, and the two backends' two Faddeeva algorithms (`erfcx` on the host, the N = 32 " *
-    "Weideman form on the device) part more (JC, plan step 6: up to 2150 ulps of Kx's scale on a " *
-    "10-sigma host grid at 120 by 100 um); end to end, CPU against CUDA over 3 turns on 10000 " *
-    "particles, 1204 ulps of the momenta's scale at eta = 5e-4, 1009.5 on a beam round at the IP but " *
-    "not at the collision point, 366 in the series blend and 2 where the series alone runs"
+    "nears round; both backends evaluate them by one algorithm, `faddeeva_w_upper_reim` (unit U3, " *
+    "2026-12-11). The bound was measured when the host evaluated `erfcx` and the device the N = 32 " *
+    "Weideman form (JC, plan step 6: up to 2150 ulps of Kx's scale apart on a 10-sigma host grid at 120 " *
+    "by 100 um): CPU against CUDA over 3 turns on 10000 particles, 1204 ulps of the momenta's scale at " *
+    "eta = 5e-4, 1009.5 on a beam round at the IP but not at the collision point, 366 in the series blend " *
+    "and 2 where the series alone runs"
 
 # The chromatic virtual drift's rounding, one note for the thin kernel and the
 # sliced element. Until plan step 8 it had a class of its own (plan step 6 FX1,

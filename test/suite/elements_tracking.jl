@@ -4420,7 +4420,8 @@ end
         @test !accepted(bad, 4, BigFloat)
         # (2) the elliptic beam (the regime table's 110 x 12 um) builds and kicks in 256 bits: the near-round factor
         # is Float64's, so its eta (0.98) takes the exact Faddeeva difference; within 64 eps(Float64) of the Float64
-        # kick (the host erfcx's 62.6-eps worst case, unit M's m1_faddeeva_check.out (d))
+        # kick (set at the host erfcx's 62.6-eps worst case, unit M's m1_faddeeva_check.out (d); the Float64 w is
+        # within 6 eps since unit U3 of the second session)
         thin = O._thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02),
                                          sigma=(110.0e-6, 12.0e-6))
         big_op = ThinStrongBeam(O._cross_backend_in_precision(thin, BigFloat))
@@ -4479,8 +4480,60 @@ end
         # a lost particle's NaN passes through as in Float64 (a DomainError on b6dff43, met by the triage's composed line)
         @test all(isnan, reim(faddeeva_w(Complex{BigFloat}(big(NaN), big(1.0)))))
         @test all(isnan, reim(faddeeva_w(Complex{Float64}(NaN, 1.0))))
-        # the Float64 path is untouched (the host's erfcx; the device's form is faddeeva_w_upper_reim)
-        @test faddeeva_w(complex(0.5, 0.25)) === Octopus.erfcx(-im * complex(0.5, 0.25))
+        # the Float64 path is the one both backends evaluate (`faddeeva_w_upper_reim`, unit U3 of the second session;
+        # the host's erfcx until then)
+        @test faddeeva_w(complex(0.5, 0.25)) === complex(faddeeva_w_upper_reim(0.5, 0.25)...)
+    end
+end
+@testset "The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)" begin
+    # docs/design/rounding_simplification.md, section 4.2 (the owner's answer 8): the strong beam's host kick evaluated
+    # `erfcx(-im z)` (SpecialFunctions; 62.6 eps from the exact w on unit M's grid, 145.6 on U3's dense scan near the
+    # real axis) and its CUDA kernel the N = 32 Weideman form (1393 eps at z = 5, the form's truncation), so CPU against
+    # CUDA read the algorithms' difference (the two-beam line's CUDA arm at 6.9 times C_A max(envX, 1) over 3 turns on
+    # 2000 particles, the base's run of U3's probe u3_instances.jl). Now both evaluate `faddeeva_w_upper_reim`, the
+    # N = 40 Weideman form inside Johnson's continued fraction. Red on 7931719: (1) `_faddeeva_weideman_coefficients`
+    # had no method; (2) `faddeeva_w` read 145.6 eps at (9.47, 1e-12) and 62.6 at (7.75, 0.01), the device's form
+    # 1393 at (5, 0); (3) `faddeeva_w` was not the device's function (U3's red_test_base.out).
+    O = Octopus
+    # (1) the coefficients are Weideman's, recomputed in 512 bits (the one source the tuple was printed from)
+    @testset "Weideman's coefficients" begin
+        c, L = O._faddeeva_weideman_coefficients(O.FADDEEVA_WEIDEMAN_N)
+        @test length(O.FADDEEVA_WEIDEMAN_COEFFS) == O.FADDEEVA_WEIDEMAN_N == 40
+        @test c === O.FADDEEVA_WEIDEMAN_COEFFS && L === O.FADDEEVA_WEIDEMAN_L
+    end
+    # (2) accuracy against the 256-bit w at the old algorithms' worst points, each form and each switch of Johnson's
+    # regions (both sides), in eps of the precision: at most 8 in Float64 (measured 6.8 at worst over 120801 points of
+    # [0, 60] x [0, 20], U3's u3_src_accuracy.out; Johnson's fraction read 8.5 at (6.01, 0.2) before the hand-over moved
+    # to y > 1 there) and 1 in Float32, which evaluates in Float64 and rounds (0.50 at worst; 3.4 evaluated in Float32)
+    pts = [(5.0, 0.0), (5.75, 0.0), (7.75, 0.01), (9.47, 1.0e-12), (5.87, 1.25), (5.67, 5.78), (0.0, 0.0), (0.25, 0.1),
+           (1.25, 0.0), (0.0, 5.0), (3.0, 3.0), (6.01, 0.5),
+           (5.99, 0.2), (6.01, 0.2), (7.99, 1.0e-9), (8.01, 1.0e-9), (27.99, 0.0), (28.01, 0.0), (2.0, 6.99), (2.0, 7.01),
+           (30.0, 1.0e-12), (1.0e3, 1.0e3), (3.0e3, 2.0e3), (1.0e7, 1.0)]
+    for T in (Float64, Float32), (x, y) in pts
+        xt, yt = T(x), T(y)
+        ref = setprecision(BigFloat, 256) do
+            faddeeva_w(Complex{BigFloat}(BigFloat(xt), BigFloat(yt)))
+        end
+        w = faddeeva_w(complex(xt, yt))
+        @testset let T = T, z = (x, y)
+            @test w isa Complex{T}
+            @test Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= (T === Float64 ? 8 : 1) * eps(T)
+            # (3) the host's function is the device's, bitwise, and the lower half plane reflects it
+            @test w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+            @test faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+        end
+    end
+    @test faddeeva_w(0.5) === faddeeva_w(complex(0.5)) && faddeeva_w(0.5f0) === faddeeva_w(complex(0.5f0))
+    # (4) the host kick and the device kick, both evaluated on the host on the same arguments (the fixture beam, the
+    # elliptic class's 110 x 12 um, both precisions): the same function, so the same numbers to the bit
+    for T in (Float64, Float32)
+        base = Octopus._contract_default_initial_rep(400, T)
+        sig1, sig2 = T(110.0e-6), T(12.0e-6)
+        host = [Octopus._elliptic_gaussian_kick_principal(sig1, sig2, x, y) for (x, y) in zip(base.x, base.y)]
+        device_form = [Octopus._cuda_elliptic_gaussian_kick_principal(sig1, sig2, x, y) for (x, y) in zip(base.x, base.y)]
+        @testset let T = T
+            @test host == device_form
+        end
     end
 end
 @testset "The 256-bit reference rounds every stored parameter through T before it widens (the owner's question 11; the rounding simplification batch, unit U2)" begin
@@ -5384,13 +5437,15 @@ end
         end
     end
 
-    # (e) F-101, option 2b: the elliptic kick's two Faddeeva algorithms
-    # (`erfcx` on the host, the N = 32 Weideman form on the device) measured
+    # (e) F-101, option 2b: the elliptic kick's Faddeeva algorithms measured
     # APART from the rounding: both routes evaluated on the host on the same
     # arguments (the fixture beam's x, y at the elliptic fixture's sigmas), so
-    # the difference is the algorithms' alone. The declared class covers it,
-    # and it is far beyond rounding (measured 599.5 and 209.9 ulps of the
-    # kick's scale; 6 of 400 kicks equal).
+    # the difference is the algorithms' alone. Until unit U3 of the rounding
+    # simplification batch's second session (2026-12-11) the host evaluated
+    # `erfcx` and the device the N = 32 Weideman form, 599.5 and 209.9 ulps of
+    # the kick's scale apart (6 of 400 kicks equal); since then both evaluate
+    # `faddeeva_w_upper_reim`, so the two routes agree to the bit and the class
+    # (which unit U1 removes) covers the arithmetic alone.
     @testset "the elliptic kick's algorithm class, measured on the host" begin
         base = Octopus._contract_default_initial_rep(400, Float64)
         sig1, sig2 = 110.0e-6, 12.0e-6
@@ -5401,9 +5456,9 @@ end
         ky = ulps(last.(host), last.(device_form))
         cl = class_of(GaussianStrongBeamSpec(; thin=Octopus._thin_strong_beam_spec(; kbb=1.0e-8, beta=(0.82, 0.075), sigma=(sig1, sig2)), ns=1))
         @testset let kx = kx, ky = ky, bound = cl.ulp_bound
-            @test 64 < max(kx, ky) <= bound / 4                                   # an algorithm difference, within a quarter of the class
+            @test max(kx, ky) == 0                                                # one algorithm: no difference on the host
         end
-        @test occursin("Weideman", cl.why) && occursin("erfcx", cl.why)
+        @test occursin("one algorithm", cl.why) && occursin("faddeeva_w_upper_reim", cl.why)
     end
 
     # (f) Every regime a method can return has a measured row. The regimes

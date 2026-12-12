@@ -1,0 +1,14 @@
+# cmd: U3_BEAM=matched U3_VARIANTS=base numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=16 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_cost.jl ; tree 7931719 + U3's src (uncommitted; the variant @eval'd before any kernel compiles) ; start Fri Dec 11 10:10:30 PM EST 2026
+# (SUPERSEDED: every variant was set inside the measuring loop, invisible to it by world age, so each measured src/ as it then stood, N = 40 with Float32 evaluated in Float32, under every name)
+# (before src/ had its Float32 methods; a sum checksum that cannot tell the variants apart; superseded by u3_cost_src.out, u3_cost_native-f32.out, u3_cost_base2.out)
+nvidia-smi before: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 246 MiB; 2188952, julia, 726 MiB;
+base      Float64 ns 1 N 100000   CUDA    3.466 ns/particle/kick (3.466 ms per 10 turns; checksum -1.4595654692067281; GPU util 0 % before, 0 % after)   CPU 16 threads    36.19 ns/particle/kick (checksum -1.4595654692067264)
+base      Float64 ns 1 N 1000000  CUDA    3.144 ns/particle/kick (31.437 ms per 10 turns; checksum 3.4811880654561795; GPU util 0 % before, 0 % after)   CPU 16 threads      NaN ns/particle/kick (checksum NaN)
+base      Float64 ns 5 N 100000   CUDA    3.001 ns/particle/kick (15.005 ms per 10 turns; checksum -1.4207415799824352; GPU util 0 % before, 58 % after)   CPU 16 threads    24.86 ns/particle/kick (checksum -1.4207415799824346)
+base      Float64 ns 5 N 1000000  CUDA    3.088 ns/particle/kick (154.388 ms per 10 turns; checksum 3.3031764806932506; GPU util 0 % before, 99 % after)   CPU 16 threads      NaN ns/particle/kick (checksum NaN)
+base      Float32 ns 1 N 100000   CUDA    0.824 ns/particle/kick (0.824 ms per 10 turns; checksum -1.4595691884066184; GPU util 0 % before, 0 % after)   CPU 16 threads    34.55 ns/particle/kick (checksum -1.4595681556054672)
+base      Float32 ns 1 N 1000000  CUDA    0.362 ns/particle/kick (3.618 ms per 10 turns; checksum 3.48118321547501; GPU util 0 % before, 0 % after)   CPU 16 threads      NaN ns/particle/kick (checksum NaN)
+base      Float32 ns 5 N 100000   CUDA    0.388 ns/particle/kick (1.938 ms per 10 turns; checksum -1.4207393218828486; GPU util 0 % before, 0 % after)   CPU 16 threads    23.77 ns/particle/kick (checksum -1.4207391954495741)
+base      Float32 ns 5 N 1000000  CUDA    0.314 ns/particle/kick (15.680 ms per 10 turns; checksum 3.3031762782134653; GPU util 0 % before, 0 % after)   CPU 16 threads      NaN ns/particle/kick (checksum NaN)
+nvidia-smi after: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 246 MiB; 2193045, julia, 310 MiB;
+# exit 0 ; end Fri Dec 11 10:11:08 PM EST 2026

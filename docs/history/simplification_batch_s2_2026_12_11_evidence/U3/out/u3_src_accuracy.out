@@ -1,0 +1,19 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=1 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_src_accuracy.jl ; worktree U3 (fma, CF from y > 1 at x in (6, 8]) ; start Fri Dec 11 10:48:59 PM EST 2026
+grid 2508              Float64 max   4.075 eps at (0.25, 0.1); points above 8 eps: 0
+grid 2508              Float32 max  0.4806 eps at (8.75, 1.169); points above 8 eps: 0
+ring 248               Float64 max   2.709 eps at (7.264, 14.26); points above 8 eps: 0
+ring 248               Float32 max  0.4219 eps at (6.508, 14.62); points above 8 eps: 0
+dense near-axis 33011  Float64 max   4.629 eps at (0.26, 0.1); points above 8 eps: 0
+dense near-axis 33011  Float32 max  0.4964 eps at (17.97, 0.01); points above 8 eps: 0
+random 4000            Float64 max    2.63 eps at (6.115, 1.265); points above 8 eps: 0
+random 4000            Float32 max  0.4851 eps at (0.2222, 4.302); points above 8 eps: 0
+suite 24               Float64 max   4.075 eps at (0.25, 0.1); points above 8 eps: 0
+suite 24               Float32 max    0.42 eps at (7.75, 0.01); points above 8 eps: 0
+CF edges 17615         Float64 max   3.302 eps at (6.005, 1); points above 8 eps: 0
+CF edges 17615         Float32 max  0.4946 eps at (1, 8.82); points above 8 eps: 0
+coarse [0,60]x[0,20] 120801 Float64 max   6.794 eps at (10.6, 18.3); points above 8 eps: 0
+coarse [0,60]x[0,20] 120801 Float32 max   0.496 eps at (35.8, 2.6); points above 8 eps: 0
+Precompiling packages...
+  33885.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 35 seconds. 156 already precompiled.
+# exit 0 ; end Fri Dec 11 10:51:32 PM EST 2026

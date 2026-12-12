@@ -1,0 +1,113 @@
+# (stack-trace lines removed; the first red run: its new testset stopped at the coefficients' error, so it was nested and run again, red_test_base.out; the IOError on examples/ is the base copy's missing directory)
+# cmd: (cd a copy of 7931719's src, ext, test with U3's test/suite/elements_tracking.jl) numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=4 test/run_extracted_testsets.jl <the three titles> ; start Fri Dec 11 09:51:13 PM EST 2026
+Precompiling packages...
+  34773.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+Precompiling packages...
+   7483.6 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   b0 = 0.0
+│   K0 = 1.2
+│   nst = 2
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /tmp/claude-octopus-sb2/U3/base_tree/src/elements/lattice_magnets.jl:3137
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000011999999998, b0 = 0.0, kick dipole K0 = 1.2000011999999998, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000011999999998
+│   b0 = 0.0
+│   K0 = 1.2000011999999998
+│   nst = 2
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /tmp/claude-octopus-sb2/U3/base_tree/src/elements/lattice_magnets.jl:3137
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.1999999284744263, b0 = 0.0, kick dipole K0 = 1.1999999284744263, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.1999999284744263
+│   b0 = 0.0
+│   K0 = 1.1999999284744263
+│   nst = 2
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /tmp/claude-octopus-sb2/U3/base_tree/src/elements/lattice_magnets.jl:3137
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000012397766113, b0 = 0.0, kick dipole K0 = 1.2000012397766113, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 4, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000012397766113
+│   b0 = 0.0
+│   K0 = 1.2000012397766113
+│   nst = 2
+│   lost_pass = 4
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /tmp/claude-octopus-sb2/U3/base_tree/src/elements/lattice_magnets.jl:3137
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) (elements_tracking.jl) ===
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Error During Test at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:1
+  Got exception outside of a @test
+  UndefVarError: `_faddeeva_weideman_coefficients` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+Test Summary:                                                                                                              | Error  Total  Time
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |     1      1  1.2s
+RNG of the outermost testset: Xoshiro(0x8d8a6612c6738516, 0x1820162f4ff59d3f, 0x680ea1e7c7bedfe6, 0x3dc48a175b20ea2c, 0x8e9398cb1af52385)
+!!! block failed: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) (elements_tracking.jl) ===
+The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2): Test Failed at elements_tracking.jl[The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2)]:49
+  Expression: faddeeva_w(complex(0.5, 0.25)) === complex(faddeeva_w_upper_reim(0.5, 0.25)...)
+   Evaluated: 0.6383373967914268 + 0.3258148398263451im === 0.6383373967914275 + 0.3258148398263452im
+
+Stacktrace:
+Test Summary:                                                                                                                                | Pass  Fail  Total  Time
+The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) |   41     1     42  1.9s
+RNG of the outermost testset: Xoshiro(0x8d8a6612c6738516, 0x1820162f4ff59d3f, 0x680ea1e7c7bedfe6, 0x3dc48a175b20ea2c, 0x8e9398cb1af52385)
+!!! block failed: The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) -- Some tests did not pass: 41 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: Cross-backend rounding classes state their measurement point, and the regime guards read the instance (elements_tracking.jl) ===
+the elliptic kick's algorithm class, measured on the host: Test Failed at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:259
+  Expression: max(kx, ky) == 0
+   Evaluated: 599.5 == 0
+     Context: kx = 599.5
+              ky = 209.87890625
+              bound = 4096
+
+Stacktrace:
+the elliptic kick's algorithm class, measured on the host: Test Failed at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:261
+  Expression: occursin("one algorithm", cl.why) && occursin("faddeeva_w_upper_reim", cl.why)
+
+Stacktrace:
+every CPU/device caller of the element contract reads the class verdict or says it checks the tolerance only: Error During Test at elements_tracking.jl[Cross-backend rounding classes state their measurement point, and the regime guards read the instance]:721
+  Got exception outside of a @test
+  IOError: readdir("/tmp/claude-octopus-sb2/U3/base_tree/examples"): no such file or directory (ENOENT)
+  Stacktrace:
+Test Summary:                                                                                                  | Pass  Fail  Error  Total     Time
+Cross-backend rounding classes state their measurement point, and the regime guards read the instance          |  211     2      1    214  5m36.9s
+  the measurement point is required on every construction                                                      |   11                  11  2m50.0s
+  composition carries the point, and a written frame follows the line rule                                     |   34                  34    24.0s
+  ulps in the representation's own type; NaN payloads do not part                                              |    3                   3     0.4s
+  the regime guards read the instance                                                                          |   18                  18     0.3s
+  the elliptic kick's algorithm class, measured on the host                                                    |          2             2     0.5s
+  every regime has a measured row (derived from the source)                                                    |    4                   4     1.4s
+  every range a regime states is guarded on the kernel's quantity                                              |   19                  19     1.4s
+  every regime edge has a measured row on each side (derived from the source)                                  |   60                  60     1.5s
+  a class is judged at or below its point, read from the line the task tracks                                  |   29                  29     3.1s
+  a class is measured at every particle count a reader judges by default (derived from the readers)            |   11                  11     0.9s
+  only an outside edge row may carry an unmeasured class                                                       |    5                   5     2.2s
+  every Float32 row has a measured class with its own Float32 bound                                            |   14                  14  2m09.6s
+  every number a regime literal states is an edge its guard reads (derived from the source)                    |    3                   3     1.5s
+  every CPU/device caller of the element contract reads the class verdict or says it checks the tolerance only |                 1      1     0.1s
+RNG of the outermost testset: Xoshiro(0x8d8a6612c6738516, 0x1820162f4ff59d3f, 0x680ea1e7c7bedfe6, 0x3dc48a175b20ea2c, 0x8e9398cb1af52385)
+!!! block failed: Cross-backend rounding classes state their measurement point, and the regime guards read the instance -- Some tests did not pass: 211 passed, 2 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 3 ===
+  FAILED: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)
+  FAILED: The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2)
+  FAILED: Cross-backend rounding classes state their measurement point, and the regime guards read the instance
+# exit 1 ; end Fri Dec 11 09:57:51 PM EST 2026

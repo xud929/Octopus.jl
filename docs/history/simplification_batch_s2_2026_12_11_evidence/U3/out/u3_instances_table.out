@@ -1,0 +1,155 @@
+# cmd: python3 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_table.py docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/u3_instances_base.out docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/u3_instances_final.out  (columns: X cpu / X cuda in multiples of C_A max(envX, 1), G in multiples of 32 max(envT, 1); #0 the base 7931719, #1 U3's final tree)
+# files: docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/u3_instances_base.out | docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/u3_instances_final.out
+instance                                                                   T       t  family     X cpu/X cuda/G #0        X cpu/X cuda/G #1
+gaussian_strong_beam                                                       Float64 1  below-edge 0.0673/0.0611/0.0938 ok  0.0673/0.0611/0.0938 ok
+gaussian_strong_beam                                                       Float64 3  below-edge 0.0854/0.0975/0.188 ok   0.0854/0.0975/0.188 ok
+gaussian_strong_beam                                                       Float32 1  below-edge 0.0613/0.0524/0.125 ok   0.0613/0.0524/0.125 ok
+gaussian_strong_beam                                                       Float32 3  below-edge 0.0898/0.0915/0.188 ok   0.0898/0.0915/0.188 ok
+thin_strong_beam                                                           Float64 1  below-edge 0.0518/0.0518/0.0312 ok  0.0518/0.0518/0.0312 ok
+thin_strong_beam                                                           Float64 3  below-edge 0.0758/0.0854/0.125 ok   0.0758/0.0854/0.125 ok
+thin_strong_beam                                                           Float32 1  below-edge 0.0541/0.0528/0.0469 ok  0.0541/0.0528/0.0469 ok
+thin_strong_beam                                                           Float32 3  below-edge 0.0724/0.0778/0.125 ok   0.0724/0.0778/0.125 ok
+new example: gaussian_strong_beam                                          Float64 1  eta>=0.2   0.0378/1.67/1.27 FAIL    0.0379/0.0516/0.0625 ok
+new example: gaussian_strong_beam                                          Float64 3  eta>=0.2   0.064/3.06/2.52 FAIL     0.0642/0.0642/0.0625 ok
+new example: gaussian_strong_beam                                          Float32 1  eta>=0.2   0.0367/0.0386/0.0938 ok  0.0367/0.0367/0.0469 ok
+new example: gaussian_strong_beam                                          Float32 3  eta>=0.2   0.0924/0.0924/0.0938 ok  0.0924/0.0924/0.0625 ok
+new example: thin_strong_beam                                              Float64 1  eta>=0.2   0.0517/1.68/1.2 FAIL     0.0603/0.0486/0.0645 ok
+new example: thin_strong_beam                                              Float64 3  eta>=0.2   0.0773/3.07/1.8 FAIL     0.0904/0.0742/0.109 ok
+new example: thin_strong_beam                                              Float32 1  eta>=0.2   0.0195/0.0577/0.117 ok   0.0195/0.0181/0.0312 ok
+new example: thin_strong_beam                                              Float32 3  eta>=0.2   0.0332/0.0865/0.18 ok    0.0332/0.0332/0.0625 ok
+strong beam chromatic                                                      Float64 1  below-edge 0.0507/0.0455/0.0625 ok  0.0507/0.0455/0.0625 ok
+strong beam chromatic                                                      Float64 3  below-edge 0.0817/0.0817/0.125 ok   0.0817/0.0817/0.125 ok
+strong beam chromatic                                                      Float32 1  below-edge 0.0531/0.047/0.0625 ok   0.0531/0.047/0.0625 ok
+strong beam chromatic                                                      Float32 3  below-edge 0.0829/0.0779/0.125 ok   0.0829/0.0779/0.125 ok
+strong beam chromatic, 3 slices                                            Float64 1  below-edge 0.0506/0.0428/0.0625 ok  0.0506/0.0428/0.0625 ok
+strong beam chromatic, 3 slices                                            Float64 3  below-edge 0.113/0.124/0.188 ok     0.113/0.124/0.188 ok
+strong beam chromatic, 3 slices                                            Float32 1  below-edge 0.0564/0.0534/0.0625 ok  0.0564/0.0534/0.0625 ok
+strong beam chromatic, 3 slices                                            Float32 3  below-edge 0.122/0.114/0.219 ok     0.122/0.114/0.219 ok
+strong beam elliptic chromatic                                             Float64 1  eta>=0.2   0.173/4.44/1.58 FAIL     0.188/0.184/0.172 ok
+strong beam elliptic chromatic                                             Float64 3  eta>=0.2   0.13/5.02/1.58 FAIL      0.175/0.175/0.188 ok
+strong beam elliptic chromatic                                             Float32 1  eta>=0.2   0.0646/0.13/0.246 ok     0.0646/0.0489/0.0625 ok
+strong beam elliptic chromatic                                             Float32 3  eta>=0.2   0.089/0.197/0.375 ok     0.089/0.0734/0.0625 ok
+strong beam exact                                                          Float64 1  below-edge 0.0498/0.0477/0.0312 ok  0.0498/0.0477/0.0312 ok
+strong beam exact                                                          Float64 3  below-edge 0.0951/0.0794/0.125 ok   0.0951/0.0794/0.125 ok
+strong beam exact                                                          Float32 1  below-edge 0.0531/0.047/0.0625 ok   0.0531/0.047/0.0625 ok
+strong beam exact                                                          Float32 3  below-edge 0.0804/0.0779/0.125 ok   0.0804/0.0779/0.125 ok
+strong beam elliptic                                                       Float64 1  eta>=0.2   0.127/4.42/1.58 FAIL     0.139/0.152/0.186 ok
+strong beam elliptic                                                       Float64 3  eta>=0.2   0.0959/5.01/1.58 FAIL    0.164/0.175/0.219 ok
+strong beam elliptic                                                       Float32 1  eta>=0.2   0.052/0.126/0.27 ok      0.052/0.052/0.0625 ok
+strong beam elliptic                                                       Float32 3  eta>=0.2   0.0898/0.199/0.375 ok    0.0898/0.068/0.0625 ok
+strong beam elliptic exact                                                 Float64 1  eta>=0.2   0.142/4.42/1.81 FAIL     0.161/0.158/0.188 ok
+strong beam elliptic exact                                                 Float64 3  eta>=0.2   0.107/5.01/1.73 FAIL     0.15/0.161/0.188 ok
+strong beam elliptic exact                                                 Float32 1  eta>=0.2   0.0646/0.13/0.246 ok     0.0646/0.0489/0.0625 ok
+strong beam elliptic exact                                                 Float32 3  eta>=0.2   0.089/0.197/0.375 ok     0.089/0.0734/0.0625 ok
+strong beam round at IP, alpha (F-118)                                     Float64 1  below-edge 9.93/8.06/0.048 FAIL     1.18/0.938/0.0215 FAIL
+strong beam round at IP, alpha (F-118)                                     Float64 3  below-edge 11.7/9.21/0.048 FAIL     1.35/1.07/0.0234 FAIL
+strong beam round at IP, alpha (F-118)                                     Float32 1  below-edge 0.051/0.049/0.0312 ok    0.051/0.049/0.0312 ok
+strong beam round at IP, alpha (F-118)                                     Float32 3  below-edge 0.0815/0.0814/0.0625 ok  0.0815/0.0814/0.0625 ok
+strong beam round at IP, beta (F-118)                                      Float64 1  below-edge 0.23/0.207/0.297 ok      0.23/0.207/0.297 ok
+strong beam round at IP, beta (F-118)                                      Float64 3  below-edge 0.351/0.306/0.438 ok     0.351/0.306/0.438 ok
+strong beam round at IP, beta (F-118)                                      Float32 1  below-edge 0.0486/0.0432/0.0312 ok  0.0486/0.0432/0.0312 ok
+strong beam round at IP, beta (F-118)                                      Float32 3  below-edge 0.0738/0.0738/0.0625 ok  0.0738/0.0738/0.0625 ok
+strong beam round at IP, x-py (F-118)                                      Float64 1  below-edge 7.99/5.54/0.036 FAIL     0.835/1/0.0439 FAIL
+strong beam round at IP, x-py (F-118)                                      Float64 3  below-edge 9.12/6.55/0.036 FAIL     0.988/1.19/0.0439 FAIL
+strong beam round at IP, x-py (F-118)                                      Float32 1  below-edge 0.0569/0.0569/0.0938 ok  0.0569/0.0569/0.0938 ok
+strong beam round at IP, x-py (F-118)                                      Float32 3  below-edge 0.0874/0.0918/0.156 ok   0.0874/0.0918/0.156 ok
+strong beam near round, eta 0.002                                          Float64 1  near-round 3.32/7.71/0.0465 FAIL    1.17/1.19/0.0264 FAIL
+strong beam near round, eta 0.002                                          Float64 3  near-round 3.93/9.13/0.0466 FAIL    1.39/1.4/0.0265 FAIL
+strong beam near round, eta 0.002                                          Float32 1  near-round 0.0513/0.0513/0.0312 ok  0.0513/0.0513/0.0312 ok
+strong beam near round, eta 0.002                                          Float32 3  near-round 0.0691/0.0839/0.0625 ok  0.0691/0.0839/0.0625 ok
+strong beam near round at the 0.01 eta edge                                Float64 1  near-round 1.47/7.03/0.137 FAIL     1.12/1.18/0.0249 FAIL
+strong beam near round at the 0.01 eta edge                                Float64 3  near-round 1.69/8.33/0.138 FAIL     1.33/1.4/0.025 FAIL
+strong beam near round at the 0.01 eta edge                                Float32 1  near-round 0.0561/0.0463/0.0312 ok  0.0561/0.0463/0.0312 ok
+strong beam near round at the 0.01 eta edge                                Float32 3  near-round 0.0827/0.0812/0.0625 ok  0.0827/0.0812/0.0625 ok
+strong beam near round beyond the 0.01 eta edge                            Float64 1  near-round 1.31/7.48/0.149 FAIL     1.49/1.41/0.0174 FAIL
+strong beam near round beyond the 0.01 eta edge                            Float64 3  near-round 1.55/8.86/0.149 FAIL     1.71/1.62/0.0175 FAIL
+strong beam near round beyond the 0.01 eta edge                            Float32 1  near-round 0.0561/0.0463/0.0312 ok  0.0561/0.0463/0.0312 ok
+strong beam near round beyond the 0.01 eta edge                            Float32 3  near-round 0.0827/0.0812/0.0625 ok  0.0827/0.0812/0.0625 ok
+strong beam near round, eta 0.001                                          Float64 1  near-round 5.78/7.64/0.0285 FAIL    1.06/0.987/0.0156 FAIL
+strong beam near round, eta 0.001                                          Float64 3  near-round 6.84/9.04/0.0312 FAIL    1.2/1.17/0.0156 FAIL
+strong beam near round, eta 0.001                                          Float32 1  near-round 0.063/0.0534/0.0312 ok   0.063/0.0534/0.0312 ok
+strong beam near round, eta 0.001                                          Float32 3  near-round 0.0867/0.08/0.0625 ok    0.0867/0.08/0.0625 ok
+strong beam near round, eta 5e-4                                           Float64 1  near-round 7.65/7.85/0.0596 FAIL    1/1.06/0.0167 FAIL
+strong beam near round, eta 5e-4                                           Float64 3  near-round 9.05/8.96/0.0595 FAIL    1.19/1.21/0.0167 FAIL
+strong beam near round, eta 5e-4                                           Float32 1  near-round 0.0491/0.0403/0.0312 ok  0.0491/0.0403/0.0312 ok
+strong beam near round, eta 5e-4                                           Float32 3  near-round 0.0781/0.0625/0.0625 ok  0.0781/0.0625/0.0625 ok
+strong beam near round, eta 3e-4 (the series blend)                        Float64 1  below-edge 2.44/1.65/0.0314 FAIL    0.259/0.273/0.312 ok
+strong beam near round, eta 3e-4 (the series blend)                        Float64 3  below-edge 2.88/1.95/0.0314 FAIL    0.388/0.409/0.469 ok
+strong beam near round, eta 3e-4 (the series blend)                        Float32 1  below-edge 0.0617/0.0488/0.0312 ok  0.0617/0.0488/0.0312 ok
+strong beam near round, eta 3e-4 (the series blend)                        Float32 3  below-edge 0.0847/0.0716/0.0625 ok  0.0847/0.0716/0.0625 ok
+strong beam near round, eta 0.002, exact drift                             Float64 1  near-round 3.88/7.72/0.0486 FAIL    1.18/1.32/0.0213 FAIL
+strong beam near round, eta 0.002, exact drift                             Float64 3  near-round 4.59/9.13/0.0484 FAIL    1.34/1.57/0.0213 FAIL
+strong beam near round, eta 0.002, exact drift                             Float32 1  near-round 0.0501/0.0501/0.0312 ok  0.0501/0.0501/0.0312 ok
+strong beam near round, eta 0.002, exact drift                             Float32 3  near-round 0.0752/0.0752/0.0625 ok  0.0752/0.0752/0.0625 ok
+strong beam near round, eta 0.002, chromatic drift                         Float64 1  near-round 3.97/7.97/0.0501 FAIL    1.15/1.15/0.0204 FAIL
+strong beam near round, eta 0.002, chromatic drift                         Float64 3  near-round 4.7/9.44/0.05 FAIL       1.35/1.37/0.0203 FAIL
+strong beam near round, eta 0.002, chromatic drift                         Float32 1  near-round 0.0501/0.0501/0.0312 ok  0.0501/0.0501/0.0312 ok
+strong beam near round, eta 0.002, chromatic drift                         Float32 3  near-round 0.0752/0.0752/0.0625 ok  0.0752/0.0752/0.0625 ok
+strong beam round at IP, 3 slices (F-118)                                  Float64 1  below-edge 4.23/2.82/0.0362 FAIL    0.639/0.654/0.0196 ok
+strong beam round at IP, 3 slices (F-118)                                  Float64 3  below-edge 2.48/3.7/0.0585 FAIL     0.75/0.617/0.945 ok
+strong beam round at IP, 3 slices (F-118)                                  Float32 1  below-edge 0.038/0.0381/0.0625 ok   0.038/0.0381/0.0625 ok
+strong beam round at IP, 3 slices (F-118)                                  Float32 3  below-edge 0.0677/0.0677/0.0938 ok  0.0677/0.0677/0.0938 ok
+a round strong beam between drifts (cuda.jl sub-line)                      Float64 1  below-edge 0.0405/0.0391/0.0938 ok  0.0405/0.0391/0.0938 ok
+a round strong beam between drifts (cuda.jl sub-line)                      Float64 3  below-edge 0.0549/0.0643/0.0938 ok  0.0549/0.0643/0.0938 ok
+a round strong beam between drifts (cuda.jl sub-line)                      Float32 1  below-edge 0.041/0.0379/0.0938 ok   0.041/0.0379/0.0938 ok
+a round strong beam between drifts (cuda.jl sub-line)                      Float32 3  below-edge 0.0644/0.0644/0.0938 ok  0.0644/0.0644/0.0938 ok
+an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)      Float64 1  eta>=0.2   0.0997/5.11/2.03 FAIL    0.113/0.107/0.156 ok
+an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)      Float64 3  eta>=0.2   0.0757/2.52/1.22 FAIL    0.0933/0.15/0.191 ok
+an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)      Float32 1  eta>=0.2   0.0462/0.123/0.219 ok    0.0462/0.0405/0.0625 ok
+an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)      Float32 3  eta>=0.2   0.0419/0.269/0.582 ok    0.057/0.059/0.121 ok
+two strong beams in one misaligned line (cuda.jl attribution)              Float64 1  eta>=0.2   0.274/10.4/2.3 FAIL      0.276/0.198/0.336 ok
+two strong beams in one misaligned line (cuda.jl attribution)              Float64 3  eta>=0.2   0.405/17.2/2.54 FAIL     0.359/0.205/0.43 ok
+two strong beams in one misaligned line (cuda.jl attribution)              Float32 1  eta>=0.2   0.0539/0.203/0.461 ok    0.0562/0.0971/0.125 ok
+two strong beams in one misaligned line (cuda.jl attribution)              Float32 3  eta>=0.2   0.0687/0.422/0.715 ok    0.0721/0.111/0.125 ok
+the backend-consistency script's composed line                             Float64 1  eta>=0.2   0.119/1.18/0.531 FAIL    0.119/0.118/0.281 ok
+the backend-consistency script's composed line                             Float64 3  eta>=0.2   0.323/0.916/0.199 ok     0.323/0.354/0.0417 ok
+the backend-consistency script's composed line                             Float32 1  eta>=0.2   0.146/0.116/0.344 ok     0.146/0.116/0.344 ok
+the backend-consistency script's composed line                             Float32 3  eta>=0.2   0.27/0.305/0.0825 ok     0.27/0.305/0.0825 ok
+elliptic strong beam at x_offset 1 cm                                      Float64 1  eta>=0.2   2.83/2.83/0.0312 FAIL    2.83/2.83/0.0312 FAIL
+elliptic strong beam at x_offset 1 cm                                      Float64 3  eta>=0.2   2.74/2.74/0.0938 FAIL    2.74/2.74/0.0938 FAIL
+elliptic strong beam at x_offset 1 cm                                      Float32 1  eta>=0.2   2.87/2.87/0.0312 FAIL    2.87/2.87/0.0312 FAIL
+elliptic strong beam at x_offset 1 cm                                      Float32 3  eta>=0.2   2.71/2.71/0.0938 FAIL    2.71/2.71/0.0938 FAIL
+added: strong beam near round, eta 0.005                                   Float64 1  near-round 1.91/7.1/0.0885 FAIL     1.28/1.23/0.0253 FAIL
+added: strong beam near round, eta 0.005                                   Float64 3  near-round 2.26/8.4/0.089 FAIL      1.52/1.46/0.0312 FAIL
+added: strong beam near round, eta 0.005                                   Float32 1  near-round 0.0485/0.0485/0.0312 ok  0.0485/0.0485/0.0312 ok
+added: strong beam near round, eta 0.005                                   Float32 3  near-round 0.0724/0.0724/0.0625 ok  0.0724/0.0724/0.0625 ok
+added: strong beam near round, eta 0.02                                    Float64 1  near-round 1.25/7.73/0.299 FAIL     1.5/1.15/0.0204 FAIL
+added: strong beam near round, eta 0.02                                    Float64 3  near-round 1.45/9.17/0.299 FAIL     1.73/1.32/0.0204 FAIL
+added: strong beam near round, eta 0.02                                    Float32 1  near-round 0.0514/0.0514/0.0312 ok  0.0514/0.0514/0.0312 ok
+added: strong beam near round, eta 0.02                                    Float32 3  near-round 0.0905/0.081/0.0625 ok   0.0905/0.081/0.0625 ok
+added: strong beam near round, eta 0.05                                    Float64 1  near-round 0.919/6.36/0.461 FAIL    0.932/0.992/0.0191 ok
+added: strong beam near round, eta 0.05                                    Float64 3  near-round 1.08/7.58/0.459 FAIL     1.09/1.16/0.0194 FAIL
+added: strong beam near round, eta 0.05                                    Float32 1  near-round 0.147/0.773/0.152 ok     0.147/0.159/0.26 ok
+added: strong beam near round, eta 0.05                                    Float32 3  near-round 0.172/0.905/0.156 ok     0.22/0.24/0.393 ok
+added: strong beam near round, eta 0.1                                     Float64 1  near-round 0.826/5.63/0.628 FAIL    0.648/0.566/0.738 ok
+added: strong beam near round, eta 0.1                                     Float64 3  near-round 0.997/6.84/0.605 FAIL    0.972/0.849/0.0208 ok
+added: strong beam near round, eta 0.1                                     Float32 1  near-round 0.123/0.625/0.156 ok     0.123/0.0977/0.184 ok
+added: strong beam near round, eta 0.1                                     Float32 3  near-round 0.178/0.938/0.15 ok      0.178/0.146/0.275 ok
+added: strong beam near round, eta 0.2                                     Float64 1  eta>=0.2   0.408/4.62/0.684 FAIL    0.465/0.499/0.926 ok
+added: strong beam near round, eta 0.2                                     Float64 3  eta>=0.2   0.522/6.25/0.693 FAIL    0.697/0.748/0.0289 ok
+added: strong beam near round, eta 0.2                                     Float32 1  eta>=0.2   0.0709/0.475/0.168 ok    0.0709/0.0773/0.125 ok
+added: strong beam near round, eta 0.2                                     Float32 3  eta>=0.2   0.109/0.713/0.155 ok     0.109/0.109/0.187 ok
+added: strong beam elliptic 60 x 20 um (eta 0.8)                           Float64 1  eta>=0.2   0.14/6.44/2.77 FAIL      0.185/0.144/0.166 ok
+added: strong beam elliptic 60 x 20 um (eta 0.8)                           Float64 3  eta>=0.2   0.208/7.52/2.77 FAIL     0.278/0.216/0.248 ok
+added: strong beam elliptic 60 x 20 um (eta 0.8)                           Float32 1  eta>=0.2   0.0428/0.137/0.25 ok     0.0428/0.0393/0.0625 ok
+added: strong beam elliptic 60 x 20 um (eta 0.8)                           Float32 3  eta>=0.2   0.059/0.211/0.406 ok     0.059/0.0584/0.0938 ok
+added: strong beam flat 200 x 3 um                                         Float64 1  eta>=0.2   0.0709/4.79/1.93 FAIL    0.112/0.105/0.125 ok
+added: strong beam flat 200 x 3 um                                         Float64 3  eta>=0.2   0.109/6.28/2.02 FAIL     0.165/0.158/0.188 ok
+added: strong beam flat 200 x 3 um                                         Float32 1  eta>=0.2   0.048/0.111/0.188 ok     0.048/0.048/0.0312 ok
+added: strong beam flat 200 x 3 um                                         Float32 3  eta>=0.2   0.0701/0.175/0.281 ok    0.0681/0.0681/0.0625 ok
+R: strong beam near round, eta 0.03                                        Float64 1  near-round 1.03/7.77/0.236 FAIL     1.2/1.2/0.0187 FAIL
+R: strong beam near round, eta 0.03                                        Float64 3  near-round 1.19/9.01/0.236 FAIL     1.39/1.39/0.0188 FAIL
+R: strong beam near round, eta 0.03                                        Float32 1  near-round 0.101/0.511/0.922 ok     0.101/0.0947/0.164 ok
+R: strong beam near round, eta 0.03                                        Float32 3  near-round 0.152/0.758/0.147 ok     0.152/0.142/0.246 ok
+R: strong beam near round, eta 0.07                                        Float64 1  near-round 0.779/7.66/0.281 FAIL    0.823/0.793/0.902 ok
+R: strong beam near round, eta 0.07                                        Float64 3  near-round 0.924/9.09/0.281 FAIL    0.976/0.939/0.0188 ok
+R: strong beam near round, eta 0.07                                        Float32 1  near-round 0.123/0.619/0.117 ok     0.123/0.132/0.211 ok
+R: strong beam near round, eta 0.07                                        Float32 3  near-round 0.185/0.928/0.116 ok     0.185/0.198/0.312 ok
+R: strong beam near round, eta 0.3                                         Float64 1  eta>=0.2   0.37/5.03/0.441 FAIL     0.389/0.393/0.406 ok
+R: strong beam near round, eta 0.3                                         Float64 3  eta>=0.2   0.505/6.86/0.44 FAIL     0.582/0.588/0.617 ok
+R: strong beam near round, eta 0.3                                         Float32 1  eta>=0.2   0.0536/0.374/0.695 ok    0.0536/0.0592/0.0977 ok
+R: strong beam near round, eta 0.3                                         Float32 3  eta>=0.2   0.0872/0.561/0.139 ok    0.0872/0.0886/0.146 ok
+R: strong beam near round, eta 0.5                                         Float64 1  eta>=0.2   0.311/3.04/0.616 FAIL    0.274/0.29/0.328 ok
+R: strong beam near round, eta 0.5                                         Float64 3  eta>=0.2   0.465/4.56/0.617 FAIL    0.411/0.435/0.477 ok
+R: strong beam near round, eta 0.5                                         Float32 1  eta>=0.2   0.0563/0.223/0.467 ok    0.0626/0.0601/0.0703 ok
+R: strong beam near round, eta 0.5                                         Float32 3  eta>=0.2   0.0692/0.336/0.701 ok    0.0692/0.066/0.0996 ok

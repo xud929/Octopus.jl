@@ -1,0 +1,13 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=1 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_src_accuracy.jl ; worktree U3 (fma) ; start Fri Dec 11 10:46:59 PM EST 2026
+# (src/ with Johnson's CF hand-over at x > 6, y > 0.1; superseded by u3_src_accuracy.out after the hand-over moved to y > 1)
+grid 2508              Float64 max   4.075 eps at (0.25, 0.1); points above 8 eps: 0
+grid 2508              Float32 max  0.4806 eps at (8.75, 1.169); points above 8 eps: 0
+ring 248               Float64 max   2.709 eps at (7.264, 14.26); points above 8 eps: 0
+ring 248               Float32 max  0.4219 eps at (6.508, 14.62); points above 8 eps: 0
+dense near-axis 33011  Float64 max   5.702 eps at (6.01, 0.5); points above 8 eps: 0
+dense near-axis 33011  Float32 max  0.4964 eps at (17.97, 0.01); points above 8 eps: 0
+random 4000            Float64 max    2.63 eps at (6.115, 1.265); points above 8 eps: 0
+random 4000            Float32 max  0.4851 eps at (0.2222, 4.302); points above 8 eps: 0
+suite 24               Float64 max   8.489 eps at (6.01, 0.2); points above 8 eps: 1
+suite 24               Float32 max    0.42 eps at (7.75, 0.01); points above 8 eps: 0
+# exit 0 ; end Fri Dec 11 10:47:41 PM EST 2026

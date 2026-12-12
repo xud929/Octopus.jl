@@ -8517,14 +8517,22 @@ end
                 @test rel_seq_wf_float64 <= 1.0e-14
             end
         end
-        # Inert at the default floor: on Float64 beams (measured 0.0 apart).
+        # Inert at the default floor: on Float64 beams, within the Float64
+        # arm's 1e-14 above (measured 0.0 apart until the rounding
+        # simplification batch's unit U3, 2026-12-11, gave the soft-Gaussian
+        # kick one Faddeeva function with fma Horner steps on every backend:
+        # the two routes' kernels then read 1.96e-16 apart, one ulp of the
+        # luminosity, 1.0185809374664105e14 against ...103e14; the defect
+        # this testset guards is 6e-8).
         # The Float32 arm is not run at m = 0: this fixture's kicks (kbb 1e-4
         # on 1e-6 rms beams, max |px| 30.9 in Float64) overflow Float32
         # coordinates when no floor binds, refused by name as non-finite on
         # both routes and on the CPU, for `GaussianPoissonSolver{Float32}` as
         # for the untyped solver; it was finite only while the untyped solver
         # widened Float32 beams to Float64 moments (plan step 7, unit SS).
-        @test lum(Float64, 0.0, :sequential) == lum(Float64, 0.0, :wavefront)
+        @testset let rel_seq_wf_float64_at_zero = rel(lum(Float64, 0.0, :sequential), lum(Float64, 0.0, :wavefront))
+            @test rel_seq_wf_float64_at_zero <= 1.0e-14
+        end
     else
         @test_skip "CUDA device not available"
     end

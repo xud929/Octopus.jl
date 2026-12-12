@@ -1164,3 +1164,22 @@ gradients and CPU/CUDA agreement at the arithmetic-appropriate scale. The
 Float32 outer covariance response remains the limiting continuity quantity and
 should be remeasured if the CUDA Faddeeva approximation, expansion order, or
 declared scientific tolerance changes.
+
+Remeasured 2026-12-11, when the Faddeeva approximation changed (the rounding
+simplification batch, unit U3: both backends evaluate one Float64-accurate
+$w(z)$, the $N=40$ Weideman form inside Johnson's continued fraction, a Float32
+argument evaluated in Float64; before, the host's `erfcx` and the device's
+$N=32$ Weideman form). The same harness on the same host, the base tree
+against the new one: the observed outer conditioning factor fell from 4.95 to
+2.95 in Float32 and from 61.94 to 40.53 in Float64 (the calibration, 8 and 64,
+now sits on the conservative side; halving the Float32 factor to 4 was measured
+and not taken, the Float32 force relative error rising from $5.5\times10^{-6}$ to
+$6.0\times10^{-6}$ and the outer response gap from $4.0\times10^{-3}$ to
+$6.9\times10^{-3}$, so the script's ratio floor moved from 0.4 to 0.25); the
+Float64 maximum force relative error moved from $6.11\times10^{-12}$ to
+$8.16\times10^{-12}$ (gate $2\times10^{-11}$), the Float32 one stayed
+$5.48\times10^{-6}$, the Float32 outer response gap $4.0\times10^{-3}$; the
+CPU/CUDA natural-scale difference fell from $1.05\times10^{-5}$ to
+$2.79\times10^{-6}$ in Float32 and from $1.85\times10^{-11}$ to
+$1.15\times10^{-12}$ in Float64
+(`docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/`).

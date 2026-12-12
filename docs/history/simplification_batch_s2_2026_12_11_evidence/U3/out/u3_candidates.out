@@ -1,0 +1,95 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=1 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_candidates.jl ; tree 7931719 ; start Fri Dec 11 09:29:22 PM EST 2026
+N = 32 recomputed against src's tuple: max |diff| 6.111e-04 (relative to each), L 4.7568284600108841 vs src 4.7568284600108841
+grid 2508  Float64 host erfcx                   max     62.59 eps at (7.75, 0.01), median 0.568, 99% 36.69
+grid 2508  Float64 src N=32 (device today)      max      1393 eps at (5.00, 0.00), median 0.552, 99% 1292
+grid 2508  Float64 W N=32 plain                 max      1383 eps at (5.75, 0.00), median 0.498, 99% 1299
+grid 2508  Float64 W N=32 fused                 max      1383 eps at (5.75, 0.00), median 0.496, 99% 1299
+grid 2508  Float64 W N=36 plain                 max      33.1 eps at (7.00, 0.00), median 0.491, 99% 30.89
+grid 2508  Float64 W N=36 fused                 max     32.96 eps at (7.25, 0.00), median 0.495, 99% 31.01
+grid 2508  Float64 W N=40 plain                 max     4.024 eps at (0.25, 0.10), median 0.485, 99% 2.28
+grid 2508  Float64 W N=40 fused                 max     4.075 eps at (0.25, 0.10), median 0.483, 99% 2.292
+grid 2508  Float64 W N=48 plain                 max     3.767 eps at (1.25, 0.00), median 0.481, 99% 2.222
+grid 2508  Float64 W N=48 fused                 max     3.767 eps at (1.25, 0.00), median 0.486, 99% 2.222
+grid 2508  Float64 W N=64 plain                 max     3.916 eps at (0.00, 0.05), median 0.486, 99% 2.534
+grid 2508  Float64 W N=64 fused                 max     4.221 eps at (2.00, 0.05), median 0.483, 99% 2.471
+grid 2508  Float32 host erfcx                   max     2.622 eps at (0.75, 6.52), median 0.218, 99% 1.9
+grid 2508  Float32 src N=32 (device today)      max     3.344 eps at (0.50, 0.10), median 0.536, 99% 1.636
+grid 2508  Float32 W N=32 plain                 max     3.344 eps at (0.50, 0.10), median 0.536, 99% 1.636
+grid 2508  Float32 W N=32 fused                 max     4.014 eps at (0.50, 0.10), median 0.539, 99% 1.65
+grid 2508  Float32 W N=32 fused, F32 in F64     max    0.4806 eps at (8.75, 1.17), median 0.187, 99% 0.4179
+grid 2508  Float32 W N=36 plain                 max     3.198 eps at (0.50, 0.01), median 0.513, 99% 1.762
+grid 2508  Float32 W N=36 fused                 max      3.23 eps at (1.25, 0.05), median 0.518, 99% 1.784
+grid 2508  Float32 W N=36 fused, F32 in F64     max    0.4806 eps at (8.75, 1.17), median 0.187, 99% 0.4179
+grid 2508  Float32 W N=40 plain                 max     3.347 eps at (0.25, 0.05), median 0.537, 99% 1.612
+grid 2508  Float32 W N=40 fused                 max     3.394 eps at (0.50, 0.01), median 0.538, 99% 1.656
+grid 2508  Float32 W N=40 fused, F32 in F64     max    0.4806 eps at (8.75, 1.17), median 0.187, 99% 0.4179
+grid 2508  Float32 W N=48 plain                 max     3.243 eps at (1.25, 0.01), median 0.529, 99% 1.653
+grid 2508  Float32 W N=48 fused                 max     3.243 eps at (1.25, 0.01), median 0.527, 99% 1.683
+grid 2508  Float32 W N=48 fused, F32 in F64     max    0.4806 eps at (8.75, 1.17), median 0.187, 99% 0.4179
+grid 2508  Float32 W N=64 plain                 max     3.355 eps at (0.00, 0.00), median 0.528, 99% 1.724
+grid 2508  Float32 W N=64 fused                 max     3.355 eps at (0.00, 0.00), median 0.527, 99% 1.667
+grid 2508  Float32 W N=64 fused, F32 in F64     max    0.4806 eps at (8.75, 1.17), median 0.187, 99% 0.4179
+ring 248   Float64 host erfcx                   max     59.41 eps at (5.87, 1.25), median 0.855, 99% 46.39
+ring 248   Float64 src N=32 (device today)      max      1356 eps at (6.00, 0.00), median 0.643, 99% 1273
+ring 248   Float64 W N=32 plain                 max      1380 eps at (6.00, 0.00), median 0.554, 99% 1287
+ring 248   Float64 W N=32 fused                 max      1380 eps at (6.00, 0.00), median 0.549, 99% 1287
+ring 248   Float64 W N=36 plain                 max     32.71 eps at (6.00, 0.00), median 0.548, 99% 31.99
+ring 248   Float64 W N=36 fused                 max     32.71 eps at (6.00, 0.00), median 0.548, 99% 31.88
+ring 248   Float64 W N=40 plain                 max     2.709 eps at (7.26, 14.26), median 0.554, 99% 2.408
+ring 248   Float64 W N=40 fused                 max     2.709 eps at (7.26, 14.26), median 0.539, 99% 2.408
+ring 248   Float64 W N=48 plain                 max     2.709 eps at (7.26, 14.26), median 0.554, 99% 2.408
+ring 248   Float64 W N=48 fused                 max     2.709 eps at (7.26, 14.26), median 0.582, 99% 2.408
+ring 248   Float64 W N=64 plain                 max     2.709 eps at (7.26, 14.26), median 0.543, 99% 2.408
+ring 248   Float64 W N=64 fused                 max     2.709 eps at (7.26, 14.26), median 0.548, 99% 2.408
+ring 248   Float32 host erfcx                   max      1.79 eps at (0.68, 6.46), median 0.24, 99% 1.462
+ring 248   Float32 src N=32 (device today)      max     1.493 eps at (8.92, 8.03), median 0.507, 99% 1.368
+ring 248   Float32 W N=32 plain                 max     1.493 eps at (8.92, 8.03), median 0.507, 99% 1.368
+ring 248   Float32 W N=32 fused                 max     1.493 eps at (8.92, 8.03), median 0.482, 99% 1.426
+ring 248   Float32 W N=32 fused, F32 in F64     max    0.4219 eps at (6.51, 14.62), median 0.194, 99% 0.3922
+ring 248   Float32 W N=36 plain                 max     1.493 eps at (8.92, 8.03), median 0.507, 99% 1.368
+ring 248   Float32 W N=36 fused                 max     1.493 eps at (8.92, 8.03), median 0.509, 99% 1.368
+ring 248   Float32 W N=36 fused, F32 in F64     max    0.4219 eps at (6.51, 14.62), median 0.194, 99% 0.3922
+ring 248   Float32 W N=40 plain                 max     1.493 eps at (8.92, 8.03), median 0.521, 99% 1.422
+ring 248   Float32 W N=40 fused                 max     1.493 eps at (8.92, 8.03), median 0.52, 99% 1.422
+ring 248   Float32 W N=40 fused, F32 in F64     max    0.4219 eps at (6.51, 14.62), median 0.194, 99% 0.3922
+ring 248   Float32 W N=48 plain                 max     1.788 eps at (3.40, 6.68), median 0.527, 99% 1.493
+ring 248   Float32 W N=48 fused                 max     1.788 eps at (3.40, 6.68), median 0.527, 99% 1.55
+ring 248   Float32 W N=48 fused, F32 in F64     max    0.4219 eps at (6.51, 14.62), median 0.194, 99% 0.3922
+ring 248   Float32 W N=64 plain                 max     1.493 eps at (8.92, 8.03), median 0.474, 99% 1.368
+ring 248   Float32 W N=64 fused                 max     1.493 eps at (8.92, 8.03), median 0.499, 99% 1.368
+ring 248   Float32 W N=64 fused, F32 in F64     max    0.4219 eps at (6.51, 14.62), median 0.194, 99% 0.3922
+Precompiling packages...
+  34252.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+
+== host cost per call (ns, median of 5 sweeps over the grid's 2508 points, interior and CF branches mixed) ==
+Float64 host erfcx                     2079.2 ns/call  (checksum 1.51e+03)
+Float64 src N=32 (device today)        2210.7 ns/call  (checksum 1.51e+03)
+Float64 W N=32 plain                   2038.0 ns/call  (checksum 1.51e+03)
+Float64 W N=32 fused                   2028.0 ns/call  (checksum 1.51e+03)
+Float64 W N=36 plain                   2157.4 ns/call  (checksum 1.51e+03)
+Float64 W N=36 fused                   2028.1 ns/call  (checksum 1.51e+03)
+Float64 W N=40 plain                   2039.3 ns/call  (checksum 1.51e+03)
+Float64 W N=40 fused                   2059.4 ns/call  (checksum 1.51e+03)
+Float64 W N=48 plain                   2036.3 ns/call  (checksum 1.51e+03)
+Float64 W N=48 fused                   2032.5 ns/call  (checksum 1.51e+03)
+Float64 W N=64 plain                   2258.7 ns/call  (checksum 1.51e+03)
+Float64 W N=64 fused                   2047.0 ns/call  (checksum 1.51e+03)
+Float32 host erfcx                     2164.2 ns/call  (checksum 1.51e+03)
+Float32 src N=32 (device today)        2063.4 ns/call  (checksum 1.51e+03)
+Float32 W N=32 plain                   2083.2 ns/call  (checksum 1.51e+03)
+Float32 W N=32 fused                   2098.8 ns/call  (checksum 1.51e+03)
+Float32 W N=32 fused, F32 in F64       2334.4 ns/call  (checksum 1.51e+03)
+Float32 W N=36 plain                   2100.5 ns/call  (checksum 1.51e+03)
+Float32 W N=36 fused                   2094.5 ns/call  (checksum 1.51e+03)
+Float32 W N=36 fused, F32 in F64       2121.1 ns/call  (checksum 1.51e+03)
+Float32 W N=40 plain                   2172.9 ns/call  (checksum 1.51e+03)
+Float32 W N=40 fused                   2132.8 ns/call  (checksum 1.51e+03)
+Float32 W N=40 fused, F32 in F64       2283.7 ns/call  (checksum 1.51e+03)
+Float32 W N=48 plain                   2119.3 ns/call  (checksum 1.51e+03)
+Float32 W N=48 fused                   2320.9 ns/call  (checksum 1.51e+03)
+Float32 W N=48 fused, F32 in F64       2138.7 ns/call  (checksum 1.51e+03)
+Float32 W N=64 plain                   2117.9 ns/call  (checksum 1.51e+03)
+Float32 W N=64 fused                   2097.2 ns/call  (checksum 1.51e+03)
+Float32 W N=64 fused, F32 in F64       2120.4 ns/call  (checksum 1.51e+03)
+# exit 0 ; end Fri Dec 11 09:30:12 PM EST 2026

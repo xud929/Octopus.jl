@@ -1,0 +1,30 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=16 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_cost.jl ; tree 7931719 + U3's src (uncommitted; the variants @eval'd) ; start Fri Dec 11 10:07:54 PM EST 2026
+# (SUPERSEDED: every variant was set inside the measuring loop, invisible to it by world age, so each measured src/ as it then stood, N = 40 with Float32 evaluated in Float32, under every name)
+# (this run predates U3_BEAM: its beam is the class point's, U3_BEAM=point; no checksums or utilization)
+nvidia-smi before: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 246 MiB;
+base      Float64 ns 1 N 100000   CUDA    3.474 ns/particle/kick (3.474 ms per 10 turns)   CPU 16 threads    36.30 ns/particle/kick
+base      Float64 ns 1 N 1000000  CUDA    3.246 ns/particle/kick (32.464 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+base      Float64 ns 5 N 100000   CUDA    3.046 ns/particle/kick (15.231 ms per 10 turns)   CPU 16 threads    25.08 ns/particle/kick
+base      Float64 ns 5 N 1000000  CUDA    3.170 ns/particle/kick (158.493 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+base      Float32 ns 1 N 100000   CUDA    0.745 ns/particle/kick (0.745 ms per 10 turns)   CPU 16 threads    32.85 ns/particle/kick
+base      Float32 ns 1 N 1000000  CUDA    0.350 ns/particle/kick (3.504 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+base      Float32 ns 5 N 100000   CUDA    0.375 ns/particle/kick (1.875 ms per 10 turns)   CPU 16 threads    23.97 ns/particle/kick
+base      Float32 ns 5 N 1000000  CUDA    0.298 ns/particle/kick (14.893 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+new       Float64 ns 1 N 100000   CUDA    3.341 ns/particle/kick (3.341 ms per 10 turns)   CPU 16 threads    34.65 ns/particle/kick
+new       Float64 ns 1 N 1000000  CUDA    3.140 ns/particle/kick (31.403 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+new       Float64 ns 5 N 100000   CUDA    3.044 ns/particle/kick (15.218 ms per 10 turns)   CPU 16 threads    24.88 ns/particle/kick
+new       Float64 ns 5 N 1000000  CUDA    3.166 ns/particle/kick (158.319 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+new       Float32 ns 1 N 100000   CUDA    0.749 ns/particle/kick (0.749 ms per 10 turns)   CPU 16 threads    34.55 ns/particle/kick
+new       Float32 ns 1 N 1000000  CUDA    0.345 ns/particle/kick (3.454 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+new       Float32 ns 5 N 100000   CUDA    0.346 ns/particle/kick (1.728 ms per 10 turns)   CPU 16 threads    24.03 ns/particle/kick
+new       Float32 ns 5 N 1000000  CUDA    0.300 ns/particle/kick (15.023 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+new-wide  Float64 ns 1 N 100000   CUDA    3.805 ns/particle/kick (3.805 ms per 10 turns)   CPU 16 threads    35.14 ns/particle/kick
+new-wide  Float64 ns 1 N 1000000  CUDA    3.280 ns/particle/kick (32.796 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+new-wide  Float64 ns 5 N 100000   CUDA    3.097 ns/particle/kick (15.483 ms per 10 turns)   CPU 16 threads    24.83 ns/particle/kick
+new-wide  Float64 ns 5 N 1000000  CUDA    3.166 ns/particle/kick (158.299 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+new-wide  Float32 ns 1 N 100000   CUDA    0.705 ns/particle/kick (0.705 ms per 10 turns)   CPU 16 threads    34.35 ns/particle/kick
+new-wide  Float32 ns 1 N 1000000  CUDA    0.347 ns/particle/kick (3.473 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+new-wide  Float32 ns 5 N 100000   CUDA    0.347 ns/particle/kick (1.733 ms per 10 turns)   CPU 16 threads    24.14 ns/particle/kick
+new-wide  Float32 ns 5 N 1000000  CUDA    0.323 ns/particle/kick (16.158 ms per 10 turns)   CPU 16 threads      NaN ns/particle/kick
+nvidia-smi after: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 246 MiB; 2188952, julia, 268 MiB; 2189359, julia, 310 MiB;
+# exit 0 ; end Fri Dec 11 10:08:48 PM EST 2026

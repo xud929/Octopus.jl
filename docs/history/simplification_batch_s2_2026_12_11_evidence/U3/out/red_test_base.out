@@ -1,0 +1,607 @@
+# (stack-trace lines '@ ...' and '[n] ...' removed from the run's output)
+# cmd: (cd a copy of 7931719's src, ext, test, examples with U3's test/suite/elements_tracking.jl) numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=4 test/run_extracted_testsets.jl <U3's testset> ; start Fri Dec 11 09:58:09 PM EST 2026
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) (elements_tracking.jl) ===
+Weideman's coefficients: Error During Test at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:12
+  Got exception outside of a @test
+  UndefVarError: `_faddeeva_weideman_coefficients` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 1.3887943864964021e-11 + 0.1152459618309366im === 1.3853827807164265e-11 + 0.11524596183094689im === 1.3853827807164265e-11 + 0.11524596183094689im
+     Context: T = Float64
+              z = (5.0, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 1.3887943864964021e-11 - 0.1152459618309366im === 1.3853827807164265e-11 - 0.11524596183094689im
+     Context: T = Float64
+              z = (5.0, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 4.37661850287085e-15 + 0.0996768212265113im === 1.479372180313021e-14 + 0.09967682122653954im === 1.479372180313021e-14 + 0.09967682122653954im
+     Context: T = Float64
+              z = (5.75, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 4.37661850287085e-15 - 0.0996768212265113im === 1.479372180313021e-14 - 0.09967682122653954im
+     Context: T = Float64
+              z = (5.75, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:32
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= if T === Float64
+            8
+        else
+            4
+        end * eps(T)
+   Evaluated: 1.3897392540340528e-14 <= 1.7763568394002505e-15
+     Context: T = Float64
+              z = (7.75, 0.01)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 9.638328330504895e-5 + 0.07342035700804171im === 9.63832832987302e-5 + 0.07342035700802202im === 9.63832832987302e-5 + 0.07342035700802202im
+     Context: T = Float64
+              z = (7.75, 0.01)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -9.638328330504895e-5 - 0.07342035700804171im === -9.63832832987302e-5 - 0.07342035700802202im
+     Context: T = Float64
+              z = (7.75, 0.01)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:32
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= if T === Float64
+            8
+        else
+            4
+        end * eps(T)
+   Evaluated: 3.2325571422659974e-14 <= 1.7763568394002505e-15
+     Context: T = Float64
+              z = (9.47, 1.0e-12)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 6.399356809463531e-15 + 0.059914388801743004im === -5.68295410730002e-15 + 0.05991438880173248im === -5.68295410730002e-15 + 0.05991438880173248im
+     Context: T = Float64
+              z = (9.47, 1.0e-12)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -6.399356809463531e-15 - 0.059914388801743004im === 5.68295410730002e-15 - 0.05991438880173248im
+     Context: T = Float64
+              z = (9.47, 1.0e-12)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.0203988224163436 + 0.09302687049161075im === 0.02039882241634359 + 0.09302687049161085im === 0.02039882241634359 + 0.09302687049161085im
+     Context: T = Float64
+              z = (5.87, 1.25)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -0.020398822416348904 - 0.09302687049161965im === -0.020398822416348893 - 0.09302687049161974im
+     Context: T = Float64
+              z = (5.87, 1.25)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:32
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= if T === Float64
+            8
+        else
+            4
+        end * eps(T)
+   Evaluated: 4.0215126506034885e-15 <= 1.7763568394002505e-15
+     Context: T = Float64
+              z = (5.67, 5.78)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.05009850634827238 + 0.04840204165598655im === 0.050098506348272176 + 0.04840204165598635im === 0.050098506348272176 + 0.04840204165598635im
+     Context: T = Float64
+              z = (5.67, 5.78)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -6.461013476174101 - 2.9749813360249058im === -6.461013476174101 - 2.974981336024906im
+     Context: T = Float64
+              z = (5.67, 5.78)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 1.0 - 0.0im === 1.0000000000000275 + 0.0im === 1.0000000000000275 + 0.0im
+     Context: T = Float64
+              z = (0.0, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 1.0 - 0.0im === 1.0000000000000275 + 0.0im
+     Context: T = Float64
+              z = (0.0, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.8477845233844513 + 0.2284287875927328im === 0.8477845233844437 + 0.2284287875927299im === 0.8477845233844437 + 0.2284287875927299im
+     Context: T = Float64
+              z = (0.25, 0.1)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 1.0475524770782891 - 0.32327468904325773im === 1.0475524770782971 - 0.3232746890432548im
+     Context: T = Float64
+              z = (0.25, 0.1)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.2096113871510978 + 0.5594809407432714im === 0.20961138715107605 + 0.5594809407432457im === 0.20961138715107605 + 0.5594809407432457im
+     Context: T = Float64
+              z = (1.25, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 0.2096113871510978 - 0.5594809407432714im === 0.20961138715107605 - 0.5594809407432457im
+     Context: T = Float64
+              z = (1.25, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.11070463773306861 - 0.0im === 0.11070463773306863 + 0.0im === 0.11070463773306863 + 0.0im
+     Context: T = Float64
+              z = (0.0, 5.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.09640250558304467 + 0.0912363260042189im === 0.09640250558304453 + 0.09123632600421876im === 0.09640250558304453 + 0.09123632600421876im
+     Context: T = Float64
+              z = (3.0, 3.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:32
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= if T === Float64
+            8
+        else
+            4
+        end * eps(T)
+   Evaluated: 2.635421938979689e-15 <= 1.7763568394002505e-15
+     Context: T = Float64
+              z = (5.99, 0.2)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.003282446403864303 + 0.09544555257182688im === 0.003282446403856297 + 0.09544555257183188im === 0.003282446403856297 + 0.09544555257183188im
+     Context: T = Float64
+              z = (5.99, 0.2)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -0.003282446403864703 - 0.09544555257182724im === -0.003282446403856697 - 0.09544555257183225im
+     Context: T = Float64
+              z = (5.99, 0.2)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:32
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= if T === Float64
+            8
+        else
+            4
+        end * eps(T)
+   Evaluated: 1.884923479367868e-15 <= 1.7763568394002505e-15
+     Context: T = Float64
+              z = (6.01, 0.2)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:32
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= if T === Float64
+            8
+        else
+            4
+        end * eps(T)
+   Evaluated: 7.666643379895158e-15 <= 1.7763568394002505e-15
+     Context: T = Float64
+              z = (7.99, 1.0e-9)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 9.05380283344532e-12 + 0.07117853378779407im === 9.064547723536265e-12 + 0.07117853378777818im === 9.064547723536265e-12 + 0.07117853378777818im
+     Context: T = Float64
+              z = (7.99, 1.0e-9)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -9.05380283344532e-12 - 0.07117853378779407im === -9.064547723536265e-12 - 0.07117853378777818im
+     Context: T = Float64
+              z = (7.99, 1.0e-9)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.0 + 0.020169715866266202im === -2.1163626406917047e-16 + 0.02016971586626435im === -2.1163626406917047e-16 + 0.02016971586626435im
+     Context: T = Float64
+              z = (27.99, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 0.0 - 0.020169715866266202im === -2.1163626406917047e-16 - 0.02016971586626435im
+     Context: T = Float64
+              z = (27.99, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.0 + 0.020155295647952674im === 0.0 + 0.020155295647952695im === 0.0 + 0.020155295647952695im
+     Context: T = Float64
+              z = (28.01, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 0.0 - 0.020155295647952674im === -0.0 - 0.020155295647952695im
+     Context: T = Float64
+              z = (28.01, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.07411798982562673 + 0.02082151597482365im === 0.07411798982562665 + 0.020821515974823606im === 0.07411798982562665 + 0.020821515974823606im
+     Context: T = Float64
+              z = (2.0, 6.99)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 1.5097360988891952 + 1.31114653640569im === 1.509736098889195 + 1.31114653640569im
+     Context: T = Float64
+              z = (1000.0, 1000.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:32
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= if T === Float64
+            8
+        else
+            4
+        end * eps(T)
+   Evaluated: 3.0074306180017305e-15 <= 1.7763568394002505e-15
+     Context: T = Float64
+              z = (3000.0, 2000.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:32
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= if T === Float64
+            8
+        else
+            4
+        end * eps(T)
+   Evaluated: 5.047343604128682e-15 <= 1.7763568394002505e-15
+     Context: T = Float64
+              z = (1.0e7, 1.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 1.3887944f-11 + 0.11524596f0im === 0.0f0 + 0.11524597f0im === 0.0f0 + 0.11524597f0im
+     Context: T = Float32
+              z = (5.0, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 1.3887944f-11 - 0.11524596f0im === 0.0f0 - 0.11524597f0im
+     Context: T = Float32
+              z = (5.0, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 4.3766184f-15 + 0.09967682f0im === 3.7252903f-9 + 0.09967683f0im === 3.7252903f-9 + 0.09967683f0im
+     Context: T = Float32
+              z = (5.75, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 4.3766184f-15 - 0.09967682f0im === 3.7252903f-9 - 0.09967683f0im
+     Context: T = Float32
+              z = (5.75, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 9.6383286f-5 + 0.07342037f0im === 9.6384436f-5 + 0.07342036f0im === 9.6384436f-5 + 0.07342036f0im
+     Context: T = Float32
+              z = (7.75, 0.01)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -9.6383286f-5 - 0.07342037f0im === -9.6384436f-5 - 0.07342036f0im
+     Context: T = Float32
+              z = (7.75, 0.01)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 6.3993568f-15 + 0.059914388f0im === 1.8626451f-9 + 0.05991439f0im === 1.8626451f-9 + 0.05991439f0im
+     Context: T = Float32
+              z = (9.47, 1.0e-12)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -6.3993568f-15 - 0.059914388f0im === -1.8626451f-9 - 0.05991439f0im
+     Context: T = Float32
+              z = (9.47, 1.0e-12)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.020398822f0 + 0.09302686f0im === 0.020398827f0 + 0.09302688f0im === 0.020398827f0 + 0.09302688f0im
+     Context: T = Float32
+              z = (5.87, 1.25)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -0.020398822f0 - 0.09302686f0im === -0.020398827f0 - 0.09302688f0im
+     Context: T = Float32
+              z = (5.87, 1.25)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.050098505f0 + 0.048402037f0im === 0.05009851f0 + 0.048402037f0im === 0.05009851f0 + 0.048402037f0im
+     Context: T = Float32
+              z = (5.67, 5.78)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -6.461033f0 - 2.974965f0im === -6.461041f0 - 2.9749615f0im
+     Context: T = Float32
+              z = (5.67, 5.78)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 1.0f0 - 0.0f0im === 1.0f0 + 0.0f0im === 1.0f0 + 0.0f0im
+     Context: T = Float32
+              z = (0.0, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 1.0f0 - 0.0f0im === 1.0f0 + 0.0f0im
+     Context: T = Float32
+              z = (0.0, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.8477845f0 + 0.2284288f0im === 0.84778464f0 + 0.22842886f0im === 0.84778464f0 + 0.22842886f0im
+     Context: T = Float32
+              z = (0.25, 0.1)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 1.0475525f0 - 0.3232747f0im === 1.0475523f0 - 0.32327476f0im
+     Context: T = Float32
+              z = (0.25, 0.1)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.20961139f0 + 0.55948097f0im === 0.20961136f0 + 0.559481f0im === 0.20961136f0 + 0.559481f0im
+     Context: T = Float32
+              z = (1.25, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 0.20961139f0 - 0.55948097f0im === 0.20961136f0 - 0.559481f0im
+     Context: T = Float32
+              z = (1.25, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.11070464f0 - 0.0f0im === 0.11070464f0 + 0.0f0im === 0.11070464f0 + 0.0f0im
+     Context: T = Float32
+              z = (0.0, 5.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.0964025f0 + 0.09123633f0im === 0.09640251f0 + 0.09123632f0im === 0.09640251f0 + 0.09123632f0im
+     Context: T = Float32
+              z = (3.0, 3.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.008096851f0 + 0.094528176f0im === 0.008096852f0 + 0.09452818f0im === 0.008096852f0 + 0.09452818f0im
+     Context: T = Float32
+              z = (6.01, 0.5)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -0.008096851f0 - 0.094528176f0im === -0.008096852f0 - 0.09452818f0im
+     Context: T = Float32
+              z = (6.01, 0.5)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.0032824464f0 + 0.09544555f0im === 0.0032824427f0 + 0.09544556f0im === 0.0032824427f0 + 0.09544556f0im
+     Context: T = Float32
+              z = (5.99, 0.2)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -0.0032824464f0 - 0.09544555f0im === -0.0032824427f0 - 0.09544556f0im
+     Context: T = Float32
+              z = (5.99, 0.2)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 9.053803f-12 + 0.07117853f0im === -5.5879354f-9 + 0.07117854f0im === -5.5879354f-9 + 0.07117854f0im
+     Context: T = Float32
+              z = (7.99, 1.0e-9)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -9.053803f-12 - 0.07117853f0im === 5.5879354f-9 - 0.07117854f0im
+     Context: T = Float32
+              z = (7.99, 1.0e-9)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 9.007527f-12 + 0.070997916f0im === 9.007528f-12 + 0.07099792f0im === 9.007528f-12 + 0.07099792f0im
+     Context: T = Float32
+              z = (8.01, 1.0e-9)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -9.007527f-12 - 0.070997916f0im === -9.007528f-12 - 0.07099792f0im
+     Context: T = Float32
+              z = (8.01, 1.0e-9)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 0.0f0 - 0.020155296f0im === -0.0f0 - 0.020155296f0im
+     Context: T = Float32
+              z = (28.01, 0.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.07411798f0 + 0.020821515f0im === 0.07411799f0 + 0.020821515f0im === 0.07411799f0 + 0.020821515f0im
+     Context: T = Float32
+              z = (2.0, 6.99)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -5.7770223f19 - 1.8781895f19im === -5.7770175f19 - 1.878188f19im
+     Context: T = Float32
+              z = (2.0, 6.99)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -7.817952f19 - 1.8662901f19im === -7.8179455f19 - 1.8662886f19im
+     Context: T = Float32
+              z = (2.0, 7.01)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 6.27925f-16 + 0.018816784f0im === 6.2792506f-16 + 0.018816786f0im === 6.2792506f-16 + 0.018816786f0im
+     Context: T = Float32
+              z = (30.0, 1.0e-12)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -6.27925f-16 - 0.018816784f0im === -6.2792506f-16 - 0.018816786f0im
+     Context: T = Float32
+              z = (30.0, 1.0e-12)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 0.00028209487f0 + 0.00028209473f0im === 0.00028209487f0 + 0.00028209476f0im === 0.00028209487f0 + 0.00028209476f0im
+     Context: T = Float32
+              z = (1000.0, 1000.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: 1.5097361f0 + 1.3111465f0im === 1.5097362f0 + 1.3111466f0im
+     Context: T = Float32
+              z = (1000.0, 1000.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 8.6798405f-5 + 0.0001301976f0im === 8.67984f-5 + 0.0001301976f0im === 8.67984f-5 + 0.0001301976f0im
+     Context: T = Float32
+              z = (3000.0, 2000.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -8.6798405f-5 - 0.0001301976f0im === -8.67984f-5 - 0.0001301976f0im
+     Context: T = Float32
+              z = (3000.0, 2000.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:34
+  Expression: w === complex(faddeeva_w_upper_reim(xt, yt)...) === faddeeva_w_approx(complex(xt, yt))
+   Evaluated: 5.641896f-15 + 5.641896f-8im === 5.6418963f-15 + 5.6418962f-8im === 5.6418963f-15 + 5.6418962f-8im
+     Context: T = Float32
+              z = (1.0e7, 1.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:35
+  Expression: faddeeva_w(complex(-xt, -yt)) === complex(faddeeva_w_approx_reim(-xt, -yt)...)
+   Evaluated: -5.641896f-15 - 5.641896f-8im === -5.6418963f-15 - 5.6418962f-8im
+     Context: T = Float32
+              z = (1.0e7, 1.0)
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:47
+  Expression: host == device_form
+   Evaluated: [(232.00042964659167, 16850.99987662549), (458.30426930925734, 17327.4437843836), (678.6322146090594, 17697.1618741638), (892.7899591243139, 17971.727485708332), (1100.6565985123336, 18162.921670863554), (1302.1729848621646, 18282.2790299867), (1497.3306252479401, 18340.73503619987), (1686.1615464336562, 18348.37480214114), (1868.7293833281985, 18314.275994485393), (2045.1218052008714, 18246.433596254148)  …  (3659.1226827163687, 16551.711271836462), (3769.681665778845, 16386.05400274964), (3875.861996555457, 16221.877150770073), (3977.800270478299, 16059.470607011222), (4075.6317629642735, 15899.055861860965), (4169.490299013278, 15740.803135445985), (4259.508124065243, 15584.844274549612), (4345.815776889067, 15431.282359748184), (4428.541965947593, 15280.198797653688), (4507.813450863728, 15131.65851882436)] == [(232.00042964661458, 16850.99987662562), (458.3042693092939, 17327.443784383697), (678.6322146091052, 17697.16187416388), (892.789959124368, 17971.727485708416), (1100.6565985123889, 18162.92167086359), (1302.1729848622256, 18282.27902998673), (1497.330625247996, 18340.735036199883), (1686.1615464337099, 18348.374802141145), (1868.7293833282486, 18314.275994485382), (2045.1218052009149, 18246.433596254137)  …  (3659.1226827163578, 16551.71127183643), (3769.681665778826, 16386.054002749617), (3875.8619965554394, 16221.87715077005), (3977.8002704782834, 16059.470607011204), (4075.631762964264, 15899.055861860941), (4169.490299013263, 15740.803135445967), (4259.508124065233, 15584.844274549598), (4345.815776889049, 15431.282359748166), (4428.541965947581, 15280.198797653686), (4507.813450863713, 15131.658518824352)]
+     Context: T = Float64
+
+Stacktrace:
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:47
+  Expression: host == device_form
+   Evaluated: Tuple{Float32, Float32}[(232.00052, 16851.002), (458.30444, 17327.445), (678.63245, 17697.164), (892.7903, 17971.729), (1100.657, 18162.924), (1302.1735, 18282.28), (1497.331, 18340.736), (1686.1621, 18348.377), (1868.7301, 18314.277), (2045.1224, 18246.436)  …  (3659.1257, 16551.709), (3769.6863, 16386.053), (3875.8647, 16221.876), (3977.8042, 16059.469), (4075.6338, 15899.057), (4169.493, 15740.802), (4259.5127, 15584.841), (4345.818, 15431.281), (4428.5454, 15280.197), (4507.8154, 15131.659)] == Tuple{Float32, Float32}[(232.0005, 16851.002), (458.30453, 17327.447), (678.6326, 17697.168), (892.79016, 17971.729), (1100.6572, 18162.93), (1302.1735, 18282.283), (1497.3306, 18340.734), (1686.1628, 18348.383), (1868.73, 18314.28), (2045.122, 18246.436)  …  (3659.1252, 16551.709), (3769.6863, 16386.053), (3875.8633, 16221.875), (3977.8047, 16059.474), (4075.6323, 15899.057), (4169.495, 15740.808), (4259.515, 15584.848), (4345.8193, 15431.285), (4428.5464, 15280.2), (4507.817, 15131.662)]
+     Context: T = Float32
+
+Stacktrace:
+Test Summary:                                                                                                              | Pass  Fail  Error  Total  Time
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  115    80      1    196  4.0s
+  Weideman's coefficients                                                                                                  |                 1      1  1.1s
+RNG of the outermost testset: Xoshiro(0x954f615962ecb2d3, 0x8176c25c8bc56cd6, 0x4918a7079e1c3b74, 0xb164fa1e934dd38d, 0x60f1c26b23eaeb74)
+!!! block failed: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) -- Some tests did not pass: 115 passed, 80 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)
+# exit 1 ; end Fri Dec 11 09:58:23 PM EST 2026

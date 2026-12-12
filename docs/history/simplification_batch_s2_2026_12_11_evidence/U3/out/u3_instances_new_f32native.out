@@ -1,0 +1,332 @@
+# cmd: U3_N=2000 U3_F32=native numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=16 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_instances.jl ; tree 7931719 + U3's src (N = 40 fused, CF thresholds 2e4/2e8; Float32 evaluated in Float32), uncommitted ; start Fri Dec 11 09:49:34 PM EST 2026
+U3 instances: 38, N = 2000, threads 16, gpu true, U3_F32 native, src nothing
+ROW | gaussian_strong_beam | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0673 (px 4.31 ulps) | X cuda 0.0611 (px 3.91 ulps) | envX lazy - | G 0.0938 (px cc 3 ulps) | envT lazy - | lost 0/0/0 | PASS | 53.5 s
+ROW | gaussian_strong_beam | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0854 (x 5.47 ulps) | X cuda 0.0975 (x 6.24 ulps) | envX lazy - | G 0.188 (x cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 53.5 s
+ROW | gaussian_strong_beam | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0613 (px 3.92 ulps) | X cuda 0.0524 (px 3.35 ulps) | envX lazy - | G 0.125 (y cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 16.0 s
+ROW | gaussian_strong_beam | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0898 (px 5.74 ulps) | X cuda 0.0915 (px 5.85 ulps) | envX lazy - | G 0.188 (py cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 16.0 s
+ROW | thin_strong_beam | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0518 (px 3.31 ulps) | X cuda 0.0518 (px 3.31 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.4 s
+ROW | thin_strong_beam | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0758 (py 4.85 ulps) | X cuda 0.0854 (px 5.46 ulps) | envX lazy - | G 0.125 (x cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.4 s
+ROW | thin_strong_beam | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0541 (px 3.46 ulps) | X cuda 0.0528 (px 3.38 ulps) | envX lazy - | G 0.0469 (py cc 1.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.3 s
+ROW | thin_strong_beam | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0724 (px 4.63 ulps) | X cuda 0.0778 (px 4.98 ulps) | envX lazy - | G 0.125 (x cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.3 s
+ROW | new example: gaussian_strong_beam | Float64 | eta 0.9824 | P 1 | t 1 | C_A 64.0 | X cpu 0.0379 (x 2.42 ulps) | X cuda 0.0516 (px 3.3 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 6.7 s
+ROW | new example: gaussian_strong_beam | Float64 | eta 0.9824 | P 3 | t 3 | C_A 64.0 | X cpu 0.0642 (y 4.11 ulps) | X cuda 0.0642 (y 4.11 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 6.7 s
+ROW | new example: gaussian_strong_beam | Float32 | eta 0.9824 | P 1 | t 1 | C_A 64.0 | X cpu 0.0436 (px 2.79 ulps) | X cuda 0.0367 (y 2.35 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 6.4 s
+ROW | new example: gaussian_strong_beam | Float32 | eta 0.9824 | P 3 | t 3 | C_A 64.0 | X cpu 0.0924 (y 5.91 ulps) | X cuda 0.0924 (y 5.91 ulps) | envX lazy - | G 0.0938 (px cc 3 ulps) | envT lazy - | lost 0/0/0 | PASS | 6.4 s
+ROW | new example: thin_strong_beam | Float64 | eta 0.9836 | P 1 | t 1 | C_A 64.0 | X cpu 0.0603 (py 3.86 ulps) | X cuda 0.0486 (py 3.11 ulps) | envX lazy - | G 0.0645 (py cc 2.06 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | new example: thin_strong_beam | Float64 | eta 0.9836 | P 3 | t 3 | C_A 64.0 | X cpu 0.0904 (py 5.79 ulps) | X cuda 0.0742 (py 4.75 ulps) | envX lazy - | G 0.109 (py cc 3.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | new example: thin_strong_beam | Float32 | eta 0.9836 | P 1 | t 1 | C_A 64.0 | X cpu 0.0626 (py 4.01 ulps) | X cuda 0.0665 (py 4.26 ulps) | envX lazy - | G 0.0781 (py cc 2.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | new example: thin_strong_beam | Float32 | eta 0.9836 | P 3 | t 3 | C_A 64.0 | X cpu 0.0939 (py 6.01 ulps) | X cuda 0.1 (py 6.42 ulps) | envX lazy - | G 0.117 (py cc 3.75 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | strong beam chromatic | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0507 (px 3.24 ulps) | X cuda 0.0455 (px 2.91 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 9.4 s
+ROW | strong beam chromatic | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0817 (px 5.23 ulps) | X cuda 0.0817 (px 5.23 ulps) | envX lazy - | G 0.125 (x cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 9.4 s
+ROW | strong beam chromatic | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0531 (px 3.4 ulps) | X cuda 0.047 (px 3.01 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 8.4 s
+ROW | strong beam chromatic | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0829 (px 5.31 ulps) | X cuda 0.0779 (y 4.99 ulps) | envX lazy - | G 0.125 (x cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 8.4 s
+ROW | strong beam chromatic, 3 slices | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0506 (px 3.24 ulps) | X cuda 0.0428 (px 2.74 ulps) | envX lazy - | G 0.0625 (x cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.7 s
+ROW | strong beam chromatic, 3 slices | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.113 (x 7.22 ulps) | X cuda 0.124 (x 7.93 ulps) | envX lazy - | G 0.188 (x cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.7 s
+ROW | strong beam chromatic, 3 slices | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0564 (px 3.61 ulps) | X cuda 0.0534 (py 3.42 ulps) | envX lazy - | G 0.0625 (x cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.6 s
+ROW | strong beam chromatic, 3 slices | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.122 (x 7.78 ulps) | X cuda 0.114 (y 7.32 ulps) | envX lazy - | G 0.219 (x cc 7 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.6 s
+ROW | strong beam elliptic chromatic | Float64 | eta 0.9759 | P 1 | t 1 | C_A 64.0 | X cpu 0.188 (py 12 ulps) | X cuda 0.184 (py 11.8 ulps) | envX lazy - | G 0.172 (py cc 5.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.2 s
+ROW | strong beam elliptic chromatic | Float64 | eta 0.9759 | P 3 | t 3 | C_A 64.0 | X cpu 0.175 (px 11.2 ulps) | X cuda 0.175 (px 11.2 ulps) | envX lazy - | G 0.188 (px cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.2 s
+ROW | strong beam elliptic chromatic | Float32 | eta 0.9759 | P 1 | t 1 | C_A 64.0 | X cpu 0.163 (py 10.4 ulps) | X cuda 0.154 (py 9.84 ulps) | envX lazy - | G 0.234 (py cc 7.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.0 s
+ROW | strong beam elliptic chromatic | Float32 | eta 0.9759 | P 3 | t 3 | C_A 64.0 | X cpu 0.178 (px 11.4 ulps) | X cuda 0.173 (px 11.1 ulps) | envX lazy - | G 0.188 (px cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.0 s
+ROW | strong beam exact | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0498 (px 3.19 ulps) | X cuda 0.0477 (px 3.05 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 8.8 s
+ROW | strong beam exact | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0951 (px 6.08 ulps) | X cuda 0.0794 (px 5.08 ulps) | envX lazy - | G 0.125 (x cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 8.8 s
+ROW | strong beam exact | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0531 (px 3.4 ulps) | X cuda 0.047 (px 3.01 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 4.1 s
+ROW | strong beam exact | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0804 (px 5.15 ulps) | X cuda 0.0779 (px 4.99 ulps) | envX lazy - | G 0.125 (x cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 4.1 s
+ROW | strong beam elliptic | Float64 | eta 0.9759 | P 1 | t 1 | C_A 64.0 | X cpu 0.139 (py 8.9 ulps) | X cuda 0.152 (py 9.73 ulps) | envX lazy - | G 0.186 (py cc 5.94 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.2 s
+ROW | strong beam elliptic | Float64 | eta 0.9759 | P 3 | t 3 | C_A 64.0 | X cpu 0.164 (px 10.5 ulps) | X cuda 0.175 (px 11.2 ulps) | envX lazy - | G 0.219 (px cc 7 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.2 s
+ROW | strong beam elliptic | Float32 | eta 0.9759 | P 1 | t 1 | C_A 64.0 | X cpu 0.167 (py 10.7 ulps) | X cuda 0.166 (py 10.6 ulps) | envX lazy - | G 0.18 (py cc 5.75 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.1 s
+ROW | strong beam elliptic | Float32 | eta 0.9759 | P 3 | t 3 | C_A 64.0 | X cpu 0.161 (px 10.3 ulps) | X cuda 0.171 (px 10.9 ulps) | envX lazy - | G 0.188 (px cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.1 s
+ROW | strong beam elliptic exact | Float64 | eta 0.9759 | P 1 | t 1 | C_A 64.0 | X cpu 0.161 (py 10.3 ulps) | X cuda 0.158 (py 10.1 ulps) | envX lazy - | G 0.188 (py cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.0 s
+ROW | strong beam elliptic exact | Float64 | eta 0.9759 | P 3 | t 3 | C_A 64.0 | X cpu 0.15 (px 9.62 ulps) | X cuda 0.161 (px 10.3 ulps) | envX lazy - | G 0.188 (px cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.0 s
+ROW | strong beam elliptic exact | Float32 | eta 0.9759 | P 1 | t 1 | C_A 64.0 | X cpu 0.163 (py 10.4 ulps) | X cuda 0.154 (py 9.84 ulps) | envX lazy - | G 0.234 (py cc 7.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | strong beam elliptic exact | Float32 | eta 0.9759 | P 3 | t 3 | C_A 64.0 | X cpu 0.178 (px 11.4 ulps) | X cuda 0.173 (px 11.1 ulps) | envX lazy - | G 0.188 (px cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | strong beam round at IP, alpha (F-118) | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 1.18 (py 75.8 ulps) | X cuda 0.938 (py 60 ulps) | envX run 1.01,1.08,1.01,0.959,1,1 | G 0.0215 (py cc 59.6 ulps) | envT run 2,84.2,2,86.8,1,1 | lost 0/0/0 | FAIL | 14.4 s
+ROW | strong beam round at IP, alpha (F-118) | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 1.35 (py 114 ulps) | X cuda 1.07 (py 90.1 ulps) | envX run 1.02,1.37,1.02,1.31,1,1 | G 0.0234 (pz cc 1.5 ulps) | envT run 2,126,2,130,1,2 | lost 0/0/0 | FAIL | 14.4 s
+ROW | strong beam round at IP, alpha (F-118) | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.051 (px 3.26 ulps) | X cuda 0.049 (px 3.14 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.2 s
+ROW | strong beam round at IP, alpha (F-118) | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0815 (px 5.22 ulps) | X cuda 0.0814 (px 5.21 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.2 s
+ROW | strong beam round at IP, beta (F-118) | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.23 (py 14.7 ulps) | X cuda 0.207 (px 13.2 ulps) | envX lazy - | G 0.297 (py cc 9.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.4 s
+ROW | strong beam round at IP, beta (F-118) | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.351 (py 22.5 ulps) | X cuda 0.306 (px 19.6 ulps) | envX lazy - | G 0.438 (py cc 14 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.4 s
+ROW | strong beam round at IP, beta (F-118) | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0486 (px 3.11 ulps) | X cuda 0.0432 (px 2.77 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.4 s
+ROW | strong beam round at IP, beta (F-118) | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0738 (px 4.72 ulps) | X cuda 0.0738 (px 4.72 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.4 s
+ROW | strong beam round at IP, x-py (F-118) | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.835 (px 57.5 ulps) | X cuda 1 (px 69.2 ulps) | envX run 1.01,1.08,1.01,0.96,1,1 | G 0.0439 (px cc 127 ulps) | envT run 2,90.2,2,62,1,2 | lost 0/0/0 | FAIL | 18.8 s
+ROW | strong beam round at IP, x-py (F-118) | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.988 (px 86.3 ulps) | X cuda 1.19 (px 104 ulps) | envX run 1.02,1.36,1.02,1.31,1,1 | G 0.0439 (px cc 190 ulps) | envT run 3,135,2,92.9,1,4 | lost 0/0/0 | FAIL | 18.8 s
+ROW | strong beam round at IP, x-py (F-118) | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.0569 (px 3.64 ulps) | X cuda 0.0569 (px 3.64 ulps) | envX lazy - | G 0.0938 (px cc 3 ulps) | envT lazy - | lost 0/0/0 | PASS | 7.5 s
+ROW | strong beam round at IP, x-py (F-118) | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0874 (px 5.59 ulps) | X cuda 0.0918 (px 5.88 ulps) | envX lazy - | G 0.156 (px cc 5 ulps) | envT lazy - | lost 0/0/0 | PASS | 7.5 s
+ROW | strong beam near round, eta 0.002 | Float64 | eta 0.002 | P 1 | t 1 | C_A 64.0 | X cpu 1.17 (px 80.7 ulps) | X cuda 1.19 (px 81.6 ulps) | envX run 1.01,1.08,1.01,0.959,1,1 | G 0.0264 (py cc 55 ulps) | envT run 2,97.6,2,65,1,1 | lost 0/0/0 | FAIL | 14.8 s
+ROW | strong beam near round, eta 0.002 | Float64 | eta 0.002 | P 3 | t 3 | C_A 64.0 | X cpu 1.39 (px 121 ulps) | X cuda 1.4 (px 122 ulps) | envX run 1.02,1.36,1.02,1.31,1,1 | G 0.0265 (py cc 82.5 ulps) | envT run 3,146,2,97.2,1,1 | lost 0/0/0 | FAIL | 14.8 s
+ROW | strong beam near round, eta 0.002 | Float32 | eta 0.002 | P 1 | t 1 | C_A 64.0 | X cpu 0.0513 (px 3.29 ulps) | X cuda 0.0513 (px 3.29 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.4 s
+ROW | strong beam near round, eta 0.002 | Float32 | eta 0.002 | P 3 | t 3 | C_A 64.0 | X cpu 0.0691 (px 4.42 ulps) | X cuda 0.0839 (px 5.37 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.4 s
+ROW | strong beam near round at the 0.01 eta edge | Float64 | eta 0.01 | P 1 | t 1 | C_A 64.0 | X cpu 1.12 (px 76.8 ulps) | X cuda 1.18 (px 80.7 ulps) | envX run 1.01,1.07,1.01,0.955,1,1 | G 0.0249 (px cc 57.6 ulps) | envT run 2,72.2,2,101,1,1 | lost 0/0/0 | FAIL | 18.5 s
+ROW | strong beam near round at the 0.01 eta edge | Float64 | eta 0.01 | P 3 | t 3 | C_A 64.0 | X cpu 1.33 (px 115 ulps) | X cuda 1.4 (px 121 ulps) | envX run 1.02,1.35,1.02,1.31,1,1 | G 0.025 (px cc 86.5 ulps) | envT run 3,108,2,152,1,1 | lost 0/0/0 | FAIL | 18.5 s
+ROW | strong beam near round at the 0.01 eta edge | Float32 | eta 0.01 | P 1 | t 1 | C_A 64.0 | X cpu 0.0561 (px 3.59 ulps) | X cuda 0.0463 (px 2.97 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 3.1 s
+ROW | strong beam near round at the 0.01 eta edge | Float32 | eta 0.01 | P 3 | t 3 | C_A 64.0 | X cpu 0.0827 (px 5.29 ulps) | X cuda 0.0812 (px 5.2 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 3.1 s
+ROW | strong beam near round beyond the 0.01 eta edge | Float64 | eta 0.01 | P 1 | t 1 | C_A 64.0 | X cpu 1.49 (py 95.4 ulps) | X cuda 1.41 (py 90.5 ulps) | envX run 1.01,1.07,1.01,0.955,1,1 | G 0.0174 (py cc 48.4 ulps) | envT run 2,144,2,86.8,1,1 | lost 0/0/0 | FAIL | 18.7 s
+ROW | strong beam near round beyond the 0.01 eta edge | Float64 | eta 0.01 | P 3 | t 3 | C_A 64.0 | X cpu 1.71 (py 143 ulps) | X cuda 1.62 (py 136 ulps) | envX run 1.02,1.35,1.02,1.31,1,1 | G 0.0175 (py cc 72.6 ulps) | envT run 2,216,2,130,1,1 | lost 0/0/0 | FAIL | 18.7 s
+ROW | strong beam near round beyond the 0.01 eta edge | Float32 | eta 0.01 | P 1 | t 1 | C_A 64.0 | X cpu 0.0561 (px 3.59 ulps) | X cuda 0.0463 (px 2.97 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.9 s
+ROW | strong beam near round beyond the 0.01 eta edge | Float32 | eta 0.01 | P 3 | t 3 | C_A 64.0 | X cpu 0.0827 (px 5.29 ulps) | X cuda 0.0812 (px 5.2 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.9 s
+ROW | strong beam near round, eta 0.001 | Float64 | eta 0.001 | P 1 | t 1 | C_A 64.0 | X cpu 1.06 (py 67.5 ulps) | X cuda 0.987 (px 67.9 ulps) | envX run 1.01,1.08,1.01,0.959,1,1 | G 0.0156 (x cc 1 ulps) | envT run 2,104,2,80.2,1,1 | lost 0/0/0 | FAIL | 11.1 s
+ROW | strong beam near round, eta 0.001 | Float64 | eta 0.001 | P 3 | t 3 | C_A 64.0 | X cpu 1.2 (py 101 ulps) | X cuda 1.17 (px 102 ulps) | envX run 1.02,1.36,1.02,1.31,1,1 | G 0.0156 (y cc 1 ulps) | envT run 3,155,2,120,1,2 | lost 0/0/0 | FAIL | 11.1 s
+ROW | strong beam near round, eta 0.001 | Float32 | eta 0.001 | P 1 | t 1 | C_A 64.0 | X cpu 0.063 (px 4.03 ulps) | X cuda 0.0534 (px 3.41 ulps) | envX lazy - | G 0.0312 (px cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | strong beam near round, eta 0.001 | Float32 | eta 0.001 | P 3 | t 3 | C_A 64.0 | X cpu 0.0867 (px 5.55 ulps) | X cuda 0.08 (px 5.12 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | strong beam near round, eta 5e-4 | Float64 | eta 0.0005 | P 1 | t 1 | C_A 64.0 | X cpu 1 (px 69.1 ulps) | X cuda 1.06 (py 68.2 ulps) | envX run 1.01,1.08,1.01,0.96,1,1 | G 0.0167 (py cc 34.8 ulps) | envT run 2,81.2,2,65,1,1 | lost 0/0/0 | FAIL | 8.7 s
+ROW | strong beam near round, eta 5e-4 | Float64 | eta 0.0005 | P 3 | t 3 | C_A 64.0 | X cpu 1.19 (px 104 ulps) | X cuda 1.21 (py 102 ulps) | envX run 1.02,1.36,1.02,1.31,1,1 | G 0.0167 (py cc 52.2 ulps) | envT run 2,122,2,97.5,1,1 | lost 0/0/0 | FAIL | 8.7 s
+ROW | strong beam near round, eta 5e-4 | Float32 | eta 0.0005 | P 1 | t 1 | C_A 64.0 | X cpu 0.0491 (px 3.14 ulps) | X cuda 0.0403 (py 2.58 ulps) | envX lazy - | G 0.0312 (px cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.5 s
+ROW | strong beam near round, eta 5e-4 | Float32 | eta 0.0005 | P 3 | t 3 | C_A 64.0 | X cpu 0.0781 (px 5 ulps) | X cuda 0.0625 (px 4 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.5 s
+ROW | strong beam near round, eta 3e-4 (the series blend) | Float64 | eta 0.0003 | P 1 | t 1 | C_A 64.0 | X cpu 0.259 (px 16.5 ulps) | X cuda 0.273 (py 17.5 ulps) | envX lazy - | G 0.312 (py cc 10 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.3 s
+ROW | strong beam near round, eta 3e-4 (the series blend) | Float64 | eta 0.0003 | P 3 | t 3 | C_A 64.0 | X cpu 0.388 (px 24.8 ulps) | X cuda 0.409 (py 26.2 ulps) | envX lazy - | G 0.469 (py cc 15 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.3 s
+ROW | strong beam near round, eta 3e-4 (the series blend) | Float32 | eta 0.0003 | P 1 | t 1 | C_A 64.0 | X cpu 0.0617 (px 3.95 ulps) | X cuda 0.0488 (px 3.12 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.3 s
+ROW | strong beam near round, eta 3e-4 (the series blend) | Float32 | eta 0.0003 | P 3 | t 3 | C_A 64.0 | X cpu 0.0847 (px 5.42 ulps) | X cuda 0.0716 (px 4.58 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.3 s
+ROW | strong beam near round, eta 0.002, exact drift | Float64 | eta 0.002 | P 1 | t 1 | C_A 64.0 | X cpu 1.18 (py 75.3 ulps) | X cuda 1.32 (px 91 ulps) | envX run 1.01,1.08,1.01,0.959,1,1 | G 0.0213 (py cc 55.2 ulps) | envT run 2,114,2,81.2,1,1 | lost 0/0/0 | FAIL | 15.1 s
+ROW | strong beam near round, eta 0.002, exact drift | Float64 | eta 0.002 | P 3 | t 3 | C_A 64.0 | X cpu 1.34 (py 113 ulps) | X cuda 1.57 (px 137 ulps) | envX run 1.02,1.36,1.02,1.31,1,1 | G 0.0213 (py cc 83 ulps) | envT run 3,170,2,122,1,1 | lost 0/0/0 | FAIL | 15.1 s
+ROW | strong beam near round, eta 0.002, exact drift | Float32 | eta 0.002 | P 1 | t 1 | C_A 64.0 | X cpu 0.0501 (px 3.21 ulps) | X cuda 0.0501 (px 3.21 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.0 s
+ROW | strong beam near round, eta 0.002, exact drift | Float32 | eta 0.002 | P 3 | t 3 | C_A 64.0 | X cpu 0.0752 (px 4.81 ulps) | X cuda 0.0752 (px 4.81 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.0 s
+ROW | strong beam near round, eta 0.002, chromatic drift | Float64 | eta 0.002 | P 1 | t 1 | C_A 64.0 | X cpu 1.15 (px 78.9 ulps) | X cuda 1.15 (px 79.4 ulps) | envX run 1.01,1.08,1.01,0.959,1,1 | G 0.0204 (py cc 53 ulps) | envT run 2,146,2,81.2,1,1 | lost 0/0/0 | FAIL | 13.3 s
+ROW | strong beam near round, eta 0.002, chromatic drift | Float64 | eta 0.002 | P 3 | t 3 | C_A 64.0 | X cpu 1.35 (px 118 ulps) | X cuda 1.37 (px 119 ulps) | envX run 1.02,1.36,1.02,1.31,1,1 | G 0.0203 (py cc 79 ulps) | envT run 2,219,3,122,1,1 | lost 0/0/0 | FAIL | 13.3 s
+ROW | strong beam near round, eta 0.002, chromatic drift | Float32 | eta 0.002 | P 1 | t 1 | C_A 64.0 | X cpu 0.0501 (px 3.21 ulps) | X cuda 0.0501 (px 3.21 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.3 s
+ROW | strong beam near round, eta 0.002, chromatic drift | Float32 | eta 0.002 | P 3 | t 3 | C_A 64.0 | X cpu 0.0752 (px 4.81 ulps) | X cuda 0.0752 (px 4.81 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 2.3 s
+ROW | strong beam round at IP, 3 slices (F-118) | Float64 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.639 (py 40.9 ulps) | X cuda 0.654 (py 41.8 ulps) | envX lazy - | G 0.0196 (py cc 37.9 ulps) | envT run 2,55.2,2,60.4,1,2 | lost 0/0/0 | PASS | 5.7 s
+ROW | strong beam round at IP, 3 slices (F-118) | Float64 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.75 (py 48 ulps) | X cuda 0.617 (py 39.5 ulps) | envX lazy - | G 0.945 (px cc 30.2 ulps) | envT lazy - | lost 0/0/0 | PASS | 5.7 s
+ROW | strong beam round at IP, 3 slices (F-118) | Float32 | eta 0 | P 1 | t 1 | C_A 64.0 | X cpu 0.038 (px 2.43 ulps) | X cuda 0.0381 (px 2.44 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 6.3 s
+ROW | strong beam round at IP, 3 slices (F-118) | Float32 | eta 0 | P 3 | t 3 | C_A 64.0 | X cpu 0.0677 (y 4.33 ulps) | X cuda 0.0677 (y 4.33 ulps) | envX lazy - | G 0.0938 (px cc 3 ulps) | envT lazy - | lost 0/0/0 | PASS | 6.3 s
+ROW | a round strong beam between drifts (cuda.jl sub-line) | Float64 | eta 0 | P 3 | t 1 | C_A 64.0 | X cpu 0.0405 (px 2.59 ulps) | X cuda 0.0391 (px 2.5 ulps) | envX lazy - | G 0.0938 (px cc 3 ulps) | envT lazy - | lost 0/0/0 | PASS | 9.3 s
+ROW | a round strong beam between drifts (cuda.jl sub-line) | Float64 | eta 0 | P 9 | t 3 | C_A 64.0 | X cpu 0.0549 (x 3.52 ulps) | X cuda 0.0643 (x 4.12 ulps) | envX lazy - | G 0.0938 (x cc 3 ulps) | envT lazy - | lost 0/0/0 | PASS | 9.3 s
+ROW | a round strong beam between drifts (cuda.jl sub-line) | Float32 | eta 0 | P 3 | t 1 | C_A 64.0 | X cpu 0.041 (px 2.62 ulps) | X cuda 0.0379 (px 2.42 ulps) | envX lazy - | G 0.0938 (px cc 3 ulps) | envT lazy - | lost 0/0/0 | PASS | 3.8 s
+ROW | a round strong beam between drifts (cuda.jl sub-line) | Float32 | eta 0 | P 9 | t 3 | C_A 64.0 | X cpu 0.0644 (x 4.12 ulps) | X cuda 0.0644 (x 4.12 ulps) | envX lazy - | G 0.0938 (x cc 3 ulps) | envT lazy - | lost 0/0/0 | PASS | 3.8 s
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) | Float64 | eta 0.9759 | P 3 | t 1 | C_A 64.0 | X cpu 0.113 (py 7.26 ulps) | X cuda 0.107 (px 6.84 ulps) | envX lazy - | G 0.156 (py cc 5 ulps) | envT lazy - | lost 0/0/0 | PASS | 8.5 s
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) | Float64 | eta 0.9759 | P 9 | t 3 | C_A 64.0 | X cpu 0.0933 (py 5.97 ulps) | X cuda 0.15 (py 9.62 ulps) | envX lazy - | G 0.191 (py cc 6.12 ulps) | envT lazy - | lost 0/0/0 | PASS | 8.5 s
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) | Float32 | eta 0.9759 | P 3 | t 1 | C_A 64.0 | X cpu 0.106 (py 6.79 ulps) | X cuda 0.11 (py 7.05 ulps) | envX lazy - | G 0.141 (py cc 4.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 6.9 s
+ROW | an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) | Float32 | eta 0.9759 | P 9 | t 3 | C_A 64.0 | X cpu 0.238 (py 15.2 ulps) | X cuda 0.237 (py 15.2 ulps) | envX lazy - | G 0.223 (py cc 7.12 ulps) | envT lazy - | lost 0/0/0 | PASS | 6.9 s
+ROW | two strong beams in one misaligned line (cuda.jl attribution) | Float64 | eta 0.9759 | P 3 | t 1 | C_A 64.0 | X cpu 0.276 (py 17.7 ulps) | X cuda 0.198 (py 12.7 ulps) | envX lazy - | G 0.336 (py cc 10.8 ulps) | envT lazy - | lost 0/0/0 | PASS | 12.6 s
+ROW | two strong beams in one misaligned line (cuda.jl attribution) | Float64 | eta 0.9759 | P 9 | t 3 | C_A 64.0 | X cpu 0.359 (py 23 ulps) | X cuda 0.205 (py 13.2 ulps) | envX lazy - | G 0.43 (py cc 13.8 ulps) | envT lazy - | lost 0/0/0 | PASS | 12.6 s
+ROW | two strong beams in one misaligned line (cuda.jl attribution) | Float32 | eta 0.9759 | P 3 | t 1 | C_A 64.0 | X cpu 0.3 (py 19.2 ulps) | X cuda 0.338 (py 21.6 ulps) | envX lazy - | G 0.344 (px cc 11 ulps) | envT lazy - | lost 0/0/0 | PASS | 8.4 s
+ROW | two strong beams in one misaligned line (cuda.jl attribution) | Float32 | eta 0.9759 | P 9 | t 3 | C_A 64.0 | X cpu 0.297 (py 19 ulps) | X cuda 0.369 (py 23.6 ulps) | envX lazy - | G 0.325 (py cc 10.4 ulps) | envT lazy - | lost 0/0/0 | PASS | 8.4 s
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+ROW | the backend-consistency script's composed line | Float64 | eta 0.9733 | P 36 | t 1 | C_A 96.0 | X cpu 0.119 (px 11.4 ulps) | X cuda 0.118 (px 11.3 ulps) | envX lazy - | G 0.281 (px cc 9 ulps) | envT lazy - | lost 0/0/0 | PASS | 94.6 s
+ROW | the backend-consistency script's composed line | Float64 | eta 0.9733 | P 108 | t 3 | C_A 166.3 | X cpu 0.323 (x 53.6 ulps) | X cuda 0.354 (x 58.8 ulps) | envX lazy - | G 0.0417 (pz cc 13 ulps) | envT run 33,30,20,13,26.5,9.75 | lost 0/0/0 | PASS | 94.6 s
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+loss summary: 895 of 2000 particles lost (1105 live)
+  aperture_1              636
+  (unattributed)          259
+ROW | the backend-consistency script's composed line | Float32 | eta 0.9733 | P 36 | t 1 | C_A 96.0 | X cpu 0.146 (px 14 ulps) | X cuda 0.116 (px 11.2 ulps) | envX lazy - | G 0.344 (px cc 11 ulps) | envT lazy - | lost 0/0/0 | PASS | 32.3 s
+ROW | the backend-consistency script's composed line | Float32 | eta 0.9733 | P 108 | t 3 | C_A 166.3 | X cpu 0.271 (x 45 ulps) | X cuda 0.305 (x 50.8 ulps) | envX lazy - | G 0.0576 (pz cc 17.5 ulps) | envT run 52,40,23,13,40,9.5 | lost 0/0/0 | PASS | 32.3 s
+ROW | elliptic strong beam at x_offset 1 cm | Float64 | eta 0.9759 | P 1 | t 1 | C_A 64.0 | X cpu 2.83 (x 181 ulps) | X cuda 2.83 (x 181 ulps) | envX run 1,1,1,1,1,1 | G 0.0312 (px cc 1 ulps) | envT lazy - | lost 0/0/0 | FAIL | 19.7 s
+ROW | elliptic strong beam at x_offset 1 cm | Float64 | eta 0.9759 | P 3 | t 3 | C_A 64.0 | X cpu 2.74 (x 175 ulps) | X cuda 2.74 (x 175 ulps) | envX run 1,1,1,1,1,1 | G 0.0938 (px cc 3 ulps) | envT lazy - | lost 0/0/0 | FAIL | 19.7 s
+ROW | elliptic strong beam at x_offset 1 cm | Float32 | eta 0.9759 | P 1 | t 1 | C_A 64.0 | X cpu 2.87 (x 184 ulps) | X cuda 2.87 (x 184 ulps) | envX run 1,1,1,1,1,1 | G 0.0312 (px cc 1 ulps) | envT lazy - | lost 0/0/0 | FAIL | 16.8 s
+ROW | elliptic strong beam at x_offset 1 cm | Float32 | eta 0.9759 | P 3 | t 3 | C_A 64.0 | X cpu 2.71 (x 173 ulps) | X cuda 2.71 (x 173 ulps) | envX run 1,1,1,1,1,1 | G 0.0938 (px cc 3 ulps) | envT lazy - | lost 0/0/0 | FAIL | 16.8 s
+ROW | added: strong beam near round, eta 0.005 | Float64 | eta 0.005 | P 1 | t 1 | C_A 64.0 | X cpu 1.28 (px 88 ulps) | X cuda 1.23 (px 84.6 ulps) | envX run 1.01,1.07,1.01,0.957,1,1 | G 0.0253 (py cc 58.4 ulps) | envT run 2,112,2,72,1,1 | lost 0/0/0 | FAIL | 20.4 s
+ROW | added: strong beam near round, eta 0.005 | Float64 | eta 0.005 | P 3 | t 3 | C_A 64.0 | X cpu 1.52 (px 132 ulps) | X cuda 1.46 (px 127 ulps) | envX run 1.02,1.36,1.02,1.31,1,1 | G 0.0312 (y cc 2 ulps) | envT run 2,169,2,108,1,1 | lost 0/0/0 | FAIL | 20.4 s
+ROW | added: strong beam near round, eta 0.005 | Float32 | eta 0.005 | P 1 | t 1 | C_A 64.0 | X cpu 0.0485 (px 3.11 ulps) | X cuda 0.0485 (px 3.11 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 3.3 s
+ROW | added: strong beam near round, eta 0.005 | Float32 | eta 0.005 | P 3 | t 3 | C_A 64.0 | X cpu 0.0724 (px 4.63 ulps) | X cuda 0.0724 (px 4.63 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 3.3 s
+ROW | added: strong beam near round, eta 0.02 | Float64 | eta 0.02 | P 1 | t 1 | C_A 64.0 | X cpu 1.5 (py 96 ulps) | X cuda 1.15 (py 73.5 ulps) | envX run 1.01,1.06,1.01,0.95,1,1 | G 0.0204 (py cc 46.6 ulps) | envT run 2,71.5,2,71.2,1,1 | lost 0/0/0 | FAIL | 11.8 s
+ROW | added: strong beam near round, eta 0.02 | Float64 | eta 0.02 | P 3 | t 3 | C_A 64.0 | X cpu 1.73 (py 144 ulps) | X cuda 1.32 (py 110 ulps) | envX run 1.02,1.34,1.02,1.3,1,1 | G 0.0204 (py cc 69.8 ulps) | envT run 2,107,2,107,1,1 | lost 0/0/0 | FAIL | 11.8 s
+ROW | added: strong beam near round, eta 0.02 | Float32 | eta 0.02 | P 1 | t 1 | C_A 64.0 | X cpu 0.0514 (px 3.29 ulps) | X cuda 0.0514 (px 3.29 ulps) | envX lazy - | G 0.0312 (x cc 1 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | added: strong beam near round, eta 0.02 | Float32 | eta 0.02 | P 3 | t 3 | C_A 64.0 | X cpu 0.0905 (px 5.79 ulps) | X cuda 0.081 (px 5.18 ulps) | envX lazy - | G 0.0625 (px cc 2 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.9 s
+ROW | added: strong beam near round, eta 0.05 | Float64 | eta 0.05 | P 1 | t 1 | C_A 64.0 | X cpu 0.932 (py 59.6 ulps) | X cuda 0.992 (py 63.5 ulps) | envX lazy - | G 0.0191 (px cc 27.4 ulps) | envT run 2,45,3,82.2,1,1 | lost 0/0/0 | PASS | 5.8 s
+ROW | added: strong beam near round, eta 0.05 | Float64 | eta 0.05 | P 3 | t 3 | C_A 64.0 | X cpu 1.09 (py 89.3 ulps) | X cuda 1.16 (py 95.3 ulps) | envX run 1.02,1.3,1.02,1.28,1,1 | G 0.0194 (px cc 41.2 ulps) | envT run 2,66.5,3,124,1,1 | lost 0/0/0 | FAIL | 5.8 s
+ROW | added: strong beam near round, eta 0.05 | Float32 | eta 0.05 | P 1 | t 1 | C_A 64.0 | X cpu 0.86 (py 55 ulps) | X cuda 0.781 (py 50 ulps) | envX lazy - | G 0.0184 (py cc 33.5 ulps) | envT run 2,50.5,2,57,1,1 | lost 0/0/0 | PASS | 5.6 s
+ROW | added: strong beam near round, eta 0.05 | Float32 | eta 0.05 | P 3 | t 3 | C_A 64.0 | X cpu 1.01 (py 82.7 ulps) | X cuda 0.916 (py 74.9 ulps) | envX run 1.02,1.3,1.02,1.28,1,1 | G 0.0184 (py cc 50.2 ulps) | envT run 2,76,2,85.2,1,2 | lost 0/0/0 | FAIL | 5.6 s
+ROW | added: strong beam near round, eta 0.1 | Float64 | eta 0.1 | P 1 | t 1 | C_A 64.0 | X cpu 0.648 (py 41.5 ulps) | X cuda 0.566 (py 36.2 ulps) | envX lazy - | G 0.738 (py cc 23.6 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.0 s
+ROW | added: strong beam near round, eta 0.1 | Float64 | eta 0.1 | P 3 | t 3 | C_A 64.0 | X cpu 0.972 (py 62.2 ulps) | X cuda 0.849 (py 54.3 ulps) | envX lazy - | G 0.0208 (y cc 2 ulps) | envT run 2,50,3,72,1,1 | lost 0/0/0 | PASS | 1.0 s
+ROW | added: strong beam near round, eta 0.1 | Float32 | eta 0.1 | P 1 | t 1 | C_A 64.0 | X cpu 0.741 (py 47.4 ulps) | X cuda 0.752 (py 48.1 ulps) | envX lazy - | G 0.812 (py cc 26 ulps) | envT lazy - | lost 0/0/0 | PASS | 4.7 s
+ROW | added: strong beam near round, eta 0.1 | Float32 | eta 0.1 | P 3 | t 3 | C_A 64.0 | X cpu 0.895 (py 71.2 ulps) | X cuda 0.907 (py 72.2 ulps) | envX run 1.02,1.24,1.02,1.24,1,1 | G 0.0157 (py cc 39.2 ulps) | envT run 2,43,2,78.2,1,1 | lost 0/0/0 | PASS | 4.7 s
+ROW | added: strong beam near round, eta 0.2 | Float64 | eta 0.2 | P 1 | t 1 | C_A 64.0 | X cpu 0.465 (py 29.8 ulps) | X cuda 0.499 (py 31.9 ulps) | envX lazy - | G 0.926 (py cc 29.6 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.7 s
+ROW | added: strong beam near round, eta 0.2 | Float64 | eta 0.2 | P 3 | t 3 | C_A 64.0 | X cpu 0.697 (py 44.6 ulps) | X cuda 0.748 (py 47.9 ulps) | envX lazy - | G 0.0289 (py cc 44.4 ulps) | envT run 3,30,2,48.1,1,1 | lost 0/0/0 | PASS | 0.7 s
+ROW | added: strong beam near round, eta 0.2 | Float32 | eta 0.2 | P 1 | t 1 | C_A 64.0 | X cpu 0.594 (py 38 ulps) | X cuda 0.565 (py 36.1 ulps) | envX lazy - | G 0.766 (py cc 24.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.9 s
+ROW | added: strong beam near round, eta 0.2 | Float32 | eta 0.2 | P 3 | t 3 | C_A 64.0 | X cpu 0.891 (py 57 ulps) | X cuda 0.847 (py 54.2 ulps) | envX lazy - | G 0.0264 (py cc 36.8 ulps) | envT run 2,26.5,2,43.6,1,1 | lost 0/0/0 | PASS | 0.9 s
+ROW | added: strong beam elliptic 60 x 20 um (eta 0.8) | Float64 | eta 0.7996 | P 1 | t 1 | C_A 64.0 | X cpu 0.185 (py 11.8 ulps) | X cuda 0.144 (py 9.19 ulps) | envX lazy - | G 0.166 (py cc 5.3 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.3 s
+ROW | added: strong beam elliptic 60 x 20 um (eta 0.8) | Float64 | eta 0.7996 | P 3 | t 3 | C_A 64.0 | X cpu 0.278 (py 17.8 ulps) | X cuda 0.216 (py 13.8 ulps) | envX lazy - | G 0.248 (py cc 7.94 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.3 s
+ROW | added: strong beam elliptic 60 x 20 um (eta 0.8) | Float32 | eta 0.7996 | P 1 | t 1 | C_A 64.0 | X cpu 0.142 (py 9.1 ulps) | X cuda 0.129 (px 8.25 ulps) | envX lazy - | G 0.199 (py cc 6.38 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.3 s
+ROW | added: strong beam elliptic 60 x 20 um (eta 0.8) | Float32 | eta 0.7996 | P 3 | t 3 | C_A 64.0 | X cpu 0.213 (py 13.6 ulps) | X cuda 0.205 (px 13.1 ulps) | envX lazy - | G 0.3 (py cc 9.59 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.3 s
+ROW | added: strong beam flat 200 x 3 um | Float64 | eta 0.9995 | P 1 | t 1 | C_A 64.0 | X cpu 0.112 (px 7.17 ulps) | X cuda 0.105 (px 6.74 ulps) | envX lazy - | G 0.125 (px cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.2 s
+ROW | added: strong beam flat 200 x 3 um | Float64 | eta 0.9995 | P 3 | t 3 | C_A 64.0 | X cpu 0.165 (px 10.6 ulps) | X cuda 0.158 (px 10.1 ulps) | envX lazy - | G 0.188 (px cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.2 s
+ROW | added: strong beam flat 200 x 3 um | Float32 | eta 0.9995 | P 1 | t 1 | C_A 64.0 | X cpu 0.104 (px 6.64 ulps) | X cuda 0.0935 (px 5.99 ulps) | envX lazy - | G 0.125 (px cc 4 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.2 s
+ROW | added: strong beam flat 200 x 3 um | Float32 | eta 0.9995 | P 3 | t 3 | C_A 64.0 | X cpu 0.159 (px 10.2 ulps) | X cuda 0.14 (px 8.97 ulps) | envX lazy - | G 0.188 (px cc 6 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.2 s
+ROW | R: strong beam near round, eta 0.03 | Float64 | eta 0.03 | P 1 | t 1 | C_A 64.0 | X cpu 1.2 (py 76.6 ulps) | X cuda 1.2 (py 76.6 ulps) | envX run 1.01,1.05,1.01,0.945,1,1 | G 0.0187 (py cc 44.6 ulps) | envT run 2,78.2,2,74.5,1,1 | lost 0/0/0 | FAIL | 8.1 s
+ROW | R: strong beam near round, eta 0.03 | Float64 | eta 0.03 | P 3 | t 3 | C_A 64.0 | X cpu 1.39 (py 115 ulps) | X cuda 1.39 (py 115 ulps) | envX run 1.02,1.33,1.02,1.29,1,1 | G 0.0188 (py cc 66.9 ulps) | envT run 2,117,2,112,1,1 | lost 0/0/0 | FAIL | 8.1 s
+ROW | R: strong beam near round, eta 0.03 | Float32 | eta 0.03 | P 1 | t 1 | C_A 64.0 | X cpu 0.574 (py 36.7 ulps) | X cuda 0.495 (py 31.7 ulps) | envX lazy - | G 0.657 (py cc 21 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.4 s
+ROW | R: strong beam near round, eta 0.03 | Float32 | eta 0.03 | P 3 | t 3 | C_A 64.0 | X cpu 0.862 (py 55.2 ulps) | X cuda 0.743 (py 47.6 ulps) | envX lazy - | G 0.985 (py cc 31.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 1.4 s
+ROW | R: strong beam near round, eta 0.07 | Float64 | eta 0.07 | P 1 | t 1 | C_A 64.0 | X cpu 0.823 (py 52.7 ulps) | X cuda 0.793 (py 50.8 ulps) | envX lazy - | G 0.902 (py cc 28.9 ulps) | envT lazy - | lost 0/0/0 | PASS | 5.1 s
+ROW | R: strong beam near round, eta 0.07 | Float64 | eta 0.07 | P 3 | t 3 | C_A 64.0 | X cpu 0.976 (py 79 ulps) | X cuda 0.939 (py 76 ulps) | envX run 1.02,1.27,1.02,1.26,1,1 | G 0.0188 (py cc 43.3 ulps) | envT run 2,51,3,72,1,1 | lost 0/0/0 | PASS | 5.1 s
+ROW | R: strong beam near round, eta 0.07 | Float32 | eta 0.07 | P 1 | t 1 | C_A 64.0 | X cpu 0.986 (py 63.1 ulps) | X cuda 0.642 (py 41.1 ulps) | envX lazy - | G 0.0197 (py cc 36.8 ulps) | envT run 2,31.9,2,58.4,1,1 | lost 0/0/0 | PASS | 5.0 s
+ROW | R: strong beam near round, eta 0.07 | Float32 | eta 0.07 | P 3 | t 3 | C_A 64.0 | X cpu 1.17 (py 94.5 ulps) | X cuda 0.762 (py 61.6 ulps) | envX run 1.02,1.27,1.02,1.26,1,1 | G 0.0198 (py cc 55.3 ulps) | envT run 2,48,2,87.4,1,1 | lost 0/0/0 | FAIL | 5.0 s
+ROW | R: strong beam near round, eta 0.3 | Float64 | eta 0.3 | P 1 | t 1 | C_A 64.0 | X cpu 0.389 (py 24.9 ulps) | X cuda 0.393 (py 25.2 ulps) | envX lazy - | G 0.406 (py cc 13 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.8 s
+ROW | R: strong beam near round, eta 0.3 | Float64 | eta 0.3 | P 3 | t 3 | C_A 64.0 | X cpu 0.582 (py 37.3 ulps) | X cuda 0.588 (py 37.6 ulps) | envX lazy - | G 0.617 (py cc 19.8 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.8 s
+ROW | R: strong beam near round, eta 0.3 | Float32 | eta 0.3 | P 1 | t 1 | C_A 64.0 | X cpu 0.412 (py 26.4 ulps) | X cuda 0.397 (py 25.4 ulps) | envX lazy - | G 0.465 (py cc 14.9 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.7 s
+ROW | R: strong beam near round, eta 0.3 | Float32 | eta 0.3 | P 3 | t 3 | C_A 64.0 | X cpu 0.62 (py 39.7 ulps) | X cuda 0.595 (py 38.1 ulps) | envX lazy - | G 0.699 (py cc 22.4 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.7 s
+ROW | R: strong beam near round, eta 0.5 | Float64 | eta 0.5 | P 1 | t 1 | C_A 64.0 | X cpu 0.274 (py 17.6 ulps) | X cuda 0.29 (py 18.6 ulps) | envX lazy - | G 0.328 (py cc 10.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.7 s
+ROW | R: strong beam near round, eta 0.5 | Float64 | eta 0.5 | P 3 | t 3 | C_A 64.0 | X cpu 0.411 (py 26.3 ulps) | X cuda 0.435 (py 27.9 ulps) | envX lazy - | G 0.477 (py cc 15.2 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.7 s
+ROW | R: strong beam near round, eta 0.5 | Float32 | eta 0.5 | P 1 | t 1 | C_A 64.0 | X cpu 0.235 (py 15 ulps) | X cuda 0.257 (py 16.5 ulps) | envX lazy - | G 0.281 (py cc 9 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.8 s
+ROW | R: strong beam near round, eta 0.5 | Float32 | eta 0.5 | P 3 | t 3 | C_A 64.0 | X cpu 0.352 (py 22.6 ulps) | X cuda 0.386 (py 24.7 ulps) | envX lazy - | G 0.422 (py cc 13.5 ulps) | envT lazy - | lost 0/0/0 | PASS | 0.8 s
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+┌ Warning: particles were lost with no aperture responsible; a coordinate went non-finite where nothing was collimating
+│   unattributed = 259
+│   dead = 895
+│   logged = 636
+└ @ Main.Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaea8068a2a72af4c/src/tasks/Tasks.jl:2197
+U3 DONE: 31 rows failing or in error
+# exit 0 ; end Fri Dec 11 10:01:14 PM EST 2026

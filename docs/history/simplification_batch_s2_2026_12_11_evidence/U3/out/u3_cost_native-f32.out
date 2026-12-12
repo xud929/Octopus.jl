@@ -1,0 +1,16 @@
+# cmd: U3_BEAM=matched U3_LINE=1 U3_VARIANTS=native-f32 numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=16 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_cost.jl ; tree 7931719 + U3's src with its Float32 methods (uncommitted) ; start Fri Dec 11 10:21:02 PM EST 2026
+nvidia-smi before: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 256 MiB; 2190124, julia, 500 MiB; 2190122, julia, 344 MiB; 2200252, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 246 MiB;
+native-f32 Float64 ns 1 N 100000   CUDA    3.470 ns/particle/kick (3.470 ms per 10 turns; px hash cc35fd6cb54c1057; GPU util 0 % before, 0 % after)   CPU 16 threads    33.84 ns/particle/kick (px hash e00337d5ab825b12)
+native-f32 Float64 ns 1 N 1000000  CUDA    3.257 ns/particle/kick (32.574 ms per 10 turns; px hash 91dd1fa9434210fc; GPU util 0 % before, 0 % after)   CPU 16 threads      NaN ns/particle/kick (px hash 0000000000000000)
+native-f32 Float64 ns 5 N 100000   CUDA    3.006 ns/particle/kick (15.028 ms per 10 turns; px hash 4b9debab10dd5f9c; GPU util 0 % before, 0 % after)   CPU 16 threads    24.88 ns/particle/kick (px hash e7d0262f716972ca)
+native-f32 Float64 ns 5 N 1000000  CUDA    3.128 ns/particle/kick (156.387 ms per 10 turns; px hash 5d519b260dd1c072; GPU util 0 % before, 97 % after)   CPU 16 threads      NaN ns/particle/kick (px hash 0000000000000000)
+native-f32 Float32 ns 1 N 100000   CUDA    0.961 ns/particle/kick (0.961 ms per 10 turns; px hash 040d06486f530d5f; GPU util 0 % before, 0 % after)   CPU 16 threads    34.73 ns/particle/kick (px hash 33c101ab951e9b24)
+native-f32 Float32 ns 1 N 1000000  CUDA    0.362 ns/particle/kick (3.618 ms per 10 turns; px hash 009f5a800afe12e4; GPU util 0 % before, 0 % after)   CPU 16 threads      NaN ns/particle/kick (px hash 0000000000000000)
+native-f32 Float32 ns 5 N 100000   CUDA    0.379 ns/particle/kick (1.894 ms per 10 turns; px hash c1b92666af97b70a; GPU util 0 % before, 0 % after)   CPU 16 threads    24.08 ns/particle/kick (px hash 8cf90e88b8aa2ed3)
+native-f32 Float32 ns 5 N 1000000  CUDA    0.318 ns/particle/kick (15.891 ms per 10 turns; px hash 8b1b93ed554c47b5; GPU util 0 % before, 41 % after)   CPU 16 threads      NaN ns/particle/kick (px hash 0000000000000000)
+native-f32 Float64 LINE ring + strong beam (5 slices)  N 1000000 CUDA   69.069 ns/particle/turn (690.689 ms per 10 turns; px hash a902bc71bc6a5ae3; GPU util 0 % before, 98 % after)
+native-f32 Float64 LINE ring alone                     N 1000000 CUDA   40.068 ns/particle/turn (400.680 ms per 10 turns; px hash bc759c3789f97a96; GPU util 0 % before, 100 % after)
+native-f32 Float32 LINE ring + strong beam (5 slices)  N 1000000 CUDA    5.871 ns/particle/turn (58.714 ms per 10 turns; px hash f13195db4b9e92af; GPU util 0 % before, 90 % after)
+native-f32 Float32 LINE ring alone                     N 1000000 CUDA    3.689 ns/particle/turn (36.894 ms per 10 turns; px hash 5b8e40fee0b37328; GPU util 90 % before, 23 % after)
+nvidia-smi after: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 398 MiB; 2190124, julia, 500 MiB; 2190122, julia, 346 MiB; 2200252, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 246 MiB; 2205983, julia, 918 MiB;
+# exit 0 ; end Fri Dec 11 10:22:33 PM EST 2026

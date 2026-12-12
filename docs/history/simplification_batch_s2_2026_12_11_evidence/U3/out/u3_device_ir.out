@@ -1,0 +1,23 @@
+# cmd: numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=4 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_device_ir.jl ; tree 7931719 + U3's final src (fma, CF hand-over y > 1 at x in (6, 8]), uncommitted ; start Fri Dec 11 10:55:30 PM EST 2026
+Precompiling packages...
+  37505.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+Float64 standalone kernel over faddeeva_w_approx_reim compiled: 40 registers, 40 B local; device against host on 13 points: max 1.17 ulps of |w|
+Float32 standalone kernel over faddeeva_w_approx_reim compiled: 40 registers, 40 B local; device against host on 13 points: max 1.16e-09 ulps of |w|
+Float64 thin elliptic, one slice           tracked on CUDA
+Float64 sliced elliptic, 5 slices          tracked on CUDA
+Float64 misaligned elliptic                tracked on CUDA
+Float64 chromatic elliptic                 tracked on CUDA
+Float64 near round eta 0.05                tracked on CUDA
+Float64 cuda.jl two beams line             tracked on CUDA
+Float64 cuda.jl elliptic between drifts    tracked on CUDA
+Float64 composed line                      tracked on CUDA
+Float32 thin elliptic, one slice           tracked on CUDA
+Float32 sliced elliptic, 5 slices          tracked on CUDA
+Float32 misaligned elliptic                tracked on CUDA
+Float32 chromatic elliptic                 tracked on CUDA
+Float32 near round eta 0.05                tracked on CUDA
+Float32 cuda.jl two beams line             tracked on CUDA
+Float32 cuda.jl elliptic between drifts    tracked on CUDA
+Float32 composed line                      tracked on CUDA
+# exit 0 ; end Fri Dec 11 10:58:47 PM EST 2026

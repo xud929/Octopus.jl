@@ -405,12 +405,15 @@ up to 0.05 rad, pole faces up to 0.1 rad 262144 and up to 0.5 rad 1048576
 chromatic strong-beam drift's `sqrt(1 - q) - 1` 16384, until plan step 8 formed
 the boosts' `h`, the faces' momentum and the drift's `phi` from small quantities:
 the boosts 4 and 8, the faces their body's bound, the chromatic drift its beam
-shape's) or where the two backends run two algorithms (a strong beam not round
+shape's) or where the two backends ran two algorithms (a strong beam not round
 at every point the kernel evaluates: the Bassetti-Erskine kick 4096, an
-algorithm class, the host's `erfcx` against the device's Weideman form, whose
-difference alone the suite measures on the host, and 8192 for a nearly round
-beam, where the two Faddeeva functions cancel more: 1204 ulps at eta 5e-4
-against 610.5 on the 110 by 12 um beam); the curved frame's body
+algorithm class, the host's `erfcx` against the device's N = 32 Weideman form,
+whose difference alone the suite measured on the host, and 8192 for a nearly
+round beam, where the two Faddeeva functions cancel more: 1204 ulps at eta 5e-4
+against 610.5 on the 110 by 12 um beam; since 2026-12-11 both backends evaluate
+one Faddeeva function, `faddeeva_w_upper_reim`, the N = 40 Weideman form inside
+Johnson's continued fraction, within 7 eps of the exact w in Float64, and the two
+kicks agree to the bit on the host); the curved frame's body
 and the solenoid were 8192 and 4096 while their path lengths cancelled two
 numbers near L, and are 64 and 128 since fix batch 3 unit K formed the excess
 from small quantities, 2026-10-17 (1024 for the solenoid since plan step 6

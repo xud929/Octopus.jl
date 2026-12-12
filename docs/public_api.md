@@ -1947,6 +1947,18 @@ Use Julia help:
 ?faddeeva_w_approx_reim
 ```
 
+The Faddeeva function: since 2026-12-11 `faddeeva_w` of a `Float64` or
+`Float32` argument (real or complex) evaluates the same scalar algorithm as the
+CUDA kernels, `faddeeva_w_upper_reim` (with the reflection
+`w(z) = 2 exp(-z^2) - w(-z)` below the real axis, `faddeeva_w_approx_reim`):
+Weideman's rational form at N = 40 inside Johnson's continued fraction, within
+7 eps of the exact w in Float64 on the grids its docstring names; a `Float32`
+argument is evaluated in Float64 and rounded (within 0.5 eps of Float32). Before, `faddeeva_w` of a float was SpecialFunctions' `erfcx(-im*z)`
+(within 146 eps) and `faddeeva_w_upper_reim`, `faddeeva_w_approx_reim` and
+`faddeeva_w_approx` the N = 32 Weideman form (within 1393 eps); the names, the
+argument and return types are unchanged. A `Complex{BigFloat}` argument takes
+the 256-bit method; any other number type is still `erfcx(-im*z)`.
+
 Implementation details that are expected to evolve are summarized in
 `docs/current_runtime.md`.
 

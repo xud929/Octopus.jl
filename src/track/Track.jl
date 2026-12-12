@@ -285,14 +285,17 @@ Coordinate classes:
   body step on the 10000-particle point). The chromatic strong-beam drift's
   `sqrt(1 - q) - 1` was of the cancellation class too (2049 ulps of pz's scale
   on one particle of 10000, 16384) until plan step 8 formed it as
-  `-q / (1 + sqrt(1 - q))`; it is classed by the beam's shape since. The elliptic strong beam's bound is an ALGORITHM class as well as a
-  rounding one: the two backends evaluate the Faddeeva function by two
+  `-q / (1 + sqrt(1 - q))`; it is classed by the beam's shape since. The elliptic strong beam's bound was an ALGORITHM class as well as a
+  rounding one: the two backends evaluated the Faddeeva function by two
   algorithms (`erfcx` on the host, the N = 32 Weideman form on the device),
-  and the bound covers their difference, which the suite measures apart from
+  and the bound covered their difference, which the suite measured apart from
   the rounding by evaluating both forms on the host (2026-10-18 audit F-101;
   owner decision 2026-10-24, option 2b; the representation is the ulp class
   with the algorithms named, because every consumer treats a bounded
-  difference in ulps of scale alike whatever its cause).
+  difference in ulps of scale alike whatever its cause). Since the rounding
+  simplification batch's unit U3 (2026-12-11) both backends evaluate one
+  algorithm (`faddeeva_w_upper_reim`), the host's and the device's kicks
+  agree to the bit on the host, and the bound covers the arithmetic alone.
 
 THE MEASUREMENT POINT (owner decision 2026-10-24, option 1a; plan step 6).
 Every declaration states `turns` and `regime`: the number of turns and the

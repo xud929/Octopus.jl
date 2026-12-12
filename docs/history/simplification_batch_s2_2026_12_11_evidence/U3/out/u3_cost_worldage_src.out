@@ -1,0 +1,16 @@
+# cmd: U3_BEAM=matched U3_VARIANTS=src numactl --cpunodebind=0 --membind=0 jl-U3 --project=. --threads=16 docs/history/simplification_batch_s2_2026_12_11_evidence/U3/probes/u3_cost.jl ; tree 7931719 + U3's src with its Float32 methods (uncommitted) ; start Fri Dec 11 10:13:21 PM EST 2026
+# (SUPERSEDED: the variant was set inside the measuring loop, invisible to it by world age, so every variant measured src/ with its Float32 methods; equal px hashes)
+nvidia-smi before: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 248 MiB; 2190124, julia, 246 MiB; 2190122, julia, 246 MiB;
+src       Float64 ns 1 N 100000   CUDA    3.435 ns/particle/kick (3.435 ms per 10 turns; px hash cc35fd6cb54c1057; GPU util 0 % before, 0 % after)   CPU 16 threads    36.26 ns/particle/kick (px hash e00337d5ab825b12)
+src       Float64 ns 1 N 1000000  CUDA    3.147 ns/particle/kick (31.466 ms per 10 turns; px hash 91dd1fa9434210fc; GPU util 0 % before, 0 % after)   CPU 16 threads      NaN ns/particle/kick (px hash 0000000000000000)
+src       Float64 ns 5 N 100000   CUDA    3.003 ns/particle/kick (15.013 ms per 10 turns; px hash 4b9debab10dd5f9c; GPU util 0 % before, 41 % after)   CPU 16 threads    25.11 ns/particle/kick (px hash e7d0262f716972ca)
+src       Float64 ns 5 N 1000000  CUDA    3.088 ns/particle/kick (154.392 ms per 10 turns; px hash 5d519b260dd1c072; GPU util 0 % before, 98 % after)   CPU 16 threads      NaN ns/particle/kick (px hash 0000000000000000)
+src       Float32 ns 1 N 100000   CUDA    2.197 ns/particle/kick (2.197 ms per 10 turns; px hash 581eb7019947db4c; GPU util 0 % before, 0 % after)   CPU 16 threads    35.90 ns/particle/kick (px hash 637f9bb19ceda201)
+src       Float32 ns 1 N 1000000  CUDA    1.744 ns/particle/kick (17.435 ms per 10 turns; px hash 65e6f341343f8806; GPU util 0 % before, 0 % after)   CPU 16 threads      NaN ns/particle/kick (px hash 0000000000000000)
+src       Float32 ns 5 N 100000   CUDA    1.654 ns/particle/kick (8.272 ms per 10 turns; px hash 23c19438d3de693a; GPU util 0 % before, 42 % after)   CPU 16 threads    25.39 ns/particle/kick (px hash 1703634e90236aec)
+src       Float32 ns 5 N 1000000  CUDA    1.602 ns/particle/kick (80.092 ms per 10 turns; px hash 32e5de2fa9631ac2; GPU util 0 % before, 98 % after)   CPU 16 threads      NaN ns/particle/kick (px hash 0000000000000000)
+Precompiling packages...
+  32475.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 34 seconds. 156 already precompiled.
+nvidia-smi after: 2183998, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 248 MiB; 2190124, julia, 246 MiB; 2190122, julia, 246 MiB; 2195438, julia, 310 MiB;
+# exit 0 ; end Fri Dec 11 10:14:36 PM EST 2026
