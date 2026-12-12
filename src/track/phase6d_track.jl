@@ -106,6 +106,7 @@ end
 # particle-tune runtime. Public tracking keeps its lifecycle guard.
 function _track_admitted!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy,
 						 ctx::TrackingContext; stream=nothing)
+	_element_boundary_active(rep) && return _track_cpu_boundary_plan!(rep, elems, turns, policy, ctx)
 	if _host_fusion_large(typeof(elems))
 		return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, ctx)
 	end
@@ -114,6 +115,7 @@ end
 
 Base.@nospecializeinfer function _track_admitted!(rep, @nospecialize(elems::_LongHostTuple), turns,
 		policy::ResolvedCPUExecutionPolicy, ctx::TrackingContext; stream=nothing)
+	_element_boundary_active(rep) && return _track_cpu_boundary_plan!(rep, elems, turns, policy, ctx)
 	return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, ctx)
 end
 
@@ -135,6 +137,7 @@ end
 function track!(rep, elems, turns, policy::ResolvedCPUExecutionPolicy)
 	_reject_task_only_tracking(elems)
 	_reject_contextless_tracking(elems)
+	_element_boundary_active(rep) && return _track_cpu_boundary_plan!(rep, elems, turns, policy, nothing)
 	if _host_fusion_large(typeof(elems))
 		return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, nothing)
 	end
@@ -145,6 +148,7 @@ Base.@nospecializeinfer function track!(rep, @nospecialize(elems::_LongHostTuple
 		policy::ResolvedCPUExecutionPolicy)
 	_reject_task_only_tracking(elems)
 	_reject_contextless_tracking(elems)
+	_element_boundary_active(rep) && return _track_cpu_boundary_plan!(rep, elems, turns, policy, nothing)
 	return _track_cpu_host_plan!(rep, _host_line_plan(elems), turns, policy, nothing)
 end
 
@@ -293,6 +297,76 @@ function _track_cpu_host_plan!(rep, ops::Vector{Any}, turns, policy, ctx)
 			_track_cpu_one_batch!(rep, op, policy, turn_ctx)
 		end
 	end
+	return nothing
+end
+
+# The element-boundary scale (docs/design/rounding_simplification.md, section 1, "The
+# metric"): inside `_ELEMENT_BOUNDARY_SCALE` (src/track/Track.jl), set only around the
+# rounding reader's 256-bit reference, a BigFloat batch takes the elementwise plan, one op
+# per element spec (`_element_boundary_plan`: a line's members expanded, a wrapper -- a
+# misalignment, a design roll, a turn modulation -- kept whole, its frames being the
+# element's), and after every op the largest |c| over the finite particles is folded into
+# the recorder (`_record_element_boundary!`, the reduction on the route's worker tasks,
+# each its own column). The same storage checks as the host plan's: where they fail the
+# scalar plan runs and its receipt says `:scalar_host`, which the reader reads red by name
+# (the scalar plan fuses the ops and has no element exit). A Float32 or Float64 batch never
+# enters: the eltype test is a constant of the batch's type.
+@inline _element_boundary_active(rep) =
+	_coordinate_eltype(rep) === BigFloat && _ELEMENT_BOUNDARY_SCALE[] !== nothing
+
+Base.@nospecializeinfer function _append_element_boundary_plan!(out::Vector{Any}, @nospecialize(elem))
+	if elem isa Tuple
+		for i in 1:length(elem)
+			_append_element_boundary_plan!(out, getfield(elem, i))
+		end
+	elseif elem isa CompositeLine
+		_append_element_boundary_plan!(out, getfield(elem, :ops))
+	else
+		push!(out, elem)
+	end
+	return out
+end
+Base.@nospecializeinfer _element_boundary_plan(@nospecialize(elems)) =
+	_append_element_boundary_plan!(Any[], elems)
+
+function _track_cpu_boundary_plan!(rep, elems, turns, policy, ctx)
+	rec = _ELEMENT_BOUNDARY_SCALE[]
+	ops = _element_boundary_plan(elems)
+	arrays = coordinate_arrays(rep)
+	if !_host_coordinate_arrays_independent(arrays) || !_host_batches_preserve_type(ops, BigFloat, ctx)
+		return _track_cpu_host_scalar!(rep, _HostLineMap(ops), turns, policy, ctx)
+	end
+	_record_execution!(:cpu_tracking_plan, CPUThreadsBackend,
+		(strategy=:elementwise, operations=length(ops), workers=policy.threads))
+	for turn in 1:turns
+		turn_ctx = ctx === nothing ? nothing : with_turn(ctx, ctx.turn + Int64(turn - 1))
+		for op in ops
+			_track_cpu_one_batch!(rep, op, policy, turn_ctx)
+			_record_element_boundary!(rec, arrays, policy.threads)
+		end
+	end
+	return nothing
+end
+
+function _record_element_boundary!(rec::_ElementBoundaryScale, arrays, nworkers::Int)
+	size(rec.partial, 2) == nworkers || (rec.partial = zeros(6, nworkers))
+	partial = rec.partial
+	fill!(partial, 0.0)
+	_run_logical_workers(nworkers) do worker, n
+		for k in 1:6
+			a = arrays[k]
+			m = 0.0
+			for i in worker:n:length(a)
+				v = abs(Float64(@inbounds a[i]))
+				(isfinite(v) && v > m) && (m = v)
+			end
+			@inbounds partial[k, worker] = m
+		end
+	end
+	for k in 1:6, w in 1:nworkers
+		partial[k, w] > rec.scale[k] && (rec.scale[k] = partial[k, w])
+	end
+	rec.exits += 1
 	return nothing
 end
 

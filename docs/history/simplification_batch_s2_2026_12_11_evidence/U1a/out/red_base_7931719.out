@@ -1,0 +1,328 @@
+# cd /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719; numactl --cpunodebind=0 --membind=0 jl-U1a --project=. --threads=4 test/run_extracted_testsets.jl <the U1a titles>
+# start: 2026-12-11T21:57:30-05:00
+Precompiling packages...
+  34028.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 35 seconds. 156 already precompiled.
+Precompiling packages...
+   7518.4 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a) (rounding_float64.jl) ===
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a): Error During Test at rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:4
+  Test threw exception
+  Expression: (O._ROUNDING_G, O._ROUNDING_C_A_FLOOR, O._ROUNDING_C_A_K, O._ROUNDING_X_C, O._ROUNDING_MEMBERS) == (32, 64, 16, 1024, 8)
+  UndefVarError: `_ROUNDING_G` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] getproperty(x::Module, f::Symbol)
+     @ Base ./Base_compiler.jl:47
+   [2] top-level scope
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:2
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:4 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a): Error During Test at rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:5
+  Test threw exception
+  Expression: O._rounding_C_A(1) == 64 && (O._rounding_C_A(16) == 64 && O._rounding_C_A(17) > 64)
+  UndefVarError: `_rounding_C_A` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] getproperty(x::Module, f::Symbol)
+     @ Base ./Base_compiler.jl:47
+   [2] top-level scope
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:2
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:5 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [6] macro expansion
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:5 [inlined]
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a): Error During Test at rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:6
+  Test threw exception
+  Expression: O._rounding_C_A(963) == 16 * sqrt(963.0)
+  UndefVarError: `_rounding_C_A` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] getproperty(x::Module, f::Symbol)
+     @ Base ./Base_compiler.jl:47
+   [2] top-level scope
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:2
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:6 [inlined]
+   [5] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a): Test Failed at rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:7
+  Expression: O._rounding_C_A(0)
+    Expected: ArgumentError
+      Thrown: UndefVarError
+      UndefVarError: `_rounding_C_A` not defined in `Octopus`
+      Suggestion: check for spelling errors or missing imports.
+      Stacktrace:
+       [1] getproperty(x::Module, f::Symbol)
+         @ Base ./Base_compiler.jl:47
+       [2] top-level scope
+         @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:2
+       [3] macro expansion
+         @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+       [4] macro expansion
+         @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:7 [inlined]
+       [5] macro expansion
+         @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:774 [inlined]
+       [6] macro expansion
+         @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:7 [inlined]
+
+Stacktrace:
+ [1] top-level scope
+   @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:7 [inlined]
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a): Test Failed at rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:9
+  Expression: length(defs) == 1 && endswith(only(defs), joinpath("track", "Track.jl"))
+
+Stacktrace:
+ [1] top-level scope
+   @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:9 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a): Error During Test at rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:1
+  Got exception outside of a @test
+  UndefVarError: `_rounding_distance` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] getproperty(x::Module, f::Symbol)
+     @ Base ./Base_compiler.jl:47
+   [2] top-level scope
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:2
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ rounding_float64.jl[The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)]:14 [inlined]
+   [5] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [6] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/run_extracted_testsets.jl:125
+   [7] include(mod::Module, _path::String)
+     @ Base ./Base.jl:306
+   [8] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:317
+   [9] _start()
+     @ Base ./client.jl:550
+Test Summary:                                                                                                                             | Fail  Error  Total  Time
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a) |    2      4      6  2.8s
+RNG of the outermost testset: Xoshiro(0xa6028b54bb73fcc9, 0x4e906cb080dfa2a5, 0x00d65bfaf38e1e08, 0x962f864a27440a5f, 0xb130495412b5c379)
+!!! block failed: The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a) -- Some tests did not pass: 0 passed, 2 failed, 4 errored, 0 broken.
+=== extracted: The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a) (rounding_float64.jl) ===
+The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a): Error During Test at rounding_float64.jl[The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a)]:1
+  Got exception outside of a @test
+  UndefVarError: `_rounding_read` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty
+      @ ./Base_compiler.jl:47 [inlined]
+    [2] (::var"#209#210"{ElementSpec{:quadrupole}, var"#moved#moved##0", Type{Float64}, Module})()
+      @ Main ./rounding_float64.jl[The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a)]:18
+    [3] with_logstate(f::var"#209#210"{ElementSpec{:quadrupole}, var"#moved#moved##0", Type{Float64}, Module}, logstate::Base.CoreLogging.LogState)
+      @ Base.CoreLogging ./logging/logging.jl:542
+    [4] with_logger(f::Function, logger::NullLogger)
+      @ Base.CoreLogging ./logging/logging.jl:653
+    [5] (::var"#quiet#quiet##0")(f::Function)
+      @ Main ./rounding_float64.jl[The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a)]:4
+    [6] top-level scope
+      @ rounding_float64.jl[The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a)]:2
+    [7] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+    [8] macro expansion
+      @ rounding_float64.jl[The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a)]:18 [inlined]
+    [9] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [10] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/run_extracted_testsets.jl:125
+   [11] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [12] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [13] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                                                           | Error  Total  Time
+The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a) |     1      1  0.5s
+RNG of the outermost testset: Xoshiro(0xa6028b54bb73fcc9, 0x4e906cb080dfa2a5, 0x00d65bfaf38e1e08, 0x962f864a27440a5f, 0xb130495412b5c379)
+!!! block failed: The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a) -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a) (rounding_float64.jl) ===
+Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a): Error During Test at rounding_float64.jl[Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)]:1
+  Got exception outside of a @test
+  UndefVarError: `_rounding_instances` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty
+      @ ./Base_compiler.jl:47 [inlined]
+    [2] (::var"#rounding_suite_instances##2#rounding_suite_instances##3"{Float64})()
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:370
+    [3] with_logstate(f::var"#rounding_suite_instances##2#rounding_suite_instances##3"{Float64}, logstate::Base.CoreLogging.LogState)
+      @ Base.CoreLogging ./logging/logging.jl:542
+    [4] with_logger
+      @ ./logging/logging.jl:653 [inlined]
+    [5] #rounding_suite_instances##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:370 [inlined]
+    [6] get!(default::var"#rounding_suite_instances##0#rounding_suite_instances##1"{Float64}, h::Dict{DataType, Any}, key::Type{Float64})
+      @ Base ./dict.jl:458
+    [7] rounding_suite_instances(::Type{Float64})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:369
+    [8] top-level scope
+      @ rounding_float64.jl[Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)]:2
+    [9] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [10] macro expansion
+      @ rounding_float64.jl[Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)]:17 [inlined]
+   [11] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [12] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/run_extracted_testsets.jl:125
+   [13] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [14] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [15] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                    | Error  Total  Time
+Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a) |     1      1  0.0s
+RNG of the outermost testset: Xoshiro(0xa6028b54bb73fcc9, 0x4e906cb080dfa2a5, 0x00d65bfaf38e1e08, 0x962f864a27440a5f, 0xb130495412b5c379)
+!!! block failed: Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a) -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) (rounding_float64.jl) ===
+The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:471
+  Expression: length(regimes) >= 12
+   Evaluated: 0 >= 12
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] rounding_suite_declarations(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:471
+ [3] top-level scope
+   @ rounding_float64.jl[The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)]:2
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ rounding_float64.jl[The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)]:2 [inlined]
+The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a): Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:476
+  Expression: isempty(stale_entries)
+   Evaluated: isempty(Set(["a misaligned curved element (any offset or roll of a curved frame)", "a pitched frame (a misalignment's pitch up to 10 mrad)", "a solenoid turning 3.0 rad or more per body step (ks d/2)", "a faced curved body in a rolled frame, Float32", "a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm", "damping only inside dispersion or coupling maps", "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)", "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", "a patch with offsets above 0.1 mm and angles", "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"]))
+     Context: stale_entries = Set(["a misaligned curved element (any offset or roll of a curved frame)", "a pitched frame (a misalignment's pitch up to 10 mrad)", "a solenoid turning 3.0 rad or more per body step (ks d/2)", "a faced curved body in a rolled frame, Float32", "a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm", "damping only inside dispersion or coupling maps", "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)", "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", "a patch with offsets above 0.1 mm and angles", "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)"])
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:476 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [4] rounding_suite_declarations(::Type{Float64})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:475
+ [5] top-level scope
+   @ rounding_float64.jl[The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)]:2
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [7] macro expansion
+   @ rounding_float64.jl[The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)]:2 [inlined]
+The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a): Error During Test at rounding_float64.jl[The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)]:1
+  Got exception outside of a @test
+  UndefVarError: `_rounding_instances` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty
+      @ ./Base_compiler.jl:47 [inlined]
+    [2] (::var"#rounding_suite_instances##2#rounding_suite_instances##3"{Float64})()
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:370
+    [3] with_logstate(f::var"#rounding_suite_instances##2#rounding_suite_instances##3"{Float64}, logstate::Base.CoreLogging.LogState)
+      @ Base.CoreLogging ./logging/logging.jl:542
+    [4] with_logger
+      @ ./logging/logging.jl:653 [inlined]
+    [5] #rounding_suite_instances##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:370 [inlined]
+    [6] get!(default::var"#rounding_suite_instances##0#rounding_suite_instances##1"{Float64}, h::Dict{DataType, Any}, key::Type{Float64})
+      @ Base ./dict.jl:458
+    [7] rounding_suite_instances
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:369 [inlined]
+    [8] rounding_suite_declarations(::Type{Float64})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:478
+    [9] top-level scope
+      @ rounding_float64.jl[The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)]:2
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [11] macro expansion
+      @ rounding_float64.jl[The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)]:2 [inlined]
+   [12] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [13] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/run_extracted_testsets.jl:125
+   [14] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [15] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [16] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                                                   | Pass  Fail  Error  Total  Time
+The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |    1     2      1      4  0.6s
+RNG of the outermost testset: Xoshiro(0xa6028b54bb73fcc9, 0x4e906cb080dfa2a5, 0x00d65bfaf38e1e08, 0x962f864a27440a5f, 0xb130495412b5c379)
+!!! block failed: The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) -- Some tests did not pass: 1 passed, 2 failed, 1 errored, 0 broken.
+=== extracted: The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) (rounding_float32.jl) ===
+The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a): Error During Test at rounding_float32.jl[The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)]:1
+  Got exception outside of a @test
+  UndefVarError: `_rounding_instances` not defined in `Octopus`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+    [1] getproperty
+      @ ./Base_compiler.jl:47 [inlined]
+    [2] (::var"#rounding_suite_instances##2#rounding_suite_instances##3"{Float32})()
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:370
+    [3] with_logstate(f::var"#rounding_suite_instances##2#rounding_suite_instances##3"{Float32}, logstate::Base.CoreLogging.LogState)
+      @ Base.CoreLogging ./logging/logging.jl:542
+    [4] with_logger
+      @ ./logging/logging.jl:653 [inlined]
+    [5] #rounding_suite_instances##0
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:370 [inlined]
+    [6] get!(default::var"#rounding_suite_instances##0#rounding_suite_instances##1"{Float32}, h::Dict{DataType, Any}, key::Type{Float32})
+      @ Base ./dict.jl:458
+    [7] rounding_suite_instances
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:369 [inlined]
+    [8] rounding_suite_judge(::Type{Float32})
+      @ Main /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/suite/common.jl:375
+    [9] top-level scope
+      @ rounding_float32.jl[The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)]:2
+   [10] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [11] macro expansion
+      @ rounding_float32.jl[The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)]:2 [inlined]
+   [12] eval(m::Module, e::Any)
+      @ Core ./boot.jl:489
+   [13] top-level scope
+      @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a774a297e320daded/result/base_7931719/test/run_extracted_testsets.jl:125
+   [14] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [15] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [16] _start()
+      @ Base ./client.jl:550
+Test Summary:                                                                                                                                                              | Error  Total  Time
+The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) |     1      1  0.2s
+RNG of the outermost testset: Xoshiro(0xa6028b54bb73fcc9, 0x4e906cb080dfa2a5, 0x00d65bfaf38e1e08, 0x962f864a27440a5f, 0xb130495412b5c379)
+!!! block failed: The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) -- Some tests did not pass: 0 passed, 0 failed, 1 errored, 0 broken.
+=== extracted run finished; failed blocks: 5 ===
+  FAILED: The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)
+  FAILED: The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a)
+  FAILED: Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)
+  FAILED: The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a)
+  FAILED: The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)
+# end: 2026-12-11T21:58:30-05:00 exit 0

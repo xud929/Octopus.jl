@@ -1,0 +1,143 @@
+# jl-U1a --project=. --threads=4 -e 'using Logging; with_logger(NullLogger()) do; include("docs/history/simplification_batch_s2_2026_12_11_evidence/U1a/probes/u1a_instances.jl"); end' (tree 7931719 + U1a's working tree, before the patch guard's 0.1 mm floor)
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+== Float64: 274 instances in 121.3 s; arms :cpu on added: case L, BBSCL ring at 32 cells (321 elements), backlog: case L, BBSCL ring at 8 cells (81 elements)
+   turns 1: drift-kick body, 0.5 rad per body step
+   turns 2: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge
+   turns 2: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+   turns 2: drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge
+   turns 2: the backend-consistency script's composed line (holds an aperture)
+   turns 2: added: strong long magnet dk o4 L2.5 k1 2.5 nst8
+   turns 2: added: strong long magnet dk o2 L2.5 k1 2.5 nst8
+   turns 2: added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8
+   turns 2: added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8
+   declared instance: example: gaussian_strong_beam -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: example: thin_strong_beam -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: sbend quarter turn (F-162) -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: sbend quarter turn with pole faces -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: sbend at the quarter-turn edge -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: sbend at the half-turn edge -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: sbend beyond the half-turn edge -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step -> a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+   declared instance: drift-kick body under Forest-Ruth with a sextupole k2 5 -> a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+   declared instance: solenoid at the 3.14 rad per step edge -> a solenoid turning 3.0 rad or more per body step (ks d/2)
+   declared instance: solenoid beyond the 3.14 rad per step edge -> a solenoid turning 3.0 rad or more per body step (ks d/2)
+   declared instance: radiation damping in maps -> damping only inside dispersion or coupling maps
+   declared instance: strong beam elliptic chromatic -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam elliptic -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam elliptic exact -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam round at IP, alpha (F-118) -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam round at IP, beta (F-118) -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam round at IP, x-py (F-118) -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam near round, eta 0.002 -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam near round at the 0.01 eta edge -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam near round beyond the 0.01 eta edge -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam near round, eta 0.001 -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam near round, eta 5e-4 -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam near round, eta 3e-4 (the series blend) -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam near round, eta 0.002, exact drift -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam near round, eta 0.002, chromatic drift -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: strong beam round at IP, 3 slices (F-118) -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: patch -> a patch with offsets and angles
+   declared instance: marker x_pitch -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: marker y_pitch at the 1 mrad edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: marker y_pitch beyond the 1 mrad edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: marker y_pitch at the 10 mrad edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: marker y_pitch beyond the 10 mrad edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared member of a line (3 specs): an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared member of a line (3 specs): two strong beams in one misaligned line (cuda.jl attribution) -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared member of a line (36 specs): the backend-consistency script's composed line -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm || a patch with offsets and angles
+   declared instance: sextupole translated beyond the 0.0001 m edge -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: sextupole at x_offset 1 cm (R1-8) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: octupole at x and y offsets 1 cm (R1-8) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: quadrupole with fringes at x and y offsets 1 cm -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: multipole at y_offset 1 cm -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: marker at x_offset 1 cm -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: elliptic strong beam at x_offset 1 cm -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm; and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) -> a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: sextupole translated beyond the 0.01 m edge -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: pitched sextupole inside the 0.0001 m offset edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: pitched sextupole at x_offset 1 cm -> a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: strong beam near round, eta 0.005 -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: added: strong beam near round, eta 0.02 -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: added: strong beam near round, eta 0.05 -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: added: strong beam near round, eta 0.1 -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: added: strong beam near round, eta 0.2 -> a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: added: strong beam elliptic 60 x 20 um (eta 0.8) -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: added: strong beam flat 200 x 3 um -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm
+   declared instance: added: fingerprint sbend_misaligned -> a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+   declared instance: added: sbend angle 0.1 nst 2, x_offset 1e-4 only -> a misaligned curved element (any offset or roll of a curved frame)
+   declared instance: added: sbend angle 0.1 nst 2, tilt 0.01 only -> a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+   declared instance: added: dk body h 0.1 K0 h nst 32 o2 -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: dk body h 0.1 K0 h nst 64 o2 -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: dk body h 0.1 K0 h nst 32 o4 -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: dk body h 0.1 K0 h nst 64 o4 -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: sextupole x_pitch 0.0001 -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: added: sextupole x_pitch 0.0002 -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: added: sextupole x_offset 0.001 (the R1-8 sextupole) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: added: octupole x and y offsets 0.001 (the R1-8 octupole) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: added: sextupole x_offset 0.003 (the R1-8 sextupole) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: added: octupole x and y offsets 0.003 (the R1-8 octupole) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame); and a faced curved body in a rolled frame, Float32
+   declared instance: backlog: patch angles 0.05 with offsets (_patch_map radicand) -> a patch with offsets and angles
+   declared member of a line (3 specs): backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context) -> a patch with offsets and angles
+== Float32: 274 instances in 63.8 s; arms :cpu on added: case L, BBSCL ring at 32 cells (321 elements), backlog: case L, BBSCL ring at 8 cells (81 elements)
+   turns 1: drift-kick body, 0.5 rad per body step
+   turns 2: drift-kick pure dipole under Forest-Ruth, 0.6 rad per step, at the 1.2 rad per pass edge
+   turns 2: drift-kick pure dipole under Forest-Ruth, beyond the 1.2 rad per pass edge
+   turns 2: drift-kick body at order 2, its on-axis particle beyond the 0.4 survival edge
+   turns 2: the backend-consistency script's composed line (holds an aperture)
+   turns 2: added: strong long magnet dk o4 L2.5 k1 2.5 nst8
+   turns 2: added: strong long magnet dk o2 L2.5 k1 2.5 nst8
+   turns 2: added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8
+   turns 2: added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8
+   declared instance: sbend quarter turn (F-162) -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: sbend quarter turn with pole faces -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: sbend at the half-turn edge -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: sbend beyond the half-turn edge -> a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+   declared instance: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step -> a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+   declared instance: drift-kick body under Forest-Ruth with a sextupole k2 5 -> a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+   declared instance: solenoid at the 3.14 rad per step edge -> a solenoid turning 3.0 rad or more per body step (ks d/2)
+   declared instance: solenoid beyond the 3.14 rad per step edge -> a solenoid turning 3.0 rad or more per body step (ks d/2)
+   declared instance: radiation damping in maps -> damping only inside dispersion or coupling maps
+   declared instance: patch -> a patch with offsets and angles
+   declared instance: marker x_pitch -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: marker y_pitch at the 1 mrad edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: marker y_pitch beyond the 1 mrad edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: marker y_pitch at the 10 mrad edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: marker y_pitch beyond the 10 mrad edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared member of a line (36 specs): the backend-consistency script's composed line -> a patch with offsets and angles
+   declared instance: sextupole translated beyond the 0.0001 m edge -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: sextupole at x_offset 1 cm (R1-8) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: octupole at x and y offsets 1 cm (R1-8) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: quadrupole with fringes at x and y offsets 1 cm -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: multipole at y_offset 1 cm -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: marker at x_offset 1 cm -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: elliptic strong beam at x_offset 1 cm -> a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm; and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) -> a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: sextupole translated beyond the 0.01 m edge -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: pitched sextupole inside the 0.0001 m offset edge -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: pitched sextupole at x_offset 1 cm -> a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: fingerprint sbend_misaligned -> a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+   declared instance: added: sbend angle 0.1 nst 2, x_offset 1e-4 only -> a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+   declared instance: added: sbend angle 0.1 nst 2, tilt 0.01 only -> a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+   declared instance: added: dk body h 0.1 K0 h nst 32 o2 -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: dk body h 0.1 K0 h nst 64 o2 -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: dk body h 0.1 K0 h nst 32 o4 -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: dk body h 0.1 K0 h nst 64 o4 -> a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)
+   declared instance: added: sextupole x_pitch 0.0001 -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: added: sextupole x_pitch 0.0002 -> a pitched frame (a misalignment's pitch up to 10 mrad)
+   declared instance: added: sextupole x_offset 0.001 (the R1-8 sextupole) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: added: octupole x and y offsets 0.001 (the R1-8 octupole) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: added: sextupole x_offset 0.003 (the R1-8 sextupole) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: added: octupole x and y offsets 0.003 (the R1-8 octupole) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+   declared instance: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) -> a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame); and a faced curved body in a rolled frame, Float32
+   declared instance: backlog: patch angles 0.05 with offsets (_patch_map radicand) -> a patch with offsets and angles
+   declared member of a line (3 specs): backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context) -> a patch with offsets and angles

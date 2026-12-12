@@ -35,3 +35,5 @@ reference_preparation.jl	4.8	5.4
 mpi.jl	17.4	24.5
 examples_validation.jl	6.8	14.4
 cuda_validation.jl	11.9	0.2
+rounding_float64.jl	15.0	15.0
+rounding_float32.jl	14.0	14.0

@@ -20,7 +20,7 @@
 # in the order of the peel lists (docs/history/suite_split_2026_11_27_peels.md);
 # `legacy.jl` no longer exists. The driver's tripwire holds this list equal
 # to the directory's contents.
-const _SUITE_FILES = ["core.jl", "analysis_twiss.jl", "lattice_machine.jl", "elements_tracking.jl", "beam_core.jl", "strong_strong.jl", "cuda.jl", "turn_modulation.jl", "contracts_metadata.jl", "artifact_observers.jl", "strong_beam_scales.jl", "machine_composition.jl", "madx_geometry.jl", "madx_expressions.jl", "ptc_elements.jl", "madx_translator.jl", "madx_reference.jl", "madx_ptc.jl", "large_lattice_execution.jl", "element_constructors.jl", "lattice_identity.jl", "emittance_interface.jl", "beam_reference.jl", "task_selection.jl", "reference_preparation.jl", "mpi.jl", "examples_validation.jl", "cuda_validation.jl"]
+const _SUITE_FILES = ["core.jl", "analysis_twiss.jl", "lattice_machine.jl", "elements_tracking.jl", "beam_core.jl", "strong_strong.jl", "cuda.jl", "turn_modulation.jl", "contracts_metadata.jl", "artifact_observers.jl", "strong_beam_scales.jl", "machine_composition.jl", "madx_geometry.jl", "madx_expressions.jl", "ptc_elements.jl", "madx_translator.jl", "madx_reference.jl", "madx_ptc.jl", "large_lattice_execution.jl", "element_constructors.jl", "lattice_identity.jl", "emittance_interface.jl", "beam_reference.jl", "task_selection.jl", "reference_preparation.jl", "mpi.jl", "examples_validation.jl", "cuda_validation.jl", "rounding_float64.jl", "rounding_float32.jl"]
 _suite_dir() = joinpath(pkgdir(Octopus), "test", "suite")
 # Every file of the suite by its package path -- the driver, this file, then
 # `_SUITE_FILES` in order -- and the suite's text as one vector of lines: what
@@ -354,4 +354,171 @@ function _src_expr_sites(pred, files)
         walk(Meta.parseall(read(file, String); filename=file), nothing)
     end
     return out
+end
+
+# ---------------------------------------------------------------------------
+# The rounding reader's suite judgement (test/suite/rounding_float64.jl and rounding_float32.jl, one
+# precision each, each a worker of its own; docs/design/rounding_simplification.md, section 10): every
+# instance of `_rounding_instances(T)` read by `_rounding_read` at the suite's 400 particles, turn by turn
+# up to the instance's turns, CUDA active (the `:cpu` rows on the CPU arm alone); on a host with no GPU
+# (CI) the CPU halves run and the CUDA halves skip loudly. Built by the batch's unit U1a beside the
+# per-kind class testset in elements_tracking.jl, which the next unit removes.
+# ---------------------------------------------------------------------------
+# The instance set of one precision, built once per process (its compile is most of its 1 to 2 minutes).
+const _ROUNDING_SUITE_INSTANCES = Dict{DataType,Any}()
+rounding_suite_instances(::Type{T}) where {T} =
+    get!(() -> Logging.with_logger(() -> Octopus._rounding_instances(T), Logging.NullLogger()), _ROUNDING_SUITE_INSTANCES, T)
+
+function rounding_suite_judge(::Type{T}) where {T}
+    O = Octopus
+    cuda = CUDA_TESTS_ACTIVE ? O._contract_policy(CUDABackend) : nothing
+    instances = rounding_suite_instances(T)
+    cuda === nothing && @test_skip "CUDA inactive: the CUDA arm of every $(T) instance of the rounding set (G, X and " *
+                                   "the untouched check on the CUDA arm) is not exercised"
+    println("rounding reader, $(T): $(length(instances)) instances, ",
+            count(r -> r.arms === :cpu, instances), " on the CPU arm alone, CUDA ", cuda === nothing ? "inactive" : "active")
+    t_all = time()
+    for inst in instances
+        t0 = time()
+        r = try
+            Logging.with_logger(Logging.NullLogger()) do
+                O._rounding_read(inst.label, inst.element, T; turns=max(inst.turns, 1), arms=inst.arms, cuda=cuda,
+                                 runtime_label=inst.runtime_label)
+            end
+        catch err
+            # one instance that throws is red by name; the set goes on
+            println("  ", rpad(inst.label, 70), " ", T, " THREW: ", first(sprint(showerror, err), 400))
+            @testset let instance = inst.label, T = T, threw = first(sprint(showerror, err), 400)
+                @test false
+            end
+            continue
+        end
+        dying = inst.aperture ? Int[] : sort!([t for (t, a) in r.alive if a != r.n])
+        println("  ", rpad(inst.label, 70), " ", T, " ", inst.turns, " turns ", round(time() - t0; digits=1), " s",
+                r.declared === nothing ? "" : " [declared: $(r.declared.regime)]",
+                isempty(r.members) ? "" : " [declared members: $(length(r.members))]")
+        foreach(v -> println("      NAMED ", v), r.named)
+        foreach(v -> println("      RED ", v), r.violations)
+        # a declared instance's re-reading on this tree: the worst of either arm from exact and of CPU against CUDA over
+        # the declaration's coordinates at every turn, beside its bounds in T (the bounds are the census's x 4)
+        if r.declared !== nothing
+            k = T === Float64 ? 1 : 2
+            println("      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: ",
+                    join(("t$(t) ($(round(v.d; sigdigits=4)), $(round(v.cc; sigdigits=4)))" for (t, v) in sort!(collect(r.declared_worst); by=first)), ", "),
+                    "; bounds exact $(r.declared.exact_bound[k]), CPU-CUDA $(r.declared.cpu_cuda_bound[k])")
+        end
+        isempty(dying) || println("      RED the CPU arm's beam loses particles at turns $(dying): a dying instance is a red row of the table")
+        @testset let instance = inst.label, T = T
+            @test inst.turns >= 1                 # a lattice magnet of the row survives at least one pass
+            @test r.verified                      # every instance of the set routes and verifies in 256 bits
+            @test isempty(dying)                  # the CPU arm's own beam alive over the row's turns (aperture rows exempt)
+            @test isempty(r.violations)
+        end
+    end
+    println("rounding reader, $(T): ", round((time() - t_all) / 60; digits=2), " min for the set")
+    return nothing
+end
+
+# The declared classes' witnesses (docs/design/rounding_simplification.md, section 4.1): for every regime literal a
+# `DeclaredClass(...)` call states under src/ (read by the parser), the precisions it bounds, one inside instance per
+# precision (the census's witness, U0/out/witness.txt; a pitched sextupole in place of the pitched marker, a single
+# beam in place of the two-beam line, since a line's declared member is not judged by X) and one outside instance,
+# each a row of `_rounding_instances`.
+const ROUNDING_DECLARATION_WITNESSES = Dict(
+    "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces" =>
+        (precisions=(Float64, Float32), inside=("sbend quarter turn with pole faces", "sbend quarter turn with pole faces"),
+         outside="sbend just under the quarter-turn edge"),
+    "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)" =>
+        (precisions=(Float64, Float32),
+         inside=("drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step",
+                 "drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step"),
+         outside="drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)"),
+    "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)" =>
+        (precisions=(Float64, Float32),
+         inside=("added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off",
+                 "added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off"),
+         outside="drift-kick body"),
+    "a pitched frame (a misalignment's pitch up to 10 mrad)" =>
+        (precisions=(Float64, Float32), inside=("sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)",
+                                                "sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)"),
+         outside="sext tilt"),
+    "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)" =>
+        (precisions=(Float64, Float32), inside=("octupole at x and y offsets 1 cm (R1-8)", "octupole at x and y offsets 1 cm (R1-8)"),
+         outside="sextupole translated at the 0.0001 m edge"),
+    "a misaligned curved element (any offset or roll of a curved frame)" =>
+        (precisions=(Float64, Float32), inside=("added: sbend angle 0.1 nst 2, tilt 0.01 only", "added: sbend angle 0.1 nst 2, x_offset 1e-4 only"),
+         outside="sbend fringe ref_tilt"),
+    "a faced curved body in a rolled frame, Float32" =>
+        (precisions=(Float32,), inside=("", "backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)"),
+         outside="backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)"),
+    "a solenoid turning 3.0 rad or more per body step (ks d/2)" =>
+        (precisions=(Float64, Float32), inside=("solenoid at the 3.14 rad per step edge", "solenoid beyond the 3.14 rad per step edge"),
+         outside="solenoid kn, 1.1 rad per body step"),
+    "damping only inside dispersion or coupling maps" =>
+        (precisions=(Float64, Float32), inside=("radiation damping in maps", "radiation damping in maps"),
+         outside="radiation exciting in maps"),
+    "a patch with offsets above 0.1 mm and angles" =>
+        (precisions=(Float64, Float32), inside=("backlog: patch angles 0.05 with offsets (_patch_map radicand)",
+                                                "backlog: patch angles 0.05 with offsets (_patch_map radicand)"),
+         outside="patch beyond the angle edge"),
+    "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" =>
+        (precisions=(Float64,), inside=("strong beam round at IP, alpha (F-118)", ""), outside="strong beam elliptic"),
+    "a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm" =>
+        (precisions=(Float64,), inside=("strong beam elliptic", ""), outside="strong beam chromatic"),
+)
+
+# Every regime literal of a `DeclaredClass(...)` call under src/ (the parser: a declaration is reached by its literal).
+function rounding_declared_regimes()
+    out = String[]
+    for file in _src_jl_files()
+        for m in eachmatch(r"DeclaredClass\(\s*\"((?:[^\"\\]|\\.)*)\"", read(file, String))
+            push!(out, unescape_string(m.captures[1]))
+        end
+    end
+    return sort!(unique!(out))
+end
+
+# The declarations' tripwires in one precision (the note's section 4.1): every declaration has a witness entry and
+# every entry a declaration; each declaration's inside instance reaches it and its outside instance does not; its
+# rows are open rows of docs/todo.md; its witness reads beyond C_A(P) max(envX, 1) (envX run for it).
+function rounding_suite_declarations(::Type{T}) where {T}
+    O = Octopus
+    i = T === Float64 ? 1 : 2
+    regimes = rounding_declared_regimes()
+    @test length(regimes) >= 12                            # the parser read the declarations
+    @testset let unwitnessed = setdiff(regimes, keys(ROUNDING_DECLARATION_WITNESSES))
+        @test isempty(unwitnessed)                         # a declaration with no witness is red by name
+    end
+    @testset let stale_entries = setdiff(keys(ROUNDING_DECLARATION_WITNESSES), regimes)
+        @test isempty(stale_entries)                       # a witness of a removed declaration
+    end
+    instances = rounding_suite_instances(T)
+    by_label = Dict(r.label => r for r in instances)
+    open_rows = O._todo_open_rows()
+    cuda = CUDA_TESTS_ACTIVE ? O._contract_policy(CUDABackend) : nothing
+    declared_of(r) = join((d.regime for (_, d) in O._rounding_declared_members(O._rounding_compiled_ops(r.element), T)), " || ")
+    for regime in sort!(collect(keys(ROUNDING_DECLARATION_WITNESSES)))
+        w = ROUNDING_DECLARATION_WITNESSES[regime]
+        T in w.precisions || continue
+        inside = by_label[w.inside[i]]
+        outside = by_label[w.outside]
+        r = Logging.with_logger(Logging.NullLogger()) do
+            O._rounding_read(inside.label, inside.element, T; turns=inside.turns, arms=inside.arms, cuda=cuda,
+                             runtime_label=inside.runtime_label, witness=true)
+        end
+        problems = r.declared === nothing ? ["the witness reads no declaration"] :
+                   O._rounding_declaration_problems(r.declared, r.witness; open_rows=open_rows)
+        println("  declared in $(T): \"$(regime)\": witness $(inside.label) at $(round(r.witness.ratio; sigdigits=3)) of C_A(P) ",
+                "max(envX, 1) ($(r.witness.arm) $(r.witness.coordinate), $(r.witness.turn) turns, envX ",
+                "$(round(r.witness.envX; sigdigits=3))); outside $(outside.label)")
+        foreach(p -> println("      RED ", p), problems)
+        @testset let regime = regime, T = T, witness = inside.label, outside = outside.label
+            @test occursin(regime, declared_of(inside))   # the inside instance reaches the declaration
+            @test !occursin(regime, declared_of(outside)) # the outside instance does not
+            @test r.declared !== nothing && occursin(regime, r.declared.regime)
+            @test isempty(problems)                       # its rows open, its witness beyond C_A(P) max(envX, 1)
+            @test isempty(r.violations)
+        end
+    end
+    return nothing
 end

@@ -2949,6 +2949,112 @@ function _lattice_body_rounding(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, c
 end
 
 # ---------------------------------------------------------------------------
+# The survival check and the lattice magnets' declared classes (the rounding reader,
+# src/contracts/rounding_reader.jl; docs/design/rounding_simplification.md, sections 4.1
+# and 6.3). Beside the per-kind classes above, which the batch's next unit removes.
+# ---------------------------------------------------------------------------
+
+"""
+    _LATTICE_SURVIVAL_THRESHOLD
+
+The survival check's threshold on `_lattice_survives` (the owner's answer 5 of 2026-12-11:
+the census's 0.25, unit U0 on FX1's 15444 instances, no missed death at 0.29 or below,
+`docs/history/simplification_batch_s1_2026_12_11_evidence/U0/out/c4_analysis.out`), with
+two exemptions: a field-free curved frame is judged on its beam (`_lattice_survival_exempt`;
+its |h x| grows geometrically while the beam lives), an aperture row on its own losses.
+"""
+const _LATTICE_SURVIVAL_THRESHOLD = 0.25
+
+# The survival check's five probes: the on-axis particle and four at the point beam's amplitudes,
+# x = +-1e-4 and y = +-8e-5 (`_contract_default_initial_rep`'s; the suite holds the two equal).
+const _LATTICE_SURVIVAL_AMPLITUDES = (x=1.0e-4, y=8.0e-5)
+
+"""
+    _lattice_survives(op::LatticeMagnet, turns) -> Float64
+
+The survival check (docs/design/rounding_simplification.md, section 6.3): five probe
+particles, the on-axis one and four at the point beam's amplitudes
+(`_LATTICE_SURVIVAL_AMPLITUDES`), through the magnet itself (`track_particle`, its own type
+and kernel) for `turns` passes: the largest `|px|`, `|py|`, `|h x|`, `|h y|` over the probes
+and the passes, `Inf` when one is lost (a coordinate not finite). Read on the primal. Against
+`_LATTICE_SURVIVAL_THRESHOLD` by every lattice-magnet declaration's guard (a declared bound
+never reads over a dying beam) and by the instance table's tripwire. Microseconds. The
+quantity FX1's survival edge read (`_dk_design_departure`, the on-axis particle, horizontal)
+could not see the strong long magnets' loss in the defocusing plane (the note's section 6.2).
+"""
+function _lattice_survives(op::LatticeMagnet{M,T}, turns::Integer) where {M,T}
+    a = _LATTICE_SURVIVAL_AMPLITUDES
+    h = Float64(_primal(real(op.h)))
+    worst = 0.0
+    for (x0, y0) in ((0.0, 0.0), (a.x, 0.0), (-a.x, 0.0), (0.0, a.y), (0.0, -a.y))
+        v = (T(x0), zero(T), T(y0), zero(T), zero(T), zero(T))
+        for _ in 1:turns
+            v = track_particle(op.method, op, v...)
+            p = map(c -> Float64(_primal(real(c))), v)
+            all(isfinite, p) || return Inf
+            worst = max(worst, abs(p[2]), abs(p[4]), abs(h * p[1]), abs(h * p[3]))
+        end
+    end
+    return worst
+end
+
+"""
+    _lattice_survival_exempt(op::LatticeMagnet) -> Bool
+
+A field-free curved frame (a curved drift: no field, no kick, no pole face): judged on its
+beam, not by `_lattice_survives` (its |h x| grows geometrically while the beam lives, 0.48 /
+0.85 / 13.1 at 0.5 rad per pass; the census's caveat, the owner's answer 5 of 2026-12-11).
+"""
+_lattice_survival_exempt(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC}) where {M,T,N,ORDER,F,MC,NC} =
+    !iszero(op.h) && iszero(op.b0) && N == 0 && NC == 0 && iszero(op.e1) && iszero(op.e2)
+
+_lattice_survives_declared(op::LatticeMagnet) = _lattice_survives(op, 3) <= _LATTICE_SURVIVAL_THRESHOLD
+
+"""The step count from which a curved body with kicks moves away from exact (the census, unit U0: B at nst 64 at
+order 2, at nst 32 in Float32 at order 4; distance about linear in nst, 25, 53, 62, 174 ulps at nst 8, 16, 32, 64)."""
+const _DECLARED_MANY_STEPS = 32
+
+const _MODERATE_CANCELLATIONS_ROW = "Moderate cancellations the rounding triage found"
+
+# The declared classes of a lattice magnet (`DeclaredClass`, src/track/Track.jl), each guard reading the kernel's own
+# quantity, bounds from the census (unit U0, `U0/out/declared.out`, read per declaration in the adopted metric by
+# `U1a/probes/u1a_census_bounds.py`, `U1a/out/census_bounds.out`: the worst at every turn count up to 3 over N = 400 and
+# 2000, both arms, times four, rounded up to a power of two), re-read on the reader's own tree by the suite's two
+# rounding files. Merged where two apply (`_merge_declared`).
+function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M,T,N,ORDER,F,MC,NC,C,BEND}
+    curved = !iszero(op.h) || !iszero(op.b0)
+    (curved || N > 0 || NC > 0) || return nothing
+    _lattice_survives_declared(op) || return nothing
+    out = nothing
+    turn = curved ? abs(real(op.h)) * _max_body_step(op) : zero(real(op.L))
+    if curved && turn >= _ROUNDING_EDGE_QUARTER_TURN
+        out = _merge_declared(out, DeclaredClass(
+            "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces",
+            (:x, :px, :py, :z), (32768, 32768), (65536, 32768), 3, (_MODERATE_CANCELLATIONS_ROW,),
+            "`_lattice_bend` leaves its cancellation-free form near a quarter turn per step and turns the frame by O(1) " *
+            "angles through each backend's sin and cos, so O(1) intermediates cancel onto x, px and z (2026-10-18 audit " *
+            "F-162; the census: each arm 8946 / 6347 ulps from exact, CPU against CUDA 7306 / 6768, Float64 / Float32)"))
+    end
+    if BEND === :drift_kick && _dk_kick_extra_content(op) > _ROUNDING_EDGE_DK_EXTRA_CONTENT
+        out = _merge_declared(out, DeclaredClass(
+            "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)",
+            (:x, :px, :y, :py), (nothing, nothing), (2048, 2048), 3, ("The drift-kick body with skew content reads beyond the exact bound",),
+            "the departure carries the kick's design terms in every plane they act in, a skew gradient's in y and py " *
+            "(the census: 269.7 / 391 ulps of py's scale from exact at one turn, envX 0.906)"))
+    end
+    if !iszero(op.h) && (N > 0 || NC > 0) && op.nst >= _DECLARED_MANY_STEPS
+        out = _merge_declared(out, DeclaredClass(
+            "a curved body with kicks of 32 or more body steps (a drift-kick or `:exact` body)",
+            (:x, :px, :y, :z), (nothing, 4096), (4096, 8192), 3,
+            ("A drift-kick or `:exact` body of many steps moves away from exact with its step count",),
+            "each body step rounds the frame's map and its kick at the departed stations, and the distance from exact " *
+            "grows about linearly with the step count (the census: 25, 53, 62, 174 ulps at nst 8, 16, 32, 64, Float64 " *
+            "order 4; at nst 64 647 / 1116 ulps from exact, CPU against CUDA 670 in Float32, where G fails)"))
+    end
+    return out
+end
+
+# ---------------------------------------------------------------------------
 # Specs. Six element kinds share one runtime type and one tracking method: the
 # magnet kind is data, not a separate implementation (AGENTS.md two-layer
 # design). Only the friendly constructors and metadata differ.

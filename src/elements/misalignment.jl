@@ -328,6 +328,51 @@ function _cross_backend_rounding(elem::MisalignedElement)
         regime="a transverse translation beyond 0.01 m: outside every measured regime", measured=false)
 end
 
+# The declared classes of a misalignment frame (`DeclaredClass`, src/track/Track.jl; the rounding reader,
+# src/contracts/rounding_reader.jl; docs/design/rounding_simplification.md, section 4.1), each guard reading the
+# frame's own quantity (the pitch sine `_frame_pitch_sine`, the transverse offset, the roll, the enclosed magnet's
+# curvature), merged with each other and with the enclosed element's (`_merge_declared`). Bounds from the census
+# (unit U0), read per declaration in the adopted metric without the misaligned markers (unit U5 compiles a
+# misalignment on an element with no field and no length to the identity it is; the owner's answer 4 of 2026-12-11):
+# `docs/history/simplification_batch_s2_2026_12_11_evidence/U1a/out/census_bounds.out`.
+function _declared_class(elem::MisalignedElement)
+    out = _declared_class(elem.inner)
+    pitch = _frame_pitch_sine(elem)
+    if !iszero(pitch) && pitch <= _ROUNDING_EDGE_PITCH_MAX
+        out = _merge_declared(out, DeclaredClass(
+            "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (nothing, nothing), (8192, 8192), 3,
+            ("Moderate cancellations the rounding triage found",),
+            "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5; the " *
+            "census: a 1 m sextupole pitched by 10 mrad 1454 / 1172 ulps of px's scale from exact)"))
+    end
+    offset = maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2]))
+    if offset > _ROUNDING_EDGE_TRANSLATION
+        out = _merge_declared(out, DeclaredClass(
+            "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", (:x, :y),
+            (nothing, nothing), (4096, 4096), 3, ("Moderate cancellations the rounding triage found",),
+            "`x - dx`, the element at the displaced scale, `x + dx`: the exit brings the coordinate back to the beam's " *
+            "scale (rounding_policy.md item 5; the census: an octupole at 1 cm offsets 639 / 761 ulps from exact)"))
+    end
+    inner = elem.inner
+    if inner isa LatticeMagnet && !iszero(inner.h)
+        moves = !(_is_identity3(elem.qin) && _is_identity3(elem.qout)) ||
+                any(!iszero, (elem.oin..., elem.oout...))
+        moves && (out = _merge_declared(out, DeclaredClass(
+            "a misaligned curved element (any offset or roll of a curved frame)", (:x, :px, :z), (nothing, nothing), (8192, 8192), 3,
+            ("A misaligned curved element's frame change rounds beyond the exact bound",),
+            "the frame change around a curved body: an offset alone or a roll alone (the census: a bend with a 0.1 mm " *
+            "offset 2042 ulps of px's scale from exact in Float32, one with a 0.01 rad roll 1081 of x's in Float64)")))
+        roll = !iszero(elem.qin[2]) || !iszero(elem.qin[4]) || !iszero(elem.qout[2]) || !iszero(elem.qout[4])
+        faces = !iszero(inner.e1) || !iszero(inner.e2)
+        (roll && faces) && (out = _merge_declared(out, DeclaredClass(
+            "a faced curved body in a rolled frame, Float32", (:z,), (nothing, nothing), (nothing, 1024), 3,
+            ("Moderate cancellations the rounding triage found",),
+            "the faces' `_rot_xz` radicand on a rolled frame (the census: 132.9 ulps of z's scale from exact in Float32, " *
+            "4.3 in Float64)")))
+    end
+    return out
+end
+
 """
     _misaligned_frame_class(elem, inner) -> CrossBackendRounding
 

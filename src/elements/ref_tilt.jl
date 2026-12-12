@@ -65,6 +65,10 @@ function _required_beam_eltype(elem::RefTilted{E,T}) where {E,T}
     return inner === nothing ? nothing : promote_type(inner, T)
 end
 
+# The declared class (`DeclaredClass`, the rounding reader): the enclosed element's; the design roll is A at every
+# angle measured (the census, unit U0), so it declares nothing of its own.
+_declared_class(elem::RefTilted) = _declared_class(elem.inner)
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
 # the roll writes the four transverse coordinates around the enclosed element.
 function _cross_backend_rounding(elem::RefTilted)

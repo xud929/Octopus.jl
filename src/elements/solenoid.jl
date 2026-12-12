@@ -454,6 +454,18 @@ function _solenoid_step_angle(op::Solenoid{M,T,N,CURVED}) where {M,T,N,CURVED}
     return abs(real(op.ks)) * d / 2
 end
 
+# The declared class (`DeclaredClass`, the rounding reader; docs/design/rounding_simplification.md, section 4.1): the
+# solenoid turning near pi per body step, its guard the kernel's own `_solenoid_step_angle`. The census (unit U0) read
+# the rows at and beyond 3.14 B (226 / 175 ulps of py's scale from exact, Float64 / Float32) and every row at or below
+# 1.1 rad per step A; its onset between was not scanned, so the declaration starts at 3.0 rad per step, the largest
+# angle the per-kind class measured as its own range (96 ulps CPU against CUDA up to 3.0).
+const _DECLARED_SOLENOID_STEP = 3.0
+_declared_class(op::Solenoid) = _solenoid_step_angle(op) >= _DECLARED_SOLENOID_STEP ?
+    DeclaredClass("a solenoid turning 3.0 rad or more per body step (ks d/2)", (:px, :py), (nothing, nothing), (1024, 1024), 3,
+                  ("Moderate cancellations the rounding triage found",),
+                  "the body's rotation by `sincos(kappa L/2)` near pi per step: O(1) intermediates cancel onto px and py " *
+                  "(the census: 226 / 175 ulps of py's scale from exact at the 3.14 rad edge, envX 1.14)") : nothing
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
 function _cross_backend_rounding(op::Solenoid)
     _solenoid_step_angle(op) <= _ROUNDING_EDGE_SOLENOID_STEP &&

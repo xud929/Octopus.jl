@@ -1283,6 +1283,184 @@ function _cross_backend_summary(class::CrossBackendRounding, agreement)
            (class.measured ? "" : " UNMEASURED") * " [$(class.regime)]"
 end
 
+# ---------------------------------------------------------------------------
+# The rounding reader's constants, its declared classes and the element-boundary scale
+# (docs/design/rounding_simplification.md, sections 1, 4.1 and 5; the rounding policy,
+# docs/design/rounding_policy.md, as adopted 2026-12-08 with the owner's answers of
+# 2026-12-11). ONE place: the reader (src/contracts/rounding_reader.jl), the suite's two
+# rounding files and the scripts read them here, never a copy.
+# ---------------------------------------------------------------------------
+
+"""
+    _ROUNDING_G
+
+G, the generic rule's factor: CPU against CUDA within `_ROUNDING_G x max(envT, 1)` ulps
+of a coordinate's scale, per precision and turn count (the policy's "CPU against CUDA
+within 32 x max(envT, 1)"; `docs/design/rounding_simplification.md`, section 1, item 2).
+"""
+const _ROUNDING_G = 32
+
+"""
+    _ROUNDING_C_A_FLOOR, _ROUNDING_C_A_K
+
+X's factor `C_A(P) = max(_ROUNDING_C_A_FLOOR, _ROUNDING_C_A_K sqrt(P))` for P element
+passes (the element specs a line holds, a sliced element once, times the turns): 64 up to
+16 passes (the policy's C_A = 64), then a random walk of roundings, k = 16 from the
+census's grid (unit U0: worst need 6.35 in Float64, 13.5 in Float32 at order 4;
+`docs/history/simplification_batch_s1_2026_12_11_evidence/U0/out/c3_report.out`; the
+note's section 5, question 12).
+"""
+const _ROUNDING_C_A_FLOOR = 64
+const _ROUNDING_C_A_K = 16
+
+"""
+    _ROUNDING_X_C
+
+The envelope beyond which a coordinate's exact map is category C (sensitive): judged by
+its observables, NOT JUDGED in ulps (the policy's X_C = 1024; the note's section 1, item 3).
+"""
+const _ROUNDING_X_C = 1024
+
+"""
+    _ROUNDING_MEMBERS
+
+The number of perturbed members of an envelope (envT on the CPU in T, envX in 256 bits):
+each input coordinate of each particle moved to its next or previous float in T, a fixed
+seed per member (`_rounding_member`; the policy's "eight perturbed CPU runs").
+"""
+const _ROUNDING_MEMBERS = 8
+
+"""
+    _rounding_C_A(P) -> Float64
+
+X's factor for `P` element passes: `max(_ROUNDING_C_A_FLOOR, _ROUNDING_C_A_K sqrt(P))`.
+"""
+_rounding_C_A(P::Integer) = (P >= 1 || throw(ArgumentError("_rounding_C_A: P = $(P) element passes; give at least 1"));
+                             max(Float64(_ROUNDING_C_A_FLOOR), _ROUNDING_C_A_K * sqrt(Float64(P))))
+
+"""
+    DeclaredClass
+
+A B regime or an algorithm class kept declared until its rewrite lands
+(`docs/design/rounding_simplification.md`, section 4.1; the policy keeps a class for the B
+items and for the strong beam's algorithm class): on the coordinates it bounds, the
+instance's CPU-against-CUDA difference within `cpu_cuda_bound` and each arm's distance from
+the 256-bit result within `exact_bound`, in ulps of the element-boundary scale, per
+precision `(Float64, Float32)` (`nothing`: G, resp. X, judges that precision), at every
+turn count up to `turns` (above it the instance is NOT JUDGED, named). The rest of the
+coordinates are judged by G, X and the untouched check as any instance. Each bound is the
+census's worst at every turn count up to `turns` (unit U0, re-read on the reader's tree)
+times four, rounded up to a power of two. `todo_rows` are the titles of the open
+`docs/todo.md` rows that carry the rewrite (a declaration cannot outlive its row: the
+suite's tripwire); `regime` the guard's words and `why` the cancellation or the
+algorithm, both printed in the reader's messages.
+
+One method of `_declared_class(op)` beside each kind's kernel answers it, its guard
+reading the kernel's own quantity; `nothing` (the default) is undeclared. An op has at most
+one declaration: where two causes overlap the method returns their merge
+(`_merge_declared`), the larger bounds and both rows.
+"""
+struct DeclaredClass
+    regime::String
+    coordinates::Tuple{Vararg{Symbol}}
+    cpu_cuda_bound::NTuple{2,Union{Int,Nothing}}
+    exact_bound::NTuple{2,Union{Int,Nothing}}
+    turns::Int
+    todo_rows::Tuple{Vararg{String}}
+    why::String
+    function DeclaredClass(regime::AbstractString, coordinates::Tuple{Vararg{Symbol}},
+                           cpu_cuda_bound::NTuple{2,Union{Integer,Nothing}}, exact_bound::NTuple{2,Union{Integer,Nothing}},
+                           turns::Integer, todo_rows::Tuple{Vararg{AbstractString}}, why::AbstractString)
+        isempty(strip(regime)) && throw(ArgumentError("DeclaredClass: an empty regime"))
+        isempty(strip(why)) && throw(ArgumentError("DeclaredClass: $(repr(regime)) states no why"))
+        isempty(coordinates) && throw(ArgumentError("DeclaredClass: $(repr(regime)) bounds no coordinate"))
+        for c in coordinates
+            c in _COORDINATE_NAMES || throw(ArgumentError("DeclaredClass: $(repr(regime)) names $(repr(c)), no coordinate"))
+        end
+        allunique(coordinates) || throw(ArgumentError("DeclaredClass: $(repr(regime)) lists a coordinate twice"))
+        for b in (cpu_cuda_bound..., exact_bound...)
+            b === nothing || (b >= 1 && ispow2(b)) || throw(ArgumentError(
+                "DeclaredClass: $(repr(regime)) states a bound $(b); a bound is a power of two (the worst times four, rounded up)"))
+        end
+        any(!isnothing, (cpu_cuda_bound..., exact_bound...)) || throw(ArgumentError(
+            "DeclaredClass: $(repr(regime)) bounds nothing in either precision"))
+        turns >= 1 || throw(ArgumentError("DeclaredClass: $(repr(regime)) states $(turns) turns"))
+        isempty(todo_rows) && throw(ArgumentError("DeclaredClass: $(repr(regime)) names no docs/todo.md row"))
+        return new(String(regime), coordinates, map(b -> b === nothing ? nothing : Int(b), cpu_cuda_bound),
+                   map(b -> b === nothing ? nothing : Int(b), exact_bound), Int(turns), map(String, todo_rows), String(why))
+    end
+end
+
+_declared_index(::Type{Float64}) = 1
+_declared_index(::Type{Float32}) = 2
+_declared_index(::Type) = nothing
+"""`declared`'s CPU-against-CUDA bound in precision `T`, `nothing` where G judges (or `T` is no precision of it)."""
+_declared_cpu_cuda(d::DeclaredClass, ::Type{T}) where {T} = (i = _declared_index(T); i === nothing ? nothing : d.cpu_cuda_bound[i])
+"""`declared`'s bound on each arm's distance from the 256-bit result in `T`, `nothing` where X judges."""
+_declared_exact(d::DeclaredClass, ::Type{T}) where {T} = (i = _declared_index(T); i === nothing ? nothing : d.exact_bound[i])
+"""Whether `declared` bounds anything in precision `T` (else the instance is judged as undeclared in `T`)."""
+_declared_in(d::DeclaredClass, ::Type{T}) where {T} = _declared_cpu_cuda(d, T) !== nothing || _declared_exact(d, T) !== nothing
+
+"""
+    _declared_class(op) -> Union{Nothing,DeclaredClass}
+
+The declared class of a compiled op (`DeclaredClass`), or `nothing`: one method beside
+each declaring kind's kernel, its guard reading the kernel's own quantity
+(`docs/design/rounding_simplification.md`, section 4.1). No method: undeclared.
+"""
+_declared_class(::Any) = nothing
+
+"""
+    _merge_declared(a, b) -> Union{Nothing,DeclaredClass}
+
+The one declaration of an op where two causes overlap (the note's section 4.1): the union
+of the coordinates, the larger bound in each precision (`nothing` only where both are), the
+smaller `turns`, both rows and both texts.
+"""
+_merge_declared(a::Nothing, b) = b
+_merge_declared(a::DeclaredClass, ::Nothing) = a
+function _merge_declared(a::DeclaredClass, b::DeclaredClass)
+    wider(x, y) = x === nothing ? y : y === nothing ? x : max(x, y)
+    return DeclaredClass(a.regime == b.regime ? a.regime : a.regime * "; and " * b.regime,
+                         Tuple(unique!(Symbol[a.coordinates..., b.coordinates...])),
+                         (wider(a.cpu_cuda_bound[1], b.cpu_cuda_bound[1]), wider(a.cpu_cuda_bound[2], b.cpu_cuda_bound[2])),
+                         (wider(a.exact_bound[1], b.exact_bound[1]), wider(a.exact_bound[2], b.exact_bound[2])),
+                         min(a.turns, b.turns), Tuple(unique!(String[a.todo_rows..., b.todo_rows...])),
+                         a.why == b.why ? a.why : a.why * "; and " * b.why)
+end
+
+"""
+    _ElementBoundaryScale
+
+The element-boundary scale's recorder (the note's section 1, "The metric"): per
+coordinate the largest |c| over the finite particles at every element exit of the
+256-bit run it is set for, `exits` the number of exits recorded, `partial` the
+per-worker maxima of one exit (the reduction runs on the CPU route's worker tasks, each
+worker its own column, folded after them: thread-count invariant, the largest being
+order-free). Set only by the reader, through `_ELEMENT_BOUNDARY_SCALE`, around the
+reference's run; read by the CPU route (`_track_cpu_boundary_plan!`,
+src/track/phase6d_track.jl).
+"""
+mutable struct _ElementBoundaryScale
+    scale::Vector{Float64}
+    exits::Int
+    partial::Matrix{Float64}
+end
+_ElementBoundaryScale(seed::AbstractVector{<:Real}) = _ElementBoundaryScale(Float64.(seed), 0, zeros(6, 0))
+
+"""
+    _ELEMENT_BOUNDARY_SCALE
+
+The scope in which the CPU route records the element-boundary scale of a BigFloat batch
+(`_ElementBoundaryScale`): `nothing` everywhere but around the 256-bit reference's own run
+(`_rounding_reference_series`, src/contracts/rounding_reader.jl). Inside it a BigFloat
+batch takes the elementwise plan op by op, one op per element spec (a line's members
+expanded, a wrapper kept whole), and the largest |c| is taken after every op; the
+scalar plan (`_HostLineMap`) fuses the ops and has no element exit, so a run that took it
+records `:scalar_host` in its `:cpu_tracking_plan` receipt and the reader is red by name.
+"""
+const _ELEMENT_BOUNDARY_SCALE = Base.ScopedValues.ScopedValue{Union{Nothing,_ElementBoundaryScale}}(nothing)
+
 """
     track_particle(tracking_method, op, x, px, y, py, z, pz)
 

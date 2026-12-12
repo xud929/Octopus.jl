@@ -167,6 +167,11 @@ include("tasks/ExecutionMeasurement.jl")
 # (hooks, markers, solvers, schedules, rules): after the tasks, whose types they
 # name; the format and the element rules are in lattice/toml.jl.
 include("lattice/toml_hooks.jl")
+# The rounding reader (G, X, the untouched check, the declared classes; docs/design/rounding_simplification.md):
+# a contract-layer judgement beside the contracts it serves, after the tasks and the elements because it names
+# `DeclaredClass` (src/track/Track.jl) in its signatures and drives `TrackingTask`; before Registry, which reads
+# nothing of it.
+include("contracts/rounding_reader.jl")
 # Stage 4b: the analysis option effectiveness contract (needs
 # validate_configuration_metadata from tasks/strongstrong; before Registry so
 # the registry discovers it).

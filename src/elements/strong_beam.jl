@@ -1322,6 +1322,37 @@ end
 # the thin beam's, slice by slice (the round example measured 11 ulps of y's
 # scale with 3 slices over 3 turns), the near-round edge read over every
 # slice's collision points.
+# The declared classes of the Gaussian strong beam (`DeclaredClass`, the rounding reader;
+# docs/design/rounding_simplification.md, section 4.2), each in Float64 only (Float32: both arms fit as run, judged by
+# G and X): the near-round B, its guard the kernel's own smallest roundness over the slices' collision points
+# (`_strong_beam_min_eta`) below 0.2, an exact bound on px and py on both arms, CPU against CUDA left to G (the
+# owner's answer 13; the census, unit U0: the host's erfcx 9.05 times the bound at eta 5e-4, 0.52 at 0.2); and,
+# until unit U3's one Float64-accurate w(z) lands on both backends, the device's algorithm class wherever w(z) is
+# evaluated (a beam not round), its CPU-against-CUDA bound where G fails (from eta about 0.8) and its exact bound on
+# the CUDA arm (the census: CUDA 1.65 to 17.2 times the bound; two strong beams in one misaligned line 1100 ulps of y's
+# scale from exact). Separable: `_STRONG_BEAM_DEVICE_ALGORITHM_DECLARED` is the one switch unit U3 turns off.
+const _DECLARED_NEAR_ROUND_ETA = 0.2
+const _STRONG_BEAM_DEVICE_ALGORITHM_DECLARED = true
+function _declared_class(op::GaussianStrongBeam)
+    _strong_beam_round(op.thin.moments) && return nothing
+    out = nothing
+    if _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA
+        out = DeclaredClass("a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64",
+                            (:px, :py), (nothing, nothing), (8192, nothing), 3,
+                            ("The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",),
+                            "the Bassetti-Erskine difference `A (w(z1) - B w(z2))` cancels as the beam nears round, and below " *
+                            "the switch's outer edge the near-round series and its blend carry the rest")
+    end
+    if _STRONG_BEAM_DEVICE_ALGORITHM_DECLARED
+        out = _merge_declared(out, DeclaredClass(
+            "a strong beam not round where the kernel evaluates: the device's Float64 Faddeeva algorithm",
+            (:x, :px, :y, :py), (8192, nothing), (8192, nothing), 3, ("The rounding policy's simplification batch",),
+            "the device's N = 32 Weideman form of w(z) against the host's erfcx: 1393 eps from the 256-bit w(z) on the grid " *
+            "where erfcx is within 63 (unit M), CPU against CUDA 36 to 75 times envT from eta about 0.8"))
+    end
+    return out
+end
+
 function _cross_backend_rounding(op::GaussianStrongBeam)
     moves_z = _virtual_drift_writes_z(op.thin.virtual_drift)
     round_beam = _strong_beam_round(op.thin.moments)

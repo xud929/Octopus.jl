@@ -281,6 +281,23 @@ struct LumpedRad{M<:AbstractTrackingMethod,T<:Number} <: AbstractTrackOp
     rng_id::UInt64
 end
 
+# The declared class (`DeclaredClass`, the rounding reader; docs/design/rounding_simplification.md, section 4.1):
+# damping only, inside dispersion or coupling maps (the guard the per-kind class's: the method and flags damp, do not
+# excite, and a map is not the identity), py bounded (the census, unit U0: 215.9 / 218.7 ulps of py's scale from
+# exact, Float64 / Float32, envX up to 2.86).
+function _declared_class(op::LumpedRad)
+    excites = op.is_excitation && !(op.method isa Damping6DMap)
+    damps = op.is_damping && !(op.method isa Diffusion6DMap)
+    plain = all(iszero, (op.zeta.zeta1, op.zeta.zeta2, op.zeta.zeta3, op.zeta.zeta4,
+                         op.eta.eta1, op.eta.eta2, op.eta.eta3, op.eta.eta4,
+                         op.coupling.r1, op.coupling.r2, op.coupling.r3, op.coupling.r4))
+    (damps && !excites && !plain) || return nothing
+    return DeclaredClass("damping only inside dispersion or coupling maps", (:py,), (nothing, nothing), (1024, 1024), 3,
+                         ("Moderate cancellations the rounding triage found",),
+                         "the maps carry z, of scale 1e-3, into px and py, of scale 1e-5, and take it out again after the " *
+                         "damping, so one ulp of the mixed z term is tens of ulps of py")
+end
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl):
 # the instance decides -- the method and the flags select damping and
 # excitation, and the dispersion and coupling maps around them may be identities.

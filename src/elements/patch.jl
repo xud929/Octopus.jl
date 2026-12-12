@@ -76,6 +76,21 @@ end
 const _ROUNDING_EDGE_PATCH_ANGLE = 0.1
 const _ROUNDING_EDGE_PATCH_OFFSET = 1.0
 
+# The declared class (`DeclaredClass`, the rounding reader; docs/design/rounding_simplification.md, section 4.1):
+# a patch with a translation above 0.1 mm together with angles (the guard the kernel's own offsets and angles; the
+# offset rotated by the angles rounds at its own scale onto the transverse coordinates), x and y bounded: the census
+# (unit U0) read the backlog's patch (angles 0.05, offsets up to 0.2 m) B at one turn only, 169 / 171 ulps of y's scale
+# from exact (Float64 / Float32), A at two and three; the class point's 2e-5 m and the mixed line's 2e-6 m read A.
+function _declared_class(op::Patch)
+    angle = max(abs(real(op.angle_x)), abs(real(op.angle_y)), abs(real(op.angle_s)))
+    offset = max(abs(real(op.dx)), abs(real(op.dy)), abs(real(op.dz)))
+    (iszero(angle) || offset <= _ROUNDING_EDGE_TRANSLATION) && return nothing
+    return DeclaredClass("a patch with offsets above 0.1 mm and angles", (:x, :y), (nothing, nothing), (1024, 1024), 3,
+                         ("The patch with offsets and angles reads beyond the exact bound at one turn",),
+                         "the frame products `W1 x + W2 y + W3 dz` with the rotated offset (the `_patch_map` radicand): " *
+                         "at one turn the offset's rotation rounds at its own scale onto x and y")
+end
+
 # Cross-backend rounding class (`CrossBackendRounding`, src/track/Track.jl).
 function _cross_backend_rounding(op::Patch)
     angle = max(abs(real(op.angle_x)), abs(real(op.angle_y)), abs(real(op.angle_s)))
