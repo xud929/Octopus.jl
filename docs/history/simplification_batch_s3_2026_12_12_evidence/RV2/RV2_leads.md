@@ -412,6 +412,14 @@ design's set; the misaligned identity on every route the brief names.
   `out/rv2_verify_band_f1tip.out`) reads as on `c635477`: the band witness (96 of 400 particles on the branch, none of
   the sample's) refused as "a narrowed data path"; the spread mode's branch reached by no particle, so nothing to
   catch. To confirm on `main` once F1 lands.
+- F1's tests on the tip, read for vacuity (brief item 5): the red-witness testset's (12) and (13) reach every branch
+  that suppresses a judgement with synthetic arms (they run without a GPU), each asserting its named sentence and
+  that nothing else is suppressed: not vacuous. Two narrow spots, neither a lead: (13)'s source tripwire, that the
+  suite's judge and the triage call `O._rounding_verdict(` and "hold no rule of their own", tests for the old copies'
+  spellings (`dying = `, `rd.verified ||`), so a third copy spelled otherwise passes it (RV2-4's pattern); and the
+  routes tripwire's per-method loop now keeps only `_no_exact_route` methods on Octopus's own types
+  (`parentmodule(...) === Octopus`): it iterates no method today (no Octopus kind declares a reason), as on the base,
+  and a declaring method on a type an extension module defines would be left out without a word.
 - **RV-2, the per-coordinate nudge**: RV2-6 above (the spread sample reaches the beam's extent; the band witness is
   caught). The check's response test needs the narrowed term's share of the response above about 2^-20 (7e-7) to be
   seen; a narrowed term whose derivative share is below that changes the value by less as well (F1's three uncaught
@@ -605,7 +613,11 @@ equals the one RV2-9 read (`git range-diff`), so RV2-9 to RV2-11 stand on `main`
   and green. The suite reads N = 400 with fixed member seeds, so a set row's G is deterministic but fragile: a new
   beam, N or seed can flip it. The same mechanism applies wherever a declaration states an exact bound and no
   CPU-against-CUDA bound because the element rounds at a larger intermediate: the translation (the displaced beam's
-  scale) and the pitched frame on `main`.
+  scale) and the pitched frame on `main`. On the set itself (`probes/rv2_g_envt_rows.jl`, `out/rv2_g_envt_rows_main.out`;
+  the 52 rows per precision whose label names a pitch, offset, misalignment, patch, roll or tilt, N = 400, both arms):
+  11 rows per precision have G resting on envT somewhere (cc above 32 on a coordinate no declaration bounds), every
+  envT there 16 or more and cc at most 0.125 of its bound: the set is green with margin today, and its only way to
+  red is the one shown above, an envT that reads 0.
 - Direction: let G read the quantum directly where it is the cause (envT with inputs moved by the intermediate's
   scale, or the declared cause stating its CPU-against-CUDA bound, as the quarter turn's does), rather than an
   estimator whose zero is a sampling event; at least, name envT 0 next to a cc of many ulps as suspect.
