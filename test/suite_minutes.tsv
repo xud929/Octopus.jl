@@ -6,7 +6,7 @@
 # equal to the suite's. Rewritten from gate logs by test/suite_minutes.jl.
 # Source, cuda: the parallel full gate P5 of f478e57 (CUDA active, 8 workers; result/gates/stage2/gate_P5.log), read 2026-12-06
 # Source, cpu: CI run 513 (id 47630673471, c3b1034), the join job's notice annotation (six shards, one worker each, GitHub's four-core runners), read 2026-12-06
-# Source, rounding_float64.jl and rounding_float32.jl (new 2026-12-11, the rounding simplification batch's unit U1a): its only= runs, CUDA active, node 0 shared, the files stopping at their first testset on the two misaligned markers before unit U5: the set's testset 14.5 / 13.8 min in walls of 17.3 / 16.4, the files' other testsets timed extracted (Float64 about 7.5 min, Float32 about 2 min); the cpu column a copy until a CI run measures it
+# Source, rounding_float64.jl and rounding_float32.jl (new 2026-12-11, the rounding simplification batch's unit U1a): its only= runs, CUDA active, node 0, the GPU shared, on its tree with unit U5's misaligned identity applied (docs/history/simplification_batch_s2_2026_12_11_evidence/U1a/out/suite_rounding_float*_with_u5_partB.out); the cpu column a copy until a CI run measures it
 # file	cuda	cpu
 core.jl	4.3	4.8
 analysis_twiss.jl	5.6	4.5
@@ -36,5 +36,5 @@ reference_preparation.jl	4.8	5.4
 mpi.jl	17.4	24.5
 examples_validation.jl	6.8	14.4
 cuda_validation.jl	11.9	0.2
-rounding_float64.jl	25.0	25.0
-rounding_float32.jl	18.5	18.5
+rounding_float64.jl	18.9	18.9
+rounding_float32.jl	16.9	16.9
