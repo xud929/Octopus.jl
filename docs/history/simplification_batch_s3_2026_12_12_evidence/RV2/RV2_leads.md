@@ -28,8 +28,9 @@ directory changed. Every `@eval` named below ran in its probe's process only.
 | RV2-10 | Minor | (pre-existing; `main` `9c6fba8`) Every lattice-magnet declaration is gated on survival at 3 turns while a row's turns are the survival check's (F4 pins 14 rows below 3): an `:exact` sbend of nst 48 surviving 2 turns reads x 79.6 ulps against 64 at its 2 turns, undeclared and RED; with the gate alone bypassed the many-steps cause declares it, green. No set row red today | U0 / F4 |
 | RV2-11 | Note | (F4, test structure) One row off its pinned turns makes `_rounding_instances` throw, so every testset of its rounding file errors at its first read of the set and no row is judged (F4's own synthetic defect: 6 of 6 Float32 blocks errored, 0 of 274 rows read); loud, but a second red in the file stays hidden until the pin is fixed | F4 |
 | RV2-12 | Minor | (F1's G with F2's declarations, F2's finding (3)) G's envT moves inputs one ulp; where a coordinate is quantized by a large intermediate (a pitched sextupole's px at ulp(0.01) = 512 ulps of its scale) envT reads 0 or a quantum by chance: Float64 N 400 envT 0 / 0 / 512, G RED (757 / 1254 ulps against 32); N 2000 and Float32 envT 512 and up, green; the CPU-CUDA difference 1.5 to 3.5 quanta in every reading | F1 / F2 |
+| RV2-13 | Note | (F6, `7cb584a`) Small edges off the kick's path: `(Inf, Inf)` gives 0 in Float32 and NaN in Float64 against the comment's "as the Float64 path"; the reflection below the real axis holds two device double multiplies (the device sin and cos) against the public "no Float64 operation" and reads 2 ulps device against host; the host-IR test reads the helpers only while they inline. Accuracy (0.488 eps on RV2's grids), device IR (0 double ops on the kick) and the near-round validation confirmed | F6 |
 
-Counts: 0 Critical, 2 Major, 4 Minor, 6 Note (RV2-7 to RV2-12 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
+Counts: 0 Critical, 2 Major, 4 Minor, 7 Note (RV2-7 to RV2-13 from part 2; RV2-1 first committed as Minor, raised when the near-round calibration was read with the fix; RV2-6 first committed as Major against the base's sample, then measured on F1's commit). Sound (re-verified, "Checked and found sound" below): the
 256-bit w on its switches; the Float64 and Float32 functions at every zone edge and in the far field; the near-round
 validation; the callers; the Forest-Ruth helper's sites, set and numbers (U5's case L reproduced, and the improvement
 holding off case L's power-of-two step); the applied steps' per-step defect measured and harmless; the drift-kick
@@ -596,10 +597,12 @@ equals the one RV2-9 read (`git range-diff`), so RV2-9 to RV2-11 stand on `main`
   scale, or the declared cause stating its CPU-against-CUDA bound, as the quarter turn's does), rather than an
   estimator whose zero is a sampling event; at least, name envT 0 next to a cc of many ulps as suspect.
 
-### F6 (the Float32 w(z) in Float32 arithmetic; previewed on F6's uncommitted working tree, to re-read when it lands)
+### F6 (the Float32 w(z) in Float32 arithmetic; previewed on F6's working tree, then read on its commit `7cb584a`)
 
 - Tree: a copy of F6's worktree taken at 13:28 (`df4f7f0` with F6's `src/math/SpecialMath.jl`, its only source change
-  then), `/tmp/claude-octopus-sb3/RV2/f6snap`; the outputs' headers name it. Not yet F6's commit: re-run on landing.
+  then), `/tmp/claude-octopus-sb3/RV2/f6snap`; the outputs' headers name it. F6's commit `7cb584a` (its branch, on
+  `f2d2539`): its `src/math/SpecialMath.jl` byte-identical to the snapshot's (`diff`), so every reading below is the
+  commit's; `docs/public_api.md` updated in the commit (the old sentence noted below is gone).
 - Accuracy on RV2's own grids (`probes/rv2_w_accuracy.jl Float32`, `out/rv2_w_accuracy_f6snap.out`): every grid of
   part 1 at most 0.488 eps of Float32 (the zone edges, the near-axis fraction, the far field to 2e8, tiny |z|, 10000
   random points), the strong beam's z1, z2 at eta 0.01 to 0.999 at most 0.483, and the kick's error per component
@@ -623,7 +626,8 @@ equals the one RV2-9 read (`git range-diff`), so RV2-9 to RV2-11 stand on `main`
 - Below the real axis (`faddeeva_w(::Complex{Float32})`, the reflection): 9.26 eps at worst on 1071 points (x in
   [0, 5], -y in [1e-3, 3]; 235 above 0.5), against 0.488 for the Float64 method rounded on the same points; F6's
   docstring states it (36 eps on its 294 points). `docs/public_api.md:1965` still says a Float32 argument "is
-  evaluated in Float64 and rounded (within 0.5 eps of Float32)" on the snapshot's tree: to check on landing.
+  evaluated in Float64 and rounded (within 0.5 eps of Float32)" on the snapshot's tree; the commit rewrites it, the
+  lower half plane's 36 eps stated.
 - Edge values (`out/rv2_w32_edges_f6snap.out`, (e)), Float32 against the Float64 method rounded: `(Inf, Inf)` gives
   (0, 0) where the Float64 path gives (NaN, NaN), while the asymptotic branch's comment says "w's limit, 0 (as the
   Float64 path's shortcut gives)"; `(-Inf, 1)` the sign of a zero; on the real axis just inside |z| = 6 the Float32
@@ -633,3 +637,17 @@ equals the one RV2-9 read (`git range-diff`), so RV2-9 to RV2-11 stand on `main`
   over x to 12 sigma, the same maxima on the snapshot and on `main` (nonzero at 798 of 4001 x on the snapshot, 3712
   on `main`): the cancellation near the core, pre-existing (`probes/rv2_ky_axis.jl`, `out/rv2_ky_axis_f6snap.out`,
   `out/rv2_ky_axis_base.out`).
+- F6's testset (`test/suite/elements_tracking.jl`, "The Float32 Faddeeva function in Float32 arithmetic ..."): the
+  constants against their 512-bit generator, the host IR, 1 eps on 791 points (the alternative's worst, the kick's
+  arguments at eta 0.05 and 0.07, |z| = 6, a grid, the far field), infinite and NaN arguments, and with CUDA the device
+  bitwise on 20791 points and no `.f64` in the PTX (a loud skip without a GPU); red first on the base and on the
+  Float32 N = 40 body (F6's outputs). Not vacuous. One soft spot: the host-IR check reads
+  `code_llvm(faddeeva_w_upper_reim, (Float32, Float32))` without `dump_module`, so it sees the helpers only while they
+  inline (all `@inline` today); a helper that stops inlining takes its `double` out of the text the test reads.
+- RV2-13 (Note, F6): three small edges, none on the kick's path. (a) `(Inf, Inf)` gives (0, 0) in Float32 and (NaN,
+  NaN) in Float64, while the code's comment and the testset say the Float32 limit is "as the Float64 path" (the test
+  reads `(Inf, 1)` and `(0, Inf)` only); 0 is w's limit, so the Float64 path is the odd one. (b) The public text
+  says a Float32 argument takes "no Float64 operation"; the device's Float32 sin and cos in the reflection below the
+  real axis hold two double multiplies (`faddeeva_w_approx_reim`'s kernel), and there the device differs from the host
+  by up to 2 ulps of |w|. (c) The host-IR check's reach, above. Direction: say "above the real axis" where the claim
+  is made, and pick one answer for `(Inf, Inf)` in both precisions.
