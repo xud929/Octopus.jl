@@ -726,6 +726,37 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
             losses=losses, judged_turns=judged_turns, no_route=reason)
 end
 
+"""
+    _rounding_verdict(read; row_turns=read.turns) -> NamedTuple{(:green, :reasons, :named, :checks)}
+
+THE rule the suite's rounding files (`rounding_suite_judge`, test/suite/common.jl) and the
+triage (validation/rounding_triage.jl) apply to a read of `_rounding_read`: one function, so the
+two cannot part (the simplification batch's review lead RV-11; the triage's copy exempted a
+declared no-route reason from "the reference did not verify", the suite's did not). Green when
+1. the row's turns are at least 1 (every lattice magnet of the row survives one pass);
+2. the 256-bit reference verified, or the kind declares no route (`no_route`): NAMED, never
+   passed and never red (the note's section 1, item 5; the read names it "exact check NOT
+   RUN: no 256-bit route (<reason>)");
+3. the CPU arm's beam loses no particle an aperture did not stop (`losses`, the task's loss
+   record; the review lead RV-9: a row holding an aperture was exempt whole);
+4. the read has no violation (G, X, the untouched check, the declared bounds, the arms'
+   losses against the reference, a failed verification, a read that judged nothing).
+`reasons` the failures in words (red); `named` the read's NOT JUDGED and NOT RUN sentences;
+`checks` the four as Bools, in that order, for a caller asserting them one by one.
+"""
+function _rounding_verdict(r; row_turns::Integer=r.turns)
+    turns_ok = row_turns >= 1
+    reference_ok = r.verified || r.no_route !== nothing
+    unattributed = sort!([t for (t, l) in r.losses if l.dead > l.stopped])
+    reasons = String[]
+    turns_ok || push!(reasons, "the row's turns are $(row_turns): a lattice magnet of the row does not survive one pass")
+    reference_ok || push!(reasons, "the 256-bit reference did not verify")
+    isempty(unattributed) || push!(reasons, "the CPU arm's beam loses particles no aperture stopped at turns $(unattributed)")
+    append!(reasons, r.violations)
+    return (green=isempty(reasons), reasons=reasons, named=r.named,
+            checks=(turns=turns_ok, reference=reference_ok, losses=isempty(unattributed), violations=isempty(r.violations)))
+end
+
 # ---------------------------------------------------------------------------
 # G, the generic rule: the one implementation, on the reader's runs and on a caller's
 # ---------------------------------------------------------------------------

@@ -416,8 +416,9 @@ function rounding_suite_judge(::Type{T}) where {T}
             continue
         end
         _ROUNDING_SUITE_READS[(T, inst.label)] = r
-        # losses no aperture stopped (the task's loss record; the review lead RV-9: an aperture row was exempt whole)
-        dying = sort!([t for (t, l) in r.losses if l.dead > l.stopped])
+        # THE rule, the triage's too (`_rounding_verdict`; the review lead RV-11): the row's turns, the reference verified
+        # or no route declared (named), no loss an aperture did not stop, no violation
+        v = O._rounding_verdict(r; row_turns=inst.turns)
         println("  ", rpad(inst.label, 70), " ", T, " ", inst.turns, " turns ", round(time() - t0; digits=1), " s",
                 r.declared === nothing ? "" : " [declared: $(r.declared.regime)]",
                 isempty(r.members) ? "" : " [declared members: $(length(r.members))]")
@@ -432,12 +433,12 @@ function rounding_suite_judge(::Type{T}) where {T}
                     join(("t$(t) ($(round(v.d; sigdigits=4)), $(round(v.cc; sigdigits=4)))" for (t, v) in sort!(collect(r.declared_worst); by=first)), ", "),
                     "; bounds exact $(r.declared.exact_bound[k]), CPU-CUDA $(r.declared.cpu_cuda_bound[k])")
         end
-        isempty(dying) || println("      RED the CPU arm's beam loses particles no aperture stopped at turns $(dying): a dying instance is a red row of the table")
-        @testset let instance = inst.label, T = T
-            @test inst.turns >= 1                 # a lattice magnet of the row survives at least one pass
-            @test r.verified                      # every instance of the set routes and verifies in 256 bits
-            @test isempty(dying)                  # the CPU arm's own beam alive over the row's turns (an aperture's losses exempt)
-            @test isempty(r.violations)
+        foreach(x -> println("      RED ", x), (x for x in v.reasons if !(x in r.violations)))   # the rule's own reasons
+        @testset let instance = inst.label, T = T, reasons = v.reasons
+            @test v.checks.turns                  # a lattice magnet of the row survives at least one pass
+            @test v.checks.reference              # the reference routes and verifies in 256 bits, or no route is declared (named)
+            @test v.checks.losses                 # the CPU arm's own beam alive over the row's turns (an aperture's losses exempt)
+            @test v.checks.violations
         end
     end
     println("rounding reader, $(T): ", round((time() - t_all) / 60; digits=2), " min for the set")

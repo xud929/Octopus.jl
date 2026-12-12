@@ -127,10 +127,10 @@ single run, at its turns only):
   kind none).
 - THE READER'S VERDICT: `Octopus._rounding_read` on the same instance, precision,
   turns and N, its CUDA arm the triage's own CUDA run (`cuda_series`), judged by
-  the suite's rule (`rounding_suite_judge` in test/suite/common.jl): green when
-  the row's turns are at least 1, the reference verified (or the kind declares
-  no route), no violation, and the CPU arm's beam alive at every judged turn (the
-  losses an aperture stopped exempt); red otherwise, with the reader's first violation; its
+  the suite's rule, the one function both call (`Octopus._rounding_verdict`): green
+  when the row's turns are at least 1, the reference verified (or the kind declares
+  no route, named), no violation, and the CPU arm's beam alive at every judged turn
+  (the losses an aperture stopped exempt); red otherwise, with the reader's first violation; its
   NAMED (NOT JUDGED, NOT RUN) count beside it, every sentence in the TSV
   (`reader_violation`, `reader_named`). It is the reader's own runs (a second CPU
   pair and its own 256-bit reference: the triage's records are not passed to
@@ -495,13 +495,11 @@ function measure(row, ::Type{T}, base, base_long) where {T}
         rec[:error] = "the rounding reader threw: " * short(err)
         return rec
     end
-    dying = sort!([t for (t, l) in rd.losses if l.dead > l.stopped])   # losses no aperture stopped (the suite's rule)
-    reasons = String[]
-    row.turns >= 1 || push!(reasons, "the row's turns are $(row.turns)")
-    (rd.verified || declared !== nothing) || push!(reasons, "the reference did not verify")
-    isempty(dying) || push!(reasons, "the CPU arm's beam loses particles no aperture stopped at turns $(dying)")
-    append!(reasons, rd.violations)
-    rec[:reader] = isempty(reasons) ? "green" : "red"
+    # THE suite's rule, one function (`_rounding_verdict`; the review lead RV-11: this copy of it exempted a declared
+    # no-route reason from "the reference did not verify" where the suite's did not)
+    verdict = O._rounding_verdict(rd; row_turns=row.turns)
+    reasons = verdict.reasons
+    rec[:reader] = verdict.green ? "green" : "red"
     rec[:reader_reasons] = reasons
     rec[:reader_named] = rd.named
     rec[:reader_notes] = rd.notes

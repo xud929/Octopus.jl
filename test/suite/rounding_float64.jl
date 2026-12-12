@@ -403,6 +403,24 @@ end
         @test any(v -> occursin("CPU against CUDA px", v) && occursin("exceeds 32 x max(envT", v), rn2.violations)
     end
     # (e) a beam an aperture kills whole: (11)(b) above (every turn named, the read red: nothing judged)
+    # (13) one rule for the suite and the triage (the review lead RV-11, its third part): `_rounding_verdict`, which both
+    # call. A declared no-route reason is named and green (the note's section 1, item 5; the suite's `@test r.verified`
+    # read it red, the triage green); a beam killed whole and a loss no aperture stopped are red; RV-5's line, its
+    # losses its aperture's, green. Red on df4f7f0: no such function, two copies of the rule.
+    vn = O._rounding_verdict(rn; row_turns=1)
+    @test vn.green && vn.checks.reference && any(v -> occursin("exact check NOT RUN: no 256-bit route", v), vn.named)
+    vk = O._rounding_verdict(rk; row_turns=2)
+    @test !vk.green && any(v -> occursin("nothing judged", v), vk.reasons) && vk.checks.losses
+    vl = O._rounding_verdict(rl; row_turns=1)
+    @test !vl.green && !vl.checks.losses && any(v -> occursin("loses particles no aperture stopped at turns [1]", v), vl.reasons)
+    @test O._rounding_verdict(rw; row_turns=1).green
+    @test !O._rounding_verdict(rw; row_turns=0).checks.turns
+    for file in (joinpath("test", "suite", "common.jl"), joinpath("validation", "rounding_triage.jl"))
+        text = read(joinpath(pkgdir(Octopus), file), String)
+        @testset let file = file
+            @test occursin("O._rounding_verdict(", text) && !occursin("dying = ", text) && !occursin("rd.verified ||", text)
+        end
+    end
 end
 
 @testset "Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a)" begin
