@@ -24,6 +24,10 @@ end
     rounding_suite_routes(Float64)
 end
 
+@testset "The Float64 instance set builds the rows a caller names alone, each as the whole set builds it, an unknown label refused by name (the rounding simplification batch, unit U1b)" begin
+    rounding_suite_labels(Float64)
+end
+
 @testset "The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a)" begin
     O = Octopus
     # the constants in one place (src/track/Track.jl), the policy's numbers

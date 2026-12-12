@@ -2124,8 +2124,9 @@ function _cross_backend_composed_line(::Type{T}=Float64; table_turns::Integer=16
         # and failed it (`KernelError: passing non-bitstype argument`); it is now
         # lifted out through the wrapper and tracked by the wrapped-strong-beam
         # kernel (`_track_cuda_wrapped_strong_beam!`, src/track/strong_beam_track.jl),
-        # which this instance exercises in the line and alone (the per-kind arm
-        # below, tagged "(misaligned)"). The one-slice instance above, translated.
+        # which this instance exercises in the line (and alone: the misaligned
+        # strong-beam rows of the instance set, `_rounding_instances`). The
+        # one-slice instance above, translated.
         GaussianStrongBeamSpec{Float64}(;
             kbb=1.0e-8,
             klum=1.0,
@@ -2179,9 +2180,8 @@ function _cross_backend_composed_line(::Type{T}=Float64; table_turns::Integer=16
         # fixed stream id (realised on the host, identically for both backends,
         # from the seed in force, the id, the turn and the slot) beside a table of
         # `table_turns` entries (the task refuses a shorter window, by name: the
-        # line contracts run `turns` and the per-kind arm each instance's class
-        # turns, 3 for both cavities since plan step 6, so the table covers the
-        # larger, 16 at least), so a
+        # line contracts run `turns`, so the table covers it, 16 at least; the
+        # instance set's modulated cavities carry tables of their own), so a
         # stream rule and a table rule each ride both cavity kinds; mild
         # strengths, as for every element here. The wrap tripwire after the
         # coverage tripwire fails the run if a cavity kind compiles to no wrapper.
@@ -2494,7 +2494,7 @@ reference (unit U0's census, `U0/out/c3_fr_coeff.out`; after the fix,
 
 A parameterized type this does not widen stays narrow in the compiled
 reference and is red by name at the reference's leaf check (every float leaf
-a BigFloat; `validation/rounding_triage.jl`, `verify_reference!`). The build
+a BigFloat; `_verify_exact_reference`, src/contracts/rounding_reader.jl). The build
 runs, and the reference runs, inside `_with_exact_reference`, which sets the
 draw seam.
 """

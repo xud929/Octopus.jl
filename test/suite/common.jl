@@ -646,6 +646,32 @@ function rounding_suite_routes(::Type{T}) where {T}
     return nothing
 end
 
+# The instance set by label (`_rounding_instances(T; labels)`, for a caller that runs a few named rows: the triage's
+# quick mode, which built all 274 rows per precision for five): each named row exactly as the whole set builds it (its
+# label, turns, arms, runtime label, aperture and its compiled line by value, the printed `_line_key`, a type printing by
+# its name), in the set's order whatever the order named, the survival edge's bisection and case L among them; an
+# unknown label and a bare label refused by name. Red on dd5ae9f (no such keyword: a MethodError).
+function rounding_suite_labels(::Type{T}) where {T}
+    O = Octopus
+    picked = ["backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)", "added: case L, BBSCL ring at 32 cells (321 elements)",
+              "rf bare, zero voltage, thin", "drift-kick body at order 2, just beyond the survival threshold at 3 turns",
+              "class point: gaussian_strong_beam", "class point: drift"]
+    sub = Logging.with_logger(() -> O._rounding_instances(T; labels=picked), Logging.NullLogger())
+    whole = [r for r in rounding_suite_instances(T) if r.label in picked]
+    @test length(whole) == length(picked)
+    @test [r.label for r in sub] == [r.label for r in whole]
+    key(r) = sprint(show, O._line_key(Tuple(O._rounding_compiled_ops(r.element))); context=:limit => false)
+    for (a, b) in zip(sub, whole)
+        @testset let row = a.label, T = T
+            @test (a.turns, a.arms, a.runtime_label, a.aperture) == (b.turns, b.arms, b.runtime_label, b.aperture)
+            @test key(a) == key(b)
+        end
+    end
+    @test_throws "holds no row labelled \"no such row\"" O._rounding_instances(T; labels=["class point: drift", "no such row"])
+    @test_throws "not one label" O._rounding_instances(T; labels="class point: drift")
+    return nothing
+end
+
 # G (the rounding policy's generic rule) on a test's own CPU and CUDA runs of `line` (what a `TrackingTask` takes)
 # from `input` over `turns`, the global RNG at `rng` before each arm: `Octopus._rounding_g`, the element contract's
 # one implementation, envT measured on the same line, turns and RNG state from inputs moved one ulp, lazily

@@ -21,3 +21,7 @@ end
 @testset "Every Float32 instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
     rounding_suite_routes(Float32)
 end
+
+@testset "The Float32 instance set builds the rows a caller names alone, each as the whole set builds it, an unknown label refused by name (the rounding simplification batch, unit U1b)" begin
+    rounding_suite_labels(Float32)
+end

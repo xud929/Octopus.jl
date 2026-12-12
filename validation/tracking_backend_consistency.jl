@@ -404,10 +404,10 @@ for T in Octopus._CROSS_BACKEND_POINT_PRECISIONS
             end
             cpu_a = run_on(CPUThreadsBackend)
             cpu_b = run_on(CPUThreadsBackend)
-            cpu_cpu = Octopus._cross_backend_agreement(cpu_a, cpu_b)
+            cpu_pair = Octopus._cross_backend_agreement(cpu_a, cpu_b)  # not `cpu_cpu`: the global of the line arm
             for k in Octopus._COORDINATE_NAMES
-                getfield(cpu_cpu, k).bitwise || push!(violations,
-                    "$(label) [$(T)]: CPU/CPU $(k) not bitwise (max |a - b| = $(getfield(cpu_cpu, k).max_abs))")
+                getfield(cpu_pair, k).bitwise || push!(violations,
+                    "$(label) [$(T)]: CPU/CPU $(k) not bitwise (max |a - b| = $(getfield(cpu_pair, k).max_abs))")
             end
             if gpu_arm && _cuda_visible()
                 through_contract = !(element isa Octopus.AbstractTrackOp) && !(element isa ElementSpec{:phase_space_reset})

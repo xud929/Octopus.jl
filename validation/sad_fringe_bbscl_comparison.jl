@@ -28,7 +28,7 @@ Error metric
 Per arm and per coordinate, the largest |test - reference| over the rows of a
 (bend, amplitude class) group, in ulps of the coordinate's scale (the spacing
 `eps(scale)` at `scale = max |reference coordinate|` over the group, the
-cross-backend rounding classes' unit). Tolerances, each four times the
+rounding rule's unit, `_rounding_distance`). Tolerances, each four times the
 measurement of 2026-12-07 rounded up to a power of two:
 
 - the faces, Octopus against BBSCL's extracted lines: 4 ulps (measured 1.0);

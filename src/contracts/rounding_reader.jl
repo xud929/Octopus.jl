@@ -65,8 +65,9 @@ end
 
 Member `m` of an envelope (`_ROUNDING_MEMBERS` of them): each coordinate of each particle
 moved to its next or previous float in its own type, the sign drawn from a fixed seed per
-member. The triage's `perturbed` (validation/rounding_triage.jl), the one function every
-reader's envelopes use: envT tracks the members on the CPU in T, envX in 256 bits.
+member. The one function every envelope uses (the triage's `perturbed` until the rounding
+simplification batch moved it here; validation/rounding_triage.jl reads it): envT tracks the
+members on the CPU in T, envX in 256 bits.
 """
 function _rounding_member(rep, m::Integer)
     rng = Random.Xoshiro(0x0074726961676500 + UInt64(m))
@@ -229,14 +230,15 @@ end
 """
     _verify_exact_reference(big_el, base, turns, rebuild) -> Union{Nothing,String}
 
-The three checks that a 256-bit reference ran in 256 bits (the triage's `verify_reference!`,
-validation/rounding_triage.jl; the note's section 1, item 3), `nothing` when all pass, else
-the failures in words: every float leaf of the compiled line a BigFloat; a 2^-180 relative
-change of the inputs (16 particles) moving the output by less than 2^-100 relative (a
-narrowed data path moves it by 0 or by at least 2^-53); a 512-bit run (`rebuild()` called at
-512 bits, the reference rebuilt from the T instance) agreeing with the 256-bit one on 16
-particles to below 2^-100 of each coordinate's scale. Call inside `_with_exact_reference(T)`
-at 256 bits. A failure is red by name in every reader, never a skipped check.
+The three checks that a 256-bit reference ran in 256 bits (the triage's `verify_reference!`
+until the rounding simplification batch moved it here; the note's section 1, item 3),
+`nothing` when all pass, else the failures in words: every float leaf of the compiled line a
+BigFloat; a 2^-180 relative change of the inputs (16 particles) moving the output by less
+than 2^-100 relative (a narrowed data path moves it by 0 or by at least 2^-53); a 512-bit run
+(`rebuild()` called at 512 bits, the reference rebuilt from the T instance) agreeing with the
+256-bit one on 16 particles to below 2^-100 of each coordinate's scale. Call inside
+`_with_exact_reference(T)` at 256 bits. A failure is red by name in every reader, never a
+skipped check.
 """
 function _verify_exact_reference(big_el, base, turns::Integer, rebuild)
     cpu = _contract_policy(CPUThreadsBackend)
@@ -791,7 +793,7 @@ function _rounding_add!(out, label, el; arms::Symbol=:both, runtime_label=nothin
 end
 
 """
-    _rounding_instances(T) -> Vector{NamedTuple{(:label, :element, :turns, :arms, :runtime_label, :aperture)}}
+    _rounding_instances(T; labels=nothing) -> Vector{NamedTuple{(:label, :element, :turns, :arms, :runtime_label, :aperture)}}
 
 THE instance set the suite's rounding files judge (docs/design/rounding_simplification.md,
 section 2), in `T` (Float64 or Float32), and the backend-consistency script's CUDA arm
@@ -821,15 +823,27 @@ instance holds an aperture (its beam's losses are its own: exempt from the survi
 Every row is built in `T`: a spec through `_cross_backend_in_precision` (a line with its
 members), a runtime row from its spec in `T`, a turn table in `T`; the Float32 set is the
 Float64 set label for label.
+
+`labels`, a collection of labels, builds those rows alone, in the set's order, each exactly as
+the whole set builds it: a row not named is not compiled, its survival turns are not tracked,
+and the survival edge's bisection and case L's lines run only for a row that names them (a
+caller running a few rows, the triage's quick mode, skips the minutes of the whole set's
+build). A label the set does not hold is refused by name, as is one label given bare.
 """
-function _rounding_instances(::Type{T}) where {T<:Union{Float32,Float64}}
+function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,Float64}}
+    labels isa AbstractString && throw(ArgumentError("_rounding_instances: `labels` is a collection of labels, " *
+                                                     "not one label: write labels=[$(repr(labels))]"))
+    wanted = labels === nothing ? nothing : Set{String}(String(l) for l in labels)
+    keep(label) = wanted === nothing || label in wanted
     P(s) = _cross_backend_in_precision(s, T)
     out = NamedTuple{(:label, :element, :turns, :arms, :runtime_label, :aperture)}[]
     for k in sort!(collect(keys(ELEMENT_META_BY_KIND)))
-        _rounding_add!(out, "class point: $(k)", P(_rounding_owned(k, _example_measurement_point(k))))
+        label = "class point: $(k)"
+        keep(label) && _rounding_add!(out, label, P(_rounding_owned(k, _example_measurement_point(k))))
     end
     for k in sort!(collect(keys(_FROZEN_EXAMPLE_POINTS)))
-        _rounding_add!(out, "example: $(k)", P(_rounding_owned(k, ELEMENT_META_BY_KIND[k].example)))
+        label = "example: $(k)"
+        keep(label) && _rounding_add!(out, label, P(_rounding_owned(k, ELEMENT_META_BY_KIND[k].example)))
     end
     # A value at an edge as T holds it: the largest T at or below it (in Float64 the value itself), so a Float32 row
     # rounded above the value does not leave the range it stands for.
@@ -990,8 +1004,9 @@ function _rounding_instances(::Type{T}) where {T<:Union{Float32,Float64}}
         # the dipole alone at order 2 turns |h| hstep / 2 per body step: at nst 3, angle = 6 turn
         ("drift-kick pure dipole at order 2 beyond the 0.05 rad per body step edge",
          SBendSpec(L=1.0, angle=0.05 * (1 + 1.0e-5) * 6, nst=3, bend_model=:drift_kick)),
+        # (a function: the bisection runs only where the row is built)
         ("drift-kick body at order 2, just beyond the survival threshold at 3 turns",
-         SBendSpec(L=1.0, angle=0.3, k1=survival_edge_k1(), nst=4, bend_model=:drift_kick)),
+         () -> SBendSpec(L=1.0, angle=0.3, k1=survival_edge_k1(), nst=4, bend_model=:drift_kick)),
         ("solenoid kn", SolenoidSpec(L=0.8, ks=0.3, kn=(0.0, 0.2), nst=2)),
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
         ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(3.14))),
@@ -1137,10 +1152,12 @@ function _rounding_instances(::Type{T}) where {T<:Union{Float32,Float64}}
         ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
     ]
     for r in rows
-        el = r[2] isa ElementSpec ? P(r[2]) : r[2] isa Tuple ? map(P, r[2]) : r[2]
+        keep(r[1]) || continue
+        spec = r[2] isa Function ? r[2]() : r[2]
+        el = spec isa ElementSpec ? P(spec) : spec isa Tuple ? map(P, spec) : spec
         _rounding_add!(out, r[1], el; runtime_label=el isa AbstractTrackOp ? r[1] : nothing, stated=length(r) >= 3 ? r[3] : 3)
     end
-    A(label, spec) = _rounding_add!(out, "added: " * label, P(spec))
+    A(label, spec) = keep("added: " * label) ? _rounding_add!(out, "added: " * label, P(spec)) : out
     # the strong long magnets (the note's section 6.2; at 2 passes, the owner's answer 5)
     h = 0.2 / 2.5
     A("strong long magnet dk o4 L2.5 k1 2.5 nst8", MultipoleSpec(L=2.5, h=h, kn=(h, 2.5), nst=8, integrator_order=4))
@@ -1187,9 +1204,10 @@ function _rounding_instances(::Type{T}) where {T<:Union{Float32,Float64}}
         A("sextupole x_offset $(dx) (the R1-8 sextupole)", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=dx))
         A("octupole x and y offsets $(dx) (the R1-8 octupole)", OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=dx, y_offset=dx))
     end
-    _rounding_add!(out, "added: case L, BBSCL ring at 32 cells (321 elements)", _rounding_case_l(T, 32); arms=:cpu)
+    keep("added: case L, BBSCL ring at 32 cells (321 elements)") &&
+        _rounding_add!(out, "added: case L, BBSCL ring at 32 cells (321 elements)", _rounding_case_l(T, 32); arms=:cpu)
     # the rounding triage's backlog
-    B(label, spec) = _rounding_add!(out, "backlog: " * label, spec isa Tuple ? map(P, spec) : P(spec))
+    B(label, spec) = keep("backlog: " * label) ? _rounding_add!(out, "backlog: " * label, spec isa Tuple ? map(P, spec) : P(spec)) : out
     for a in (1.0e-5, 1.0e-7, 1.0e-9)
         B("sbend angle $(a), L 0.5 (z through dphi / b0)", SBendSpec(L=0.5, angle=a))
     end
@@ -1213,7 +1231,13 @@ function _rounding_instances(::Type{T}) where {T<:Union{Float32,Float64}}
       (QuadrupoleSpec(L=0.3, k1=1.6, nst=2, x_offset=1.0e-4, y_offset=-5.0e-5),
        SBendSpec(L=0.3, angle=0.01, k1=0.05, e1=0.004, e2=0.003, fringe=:all, nst=2, ref_tilt=0.05),
        PatchSpec(dx=1.0e-6, dz=2.0e-6, angle_x=1.0e-5, angle_s=0.01)))
-    _rounding_add!(out, "backlog: case L, BBSCL ring at 8 cells (81 elements)", _rounding_case_l(T, 8); arms=:cpu)
+    keep("backlog: case L, BBSCL ring at 8 cells (81 elements)") &&
+        _rounding_add!(out, "backlog: case L, BBSCL ring at 8 cells (81 elements)", _rounding_case_l(T, 8); arms=:cpu)
     allunique(r.label for r in out) || throw(ArgumentError("_rounding_instances: a label appears twice"))
+    if wanted !== nothing
+        unknown = sort!(collect(setdiff(wanted, (r.label for r in out))))
+        isempty(unknown) || throw(ArgumentError("_rounding_instances: the set in $(T) holds no row labelled " *
+                                                join(repr.(unknown), ", ")))
+    end
     return out
 end
