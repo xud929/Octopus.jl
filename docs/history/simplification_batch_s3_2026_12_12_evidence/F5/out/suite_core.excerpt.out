@@ -1,0 +1,18 @@
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-F5 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=core"], julia_args=["--threads=4"])'  (tree df4f7f0 + F5's working changes, uncommitted)
+# EXCERPT (the full log in result/simplification_batch_s3_2026_12_12/F5/): the driver lines and the accounting
+Sat Dec 12 11:54:40 AM EST 2026
+     Testing Octopus
+=== PARALLEL GATE: 1 suite files, at most 8 workers at a time, lane=full ===
+  order (slowest first, measured cpu minutes): core.jl 4.3
+PARALLEL GATE [0.0 min]: started core.jl (pid 2875289)
+PARALLEL GATE [5.1 min]: core.jl ended: ok (exit 0) after 5.1 min
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  25.9s
+=== PARALLEL GATE SUMMARY: 1 workers, at most 8 at a time, wall 5.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.1 min    26     0     0      405       0        0       1
+  testset units expected: 26; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |    7      7  0.5s
+An only= run is a development checkpoint, not a finish line: the full-suite
+     Testing Octopus tests passed
+# exit 0 after 5 min
+Sat Dec 12 12:00:29 PM EST 2026

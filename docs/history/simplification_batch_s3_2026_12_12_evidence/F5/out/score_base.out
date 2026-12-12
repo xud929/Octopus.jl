@@ -1,0 +1,373 @@
+# python3 -I probes/score5.py <bulk>/grids_base/grids_*.tsv  (grids5.jl in 24 shards by run_grids5.sh on tree df4f7f0, the base: the implementation's verdict at 1 m; NUMA node 1, one thread per shard, about 3.2 min; bulk result/simplification_batch_s3_2026_12_12/F5/grids_base/)
+rows read: 27548 ; not measured: {}
+instances per grid: {'G1/o4': 280, 'G2/o4': 216, 'G3/o4': 12, 'FX1a/o4': 4158, 'FX1b/o4': 3564, 'FX1a/o2': 4158, 'FX1b/o2': 3564, 'G1o2/o2': 280, 'G2o2/o2': 216, 'G3o2/o2': 12, 'IG2a/o2': 8064, 'IG2b/o2': 3024}
+
+==== (1) reproduction: C3o n=30 m=2 a=1e-4, criterion and truth P at the same rule (U6's score.out, U7's score2.out) ====
+  -- loss rule: R1's 1 m
+  G1/o4       280  warned   41 | SW    9 silent   0 | MNW   65 warned   0 | ACC   32 warned   32 | IND  174 warned    0
+  G2/o4       216  warned   46 | SW   17 silent   0 | MNW   88 warned   0 | ACC   26 warned   26 | IND   85 warned    3
+  G3/o4        12  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+  FX1a/o4    4158  warned  447 | SW   96 silent   0 | MNW  357 warned   0 | ACC  266 warned  266 | IND 3439 warned   85
+  FX1b/o4    3564  warned  443 | SW   93 silent   2 | MNW  647 warned   0 | ACC  326 warned  326 | IND 2498 warned   26
+  FX1a/o2    4158  warned  180 | SW   49 silent   1 | MNW  402 warned   0 | ACC   99 warned   99 | IND 3608 warned   33
+  FX1b/o2    3564  warned  220 | SW   54 silent   4 | MNW  680 warned   0 | ACC  112 warned  112 | IND 2718 warned   58
+  G1o2/o2     280  warned   34 | SW    0 silent   0 | MNW   70 warned   0 | ACC   25 warned   25 | IND  185 warned    9
+  G2o2/o2     216  warned   16 | SW    0 silent   0 | MNW   98 warned   0 | ACC   15 warned   15 | IND  103 warned    1
+  G3o2/o2      12  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+  IG2a/o2    8064  warned  543 | SW   95 silent   1 | MNW 2114 warned   0 | ACC  304 warned  304 | IND 5551 warned  145
+  IG2b/o2    3024  warned  466 | SW   60 silent  22 | MNW  637 warned   0 | ACC  266 warned  266 | IND 2061 warned  162
+  -- loss rule: the kernel's (non-finite)
+  G1/o4       280  warned   41 | SW    9 silent   0 | MNW   66 warned   0 | ACC   32 warned   32 | IND  173 warned    0
+  G2/o4       216  warned   59 | SW   29 silent   0 | MNW   92 warned   0 | ACC   27 warned   27 | IND   68 warned    3
+  G3/o4        12  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+  FX1a/o4    4158  warned  466 | SW  118 silent   0 | MNW  647 warned   0 | ACC  266 warned  266 | IND 3127 warned   82
+  FX1b/o4    3564  warned  445 | SW   95 silent   3 | MNW  707 warned   0 | ACC  326 warned  326 | IND 2436 warned   27
+  FX1a/o2    4158  warned  173 | SW   48 silent   1 | MNW  709 warned   0 | ACC   98 warned   98 | IND 3303 warned   28
+  FX1b/o2    3564  warned  219 | SW   62 silent   5 | MNW  734 warned   0 | ACC  109 warned  109 | IND 2659 warned   53
+  G1o2/o2     280  warned   32 | SW    0 silent   0 | MNW   70 warned   0 | ACC   25 warned   25 | IND  185 warned    7
+  G2o2/o2     216  warned   16 | SW    1 silent   0 | MNW  113 warned   0 | ACC   10 warned   10 | IND   92 warned    5
+  G3o2/o2      12  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+  IG2a/o2    8064  warned  528 | SW  124 silent   6 | MNW 2288 warned   0 | ACC  265 warned  265 | IND 5387 warned  145
+  IG2b/o2    3024  warned  450 | SW   75 silent  30 | MNW  676 warned   0 | ACC  248 warned  248 | IND 2025 warned  157
+
+  the implementation's own verdict (impl column) against the harness's C3o at 1.0 m:
+  G1/o4     verdict agrees   280 of   280, scope   280, lost pass   280, twin pass   280
+  G2/o4     verdict agrees   216 of   216, scope   216, lost pass   216, twin pass   216
+  G3/o4     verdict agrees    12 of    12, scope    12, lost pass    12, twin pass    12
+  FX1a/o4   verdict agrees  4158 of  4158, scope  4158, lost pass  4158, twin pass  4158
+  FX1b/o4   verdict agrees  3564 of  3564, scope  3564, lost pass  3564, twin pass  3564
+  FX1a/o2   verdict agrees  4158 of  4158, scope  4158, lost pass  4158, twin pass  4158
+  FX1b/o2   verdict agrees  3564 of  3564, scope  3564, lost pass  3564, twin pass  3564
+  G1o2/o2   verdict agrees   280 of   280, scope   280, lost pass   280, twin pass   280
+  G2o2/o2   verdict agrees   216 of   216, scope   216, lost pass   216, twin pass   216
+  G3o2/o2   verdict agrees    12 of    12, scope    12, lost pass    12, twin pass    12
+  IG2a/o2   verdict agrees  8064 of  8064, scope  8064, lost pass  8064, twin pass  8064
+  IG2b/o2   verdict agrees  3024 of  3024, scope  3024, lost pass  3024, twin pass  3024
+
+==== (2) U7's twin off-axis count: of the instances C3o at 1 m warns that truth P at 1 m calls SW, the twin's max |x|,|y| (twinamp.out) ====
+  G1/o4     warned SW   9, the twin's max <1 mm 9, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0
+  G2/o4     warned SW  17, the twin's max <1 mm 17, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0
+  FX1a/o4   warned SW  96, the twin's max <1 mm 15, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 81
+  FX1b/o4   warned SW  91, the twin's max <1 mm 0, 1 mm-1 cm 26, 1-10 cm 44, 10 cm-1 m 21
+  FX1a/o2   warned SW  48, the twin's max <1 mm 3, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 45
+  FX1b/o2   warned SW  50, the twin's max <1 mm 0, 1 mm-1 cm 4, 1-10 cm 12, 10 cm-1 m 34
+  IG2a/o2   warned SW  94, the twin's max <1 mm 12, 1 mm-1 cm 18, 1-10 cm 36, 10 cm-1 m 28
+  IG2b/o2   warned SW  38, the twin's max <1 mm 38, 1 mm-1 cm 0, 1-10 cm 0, 10 cm-1 m 0
+
+==== (3) per grid, C3o at each loss amplitude A (both models), against truth P at A and at 1 m ====
+  off-axis survivals: warned instances whose verdict rests on the twin keeping the probe (twin never lost at A)
+  while it carries it beyond 0.1 m (and within 1 m)
+  -- G1/o4, 280 instances
+    C3o@1.0  truth@1.0  warned   41 | SW    9 silent   0 | MNW   65 warned   0 | ACC   32 warned   32 | IND  174 warned    0 | off-axis   0
+    C3o@0.2  truth@0.2  warned   51 | SW   10 silent   0 | MNW   58 warned   0 | ACC   35 warned   35 | IND  177 warned    6 | off-axis   0
+    C3o@0.2  truth@1.0  warned   51 | SW    9 silent   0 | MNW   65 warned   4 | ACC   32 warned   32 | IND  174 warned    6
+    C3o@0.1  truth@0.1  warned   52 | SW   12 silent   1 | MNW   55 warned   0 | ACC   39 warned   39 | IND  174 warned    2 | off-axis   0
+    C3o@0.1  truth@1.0  warned   52 | SW    9 silent   0 | MNW   65 warned   6 | ACC   32 warned   32 | IND  174 warned    5
+    C3o@0.05 truth@0.05 warned   64 | SW   14 silent   0 | MNW   52 warned   0 | ACC   47 warned   47 | IND  167 warned    3 | off-axis   0
+    C3o@0.05 truth@1.0  warned   64 | SW    9 silent   0 | MNW   65 warned  10 | ACC   32 warned   32 | IND  174 warned   13
+  -- G2/o4, 216 instances
+    C3o@1.0  truth@1.0  warned   46 | SW   17 silent   0 | MNW   88 warned   0 | ACC   26 warned   26 | IND   85 warned    3 | off-axis   0
+    C3o@0.2  truth@0.2  warned   45 | SW   17 silent   0 | MNW   81 warned   0 | ACC   28 warned   28 | IND   90 warned    0 | off-axis   0
+    C3o@0.2  truth@1.0  warned   45 | SW   17 silent   0 | MNW   88 warned   4 | ACC   26 warned   23 | IND   85 warned    1
+    C3o@0.1  truth@0.1  warned   55 | SW   22 silent   0 | MNW   76 warned   0 | ACC   33 warned   33 | IND   85 warned    0 | off-axis   0
+    C3o@0.1  truth@1.0  warned   55 | SW   17 silent   0 | MNW   88 warned  10 | ACC   26 warned   23 | IND   85 warned    5
+    C3o@0.05 truth@0.05 warned   69 | SW   32 silent   0 | MNW   66 warned   0 | ACC   37 warned   37 | IND   81 warned    0 | off-axis   0
+    C3o@0.05 truth@1.0  warned   69 | SW   17 silent   0 | MNW   88 warned  21 | ACC   26 warned   23 | IND   85 warned    8
+  -- G3/o4, 12 instances
+    C3o@1.0  truth@1.0  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0 | off-axis   0
+    C3o@0.2  truth@0.2  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0 | off-axis   0
+    C3o@0.2  truth@1.0  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+    C3o@0.1  truth@0.1  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0 | off-axis   0
+    C3o@0.1  truth@1.0  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+    C3o@0.05 truth@0.05 warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0 | off-axis   0
+    C3o@0.05 truth@1.0  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+  -- FX1a/o4, 4158 instances
+    C3o@1.0  truth@1.0  warned  447 | SW   96 silent   0 | MNW  357 warned   0 | ACC  266 warned  266 | IND 3439 warned   85 | off-axis  81
+    C3o@0.2  truth@0.2  warned  326 | SW   16 silent   0 | MNW  101 warned   0 | ACC  143 warned  143 | IND 3898 warned  167 | off-axis   0
+    C3o@0.2  truth@1.0  warned  326 | SW   96 silent  49 | MNW  357 warned   8 | ACC  266 warned  195 | IND 3439 warned   76
+    C3o@0.1  truth@0.1  warned  219 | SW   18 silent   1 | MNW   95 warned   0 | ACC   98 warned   98 | IND 3947 warned  104 | off-axis   0
+    C3o@0.1  truth@1.0  warned  219 | SW   96 silent  72 | MNW  357 warned  13 | ACC  266 warned  126 | IND 3439 warned   56
+    C3o@0.05 truth@0.05 warned  172 | SW   21 silent   0 | MNW   89 warned   0 | ACC   96 warned   96 | IND 3952 warned   55 | off-axis   0
+    C3o@0.05 truth@1.0  warned  172 | SW   96 silent  81 | MNW  357 warned  18 | ACC  266 warned   76 | IND 3439 warned   63
+  -- FX1b/o4, 3564 instances
+    C3o@1.0  truth@1.0  warned  443 | SW   93 silent   2 | MNW  647 warned   0 | ACC  326 warned  326 | IND 2498 warned   26 | off-axis  21
+    C3o@0.2  truth@0.2  warned  457 | SW   88 silent   0 | MNW  448 warned   0 | ACC  326 warned  326 | IND 2702 warned   43 | off-axis  14
+    C3o@0.2  truth@1.0  warned  457 | SW   93 silent   5 | MNW  647 warned  13 | ACC  326 warned  322 | IND 2498 warned   34
+    C3o@0.1  truth@0.1  warned  484 | SW   84 silent   0 | MNW  355 warned   0 | ACC  375 warned  375 | IND 2750 warned   25 | off-axis   0
+    C3o@0.1  truth@1.0  warned  484 | SW   93 silent   8 | MNW  647 warned  27 | ACC  326 warned  321 | IND 2498 warned   51
+    C3o@0.05 truth@0.05 warned  562 | SW   76 silent   1 | MNW  256 warned   0 | ACC  387 warned  387 | IND 2845 warned  100 | off-axis   0
+    C3o@0.05 truth@1.0  warned  562 | SW   93 silent   7 | MNW  647 warned  42 | ACC  326 warned  320 | IND 2498 warned  114
+  -- FX1a/o2, 4158 instances
+    C3o@1.0  truth@1.0  warned  180 | SW   49 silent   1 | MNW  402 warned   0 | ACC   99 warned   99 | IND 3608 warned   33 | off-axis  46
+    C3o@0.2  truth@0.2  warned  281 | SW   13 silent   0 | MNW  109 warned   0 | ACC  130 warned  130 | IND 3906 warned  138 | off-axis   0
+    C3o@0.2  truth@1.0  warned  281 | SW   49 silent  31 | MNW  402 warned  29 | ACC   99 warned   87 | IND 3608 warned  147
+    C3o@0.1  truth@0.1  warned  256 | SW   22 silent   1 | MNW   94 warned   0 | ACC  135 warned  135 | IND 3907 warned  100 | off-axis   0
+    C3o@0.1  truth@1.0  warned  256 | SW   49 silent  46 | MNW  402 warned  34 | ACC   99 warned   60 | IND 3608 warned  159
+    C3o@0.05 truth@0.05 warned  238 | SW   34 silent   2 | MNW   77 warned   0 | ACC  137 warned  137 | IND 3910 warned   69 | off-axis   0
+    C3o@0.05 truth@1.0  warned  238 | SW   49 silent  46 | MNW  402 warned  39 | ACC   99 warned   43 | IND 3608 warned  153
+  -- FX1b/o2, 3564 instances
+    C3o@1.0  truth@1.0  warned  220 | SW   54 silent   4 | MNW  680 warned   0 | ACC  112 warned  112 | IND 2718 warned   58 | off-axis  36
+    C3o@0.2  truth@0.2  warned  334 | SW   87 silent   1 | MNW  459 warned   0 | ACC  169 warned  169 | IND 2849 warned   79 | off-axis  30
+    C3o@0.2  truth@1.0  warned  334 | SW   54 silent  28 | MNW  680 warned  75 | ACC  112 warned  111 | IND 2718 warned  122
+    C3o@0.1  truth@0.1  warned  452 | SW  117 silent   4 | MNW  336 warned   0 | ACC  262 warned  262 | IND 2849 warned   77 | off-axis   0
+    C3o@0.1  truth@1.0  warned  452 | SW   54 silent  27 | MNW  680 warned 112 | ACC  112 warned  110 | IND 2718 warned  203
+    C3o@0.05 truth@0.05 warned  651 | SW  127 silent   2 | MNW  219 warned   0 | ACC  389 warned  389 | IND 2829 warned  137 | off-axis   0
+    C3o@0.05 truth@1.0  warned  651 | SW   54 silent  27 | MNW  680 warned 153 | ACC  112 warned  110 | IND 2718 warned  361
+  -- G1o2/o2, 280 instances
+    C3o@1.0  truth@1.0  warned   34 | SW    0 silent   0 | MNW   70 warned   0 | ACC   25 warned   25 | IND  185 warned    9 | off-axis   0
+    C3o@0.2  truth@0.2  warned   57 | SW    9 silent   0 | MNW   60 warned   0 | ACC   37 warned   37 | IND  174 warned   11 | off-axis   0
+    C3o@0.2  truth@1.0  warned   57 | SW    0 silent   0 | MNW   70 warned  10 | ACC   25 warned   25 | IND  185 warned   22
+    C3o@0.1  truth@0.1  warned   73 | SW   15 silent   1 | MNW   52 warned   0 | ACC   52 warned   52 | IND  161 warned    7 | off-axis   0
+    C3o@0.1  truth@1.0  warned   73 | SW    0 silent   0 | MNW   70 warned  16 | ACC   25 warned   25 | IND  185 warned   32
+    C3o@0.05 truth@0.05 warned  108 | SW   24 silent   2 | MNW   42 warned   0 | ACC   71 warned   71 | IND  143 warned   15 | off-axis   0
+    C3o@0.05 truth@1.0  warned  108 | SW    0 silent   0 | MNW   70 warned  26 | ACC   25 warned   25 | IND  185 warned   57
+  -- G2o2/o2, 216 instances
+    C3o@1.0  truth@1.0  warned   16 | SW    0 silent   0 | MNW   98 warned   0 | ACC   15 warned   15 | IND  103 warned    1 | off-axis   0
+    C3o@0.2  truth@0.2  warned   28 | SW   10 silent   0 | MNW   88 warned   0 | ACC   18 warned   18 | IND  100 warned    0 | off-axis   0
+    C3o@0.2  truth@1.0  warned   28 | SW    0 silent   0 | MNW   98 warned  10 | ACC   15 warned   13 | IND  103 warned    5
+    C3o@0.1  truth@0.1  warned   53 | SW   26 silent   1 | MNW   72 warned   0 | ACC   28 warned   28 | IND   90 warned    0 | off-axis   0
+    C3o@0.1  truth@1.0  warned   53 | SW    0 silent   0 | MNW   98 warned  25 | ACC   15 warned   13 | IND  103 warned   15
+    C3o@0.05 truth@0.05 warned   92 | SW   51 silent   2 | MNW   47 warned   0 | ACC   43 warned   43 | IND   75 warned    0 | off-axis   0
+    C3o@0.05 truth@1.0  warned   92 | SW    0 silent   0 | MNW   98 warned  49 | ACC   15 warned   13 | IND  103 warned   30
+  -- G3o2/o2, 12 instances
+    C3o@1.0  truth@1.0  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0 | off-axis   0
+    C3o@0.2  truth@0.2  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0 | off-axis   0
+    C3o@0.2  truth@1.0  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+    C3o@0.1  truth@0.1  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0 | off-axis   0
+    C3o@0.1  truth@1.0  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+    C3o@0.05 truth@0.05 warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0 | off-axis   0
+    C3o@0.05 truth@1.0  warned    0 | SW    0 silent   0 | MNW    3 warned   0 | ACC    0 warned    0 | IND    9 warned    0
+  -- IG2a/o2, 8064 instances
+    C3o@1.0  truth@1.0  warned  543 | SW   95 silent   1 | MNW 2114 warned   0 | ACC  304 warned  304 | IND 5551 warned  145 | off-axis  28
+    C3o@0.2  truth@0.2  warned  796 | SW  149 silent   4 | MNW 1634 warned   0 | ACC  386 warned  386 | IND 5895 warned  265 | off-axis  28
+    C3o@0.2  truth@1.0  warned  796 | SW   95 silent  16 | MNW 2114 warned  78 | ACC  304 warned  304 | IND 5551 warned  335
+    C3o@0.1  truth@0.1  warned 1106 | SW  228 silent   2 | MNW 1289 warned   0 | ACC  554 warned  554 | IND 5993 warned  326 | off-axis   0
+    C3o@0.1  truth@1.0  warned 1106 | SW   95 silent  22 | MNW 2114 warned 190 | ACC  304 warned  303 | IND 5551 warned  540
+    C3o@0.05 truth@0.05 warned 1381 | SW  259 silent   5 | MNW  946 warned   0 | ACC  709 warned  709 | IND 6150 warned  418 | off-axis   0
+    C3o@0.05 truth@1.0  warned 1381 | SW   95 silent  20 | MNW 2114 warned 255 | ACC  304 warned  284 | IND 5551 warned  767
+  -- IG2b/o2, 3024 instances
+    C3o@1.0  truth@1.0  warned  466 | SW   60 silent  22 | MNW  637 warned   0 | ACC  266 warned  266 | IND 2061 warned  162 | off-axis   0
+    C3o@0.2  truth@0.2  warned  630 | SW   72 silent   4 | MNW  556 warned   0 | ACC  320 warned  320 | IND 2076 warned  242 | off-axis   0
+    C3o@0.2  truth@1.0  warned  630 | SW   60 silent   9 | MNW  637 warned  36 | ACC  266 warned  264 | IND 2061 warned  279
+    C3o@0.1  truth@0.1  warned  801 | SW  118 silent   3 | MNW  500 warned   0 | ACC  434 warned  434 | IND 1972 warned  252 | off-axis   0
+    C3o@0.1  truth@1.0  warned  801 | SW   60 silent   5 | MNW  637 warned  87 | ACC  266 warned  261 | IND 2061 warned  398
+    C3o@0.05 truth@0.05 warned  979 | SW  174 silent   4 | MNW  444 warned   0 | ACC  561 warned  561 | IND 1845 warned  248 | off-axis   0
+    C3o@0.05 truth@1.0  warned  979 | SW   60 silent   2 | MNW  637 warned 147 | ACC  266 warned  265 | IND 2061 warned  509
+
+==== (4) the verdict changes, C3o@1.0 -> C3o@0.1 (counts; every instance listed with --list) ====
+  per change: truth at 1 m -> truth at 0.1 m; 'tw>0.1' = the twin carries the probe beyond 0.1 m within the 100 passes
+  G1/o4     warning removed    0 {}
+  G1/o4     warning added     11 {('MNW', 'IND'): 1, ('IND', 'ACC'): 4, ('MNW', 'ACC'): 3, ('MNW', 'SW'): 2, ('IND', 'IND'): 1}
+  G2/o4     warning removed    6 {('ACC', 'IND', True): 3, ('IND', 'IND', True): 3}
+  G2/o4     warning added     15 {('MNW', 'SW'): 5, ('MNW', 'ACC'): 5, ('IND', 'ACC'): 5}
+  G3/o4     warning removed    0 {}
+  G3/o4     warning added      0 {}
+  FX1a/o4   warning removed  285 {('ACC', 'IND', True): 140, ('SW', 'IND', True): 72, ('IND', 'IND', True): 73}
+  FX1a/o4   warning added     57 {('IND', 'IND'): 31, ('MNW', 'SW'): 2, ('MNW', 'ACC'): 8, ('IND', 'ACC'): 13, ('MNW', 'IND'): 3}
+  FX1b/o4   warning removed   17 {('IND', 'IND', True): 5, ('ACC', 'IND', True): 5, ('SW', 'IND', True): 7}
+  FX1b/o4   warning added     58 {('MNW', 'SW'): 15, ('MNW', 'ACC'): 8, ('IND', 'ACC'): 22, ('IND', 'IND'): 8, ('MNW', 'IND'): 4, ('SW', 'ACC'): 1}
+  FX1a/o2   warning removed   95 {('ACC', 'IND', True): 39, ('SW', 'IND', True): 45, ('IND', 'IND', True): 11}
+  FX1a/o2   warning added    171 {('IND', 'IND'): 70, ('IND', 'ACC'): 67, ('MNW', 'IND'): 14, ('MNW', 'SW'): 18, ('MNW', 'ACC'): 2}
+  FX1b/o2   warning removed   29 {('IND', 'IND', True): 4, ('SW', 'IND', True): 23, ('ACC', 'IND', True): 2}
+  FX1b/o2   warning added    261 {('IND', 'IND'): 42, ('IND', 'ACC'): 107, ('MNW', 'SW'): 97, ('MNW', 'ACC'): 5, ('MNW', 'IND'): 10}
+  G1o2/o2   warning removed    1 {('IND', 'IND', True): 1}
+  G1o2/o2   warning added     40 {('IND', 'ACC'): 19, ('MNW', 'SW'): 14, ('IND', 'IND'): 5, ('MNW', 'IND'): 2}
+  G2o2/o2   warning removed    2 {('ACC', 'IND', True): 2}
+  G2o2/o2   warning added     39 {('IND', 'ACC'): 14, ('MNW', 'SW'): 25}
+  G3o2/o2   warning removed    0 {}
+  G3o2/o2   warning added      0 {}
+  IG2a/o2   warning removed   70 {('SW', 'IND', True): 21, ('IND', 'IND', True): 48, ('ACC', 'IND', True): 1}
+  IG2a/o2   warning added    633 {('IND', 'ACC'): 235, ('IND', 'IND'): 208, ('MNW', 'SW'): 160, ('MNW', 'ACC'): 5, ('MNW', 'IND'): 25}
+  IG2b/o2   warning removed   13 {('IND', 'IND', True): 8, ('ACC', 'IND', True): 5}
+  IG2b/o2   warning added    348 {('IND', 'ACC'): 102, ('MNW', 'SW'): 77, ('IND', 'IND'): 142, ('MNW', 'IND'): 3, ('MNW', 'ACC'): 7, ('SW', 'IND'): 15, ('SW', 'SW'): 2}
+
+==== (4b) silent losses: SW not warned, by (criterion, truth); new ones against the base (C3o@1, truth@1) ====
+  -- C3o@0.2
+  G1/o4     base silent   0 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G2/o4     base silent   0 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G3/o4     base silent   0 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  FX1a/o4   base silent   0 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent  49 (new  49, of which the twin within 0.1 m 0)
+  FX1b/o4   base silent   2 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent   5 (new   4, of which the twin within 0.1 m 0)
+  FX1a/o2   base silent   1 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent  31 (new  30, of which the twin within 0.1 m 0)
+  FX1b/o2   base silent   4 | truth@0.2  silent   1 (not silent on the base   1) | truth@1 silent  28 (new  24, of which the twin within 0.1 m 0)
+  G1o2/o2   base silent   0 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G2o2/o2   base silent   0 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G3o2/o2   base silent   0 | truth@0.2  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  IG2a/o2   base silent   1 | truth@0.2  silent   4 (not silent on the base   4) | truth@1 silent  16 (new  15, of which the twin within 0.1 m 0)
+  IG2b/o2   base silent  22 | truth@0.2  silent   4 (not silent on the base   3) | truth@1 silent   9 (new   0, of which the twin within 0.1 m 0)
+  -- C3o@0.1
+  G1/o4     base silent   0 | truth@0.1  silent   1 (not silent on the base   1) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+      NEW SILENT G1/o4 angle=0.6 k1=-0.3 nst=1                                kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0952 tw_max 0.0001 beam dk [352, 400, 400] tw [400, 400, 400]
+  G2/o4     base silent   0 | truth@0.1  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G3/o4     base silent   0 | truth@0.1  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  FX1a/o4   base silent   0 | truth@0.1  silent   1 (not silent on the base   1) | truth@1 silent  72 (new  72, of which the twin within 0.1 m 0)
+      NEW SILENT FX1a/o4 angle=0.6 nst=1 k1=-0.3 kfac=1.0                     kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0952 tw_max 0.0001 beam dk [352, 400, 400] tw [400, 400, 400]
+  FX1b/o4   base silent   2 | truth@0.1  silent   0 (not silent on the base   0) | truth@1 silent   8 (new   7, of which the twin within 0.1 m 0)
+  FX1a/o2   base silent   1 | truth@0.1  silent   1 (not silent on the base   1) | truth@1 silent  46 (new  45, of which the twin within 0.1 m 0)
+      NEW SILENT FX1a/o2 angle=0.3 nst=1 k1=0.0 kfac=1.0                      kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0997 tw_max 0.0001 beam dk [179, 400, 400] tw [400, 400, 400]
+  FX1b/o2   base silent   4 | truth@0.1  silent   4 (not silent on the base   4) | truth@1 silent  27 (new  23, of which the twin within 0.1 m 0)
+      NEW SILENT FX1b/o2 angle=0.03 nst=4 k1=0.0 kfac=1.001                   kd [0, 0, 0] kt [0, 0, 0] dk_max 0.067 tw_max 0.0664 beam dk [389, 400, 400] tw [400, 400, 400]
+      NEW SILENT FX1b/o2 angle=0.03 nst=1 k1=0.0 kfac=1.001                   kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0763 tw_max 0.0664 beam dk [281, 400, 400] tw [400, 400, 400]
+      NEW SILENT FX1b/o2 angle=0.03 nst=2 k1=0.0 kfac=1.001                   kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0688 tw_max 0.0664 beam dk [347, 400, 400] tw [400, 400, 400]
+      NEW SILENT FX1b/o2 angle=0.03 nst=3 k1=0.0 kfac=1.001                   kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0675 tw_max 0.0664 beam dk [371, 400, 400] tw [400, 400, 400]
+  G1o2/o2   base silent   0 | truth@0.1  silent   1 (not silent on the base   1) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+      NEW SILENT G1o2/o2 angle=0.3 k1=0.0 nst=1                               kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0997 tw_max 0.0001 beam dk [179, 400, 400] tw [400, 400, 400]
+  G2o2/o2   base silent   0 | truth@0.1  silent   1 (not silent on the base   1) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+      NEW SILENT G2o2/o2 h=1.0 nst=2 k1=-0.5 f0                               kd [64, 0, 0] kt [0, 0, 0] dk_max 0.1 tw_max 0.0001 beam dk [162, 400, 400] tw [400, 400, 400]
+  G3o2/o2   base silent   0 | truth@0.1  silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  IG2a/o2   base silent   1 | truth@0.1  silent   2 (not silent on the base   2) | truth@1 silent  22 (new  21, of which the twin within 0.1 m 0)
+      NEW SILENT IG2a/o2 L=0.5 angle=0.4 nst=5 k1=-0.5 d=0.01                 kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0974 tw_max 0.0934 beam dk [270, 400, 400] tw [400, 400, 400]
+      NEW SILENT IG2a/o2 L=2.0 angle=0.55 nst=2 k1=0.0 d=0.001                kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0986 tw_max 0.00737 beam dk [225, 400, 400] tw [400, 400, 400]
+  IG2b/o2   base silent  22 | truth@0.1  silent   3 (not silent on the base   2) | truth@1 silent   5 (new   0, of which the twin within 0.1 m 0)
+      NEW SILENT IG2b/o2 L=1.0 angle=0.9 nst=2 k1=-0.5 face=0.0               kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0998 tw_max 0.0001 beam dk [176, 400, 400] tw [400, 400, 400]
+      NEW SILENT IG2b/o2 L=2.0 angle=1.5 nst=5 k1=-0.5 face=0.0               kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0962 tw_max 0.0001 beam dk [244, 400, 400] tw [400, 400, 400]
+  -- C3o@0.05
+  G1/o4     base silent   0 | truth@0.05 silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G2/o4     base silent   0 | truth@0.05 silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G3/o4     base silent   0 | truth@0.05 silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  FX1a/o4   base silent   0 | truth@0.05 silent   0 (not silent on the base   0) | truth@1 silent  81 (new  81, of which the twin within 0.1 m 0)
+  FX1b/o4   base silent   2 | truth@0.05 silent   1 (not silent on the base   1) | truth@1 silent   7 (new   6, of which the twin within 0.1 m 1)
+  FX1a/o2   base silent   1 | truth@0.05 silent   2 (not silent on the base   2) | truth@1 silent  46 (new  45, of which the twin within 0.1 m 0)
+  FX1b/o2   base silent   4 | truth@0.05 silent   2 (not silent on the base   2) | truth@1 silent  27 (new  23, of which the twin within 0.1 m 1)
+  G1o2/o2   base silent   0 | truth@0.05 silent   2 (not silent on the base   2) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G2o2/o2   base silent   0 | truth@0.05 silent   2 (not silent on the base   2) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  G3o2/o2   base silent   0 | truth@0.05 silent   0 (not silent on the base   0) | truth@1 silent   0 (new   0, of which the twin within 0.1 m 0)
+  IG2a/o2   base silent   1 | truth@0.05 silent   5 (not silent on the base   5) | truth@1 silent  20 (new  19, of which the twin within 0.1 m 0)
+  IG2b/o2   base silent  22 | truth@0.05 silent   4 (not silent on the base   4) | truth@1 silent   2 (new   0, of which the twin within 0.1 m 0)
+
+==== (4c) the truth held fixed: silent losses of C3o@1.0 against C3o@A on the same truth ====
+  'added' = silent under C3o@A and warned under C3o@1.0; 'twin>0.1' = of those, the twin carries the probe beyond 0.1 m
+  -- C3o@1.0 vs C3o@0.2, truth@0.2
+  G1/o4     SW   10 | silent C3o@1.0   1, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   1
+  G2/o4     SW   17 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  G3/o4     SW    0 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  FX1a/o4   SW   16 | silent C3o@1.0   1, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   1
+  FX1b/o4   SW   88 | silent C3o@1.0   6, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   6
+  FX1a/o2   SW   13 | silent C3o@1.0  10, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent  10
+  FX1b/o2   SW   87 | silent C3o@1.0  70, C3o@0.2    1 | added   0 (twin>0.1   0), no longer silent  69
+  G1o2/o2   SW    9 | silent C3o@1.0   9, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   9
+  G2o2/o2   SW   10 | silent C3o@1.0  10, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent  10
+  G3o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  IG2a/o2   SW  149 | silent C3o@1.0  78, C3o@0.2    4 | added   0 (twin>0.1   0), no longer silent  74
+  IG2b/o2   SW   72 | silent C3o@1.0  36, C3o@0.2    4 | added   0 (twin>0.1   0), no longer silent  32
+  all       SW  471 | silent C3o@1.0 221, C3o@0.2    9 | added   0 (twin>0.1   0), no longer silent 212
+  -- C3o@1.0 vs C3o@0.2, truth@1.0
+  G1/o4     SW    9 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  G2/o4     SW   17 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  G3/o4     SW    0 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  FX1a/o4   SW   96 | silent C3o@1.0   0, C3o@0.2   49 | added  49 (twin>0.1  49), no longer silent   0
+  FX1b/o4   SW   93 | silent C3o@1.0   2, C3o@0.2    5 | added   4 (twin>0.1   4), no longer silent   1
+  FX1a/o2   SW   49 | silent C3o@1.0   1, C3o@0.2   31 | added  30 (twin>0.1  30), no longer silent   0
+  FX1b/o2   SW   54 | silent C3o@1.0   4, C3o@0.2   28 | added  24 (twin>0.1  24), no longer silent   0
+  G1o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  G2o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  G3o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.2    0 | added   0 (twin>0.1   0), no longer silent   0
+  IG2a/o2   SW   95 | silent C3o@1.0   1, C3o@0.2   16 | added  15 (twin>0.1  15), no longer silent   0
+  IG2b/o2   SW   60 | silent C3o@1.0  22, C3o@0.2    9 | added   0 (twin>0.1   0), no longer silent  13
+  all       SW  473 | silent C3o@1.0  30, C3o@0.2  138 | added 122 (twin>0.1 122), no longer silent  14
+  -- C3o@1.0 vs C3o@0.1, truth@0.1
+  G1/o4     SW   12 | silent C3o@1.0   3, C3o@0.1    1 | added   0 (twin>0.1   0), no longer silent   2
+  G2/o4     SW   22 | silent C3o@1.0   5, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   5
+  G3/o4     SW    0 | silent C3o@1.0   0, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   0
+  FX1a/o4   SW   18 | silent C3o@1.0   3, C3o@0.1    1 | added   0 (twin>0.1   0), no longer silent   2
+  FX1b/o4   SW   84 | silent C3o@1.0  15, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent  15
+  FX1a/o2   SW   22 | silent C3o@1.0  19, C3o@0.1    1 | added   0 (twin>0.1   0), no longer silent  18
+  FX1b/o2   SW  117 | silent C3o@1.0 101, C3o@0.1    4 | added   0 (twin>0.1   0), no longer silent  97
+  G1o2/o2   SW   15 | silent C3o@1.0  15, C3o@0.1    1 | added   0 (twin>0.1   0), no longer silent  14
+  G2o2/o2   SW   26 | silent C3o@1.0  26, C3o@0.1    1 | added   0 (twin>0.1   0), no longer silent  25
+  G3o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   0
+  IG2a/o2   SW  228 | silent C3o@1.0 162, C3o@0.1    2 | added   0 (twin>0.1   0), no longer silent 160
+  IG2b/o2   SW  118 | silent C3o@1.0  82, C3o@0.1    3 | added   0 (twin>0.1   0), no longer silent  79
+  all       SW  662 | silent C3o@1.0 431, C3o@0.1   14 | added   0 (twin>0.1   0), no longer silent 417
+  -- C3o@1.0 vs C3o@0.1, truth@1.0
+  G1/o4     SW    9 | silent C3o@1.0   0, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   0
+  G2/o4     SW   17 | silent C3o@1.0   0, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   0
+  G3/o4     SW    0 | silent C3o@1.0   0, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   0
+  FX1a/o4   SW   96 | silent C3o@1.0   0, C3o@0.1   72 | added  72 (twin>0.1  72), no longer silent   0
+  FX1b/o4   SW   93 | silent C3o@1.0   2, C3o@0.1    8 | added   7 (twin>0.1   7), no longer silent   1
+  FX1a/o2   SW   49 | silent C3o@1.0   1, C3o@0.1   46 | added  45 (twin>0.1  45), no longer silent   0
+  FX1b/o2   SW   54 | silent C3o@1.0   4, C3o@0.1   27 | added  23 (twin>0.1  23), no longer silent   0
+  G1o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   0
+  G2o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   0
+  G3o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.1    0 | added   0 (twin>0.1   0), no longer silent   0
+  IG2a/o2   SW   95 | silent C3o@1.0   1, C3o@0.1   22 | added  21 (twin>0.1  21), no longer silent   0
+  IG2b/o2   SW   60 | silent C3o@1.0  22, C3o@0.1    5 | added   0 (twin>0.1   0), no longer silent  17
+  all       SW  473 | silent C3o@1.0  30, C3o@0.1  180 | added 168 (twin>0.1 168), no longer silent  18
+  -- C3o@1.0 vs C3o@0.05, truth@0.05
+  G1/o4     SW   14 | silent C3o@1.0   5, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   5
+  G2/o4     SW   32 | silent C3o@1.0  15, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent  15
+  G3/o4     SW    0 | silent C3o@1.0   0, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   0
+  FX1a/o4   SW   21 | silent C3o@1.0   6, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   6
+  FX1b/o4   SW   76 | silent C3o@1.0  22, C3o@0.05   1 | added   0 (twin>0.1   0), no longer silent  21
+  FX1a/o2   SW   34 | silent C3o@1.0  31, C3o@0.05   2 | added   0 (twin>0.1   0), no longer silent  29
+  FX1b/o2   SW  127 | silent C3o@1.0 117, C3o@0.05   2 | added   0 (twin>0.1   0), no longer silent 115
+  G1o2/o2   SW   24 | silent C3o@1.0  24, C3o@0.05   2 | added   0 (twin>0.1   0), no longer silent  22
+  G2o2/o2   SW   51 | silent C3o@1.0  51, C3o@0.05   2 | added   0 (twin>0.1   0), no longer silent  49
+  G3o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   0
+  IG2a/o2   SW  259 | silent C3o@1.0 208, C3o@0.05   5 | added   0 (twin>0.1   0), no longer silent 203
+  IG2b/o2   SW  174 | silent C3o@1.0 138, C3o@0.05   4 | added   0 (twin>0.1   0), no longer silent 134
+  all       SW  812 | silent C3o@1.0 617, C3o@0.05  18 | added   0 (twin>0.1   0), no longer silent 599
+  -- C3o@1.0 vs C3o@0.05, truth@1.0
+  G1/o4     SW    9 | silent C3o@1.0   0, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   0
+  G2/o4     SW   17 | silent C3o@1.0   0, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   0
+  G3/o4     SW    0 | silent C3o@1.0   0, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   0
+  FX1a/o4   SW   96 | silent C3o@1.0   0, C3o@0.05  81 | added  81 (twin>0.1  81), no longer silent   0
+  FX1b/o4   SW   93 | silent C3o@1.0   2, C3o@0.05   7 | added   6 (twin>0.1   5), no longer silent   1
+  FX1a/o2   SW   49 | silent C3o@1.0   1, C3o@0.05  46 | added  45 (twin>0.1  45), no longer silent   0
+  FX1b/o2   SW   54 | silent C3o@1.0   4, C3o@0.05  27 | added  23 (twin>0.1  22), no longer silent   0
+  G1o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   0
+  G2o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   0
+  G3o2/o2   SW    0 | silent C3o@1.0   0, C3o@0.05   0 | added   0 (twin>0.1   0), no longer silent   0
+  IG2a/o2   SW   95 | silent C3o@1.0   1, C3o@0.05  20 | added  19 (twin>0.1  19), no longer silent   0
+  IG2b/o2   SW   60 | silent C3o@1.0  22, C3o@0.05   2 | added   0 (twin>0.1   0), no longer silent  20
+  all       SW  473 | silent C3o@1.0  30, C3o@0.05 183 | added 174 (twin>0.1 172), no longer silent  21
+
+==== (4c') every silent loss of C3o@0.1 against the truth at 0.1 m ====
+  G1/o4 angle=0.6 k1=-0.3 nst=1                                silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0952 tw_max 0.0001 beam dk [352, 400, 400] tw [400, 400, 400]
+  FX1a/o4 angle=0.6 nst=1 k1=-0.3 kfac=1.0                     silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0952 tw_max 0.0001 beam dk [352, 400, 400] tw [400, 400, 400]
+  FX1a/o2 angle=0.3 nst=1 k1=0.0 kfac=1.0                      silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0997 tw_max 0.0001 beam dk [179, 400, 400] tw [400, 400, 400]
+  FX1b/o2 angle=0.03 nst=4 k1=0.0 kfac=1.001                   silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.067 tw_max 0.0664 beam dk [389, 400, 400] tw [400, 400, 400]
+  FX1b/o2 angle=0.03 nst=1 k1=0.0 kfac=1.001                   silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0763 tw_max 0.0664 beam dk [281, 400, 400] tw [400, 400, 400]
+  FX1b/o2 angle=0.03 nst=2 k1=0.0 kfac=1.001                   silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0688 tw_max 0.0664 beam dk [347, 400, 400] tw [400, 400, 400]
+  FX1b/o2 angle=0.03 nst=3 k1=0.0 kfac=1.001                   silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0675 tw_max 0.0664 beam dk [371, 400, 400] tw [400, 400, 400]
+  G1o2/o2 angle=0.3 k1=0.0 nst=1                               silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0997 tw_max 0.0001 beam dk [179, 400, 400] tw [400, 400, 400]
+  G2o2/o2 h=1.0 nst=2 k1=-0.5 f0                               silent under C3o@1.0 on this truth too: True | kd [64, 0, 0] kt [0, 0, 0] dk_max 0.1 tw_max 0.0001 beam dk [162, 400, 400] tw [400, 400, 400]
+  IG2a/o2 L=0.5 angle=0.4 nst=5 k1=-0.5 d=0.01                 silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0974 tw_max 0.0934 beam dk [270, 400, 400] tw [400, 400, 400]
+  IG2a/o2 L=2.0 angle=0.55 nst=2 k1=0.0 d=0.001                silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0986 tw_max 0.00737 beam dk [225, 400, 400] tw [400, 400, 400]
+  IG2b/o2 L=1.0 angle=1.1 nst=3 k1=1.5 face=0.5                silent under C3o@1.0 on this truth too: True | kd [43, 47, 50] kt [0, 0, 0] dk_max 0.385 tw_max 0.0001 beam dk [0, 0, 0] tw [400, 400, 400]
+  IG2b/o2 L=1.0 angle=0.9 nst=2 k1=-0.5 face=0.0               silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0998 tw_max 0.0001 beam dk [176, 400, 400] tw [400, 400, 400]
+  IG2b/o2 L=2.0 angle=1.5 nst=5 k1=-0.5 face=0.0               silent under C3o@1.0 on this truth too: True | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.0962 tw_max 0.0001 beam dk [244, 400, 400] tw [400, 400, 400]
+
+==== (4d) false alarms: MNW warned, per criterion, against the truth at the same amplitude and at 1 m (all grids) ====
+  C3o@1.0  truth@1.0  warned  2436 | SW  473 silent  30 | MNW  5164 warned    0 | off-axis survivals 212
+  C3o@0.2  truth@1.0  warned  3005 | SW  473 silent 138 | MNW  5164 warned  267 | off-axis survivals  72
+  C3o@0.2  truth@0.2  warned  3005 | SW  471 silent   9 | MNW  3600 warned    0 | off-axis survivals  72
+     the drift-kick probe's max |x|,|y| on those (1 m truth) false alarms: min 0.2, median 0.334, max 0.957
+  C3o@0.1  truth@1.0  warned  3551 | SW  473 silent 180 | MNW  5164 warned  520 | off-axis survivals   0
+  C3o@0.1  truth@0.1  warned  3551 | SW  662 silent  14 | MNW  2930 warned    0 | off-axis survivals   0
+     the drift-kick probe's max |x|,|y| on those (1 m truth) false alarms: min 0.1, median 0.185, max 0.957
+  C3o@0.05 truth@1.0  warned  4316 | SW  473 silent 183 | MNW  5164 warned  760 | off-axis survivals   0
+  C3o@0.05 truth@0.05 warned  4316 | SW  812 silent  18 | MNW  2244 warned    0 | off-axis survivals   0
+     the drift-kick probe's max |x|,|y| on those (1 m truth) false alarms: min 0.05, median 0.126, max 0.869
+
+==== (5) the named cases ====
+  R1-1 silent loss     G1/o4     angle=1.0 k1=-1.0 nst=1                  C3o@1 1 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 SW @0.1 SW | impl 1,3,0,2 | kd [1, 3, 3] kt [0, 0, 0] dk_max 0.151 tw_max 0.0001 beam dk [0, 0, 0] tw [400, 400, 400]
+  R1-1 silent loss     G1/o4     angle=0.6 k1=0.0 nst=1                   C3o@1 1 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 SW @0.1 SW | impl 1,8,0,2 | kd [3, 4, 8] kt [0, 0, 0] dk_max 0.526 tw_max 0.0001 beam dk [0, 0, 0] tw [400, 400, 400]
+  R1-1 silent loss     G1/o4     angle=1.2 k1=0.0 nst=2                   C3o@1 1 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 SW @0.1 SW | impl 1,4,0,3 | kd [2, 3, 4] kt [0, 0, 0] dk_max 0.241 tw_max 0.0001 beam dk [0, 0, 0] tw [400, 400, 400]
+  R1-1 survivor        G1/o4     angle=0.8 k1=-0.3 nst=1                  C3o@1 0 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 MNW @0.1 SW | impl 0,0,0,- | kd [3, 4, 0] kt [0, 0, 0] dk_max 0.23 tw_max 0.0001 beam dk [0, 0, 400] tw [400, 400, 400]
+  R1-1 survivor        G1/o4     angle=0.8 k1=-1.0 nst=1                  C3o@1 0 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 MNW @0.1 ACC | impl 0,0,0,- | kd [2, 3, 0] kt [14, 16, 17] dk_max 0.778 tw_max 0.358 beam dk [0, 0, 400] tw [0, 0, 232]
+  9d warned            G1/o4     angle=0.8 k1=0.0 nst=1                   C3o@1 1 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 SW @0.1 SW | impl 1,1,0,2 | kd [1, 1, 1] kt [0, 0, 0] dk_max 0 tw_max 0.0001 beam dk [0, 0, 0] tw [400, 400, 400]
+  9d warned            G1/o4     angle=1.0 k1=0.0 nst=1                   C3o@1 1 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 SW @0.1 SW | impl 1,1,0,2 | kd [1, 1, 1] kt [0, 0, 0] dk_max 0 tw_max 0.0001 beam dk [0, 0, 0] tw [400, 400, 400]
+  9d warned            G1/o4     angle=1.2 k1=0.3 nst=2                   C3o@1 1 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 ACC @0.1 ACC | impl 1,2,18,3 | kd [2, 2, 2] kt [14, 16, 18] dk_max 0.0614 tw_max 0.566 beam dk [0, 0, 0] tw [0, 0, 0]
+  9d warned            G1/o4     angle=0.6 k1=0.3 nst=1                   C3o@1 1 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 ACC @0.1 ACC | impl 1,2,19,2 | kd [2, 2, 2] kt [14, 16, 19] dk_max 0.0748 tw_max 0.956 beam dk [0, 0, 0] tw [0, 0, 0]
+  9d remedy 3          G1/o4     angle=1.2 k1=0.0 nst=1                   C3o@1 1 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 SW @0.1 SW | impl 1,1,0,3 | kd [1, 1, 1] kt [0, 0, 0] dk_max 0 tw_max 0.0001 beam dk [0, 0, 0] tw [400, 400, 400]
+  9d silent            G1/o4     angle=0.2 k1=0.0 nst=1                   C3o@1 0 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 MNW @0.1 MNW | impl 0,0,0,- | kd [0, 0, 0] kt [0, 0, 0] dk_max 0.00502 tw_max 0.0001 beam dk [400, 400, 400] tw [400, 400, 400]
+  order-2 row's eight  FX1b/o2   angle=0.8 nst=4 k1=-1.0 kfac=1.001       C3o@1 1 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 SW @0.1 IND | impl 1,13,0,5 | kd [10, 11, 13] kt [8, 10, 0] dk_max 0.733 tw_max 0.678 beam dk [0, 0, 180] tw [0, 0, 400]
+  order-2 row's eight  FX1b/o2   angle=1.0 nst=4 k1=-2.0 kfac=1.001       C3o@1 1 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 SW @0.1 IND | impl 1,6,0,10 | kd [4, 5, 6] kt [6, 7, 0] dk_max 0.62 tw_max 0.751 beam dk [0, 0, 0] tw [0, 0, 400]
+  order-2 row's eight  FX1b/o2   angle=1.0 nst=6 k1=-2.0 kfac=1.001       C3o@1 1 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 SW @0.1 IND | impl 1,7,0,10 | kd [5, 6, 7] kt [6, 7, 0] dk_max 0.483 tw_max 0.751 beam dk [0, 0, 0] tw [0, 0, 400]
+  order-2 row's eight  FX1b/o2   angle=1.0 nst=8 k1=-2.0 kfac=1.001       C3o@1 1 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 SW @0.1 IND | impl 1,8,0,10 | kd [7, 7, 8] kt [6, 7, 0] dk_max 0.323 tw_max 0.751 beam dk [0, 0, 139] tw [0, 0, 400]
+  order-2 row's eight  FX1b/o2   angle=1.2 nst=6 k1=-3.0 kfac=1.001       C3o@1 1 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 SW @0.1 IND | impl 1,5,0,13 | kd [4, 4, 5] kt [5, 6, 0] dk_max 0.225 tw_max 0.65 beam dk [0, 0, 0] tw [0, 0, 400]
+  order-2 row's eight  FX1b/o2   angle=1.2 nst=8 k1=-3.0 kfac=1.001       C3o@1 1 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 SW @0.1 IND | impl 1,6,0,13 | kd [5, 5, 6] kt [5, 6, 0] dk_max 0.416 tw_max 0.651 beam dk [0, 0, 0] tw [0, 0, 400]
+  order-2 row's eight  FX1b/o2   angle=1.4 nst=6 k1=-3.0 kfac=1.001       C3o@1 1 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 SW @0.1 IND | impl 1,7,0,8 | kd [6, 6, 7] kt [6, 7, 0] dk_max 0.266 tw_max 0.373 beam dk [0, 0, 87] tw [0, 0, 400]
+  order-2 row's eight  FX1b/o2   angle=1.4 nst=8 k1=-3.0 kfac=1.001       C3o@1 0 C3o@0.1 0 C3o@0.2 0 C3o@0.05 0 | truth@1 SW @0.1 IND | impl 0,0,0,- | kd [7, 8, 0] kt [6, 7, 0] dk_max 0.378 tw_max 0.373 beam dk [0, 0, 301] tw [0, 0, 400]
+  U7 order-2 silent    G1o2/o2   angle=0.8 k1=0.0 nst=1                   C3o@1 0 C3o@0.1 1 C3o@0.2 1 C3o@0.05 1 | truth@1 MNW @0.1 SW | impl 0,0,0,- | kd [2, 3, 0] kt [0, 0, 0] dk_max 0.261 tw_max 0.0001 beam dk [0, 0, 400] tw [400, 400, 400]

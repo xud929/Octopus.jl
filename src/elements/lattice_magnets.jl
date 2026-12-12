@@ -2838,7 +2838,8 @@ its default `integrator_order = 2`) are judged with it.
 The criterion (C3o, `_dk_survival_verdict`): a probe particle
 `(a, 0, a, 0, 0, 0)`, `a = _DK_SURVIVAL_AMPLITUDE` (1e-4 m), tracked through the
 compiled magnet itself pass after pass is lost (`_dk_survival_lost`: a coordinate
-not finite, or |x| or |y| beyond 1 m) within `_DK_SURVIVAL_PASSES` (30) passes
+not finite, or |x| or |y| beyond `_DK_SURVIVAL_LOSS`, 0.1 m, a chamber-like
+amplitude, read alike for the magnet and its twin) within `_DK_SURVIVAL_PASSES` (30) passes
 while the magnet's `:exact` twin (`_dk_survival_twin`: the same magnet with its
 kick's dipole moved into the exact map, `b0 + K0`, no kick dipole, faces and
 fringes unchanged) keeps it at least `_DK_SURVIVAL_MARGIN` (2) times as long. A
@@ -2849,6 +2850,43 @@ its kind and values (the spec carries no name), the pass the probe is lost at, t
 twin's, and the remedy: the smallest `nst` above the magnet's at which the
 criterion is silent (searched upward to `_DK_SURVIVAL_NST_MAX`, 64), or none. It
 never refuses: a translated lattice still compiles.
+
+The limit of a single-magnet check: it judges one magnet repeated alone against its
+own twin, so a coarse step that moves a ring's optics (its tunes, its stability)
+is not seen where each magnet alone survives, and a magnet alone that loses the
+probe may sit in a ring that keeps its beam (three silent ring losses and three
+false alarms at order 2, below). A ring-level comparison against the `:exact` ring
+is a later analysis, not this warning: `docs/todo.md`, "A single-magnet survival
+check cannot see the drift-kick step moving a ring's optics".
+
+The loss amplitude (unit F5, the owner's answer 4 of 2026-12-12;
+`docs/history/simplification_batch_s3_2026_12_12_evidence/F5/`): 0.1 m for both
+models, where units U6 and U7 (below) measured with R1's 1 m. Under 1 m the twin
+"kept" the probe only on an orbit 0.1 to 1 m off the axis in 212 of the 2436
+warnings on their grids (27548 magnets, orders 2 and 4; FX1b's order-2 row at
+K0 = 1.001 h among them, its twins linearly unstable on the axis); no chamber keeps
+a particle there. At 0.1 m none. Against the truth read at 0.1 m (the probe and
+the class point's 400 particles over 100 passes, both models) 14 of the 662
+losses the twin does not share are silent, where the 1 m criterion leaves 431 of
+them silent, those 14 among them; it warns on none of the 2930 magnets that keep
+everything within 0.1 m. Of the 14, 13 lose particles of the beam while the probe
+stays within 0.1 m (6.7 to 10 cm off the axis), and a rectangular bend at order 2
+loses the probe at pass 47, after the 30 passes. Read against the 1 m truth
+instead, the 168 losses it no longer warns are all such off-axis twins, and it
+warns on 520 of the 5164 magnets that keep everything within 1 m, each carrying
+the probe beyond 0.1 m within 30 passes (its largest excursion 0.1 to 0.96 m,
+median 0.19). 0.2 m leaves 72 off-axis twins; 0.05 m, read against the 1 m truth,
+leaves silent two losses the 1 m criterion warns whose twins stay within 0.1 m.
+The remedies named grow where the drift-kick design's per-pass residual carries
+the probe out slowly: 120 of the 3551 warnings name an nst above 16, 96 of them
+rectangular bends at order 2 (1.5 rad at L 2 names 62, 3 at 1 m). Cost (pinned
+to one core, one thread, three interleaved rounds against df4f7f0, load 22 to
+27): a fresh compile whose verdict both rules share unchanged within the rounds'
+spread; that rectangular bend's warned compile, its remedy search included,
+1.8-1.9 -> 9.6-10.0 ms once per distinct magnet; the K0 = 1.001 h row's
+3.0-3.3 ms -> 0.32-0.35 ms (silent now, no search); a memo hit, the translated
+ESR line (122-140 ms) and a knob scan (0.64-0.76 ms a step) unchanged. The counts
+and settings of the two paragraphs below are U6's and U7's, read at 1 m.
 
 Measured (unit U6; `docs/history/simplification_batch_s1_2026_12_11_evidence/U6/`):
 on fix unit FX1's two grids it was not tuned on (7722 order-4 instances: K0 from
@@ -2886,9 +2924,9 @@ with px -2.6e-3 after one 0.25 rad step) grows pass after pass and the loss come
 after the 30 passes or in the beam alone. 10 passes, a margin of 1.5 or 3 and the
 amplitudes 1e-6 to 1e-3 moved the counts as at order 4; 50 passes would catch 8
 more of the rectangular bends' late losses; the settings are kept. Where the kick
-dipole is off h, a twin that "keeps" the probe often keeps it on an orbit 0.1 to
-1 m off the axis (R1's rule; 45 of the 48 FX1a losses it warns on, 34 of FX1b's
-50). On whole rings (400 particles, 1000 turns, each against the same ring with
+dipole is off h, a twin that "kept" the probe under R1's 1 m often kept it on an
+orbit 0.1 to 1 m off the axis (45 of the 48 FX1a losses it warned on, 34 of
+FX1b's 50; the loss amplitude is 0.1 m since unit F5, above). On whole rings (400 particles, 1000 turns, each against the same ring with
 `bend_model = :exact`) the single-magnet proxy agrees less at order 2 than at
 order 4, where U6 found one false alarm and no silent loss: three rings lose
 their beam where `:exact` keeps it while no bend's verdict fires (the DBA ring
@@ -2948,7 +2986,8 @@ function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,
           "nst = $(m.nst), integrator_order = $(ORDER)): repeated alone, its drift-kick integration loses a probe particle " *
           "$(_DK_SURVIVAL_AMPLITUDE) m off the axis in x and y at pass $(v.lost_pass), where its :exact twin (the " *
           "kick's dipole in the exact map, b0 + K0) $twin (the large-step survival criterion: lost within " *
-          "$(_DK_SURVIVAL_PASSES) passes, the twin keeping it at least $(_DK_SURVIVAL_MARGIN) times as long); in a " *
+          "$(_DK_SURVIVAL_PASSES) passes, lost meaning beyond $(_DK_SURVIVAL_LOSS) m in x or y or not finite under " *
+          "either model, the twin keeping it at least $(_DK_SURVIVAL_MARGIN) times as long); in a " *
           "lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the " *
           "loss. " * remedy kind = kind(spec) L = m.L h = m.h b0 = m.b0 K0 = m.kn[1] nst = m.nst integrator_order = ORDER lost_pass = v.lost_pass twin_pass = v.twin_pass nst_needed = v.nst_needed maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash(m))
     return nothing
@@ -2972,9 +3011,14 @@ const _DK_SURVIVAL_NST_MAX = 64
 # entries are not designs and its counts are not the design memo's).
 const _DK_SURVIVAL_MEMO = _DesignMemo(_DESIGN_MEMO_CAPACITY)
 
-# A probe lost: a coordinate not finite, or x or y beyond 1 m (the reviewers' definition: a particle a metre off the
-# design is outside every vacuum chamber, and a mismatched exact bend's probe that runs off to metres is lost, not kept).
-_dk_survival_lost(v) = !(all(isfinite, v) && abs(v[1]) <= 1 && abs(v[3]) <= 1)
+# A probe lost, under the drift-kick magnet and its `:exact` twin alike: a coordinate not finite, or x or y beyond
+# `_DK_SURVIVAL_LOSS` (m), a chamber-like amplitude (the owner's answer 4 of 2026-12-12, the simplification batch's third
+# session, unit F5). It was 1 m (plan step 9d's reviewers, R1; units U6 and U7), under which the twin "kept" the probe
+# on orbits 0.1 to 1 m off the axis in 212 of the warned losses of U6's and U7's grids (no chamber keeps a particle
+# there); at 0.1 m none, and no silent loss added on any grid against the truth read at the same amplitude
+# (`docs/history/simplification_batch_s3_2026_12_12_evidence/F5/`).
+const _DK_SURVIVAL_LOSS = 0.1
+_dk_survival_lost(v) = !(all(isfinite, v) && abs(v[1]) <= _DK_SURVIVAL_LOSS && abs(v[3]) <= _DK_SURVIVAL_LOSS)
 
 # The pass the probe is lost at under `op` repeated alone, 0 if it is kept through `npass` passes.
 function _dk_survival_pass(op::LatticeMagnet, npass::Int)

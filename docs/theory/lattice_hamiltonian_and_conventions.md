@@ -1040,7 +1040,9 @@ simplification batch's second session, unit U7) does not read that edge: since
 the batch's unit U6 it judges survival against the magnet's `:exact`
 twin (its kick's dipole moved into the exact map, $b_0 + K_0$), warning where a
 probe $10^{-4}$ off the axis in $x$ and $y$ is lost within 30 passes of the
-magnet repeated alone while the twin keeps it at least twice as long, and naming
+magnet repeated alone while the twin keeps it at least twice as long ("lost":
+beyond 0.1 m in $x$ or $y$, or not finite, for both models, a chamber-like
+amplitude since the batch's third session, unit F5; 1 m before), and naming
 the smallest `nst` at the magnet's own order at which that no longer holds (on
 1.2 rad in one step under Forest-Ruth, 3;
 the design term $q$ missed losses at $q = 0$ and $q = 0.216$ and fired on
@@ -1060,8 +1062,17 @@ the twin keeps both, a loss of the repeated element's marginal optics that the
 30 passes leave silent when it comes later (22 of the 46 losses of the
 independent grid's rectangular bends: the probe lost at pass 31 to 100, or the
 beam alone); and
-on magnets whose kick dipole is off $h$ the twin often keeps the probe only on
-an orbit 0.1 to 1 m off the axis (R1's loss rule counts it kept to 1 m). A
+on magnets whose kick dipole is off $h$ the twin often "kept" the probe only on
+an orbit 0.1 to 1 m off the axis under the 1 m loss rule U6 and U7 measured with
+(212 of the 2436 warnings on their grids, at both orders), which the 0.1 m rule
+counts lost: none remain, and against a truth read at 0.1 m it leaves silent 14
+of the 662 losses the twin does not share, where the 1 m rule left 431
+(`docs/history/simplification_batch_s3_2026_12_12_evidence/F5/`). The check
+judges one magnet repeated alone, so a coarse step that moves a ring's optics
+while each magnet survives is not its to see (three silent ring losses and three
+false alarms at order 2, U7); a ring-level comparison against the `:exact` ring
+is a later analysis (`docs/todo.md`, "A single-magnet survival check cannot see
+the drift-kick step moving a ring's optics"). A
 magnet in the window whose full-kick design does not
 exist compiles to the plain body, which kills the design's own particle, the
 on-axis one, too, and is UNMEASURED as well at either order (`_dk_design_dies`).

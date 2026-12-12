@@ -1,0 +1,147 @@
+# GREEN: JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb3/F5/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-F5 --project=. --threads=4 test/run_extracted_testsets.jl <the four warning testsets>  (tree df4f7f0 + F5's change, uncommitted)
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.0
+│   b0 = 0.0
+│   K0 = 1.0
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, b0 = 0.0, kick dipole K0 = 0.6, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.6
+│   b0 = 0.0
+│   K0 = 0.6
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 3
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   b0 = 0.0
+│   K0 = 1.2
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.8
+│   b0 = 0.0
+│   K0 = 0.8
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 3
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 14 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.8
+│   b0 = 0.0
+│   K0 = 0.8
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 14
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.8
+│   b0 = 0.0
+│   K0 = 0.8
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.0
+│   b0 = 0.0
+│   K0 = 1.0
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 14 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   b0 = 0.0
+│   K0 = 1.2
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 14
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, b0 = 0.0, kick dipole K0 = 0.6, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 14 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.6
+│   b0 = 0.0
+│   K0 = 0.6
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 14
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:multipole} (L = 1.0, h = 0.8, b0 = 8.0e-13, kick dipole K0 = 0.8, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :multipole
+│   L = 1.0
+│   h = 0.8
+│   b0 = 8.0e-13
+│   K0 = 0.8
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+┌ Warning: ElementSpec{:multipole} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :multipole
+│   L = 1.0
+│   h = 0.8
+│   b0 = 0.0
+│   K0 = 0.8
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a91fe052b93fca35d/src/elements/lattice_magnets.jl:2947
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, and its two survivors once a probe beyond 0.1 m is lost (simplification batch units U6 and F5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                 | Pass  Total  Time
+The large-step warning fires on the survival criterion C3o, not on the design term: R1-1's silent losses warn, and its two survivors once a probe beyond 0.1 m is lost (simplification batch units U6 and F5) |   31     31  7.8s
+=== extracted: An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                              | Pass  Total   Time
+An order-4 drift-kick body whose probe its exact twin outlives warns at compile, names the nst that silences it, once per magnet (plan step 9d, its trigger since unit U6) |   59     59  12.2s
+=== extracted: The large-step warning judges the order-2 drift-kick body too: a probe its twin keeps within 0.1 m warns, FX1's K0 = 1.001 h row whose twin loses it beyond 0.1 m does not, one verdict per order (simplification batch units U7 and F5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                            | Pass  Total  Time
+The large-step warning judges the order-2 drift-kick body too: a probe its twin keeps within 0.1 m warns, FX1's K0 = 1.001 h row whose twin loses it beyond 0.1 m does not, one verdict per order (simplification batch units U7 and F5) |   58     58  6.5s
+=== extracted: The large-step warning reads a probe lost beyond 0.1 m under both models: a twin that keeps the probe only far off the axis keeps nothing (the owner's answer 4 of 2026-12-12, simplification batch s3 unit F5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                   | Pass  Total  Time
+The large-step warning reads a probe lost beyond 0.1 m under both models: a twin that keeps the probe only far off the axis keeps nothing (the owner's answer 4 of 2026-12-12, simplification batch s3 unit F5) |   10     10  1.1s
+=== extracted run finished; failed blocks: 0 ===

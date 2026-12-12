@@ -1,0 +1,71 @@
+# sh run_cost5.sh (probes/cost5.jl, base df4f7f0 copy vs the F5 tree, core 60 of NUMA node 1, 1 thread, 3 rounds)
+# NOTE (added after the run): the labels are U7's (cost2.jl), read at 1 m. At 0.1 m (the 'new' tree) 'silent: angle 0.8, nst 1, order 2' WARNS (remedy 2) and
+# 'warned: FX1b angle 1.0, nst 4, k1 -2, K0 1.001 h' is SILENT (its twin loses the probe beyond 0.1 m first), so their 'new' times are a warned and a silent
+# magnet's; the two cases added by F5 are labelled at 0.1 m (the rectangular bend warns on both trees, remedy 3 at 1 m, 62 at 0.1 m; 0.8 rad k1 -0.3 is silent at 1 m).
+# Machine: other units' work on the host throughout (load 22 to 27); the GPU not used.
+# load at start: 22.16 27.25 23.05 22/4131 2828967
+## round 1
+base   first compile in the process (JIT included), angle 0.8 nst 1 order 2: 3.642 s
+base   silent: angle 0.8, nst 1, order 2 (the probe lives)     fresh    251.5 us   repeat     21.1 us
+base   warned: FX1b angle 1.0, nst 4, k1 -2, K0 1.001 h        fresh   3291.6 us   repeat     28.3 us
+base   silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    195.9 us   repeat     22.9 us
+base   silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    369.9 us   repeat     26.9 us
+base   out of scope: a straight quadrupole, nst 4              fresh     23.8 us   repeat     15.4 us
+base   o2 rectangular L 2, 1.5 rad, nst 2 (0.1 m: warned, remedy 62) fresh   1794.6 us   repeat     18.2 us
+base   o4 angle 0.8, k1 -0.3, nst 1 (0.1 m: warned, remedy 2)  fresh    619.3 us   repeat     24.8 us
+base   ESR line at the defaults (nst 8, order 2)               cold   128.21 ms   warm   121.74 ms
+base   knob scan: the DBA ring's bend k1 moved per step        per step    659.2 us   unchanged    346.3 us
+new    first compile in the process (JIT included), angle 0.8 nst 1 order 2: 3.995 s
+new    silent: angle 0.8, nst 1, order 2 (the probe lives)     fresh    304.6 us   repeat     20.1 us
+new    warned: FX1b angle 1.0, nst 4, k1 -2, K0 1.001 h        fresh    322.6 us   repeat     23.1 us
+new    silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    169.7 us   repeat     19.0 us
+new    silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    340.1 us   repeat     24.1 us
+new    out of scope: a straight quadrupole, nst 4              fresh     23.8 us   repeat     18.2 us
+new    o2 rectangular L 2, 1.5 rad, nst 2 (0.1 m: warned, remedy 62) fresh  10024.3 us   repeat     19.1 us
+new    o4 angle 0.8, k1 -0.3, nst 1 (0.1 m: warned, remedy 2)  fresh   1236.5 us   repeat     33.2 us
+new    ESR line at the defaults (nst 8, order 2)               cold   132.18 ms   warm   114.37 ms
+new    knob scan: the DBA ring's bend k1 moved per step        per step    641.6 us   unchanged    337.4 us
+## round 2
+base   first compile in the process (JIT included), angle 0.8 nst 1 order 2: 3.576 s
+base   silent: angle 0.8, nst 1, order 2 (the probe lives)     fresh    222.1 us   repeat     18.5 us
+base   warned: FX1b angle 1.0, nst 4, k1 -2, K0 1.001 h        fresh   3033.9 us   repeat     24.2 us
+base   silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    170.1 us   repeat     19.0 us
+base   silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    380.0 us   repeat     29.7 us
+base   out of scope: a straight quadrupole, nst 4              fresh     24.0 us   repeat     15.4 us
+base   o2 rectangular L 2, 1.5 rad, nst 2 (0.1 m: warned, remedy 62) fresh   1936.3 us   repeat     18.4 us
+base   o4 angle 0.8, k1 -0.3, nst 1 (0.1 m: warned, remedy 2)  fresh    648.6 us   repeat     27.1 us
+base   ESR line at the defaults (nst 8, order 2)               cold   121.99 ms   warm   119.63 ms
+base   knob scan: the DBA ring's bend k1 moved per step        per step    645.1 us   unchanged    367.7 us
+new    first compile in the process (JIT included), angle 0.8 nst 1 order 2: 3.745 s
+new    silent: angle 0.8, nst 1, order 2 (the probe lives)     fresh    305.7 us   repeat     19.8 us
+new    warned: FX1b angle 1.0, nst 4, k1 -2, K0 1.001 h        fresh    351.0 us   repeat     25.5 us
+new    silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    176.7 us   repeat     18.7 us
+new    silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    342.5 us   repeat     26.8 us
+new    out of scope: a straight quadrupole, nst 4              fresh     24.1 us   repeat     14.0 us
+new    o2 rectangular L 2, 1.5 rad, nst 2 (0.1 m: warned, remedy 62) fresh   9601.2 us   repeat     18.2 us
+new    o4 angle 0.8, k1 -0.3, nst 1 (0.1 m: warned, remedy 2)  fresh   1316.8 us   repeat     29.1 us
+new    ESR line at the defaults (nst 8, order 2)               cold   121.56 ms   warm   135.05 ms
+new    knob scan: the DBA ring's bend k1 moved per step        per step    755.0 us   unchanged    349.9 us
+## round 3
+base   first compile in the process (JIT included), angle 0.8 nst 1 order 2: 3.698 s
+base   silent: angle 0.8, nst 1, order 2 (the probe lives)     fresh    216.6 us   repeat     18.8 us
+base   warned: FX1b angle 1.0, nst 4, k1 -2, K0 1.001 h        fresh   3279.1 us   repeat     26.8 us
+base   silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    175.9 us   repeat     19.1 us
+base   silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    359.5 us   repeat     28.3 us
+base   out of scope: a straight quadrupole, nst 4              fresh     26.0 us   repeat     15.2 us
+base   o2 rectangular L 2, 1.5 rad, nst 2 (0.1 m: warned, remedy 62) fresh   1916.5 us   repeat     20.1 us
+base   o4 angle 0.8, k1 -0.3, nst 1 (0.1 m: warned, remedy 2)  fresh    686.9 us   repeat     27.1 us
+base   ESR line at the defaults (nst 8, order 2)               cold   140.17 ms   warm   139.04 ms
+base   knob scan: the DBA ring's bend k1 moved per step        per step    742.4 us   unchanged    350.4 us
+new    first compile in the process (JIT included), angle 0.8 nst 1 order 2: 3.807 s
+new    silent: angle 0.8, nst 1, order 2 (the probe lives)     fresh    306.9 us   repeat     20.3 us
+new    warned: FX1b angle 1.0, nst 4, k1 -2, K0 1.001 h        fresh    351.7 us   repeat     23.3 us
+new    silent: angle 0.1, nst 4 (the probe lives 30 passes)    fresh    168.3 us   repeat     20.8 us
+new    silent: angle 0.6, k1 1.0, nst 4 (both lose it)         fresh    368.1 us   repeat     27.1 us
+new    out of scope: a straight quadrupole, nst 4              fresh     26.2 us   repeat     15.4 us
+new    o2 rectangular L 2, 1.5 rad, nst 2 (0.1 m: warned, remedy 62) fresh   9875.6 us   repeat     21.9 us
+new    o4 angle 0.8, k1 -0.3, nst 1 (0.1 m: warned, remedy 2)  fresh   1479.9 us   repeat     27.6 us
+new    ESR line at the defaults (nst 8, order 2)               cold   131.08 ms   warm   129.42 ms
+new    knob scan: the DBA ring's bend k1 moved per step        per step    704.9 us   unchanged    388.1 us
+# load at end: 22.33 24.07 22.59 26/4362 2834375
+DONE

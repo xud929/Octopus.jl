@@ -1,0 +1,80 @@
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-F5 --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking"], julia_args=["--threads=4"])'  (tree df4f7f0 + F5's working changes, uncommitted)
+# EXCERPT (the full log in result/simplification_batch_s3_2026_12_12/F5/): the driver lines, the accounting table, the not-run list, and the large-step warnings printed by compiles no test collects (30)
+Sat Dec 12 11:33:23 AM EST 2026
+     Testing Octopus
+=== PARALLEL GATE: 2 suite files, at most 8 workers at a time, lane=full ===
+  order (slowest first, measured cpu minutes): elements_tracking.jl 21.9, core.jl 4.3
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 2840444)
+PARALLEL GATE [0.0 min]: started core.jl (pid 2840447)
+PARALLEL GATE [5.2 min]: core.jl ended: ok (exit 0) after 5.2 min
+PARALLEL GATE [10.0 min]: running elements_tracking.jl for 10.0 min, in "The element contract judges G on its own runs, envT measured there: a synthetic CUDA arm beyond 32 x max(envT, 1) is red, a declared member names its row, and the metrics are the new keys only (the rounding simplification batch, unit U1b)"
+PARALLEL GATE [19.7 min]: elements_tracking.jl ended: ok (exit 0) after 19.7 min
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  25.5s
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.6, b0 = 0.0, kick dipole K0 = 1.6, nst = 1, integrator_order = 2) | 1 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.6, b0 = 0.0, kick dipole K0 = 1.6, nst = 2, integrator_order = 2) | 2 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2) | 1 | keeps it through pass 100 | Set nst >= 2
+  warning: ElementSpec{:sbend} (L = 1.0, h = 2.4, b0 = 0.0, kick dipole K0 = 2.4, nst = 1, integrator_order = 2) | 1 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2) | 1 | keeps it through pass 100 | Set nst >= 2
+  warning: ElementSpec{:sbend} (L = 1.0, h = 2.3385353737873706, b0 = 0.0, kick dipole K0 = 2.3385353737873706, nst = 3, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 5
+  warning: ElementSpec{:sbend} (L = 1.0, h = 3.842865228652954, b0 = 0.0, kick dipole K0 = 3.842865228652954, nst = 3, integrator_order = 2) | 1 | keeps it through pass 100 | Set nst >= 4
+  warning: ElementSpec{:sbend} (L = 1.0, h = 2.3385353088378906, b0 = 0.0, kick dipole K0 = 2.3385353088378906, nst = 3, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 5
+  warning: ElementSpec{:sbend} (L = 1.0, h = 3.8975589275360107, b0 = 0.0, kick dipole K0 = 3.8975589275360107, nst = 5, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 7
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4) | 2 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000000476837158, b0 = 0.0, kick dipole K0 = 1.2000000476837158, nst = 2, integrator_order = 4) | 2 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 3, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 11
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 5
+  warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 2
+  warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick dipole K0 = 0.3, nst = 1, integrator_order = 2) | 2 | loses it at pass 6 | Set nst >= 4
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.4, b0 = 0.0, kick dipole K0 = 1.4, nst = 1, integrator_order = 2) | 2 | keeps it through pass 100 | Set nst >= 5
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.19, b0 = 0.0, kick dipole K0 = 1.19, nst = 1, integrator_order = 4) | 2 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4) | 2 | loses it at pass 16 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, b0 = 0.0, kick dipole K0 = 0.6, nst = 1, integrator_order = 4) | 3 | keeps it through pass 100 | Set nst >= 2
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4) | 2 | keeps it through pass 100 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4) | 3 | keeps it through pass 100 | Set nst >= 2
+  warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4) | 2 | loses it at pass 14 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 2
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 2
+  warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4) | 2 | loses it at pass 14 | Set nst >= 3
+  warning: ElementSpec{:sbend} (L = 1.0, h = 0.6, b0 = 0.0, kick dipole K0 = 0.6, nst = 1, integrator_order = 4) | 2 | loses it at pass 14 | Set nst >= 2
+  warning: ElementSpec{:multipole} (L = 1.0, h = 0.8, b0 = 8.0e-13, kick dipole K0 = 0.8, nst = 1, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 2
+  warning: ElementSpec{:multipole} (L = 1.0, h = 0.8, b0 = 0.0, kick dipole K0 = 0.8, nst = 1, integrator_order = 4) | 1 | keeps it through pass 100 | Set nst >= 2
+=== PARALLEL GATE SUMMARY: 2 workers, at most 8 at a time, wall 19.7 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.2 min    26     0     0      405       0        0       1
+  elements_tracking.jl        ok         19.7 min   132     0     0     7598       0        0      29
+  testset units expected: 158; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.5s
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: mpi.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+  not run: rounding_float64.jl
+  not run: rounding_float32.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+     Testing Octopus tests passed
+# exit 0 after 21 min
+Sat Dec 12 11:54:27 AM EST 2026

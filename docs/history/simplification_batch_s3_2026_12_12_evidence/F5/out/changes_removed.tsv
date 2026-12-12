@@ -1,0 +1,519 @@
+# removed: # the verdict changes C3o@1 m -> C3o@0.1 m on the base's measurement (score5.py --list, section (4)); columns: grid/order, label, truth P at 1 m -> at 0.1 m, the drift-kick probe's loss pass at 0.1/0.2/1 m, the twin's, the probe's and the twin's largest |x|,|y| within 1 m
+G2/o4	h=0.8 nst=2 k1=0.5 K0=0.45h	ACC>IND	1,1,3	1,1,11	0.771	0.854
+G2/o4	h=1.0 nst=1 k1=0.5 K0=0.45h	IND>IND	1,1,1	1,1,2	0	0.286
+G2/o4	h=1.0 nst=2 k1=0.5 K0=0.45h	ACC>IND	1,1,2	1,1,10	0.293	0.923
+G2/o4	h=1.2 nst=1 k1=0.5 K0=0.45h	IND>IND	1,1,1	1,1,2	0	0.352
+G2/o4	h=1.2 nst=1 k1=0.5 K0=0.3h	IND>IND	1,1,1	1,1,2	0	0.496
+G2/o4	h=1.2 nst=2 k1=0.5 K0=0.45h	ACC>IND	1,1,2	1,1,10	0.369	0.949
+FX1a/o4	angle=0.3 nst=1 k1=1.0 kfac=0.8	ACC>IND	2,3,4	3,9,11	0.597	0.264
+FX1a/o4	angle=0.6 nst=1 k1=0.0 kfac=1.2	SW>IND	9,12,12	2,2,0	0.196	0.556
+FX1a/o4	angle=0.6 nst=1 k1=3.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.24
+FX1a/o4	angle=0.8 nst=1 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,2,10	0	0.249
+FX1a/o4	angle=1.0 nst=1 k1=-1.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.91
+FX1a/o4	angle=1.2 nst=1 k1=-0.3 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.521
+FX1a/o4	angle=1.2 nst=1 k1=2.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.31
+FX1a/o4	angle=1.2 nst=2 k1=0.3 kfac=0.5	ACC>IND	1,1,2	1,1,12	0.333	0.962
+FX1a/o4	angle=1.4 nst=1 k1=0.0 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.238
+FX1a/o4	angle=1.4 nst=2 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,1,27	0	0.709
+FX1a/o4	angle=1.4 nst=3 k1=2.0 kfac=0.6	ACC>IND	1,1,2	1,1,6	0.254	0.289
+FX1a/o4	angle=0.45 nst=1 k1=0.3 kfac=0.6	ACC>IND	2,2,4	2,2,16	0.715	0.775
+FX1a/o4	angle=0.8 nst=1 k1=-3.0 kfac=0.5	ACC>IND	1,1,1	1,1,4	0	0.457
+FX1a/o4	angle=0.8 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,2,13	0	0.621
+FX1a/o4	angle=0.8 nst=2 k1=3.0 kfac=0.6	ACC>IND	1,2,2	1,2,6	0.178	0.326
+FX1a/o4	angle=1.0 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.276
+FX1a/o4	angle=1.2 nst=1 k1=-2.0 kfac=1.4	IND>IND	1,1,1	1,2,2	0	0.149
+FX1a/o4	angle=1.2 nst=1 k1=0.3 kfac=0.6	ACC>IND	1,1,1	1,1,3	0	0.802
+FX1a/o4	angle=1.2 nst=1 k1=3.0 kfac=1.2	ACC>IND	1,1,1	1,9,9	0	0.119
+FX1a/o4	angle=1.2 nst=3 k1=-3.0 kfac=1.5	IND>IND	1,1,1	1,1,2	0	0.308
+FX1a/o4	angle=1.4 nst=1 k1=-1.0 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.337
+FX1a/o4	angle=1.4 nst=1 k1=1.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.366
+FX1a/o4	angle=1.4 nst=2 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.503
+FX1a/o4	angle=1.4 nst=2 k1=2.0 kfac=0.8	ACC>IND	1,1,1	1,6,7	0	0.509
+FX1a/o4	angle=1.4 nst=3 k1=0.3 kfac=0.6	ACC>IND	1,1,3	1,1,13	0.753	0.672
+FX1a/o4	angle=1.4 nst=3 k1=3.0 kfac=1.2	IND>IND	3,3,3	5,6,6	0.0355	0.134
+FX1a/o4	angle=0.01 nst=1 k1=-2.0 kfac=0.5	IND>IND	4,5,5	4,10,10	0.129	0.179
+FX1a/o4	angle=0.45 nst=1 k1=0.3 kfac=0.8	ACC>IND	2,2,5	2,3,17	0.618	0.656
+FX1a/o4	angle=0.45 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,2,3	0	0.674
+FX1a/o4	angle=0.8 nst=1 k1=2.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.218
+FX1a/o4	angle=1.0 nst=1 k1=-2.0 kfac=0.5	IND>IND	1,1,1	1,2,2	0	0.105
+FX1a/o4	angle=1.0 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,2,9	0	0.333
+FX1a/o4	angle=1.2 nst=1 k1=-2.0 kfac=1.5	IND>IND	1,1,1	1,2,2	0	0.166
+FX1a/o4	angle=1.2 nst=1 k1=0.3 kfac=0.8	ACC>IND	1,1,1	1,2,16	0	0.74
+FX1a/o4	angle=1.2 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.212
+FX1a/o4	angle=1.4 nst=1 k1=-1.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.513
+FX1a/o4	angle=1.4 nst=1 k1=1.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.269
+FX1a/o4	angle=1.4 nst=2 k1=-3.0 kfac=1.2	SW>IND	1,2,2	1,2,0	0.173	0.578
+FX1a/o4	angle=1.4 nst=3 k1=-2.0 kfac=1.5	SW>IND	1,2,2	1,1,0	0.108	0.65
+FX1a/o4	angle=1.4 nst=3 k1=3.0 kfac=1.4	ACC>IND	2,2,2	1,6,7	0.00864	0.32
+FX1a/o4	angle=0.2 nst=1 k1=2.0 kfac=0.6	IND>IND	2,2,2	2,3,4	0.0827	0.4
+FX1a/o4	angle=0.45 nst=1 k1=3.0 kfac=1.5	IND>IND	1,1,1	1,2,2	0	0.125
+FX1a/o4	angle=0.8 nst=1 k1=-0.3 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.871
+FX1a/o4	angle=0.8 nst=1 k1=2.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.165
+FX1a/o4	angle=1.2 nst=1 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,1,10	0	0.315
+FX1a/o4	angle=1.2 nst=2 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,13	0	0.551
+FX1a/o4	angle=1.2 nst=3 k1=3.0 kfac=0.5	ACC>IND	1,1,2	1,1,5	0.252	0.267
+FX1a/o4	angle=1.4 nst=1 k1=-1.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.551
+FX1a/o4	angle=1.4 nst=1 k1=1.0 kfac=0.8	ACC>IND	1,1,1	1,2,3	0	0.474
+FX1a/o4	angle=1.4 nst=2 k1=-3.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.684
+FX1a/o4	angle=1.4 nst=2 k1=0.0 kfac=0.6	SW>IND	1,1,2	1,1,0	0.314	0.952
+FX1a/o4	angle=1.4 nst=3 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,1,7	0	0.258
+FX1a/o4	angle=0.2 nst=1 k1=2.0 kfac=0.8	ACC>IND	2,2,2	3,4,5	0.0816	0.208
+FX1a/o4	angle=0.8 nst=1 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,2,0	0	0.98
+FX1a/o4	angle=1.0 nst=1 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.572
+FX1a/o4	angle=1.0 nst=1 k1=3.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.507
+FX1a/o4	angle=1.0 nst=2 k1=1.0 kfac=0.5	ACC>IND	1,1,2	1,1,8	0.255	0.587
+FX1a/o4	angle=1.2 nst=2 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,1,14	0	0.711
+FX1a/o4	angle=1.2 nst=3 k1=3.0 kfac=0.6	ACC>IND	1,1,2	1,4,5	0.202	0.211
+FX1a/o4	angle=1.4 nst=1 k1=-0.3 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.432
+FX1a/o4	angle=1.4 nst=2 k1=-3.0 kfac=1.5	IND>IND	1,1,1	1,1,2	0	0.318
+FX1a/o4	angle=1.4 nst=2 k1=0.0 kfac=0.8	SW>IND	1,2,2	1,2,0	0.174	0.357
+FX1a/o4	angle=1.4 nst=2 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.572
+FX1a/o4	angle=0.8 nst=2 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,6,6	0	0.174
+FX1a/o4	angle=1.0 nst=1 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.667
+FX1a/o4	angle=1.0 nst=1 k1=3.0 kfac=0.8	IND>IND	1,1,1	1,2,2	0	0.15
+FX1a/o4	angle=1.0 nst=2 k1=1.0 kfac=0.6	ACC>IND	1,1,2	1,2,8	0.203	0.443
+FX1a/o4	angle=1.2 nst=1 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,2,25	0	0.674
+FX1a/o4	angle=1.2 nst=2 k1=2.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.265
+FX1a/o4	angle=1.4 nst=1 k1=-0.3 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.313
+FX1a/o4	angle=1.4 nst=1 k1=1.0 kfac=1.2	ACC>IND	1,1,1	1,10,12	0	0.531
+FX1a/o4	angle=1.4 nst=2 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,1,9	0	0.342
+FX1a/o4	angle=0.6 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,12	0	0.595
+FX1a/o4	angle=0.6 nst=2 k1=3.0 kfac=0.5	ACC>IND	1,2,2	1,2,6	0.136	0.304
+FX1a/o4	angle=0.8 nst=2 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,2,6	0	0.219
+FX1a/o4	angle=1.0 nst=2 k1=-1.0 kfac=1.5	SW>IND	1,2,2	1,1,0	0.164	0.906
+FX1a/o4	angle=1.2 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,1,27	0	0.894
+FX1a/o4	angle=1.2 nst=2 k1=-0.3 kfac=1.4	SW>IND	3,3,3	1,2,0	0.0131	0.519
+FX1a/o4	angle=1.2 nst=2 k1=2.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.202
+FX1a/o4	angle=1.4 nst=1 k1=-0.3 kfac=0.8	SW>IND	1,1,1	1,2,0	0	0.489
+FX1a/o4	angle=1.4 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,13	0	0.396
+FX1a/o4	angle=1.4 nst=2 k1=0.0 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.238
+FX1a/o4	angle=1.4 nst=2 k1=3.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.346
+FX1a/o4	angle=0.2 nst=1 k1=2.0 kfac=1.4	ACC>IND	2,2,2	2,9,9	0.0945	0.189
+FX1a/o4	angle=0.6 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,2,12	0	0.459
+FX1a/o4	angle=0.8 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.259
+FX1a/o4	angle=1.0 nst=1 k1=-2.0 kfac=1.4	IND>IND	1,1,1	1,2,2	0	0.13
+FX1a/o4	angle=1.0 nst=1 k1=0.3 kfac=0.6	ACC>IND	1,1,1	1,1,3	0	0.69
+FX1a/o4	angle=1.2 nst=1 k1=-1.0 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.445
+FX1a/o4	angle=1.2 nst=1 k1=1.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.3
+FX1a/o4	angle=1.2 nst=2 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.599
+FX1a/o4	angle=1.2 nst=3 k1=-2.0 kfac=1.4	SW>IND	1,1,2	1,1,0	0.219	0.769
+FX1a/o4	angle=1.4 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,1,14	0	0.525
+FX1a/o4	angle=1.4 nst=2 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.408
+FX1a/o4	angle=1.4 nst=2 k1=3.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.232
+FX1a/o4	angle=1.4 nst=3 k1=1.0 kfac=0.5	ACC>IND	1,1,2	1,1,8	0.353	0.759
+FX1a/o4	angle=0.6 nst=1 k1=2.0 kfac=0.5	IND>IND	1,1,1	1,2,2	0	0.15
+FX1a/o4	angle=0.8 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,2,9	0	0.313
+FX1a/o4	angle=1.0 nst=1 k1=-2.0 kfac=1.5	IND>IND	1,1,1	1,2,2	0	0.148
+FX1a/o4	angle=1.0 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.211
+FX1a/o4	angle=1.0 nst=2 k1=1.0 kfac=1.2	ACC>IND	4,4,4	2,10,11	0.0652	0.445
+FX1a/o4	angle=1.2 nst=1 k1=-1.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.632
+FX1a/o4	angle=1.2 nst=1 k1=1.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.227
+FX1a/o4	angle=1.2 nst=2 k1=-3.0 kfac=1.2	SW>IND	1,2,2	1,2,0	0.154	0.783
+FX1a/o4	angle=1.2 nst=3 k1=-2.0 kfac=1.5	SW>IND	1,1,2	1,1,0	0.244	0.818
+FX1a/o4	angle=1.4 nst=1 k1=-0.3 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.264
+FX1a/o4	angle=1.4 nst=2 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.476
+FX1a/o4	angle=1.4 nst=3 k1=1.0 kfac=0.6	ACC>IND	1,1,2	1,1,8	0.27	0.438
+FX1a/o4	angle=0.6 nst=1 k1=2.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.117
+FX1a/o4	angle=0.8 nst=1 k1=3.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.445
+FX1a/o4	angle=1.0 nst=1 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,1,10	0	0.273
+FX1a/o4	angle=1.0 nst=2 k1=1.0 kfac=1.4	ACC>IND	2,2,2	1,2,12	0.0211	0.434
+FX1a/o4	angle=1.2 nst=1 k1=-1.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.725
+FX1a/o4	angle=1.2 nst=1 k1=1.0 kfac=0.8	ACC>IND	1,1,1	1,2,3	0	0.361
+FX1a/o4	angle=1.2 nst=2 k1=-3.0 kfac=1.4	IND>IND	1,1,1	1,1,2	0	0.238
+FX1a/o4	angle=1.4 nst=1 k1=-0.3 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.437
+FX1a/o4	angle=1.4 nst=1 k1=2.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.456
+FX1a/o4	angle=1.4 nst=2 k1=0.3 kfac=0.5	ACC>IND	1,1,2	1,1,11	0.407	0.931
+FX1a/o4	angle=1.4 nst=4 k1=-3.0 kfac=1.4	SW>IND	1,1,2	1,1,0	0.257	0.68
+FX1a/o4	angle=0.6 nst=1 k1=-0.3 kfac=1.5	IND>IND	2,2,2	1,2,4	0.0396	0.997
+FX1a/o4	angle=0.8 nst=1 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.714
+FX1a/o4	angle=0.8 nst=1 k1=3.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.286
+FX1a/o4	angle=0.8 nst=2 k1=1.0 kfac=0.5	ACC>IND	1,2,3	1,2,8	0.564	0.519
+FX1a/o4	angle=1.0 nst=2 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,2,13	0	0.552
+FX1a/o4	angle=1.2 nst=2 k1=-3.0 kfac=1.5	IND>IND	1,1,1	1,1,2	0	0.297
+FX1a/o4	angle=1.2 nst=2 k1=0.0 kfac=0.8	SW>IND	1,2,3	1,2,0	0.427	0.416
+FX1a/o4	angle=1.2 nst=2 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,8	0	0.265
+FX1a/o4	angle=1.4 nst=1 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.503
+FX1a/o4	angle=1.4 nst=1 k1=2.0 kfac=0.8	IND>IND	1,1,1	1,2,2	0	0.142
+FX1a/o4	angle=1.4 nst=2 k1=-2.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.601
+FX1a/o4	angle=1.4 nst=2 k1=0.3 kfac=0.6	ACC>IND	1,1,2	1,1,13	0.316	0.678
+FX1a/o4	angle=0.6 nst=1 k1=0.0 kfac=1.4	SW>IND	1,2,2	1,2,0	0.112	0.953
+FX1a/o4	angle=0.6 nst=1 k1=3.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.177
+FX1a/o4	angle=1.0 nst=2 k1=-3.0 kfac=1.5	IND>IND	1,1,1	1,1,2	0	0.265
+FX1a/o4	angle=1.0 nst=2 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,8	0	0.263
+FX1a/o4	angle=1.2 nst=1 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.6
+FX1a/o4	angle=1.2 nst=1 k1=2.0 kfac=0.8	IND>IND	1,1,1	1,2,2	0	0.118
+FX1a/o4	angle=1.2 nst=2 k1=-2.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.768
+FX1a/o4	angle=1.2 nst=2 k1=0.3 kfac=0.6	ACC>IND	1,1,2	1,1,13	0.257	0.724
+FX1a/o4	angle=1.4 nst=1 k1=-2.0 kfac=0.8	IND>IND	1,1,1	1,2,2	0	0.11
+FX1a/o4	angle=1.4 nst=1 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.408
+FX1a/o4	angle=1.4 nst=2 k1=1.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.346
+FX1a/o4	angle=1.4 nst=3 k1=2.0 kfac=0.8	ACC>IND	1,2,2	1,6,7	0.136	0.548
+FX1a/o4	angle=0.8 nst=1 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,2,0	0	0.833
+FX1a/o4	angle=0.8 nst=1 k1=3.0 kfac=0.8	IND>IND	1,1,1	1,2,2	0	0.111
+FX1a/o4	angle=0.8 nst=2 k1=1.0 kfac=0.6	ACC>IND	1,2,3	1,2,9	0.455	0.611
+FX1a/o4	angle=1.0 nst=1 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,2,25	0	0.957
+FX1a/o4	angle=1.2 nst=2 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,1,9	0	0.454
+FX1a/o4	angle=1.4 nst=1 k1=0.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.975
+FX1a/o4	angle=1.4 nst=2 k1=-2.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.65
+FX1a/o4	angle=1.4 nst=2 k1=0.3 kfac=0.8	ACC>IND	1,2,2	1,2,15	0.185	0.479
+FX1a/o4	angle=1.4 nst=2 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,6,7	0	0.27
+FX1a/o4	angle=1.0 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,1,27	0	0.991
+FX1a/o4	angle=1.0 nst=2 k1=2.0 kfac=0.6	ACC>IND	1,1,2	1,2,6	0.225	0.328
+FX1a/o4	angle=1.2 nst=1 k1=-0.3 kfac=0.8	SW>IND	1,1,1	1,2,0	0	0.674
+FX1a/o4	angle=1.2 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,13	0	0.418
+FX1a/o4	angle=1.2 nst=2 k1=0.0 kfac=1.2	SW>IND	6,6,6	1,2,0	0.0799	0.278
+FX1a/o4	angle=1.2 nst=2 k1=3.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.258
+FX1a/o4	angle=1.4 nst=1 k1=-3.0 kfac=1.4	IND>IND	1,1,1	1,2,2	0	0.182
+FX1a/o4	angle=1.4 nst=1 k1=0.0 kfac=0.6	SW>IND	1,1,1	1,1,0	0	0.952
+FX1a/o4	angle=1.4 nst=1 k1=2.0 kfac=1.2	ACC>IND	1,1,1	1,8,9	0	0.284
+FX1a/o4	angle=1.4 nst=2 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,1,7	0	0.259
+FX1a/o4	angle=0.6 nst=1 k1=0.0 kfac=0.8	SW>IND	2,2,5	2,2,0	0.855	0.833
+FX1a/o4	angle=0.6 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.248
+FX1a/o4	angle=0.8 nst=1 k1=0.3 kfac=0.6	IND>IND	1,1,2	1,2,4	0.229	0.937
+FX1a/o4	angle=1.0 nst=1 k1=1.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.242
+FX1a/o4	angle=1.2 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,1,14	0	0.523
+FX1a/o4	angle=1.2 nst=2 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.476
+FX1a/o4	angle=1.2 nst=2 k1=3.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.192
+FX1a/o4	angle=1.2 nst=3 k1=1.0 kfac=0.5	ACC>IND	1,1,2	1,1,8	0.298	0.59
+FX1a/o4	angle=1.4 nst=1 k1=0.0 kfac=0.8	SW>IND	1,1,1	1,2,0	0	0.357
+FX1a/o4	angle=1.4 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,10	0	0.465
+FX1a/o4	angle=1.4 nst=2 k1=0.3 kfac=1.2	ACC>IND	1,1,1	1,2,22	0	0.891
+FX1a/o4	angle=0.1 nst=1 k1=2.0 kfac=1.5	ACC>IND	2,3,4	3,9,9	0.525	0.19
+FX1a/o4	angle=0.3 nst=1 k1=1.0 kfac=0.6	ACC>IND	2,2,3	2,3,10	0.26	0.294
+FX1a/o4	angle=0.6 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,2,9	0	0.295
+FX1a/o4	angle=0.8 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,2,10	0	0.221
+FX1a/o4	angle=1.0 nst=1 k1=-1.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.838
+FX1a/o4	angle=1.0 nst=1 k1=1.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.187
+FX1a/o4	angle=1.2 nst=1 k1=-0.3 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.319
+FX1a/o4	angle=1.2 nst=1 k1=2.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.502
+FX1a/o4	angle=1.2 nst=2 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.556
+FX1a/o4	angle=1.4 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,1,10	0	0.331
+FX1a/o4	angle=1.4 nst=2 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,1,25	0	0.657
+FX1a/o4	angle=1.4 nst=3 k1=2.0 kfac=0.5	ACC>IND	1,1,2	1,1,6	0.322	0.417
+FX1a/o4	angle=0.1 nst=1 k1=3.0 kfac=0.8	IND>IND	2,2,2	3,3,4	0.0834	0.372
+FX1a/o4	angle=0.3 nst=1 k1=1.0 kfac=1.2	ACC>IND	3,3,4	3,9,11	0.252	0.542
+FX1a/o4	angle=0.6 nst=1 k1=0.0 kfac=1.5	ACC>IND	1,1,1	1,2,4	0	0.997
+FX1a/o4	angle=0.8 nst=1 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,2,24	0	0.829
+FX1a/o4	angle=0.8 nst=2 k1=2.0 kfac=0.5	ACC>IND	1,2,2	1,2,6	0.19	0.36
+FX1a/o4	angle=1.0 nst=2 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,2,8	0	0.327
+FX1a/o4	angle=1.2 nst=1 k1=0.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.981
+FX1a/o4	angle=1.2 nst=2 k1=-2.0 kfac=1.5	ACC>IND	1,1,1	1,1,5	0	0.818
+FX1a/o4	angle=1.2 nst=2 k1=0.3 kfac=0.8	ACC>IND	1,2,2	1,2,16	0.139	0.824
+FX1a/o4	angle=1.2 nst=2 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,5,7	0	0.339
+FX1a/o4	angle=1.4 nst=1 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.476
+FX1a/o4	angle=1.4 nst=1 k1=3.0 kfac=0.8	IND>IND	1,1,1	1,1,2	0	0.266
+FX1a/o4	angle=1.4 nst=2 k1=-1.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.506
+FX1a/o4	angle=1.4 nst=2 k1=1.0 kfac=0.6	ACC>IND	1,1,1	1,1,8	0	0.471
+FX1a/o4	angle=0.3 nst=1 k1=1.0 kfac=1.4	ACC>IND	3,3,4	2,3,11	0.227	0.473
+FX1a/o4	angle=0.8 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,2,26	0	0.785
+FX1a/o4	angle=0.8 nst=2 k1=2.0 kfac=0.6	ACC>IND	1,2,2	1,2,7	0.157	0.353
+FX1a/o4	angle=1.0 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,13	0	0.678
+FX1a/o4	angle=1.0 nst=2 k1=3.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.204
+FX1a/o4	angle=1.2 nst=1 k1=0.0 kfac=0.6	ACC>IND	1,1,1	1,1,3	0	0.981
+FX1a/o4	angle=1.2 nst=2 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,2,7	0	0.266
+FX1a/o4	angle=1.4 nst=1 k1=0.3 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.382
+FX1a/o4	angle=1.4 nst=2 k1=-1.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.567
+FX1a/o4	angle=1.4 nst=2 k1=1.0 kfac=0.8	ACC>IND	1,1,1	1,8,9	0	0.418
+FX1a/o4	angle=1.4 nst=3 k1=-3.0 kfac=1.4	SW>IND	1,2,2	1,1,0	0.185	0.68
+FX1a/o4	angle=1.4 nst=3 k1=0.0 kfac=0.6	SW>IND	1,1,12	1,1,0	0.998	0.952
+FX1a/o4	angle=0.1 nst=1 k1=3.0 kfac=1.2	IND>IND	2,2,2	3,3,4	0.0975	0.239
+FX1a/o4	angle=0.3 nst=1 k1=1.0 kfac=1.5	ACC>IND	3,3,4	2,2,11	0.291	0.441
+FX1a/o4	angle=0.6 nst=1 k1=0.3 kfac=0.6	ACC>IND	1,2,3	1,2,15	0.555	0.867
+FX1a/o4	angle=0.8 nst=1 k1=1.0 kfac=0.5	IND>IND	1,1,1	1,2,2	0	0.19
+FX1a/o4	angle=0.8 nst=2 k1=2.0 kfac=0.8	ACC>IND	2,2,2	2,6,7	0.0963	0.328
+FX1a/o4	angle=1.0 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,2,13	0	0.438
+FX1a/o4	angle=1.0 nst=2 k1=3.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.157
+FX1a/o4	angle=1.2 nst=1 k1=0.0 kfac=0.8	SW>IND	1,1,1	1,2,0	0	0.416
+FX1a/o4	angle=1.2 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.271
+FX1a/o4	angle=1.2 nst=2 k1=0.3 kfac=1.2	ACC>IND	2,2,2	2,2,21	0.0418	0.596
+FX1a/o4	angle=1.4 nst=1 k1=-2.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.603
+FX1a/o4	angle=1.4 nst=1 k1=0.3 kfac=0.6	ACC>IND	1,1,1	1,1,3	0	0.975
+FX1a/o4	angle=1.4 nst=1 k1=3.0 kfac=1.2	ACC>IND	1,1,1	1,13,13	0	0.161
+FX1a/o4	angle=1.4 nst=3 k1=-3.0 kfac=1.5	IND>IND	1,1,1	1,1,2	0	0.329
+FX1a/o4	angle=0.03 nst=1 k1=-2.0 kfac=0.5	ACC>IND	3,4,4	3,7,9	0.121	0.323
+FX1a/o4	angle=0.6 nst=1 k1=0.3 kfac=0.8	ACC>IND	2,2,3	2,2,17	0.38	0.783
+FX1a/o4	angle=0.6 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,2,3	0	0.364
+FX1a/o4	angle=0.8 nst=1 k1=-1.0 kfac=1.4	ACC>IND	1,1,1	1,2,4	0	0.97
+FX1a/o4	angle=0.8 nst=1 k1=1.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.148
+FX1a/o4	angle=1.0 nst=1 k1=-3.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.347
+FX1a/o4	angle=1.0 nst=1 k1=2.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.317
+FX1a/o4	angle=1.2 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,1,10	0	0.401
+FX1a/o4	angle=1.2 nst=2 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,2,25	0	0.689
+FX1a/o4	angle=1.2 nst=3 k1=2.0 kfac=0.5	ACC>IND	1,1,2	1,1,6	0.269	0.325
+FX1a/o4	angle=1.4 nst=1 k1=-2.0 kfac=1.5	IND>IND	1,1,1	1,2,2	0	0.187
+FX1a/o4	angle=1.4 nst=1 k1=0.3 kfac=0.8	ACC>IND	1,1,1	1,2,16	0	0.904
+FX1a/o4	angle=1.4 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.243
+FX1a/o4	angle=1.4 nst=2 k1=1.0 kfac=1.2	ACC>IND	1,1,1	1,10,12	0	0.749
+FX1a/o4	angle=0.45 nst=1 k1=3.0 kfac=0.5	IND>IND	1,1,1	1,2,2	0	0.157
+FX1a/o4	angle=0.6 nst=1 k1=3.0 kfac=1.5	IND>IND	1,1,1	1,2,2	0	0.157
+FX1a/o4	angle=0.8 nst=1 k1=-1.0 kfac=1.5	ACC>IND	1,1,1	1,2,3	0	0.645
+FX1a/o4	angle=1.0 nst=1 k1=-0.3 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.65
+FX1a/o4	angle=1.0 nst=1 k1=2.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.225
+FX1a/o4	angle=1.0 nst=2 k1=-2.0 kfac=1.2	SW>IND	1,2,3	1,2,0	0.333	0.924
+FX1a/o4	angle=1.0 nst=2 k1=0.3 kfac=0.5	ACC>IND	1,1,2	1,1,13	0.267	0.99
+FX1a/o4	angle=1.2 nst=1 k1=-2.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.149
+FX1a/o4	angle=1.2 nst=1 k1=0.0 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.278
+FX1a/o4	angle=1.2 nst=2 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,1,27	0	0.911
+FX1a/o4	angle=1.2 nst=3 k1=2.0 kfac=0.6	ACC>IND	1,1,2	1,2,6	0.211	0.263
+FX1a/o4	angle=1.4 nst=1 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,1,10	0	0.299
+FX1a/o4	angle=1.4 nst=2 k1=-0.3 kfac=0.8	SW>IND	1,2,2	1,2,0	0.159	0.495
+FX1a/o4	angle=1.4 nst=2 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,13	0	0.524
+FX1a/o4	angle=1.4 nst=3 k1=3.0 kfac=0.5	ACC>IND	1,1,1	1,1,5	0	0.297
+FX1a/o4	angle=0.45 nst=1 k1=3.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.121
+FX1a/o4	angle=0.6 nst=1 k1=0.3 kfac=1.2	ACC>IND	2,2,2	2,3,21	0.0551	0.925
+FX1a/o4	angle=1.0 nst=1 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.742
+FX1a/o4	angle=1.0 nst=2 k1=0.3 kfac=0.6	ACC>IND	1,1,3	1,1,14	0.687	0.969
+FX1a/o4	angle=1.2 nst=1 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.476
+FX1a/o4	angle=1.4 nst=1 k1=0.3 kfac=1.2	ACC>IND	1,1,1	1,2,22	0	0.857
+FX1a/o4	angle=1.4 nst=2 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,1,14	0	0.693
+FX1a/o4	angle=1.4 nst=3 k1=3.0 kfac=0.6	ACC>IND	1,1,2	1,1,5	0.253	0.248
+FX1a/o4	angle=0.6 nst=1 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,2,23	0	0.667
+FX1a/o4	angle=0.6 nst=2 k1=2.0 kfac=0.5	ACC>IND	1,2,3	1,2,7	0.329	0.392
+FX1a/o4	angle=1.0 nst=2 k1=-2.0 kfac=1.5	IND>IND	1,1,1	1,1,2	0	0.25
+FX1a/o4	angle=1.0 nst=2 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,5,6	0	0.201
+FX1a/o4	angle=1.2 nst=1 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.556
+FX1a/o4	angle=1.2 nst=1 k1=3.0 kfac=0.8	IND>IND	1,1,1	1,2,2	0	0.2
+FX1a/o4	angle=1.2 nst=2 k1=-1.0 kfac=1.4	SW>IND	2,2,2	1,1,0	0.0742	0.631
+FX1a/o4	angle=1.2 nst=2 k1=1.0 kfac=0.6	ACC>IND	1,1,2	1,1,8	0.268	0.463
+FX1a/o4	angle=1.2 nst=3 k1=-3.0 kfac=1.2	SW>IND	1,2,3	1,2,0	0.388	0.785
+FX1a/o4	angle=1.2 nst=4 k1=-2.0 kfac=1.5	SW>IND	1,1,2	1,1,0	0.277	0.818
+FX1a/o4	angle=1.4 nst=1 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,1,26	0	0.982
+FX1a/o4	angle=1.4 nst=2 k1=-0.3 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.264
+FX1a/o4	angle=1.4 nst=2 k1=2.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.316
+FX1a/o4	angle=0.6 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,2,25	0	0.807
+FX1a/o4	angle=0.8 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,12	0	0.416
+FX1a/o4	angle=1.0 nst=2 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,2,7	0	0.342
+FX1a/o4	angle=1.2 nst=1 k1=0.3 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.322
+FX1a/o4	angle=1.2 nst=2 k1=-1.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.698
+FX1a/o4	angle=1.2 nst=2 k1=1.0 kfac=0.8	ACC>IND	1,2,2	1,2,9	0.174	0.379
+FX1a/o4	angle=1.4 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,1,27	0	0.703
+FX1a/o4	angle=1.4 nst=2 k1=-0.3 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.436
+FX1a/o4	angle=1.4 nst=2 k1=2.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.235
+FX1a/o4	angle=1.4 nst=3 k1=0.3 kfac=0.5	ACC>IND	1,1,2	1,1,12	0.389	0.962
+FX1b/o4	angle=0.8 nst=1 k1=-2.0 kfac=0.95	IND>IND	2,2,2	3,4,4	0.0441	0.141
+FX1b/o4	angle=0.8 nst=1 k1=-2.0 kfac=0.99	IND>IND	3,3,3	4,6,6	0.0325	0.111
+FX1b/o4	angle=0.8 nst=1 k1=-2.0 kfac=1.01	ACC>IND	3,3,3	4,5,7	0.0656	0.329
+FX1b/o4	angle=1.2 nst=1 k1=-2.0 kfac=1.01	SW>IND	4,4,4	5,6,0	0.0726	0.385
+FX1b/o4	angle=0.45 nst=1 k1=-2.0 kfac=1.05	ACC>IND	3,3,3	3,7,7	0.0918	0.176
+FX1b/o4	angle=1.2 nst=1 k1=-2.0 kfac=1.05	SW>IND	3,4,4	3,3,0	0.114	0.47
+FX1b/o4	angle=1.2 nst=2 k1=-3.0 kfac=1.05	SW>IND	2,2,3	2,3,0	0.249	0.692
+FX1b/o4	angle=0.6 nst=1 k1=0.0 kfac=0.95	SW>IND	2,3,7	3,0,0	0.629	0.175
+FX1b/o4	angle=0.6 nst=1 k1=0.0 kfac=1.05	SW>IND	3,5,9	4,0,0	0.447	0.159
+FX1b/o4	angle=0.8 nst=1 k1=-1.0 kfac=1.05	SW>IND	2,2,4	3,4,0	0.244	0.803
+FX1b/o4	angle=0.3 nst=1 k1=-2.0 kfac=0.95	ACC>IND	2,3,3	3,4,7	0.116	0.264
+FX1b/o4	angle=1.0 nst=1 k1=-2.0 kfac=0.95	IND>IND	2,2,2	3,4,4	0.0333	0.118
+FX1b/o4	angle=0.3 nst=1 k1=-2.0 kfac=0.99	IND>IND	3,3,3	5,6,6	0.0994	0.165
+FX1b/o4	angle=0.3 nst=1 k1=-2.0 kfac=1.01	IND>IND	3,3,3	5,6,6	0.0906	0.168
+FX1b/o4	angle=1.0 nst=1 k1=-2.0 kfac=1.01	ACC>IND	3,3,3	4,5,24	0.0327	0.752
+FX1b/o4	angle=1.0 nst=1 k1=-2.0 kfac=1.05	ACC>IND	5,5,5	3,3,44	0.0582	0.809
+FX1b/o4	angle=0.8 nst=1 k1=0.0 kfac=0.95	SW>IND	2,2,2	3,0,0	0.0239	0.131
+FX1a/o2	angle=1.0 nst=1 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,2,7	0	0.329
+FX1a/o2	angle=1.2 nst=1 k1=-1.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.697
+FX1a/o2	angle=1.4 nst=1 k1=-0.3 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.437
+FX1a/o2	angle=1.4 nst=1 k1=2.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.196
+FX1a/o2	angle=0.8 nst=2 k1=-0.3 kfac=1.5	SW>IND	1,1,4	1,2,0	0.999	0.98
+FX1a/o2	angle=1.0 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,2,14	0	0.769
+FX1a/o2	angle=1.2 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.467
+FX1a/o2	angle=1.4 nst=1 k1=-2.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.607
+FX1a/o2	angle=1.2 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,2,9	0	0.325
+FX1a/o2	angle=1.4 nst=1 k1=-2.0 kfac=1.5	ACC>IND	1,1,1	1,1,44	0	0.75
+FX1a/o2	angle=1.4 nst=1 k1=0.3 kfac=0.8	ACC>IND	1,1,4	1,2,16	0.3	0.924
+FX1a/o2	angle=1.4 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,5,7	0	0.258
+FX1a/o2	angle=1.0 nst=1 k1=-0.3 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.651
+FX1a/o2	angle=1.2 nst=1 k1=0.0 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.278
+FX1a/o2	angle=1.4 nst=1 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,2,7	0	0.389
+FX1a/o2	angle=1.0 nst=1 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.741
+FX1a/o2	angle=1.2 nst=1 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.476
+FX1a/o2	angle=1.4 nst=1 k1=0.3 kfac=1.2	ACC>IND	1,1,1	1,2,22	0	0.793
+FX1a/o2	angle=1.2 nst=1 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.556
+FX1a/o2	angle=1.2 nst=4 k1=-2.0 kfac=1.5	SW>IND	1,1,2	1,1,0	0.305	0.817
+FX1a/o2	angle=1.4 nst=1 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,1,26	0	0.882
+FX1a/o2	angle=0.8 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,5	1,2,12	0.832	0.462
+FX1a/o2	angle=1.2 nst=1 k1=-2.0 kfac=1.2	SW>IND	1,2,2	1,2,0	0.147	0.639
+FX1a/o2	angle=1.2 nst=1 k1=0.3 kfac=0.5	ACC>IND	1,1,2	1,1,13	0.222	0.887
+FX1a/o2	angle=1.4 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,1,27	0	0.63
+FX1a/o2	angle=0.8 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,2,13	0	0.838
+FX1a/o2	angle=1.0 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.665
+FX1a/o2	angle=1.2 nst=1 k1=-2.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.786
+FX1a/o2	angle=1.4 nst=1 k1=-1.0 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.337
+FX1a/o2	angle=1.0 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,2,9	0	0.4
+FX1a/o2	angle=1.2 nst=1 k1=-2.0 kfac=1.5	IND>IND	1,1,1	1,1,2	0	0.307
+FX1a/o2	angle=1.2 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,5,7	0	0.268
+FX1a/o2	angle=1.4 nst=1 k1=-1.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.504
+FX1a/o2	angle=0.8 nst=1 k1=-0.3 kfac=1.4	SW>IND	1,1,3	1,2,0	0.998	0.871
+FX1a/o2	angle=1.2 nst=1 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,2,7	0	0.389
+FX1a/o2	angle=1.4 nst=1 k1=-1.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.57
+FX1a/o2	angle=1.4 nst=1 k1=1.0 kfac=0.8	ACC>IND	1,1,1	1,8,9	0	0.299
+FX1a/o2	angle=1.4 nst=2 k1=-3.0 kfac=1.4	SW>IND	1,1,2	1,1,0	0.402	0.677
+FX1a/o2	angle=0.8 nst=1 k1=-0.3 kfac=1.5	SW>IND	1,1,2	1,2,0	0.421	0.98
+FX1a/o2	angle=1.0 nst=1 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,2,0	0	0.572
+FX1a/o2	angle=1.4 nst=2 k1=-3.0 kfac=1.5	IND>IND	1,1,1	1,1,2	0	0.342
+FX1a/o2	angle=1.4 nst=1 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.504
+FX1a/o2	angle=1.0 nst=1 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.667
+FX1a/o2	angle=1.2 nst=1 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,2,25	0	0.618
+FX1a/o2	angle=1.0 nst=1 k1=-2.0 kfac=1.2	SW>IND	2,2,3	1,2,0	0.336	0.932
+FX1a/o2	angle=1.2 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,1,27	0	0.805
+FX1a/o2	angle=1.4 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,13	0	0.384
+FX1a/o2	angle=0.8 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,8	0	0.217
+FX1a/o2	angle=1.2 nst=1 k1=-1.0 kfac=1.2	SW>IND	1,1,6	1,2,0	0.653	0.444
+FX1a/o2	angle=1.2 nst=1 k1=1.0 kfac=0.5	ACC>IND	1,2,2	1,1,5	0.124	0.429
+FX1a/o2	angle=1.4 nst=1 k1=-3.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.761
+FX1a/o2	angle=1.4 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,1,14	0	0.49
+FX1a/o2	angle=0.6 nst=1 k1=-0.3 kfac=1.2	SW>IND	2,2,5	2,2,0	0.999	0.968
+FX1a/o2	angle=0.8 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,2,9	0	0.731
+FX1a/o2	angle=1.0 nst=1 k1=3.0 kfac=1.4	ACC>IND	1,1,1	1,5,7	0	0.259
+FX1a/o2	angle=1.2 nst=1 k1=-1.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.633
+FX1a/o2	angle=1.2 nst=2 k1=-3.0 kfac=1.2	SW>IND	1,2,8	1,2,0	0.806	0.785
+FX1a/o2	angle=1.2 nst=3 k1=-2.0 kfac=1.5	SW>IND	1,1,2	1,1,0	0.325	0.817
+FX1a/o2	angle=1.4 nst=1 k1=-3.0 kfac=0.6	IND>IND	1,1,1	1,1,2	0	0.497
+FX1a/o2	angle=1.4 nst=1 k1=-0.3 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.264
+FX1a/o2	angle=0.8 nst=1 k1=0.0 kfac=1.5	SW>IND	1,1,3	1,2,0	0.996	0.833
+FX1a/o2	angle=1.0 nst=1 k1=0.3 kfac=1.4	ACC>IND	1,1,1	1,2,25	0	0.884
+FX1a/o2	angle=1.4 nst=1 k1=-3.0 kfac=1.2	SW>IND	2,2,3	1,2,0	0.374	0.581
+FX1a/o2	angle=1.4 nst=2 k1=-2.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.65
+FX1a/o2	angle=1.0 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,1	1,1,27	0	0.887
+FX1a/o2	angle=1.2 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,13	0	0.396
+FX1a/o2	angle=1.4 nst=1 k1=-3.0 kfac=1.4	ACC>IND	1,1,1	1,1,7	0	0.698
+FX1a/o2	angle=1.4 nst=1 k1=0.0 kfac=0.6	SW>IND	1,5,8	1,1,0	0.311	0.952
+FX1a/o2	angle=1.2 nst=1 k1=-3.0 kfac=0.5	IND>IND	1,1,1	1,1,2	0	0.584
+FX1a/o2	angle=1.2 nst=1 k1=1.0 kfac=1.5	ACC>IND	1,1,1	1,1,14	0	0.505
+FX1a/o2	angle=1.4 nst=1 k1=-3.0 kfac=1.5	ACC>IND	1,1,1	1,1,7	0	0.705
+FX1a/o2	angle=1.4 nst=1 k1=0.0 kfac=0.8	SW>IND	1,4,7	1,2,0	0.46	0.357
+FX1a/o2	angle=1.4 nst=1 k1=2.0 kfac=1.4	ACC>IND	1,1,1	1,2,9	0	0.303
+FX1a/o2	angle=0.6 nst=1 k1=2.0 kfac=1.5	IND>IND	1,1,4	1,2,8	0.586	0.271
+FX1a/o2	angle=1.0 nst=1 k1=-1.0 kfac=1.4	SW>IND	1,1,6	1,2,0	0.938	0.834
+FX1a/o2	angle=1.2 nst=1 k1=-0.3 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.32
+FX1a/o2	angle=1.4 nst=1 k1=2.0 kfac=1.5	ACC>IND	1,1,1	1,2,10	0	0.48
+FX1a/o2	angle=0.8 nst=1 k1=3.0 kfac=1.5	ACC>IND	1,1,1	1,5,7	0	0.309
+FX1a/o2	angle=1.0 nst=1 k1=-1.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.901
+FX1a/o2	angle=1.2 nst=1 k1=-0.3 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.519
+FX1a/o2	angle=1.4 nst=1 k1=0.0 kfac=1.2	SW>IND	1,1,1	1,2,0	0	0.238
+FX1a/o2	angle=1.4 nst=1 k1=3.0 kfac=0.5	IND>IND	1,1,1	1,2,2	0	0.187
+FX1a/o2	angle=0.6 nst=1 k1=0.0 kfac=1.4	SW>IND	1,2,4	1,2,0	0.996	0.953
+FX1a/o2	angle=0.6 nst=3 k1=-3.0 kfac=1.0	IND>IND	3,3,3	5,6,6	0.0995	0.164
+FX1a/o2	angle=1.2 nst=1 k1=-0.3 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.598
+FX1a/o2	angle=1.2 nst=2 k1=-2.0 kfac=1.4	SW>IND	1,1,25	1,1,0	0.805	0.768
+FX1a/o2	angle=1.4 nst=1 k1=0.0 kfac=1.4	SW>IND	1,1,1	1,1,0	0	0.408
+FX1a/o2	angle=1.4 nst=1 k1=3.0 kfac=0.6	IND>IND	1,1,1	1,2,2	0	0.15
+FX1a/o2	angle=1.2 nst=1 k1=-3.0 kfac=1.2	IND>IND	2,3,3	1,2,0	0.153	0.768
+FX1a/o2	angle=1.2 nst=2 k1=-2.0 kfac=1.5	SW>IND	1,1,2	1,1,0	0.408	0.819
+FX1a/o2	angle=1.4 nst=1 k1=0.0 kfac=1.5	SW>IND	1,1,1	1,1,0	0	0.476
+FX1a/o2	angle=0.8 nst=1 k1=0.3 kfac=1.5	ACC>IND	1,1,7	1,2,26	0.987	0.716
+FX1a/o2	angle=1.0 nst=1 k1=1.0 kfac=1.4	ACC>IND	1,1,1	1,2,13	0	0.675
+FX1a/o2	angle=1.4 nst=1 k1=-2.0 kfac=1.2	SW>IND	1,1,5	1,2,0	0.575	0.462
+FX1a/o2	angle=1.4 nst=1 k1=0.3 kfac=0.5	ACC>IND	1,1,2	1,1,12	0.209	0.711
+FX1b/o2	angle=1.4 nst=1 k1=-2.0 kfac=0.95	IND>IND	2,2,2	2,3,4	0.0928	0.429
+FX1b/o2	angle=0.8 nst=2 k1=-1.0 kfac=1.001	SW>IND	5,6,8	8,10,0	0.648	0.67
+FX1b/o2	angle=1.0 nst=6 k1=-2.0 kfac=1.001	SW>IND	5,6,7	6,7,0	0.483	0.751
+FX1b/o2	angle=1.2 nst=3 k1=-2.0 kfac=1.001	SW>IND	6,7,8	7,8,0	0.434	0.344
+FX1b/o2	angle=1.2 nst=4 k1=-3.0 kfac=1.001	SW>IND	3,4,4	5,6,0	0.157	0.651
+FX1b/o2	angle=1.4 nst=2 k1=-3.0 kfac=1.01	SW>IND	3,3,4	3,4,0	0.266	0.386
+FX1b/o2	angle=1.0 nst=1 k1=-2.0 kfac=1.05	SW>IND	2,2,3	2,3,0	0.346	0.806
+FX1b/o2	angle=1.4 nst=1 k1=-2.0 kfac=1.05	SW>IND	2,2,8	2,3,0	0.644	0.243
+FX1b/o2	angle=0.45 nst=1 k1=-3.0 kfac=0.95	IND>IND	2,2,2	2,3,4	0.0962	0.75
+FX1b/o2	angle=0.45 nst=1 k1=-3.0 kfac=0.99	ACC>IND	2,2,2	3,4,5	0.0865	0.672
+FX1b/o2	angle=0.6 nst=3 k1=-3.0 kfac=1.001	IND>IND	3,3,3	5,6,6	0.0966	0.189
+FX1b/o2	angle=0.8 nst=3 k1=-1.0 kfac=1.001	SW>IND	7,8,10	8,10,0	0.549	0.677
+FX1b/o2	angle=1.0 nst=8 k1=-2.0 kfac=1.001	SW>IND	7,7,8	6,7,0	0.323	0.751
+FX1b/o2	angle=1.2 nst=6 k1=-3.0 kfac=1.001	SW>IND	4,4,5	5,6,0	0.225	0.65
+FX1b/o2	angle=0.8 nst=4 k1=-1.0 kfac=1.001	SW>IND	10,11,13	8,10,0	0.733	0.678
+FX1b/o2	angle=1.0 nst=3 k1=-2.0 kfac=1.001	SW>IND	4,4,5	6,7,0	0.354	0.751
+FX1b/o2	angle=1.0 nst=4 k1=-3.0 kfac=1.001	ACC>IND	3,3,4	5,6,18	0.28	0.998
+FX1b/o2	angle=1.2 nst=8 k1=-3.0 kfac=1.001	SW>IND	5,5,6	5,6,0	0.416	0.651
+FX1b/o2	angle=1.4 nst=4 k1=-3.0 kfac=1.001	SW>IND	4,5,5	6,7,0	0.144	0.372
+FX1b/o2	angle=1.0 nst=2 k1=-2.0 kfac=1.01	SW>IND	3,4,5	4,5,0	0.915	0.762
+FX1b/o2	angle=1.2 nst=2 k1=-3.0 kfac=1.01	SW>IND	2,3,3	3,4,0	0.155	0.659
+FX1b/o2	angle=1.2 nst=1 k1=-2.0 kfac=1.05	SW>IND	2,3,3	2,3,0	0.136	0.458
+FX1b/o2	angle=1.0 nst=4 k1=-2.0 kfac=1.001	SW>IND	4,5,6	6,7,0	0.62	0.751
+FX1b/o2	angle=1.2 nst=2 k1=-2.0 kfac=1.001	SW>IND	4,5,6	7,9,0	0.963	0.345
+FX1b/o2	angle=1.2 nst=3 k1=-3.0 kfac=1.001	SW>IND	3,3,4	5,6,0	0.405	0.651
+FX1b/o2	angle=1.4 nst=6 k1=-3.0 kfac=1.001	SW>IND	6,6,7	6,7,0	0.266	0.373
+FX1b/o2	angle=0.8 nst=1 k1=-1.0 kfac=1.01	SW>IND	3,4,5	5,6,0	0.422	0.698
+FX1b/o2	angle=1.2 nst=3 k1=-3.0 kfac=1.01	SW>IND	3,4,4	3,4,0	0.123	0.659
+FX1b/o2	angle=0.6 nst=1 k1=-3.0 kfac=1.05	IND>IND	2,2,2	2,3,4	0.0943	0.586
+G1o2/o2	angle=0.6 k1=-3.0 nst=3	IND>IND	3,3,3	5,6,6	0.0995	0.164
+G2o2/o2	h=1.0 nst=1 k1=0.5 K0=0.3h	ACC>IND	1,1,2	1,1,10	0.341	0.754
+G2o2/o2	h=1.2 nst=1 k1=0.5 K0=0.45h	ACC>IND	1,1,2	1,1,10	0.243	0.603
+IG2a/o2	L=0.5 angle=0.55 nst=5 k1=-3.0 d=0.001	SW>IND	9,10,11	10,11,0	0.317	0.814
+IG2a/o2	L=0.5 angle=0.7 nst=2 k1=-3.0 d=0.001	SW>IND	8,9,10	11,13,0	0.316	0.372
+IG2a/o2	L=2.0 angle=0.7 nst=7 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.048	0.291
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=-0.5 d=0.03	SW>IND	2,2,3	2,3,0	0.229	0.547
+IG2a/o2	L=2.0 angle=0.4 nst=1 k1=0.0 d=0.1	SW>IND	2,2,6	2,3,0	0.988	0.909
+IG2a/o2	L=2.0 angle=0.9 nst=1 k1=-3.0 d=0.1	IND>IND	1,1,1	1,1,2	0	0.206
+IG2a/o2	L=2.0 angle=1.1 nst=1 k1=-1.5 d=0.1	IND>IND	1,1,1	1,2,2	0	0.169
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=-0.5 d=0.1	SW>IND	1,2,3	1,2,0	0.829	0.854
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=-3.0 d=0.1	IND>IND	1,1,1	1,1,2	0	0.298
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=0.0 d=0.1	SW>IND	1,1,1	1,2,0	0	0.242
+IG2a/o2	L=2.0 angle=0.7 nst=1 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,2,2	0	0.176
+IG2a/o2	L=2.0 angle=0.9 nst=1 k1=-1.5 d=-0.1	IND>IND	1,1,1	1,2,2	0	0.155
+IG2a/o2	L=2.0 angle=0.9 nst=2 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.224
+IG2a/o2	L=2.0 angle=1.1 nst=3 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.287
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.323
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=0.0 d=-0.1	SW>IND	1,1,4	1,2,0	0.67	0.341
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=-1.5 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.244
+IG2a/o2	L=2.0 angle=1.5 nst=2 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.384
+IG2a/o2	L=2.0 angle=0.7 nst=3 k1=-1.5 d=-0.001	IND>IND	2,2,2	3,4,4	0.0808	0.187
+IG2a/o2	L=0.5 angle=0.55 nst=3 k1=-3.0 d=0.001	SW>IND	7,8,9	10,11,0	0.406	0.814
+IG2a/o2	L=2.0 angle=0.4 nst=7 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.0294	0.537
+IG2a/o2	L=2.0 angle=0.7 nst=5 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.0933	0.304
+IG2a/o2	L=2.0 angle=0.7 nst=12 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.0164	0.28
+IG2a/o2	L=2.0 angle=0.9 nst=3 k1=-0.5 d=0.001	IND>IND	3,3,4	5,6,8	0.262	0.962
+IG2a/o2	L=2.0 angle=0.9 nst=7 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.0585	0.895
+IG2a/o2	L=0.5 angle=0.7 nst=1 k1=-3.0 d=0.01	SW>IND	5,6,7	6,8,0	0.266	0.386
+IG2a/o2	L=2.0 angle=1.3 nst=3 k1=-1.5 d=0.01	IND>IND	2,2,2	2,3,4	0.0875	0.878
+IG2a/o2	L=2.0 angle=0.7 nst=1 k1=-3.0 d=0.1	IND>IND	1,1,1	1,2,2	0	0.166
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=-3.0 d=0.1	IND>IND	1,1,1	1,1,2	0	0.273
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=0.0 d=0.1	SW>IND	1,1,1	1,2,0	0	0.279
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=-1.5 d=0.1	IND>IND	1,1,1	1,1,2	0	0.625
+IG2a/o2	L=2.0 angle=1.5 nst=2 k1=-3.0 d=0.1	IND>IND	1,1,1	1,1,2	0	0.28
+IG2a/o2	L=0.5 angle=0.55 nst=1 k1=-3.0 d=0.01	SW>IND	4,5,6	6,7,0	0.606	0.821
+IG2a/o2	L=2.0 angle=0.4 nst=2 k1=-1.5 d=0.01	IND>IND	2,2,2	3,3,4	0.0969	0.793
+IG2a/o2	L=2.0 angle=0.55 nst=1 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,2,2	0	0.138
+IG2a/o2	L=2.0 angle=1.1 nst=1 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.275
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=-1.5 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.216
+IG2a/o2	L=2.0 angle=1.3 nst=2 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.33
+IG2a/o2	L=2.0 angle=1.5 nst=3 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.409
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=-0.5 d=-0.03	SW>IND	2,2,3	2,3,0	0.58	0.648
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=-0.5 d=-0.01	SW>IND	3,4,5	3,0,0	0.768	0.138
+IG2a/o2	L=2.0 angle=0.55 nst=3 k1=-1.5 d=-0.001	IND>IND	2,2,2	3,4,4	0.066	0.172
+IG2a/o2	L=0.5 angle=0.55 nst=1 k1=-3.0 d=0.03	SW>IND	5,6,7	4,6,0	0.608	0.833
+IG2a/o2	L=2.0 angle=0.55 nst=1 k1=-3.0 d=0.1	IND>IND	1,1,1	1,2,2	0	0.133
+IG2a/o2	L=2.0 angle=1.1 nst=1 k1=-3.0 d=0.1	IND>IND	1,1,1	1,1,2	0	0.242
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=-1.5 d=0.1	IND>IND	1,1,1	1,2,2	0	0.9
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=-0.5 d=0.1	SW>IND	1,1,2	1,2,0	0.612	0.563
+IG2a/o2	L=2.0 angle=0.9 nst=1 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.226
+IG2a/o2	L=2.0 angle=1.1 nst=1 k1=-1.5 d=-0.1	IND>IND	1,1,1	1,2,2	0	0.186
+IG2a/o2	L=2.0 angle=1.1 nst=2 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.277
+IG2a/o2	L=2.0 angle=1.3 nst=3 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.346
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.367
+IG2a/o2	L=2.0 angle=1.5 nst=1 k1=0.0 d=-0.1	SW>IND	1,1,1	1,2,0	0	0.296
+IG2a/o2	L=2.0 angle=1.5 nst=5 k1=-3.0 d=-0.1	IND>IND	1,1,1	1,1,2	0	0.43
+IG2a/o2	L=2.0 angle=0.25 nst=2 k1=-1.5 d=-0.01	IND>IND	2,2,2	3,3,4	0.0682	0.667
+IG2a/o2	L=2.0 angle=0.25 nst=2 k1=-1.5 d=-0.001	IND>IND	2,2,2	3,4,4	0.0651	0.102
+IG2a/o2	L=2.0 angle=0.9 nst=3 k1=-1.5 d=-0.001	IND>IND	2,2,2	3,4,4	0.0967	0.196
+IG2a/o2	L=0.5 angle=0.55 nst=2 k1=-3.0 d=0.001	SW>IND	6,6,8	10,11,0	0.709	0.814
+IG2a/o2	L=0.5 angle=0.55 nst=7 k1=-3.0 d=0.001	SW>IND	13,14,16	10,11,0	0.737	0.814
+IG2a/o2	L=0.5 angle=0.7 nst=3 k1=-3.0 d=0.001	SW>IND	11,12,14	11,13,0	0.912	0.373
+IG2a/o2	L=2.0 angle=0.1 nst=2 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.0669	0.558
+IG2a/o2	L=2.0 angle=0.25 nst=3 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.0882	0.672
+IG2a/o2	L=2.0 angle=0.4 nst=5 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.0557	0.419
+IG2a/o2	L=2.0 angle=0.7 nst=10 k1=-3.0 d=0.001	IND>IND	2,2,2	3,3,4	0.0236	0.283
+IG2a/o2	L=2.0 angle=0.9 nst=3 k1=-1.5 d=0.001	ACC>IND	2,2,2	3,4,5	0.0939	0.883
+IG2a/o2	L=2.0 angle=1.1 nst=3 k1=-0.5 d=0.001	IND>IND	4,4,5	6,6,10	0.31	0.996
+IG2a/o2	L=0.5 angle=0.55 nst=2 k1=-3.0 d=0.01	SW>IND	9,9,11	6,7,0	0.649	0.82
+IG2a/o2	L=2.0 angle=0.25 nst=2 k1=-1.5 d=0.01	IND>IND	2,2,2	3,3,4	0.0612	0.464
+IG2a/o2	L=2.0 angle=1.3 nst=1 k1=-0.5 d=0.01	SW>IND	2,2,3	3,4,0	0.599	0.356
+IG2a/o2	L=2.0 angle=1.5 nst=3 k1=-1.5 d=0.01	IND>IND	2,2,2	2,3,4	0.0787	0.966
+IG2b/o2	L=1.0 angle=0.55 nst=3 k1=-3.0 face=0.0	IND>IND	3,3,3	5,6,6	0.0945	0.18
+IG2b/o2	L=2.0 angle=0.1 nst=2 k1=-3.0 face=0.0	IND>IND	2,2,2	3,3,4	0.067	0.897
+IG2b/o2	L=2.0 angle=0.1 nst=2 k1=-3.0 face=0.5	IND>IND	2,2,2	3,3,4	0.067	0.888
+IG2b/o2	L=0.5 angle=1.5 nst=7 k1=-3.0 face=0.5	ACC>IND	5,5,5	9,10,11	0.0559	0.535
+IG2b/o2	L=1.0 angle=1.5 nst=7 k1=-1.5 face=0.5	IND>IND	4,4,4	7,7,8	0.0541	0.393
+IG2b/o2	L=1.0 angle=1.3 nst=3 k1=-3.0 face=0.5	IND>IND	3,3,3	5,5,6	0.0815	0.374
+IG2b/o2	L=1.0 angle=1.5 nst=2 k1=-3.0 face=0.5	IND>IND	3,3,3	5,5,6	0.0886	0.37
+IG2b/o2	L=0.5 angle=1.1 nst=3 k1=-3.0 face=0.5	ACC>IND	5,5,5	9,10,11	0.0982	0.458
+IG2b/o2	L=1.0 angle=1.5 nst=5 k1=-1.5 face=0.5	IND>IND	4,4,4	7,7,8	0.0912	0.393
+IG2b/o2	L=1.0 angle=1.5 nst=12 k1=-0.5 face=0.5	IND>IND	6,7,7	11,12,14	0.137	0.799
+IG2b/o2	L=0.5 angle=1.3 nst=7 k1=-1.5 face=0.5	ACC>IND	7,7,7	13,14,15	0.0995	0.415
+IG2b/o2	L=0.5 angle=1.5 nst=10 k1=-1.5 face=0.5	ACC>IND	7,7,7	12,13,15	0.0745	0.417
+IG2b/o2	L=0.5 angle=1.3 nst=5 k1=-3.0 face=0.5	ACC>IND	5,5,5	9,10,11	0.0697	0.499
