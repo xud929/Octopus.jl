@@ -1,0 +1,616 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl Float64 2000 both rv3,wide,guard
+# tree: 4a15e55e (src/ or ext/ modified in the working tree); start 2026-12-13T03:43:03-05:00; GPU before: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 4a15e55e (src/ modified in the working tree); Float64: 70 instances, N 2000, arms both, scans rv3,wide,guard, share 1/1, CUDA active, threads 4
+RED  rv3 sigma 0.001 eta 0.01 kbb 1e-4                                                3 turns   58.7 s min eta 0.01 Rmax 0.1268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 1 turn, 2000 particles]: CPU y 167.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 1 turn, 2000 particles]: CUDA y 145.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 2 turns, 2000 particles]: CPU x 126.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.6, 1) = 102.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 2 turns, 2000 particles]: CUDA x 128.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.6, 1) = 102.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 2 turns, 2000 particles]: CPU y 166.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.5, 1) = 96.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 2 turns, 2000 particles]: CUDA y 145.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.5, 1) = 96.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 3 turns, 2000 particles]: CPU x 185.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.15, 1) = 137.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 3 turns, 2000 particles]: CUDA x 193.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.15, 1) = 137.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 3 turns, 2000 particles]: CPU y 248.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 3 turns, 2000 particles]: CUDA y 218.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 3 turns, 2000 particles]: CPU pz 147.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.98, 1) = 127.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED rv3 sigma 0.001 eta 0.01 kbb 1e-4 [Float64, 3 turns, 2000 particles]: CUDA pz 155.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.98, 1) = 127.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 rv3 sigma 0.001 eta 0.01 kbb 1e-4 | x d=192.8 at=3 ratio=1.403 cc=100 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.01 kbb 1e-4 | px d=307.2 at=3 ratio=4.153 cc=166 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.01 kbb 1e-4 | y d=248 at=3 ratio=1.938 cc=165 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.01 kbb 1e-4 | py d=398.2 at=3 ratio=5.336 cc=305 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.01 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.01 kbb 1e-4 | pz d=154.6 at=3 ratio=1.222 cc=128.5 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.01 kbb 1e-4 | maxratio=5.336 undeclaredB=x,y,pz overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   rv3 sigma 0.001 eta 0.05 kbb 1e-4                                                3 turns    7.2 s min eta 0.05 Rmax 0.1242 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 rv3 sigma 0.001 eta 0.05 kbb 1e-4 | x d=34.73 at=3 ratio=0.2647 cc=20 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.05 kbb 1e-4 | px d=59.16 at=3 ratio=0.8494 cc=30 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.05 kbb 1e-4 | y d=78.27 at=3 ratio=0.6211 cc=52 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.05 kbb 1e-4 | py d=180.9 at=2 ratio=1.855 cc=135.5 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.05 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.05 kbb 1e-4 | pz d=58.88 at=3 ratio=0.4845 cc=43.5 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.05 kbb 1e-4 | maxratio=1.855 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   rv3 sigma 0.001 eta 0.1 kbb 1e-4                                                 3 turns    6.0 s min eta 0.1 Rmax 0.1209 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 rv3 sigma 0.001 eta 0.1 kbb 1e-4 | x d=20.23 at=3 ratio=0.1632 cc=11 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.1 kbb 1e-4 | px d=32.12 at=3 ratio=0.4976 cc=18 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.1 kbb 1e-4 | y d=56.16 at=3 ratio=0.4544 cc=42 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.1 kbb 1e-4 | py d=122.9 at=1 ratio=1.294 cc=99.3 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.1 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.1 kbb 1e-4 | pz d=30.23 at=3 ratio=0.2608 cc=24 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.1 kbb 1e-4 | maxratio=1.294 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   rv3 sigma 0.001 eta 0.15 kbb 1e-4                                                3 turns    5.4 s min eta 0.15 Rmax 0.1175 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 rv3 sigma 0.001 eta 0.15 kbb 1e-4 | x d=11.63 at=3 ratio=0.09934 cc=7 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.15 kbb 1e-4 | px d=19.26 at=3 ratio=0.301 cc=11 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.15 kbb 1e-4 | y d=40.23 at=3 ratio=0.332 cc=34 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.15 kbb 1e-4 | py d=98.33 at=1 ratio=1.063 cc=74.5 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.15 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.15 kbb 1e-4 | pz d=24.32 at=3 ratio=0.2195 cc=20 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.15 kbb 1e-4 | maxratio=1.063 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   rv3 sigma 0.001 eta 0.2 kbb 1e-4                                                 3 turns    5.3 s min eta 0.2 Rmax 0.114 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 rv3 sigma 0.001 eta 0.2 kbb 1e-4 | x d=9.391 at=3 ratio=0.08489 cc=6 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.2 kbb 1e-4 | px d=21.24 at=1 ratio=0.288 cc=10 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.2 kbb 1e-4 | y d=34.31 at=3 ratio=0.289 cc=35.5 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.2 kbb 1e-4 | py d=81.32 at=1 ratio=0.9046 cc=83 bounded=1024/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.2 kbb 1e-4 | pz d=19.15 at=3 ratio=0.1803 cc=16.75 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.2 kbb 1e-4 | maxratio=0.905 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   rv3 sigma 0.001 eta 0.25 kbb 1e-4                                                3 turns    5.0 s min eta 0.25 Rmax 0.1104 declared: none
+COORD Float64 2000 rv3 sigma 0.001 eta 0.25 kbb 1e-4 | x d=7.199 at=3 ratio=0.1125 cc=6 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.25 kbb 1e-4 | px d=15.81 at=1 ratio=0.2326 cc=8 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.25 kbb 1e-4 | y d=30.59 at=3 ratio=0.478 cc=23.5 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.25 kbb 1e-4 | py d=70.44 at=1 ratio=0.8225 cc=72 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.25 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.25 kbb 1e-4 | pz d=16.44 at=3 ratio=0.2568 cc=15 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.25 kbb 1e-4 | maxratio=0.823 undeclaredB=none overbound=none declared=none
+ok   rv3 sigma 0.001 eta 0.3 kbb 1e-4                                                 3 turns    0.8 s min eta 0.3 Rmax 0.1066 declared: none
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-4 | x d=5.502 at=3 ratio=0.08596 cc=4 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-4 | px d=12 at=2 ratio=0.1874 cc=5 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-4 | y d=25.56 at=3 ratio=0.3993 cc=21 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-4 | py d=61.19 at=1 ratio=0.956 cc=49.5 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-4 | pz d=14.2 at=3 ratio=0.2219 cc=11 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-4 | maxratio=0.956 undeclaredB=none overbound=none declared=none
+ok   rv3 sigma 0.001 eta 0.5 kbb 1e-4                                                 3 turns    0.7 s min eta 0.5 Rmax 0.09012 declared: none
+COORD Float64 2000 rv3 sigma 0.001 eta 0.5 kbb 1e-4 | x d=3.028 at=3 ratio=0.04732 cc=2 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.5 kbb 1e-4 | px d=7.715 at=3 ratio=0.1205 cc=4 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.5 kbb 1e-4 | y d=17.84 at=3 ratio=0.2787 cc=14 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.5 kbb 1e-4 | py d=42.6 at=2 ratio=0.6657 cc=31 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.5 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.5 kbb 1e-4 | pz d=8.75 at=3 ratio=0.1367 cc=5.5 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.5 kbb 1e-4 | maxratio=0.666 undeclaredB=none overbound=none declared=none
+ok   rv3 sigma 0.001 eta 0.8 kbb 1e-4                                                 3 turns    0.6 s min eta 0.8 Rmax 0.057 declared: none
+COORD Float64 2000 rv3 sigma 0.001 eta 0.8 kbb 1e-4 | x d=2.261 at=2 ratio=0.03533 cc=2 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.8 kbb 1e-4 | px d=6.596 at=1 ratio=0.1031 cc=3 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.8 kbb 1e-4 | y d=14.09 at=2 ratio=0.2201 cc=10 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.8 kbb 1e-4 | py d=31.18 at=3 ratio=0.4872 cc=23 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.8 kbb 1e-4 | pz d=3.618 at=3 ratio=0.05652 cc=2.25 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.8 kbb 1e-4 | maxratio=0.487 undeclaredB=none overbound=none declared=none
+ok   rv3 sigma 0.001 eta 0.3 kbb 1e-6                                                 3 turns    0.7 s min eta 0.3 Rmax 0.1066 declared: none
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-6 | x d=1.815 at=3 ratio=0.02836 cc=1 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-6 | px d=11.69 at=3 ratio=0.1826 cc=4 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-6 | y d=1.628 at=3 ratio=0.02543 cc=2 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-6 | py d=58.49 at=3 ratio=0.9139 cc=48 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-6 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-6 | pz d=2.306 at=3 ratio=0.03602 cc=0.0003052 bounded=-/-
+SUM Float64 2000 rv3 sigma 0.001 eta 0.3 kbb 1e-6 | maxratio=0.914 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0001 eta 0.01 kbb 0.0001                                            3 turns   25.9 s min eta 0.01 Rmax 1.268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 0.0001 | x d=23.99 at=1 ratio=0.1588 cc=21 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 0.0001 | px d=116.4 at=1 ratio=1.814 cc=68 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 0.0001 | y d=31.3 at=1 ratio=0.212 cc=27 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 0.0001 | py d=59.2 at=3 ratio=0.8362 cc=54 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 0.0001 | pz d=53.72 at=1 ratio=0.6315 cc=36 bounded=-/-
+SUM Float64 2000 wide sigma 0.0001 eta 0.01 kbb 0.0001 | maxratio=1.814 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0001 eta 0.01 kbb 1.0e-8                                            3 turns   24.2 s min eta 0.01 Rmax 1.268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 1.0e-8 | x d=1.812 at=3 ratio=0.0277 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 1.0e-8 | px d=143.1 at=3 ratio=1.653 cc=72.5 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 1.0e-8 | y d=2.003 at=3 ratio=0.03063 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 1.0e-8 | py d=66.41 at=3 ratio=0.7935 cc=49 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.01 kbb 1.0e-8 | pz d=2.307 at=3 ratio=0.03604 cc=1 bounded=-/-
+SUM Float64 2000 wide sigma 0.0001 eta 0.01 kbb 1.0e-8 | maxratio=1.653 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0001 eta 0.1 kbb 0.0001                                             3 turns   11.0 s min eta 0.1 Rmax 1.209 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 0.0001 | x d=18.93 at=3 ratio=0.1828 cc=18 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 0.0001 | px d=34.07 at=3 ratio=0.3912 cc=30 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 0.0001 | y d=20.21 at=3 ratio=0.1916 cc=20.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 0.0001 | py d=32.14 at=3 ratio=0.3485 cc=35 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 0.0001 | pz d=30.89 at=3 ratio=0.3595 cc=33 bounded=-/-
+SUM Float64 2000 wide sigma 0.0001 eta 0.1 kbb 0.0001 | maxratio=0.391 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0001 eta 0.1 kbb 1.0e-8                                             3 turns   11.2 s min eta 0.1 Rmax 1.209 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 1.0e-8 | x d=0.9917 at=3 ratio=0.01518 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 1.0e-8 | px d=30.27 at=3 ratio=0.3826 cc=12 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 1.0e-8 | y d=1.077 at=3 ratio=0.01648 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 1.0e-8 | py d=19.17 at=3 ratio=0.241 cc=12 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.1 kbb 1.0e-8 | pz d=2.079 at=3 ratio=0.03248 cc=0.01562 bounded=-/-
+SUM Float64 2000 wide sigma 0.0001 eta 0.1 kbb 1.0e-8 | maxratio=0.383 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0001 eta 0.3 kbb 0.0001                                             3 turns    1.1 s min eta 0.3 Rmax 1.066 declared: none
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 0.0001 | x d=22.25 at=3 ratio=0.3477 cc=32 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 0.0001 | px d=18.62 at=3 ratio=0.291 cc=26 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 0.0001 | y d=31.31 at=3 ratio=0.4892 cc=39 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 0.0001 | py d=24.47 at=3 ratio=0.3824 cc=35 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 0.0001 | pz d=18.46 at=1 ratio=0.2884 cc=22 bounded=-/-
+SUM Float64 2000 wide sigma 0.0001 eta 0.3 kbb 0.0001 | maxratio=0.489 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0001 eta 0.3 kbb 1.0e-8                                             3 turns    1.1 s min eta 0.3 Rmax 1.066 declared: none
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 1.0e-8 | x d=1.966 at=3 ratio=0.03071 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 1.0e-8 | px d=11.81 at=2 ratio=0.1846 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 1.0e-8 | y d=1.198 at=3 ratio=0.01873 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 1.0e-8 | py d=11.65 at=2 ratio=0.1821 cc=6 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.3 kbb 1.0e-8 | pz d=2.21 at=3 ratio=0.03453 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0001 eta 0.3 kbb 1.0e-8 | maxratio=0.185 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0001 eta 0.8 kbb 0.0001                                             3 turns    0.9 s min eta 0.8 Rmax 0.57 declared: none
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 0.0001 | x d=5.95 at=3 ratio=0.09298 cc=6 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 0.0001 | px d=9.535 at=3 ratio=0.149 cc=9 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 0.0001 | y d=9.577 at=3 ratio=0.1496 cc=14 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 0.0001 | py d=8.522 at=3 ratio=0.1332 cc=10.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 0.0001 | pz d=16.35 at=3 ratio=0.2555 cc=20 bounded=-/-
+SUM Float64 2000 wide sigma 0.0001 eta 0.8 kbb 0.0001 | maxratio=0.255 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0001 eta 0.8 kbb 1.0e-8                                             3 turns    0.9 s min eta 0.8 Rmax 0.57 declared: none
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 1.0e-8 | x d=0.9862 at=2 ratio=0.01541 cc=0.125 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 1.0e-8 | px d=3.511 at=2 ratio=0.05486 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 1.0e-8 | y d=1.741 at=2 ratio=0.02721 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 1.0e-8 | py d=5.573 at=3 ratio=0.08708 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0001 eta 0.8 kbb 1.0e-8 | pz d=1.916 at=3 ratio=0.02994 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0001 eta 0.8 kbb 1.0e-8 | maxratio=0.087 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0002 eta 0.01 kbb 0.0001                                            3 turns   14.0 s min eta 0.01 Rmax 0.6341 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 0.0001 | x d=40.46 at=3 ratio=0.3383 cc=35.38 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 0.0001 | px d=174.7 at=2 ratio=2.375 cc=83.5 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 0.0001 | y d=53.28 at=2 ratio=0.3395 cc=49 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 0.0001 | py d=93.23 at=1 ratio=1.255 cc=61.25 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 0.0001 | pz d=82.65 at=3 ratio=0.8064 cc=42.25 bounded=-/-
+SUM Float64 2000 wide sigma 0.0002 eta 0.01 kbb 0.0001 | maxratio=2.375 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0002 eta 0.01 kbb 1.0e-8                                            3 turns   14.4 s min eta 0.01 Rmax 0.6341 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 1.0e-8 | x d=1.446 at=2 ratio=0.02249 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 1.0e-8 | px d=107.1 at=3 ratio=1.674 cc=47.75 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 1.0e-8 | y d=0.9813 at=2 ratio=0.01526 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 1.0e-8 | py d=76.38 at=2 ratio=0.994 cc=47.5 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.01 kbb 1.0e-8 | pz d=2.082 at=3 ratio=0.03254 cc=3.052e-05 bounded=-/-
+SUM Float64 2000 wide sigma 0.0002 eta 0.01 kbb 1.0e-8 | maxratio=1.674 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0002 eta 0.1 kbb 0.0001                                             3 turns    8.2 s min eta 0.1 Rmax 0.6046 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 0.0001 | x d=20.41 at=3 ratio=0.164 cc=16 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 0.0001 | px d=24.3 at=1 ratio=0.3751 cc=16 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 0.0001 | y d=28.09 at=1 ratio=0.1527 cc=20 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 0.0001 | py d=25.33 at=1 ratio=0.3578 cc=16.5 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 0.0001 | pz d=23.64 at=1 ratio=0.2935 cc=20 bounded=-/-
+SUM Float64 2000 wide sigma 0.0002 eta 0.1 kbb 0.0001 | maxratio=0.375 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0002 eta 0.1 kbb 1.0e-8                                             3 turns    8.5 s min eta 0.1 Rmax 0.6046 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 1.0e-8 | x d=0.9919 at=3 ratio=0.0154 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 1.0e-8 | px d=19.92 at=2 ratio=0.2344 cc=7 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 1.0e-8 | y d=1.821 at=3 ratio=0.02826 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 1.0e-8 | py d=20.48 at=2 ratio=0.2768 cc=10.15 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.1 kbb 1.0e-8 | pz d=2.286 at=3 ratio=0.03572 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0002 eta 0.1 kbb 1.0e-8 | maxratio=0.277 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0002 eta 0.3 kbb 0.0001                                             3 turns    0.9 s min eta 0.3 Rmax 0.5332 declared: none
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 0.0001 | x d=8.777 at=1 ratio=0.1371 cc=8 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 0.0001 | px d=10.09 at=3 ratio=0.1576 cc=13 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 0.0001 | y d=14 at=1 ratio=0.2187 cc=12 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 0.0001 | py d=16.76 at=3 ratio=0.2619 cc=18 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 0.0001 | pz d=17.8 at=3 ratio=0.2781 cc=20 bounded=-/-
+SUM Float64 2000 wide sigma 0.0002 eta 0.3 kbb 0.0001 | maxratio=0.278 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0002 eta 0.3 kbb 1.0e-8                                             3 turns    1.0 s min eta 0.3 Rmax 0.5332 declared: none
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 1.0e-8 | x d=0.9821 at=1 ratio=0.01535 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 1.0e-8 | px d=6.66 at=2 ratio=0.1041 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 1.0e-8 | y d=1.478 at=2 ratio=0.02309 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 1.0e-8 | py d=9.533 at=2 ratio=0.1489 cc=6.281 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.3 kbb 1.0e-8 | pz d=2.334 at=3 ratio=0.03647 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0002 eta 0.3 kbb 1.0e-8 | maxratio=0.149 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0002 eta 0.8 kbb 0.0001                                             3 turns    0.8 s min eta 0.8 Rmax 0.285 declared: none
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 0.0001 | x d=6.701 at=2 ratio=0.1047 cc=5 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 0.0001 | px d=8.026 at=3 ratio=0.1254 cc=6 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 0.0001 | y d=8.286 at=3 ratio=0.1295 cc=11 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 0.0001 | py d=7.719 at=1 ratio=0.1206 cc=7 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 0.0001 | pz d=14.37 at=3 ratio=0.2245 cc=16 bounded=-/-
+SUM Float64 2000 wide sigma 0.0002 eta 0.8 kbb 0.0001 | maxratio=0.225 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0002 eta 0.8 kbb 1.0e-8                                             3 turns    0.8 s min eta 0.8 Rmax 0.285 declared: none
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 1.0e-8 | x d=0.9818 at=2 ratio=0.01534 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 1.0e-8 | px d=2.59 at=2 ratio=0.04046 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 1.0e-8 | y d=1.213 at=3 ratio=0.01896 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 1.0e-8 | py d=5.863 at=3 ratio=0.09161 cc=4 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0002 eta 0.8 kbb 1.0e-8 | pz d=2.051 at=3 ratio=0.03205 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0002 eta 0.8 kbb 1.0e-8 | maxratio=0.092 undeclaredB=none overbound=none declared=none
+RED  wide sigma 0.0005 eta 0.01 kbb 0.0001                                            3 turns    9.3 s min eta 0.01 Rmax 0.2536 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CPU x 139.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.33, 1) = 85.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CUDA x 131.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.33, 1) = 85.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CPU y 205.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.48, 1) = 159.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CPU pz 188.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.33, 1) = 84.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CUDA pz 161.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.33, 1) = 84.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CPU x 278.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 2.42, 1) = 155.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CUDA x 263.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 2.42, 1) = 155.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CPU y 205.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 2.23, 1) = 143.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CUDA y 156.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 2.23, 1) = 143.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CPU pz 345.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.9, 1) = 122.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CUDA pz 323.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.9, 1) = 122.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CPU x 208.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.75, 1) = 112.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CUDA x 157.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.75, 1) = 112.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CPU y 131.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.61, 1) = 103.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CUDA y 119.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.61, 1) = 103.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CPU pz 388.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.98, 1) = 127.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.0005 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CUDA pz 352.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.98, 1) = 127.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 0.0001 | x d=277.5 at=2 ratio=1.857 cc=140 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 0.0001 | px d=338.5 at=3 ratio=4.606 cc=204 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 0.0001 | y d=205.4 at=2 ratio=1.441 cc=155 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 0.0001 | py d=234.2 at=3 ratio=3.157 cc=154 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 0.0001 | pz d=387.8 at=3 ratio=3.06 cc=282 bounded=-/-
+SUM Float64 2000 wide sigma 0.0005 eta 0.01 kbb 0.0001 | maxratio=4.606 undeclaredB=x,y,pz overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0005 eta 0.01 kbb 1.0e-8                                            3 turns   11.3 s min eta 0.01 Rmax 0.2536 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 1.0e-8 | x d=1.014 at=3 ratio=0.01582 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 1.0e-8 | px d=92.39 at=2 ratio=1.099 cc=40.5 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 1.0e-8 | y d=1.025 at=3 ratio=0.016 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 1.0e-8 | py d=98.57 at=3 ratio=1.54 cc=75 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.01 kbb 1.0e-8 | pz d=2.143 at=3 ratio=0.03348 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0005 eta 0.01 kbb 1.0e-8 | maxratio=1.540 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0005 eta 0.1 kbb 0.0001                                             3 turns    7.9 s min eta 0.1 Rmax 0.2418 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 0.0001 | x d=22.14 at=2 ratio=0.1612 cc=11 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 0.0001 | px d=25.49 at=3 ratio=0.3971 cc=17 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 0.0001 | y d=42.26 at=1 ratio=0.3137 cc=30 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 0.0001 | py d=76.87 at=2 ratio=0.8145 cc=60 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 0.0001 | pz d=34.9 at=3 ratio=0.3302 cc=32 bounded=-/-
+SUM Float64 2000 wide sigma 0.0005 eta 0.1 kbb 0.0001 | maxratio=0.814 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0005 eta 0.1 kbb 1.0e-8                                             3 turns    6.7 s min eta 0.1 Rmax 0.2418 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 1.0e-8 | x d=1.939 at=2 ratio=0.03027 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 1.0e-8 | px d=11.67 at=3 ratio=0.1293 cc=3 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 1.0e-8 | y d=1.147 at=2 ratio=0.01791 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 1.0e-8 | py d=23.49 at=3 ratio=0.3671 cc=13.5 bounded=1024/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.1 kbb 1.0e-8 | pz d=2.167 at=3 ratio=0.03386 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0005 eta 0.1 kbb 1.0e-8 | maxratio=0.367 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.0005 eta 0.3 kbb 0.0001                                             3 turns    0.8 s min eta 0.3 Rmax 0.2133 declared: none
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 0.0001 | x d=8.621 at=3 ratio=0.1347 cc=8 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 0.0001 | px d=10.62 at=1 ratio=0.1659 cc=6 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 0.0001 | y d=26.49 at=3 ratio=0.414 cc=24 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 0.0001 | py d=31.62 at=1 ratio=0.494 cc=24 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 0.0001 | pz d=26.68 at=3 ratio=0.4169 cc=26 bounded=-/-
+SUM Float64 2000 wide sigma 0.0005 eta 0.3 kbb 0.0001 | maxratio=0.494 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0005 eta 0.3 kbb 1.0e-8                                             3 turns    0.8 s min eta 0.3 Rmax 0.2133 declared: none
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 1.0e-8 | x d=0.9759 at=2 ratio=0.01525 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 1.0e-8 | px d=3.619 at=3 ratio=0.05654 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 1.0e-8 | y d=0.9817 at=2 ratio=0.01534 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 1.0e-8 | py d=10.01 at=3 ratio=0.1563 cc=7.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.3 kbb 1.0e-8 | pz d=2.336 at=3 ratio=0.03649 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0005 eta 0.3 kbb 1.0e-8 | maxratio=0.156 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0005 eta 0.8 kbb 0.0001                                             3 turns    0.7 s min eta 0.8 Rmax 0.114 declared: none
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 0.0001 | x d=3.684 at=3 ratio=0.05756 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 0.0001 | px d=6.99 at=2 ratio=0.1092 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 0.0001 | y d=12.32 at=2 ratio=0.1925 cc=10 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 0.0001 | py d=15.56 at=3 ratio=0.2432 cc=12 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 0.0001 | pz d=11.45 at=3 ratio=0.179 cc=8 bounded=-/-
+SUM Float64 2000 wide sigma 0.0005 eta 0.8 kbb 0.0001 | maxratio=0.243 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.0005 eta 0.8 kbb 1.0e-8                                             3 turns    0.7 s min eta 0.8 Rmax 0.114 declared: none
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 1.0e-8 | x d=0.9934 at=3 ratio=0.01552 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 1.0e-8 | px d=1.728 at=3 ratio=0.027 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 1.0e-8 | y d=0.9929 at=1 ratio=0.01551 cc=0.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 1.0e-8 | py d=3.688 at=3 ratio=0.05762 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.0005 eta 0.8 kbb 1.0e-8 | pz d=2.253 at=3 ratio=0.0352 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.0005 eta 0.8 kbb 1.0e-8 | maxratio=0.058 undeclaredB=none overbound=none declared=none
+RED  wide sigma 0.001 eta 0.01 kbb 0.0001                                             3 turns    8.6 s min eta 0.01 Rmax 0.1268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CPU y 167.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CUDA y 145.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CPU x 126.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.6, 1) = 102.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CUDA x 128.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.6, 1) = 102.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CPU y 166.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.5, 1) = 96.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CUDA y 145.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.5, 1) = 96.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CPU x 185.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.15, 1) = 137.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CUDA x 193.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.15, 1) = 137.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CPU y 248.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CUDA y 218.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CPU pz 147.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.98, 1) = 127.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.001 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CUDA pz 155.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.98, 1) = 127.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 0.0001 | x d=192.8 at=3 ratio=1.403 cc=100 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 0.0001 | px d=307.2 at=3 ratio=4.153 cc=166 bounded=1024/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 0.0001 | y d=248 at=3 ratio=1.938 cc=165 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 0.0001 | py d=398.2 at=3 ratio=5.336 cc=305 bounded=1024/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 0.0001 | pz d=154.6 at=3 ratio=1.222 cc=128.5 bounded=-/-
+SUM Float64 2000 wide sigma 0.001 eta 0.01 kbb 0.0001 | maxratio=5.336 undeclaredB=x,y,pz overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.001 eta 0.01 kbb 1.0e-8                                             3 turns    9.0 s min eta 0.01 Rmax 0.1268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 1.0e-8 | x d=0.9903 at=3 ratio=0.01547 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 1.0e-8 | px d=33.22 at=3 ratio=0.4642 cc=9 bounded=1024/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 1.0e-8 | y d=0.9814 at=1 ratio=0.01533 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 1.0e-8 | py d=44.83 at=3 ratio=0.7005 cc=22.09 bounded=1024/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.01 kbb 1.0e-8 | pz d=2.106 at=3 ratio=0.03291 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.001 eta 0.01 kbb 1.0e-8 | maxratio=0.701 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.001 eta 0.1 kbb 0.0001                                              3 turns    7.2 s min eta 0.1 Rmax 0.1209 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 0.0001 | x d=20.23 at=3 ratio=0.1632 cc=11 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 0.0001 | px d=32.12 at=3 ratio=0.4976 cc=18 bounded=1024/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 0.0001 | y d=56.16 at=3 ratio=0.4544 cc=42 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 0.0001 | py d=122.9 at=1 ratio=1.294 cc=99.3 bounded=1024/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 0.0001 | pz d=30.23 at=3 ratio=0.2608 cc=24 bounded=-/-
+SUM Float64 2000 wide sigma 0.001 eta 0.1 kbb 0.0001 | maxratio=1.294 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.001 eta 0.1 kbb 1.0e-8                                              3 turns    6.9 s min eta 0.1 Rmax 0.1209 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 1.0e-8 | x d=0.9938 at=1 ratio=0.01553 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 1.0e-8 | px d=4.167 at=3 ratio=0.05902 cc=3 bounded=1024/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 1.0e-8 | y d=1.426 at=2 ratio=0.02228 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 1.0e-8 | py d=9.369 at=3 ratio=0.1464 cc=7.5 bounded=1024/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.1 kbb 1.0e-8 | pz d=2.263 at=3 ratio=0.03537 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.001 eta 0.1 kbb 1.0e-8 | maxratio=0.146 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.001 eta 0.3 kbb 0.0001                                              3 turns    0.7 s min eta 0.3 Rmax 0.1066 declared: none
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 0.0001 | x d=5.502 at=3 ratio=0.08596 cc=4 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 0.0001 | px d=12 at=2 ratio=0.1874 cc=5 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 0.0001 | y d=25.56 at=3 ratio=0.3993 cc=21 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 0.0001 | py d=61.19 at=1 ratio=0.956 cc=49.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 0.0001 | pz d=14.2 at=3 ratio=0.2219 cc=11 bounded=-/-
+SUM Float64 2000 wide sigma 0.001 eta 0.3 kbb 0.0001 | maxratio=0.956 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.001 eta 0.3 kbb 1.0e-8                                              3 turns    0.8 s min eta 0.3 Rmax 0.1066 declared: none
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 1.0e-8 | x d=1.877 at=2 ratio=0.02934 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 1.0e-8 | px d=2.257 at=3 ratio=0.03526 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 1.0e-8 | y d=0.9854 at=1 ratio=0.0154 cc=0.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 1.0e-8 | py d=5.342 at=3 ratio=0.08347 cc=5 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.3 kbb 1.0e-8 | pz d=2.29 at=3 ratio=0.03578 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.001 eta 0.3 kbb 1.0e-8 | maxratio=0.083 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.001 eta 0.8 kbb 0.0001                                              3 turns    0.7 s min eta 0.8 Rmax 0.057 declared: none
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 0.0001 | x d=2.261 at=2 ratio=0.03533 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 0.0001 | px d=6.596 at=1 ratio=0.1031 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 0.0001 | y d=14.09 at=2 ratio=0.2201 cc=10 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 0.0001 | py d=31.18 at=3 ratio=0.4872 cc=23 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 0.0001 | pz d=3.618 at=3 ratio=0.05652 cc=2.25 bounded=-/-
+SUM Float64 2000 wide sigma 0.001 eta 0.8 kbb 0.0001 | maxratio=0.487 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.001 eta 0.8 kbb 1.0e-8                                              3 turns    0.7 s min eta 0.8 Rmax 0.057 declared: none
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 1.0e-8 | x d=0.9687 at=1 ratio=0.01514 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 1.0e-8 | px d=1.548 at=3 ratio=0.02418 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 1.0e-8 | y d=1.578 at=2 ratio=0.02466 cc=0.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 1.0e-8 | py d=2.174 at=3 ratio=0.03398 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.001 eta 0.8 kbb 1.0e-8 | pz d=2.29 at=3 ratio=0.03579 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.001 eta 0.8 kbb 1.0e-8 | maxratio=0.036 undeclaredB=none overbound=none declared=none
+RED  wide sigma 0.002 eta 0.01 kbb 0.0001                                             3 turns    6.7 s min eta 0.01 Rmax 0.06341 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+      RED wide sigma 0.002 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CPU y 126.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.5, 1) = 96.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.002 eta 0.01 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CUDA y 110.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.5, 1) = 96.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.002 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CPU y 189.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.75, 1) = 112.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.002 eta 0.01 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CUDA y 166.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.75, 1) = 112.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 0.0001 | x d=50.89 at=3 ratio=0.7951 cc=24 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 0.0001 | px d=327.3 at=3 ratio=4.408 cc=151 bounded=1024/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 0.0001 | y d=188.8 at=3 ratio=1.684 cc=117 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 0.0001 | py d=644.5 at=3 ratio=8.614 cc=500.4 bounded=1024/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 0.0001 | pz d=15.22 at=3 ratio=0.2235 cc=14 bounded=-/-
+SUM Float64 2000 wide sigma 0.002 eta 0.01 kbb 0.0001 | maxratio=8.614 undeclaredB=y overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.002 eta 0.01 kbb 1.0e-8                                             3 turns    6.6 s min eta 0.01 Rmax 0.06341 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 1.0e-8 | x d=1.574 at=2 ratio=0.02459 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 1.0e-8 | px d=9.005 at=3 ratio=0.1367 cc=3 bounded=1024/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 1.0e-8 | y d=0.9863 at=1 ratio=0.01541 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 1.0e-8 | py d=16.85 at=3 ratio=0.2633 cc=12.75 bounded=1024/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.01 kbb 1.0e-8 | pz d=2.243 at=3 ratio=0.03505 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.002 eta 0.01 kbb 1.0e-8 | maxratio=0.263 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.002 eta 0.1 kbb 0.0001                                              3 turns    5.5 s min eta 0.1 Rmax 0.06046 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 0.0001 | x d=8.557 at=2 ratio=0.09247 cc=4 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 0.0001 | px d=41.22 at=3 ratio=0.636 cc=15 bounded=1024/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 0.0001 | y d=50.53 at=3 ratio=0.4598 cc=44 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 0.0001 | py d=231.4 at=1 ratio=2.429 cc=250 bounded=1024/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 0.0001 | pz d=4.68 at=3 ratio=0.0694 cc=2.625 bounded=-/-
+SUM Float64 2000 wide sigma 0.002 eta 0.1 kbb 0.0001 | maxratio=2.429 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   wide sigma 0.002 eta 0.1 kbb 1.0e-8                                              3 turns    5.8 s min eta 0.1 Rmax 0.06046 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 1.0e-8 | x d=1.077 at=2 ratio=0.01683 cc=0.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 1.0e-8 | px d=2.102 at=3 ratio=0.03202 cc=3 bounded=1024/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 1.0e-8 | y d=1.637 at=3 ratio=0.02558 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 1.0e-8 | py d=4.471 at=3 ratio=0.06986 cc=4.5 bounded=1024/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.1 kbb 1.0e-8 | pz d=2.317 at=3 ratio=0.0362 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.002 eta 0.1 kbb 1.0e-8 | maxratio=0.070 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+RED  wide sigma 0.002 eta 0.3 kbb 0.0001                                              3 turns    5.3 s min eta 0.3 Rmax 0.05332 declared: none
+      RED wide sigma 0.002 eta 0.3 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CPU py 127.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.33, 1) = 85.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.002 eta 0.3 kbb 0.0001 [Float64, 1 turn, 2000 particles]: CUDA py 96.4 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.33, 1) = 85.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.002 eta 0.3 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CPU py 127.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.33, 1) = 85.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.002 eta 0.3 kbb 0.0001 [Float64, 2 turns, 2000 particles]: CUDA py 96.2 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.33, 1) = 85.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.002 eta 0.3 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CPU py 95.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.995, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED wide sigma 0.002 eta 0.3 kbb 0.0001 [Float64, 3 turns, 2000 particles]: CUDA py 72.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.995, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 0.0001 | x d=3.733 at=3 ratio=0.03835 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 0.0001 | px d=12.38 at=2 ratio=0.1934 cc=4 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 0.0001 | y d=28.4 at=3 ratio=0.2707 cc=16.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 0.0001 | py d=126.7 at=1 ratio=1.49 cc=100.6 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 0.0001 | pz d=3.361 at=3 ratio=0.05069 cc=2 bounded=-/-
+SUM Float64 2000 wide sigma 0.002 eta 0.3 kbb 0.0001 | maxratio=1.490 undeclaredB=py overbound=none declared=none
+ok   wide sigma 0.002 eta 0.3 kbb 1.0e-8                                              3 turns    0.7 s min eta 0.3 Rmax 0.05332 declared: none
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 1.0e-8 | x d=1.34 at=2 ratio=0.02093 cc=0.5 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 1.0e-8 | px d=1.548 at=3 ratio=0.02418 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 1.0e-8 | y d=1.016 at=3 ratio=0.01587 cc=1 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 1.0e-8 | py d=2.931 at=3 ratio=0.0458 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.3 kbb 1.0e-8 | pz d=2.271 at=3 ratio=0.03549 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.002 eta 0.3 kbb 1.0e-8 | maxratio=0.046 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.002 eta 0.8 kbb 0.0001                                              3 turns    0.8 s min eta 0.8 Rmax 0.0285 declared: none
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 0.0001 | x d=1.852 at=3 ratio=0.02893 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 0.0001 | px d=8.012 at=1 ratio=0.1252 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 0.0001 | y d=8.103 at=3 ratio=0.1266 cc=6 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 0.0001 | py d=59.47 at=3 ratio=0.9293 cc=50 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 0.0001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 0.0001 | pz d=2.118 at=3 ratio=0.0331 cc=1.5 bounded=-/-
+SUM Float64 2000 wide sigma 0.002 eta 0.8 kbb 0.0001 | maxratio=0.929 undeclaredB=none overbound=none declared=none
+ok   wide sigma 0.002 eta 0.8 kbb 1.0e-8                                              3 turns    0.7 s min eta 0.8 Rmax 0.0285 declared: none
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 1.0e-8 | x d=1.997 at=2 ratio=0.0312 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 1.0e-8 | px d=1.512 at=3 ratio=0.02363 cc=3 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 1.0e-8 | y d=0.9883 at=3 ratio=0.01544 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 1.0e-8 | py d=1.817 at=2 ratio=0.0284 cc=2 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 1.0e-8 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 wide sigma 0.002 eta 0.8 kbb 1.0e-8 | pz d=2.352 at=3 ratio=0.03675 cc=0 bounded=-/-
+SUM Float64 2000 wide sigma 0.002 eta 0.8 kbb 1.0e-8 | maxratio=0.037 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.0001 eta 0.2 kbb 1e-4                                              3 turns   10.3 s min eta 0.2 Rmax 1.14 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.0001 eta 0.2 kbb 1e-4 | x d=14.65 at=3 ratio=0.157 cc=19 bounded=-/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.2 kbb 1e-4 | px d=23.92 at=3 ratio=0.3108 cc=31 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.2 kbb 1e-4 | y d=17.65 at=3 ratio=0.1754 cc=24 bounded=-/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.2 kbb 1e-4 | py d=29.72 at=3 ratio=0.3429 cc=39 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.2 kbb 1e-4 | pz d=25.81 at=3 ratio=0.3418 cc=24.5 bounded=-/-
+SUM Float64 2000 guard sigma 0.0001 eta 0.2 kbb 1e-4 | maxratio=0.343 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.000125 eta 0.2 kbb 1e-4                                            3 turns    8.6 s min eta 0.2 Rmax 0.912 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.000125 eta 0.2 kbb 1e-4 | x d=20.22 at=2 ratio=0.1526 cc=17 bounded=-/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.2 kbb 1e-4 | px d=17.38 at=1 ratio=0.2542 cc=13 bounded=1024/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.2 kbb 1e-4 | y d=18.75 at=1 ratio=0.1166 cc=21 bounded=-/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.2 kbb 1e-4 | py d=15.7 at=1 ratio=0.2118 cc=18 bounded=1024/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.2 kbb 1e-4 | pz d=23.92 at=1 ratio=0.336 cc=23 bounded=-/-
+SUM Float64 2000 guard sigma 0.000125 eta 0.2 kbb 1e-4 | maxratio=0.336 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.00015 eta 0.2 kbb 1e-4                                             3 turns    8.2 s min eta 0.2 Rmax 0.76 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.00015 eta 0.2 kbb 1e-4 | x d=14.85 at=1 ratio=0.1125 cc=12.5 bounded=-/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.2 kbb 1e-4 | px d=15.71 at=3 ratio=0.2158 cc=21 bounded=1024/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.2 kbb 1e-4 | y d=12.97 at=1 ratio=0.1056 cc=16 bounded=-/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.2 kbb 1e-4 | py d=18.18 at=3 ratio=0.2119 cc=23 bounded=1024/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.2 kbb 1e-4 | pz d=20.48 at=3 ratio=0.2228 cc=22 bounded=-/-
+SUM Float64 2000 guard sigma 0.00015 eta 0.2 kbb 1e-4 | maxratio=0.223 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.0002 eta 0.2 kbb 1e-4                                              3 turns    7.6 s min eta 0.2 Rmax 0.57 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.0002 eta 0.2 kbb 1e-4 | x d=13.09 at=1 ratio=0.08833 cc=10 bounded=-/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.2 kbb 1e-4 | px d=12.71 at=1 ratio=0.1987 cc=8.5 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.2 kbb 1e-4 | y d=18.39 at=1 ratio=0.1051 cc=15 bounded=-/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.2 kbb 1e-4 | py d=20.25 at=3 ratio=0.2401 cc=20 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.2 kbb 1e-4 | pz d=23.43 at=1 ratio=0.1713 cc=16 bounded=-/-
+SUM Float64 2000 guard sigma 0.0002 eta 0.2 kbb 1e-4 | maxratio=0.240 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.00025 eta 0.2 kbb 1e-4                                             3 turns    7.7 s min eta 0.2 Rmax 0.456 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.00025 eta 0.2 kbb 1e-4 | x d=13.83 at=3 ratio=0.08961 cc=15 bounded=-/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.2 kbb 1e-4 | px d=15.8 at=2 ratio=0.2188 cc=11 bounded=1024/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.2 kbb 1e-4 | y d=19.79 at=3 ratio=0.1417 cc=20 bounded=-/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.2 kbb 1e-4 | py d=27.68 at=1 ratio=0.3175 cc=17 bounded=1024/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.2 kbb 1e-4 | pz d=20.84 at=1 ratio=0.1595 cc=24 bounded=-/-
+SUM Float64 2000 guard sigma 0.00025 eta 0.2 kbb 1e-4 | maxratio=0.318 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.0003 eta 0.2 kbb 1e-4                                              3 turns    8.4 s min eta 0.2 Rmax 0.38 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.0003 eta 0.2 kbb 1e-4 | x d=12.6 at=1 ratio=0.08015 cc=11 bounded=-/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.2 kbb 1e-4 | px d=13.31 at=3 ratio=0.1759 cc=14 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.2 kbb 1e-4 | y d=29.27 at=2 ratio=0.1807 cc=21 bounded=-/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.2 kbb 1e-4 | py d=34.13 at=3 ratio=0.3723 cc=20.38 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.2 kbb 1e-4 | pz d=23.56 at=3 ratio=0.1717 cc=22 bounded=-/-
+SUM Float64 2000 guard sigma 0.0003 eta 0.2 kbb 1e-4 | maxratio=0.372 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.0004 eta 0.2 kbb 1e-4                                              3 turns    7.2 s min eta 0.2 Rmax 0.285 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.0004 eta 0.2 kbb 1e-4 | x d=11.91 at=3 ratio=0.09235 cc=13 bounded=-/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.2 kbb 1e-4 | px d=15.08 at=2 ratio=0.2356 cc=9 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.2 kbb 1e-4 | y d=22.8 at=3 ratio=0.17 cc=19 bounded=-/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.2 kbb 1e-4 | py d=29.81 at=1 ratio=0.4292 cc=18.75 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.2 kbb 1e-4 | pz d=19.13 at=1 ratio=0.1889 cc=18 bounded=-/-
+SUM Float64 2000 guard sigma 0.0004 eta 0.2 kbb 1e-4 | maxratio=0.429 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.0005 eta 0.2 kbb 1e-4                                              3 turns    6.2 s min eta 0.2 Rmax 0.228 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.0005 eta 0.2 kbb 1e-4 | x d=13.85 at=2 ratio=0.1209 cc=5 bounded=-/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.2 kbb 1e-4 | px d=23.27 at=2 ratio=0.3177 cc=8 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.2 kbb 1e-4 | y d=26.76 at=1 ratio=0.1933 cc=18 bounded=-/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.2 kbb 1e-4 | py d=44.23 at=1 ratio=0.4952 cc=33.25 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.2 kbb 1e-4 | pz d=24.71 at=3 ratio=0.2781 cc=18 bounded=-/-
+SUM Float64 2000 guard sigma 0.0005 eta 0.2 kbb 1e-4 | maxratio=0.495 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.0007 eta 0.2 kbb 1e-4                                              3 turns    5.9 s min eta 0.2 Rmax 0.1629 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.0007 eta 0.2 kbb 1e-4 | x d=12.58 at=2 ratio=0.09439 cc=7 bounded=-/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.2 kbb 1e-4 | px d=20.49 at=1 ratio=0.2732 cc=11 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.2 kbb 1e-4 | y d=32.31 at=2 ratio=0.2312 cc=23 bounded=-/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.2 kbb 1e-4 | py d=58.29 at=2 ratio=0.637 cc=45.5 bounded=1024/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.2 kbb 1e-4 | pz d=31.22 at=3 ratio=0.2637 cc=22 bounded=-/-
+SUM Float64 2000 guard sigma 0.0007 eta 0.2 kbb 1e-4 | maxratio=0.637 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.001 eta 0.2 kbb 1e-4                                               3 turns    6.2 s min eta 0.2 Rmax 0.114 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 guard sigma 0.001 eta 0.2 kbb 1e-4 | x d=9.391 at=3 ratio=0.08489 cc=6 bounded=-/-
+COORD Float64 2000 guard sigma 0.001 eta 0.2 kbb 1e-4 | px d=21.24 at=1 ratio=0.288 cc=10 bounded=1024/-
+COORD Float64 2000 guard sigma 0.001 eta 0.2 kbb 1e-4 | y d=34.31 at=3 ratio=0.289 cc=35.5 bounded=-/-
+COORD Float64 2000 guard sigma 0.001 eta 0.2 kbb 1e-4 | py d=81.32 at=1 ratio=0.9046 cc=83 bounded=1024/-
+COORD Float64 2000 guard sigma 0.001 eta 0.2 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.001 eta 0.2 kbb 1e-4 | pz d=19.15 at=3 ratio=0.1803 cc=16.75 bounded=-/-
+SUM Float64 2000 guard sigma 0.001 eta 0.2 kbb 1e-4 | maxratio=0.905 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   guard sigma 0.0001 eta 0.8 kbb 1e-4                                              3 turns    0.9 s min eta 0.8 Rmax 0.57 declared: none
+COORD Float64 2000 guard sigma 0.0001 eta 0.8 kbb 1e-4 | x d=5.95 at=3 ratio=0.09298 cc=6 bounded=-/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.8 kbb 1e-4 | px d=9.535 at=3 ratio=0.149 cc=9 bounded=-/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.8 kbb 1e-4 | y d=9.577 at=3 ratio=0.1496 cc=14 bounded=-/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.8 kbb 1e-4 | py d=8.522 at=3 ratio=0.1332 cc=10.5 bounded=-/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0001 eta 0.8 kbb 1e-4 | pz d=16.35 at=3 ratio=0.2555 cc=20 bounded=-/-
+SUM Float64 2000 guard sigma 0.0001 eta 0.8 kbb 1e-4 | maxratio=0.255 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.000125 eta 0.8 kbb 1e-4                                            3 turns    0.9 s min eta 0.8 Rmax 0.456 declared: none
+COORD Float64 2000 guard sigma 0.000125 eta 0.8 kbb 1e-4 | x d=8.307 at=3 ratio=0.1298 cc=8 bounded=-/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.8 kbb 1e-4 | px d=6.062 at=3 ratio=0.09472 cc=6 bounded=-/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.8 kbb 1e-4 | y d=16.27 at=3 ratio=0.2543 cc=18 bounded=-/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.8 kbb 1e-4 | py d=12.37 at=3 ratio=0.1933 cc=14 bounded=-/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.000125 eta 0.8 kbb 1e-4 | pz d=16.27 at=3 ratio=0.2542 cc=19 bounded=-/-
+SUM Float64 2000 guard sigma 0.000125 eta 0.8 kbb 1e-4 | maxratio=0.254 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.00015 eta 0.8 kbb 1e-4                                             3 turns    0.8 s min eta 0.8 Rmax 0.38 declared: none
+COORD Float64 2000 guard sigma 0.00015 eta 0.8 kbb 1e-4 | x d=5.686 at=2 ratio=0.08884 cc=5 bounded=-/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.8 kbb 1e-4 | px d=6.64 at=3 ratio=0.1038 cc=6 bounded=-/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.8 kbb 1e-4 | y d=8.498 at=1 ratio=0.1328 cc=9 bounded=-/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.8 kbb 1e-4 | py d=12.09 at=3 ratio=0.1889 cc=14 bounded=-/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.00015 eta 0.8 kbb 1e-4 | pz d=12.14 at=3 ratio=0.1897 cc=14 bounded=-/-
+SUM Float64 2000 guard sigma 0.00015 eta 0.8 kbb 1e-4 | maxratio=0.190 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.0002 eta 0.8 kbb 1e-4                                              3 turns    0.9 s min eta 0.8 Rmax 0.285 declared: none
+COORD Float64 2000 guard sigma 0.0002 eta 0.8 kbb 1e-4 | x d=6.701 at=2 ratio=0.1047 cc=5 bounded=-/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.8 kbb 1e-4 | px d=8.026 at=3 ratio=0.1254 cc=6 bounded=-/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.8 kbb 1e-4 | y d=8.286 at=3 ratio=0.1295 cc=11 bounded=-/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.8 kbb 1e-4 | py d=7.719 at=1 ratio=0.1206 cc=7 bounded=-/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0002 eta 0.8 kbb 1e-4 | pz d=14.37 at=3 ratio=0.2245 cc=16 bounded=-/-
+SUM Float64 2000 guard sigma 0.0002 eta 0.8 kbb 1e-4 | maxratio=0.225 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.00025 eta 0.8 kbb 1e-4                                             3 turns    0.8 s min eta 0.8 Rmax 0.228 declared: none
+COORD Float64 2000 guard sigma 0.00025 eta 0.8 kbb 1e-4 | x d=6.568 at=3 ratio=0.1026 cc=4 bounded=-/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.8 kbb 1e-4 | px d=6.419 at=2 ratio=0.1003 cc=3 bounded=-/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.8 kbb 1e-4 | y d=8.946 at=2 ratio=0.1398 cc=8 bounded=-/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.8 kbb 1e-4 | py d=13.41 at=2 ratio=0.2096 cc=11 bounded=-/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.00025 eta 0.8 kbb 1e-4 | pz d=17.3 at=3 ratio=0.2703 cc=14 bounded=-/-
+SUM Float64 2000 guard sigma 0.00025 eta 0.8 kbb 1e-4 | maxratio=0.270 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.0003 eta 0.8 kbb 1e-4                                              3 turns    0.7 s min eta 0.8 Rmax 0.19 declared: none
+COORD Float64 2000 guard sigma 0.0003 eta 0.8 kbb 1e-4 | x d=4.106 at=3 ratio=0.06415 cc=6 bounded=-/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.8 kbb 1e-4 | px d=6.514 at=3 ratio=0.1018 cc=5 bounded=-/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.8 kbb 1e-4 | y d=8.436 at=3 ratio=0.1318 cc=9 bounded=-/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.8 kbb 1e-4 | py d=8.438 at=1 ratio=0.1318 cc=8 bounded=-/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0003 eta 0.8 kbb 1e-4 | pz d=15.11 at=3 ratio=0.2361 cc=13 bounded=-/-
+SUM Float64 2000 guard sigma 0.0003 eta 0.8 kbb 1e-4 | maxratio=0.236 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.0004 eta 0.8 kbb 1e-4                                              3 turns    0.8 s min eta 0.8 Rmax 0.1425 declared: none
+COORD Float64 2000 guard sigma 0.0004 eta 0.8 kbb 1e-4 | x d=3.045 at=2 ratio=0.04758 cc=3 bounded=-/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.8 kbb 1e-4 | px d=7.492 at=3 ratio=0.1171 cc=5 bounded=-/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.8 kbb 1e-4 | y d=11.56 at=3 ratio=0.1807 cc=9 bounded=-/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.8 kbb 1e-4 | py d=13.19 at=2 ratio=0.206 cc=10.38 bounded=-/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0004 eta 0.8 kbb 1e-4 | pz d=10.57 at=3 ratio=0.1652 cc=8.5 bounded=-/-
+SUM Float64 2000 guard sigma 0.0004 eta 0.8 kbb 1e-4 | maxratio=0.206 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.0005 eta 0.8 kbb 1e-4                                              3 turns    0.6 s min eta 0.8 Rmax 0.114 declared: none
+COORD Float64 2000 guard sigma 0.0005 eta 0.8 kbb 1e-4 | x d=3.684 at=3 ratio=0.05756 cc=3 bounded=-/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.8 kbb 1e-4 | px d=6.99 at=2 ratio=0.1092 cc=3 bounded=-/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.8 kbb 1e-4 | y d=12.32 at=2 ratio=0.1925 cc=10 bounded=-/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.8 kbb 1e-4 | py d=15.56 at=3 ratio=0.2432 cc=12 bounded=-/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0005 eta 0.8 kbb 1e-4 | pz d=11.45 at=3 ratio=0.179 cc=8 bounded=-/-
+SUM Float64 2000 guard sigma 0.0005 eta 0.8 kbb 1e-4 | maxratio=0.243 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.0007 eta 0.8 kbb 1e-4                                              3 turns    0.7 s min eta 0.8 Rmax 0.08143 declared: none
+COORD Float64 2000 guard sigma 0.0007 eta 0.8 kbb 1e-4 | x d=2.043 at=3 ratio=0.03193 cc=2 bounded=-/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.8 kbb 1e-4 | px d=8.476 at=1 ratio=0.1324 cc=3 bounded=-/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.8 kbb 1e-4 | y d=12.84 at=3 ratio=0.2007 cc=12 bounded=-/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.8 kbb 1e-4 | py d=23.47 at=3 ratio=0.3667 cc=18 bounded=-/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.0007 eta 0.8 kbb 1e-4 | pz d=8.425 at=3 ratio=0.1316 cc=7 bounded=-/-
+SUM Float64 2000 guard sigma 0.0007 eta 0.8 kbb 1e-4 | maxratio=0.367 undeclaredB=none overbound=none declared=none
+ok   guard sigma 0.001 eta 0.8 kbb 1e-4                                               3 turns    0.6 s min eta 0.8 Rmax 0.057 declared: none
+COORD Float64 2000 guard sigma 0.001 eta 0.8 kbb 1e-4 | x d=2.261 at=2 ratio=0.03533 cc=2 bounded=-/-
+COORD Float64 2000 guard sigma 0.001 eta 0.8 kbb 1e-4 | px d=6.596 at=1 ratio=0.1031 cc=3 bounded=-/-
+COORD Float64 2000 guard sigma 0.001 eta 0.8 kbb 1e-4 | y d=14.09 at=2 ratio=0.2201 cc=10 bounded=-/-
+COORD Float64 2000 guard sigma 0.001 eta 0.8 kbb 1e-4 | py d=31.18 at=3 ratio=0.4872 cc=23 bounded=-/-
+COORD Float64 2000 guard sigma 0.001 eta 0.8 kbb 1e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 guard sigma 0.001 eta 0.8 kbb 1e-4 | pz d=3.618 at=3 ratio=0.05652 cc=2.25 bounded=-/-
+SUM Float64 2000 guard sigma 0.001 eta 0.8 kbb 1e-4 | maxratio=0.487 undeclaredB=none overbound=none declared=none
+# 6.83 min
+# exit 0 end 2026-12-13T03:50:11-05:00; GPU after: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687342, julia;

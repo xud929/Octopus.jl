@@ -1189,7 +1189,7 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
     maps = (; beta=(0.7, 0.9, 1.1), alpha=(0.2, -0.1, 0.05), zeta=(0.01, -0.02, 0.03, -0.04),
               eta=(0.05, -0.06, 0.07, -0.08), R=(0.01, 0.02, -0.015, 0.005))
     # a nearly round beam of roundness `eta` (beta (1, 1), alpha 0: eta the same at every S)
-    near_round(eta; sigma=100.0e-6, kw...) = GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-8,
+    near_round(eta; sigma=100.0e-6, kbb=1.0e-8, kw...) = GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=kbb,
         beta=(1.0, 1.0), sigma=(sigma * sqrt((1 + eta) / (1 - eta)), sigma), kw...))
     stream(label) = _ROUNDING_STREAM_IDS[label]     # a drawing row's fixed stream id (lead RV-15)
     rows = Any[
@@ -1396,9 +1396,23 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("strong beam near round, eta 3e-4 (the elliptic side at the switch)", near_round(3.0e-4)),
         # a nearly round beam whose particles reach its tails (the third session's review lead RV2-1): sigma 100/6 um,
         # so the reader's beam reaches 6 to 7.6 sigma and hands w |z| up to about 120, the continued fraction's zone
-        # 20 <= |z| < 160 where Johnson's fitted count was one level short (unit W, 2026-12-13)
+        # 20 <= |z| < 160 where Johnson's fitted count was one level short (unit W, 2026-12-13). A coverage row, not the
+        # zone's guard: declared (eta below 0.2, bound 1024), it read 23.52 ulps on the old count and 8.41 on the new, so
+        # a w far worse in the zone stays green here (review lead RV3-7); the zone is guarded by the Faddeeva testset's
+        # points of block (2b) in test/suite/elements_tracking.jl (red on the old count, 22.6 eps at (46.3, 44.7))
         ("strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone)",
          near_round(0.001; sigma=100.0e-6 / 6)),
+        # a wide strong beam (unit F7's finding 2; unit W, 2026-12-13, review lead RV3-1): 1 mm, kbb 1e-4, the reader's
+        # beam within 0.13 of its sigma, its kick setting the momenta's scale, where the Bassetti-Erskine difference
+        # exceeds the kick by about 2 / (R sqrt(eta)) and amplifies the Float64 w's error near the origin. Inside the
+        # near-round range (eta 0.01) the near-round cause's measured row on x, px, y, py and pz (B by X on x, y and pz,
+        # 1.40 / 1.94 / 1.22 of C_A max(envX, 1), py 398 ulps, on the w with the Maclaurin series near the origin; 2382 on
+        # py with Weideman's form there); beyond it (eta 0.3) A since the series, 0.956 (6.81 with Weideman's form): a
+        # guard of w near the origin
+        ("strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core",
+         near_round(0.01; sigma=1.0e-3, kbb=1.0e-4)),
+        ("strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range",
+         near_round(0.3; sigma=1.0e-3, kbb=1.0e-4)),
         ("strong beam near round, eta 0.002, exact drift", near_round(0.002; virtual_drift=ExactHamiltonianDrift())),
         ("strong beam near round, eta 0.002, chromatic drift", near_round(0.002; virtual_drift=ChromaticDrift())),
         ("strong beam round at IP, 3 slices (F-118)",
@@ -1628,11 +1642,7 @@ the rounding simplification batch's third session, `F2/out/beyond_*`). Not rows 
 every row reads green: the declarations' testsets read each by name, its declaration absent
 and X naming its B, so the range's upper edge is where X takes over, seen to fire (review
 lead RV-8: the pitched frame's upper outside row; the B beyond 10 mrad is carried by the
-declaration's row, "Moderate cancellations the rounding triage found"). And a documented limit's
-witness: a wide strong beam (1 mm, its kick setting the momenta's scale) at eta 0.3, beyond the
-near-round declaration's range, whose Float64 kick loses digits to the Faddeeva difference's
-near-axis amplification (docs/theory/near_round_bassetti_erskine_switch.md, section 5.3; unit W
-of the batch's fourth session).
+declaration's row, "Moderate cancellations the rounding triage found").
 """
 function _rounding_declaration_beyond_rows(::Type{T}) where {T<:Union{Float32,Float64}}
     P(s) = _cross_backend_in_precision(s, T)
@@ -1642,13 +1652,5 @@ function _rounding_declaration_beyond_rows(::Type{T}) where {T<:Union{Float32,Fl
                           ("sextupole of 1 m pitched beyond the 10 mrad edge", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=beyond)))
         _rounding_add!(out, label, P(spec))
     end
-    # the wide strong beam (unit W of the batch's fourth session, 2026-12-13; unit F7's finding 2): a documented limit,
-    # not a declaration (docs/theory/near_round_bassetti_erskine_switch.md, section 5.3): the reader's beam within 0.13
-    # sigma of a 1 mm strong beam, its kick setting the momenta's scale, at eta 0.3 beyond the near-round range; the
-    # Faddeeva difference's near-axis amplification, about 2 / (R sqrt(eta)), reads it B in Float64 (6.8 of C_A max(envX,
-    # 1) on py at 400 and at 2000 particles, both arms; Float32 takes the radial series there and reads A)
-    _rounding_add!(out, "wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range",
-                   P(GaussianStrongBeamSpec(; ns=1, thin=_thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0),
-                                                                                sigma=(1.0e-3 * sqrt(1.3 / 0.7), 1.0e-3)))))
     return out
 end

@@ -303,14 +303,20 @@ CUDA kernel directly; the kick takes absolute transverse coordinates, so only
 upper-half-plane arguments reach it). Scalar arithmetic, generic in the
 precision of the arguments, branch-light, CUDA-compilable.
 
-Two forms: Johnson's continued fraction (the Faddeeva package's `w`, with one
-level more than his fit of the number of terms, which is sized for about
-1e-13) where `y > 7`, or `x > 6` with `y > 1`, or
-`x > 8` with `y > 1e-10`, or `x > 28` (`x = |zr|`, `y = zi`); elsewhere
-Weideman's rational form at N = 40 (1994), its polynomial by fused Horner steps
-(`fma`). Johnson hands over at `x > 6` with `y > 0.1`; between `y = 0.1` and 1
-at `x` in (6, 8] his fraction reads up to 10.7 eps and Weideman's N = 40 form
-2.5 (`U3/out/u3_cf_edge.out`), so that band is Weideman's.
+Three forms: the Maclaurin series `w = sum_n (iz)^n / Gamma(n/2 + 1)` at
+`|z| < 1` (39 terms, `_faddeeva_w_series_reim`); Johnson's continued
+fraction (the Faddeeva package's `w`, with one level more than his fit of the
+number of terms, which is sized for about 1e-13) where `y > 7`, or `x > 6`
+with `y > 1`, or `x > 8` with `y > 1e-10`, or `x > 28` (`x = |zr|`,
+`y = zi`); elsewhere Weideman's rational form at N = 40 (1994), its
+polynomial by fused Horner steps (`fma`). Johnson hands over at `x > 6` with
+`y > 0.1`; between `y = 0.1` and 1 at `x` in (6, 8] his fraction reads up to
+10.7 eps and Weideman's N = 40 form 2.5 (`U3/out/u3_cf_edge.out`), so that
+band is Weideman's. Near the origin Weideman's form reads 4 to 6 eps (its 40
+Horner steps on the unit circle), which the strong beam's kick multiplies by
+about `2 / (R sqrt(eta))` near the axis of an elliptic beam (the third
+review pass of the rounding simplification batch, lead RV3-1): the series
+reads within its rounding there.
 
 Accuracy against the 256-bit `faddeeva_w(::Complex{BigFloat})`, as
 `|w - w_exact| / |w_exact|`: in Float64 at most 4.1 eps on unit M's 2508-point
@@ -323,17 +329,25 @@ edges, 6.8 on a 120801-point sweep of [0, 60] x [0, 20] and 2.3 on a ring of
 `u3_src_accuracy.out`, `u3_far.out`); on the continued fraction's region at
 every angle, at most 1.95 eps on 13926 points of `|z|` in [5, 3e4) (161 radii
 x 91 angles), 1.86 on 19036 random points and 1.81 on 108432 points of a dense
-grid of `|z|` in [10, 400] (`docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/w_cf_terms.out`).
-Until 2026-12-13 the fraction took Johnson's fitted count itself, one level
-short at 10 <= `|z|` < 160 (the zone a nearly round beam's tails and the
-near-round switch's elliptic side reach): up to 23.5 eps there on the first
-grid and 32.0 on the dense one (the third session's second review pass, lead
-RV2-1). The CUDA kernel evaluates this function: device against host within
-3.2 eps (the PTX backend contracts a multiply feeding an add), each within
-5.0 eps of the 256-bit w (`W/out/w_device64.out`). Host cost
-66 ns per call in Float64 where the kick evaluates it (`x, y` in [0, 6]),
-against `erfcx`'s 135 ns; 13 to 26 ns in the continued fraction's region (26
-in the zone `20 <= |z| < 160`, 1.7 ns for the level added; `W/out/w_cost_base.out`).
+grid of `|z|` in [10, 400] (`docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/w_cf_terms.out`),
+and 2.61 on the fraction's own edge `x = 6`, `y` just above 1 (the third
+review pass, lead RV3-6); the series at `|z| < 1` at most 3.15 eps on the
+upper half plane (toward `|z| = 1` on the imaginary axis, where it
+alternates), 0.80 below `|z| = 0.5` and 0.25 below 0.01 (Weideman's form read
+4.3 to 5.6 there; `W/out/w_origin.out`, `w_series_check.out`). Until 2026-12-13 the fraction
+took Johnson's fitted count itself, one level short at 10 <= `|z|` < 160 (the
+zone a nearly round beam's tails and the near-round switch's elliptic side
+reach): up to 23.5 eps there on the first grid and 32.0 on the dense one (the
+third session's second review pass, lead RV2-1). The CUDA kernel evaluates
+this function: the series to the bit, the device against the host within 2.6
+eps of `|w|` on a grid of `|z|` from 1e-4 to 1e9 (the PTX backend contracts a
+multiply feeding an add in Weideman's form and the fraction) and 4.47 at the
+fraction's `x + y > 2e8` shortcut on a wider one (RV3-6), each within 5.0 eps
+of the 256-bit w (`W/out/w_device64.out`, `w_series_check.out`). Host cost 66
+ns per call in Float64 where the kick evaluates it (`x, y` in [0, 6]), against
+`erfcx`'s 135 ns; 49 ns in the series (Weideman's form 62 there); 13 to 26 ns
+in the continued fraction's region (26 in the zone `20 <= |z| < 160`, 1.7 ns
+for the level added; `W/out/w_cost_base.out`).
 
 A `Float32` argument takes its own algorithm, in Float32 arithmetic with no
 Float64 operation (the rounding simplification batch's third session, unit F6,
@@ -382,6 +396,7 @@ they did.
     if y > T(7) || (x > T(6) && (y > T(1) || (x > T(8) && y > T(1e-10)) || x > T(28)))
         return _faddeeva_w_cf_reim(zr, y)
     end
+    fma(x, x, y * y) < T(FADDEEVA_W64_SERIES_R2) && return _faddeeva_w_series_reim(zr, zi)
 
     L = T(FADDEEVA_WEIDEMAN_L)
     denr = L + zi
@@ -616,6 +631,54 @@ end
     return _faddeeva_w32_weideman(zr, zi)
 end
 
+# The Maclaurin series of w near the origin (unit W of the rounding simplification batch's fourth session, 2026-12-13;
+# review lead RV3-1): w = sum_{n>=0} c_n (iz)^n, c_n = 1 / Gamma(n/2 + 1), written as w = 1 + u, u = iz q,
+# q = c_1 + c_2 (iz) + ... + c_N (iz)^(N-1) by fused Horner steps, Re u = Re(iz) Re q - Im(iz) Im q formed by one fma
+# before the one rounding of 1 + Re u: the O(1) term enters once, at the end, so the result is within the rounding of
+# 1 + u plus u's own error (a few eps of |u| ~ 1.13 |z|, more toward |z| = 1 on the imaginary axis, where the series
+# alternates). At |z| < 1 with N = 39 (its first omitted term below 2^-60 there): at most 0.25 eps of |w| below
+# |z| = 0.01, 0.42 below 0.2, 0.80 below 0.5, 1.44 below 0.8 (2.21 on a denser grid), 2.45 below 0.95 and 3.15 below 1,
+# every angle of the upper half plane, where Weideman's N = 40 form read 4.3 to 5.6; 49 ns a host call against
+# Weideman's 62
+# (docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/w_origin.out, w_series_check.out). The radius 1, not
+# 0.5 (measured: a 1 mm strong beam at eta 0.005, kbb 1e-4, its reader's particles handing w |z| up to 0.9, read 1725 /
+# 1381 / 577 ulps of py's scale at radii 0.5 / 0.75 / 1, W/out/w_r0_rows.out); beyond 1 the series' alternation on the
+# imaginary axis costs more than Weideman's rounding. The coefficients come from the recurrence c_0 = 1,
+# c_1 = 2/sqrt(pi), c_n = c_{n-2} / (n/2) in 256 bits, rounded once (`_faddeeva_series_coefficients`, the one source;
+# the suite holds the tuple to the closed forms of 1/Gamma). Every product feeding an add is an fma's operand or addend,
+# so the device rounds as the host (the PTX backend has nothing to contract). Its price on the device (RTX 4500 Ada,
+# Float64 strong-beam kick, 1e6 particles, W/out/w_cost_series.out): where a warp's particles straddle |z| = 1 it
+# evaluates both forms, so unit F6's elliptic beam (110 x 12 um) costs 4.4 to 4.6 ns per particle per slice against 3.15
+# with Weideman's form near the origin; nearly round beams 6.4 / 7.3 against 6.3 / 6.7 (eta 0.001 / 0.01), a wide beam
+# whose particles all take the series 3.0 against 3.3.
+const FADDEEVA_W64_SERIES_N = 39
+const FADDEEVA_W64_SERIES_R2 = 1.0
+function _faddeeva_series_coefficients(N::Integer)
+    setprecision(BigFloat, 256) do
+        c = Vector{BigFloat}(undef, N + 1)              # c[n + 1] = 1 / Gamma(n/2 + 1)
+        c[1] = 1
+        c[2] = 2 / sqrt(BigFloat(pi))
+        for n in 2:N
+            c[n + 1] = c[n - 1] / (BigFloat(n) / 2)
+        end
+        Tuple(Float64.(reverse(c[2:end])))              # c_N, ..., c_1: highest degree first
+    end
+end
+const FADDEEVA_W64_SERIES_COEFFS = _faddeeva_series_coefficients(FADDEEVA_W64_SERIES_N)
+@inline function _faddeeva_w_series_reim(zr::T, zi::T) where {T<:Real}
+    ar = -zi                                            # iz = -zi + i zr
+    ai = zr
+    # from zero over the whole tuple (the first step gives c_N exactly): `Base.tail` of a 39-tuple is a dynamic call in
+    # device code (GPUCompiler's InvalidIRError, `argtail`), as a tuple loop is not
+    qr = zero(T)
+    qi = zero(T)
+    for c in FADDEEVA_W64_SERIES_COEFFS
+        qr, qi = fma(qr, ar, fma(-qi, ai, T(c))), fma(qr, ai, qi * ar)
+    end
+    t = qi * ai
+    return one(T) + fma(qr, ar, -t), fma(qr, ai, qi * ar)
+end
+
 # Johnson's continued fraction for w(z), y >= 0, with one level more than his fit of the number of
 # terms. His fit, nu = floor(3.9 + 11.398 / (0.08254 x + 0.1421 y + 0.2023)) and nu - 1 levels, is
 # sized for about 1e-13 relative: in exact arithmetic it is one level short of a truncation below
@@ -672,8 +735,9 @@ end
     faddeeva_w_approx(z)
 
 Return the Faddeeva function `w(z)` by [`faddeeva_w_approx_reim`](@ref) (in
-Float64 the N = 40 Weideman form inside Johnson's continued fraction, in Float32
-the N = 22 form and the asymptotic series in double-word Float32), a
+Float64 the Maclaurin series at `|z| < 1`, the N = 40 Weideman form and
+Johnson's continued fraction, in Float32 the N = 22 form and the asymptotic
+series in double-word Float32), a
 complex-argument wrapper; for a `Float32` or `Float64` argument the same value as
 [`faddeeva_w`](@ref).
 """

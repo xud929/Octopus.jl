@@ -1204,8 +1204,8 @@ end
 # The declared class of the Gaussian strong beam (`DeclaredClass`, the rounding reader;
 # docs/design/rounding_simplification.md, section 4.2), in Float64 only (Float32: both arms fit as run, judged by G and
 # X): the near-round B, its guard the kernel's own smallest roundness over the slices' collision points
-# (`_strong_beam_min_eta`) below 0.2, an exact bound on px and py on both arms, CPU against CUDA left to G (the
-# owner's answer 13). Unit U3 gave both backends one Float64-accurate w(z) and removed the device's algorithm class
+# (`_strong_beam_min_eta`) below 0.2, an exact bound on x, px, y, py and pz on both arms (px and py until 2026-12-13,
+# below), CPU against CUDA left to G (the owner's answer 13). Unit U3 gave both backends one Float64-accurate w(z) and removed the device's algorithm class
 # merged with this one; unit F2 of the batch's third session re-derived the bound by the census's rule on that tree
 # (review lead RV-3, the owner's answer 2 of 2026-12-12; `F2/out/`): over the near-round instances, both arms, every
 # turn up to 3, 400 and 2000 particles, the worst is 145.6 ulps of px's scale from exact (eta just beyond 0.01, 3
@@ -1216,35 +1216,39 @@ end
 # chromatic drift 1.09), A at the rest up to 0.997 at 0.2: not monotonic in eta, so the guard is back at 0.2, where the
 # bound, 1024, is 11 times the largest reading between 0.08 and 0.2 (the B's, about 90 ulps).
 # What the bound measures (review lead RV2-5 of the third session): the Float64 w(z)'s own error carried through the
-# difference, amplified by about 2 / (R sqrt(eta)) at the particles' radius R in sigma (the theory note's section 5.3):
-# with w correctly rounded the set's rows read 2.3 to 7 times less, so the bound moves with any change to w. Re-read by
-# unit W of the fourth session (2026-12-13) on the w whose continued fraction is sized for Float64 (one level more) and
-# the switch re-calibrated (Float64 factor 64 -> 8, the edge 4.41e-4 -> 2.62e-4), by the census's rule over the set's
-# near-round rows (the blend row moved to eta 2e-4, eta 3e-4 now the elliptic side, a narrow row whose particles reach
-# 6 sigma and w's zone) and F7's five beams every 0.005 from eta 0.08 to 0.2, both arms, every turn up to 3, 400 and
-# 2000 particles (`W/out/read_census_*`): the worst is still 145.6 ulps of px's scale (eta just beyond 0.01, both N),
-# the narrow row 8.41 (23.52 on the old w), eta 3e-4 94.0 on the elliptic side (25.6 in the old blend), F7's beams as
-# on F7's tree to the last printed place (their w arguments, |z| <= 2.3, and their eta are out of both changes' reach),
-# so the bound stays 1024, the rule's (4 x 145.6 rounded up to a power of two). A beam whose particles stay in the core
-# of a wide strong beam reads beyond the bound at any eta (2382 ulps of py's scale at eta 0.01 on a 1 mm beam): a
-# documented limit of the kernel (the theory note's section 5.3; its witness in `_rounding_declaration_beyond_rows`),
-# not this declaration.
+# difference, amplified by about 2 / (R sqrt(eta)) at the particles' radius R in sigma (the theory note's section 5.3),
+# so the bound moves with any change to w. Unit W of the fourth session (2026-12-13) sized the continued fraction for
+# Float64 (one level more), re-calibrated the switch (Float64 factor 64 -> 8, its edge 4.41e-4 -> 2.62e-4) and, on the
+# third review pass's lead RV3-1, gave the Float64 w its Maclaurin series at |z| < 1 (Weideman's form read 4 to 6 eps
+# there): a beam whose particles stay in the core of a wide strong beam (unit F7's finding 2: 1 mm, kbb 1e-4, the
+# reader's particles within 0.13 of its sigma) read 3.0 to 31.9 times C_A max(envX, 1) from eta 0.8 to 0.01 on
+# Weideman's w, and now reads A from eta 0.2 up and, inside this range, B on py (1.06 to 1.86 at eta 0.15 to 0.05) and
+# at eta 0.01 on x, y and pz too (1.19 / 1.94 / 1.56 at 400 particles), through the virtual drift and the longitudinal
+# response: the amplification of w's rounding itself, which no evaluator of w removes. So the cause names x, px, y, py
+# and pz (px and py until then), and its bound is the census's rule over the set's near-round rows, F7's wide beam at
+# eta 0.01 among them, both arms, every turn up to 3, 400 and 2000 particles (`W/out/read_series_*`): the wide beam's
+# py, 398.2 ulps at both N, so 2048 (4 x 398.2 rounded up to a power of two); the 100 um rows read at most 116.8 /
+# 138.4 ulps (400 / 2000 particles; 145.6 before the series), F7's five beams at eta 0.08 to 0.2 as on F7's tree.
+# Deeper in the core the reading grows as 1 / (R_max sqrt(eta)) without a useful bound (a 2 mm beam at eta 0.005: py
+# 1200 ulps): beyond the set's measured reach, a documented limit (the theory note's section 5.3).
 const _DECLARED_NEAR_ROUND_ETA = 0.2
 function _declared_class(op::GaussianStrongBeam)
     _strong_beam_round(op.thin.moments) && return nothing
     _strong_beam_min_eta(op.thin.moments, op.thin.zo, op.slice_center) < _DECLARED_NEAR_ROUND_ETA || return nothing
     return DeclaredClass("a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64",
-                         (:px, :py), (nothing, nothing), (1024, nothing), 3,
+                         (:x, :px, :y, :py, :pz), (nothing, nothing), (2048, nothing), 3,
                          ("The strong beam's Faddeeva difference loses digits in Float64 near round (eta below about 0.1)",),
-                         "the Bassetti-Erskine difference `A (w(z1) - B w(z2))` cancels as the beam nears round, and below " *
-                         "the switch's outer edge the near-round series and its blend carry the rest; the bound measures " *
-                         "the Float64 w's own error carried through the difference (review lead RV2-5: it moves with any " *
-                         "change to w) and was re-read on the w sized for Float64 and the switch at the factor 8 " *
-                         "(each arm at most 145.6 ulps of px's scale from exact on both, so 1024; " *
-                         "its witness, round at the IP with alpha, a B, stays declared: the owner's answer 2 of 2026-12-12; " *
-                         "the guard 0.2 restored by unit F7, review lead RV2-9: B at eta 0.1 to 0.13 on coupled, alpha and " *
-                         "chromatic-drift beams, not monotonic in eta). A beam whose particles stay in the core of a wide " *
-                         "strong beam reads beyond it: a documented limit, the theory note's section 5.3")
+                         "the Bassetti-Erskine difference `A (w(z1) - B w(z2))` cancels as the beam nears round or near " *
+                         "the axis (about 2 / (R sqrt(eta))), and below the switch's outer edge the near-round series and " *
+                         "its blend carry the rest; the bound measures the Float64 w's rounding carried through the " *
+                         "difference (review lead RV2-5: it moves with any change to w), reaching x and y through the " *
+                         "virtual drift and pz through the longitudinal response; by the census's rule on the w with the " *
+                         "Maclaurin series near the origin (review lead RV3-1), F7's wide beam at eta 0.01 the worst, 398.2 " *
+                         "ulps of py's scale, so 2048 (its witness, round at the IP with alpha, a B, stays declared: the " *
+                         "owner's answer 2 of 2026-12-12; the guard 0.2 restored by unit F7, review lead RV2-9: B at eta " *
+                         "0.1 to 0.13 on coupled, alpha and chromatic-drift beams, not monotonic in eta). Deeper in the " *
+                         "core of a wide beam the reading grows without a useful bound: a documented limit, the theory " *
+                         "note's section 5.3")
 end
 
 function GaussianStrongBeam(spec::ElementSpec{:gaussian_strong_beam},
@@ -2139,21 +2143,23 @@ beam-beam strength `kbb` to get the momentum kick; for a round beam
 `Kx = 2x * (1 - exp(-r^2/(2 sigma^2))) / r^2`. Either size being zero returns
 `(0, 0)`.
 
-Accuracy near the axis of an elliptic beam (a documented limit,
-`docs/theory/near_round_bassetti_erskine_switch.md`, section 5.3): between
+Accuracy near the axis of an elliptic beam
+(`docs/theory/near_round_bassetti_erskine_switch.md`, section 5.3): between
 the near-axis radial series' switch (`rho^7 <= eps / sqrt(eta)`, a radius of
 about 0.006 to 0.008 sigma in Float64, 0.1 in Float32) and about one sigma,
 the Bassetti-Erskine difference `A (w(z1) - B w(z2))` exceeds the kick by
 about `2 / (R sqrt(eta))` (`R` the radius over `sqrt((sigx^2 + sigy^2) / 2)`,
-`eta` the roundness), which multiplies the Faddeeva function's own rounding:
-a Float64 kick reads up to about 1e3 to 7e3 eps of its scale at that radius
-(more on `Ky`), a few eps only from about one sigma out. Physically small
-(1e-12 of the kick), it is beyond the rounding reader's exact bound for a beam
-whose particles stay in the core of a wide strong beam (their largest `R` times
-`sqrt(eta)` below about 0.2 to 0.3) and whose kick sets the momenta's scale
-(the reader's witness:
-`_rounding_declaration_beyond_rows`); a near-axis representation without the
-difference is proposed, not implemented.
+`eta` the roundness), which multiplies the Faddeeva function's own error. The
+Float64 `w` is within its rounding near the origin (its Maclaurin series at
+`|z| < 1`, since 2026-12-13; Weideman's form there read 4 to 6 eps, which a
+beam in the core of a wide strong beam read beyond the rounding reader's
+bound at every roundness); what remains is the amplification of that
+rounding, beyond the reader's bound at small roundness for a beam whose
+particles stay in the core of a wide strong beam and whose kick sets the
+momenta's scale (the near-round declaration names it, measured on such a beam
+at eta 0.01; deeper in the core it grows without a useful bound). Physically
+small (1e-12 of the kick); a near-axis representation without the difference
+is proposed, not implemented.
 """
 function gaussian_beambeam_kick(sigx, sigy, x, y)
     (sigx == 0 || sigy == 0) && return zero(x), zero(y)

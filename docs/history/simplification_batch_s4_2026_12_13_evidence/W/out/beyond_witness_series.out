@@ -1,0 +1,17 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/beyond_witness.jl
+# tree: 4a15e55e (src/ or ext/ modified in the working tree); start 2026-12-13T03:41:26-05:00; GPU before: 3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+Float64 wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range: turns 3 arms both verified true, 0 violations
+   x ratio 0.080
+   px ratio 0.168
+   y ratio 0.387
+   py ratio 0.952
+   z ratio 0.000
+   pz ratio 0.187
+Float32 wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range: turns 3 arms both verified true, 0 violations
+   x ratio 0.043
+   px ratio 0.062
+   y ratio 0.046
+   py ratio 0.064
+   z ratio 0.000
+   pz ratio 0.032
+# exit 0 end 2026-12-13T03:42:53-05:00; GPU after: 3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

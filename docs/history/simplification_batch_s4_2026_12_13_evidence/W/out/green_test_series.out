@@ -1,0 +1,8 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 test/run_extracted_testsets.jl The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)
+# tree: 4a15e55e (src/ or ext/ modified in the working tree); start 2026-12-13T03:43:45-05:00; GPU before: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) (elements_tracking.jl) ===
+Test Summary:                                                                                                              | Pass  Total   Time
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  228    228  14.8s
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 end 2026-12-13T03:44:12-05:00; GPU after: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687338, julia;

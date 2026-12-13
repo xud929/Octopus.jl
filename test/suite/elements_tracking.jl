@@ -4551,13 +4551,39 @@ end
             @test w === complex(faddeeva_w_upper_reim(x, y)...)
         end
     end
-    # (2c) the device evaluates the same Float64 function (the fraction's loop and the Weideman form compile as device
-    # IR): on a grid of both forms and the zone, device against host within 4 eps of |w| (the PTX backend contracts a
-    # multiply feeding an add, so not to the bit: unit W measured 3.18 at worst on this grid, 3659 of its 11041 points
-    # differing, and 2.13 on 20000 points of the zone; each side within 5.0 eps of the 256-bit w, W/out/w_device64.out)
+    # (2d) near the origin, the Maclaurin series (`_faddeeva_w_series_reim`, |z| < 1; the third review pass's lead
+    # RV3-1: Weideman's form read 4.3 to 5.6 eps of |w| there, which the strong beam's kick multiplies by about
+    # 2 / (R sqrt(eta)) near the axis of an elliptic beam): within 1 eps below |z| = 0.5 (measured 0.80 at worst on the
+    # upper half plane, 0.25 below 0.01) and 4 eps below 1 (3.15, toward |z| = 1 on the imaginary axis;
+    # W/out/w_series_check.out). Red on 4a15e55e: the base's worst points of four bands below 0.5, 5.93 / 5.51 / 4.97 /
+    # 4.93 eps (W/out/red_test_series.out), and of two above, 4.90 / 4.46; 0.07 to 0.47 with the series. Its
+    # coefficients are the generator's, which the closed forms of 1/Gamma(n/2 + 1) in 256 bits hold (n even: 1/(n/2)!;
+    # n = 2k + 1: 2^(k+1) / ((2k+1)!! sqrt(pi))), independent of the generator's recurrence.
+    @test O.FADDEEVA_W64_SERIES_COEFFS === O._faddeeva_series_coefficients(O.FADDEEVA_W64_SERIES_N)
+    @test all(setprecision(BigFloat, 256) do
+                  closed(n) = iseven(n) ? 1 / factorial(big(n ÷ 2)) :
+                              big(2)^(n ÷ 2 + 1) / (prod(big(1):2:big(n)) * sqrt(BigFloat(pi)))
+                  [O.FADDEEVA_W64_SERIES_COEFFS[end + 1 - n] == Float64(closed(n)) for n in 1:O.FADDEEVA_W64_SERIES_N]
+              end)
+    for (x, y) in ((-6.981e-5, 1.959e-4), (-0.02968, 0.03553), (-0.2656, 0.08989), (-0.4651, 0.03534), (0.0, 0.49), (0.0, 0.0),
+                   (-0.4247, 0.3447), (-0.9135, 0.02962))
+        ref = setprecision(BigFloat, 256) do
+            faddeeva_w(Complex{BigFloat}(BigFloat(x), BigFloat(y)))
+        end
+        w = faddeeva_w(complex(x, y))
+        @testset let origin_point = (x, y)
+            @test Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= (hypot(x, y) < 0.5 ? 1 : 4) * eps(Float64)
+            @test w === complex(O._faddeeva_w_series_reim(x, y)...)
+        end
+    end
+    # (2c) the device evaluates the same Float64 function (the series' and the fraction's loops and the Weideman form
+    # compile as device IR): on a grid of every form, |z| from 1e-4 to 1e9, device against host within 4 eps of |w| (the
+    # PTX backend contracts a multiply feeding an add in Weideman's form and the fraction, so not to the bit there; the
+    # series bitwise: unit W measured 2.55 at worst on this grid, the series 3172 of 3172 points bitwise; RV3 read 4.47
+    # at the fraction's x + y > 2e8 shortcut on a grid of its own; W/out/w_series_check.out)
     if CUDA_TESTS_ACTIVE
         CU = Octopus.CUDA
-        grid = [(r * cos(t), r * sin(t)) for r in 10.0 .^ range(-1, log10(3.0e4); length=181) for t in range(0, pi / 2; length=61)]
+        grid = [(r * cos(t), r * sin(t)) for r in 10.0 .^ range(-4, 9; length=181) for t in range(0, pi / 2; length=61)]
         dev = Array(faddeeva_w_upper_reim.(CU.CuArray(first.(grid)), CU.CuArray(last.(grid))))
         host = [faddeeva_w_upper_reim(p...) for p in grid]
         worst = maximum(i -> abs(complex(dev[i]...) - complex(host[i]...)) / abs(complex(host[i]...)), eachindex(grid)) / eps(Float64)

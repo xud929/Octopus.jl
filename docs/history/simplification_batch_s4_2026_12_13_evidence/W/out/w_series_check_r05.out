@@ -1,0 +1,34 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=8 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_series_check.jl
+# tree: 4a15e55e (src/ or ext/ modified in the working tree); start 2026-12-13T03:28:48-05:00; GPU before: 3664258, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+coefficients: the src tuple is the generator's: true; N 26, r0^2 0.25
+(1) src against the measured candidate: bitwise at 100000 of 100000 random points of |z| < 0.5
+(2) near the origin: 22021 points; the src function, worst |dw| (|dRe|, |dIm|) in eps of |w| per band; Weideman's form beside
+  |z| in [   1e-06,    0.001)  11911 pts: src 0.250 (0.250, 0.001)   Weideman 5.557
+  |z| in [   0.001,     0.01)   3971 pts: src 0.258 (0.258, 0.008)   Weideman 5.203
+  |z| in [    0.01,     0.05)   2888 pts: src 0.287 (0.286, 0.048)   Weideman 5.535
+  |z| in [    0.05,      0.1)   1083 pts: src 0.345 (0.344, 0.097)   Weideman 4.335
+  |z| in [     0.1,      0.2)   1444 pts: src 0.506 (0.503, 0.215)   Weideman 4.525
+  |z| in [     0.2,      0.3)    697 pts: src 0.657 (0.649, 0.378)   Weideman 4.745
+  |z| in [     0.3,      0.4)     25 pts: src 0.535 (0.533, 0.192)   Weideman 4.881
+(2) across the switch radius 0.5: 58121 points; the src function, worst |dw| (|dRe|, |dIm|) in eps of |w| per band; Weideman's form beside
+  |z| in [     0.2,      0.4)  14475 pts: src 0.936 (0.930, 0.522)   Weideman 5.928
+  |z| in [     0.4,     0.45)   7216 pts: src 1.057 (1.057, 0.559)   Weideman 5.370
+  |z| in [    0.45,     0.49)   5797 pts: src 1.153 (1.150, 0.581)   Weideman 5.025
+  |z| in [    0.49,      0.5)   1396 pts: src 1.090 (1.014, 0.623)   Weideman 4.379
+  |z| in [     0.5,     0.51)   1446 pts: src 4.116 (3.510, 2.724)   Weideman 4.116
+  |z| in [    0.51,     0.55)   5793 pts: src 4.758 (4.261, 3.658)   Weideman 4.758
+  |z| in [    0.55,      0.6)   7216 pts: src 5.422 (3.972, 3.901)   Weideman 5.422
+  |z| in [     0.6,      0.7)  14442 pts: src 5.873 (4.147, 4.946)   Weideman 5.873
+  |z| in [     0.7,      0.7)    340 pts: src 4.273 (3.850, 3.730)   Weideman 4.273
+Precompiling packages...
+  35653.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+(3) device against host, eps of |w|, 11041 points of |z| in [1e-4, 1e9] x 61 angles:
+  series                                         3172 points,   3172 bitwise, worst 0.000 at (0.0001, 0)
+  Weideman                                        981 points,    309 bitwise, worst 2.549 at (0.569386, 0.0149099)
+  continued fraction                             2800 points,   2432 bitwise, worst 1.926 at (199.3, 481.152)
+  fraction's shortcut z/(sqrt(pi)(z^2-1/2))      3386 points,   1422 bitwise, worst 2.529 at (9.44914e+06, 993144)
+  fraction's shortcut 1/(sqrt(pi) z)              702 points,    640 bitwise, worst 1.152 at (2.7038e+08, 1.56104e+08)
+  device code: jl_apply_generic false, jl_invoke false, jl_throw false, fma.rn.f64 30
+(4) host cost at |z| < 0.5, ns per call min / median of 21: src 27.29 / 29.91, Weideman 61.32 / 66.57
+# exit 0 end 2026-12-13T03:29:43-05:00; GPU after: 3664258, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

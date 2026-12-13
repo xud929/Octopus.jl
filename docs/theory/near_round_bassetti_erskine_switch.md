@@ -674,7 +674,7 @@ blend. It restores the exact flat-beam core gradients in Section 3 and avoids
 the several-parts-per-million core-gradient loss observed from raw Faddeeva
 subtraction near the Float64 anisotropy boundary.
 
-### 5.3 The residual between the two representations: a documented limit
+### 5.3 The residual between the two representations
 
 The switch balances the series' truncation against the difference's
 cancellation at one radius; it does not make the difference accurate above
@@ -684,47 +684,45 @@ batch's fourth session; `docs/history/simplification_batch_s4_2026_12_13_evidenc
 Bassetti-Erskine kick on the same inputs): the difference's first term
 $|A\,w(z_1)|$ exceeds the kick by about $2/(R\sqrt{\eta})$ (4709 at
 $R=0.004$, $\eta=0.01$; 19.5 at $R=0.12$, $\eta=0.8$), and that factor
-multiplies the Float64 $w$'s own error (up to about 5 eps where the kick
-evaluates it, Weideman's form) and the rounding of $A$, $B$ and the
-arguments. In eps of each component's largest $|K|$ at the radius, the
-Float64 kick reads up to $7.3\times10^3$ ($K_y$, $\eta=0.01$, $R=0.015$),
-$2.5\times10^3$ ($\eta=0.2$, $R=0.0075$) and $10^3$ ($\eta=0.8$, $R=0.004$),
-falling to a few eps only at $R\gtrsim1$ to 2; $K_y$, built from
-$\operatorname{Re}w$ whose $O(1)$ part cancels in the difference, is the worse
-component. A correctly rounded $w$ divides these by 3 to 10 and leaves up to
-600 eps ($\eta=0.01$) and 116 ($\eta=0.8$): the cancellation, not the
-evaluator, sets the floor. In Float64 the radial series takes over only at
-$\rho\lesssim(\varepsilon/\sqrt{\eta})^{1/7}\approx0.006$ to $0.008$; in
-Float32 at $\rho\lesssim0.1$, which is why a Float32 kick reads within its
-rounding on the same beams.
+multiplies the Float64 $w$'s own error and the rounding of $A$, $B$ and the
+arguments. $K_y$, built from $\operatorname{Re}w$ whose $O(1)$ part cancels in
+the difference, is the worse component. In Float64 the radial series takes
+over only at $\rho\lesssim(\varepsilon/\sqrt{\eta})^{1/7}\approx0.006$ to
+$0.008$; in Float32 at $\rho\lesssim0.1$, which is why a Float32 kick reads
+within its rounding on the beams below.
 
-So a Float64 beam whose particles stay in the core of a wide strong beam
-and whose kick sets its momenta's scale reads beyond the rounding reader's
-exact bound $C_A\max(\mathrm{env}_X,1)$ at every roundness, from a largest
-radius $R_{\max}$ of the reader's particles of 0.19 at $\eta=0.8$ and 0.38
-(on $p_z$; 0.76 on $p_x$, $p_y$) at $\eta=0.2$ down, that is
-$R_{\max}\sqrt{\eta}$ below about 0.17 to 0.34, growing as
-$1/(R_{\max}\sqrt{\eta})$ (`W/out/read_wide_Float64_n2000.excerpt.out`, both arms,
-2000 particles, 3 turns):
-the reader's default beam (100 by 80 um) on a strong beam of 1 mm
-($R\le0.13$), kick parameter $10^{-4}$, reads 3.0 to 31.9 times the bound
-from $\eta=0.8$ to $0.01$ on $p_y$ (and $x$, $y$, $p_z$ through the drift and
-the longitudinal kick), 2382 ulps of $p_y$'s scale at $\eta=0.01$ against the
-near-round declaration's 1024; at 0.2 mm from $\eta=0.3$ down. A small kick
-(kick parameter $10^{-8}$, the beam's own momenta setting the scale) reads it
-only near round. The rounding policy carries this as a documented limit, not
-a declaration: the amplification grows without a useful bound as $R$ falls to
-the radial series' switch, and the remedy is a representation without the
+Until 2026-12-13 the Float64 $w$ evaluated Weideman's form near the origin,
+4 to 6 eps of $|w|$ there, and most of the error the reader saw was that
+error amplified. The reader's default beam (100 by 80 um) on a strong beam of
+1 mm ($R\le0.13$), kick parameter $10^{-4}$ (the kick sets the momenta's
+scale), read 3.0 to 31.9 times the exact bound $C_A\max(\mathrm{env}_X,1)$
+from $\eta=0.8$ to $0.01$ (2382 ulps of $p_y$'s scale at $\eta=0.01$), and
+with $w$ correctly rounded 0.49 to 4.1 (the third review pass of the
+batch's fourth session, lead RV3-1; pointwise, a correctly rounded $w$
+divides the kick's error by 3 to 10). Since then the Float64 $w$ evaluates
+its Maclaurin series at $|z|<1$, within its rounding near the origin
+(`faddeeva_w_upper_reim`), and the same beam reads as with $w$ correctly
+rounded (`W/out/read_series_wide_Float64_n2000.out`, both arms, 2000
+particles, 3 turns): 0.49 / 0.67 / 0.96 / 0.90 at $\eta=$ 0.8 / 0.5 / 0.3 /
+0.2, within the bound; 1.06 / 1.29 / 1.86 on $p_y$ at 0.15 / 0.1 / 0.05,
+inside the near-round declaration's range and far under its bound; and at
+$\eta=0.01$ 398 ulps of $p_y$ (5.34 of the bound) with $x$, $y$ and $p_z$
+beyond it too (1.40 / 1.94 / 1.22, through the virtual drift and the
+longitudinal response). That residue is the difference's amplification of
+$w$'s rounding itself: no evaluator of $w$ removes it. The near-round
+declaration (`_declared_class` of the Gaussian strong beam) names it on $x$,
+$p_x$, $y$, $p_y$ and $p_z$, its bound measured by the census's rule on this
+beam at $\eta=0.01$, a row of the rounding reader's set; the beam at
+$\eta=0.3$ is a row too, A, and red if $w$ near the origin loses its accuracy
+(6.81 with Weideman's form). Deeper in the core the reading grows as
+$1/(R_{\max}\sqrt{\eta})$ without a useful bound (a 2 mm beam at
+$\eta=0.005$: 1200 ulps of $p_y$; `W/out/w_r0_rows.out`): beyond the set's
+measured reach, documented here. Its remedy is a representation without the
 difference near the axis (a fixed-interval quadrature of Section 2's integral
 measured within 3.5 to 8.2 eps of each component's scale from $R=0.003$ to 3
-at 16 to 24 nodes, at the host cost of the Faddeeva difference; a proposal of
-the same session, not implemented). Its witness, a 1 mm strong beam at
-$\eta=0.3$ with kick parameter $10^{-4}$, is read beyond the near-round
-declaration's range and seen red by the reader
-(`_rounding_declaration_beyond_rows`). The near-round declaration of the
-rounding reader (`_declared_class` of the Gaussian strong beam) bounds the same
-amplification, for beams whose particles reach about one sigma, at
-$\eta<0.2$.
+at 16 to 24 nodes, at the host cost of the Faddeeva difference,
+`W/out/near_axis_quadrature.out`; a proposal of the same session, not
+implemented).
 
 ## 6. Historical round-only switch estimate
 
@@ -878,7 +876,14 @@ against $1.21\times10^{-11}$ at the factor 64 on the same $w$ and
 $2.22\times10^{-11}$ before it. The factor 4 balances the two sides more
 closely ($5.69$ against $4.67\times10^{-12}$, the largest response error
 $4.89\times10^{-12}$) but sits below its own measurement, 4.64, so it is not
-the convention's value; the factor 2 reads $4.21$, twice its nominal.
+the convention's value; the factor 2 reads $4.21$, twice its nominal. The
+measured factor is still read through the Float64 $w$: with $w$ correctly
+rounded the sweep reads $2.50$ at the factor 8's edge, and its force relative
+error falls from $8.07\times10^{-12}$ to $1.14\times10^{-12}$ (the third
+review pass of the same session, lead RV3-8): a quarter of the 3.32 is $w$'s
+error, and 8 sits above both readings. The Maclaurin series the Float64 $w$
+evaluates at $|z|<1$ since the same day does not reach the edge's arguments
+($|z|$ 5.5 to 124 there).
 
 Float32 (unchanged since 2026-12-12). With its own $w(z)$ in Float32 arithmetic
 the sweep reads $2.945$ (the elliptical side's outer response error
@@ -1300,3 +1305,19 @@ difference's: evaluated in plain Float32 (3.4 to 4.7 eps), $w$'s own rounding
 alone read 0.84 to 1.22 times the exact bound at $\eta$ 0.03 to 0.15 over 3
 turns on 2000 particles, everything else in the Float32 kick at most 0.29 (the
 arguments' rounding 0.05 to 0.09 of it; `F6/out/step1/`).
+
+Remeasured and re-calibrated 2026-12-13, when the Float64 Faddeeva evaluation
+changed (the batch's fourth session, unit W: one level more of Johnson's
+continued fraction, at most 1.95 eps where it was 23.5, and the Maclaurin
+series at $|z|<1$, within its rounding near the origin where Weideman's form
+read 4 to 6 eps): the Float64 factor went from 64 to 8 (Section 7 holds the
+measurement and the convention), the Float64 blend from
+$[2.21, 4.41]\times10^{-4}$ to $[1.31, 2.62]\times10^{-4}$; the harness's
+Float64 numbers at the new edge: the observed factor 3.32, the largest
+response natural-scale error $5.32\times10^{-12}$, force relative error
+$1.41\times10^{-12}$ ($8.07\times10^{-12}$ before the series), CPU/CUDA
+natural-scale difference $8.7\times10^{-13}$, the 6D residual
+$3.1\times10^{-10}$; every Float32 number as on 2026-12-12
+(`docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/near_round_gaussian_transition.out`).
+The near-axis residual between the radial series and the near-round switch is
+Section 5.3's.

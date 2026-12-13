@@ -1,0 +1,36 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl Float64 400 both setwide
+# tree: 4a15e55e (src/ or ext/ modified in the working tree); start 2026-12-13T03:45:49-05:00; GPU before: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687338, julia;
+# tree 4a15e55e (src/ modified in the working tree); Float64: 2 instances, N 400, arms both, scans setwide, share 1/1, CUDA active, threads 4
+RED  strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core 3 turns   53.7 s min eta 0.01 Rmax 0.1268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 1 turn, 400 particles]: CPU y 165.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or decla
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 1 turn, 400 particles]: CUDA y 139.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or decl
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 2 turns, 400 particles]: CPU x 107.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.6, 1) = 102.0: a design signal (category B): rewrite the formula from small quantities, or decl
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 2 turns, 400 particles]: CUDA x 108.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.6, 1) = 102.0: a design signal (category B): rewrite the formula from small quantities, or dec
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 2 turns, 400 particles]: CPU y 166.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.5, 1) = 95.8: a design signal (category B): rewrite the formula from small quantities, or decla
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 2 turns, 400 particles]: CUDA y 139.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.5, 1) = 95.8: a design signal (category B): rewrite the formula from small quantities, or decl
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 3 turns, 400 particles]: CPU x 162.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.14, 1) = 137.0: a design signal (category B): rewrite the formula from small quantities, or dec
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 3 turns, 400 particles]: CUDA x 163.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.14, 1) = 137.0: a design signal (category B): rewrite the formula from small quantities, or de
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 3 turns, 400 particles]: CPU y 248.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or decl
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 3 turns, 400 particles]: CUDA y 208.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.0, 1) = 128.0: a design signal (category B): rewrite the formula from small quantities, or dec
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 3 turns, 400 particles]: CPU pz 147.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.47, 1) = 94.3: a design signal (category B): rewrite the formula from small quantities, or dec
+      RED strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core [Float64, 3 turns, 400 particles]: CUDA pz 129.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.47, 1) = 94.3: a design signal (category B): rewrite the formula from small quantities, or de
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | x d=162.7 at=3 ratio=1.186 cc=76 bounded=-/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | px d=255.4 at=3 ratio=3.454 cc=133 bounded=1024/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | y d=248 at=3 ratio=1.941 cc=165 bounded=-/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | py d=398.2 at=3 ratio=5.338 cc=273 bounded=1024/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | pz d=147 at=3 ratio=1.558 cc=109 bounded=-/-
+SUM Float64 400 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | maxratio=5.338 undeclaredB=x,y,pz overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range        3 turns    0.4 s min eta 0.3 Rmax 0.1066 declared: none
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range | x d=5.095 at=3 ratio=0.07961 cc=4 bounded=-/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range | px d=10.73 at=2 ratio=0.1677 cc=5 bounded=-/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range | y d=24.78 at=3 ratio=0.3872 cc=20 bounded=-/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range | py d=60.93 at=2 ratio=0.9521 cc=48.56 bounded=-/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 400 strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range | pz d=11.98 at=3 ratio=0.1871 cc=10.75 bounded=-/-
+SUM Float64 400 strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range | maxratio=0.952 undeclaredB=none overbound=none declared=none
+Precompiling packages...
+  40151.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 42 seconds. 156 already precompiled.
+# 0.93 min
+# exit 0 end 2026-12-13T03:48:04-05:00; GPU after: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687338, julia;3687339, julia;3687342, julia;

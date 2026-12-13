@@ -1,0 +1,319 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl Float64 2000 both census,tails
+# tree: 4a15e55e (src/ or ext/ modified in the working tree); start 2026-12-13T03:30:01-05:00; GPU before: 3664258, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 4a15e55e (src/ modified in the working tree); Float64: 29 instances, N 2000, arms both, scans census,tails, share 1/1, CUDA active, threads 4
+ok   strong beam round at IP, alpha (F-118)                                           3 turns   72.1 s min eta 0 Rmax 1.275 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | x d=1.733 at=2 ratio=0.02667 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | px d=90.86 at=3 ratio=1.037 cc=62.88 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | y d=1.783 at=2 ratio=0.02746 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | py d=113.6 at=3 ratio=1.351 cc=89.5 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | pz d=2.048 at=3 ratio=0.032 cc=1.5 bounded=-/-
+SUM Float64 2000 strong beam round at IP, alpha (F-118) | maxratio=1.351 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam round at IP, beta (F-118)                                            3 turns   16.2 s min eta 0 Rmax 1.275 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam round at IP, beta (F-118) | x d=1.768 at=2 ratio=0.02721 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | px d=22.95 at=3 ratio=0.263 cc=14.75 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | y d=1.87 at=2 ratio=0.02879 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | py d=35.65 at=3 ratio=0.4235 cc=31 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | pz d=2.201 at=3 ratio=0.03439 cc=3 bounded=-/-
+SUM Float64 2000 strong beam round at IP, beta (F-118) | maxratio=0.423 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam round at IP, x-py (F-118)                                            3 turns   28.4 s min eta 0 Rmax 1.275 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | x d=1.509 at=2 ratio=0.02323 cc=2 bounded=-/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | px d=103.8 at=3 ratio=1.189 cc=190.1 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | y d=1.242 at=2 ratio=0.01912 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | py d=88.22 at=3 ratio=1.049 cc=85.75 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | pz d=2.257 at=3 ratio=0.03526 cc=1.5 bounded=-/-
+SUM Float64 2000 strong beam round at IP, x-py (F-118) | maxratio=1.189 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.002                                                3 turns   26.3 s min eta 0.002 Rmax 1.273 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.002 | x d=1.938 at=2 ratio=0.02983 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002 | px d=122.4 at=3 ratio=1.403 cc=82.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002 | y d=1.33 at=3 ratio=0.02033 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002 | py d=98.48 at=3 ratio=1.172 cc=82.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002 | pz d=2.45 at=3 ratio=0.03828 cc=0.5 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.002 | maxratio=1.403 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round at the 0.01 eta edge                                      3 turns   28.0 s min eta 0.01 Rmax 1.268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | x d=1.977 at=2 ratio=0.03044 cc=2 bounded=-/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | px d=120.8 at=3 ratio=1.395 cc=86.5 bounded=1024/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | y d=1.815 at=3 ratio=0.02775 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | py d=98.51 at=3 ratio=1.177 cc=117.4 bounded=1024/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | pz d=2.151 at=3 ratio=0.0336 cc=0.007812 bounded=-/-
+SUM Float64 2000 strong beam near round at the 0.01 eta edge | maxratio=1.395 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round beyond the 0.01 eta edge                                  3 turns   26.5 s min eta 0.01 Rmax 1.268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | x d=1.947 at=2 ratio=0.02997 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | px d=145.6 at=3 ratio=1.682 cc=79.75 bounded=1024/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | y d=1.344 at=3 ratio=0.02055 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | py d=143.1 at=3 ratio=1.71 cc=72.62 bounded=1024/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | pz d=2.353 at=3 ratio=0.03676 cc=0.01562 bounded=-/-
+SUM Float64 2000 strong beam near round beyond the 0.01 eta edge | maxratio=1.710 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.001                                                3 turns   20.9 s min eta 0.001 Rmax 1.274 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.001 | x d=1.438 at=3 ratio=0.02196 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001 | px d=102 at=3 ratio=1.169 cc=70.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.001 | y d=1.699 at=3 ratio=0.02598 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001 | py d=101.3 at=3 ratio=1.204 cc=59.31 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001 | pz d=2.301 at=3 ratio=0.03596 cc=1 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.001 | maxratio=1.204 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 5e-4                                                 3 turns   15.5 s min eta 0.0005 Rmax 1.274 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 5e-4 | x d=1.805 at=2 ratio=0.02779 cc=2 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | px d=103.7 at=3 ratio=1.187 cc=58.25 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | y d=1.556 at=3 ratio=0.02379 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | py d=102.2 at=3 ratio=1.215 cc=52.25 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | pz d=2.329 at=3 ratio=0.03639 cc=0.5 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 5e-4 | maxratio=1.215 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 2e-4 (the series blend)                              3 turns   12.4 s min eta 0.0002 Rmax 1.274 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | x d=1.486 at=3 ratio=0.0227 cc=2 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | px d=48.45 at=3 ratio=0.5547 cc=24 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | y d=1.934 at=3 ratio=0.02957 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | py d=36 at=3 ratio=0.4278 cc=33 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | pz d=2.178 at=3 ratio=0.03403 cc=0.003906 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 2e-4 (the series blend) | maxratio=0.555 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 3e-4 (the elliptic side at the switch)               3 turns   13.7 s min eta 0.0003 Rmax 1.274 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | x d=1.572 at=2 ratio=0.02419 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | px d=94.01 at=3 ratio=1.076 cc=38.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | y d=1.966 at=3 ratio=0.03007 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | py d=89.18 at=3 ratio=1.06 cc=59.75 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | pz d=2.096 at=3 ratio=0.03275 cc=0.007812 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | maxratio=1.076 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) 3 turns    6.8 s min eta 0.001 Rmax 7.643 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | x d=1.874 at=3 ratio=0.02745 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | px d=6.291 at=3 ratio=0.08265 cc=4 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | y d=1.988 at=3 ratio=0.02914 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | py d=8.41 at=3 ratio=0.1286 cc=7 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | pz d=2.279 at=3 ratio=0.03556 cc=0.5 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | maxratio=0.129 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.002, exact drift                                   3 turns   34.1 s min eta 0.002 Rmax 1.273 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | x d=1.378 at=3 ratio=0.02105 cc=2 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | px d=136.5 at=3 ratio=1.566 cc=59.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | y d=1.857 at=3 ratio=0.02839 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | py d=112.9 at=3 ratio=1.343 cc=82.95 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | z d=0.9932 at=3 ratio=0.01552 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | pz d=2.373 at=3 ratio=0.03708 cc=0.03125 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.002, exact drift | maxratio=1.566 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+
+[3676606] signal 15: Terminated
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl:91
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/scheduler.c:523
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+#wait#398 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+take! at /home/cfsd/dxu/.julia/packages/CUDACore/9QPrM/lib/cudadrv/synchronization.jl:53
+synchronization_worker at /home/cfsd/dxu/.julia/packages/CUDACore/9QPrM/lib/cudadrv/synchronization.jl:119
+julia_synchronization_worker_30552_gfthunk at /home/cfsd/dxu/.julia/compiled/v1.12/CUDACore/mcKyc_nBRIt.so (unknown line)
+jlcapi_synchronization_worker_25448 at /home/cfsd/dxu/.julia/compiled/v1.12/CUDACore/mcKyc_nBRIt.so (unknown line)
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+mpfr_divhigh_n_basecase at /workspace/srcdir/mpfr-4.2.2/src/mulders.c:172 [inlined]
+mpfr_divhigh_n at /workspace/srcdir/mpfr-4.2.2/src/mulders.c:260
+mpfr_div at /workspace/srcdir/mpfr-4.2.2/src/div.c:970
+/ at ./mpfr.jl:622
+/ at ./complex.jl:355 [inlined]
+inv at ./complex.jl:291
+#_faddeeva_big_continued_fraction##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:154
+#setprecision#29 at ./mpfr.jl:1211
+setprecision at ./mpfr.jl:1210 [inlined]
+_faddeeva_big_continued_fraction at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:141 [inlined]
+faddeeva_w at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:107
+_elliptic_gaussian_kick_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2037 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2094 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2124 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1609 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1596 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1395
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1339 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1386 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/Track.jl:871 [inlined]
+fusedTrack at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/fused_track.jl:25 [inlined]
+#_track_cpu_one_batch!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:266
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fd9d038f916) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+mpfr_divhigh_n_basecase at /workspace/srcdir/mpfr-4.2.2/src/mulders.c:172 [inlined]
+mpfr_divhigh_n at /workspace/srcdir/mpfr-4.2.2/src/mulders.c:260
+mpfr_div at /workspace/srcdir/mpfr-4.2.2/src/div.c:970
+/ at ./mpfr.jl:622
+/ at ./complex.jl:355 [inlined]
+inv at ./complex.jl:291
+#_faddeeva_big_continued_fraction##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:154
+#setprecision#29 at ./mpfr.jl:1211
+setprecision at ./mpfr.jl:1210 [inlined]
+_faddeeva_big_continued_fraction at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:141 [inlined]
+faddeeva_w at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:107
+_elliptic_gaussian_kick_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2037 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2094 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2124 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1609 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1596 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1395
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1339 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1386 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/Track.jl:871 [inlined]
+fusedTrack at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/fused_track.jl:25 [inlined]
+#_track_cpu_one_batch!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:266
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fd9d038f916) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+ijl_get_pgcstack at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/threading.c:262
+get at ./dict.jl:1004
+get at ./dict.jl:990 [inlined]
+get at ./scopedvalues.jl:0 [inlined]
+_precision_with_base_2 at ./mpfr.jl:1052 [inlined]
+BigFloat at ./mpfr.jl:153
+* at ./mpfr.jl:578
+inv at ./complex.jl:291
+#_faddeeva_big_continued_fraction##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:154
+#setprecision#29 at ./mpfr.jl:1211
+setprecision at ./mpfr.jl:1210 [inlined]
+_faddeeva_big_continued_fraction at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:141 [inlined]
+faddeeva_w at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:107
+_elliptic_gaussian_kick_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2037 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2094 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2124 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1609 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1596 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1395
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1339 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1386 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/Track.jl:871 [inlined]
+fusedTrack at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/fused_track.jl:25 [inlined]
+#_track_cpu_one_batch!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:266
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fd9d038f916) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__gmpn_divrem_1_x86_64 at /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/../lib/julia/libgmp.so.10 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/scheduler.c:523
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+#wait#398 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+_wait at ./task.jl:312
+sync_end at ./task.jl:589
+macro expansion at ./task.jl:663 [inlined]
+#_run_logical_workers##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1622
+with at ./scopedvalues.jl:269
+_run_logical_workers at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1620
+_track_cpu_one_batch! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:264
+unknown function (ip: 0x7fd9d038e16d) at (unknown file)
+_track_cpu_boundary_plan! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:345
+#_track_admitted!#2103 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:109
+_track_admitted! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:107 [inlined]
+track! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:102 [inlined]
+_execute_fast_tracking_turns! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:2901
+#_execute_tracking_task!#2466 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:2416
+_execute_tracking_task! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:2392 [inlined]
+#2456 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1986 [inlined]
+with at ./scopedvalues.jl:269
+#2454 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1985
+with at ./scopedvalues.jl:269
+unknown function (ip: 0x7fd9d03639d6) at (unknown file)
+_with_shards at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1175
+_with_shard at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1183 [inlined]
+#2452 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1978 [inlined]
+#_with_resolved_policy##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:203 [inlined]
+with at ./scopedvalues.jl:269
+_with_resolved_policy at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:202
+unknown function (ip: 0x7fd9d0356d46) at (unknown file)
+#_execute_tracking_window!#2446 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1956
+_execute_tracking_window! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1906 [inlined]
+#_execute_tracking_with_cleanup!#2445 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1885
+_execute_tracking_with_cleanup! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1871 [inlined]
+#execute!#2436 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1802
+execute! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1796 [inlined]
+#3265 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:238 [inlined]
+#3261 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:241
+#with_execution_audit##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:183 [inlined]
+with at ./scopedvalues.jl:269
+with_execution_audit at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:182 [inlined]
+#3259 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:233 [inlined]
+with at ./scopedvalues.jl:269
+#_rounding_reference_series#3252 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:232
+_rounding_reference_series at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:212 [inlined]
+_rounding_exact_inner at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:451
+#_rounding_exact_run##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:438 [inlined]
+#setprecision#29 at ./mpfr.jl:1211
+unknown function (ip: 0x7fd9d053d44e) at (unknown file)
+setprecision at ./mpfr.jl:1210 [inlined]
+#_rounding_exact_run##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:437 [inlined]
+with at ./scopedvalues.jl:269
+unknown function (ip: 0x7fd9d052b90f) at (unknown file)
+_with_exact_reference at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/Contracts.jl:2613
+_rounding_exact_run at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:436 [inlined]
+#_rounding_read#3307 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:575
+_rounding_read at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:524
+unknown function (ip: 0x7fd9d99a780d) at (unknown file)
+#9 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl:98
+with_logstate at ./logging/logging.jl:542
+unknown function (ip: 0x7fd9d999a2e6) at (unknown file)
+with_logger at ./logging/logging.jl:653
+unknown function (ip: 0x7fd9d9941c22) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+do_call at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:123
+eval_value at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:243
+eval_body at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:581
+eval_body at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:558
+jl_interpret_toplevel_thunk at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:898
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1035
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:975
+ijl_toplevel_eval at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1047
+ijl_toplevel_eval_in at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1092
+eval at ./boot.jl:489
+include_string at ./loading.jl:2870
+_include at ./loading.jl:2930
+include at ./Base.jl:306
+exec_options at ./client.jl:317
+_start at ./client.jl:550
+jfptr__start_38203.1 at /cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+true_main at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/jlapi.c:971
+jl_repl_entrypoint at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/jlapi.c:1139
+main at julia (unknown line)
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+unknown function (ip: 0x4010b8) at julia
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 6739425424 (Pool: 6739407321; Big: 18103); GC: 1806
+# stopped by unit W at 2026-12-13T03:37:33-05:00: superseded (the series radius went from 0.5 to 1.0)
+# exit 137 end 2026-12-13T03:40:50-05:00; GPU after: 3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
