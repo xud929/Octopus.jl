@@ -27,9 +27,10 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-9 | Note | A stale NFS copy of W's runner committed as evidence (`W/probes/.nfs000000005f0aa96600013138`) | W |
 | RV3-10 | Minor | With survival read through the wrap, the scaled translation's only witness (F7's quadrupole) is read at its one surviving turn, 6.7 ulps: no instance of the set or of two scans of surviving beams reaches the absolute 4096, so the reader's scaled branch (envX in the declared path, category C, its sentence) never runs, and no reader-level test drives it | D |
 | RV3-11 | Note | The ForwardDiff rule's w' and w'' read 8.6 and 20.4 eps of Float64 on the \|z\| = 1 seam against the comment's 6.7 and 12.8 (the fix itself sound: 2.6e8 -> 8.6) | S |
+| RV3-12 | Major | The pitched frame's scaled CPU-against-CUDA bound (`8ce7fa79`, from a pitch sine of 6.1e-5) makes the reader's member rule name G NOT JUDGED on every line holding a magnet pitched that much: a FODO cell pitched 1e-4 loses G for every element and coordinate (a planted 4096-ulp px defect: RED on the base, unread on D's head) | D |
 
-Counts: 0 Critical, 3 Major (RV3-2 and RV3-3 resolved on unit D's branch before it landed, on the coordinator's relay;
-RV3-1 open), 3 Minor (RV3-4 resolved the same way; RV3-5 and RV3-10 open), 5 Note. The integrated tree's rounding files
+Counts: 0 Critical, 4 Major (RV3-2 and RV3-3 resolved on unit D's branch before it landed, on the coordinator's relay;
+RV3-1 and RV3-12 open), 3 Minor (RV3-4 resolved the same way; RV3-5 and RV3-10 open), 5 Note. The integrated tree's rounding files
 follow at the end when the coordinator calls the tree complete.
 
 ## Unit W (`4a15e55e` on W's branch, read before integration; its source identical to the working tree RV3 previewed)
@@ -186,6 +187,35 @@ follow at the end when the coordinator calls the tree complete.
   bound, A unshifted: 0.60 / 0.78), undeclared on the base (`out/rv3_translation_*_base.out`,
   `out/rv3_strong_quad_control_base.out`). `f3cdddb3` names (x, px, y, py) and adds the 2 m quadrupole at 0.45 mm as a
   row (t1 167.2 ulps, green on D's head, `out/rv3_set_rows_D_preview_Float64.out`).
+
+### RV3-12 (Major, D): the pitched frame's CPU-against-CUDA declaration silences G on every line holding a pitched magnet
+
+- Brief: "the pitched frame's CPU-against-CUDA decision (does G still see a real CPU-CUDA defect there? plant one)"; the
+  invariant "A check only counts while it executes".
+- Code: `src/contracts/rounding_reader.jl` (D's head), `_rounding_g`: `blocking = [(op, d) for (op, d) in dec.members if
+  _declared_cpu_cuda(d, T) !== nothing]`, then `unjudged(_rounding_line_member_reason(blocking, T))`;
+  `src/elements/misalignment.jl`, the pitched frame's `cc = q >= _DECLARED_PITCH_CC_SCALE_MIN ? 16384 : nothing` (a
+  CPU-CUDA bound from a pitch sine of 2^-14 = 6.1e-5, `8ce7fa79`).
+- Claim: the fix of RV3-2 holds for one pitched element read alone; a line is judged by the member rule, under which any
+  member whose declared class bounds CPU against CUDA makes G NOT JUDGED for the whole line (every element, every
+  coordinate). Before D the pitched frame bounded no CPU-CUDA coordinate, so a misaligned lattice kept its G; on D's head
+  every line holding a magnet pitched by 6.1e-5 or more loses it. A FODO cell (two quadrupoles of 0.5 m, k1 +-0.36,
+  pitched +-p, offset 20 um, two 1 m drifts), Float64, N = 400, the reader's CUDA arm the CPU arm's series with px moved k
+  ulps of its scale (`probes/rv3_plant_line.jl`; `out/rv3_plant_line_{base,D}_Float64.out`):
+
+  | pitch p | 0 | 1e-5 | 1e-4 | 1e-3 |
+  |---|---|---|---|---|
+  | base: G, smallest k read red | judged, 256 | judged, 256 | judged, 4096 | judged, none up to 4096 |
+  | D's head: G, smallest k read red | judged, 256 | judged, 256 | NOT JUDGED (any k) | NOT JUDGED (any k) |
+
+  The sentence is loud ("G NOT JUDGED: CPU against CUDA: the line holds a member whose declared class bounds CPU against
+  CUDA in Float64"), but the check does not run, on any coordinate of any element of the line. No row of the instance set
+  is such a line (`probes/rv3_line_members.jl`, `out/rv3_line_members_{base,D}_Float64.out`: no set row has a declared
+  member on either tree), so the suite and the backend script stay green; the element contract's G on a user's
+  misaligned lattice (pitches of 0.06 mrad and more are ordinary alignment errors) is what stops.
+- Direction: judge a line holding scaled CPU-CUDA members rather than refusing it (each coordinate bounded by the largest
+  member bound in force, as the single element's is, the plain G elsewhere), or take RV2-12's alternative for the pitched
+  frame (an envT that sees the quantum) instead of a declaration; and add the line to the planted-defect test.
 
 ### RV3-10 (Minor, D): the translation's scaled bound has no live witness, and the reader's scaled path never runs
 
