@@ -63,6 +63,21 @@ function rv3_scan(name)
         for (lab, f) in mags, p in (0.009, 0.01, 0.0101, 0.0125, 0.015, 0.02, 0.03, 0.05)
             push!(out, ("pitch $(p): $(lab)", f(p)))
         end
+    elseif name == "pitch_kinds"  # unit D's pitched-frame bounds: kinds and strengths its scan (quadrupoles, sextupoles, octupoles, multipoles) left out, at 9.9 mrad
+        p = 0.0099
+        for (lab, f) in (("drift L 1", q -> DriftSpec(; L=1.0, q...)),
+                         ("solenoid L 1 ks 0.5", q -> SolenoidSpec(; L=1.0, ks=0.5, q...)),
+                         ("sbend L 1 angle 0.1", q -> SBendSpec(; L=1.0, angle=0.1, q...)),
+                         ("thin quadrupole k1l 0.5", q -> ThinQuadrupoleSpec(; k1l=0.5, q...)),
+                         ("thin sextupole k2l 5", q -> ThinSextupoleSpec(; k2l=5.0, q...)),
+                         ("quadrupole L 0.1 k1 5 nst 2", q -> QuadrupoleSpec(; L=0.1, k1=5.0, nst=2, q...)),
+                         ("sextupole L 0.1 k2 20 nst 2", q -> SextupoleSpec(; L=0.1, k2=20.0, nst=2, q...)),
+                         ("octupole L 0.1 k3 300 nst 2", q -> OctupoleSpec(; L=0.1, k3=300.0, nst=2, q...)),
+                         ("rf cavity L 0.5", q -> RFCavitySpec(; L=0.5, frequency=197.0e6, strength=0.003, phase=0.2, gamma0=3.2, q...)),
+                         ("crab cavity L 0.5", q -> CrabCavitySpec(; L=0.5, frequency=197.0e6, strengthX=0.002, strengthY=-0.001, gamma0=3.2, q...))),
+            (pl, q) in (("x", (; x_pitch=p)), ("y", (; y_pitch=p)))
+            push!(out, ("pitch $(p) $(pl): $(lab)", f(q)))
+        end
     elseif name == "pitch_inside"  # inside 10 mrad: CPU against CUDA on the pitched frame (RV2-12's quantum)
         for p in (1.0e-3, 3.0e-3, 5.0e-3, 7.0e-3, 0.0099)
             push!(out, ("pitch $(p): sextupole L 0.25 k2 6 nst 2, x", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=p)))
