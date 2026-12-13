@@ -1,0 +1,167 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_read.jl Float64 2000 both quarter
+# tree: a1c1b3b6 (worktree HEAD a1c1b3b6); start 2026-12-13T02:22:05-05:00; GPU before: 3575406, julia;3582964, julia;3582966, julia;3586917, julia;
+# tree a1c1b3b6; Float64: 54 instances, N 2000, arms both, scans quarter, share 1/1, CUDA active, threads 4
+RED  quarter a 1.555 k1 0.01 L 1 nst 2                                                    3 turns   55.3 s declared: none
+COORD Float64 2000 quarter a 1.555 k1 0.01 L 1 nst 2 | px d=166 at=1 envX=2.295 dn=72.35 ratio=1.13 cc=130 envT=144 bounded=-/-
+SUM Float64 2000 quarter a 1.555 k1 0.01 L 1 nst 2 | maxratio=1.130 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.555 k1 0.1 L 1 nst 2                                                     3 turns    9.8 s declared: none
+COORD Float64 2000 quarter a 1.555 k1 0.1 L 1 nst 2 | px d=162.4 at=1 envX=2.292 dn=70.86 ratio=1.107 cc=107 envT=136 bounded=-/-
+SUM Float64 2000 quarter a 1.555 k1 0.1 L 1 nst 2 | maxratio=1.107 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.555 k1 1.0 L 1 nst 2                                                     3 turns    8.4 s declared: none
+COORD Float64 2000 quarter a 1.555 k1 1.0 L 1 nst 2 | px d=173.8 at=1 envX=2.266 dn=76.73 ratio=1.199 cc=101 envT=120 bounded=-/-
+SUM Float64 2000 quarter a 1.555 k1 1.0 L 1 nst 2 | maxratio=1.199 undeclaredB=px overbound=0 declared=none
+ok   quarter a 1.56 k1 0.01 L 1 nst 2                                                     3 turns   10.9 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.56 k1 0.01 L 1 nst 2 | px d=163.9 at=1 envX=1.729 dn=94.81 ratio=1.481 cc=99 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.56 k1 0.01 L 1 nst 2 | maxratio=1.481 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.56 k1 0.1 L 1 nst 2                                                      3 turns   11.5 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.56 k1 0.1 L 1 nst 2 | px d=167.5 at=1 envX=1.727 dn=96.95 ratio=1.515 cc=104.5 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.56 k1 0.1 L 1 nst 2 | maxratio=1.515 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.56 k1 1.0 L 1 nst 2                                                      3 turns   12.0 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.56 k1 1.0 L 1 nst 2 | px d=177.7 at=1 envX=1.71 dn=103.9 ratio=1.624 cc=96 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.56 k1 1.0 L 1 nst 2 | maxratio=1.624 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.565 k1 0.01 L 1 nst 2                                                    3 turns    9.2 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.565 k1 0.01 L 1 nst 2 | px d=347.4 at=1 envX=2.322 dn=172.4 ratio=2.693 cc=217.5 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.565 k1 0.01 L 1 nst 2 | maxratio=2.693 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.565 k1 0.1 L 1 nst 2                                                     3 turns    9.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.565 k1 0.1 L 1 nst 2 | px d=369.7 at=1 envX=2.321 dn=159.3 ratio=2.489 cc=292 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.565 k1 0.1 L 1 nst 2 | maxratio=2.489 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.565 k1 1.0 L 1 nst 2                                                     3 turns   10.2 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.565 k1 1.0 L 1 nst 2 | px d=375.9 at=3 envX=2.476 dn=154 ratio=2.405 cc=206.5 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.565 k1 1.0 L 1 nst 2 | maxratio=2.405 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.568 k1 0.01 L 1 nst 2                                                    3 turns    9.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.568 k1 0.01 L 1 nst 2 | px d=627.7 at=3 envX=2.915 dn=219.5 ratio=3.43 cc=406 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.568 k1 0.01 L 1 nst 2 | maxratio=3.430 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.568 k1 0.1 L 1 nst 2                                                     3 turns    9.4 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.568 k1 0.1 L 1 nst 2 | px d=702.6 at=3 envX=2.915 dn=241 ratio=3.766 cc=341 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.568 k1 0.1 L 1 nst 2 | maxratio=3.766 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.568 k1 1.0 L 1 nst 2                                                     3 turns    9.1 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.568 k1 1.0 L 1 nst 2 | px d=740.1 at=3 envX=2.926 dn=264.5 ratio=4.133 cc=374 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.568 k1 1.0 L 1 nst 2 | maxratio=4.133 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.5695 k1 0.01 L 1 nst 2                                                   3 turns    9.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5695 k1 0.01 L 1 nst 2 | px d=816.7 at=3 envX=1.889 dn=432.5 ratio=6.757 cc=339.9 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5695 k1 0.01 L 1 nst 2 | maxratio=6.757 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.5695 k1 0.1 L 1 nst 2                                                    3 turns    9.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5695 k1 0.1 L 1 nst 2 | px d=765.6 at=3 envX=1.89 dn=405.1 ratio=6.329 cc=339.5 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5695 k1 0.1 L 1 nst 2 | maxratio=6.329 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.5695 k1 1.0 L 1 nst 2                                                    3 turns    9.5 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5695 k1 1.0 L 1 nst 2 | px d=793.7 at=3 envX=1.914 dn=414.7 ratio=6.48 cc=359.9 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5695 k1 1.0 L 1 nst 2 | maxratio=6.480 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.57 k1 0.01 L 1 nst 2                                                     3 turns    8.1 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.57 k1 0.01 L 1 nst 2 | px d=2.574e+05 at=3 envX=1.546 dn=1.665e+05 ratio=2601 cc=1.322e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.57 k1 0.01 L 1 nst 2 | maxratio=2601.154 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.57 k1 0.1 L 1 nst 2                                                      3 turns    8.2 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.57 k1 0.1 L 1 nst 2 | px d=2.331e+05 at=3 envX=1.548 dn=1.506e+05 ratio=2353 cc=1.585e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.57 k1 0.1 L 1 nst 2 | maxratio=2352.604 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.57 k1 1.0 L 1 nst 2                                                      3 turns    8.4 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.57 k1 1.0 L 1 nst 2 | px d=3.051e+05 at=3 envX=1.577 dn=1.935e+05 ratio=3023 cc=1.424e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.57 k1 1.0 L 1 nst 2 | maxratio=3023.141 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5702 k1 0.01 L 1 nst 2                                                   3 turns   10.1 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5702 k1 0.01 L 1 nst 2 | px d=2.569e+05 at=3 envX=1.409 dn=1.823e+05 ratio=2849 cc=1.543e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5702 k1 0.01 L 1 nst 2 | maxratio=2848.662 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5702 k1 0.1 L 1 nst 2                                                    3 turns   10.1 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5702 k1 0.1 L 1 nst 2 | px d=2.394e+05 at=3 envX=1.411 dn=1.696e+05 ratio=2651 cc=1.804e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5702 k1 0.1 L 1 nst 2 | maxratio=2650.566 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5702 k1 1.0 L 1 nst 2                                                    3 turns    8.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5702 k1 1.0 L 1 nst 2 | px d=2.488e+05 at=3 envX=1.442 dn=1.725e+05 ratio=2696 cc=1.933e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5702 k1 1.0 L 1 nst 2 | maxratio=2695.883 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5704 k1 0.01 L 1 nst 2                                                   3 turns    7.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5704 k1 0.01 L 1 nst 2 | px d=2.561e+05 at=3 envX=1.272 dn=2.014e+05 ratio=3146 cc=1.716e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5704 k1 0.01 L 1 nst 2 | maxratio=3146.166 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5704 k1 0.1 L 1 nst 2                                                    3 turns    9.6 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5704 k1 0.1 L 1 nst 2 | px d=2.492e+05 at=3 envX=1.274 dn=1.956e+05 ratio=3056 cc=1.682e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5704 k1 0.1 L 1 nst 2 | maxratio=3055.913 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5704 k1 1.0 L 1 nst 2                                                    3 turns    7.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5704 k1 1.0 L 1 nst 2 | px d=2.491e+05 at=3 envX=1.308 dn=1.905e+05 ratio=2977 cc=1.872e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5704 k1 1.0 L 1 nst 2 | maxratio=2976.996 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5706 k1 0.01 L 1 nst 2                                                   3 turns    7.6 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5706 k1 0.01 L 1 nst 2 | px d=3.09e+05 at=3 envX=1.135 dn=2.723e+05 ratio=4254 cc=2.453e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5706 k1 0.01 L 1 nst 2 | maxratio=4254.154 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5706 k1 0.1 L 1 nst 2                                                    3 turns    9.1 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5706 k1 0.1 L 1 nst 2 | px d=2.812e+05 at=3 envX=1.137 dn=2.472e+05 ratio=3863 cc=1.691e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5706 k1 0.1 L 1 nst 2 | maxratio=3862.518 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5706 k1 1.0 L 1 nst 2                                                    3 turns    9.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5706 k1 1.0 L 1 nst 2 | px d=3.113e+05 at=3 envX=1.173 dn=2.654e+05 ratio=4147 cc=1.694e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5706 k1 1.0 L 1 nst 2 | maxratio=4147.140 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5708 k1 0.01 L 1 nst 2                                                   3 turns    7.9 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5708 k1 0.01 L 1 nst 2 | px d=2.955e+05 at=3 envX=1.003 dn=2.947e+05 ratio=4604 cc=2.336e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5708 k1 0.01 L 1 nst 2 | maxratio=4604.250 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5708 k1 0.1 L 1 nst 2                                                    3 turns    6.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5708 k1 0.1 L 1 nst 2 | px d=2.423e+05 at=3 envX=1.006 dn=2.41e+05 ratio=3765 cc=2.35e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5708 k1 0.1 L 1 nst 2 | maxratio=3764.956 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5708 k1 1.0 L 1 nst 2                                                    3 turns    7.0 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5708 k1 1.0 L 1 nst 2 | px d=3.261e+05 at=3 envX=1.044 dn=3.124e+05 ratio=4881 cc=2.432e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5708 k1 1.0 L 1 nst 2 | maxratio=4881.123 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.571 k1 0.01 L 1 nst 2                                                    3 turns    7.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.571 k1 0.01 L 1 nst 2 | px d=2.641e+05 at=3 envX=1.14 dn=2.317e+05 ratio=3620 cc=2.094e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.571 k1 0.01 L 1 nst 2 | maxratio=3620.486 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.571 k1 0.1 L 1 nst 2                                                     3 turns    7.9 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.571 k1 0.1 L 1 nst 2 | px d=3.082e+05 at=3 envX=1.142 dn=2.698e+05 ratio=4215 cc=2.637e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.571 k1 0.1 L 1 nst 2 | maxratio=4215.130 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.571 k1 1.0 L 1 nst 2                                                     3 turns    6.6 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.571 k1 1.0 L 1 nst 2 | px d=2.619e+05 at=3 envX=1.177 dn=2.276e+05 ratio=3555 cc=2.387e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.571 k1 1.0 L 1 nst 2 | maxratio=3555.494 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5715 k1 0.01 L 1 nst 2                                                   3 turns    6.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5715 k1 0.01 L 1 nst 2 | px d=3.047e+05 at=3 envX=1.483 dn=2.055e+05 ratio=3210 cc=2.358e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5715 k1 0.01 L 1 nst 2 | maxratio=3210.370 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5715 k1 0.1 L 1 nst 2                                                    3 turns    7.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5715 k1 0.1 L 1 nst 2 | px d=2.624e+05 at=3 envX=1.484 dn=1.768e+05 ratio=2762 cc=2.587e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5715 k1 0.1 L 1 nst 2 | maxratio=2762.172 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.5715 k1 1.0 L 1 nst 2                                                    3 turns    8.0 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5715 k1 1.0 L 1 nst 2 | px d=3.134e+05 at=3 envX=1.511 dn=2.074e+05 ratio=3241 cc=2.484e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5715 k1 1.0 L 1 nst 2 | maxratio=3241.379 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.572 k1 0.01 L 1 nst 2                                                    3 turns    7.4 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.572 k1 0.01 L 1 nst 2 | px d=1.438e+05 at=1 envX=1.275 dn=1.385e+05 ratio=2164 cc=1.181e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.572 k1 0.01 L 1 nst 2 | maxratio=2164.319 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.572 k1 0.1 L 1 nst 2                                                     3 turns    6.6 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.572 k1 0.1 L 1 nst 2 | px d=1.601e+05 at=3 envX=0.9131 dn=1.601e+05 ratio=2502 cc=1.275e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.572 k1 0.1 L 1 nst 2 | maxratio=2501.512 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.572 k1 1.0 L 1 nst 2                                                     3 turns    7.4 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.572 k1 1.0 L 1 nst 2 | px d=2.011e+05 at=2 envX=1.558 dn=1.36e+05 ratio=2125 cc=1.786e+05 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.572 k1 1.0 L 1 nst 2 | maxratio=2125.431 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.575 k1 0.01 L 1 nst 2                                                    3 turns    6.9 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.575 k1 0.01 L 1 nst 2 | px d=1.179e+05 at=2 envX=1.461 dn=8.543e+04 ratio=1335 cc=9.305e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.575 k1 0.01 L 1 nst 2 | maxratio=1334.817 undeclaredB=none overbound=7 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.575 k1 0.1 L 1 nst 2                                                     3 turns    6.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.575 k1 0.1 L 1 nst 2 | px d=1.132e+05 at=2 envX=1.46 dn=8.058e+04 ratio=1259 cc=9.404e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.575 k1 0.1 L 1 nst 2 | maxratio=1258.993 undeclaredB=none overbound=9 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.575 k1 1.0 L 1 nst 2                                                     3 turns    7.1 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.575 k1 1.0 L 1 nst 2 | px d=1.177e+05 at=2 envX=1.446 dn=8.138e+04 ratio=1272 cc=9.646e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.575 k1 1.0 L 1 nst 2 | maxratio=1271.517 undeclaredB=none overbound=7 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.58 k1 0.01 L 1 nst 2                                                     3 turns    7.4 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.58 k1 0.01 L 1 nst 2 | px d=7.195e+04 at=1 envX=1.554 dn=4.631e+04 ratio=723.5 cc=4.908e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.58 k1 0.01 L 1 nst 2 | maxratio=723.541 undeclaredB=none overbound=4 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.58 k1 0.1 L 1 nst 2                                                      3 turns    7.2 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.58 k1 0.1 L 1 nst 2 | px d=7.63e+04 at=1 envX=1.552 dn=4.917e+04 ratio=768.2 cc=5.249e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.58 k1 0.1 L 1 nst 2 | maxratio=768.204 undeclaredB=none overbound=4 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+RED  quarter a 1.58 k1 1.0 L 1 nst 2                                                      3 turns    6.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.58 k1 1.0 L 1 nst 2 | px d=7.794e+04 at=1 envX=1.533 dn=5.084e+04 ratio=794.4 cc=5.594e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.58 k1 1.0 L 1 nst 2 | maxratio=794.410 undeclaredB=none overbound=4 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.59 k1 0.01 L 1 nst 2                                                     3 turns    6.5 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.59 k1 0.01 L 1 nst 2 | px d=4.056e+04 at=1 envX=1.351 dn=3.001e+04 ratio=469 cc=2.797e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.59 k1 0.01 L 1 nst 2 | maxratio=468.965 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.59 k1 0.1 L 1 nst 2                                                      3 turns    7.0 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.59 k1 0.1 L 1 nst 2 | px d=3.896e+04 at=1 envX=1.349 dn=2.888e+04 ratio=451.2 cc=2.728e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.59 k1 0.1 L 1 nst 2 | maxratio=451.246 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.59 k1 1.0 L 1 nst 2                                                      3 turns    6.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.59 k1 1.0 L 1 nst 2 | px d=4.036e+04 at=1 envX=1.326 dn=3.044e+04 ratio=475.7 cc=2.813e+04 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.59 k1 1.0 L 1 nst 2 | maxratio=475.670 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.5704 k1 0.1 L 3.0 nst 6                                                  3 turns   16.6 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5704 k1 0.1 L 3.0 nst 6 | px d=4152 at=2 envX=1.231 dn=3883 ratio=60.67 cc=4374 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5704 k1 0.1 L 3.0 nst 6 | maxratio=290.497 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.5704 k1 0.1 L 0.5 nst 1                                                  3 turns    4.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5704 k1 0.1 L 0.5 nst 1 | px d=1510 at=3 envX=0.9899 dn=1510 ratio=23.59 cc=968.5 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5704 k1 0.1 L 0.5 nst 1 | maxratio=150.438 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.5708 k1 0.1 L 3.0 nst 6                                                  3 turns   17.1 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5708 k1 0.1 L 3.0 nst 6 | px d=5086 at=3 envX=1.164 dn=4371 ratio=68.29 cc=6269 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5708 k1 0.1 L 3.0 nst 6 | maxratio=267.884 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.5708 k1 0.1 L 0.5 nst 1                                                  3 turns    4.6 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.5708 k1 0.1 L 0.5 nst 1 | px d=2183 at=3 envX=1.187 dn=1839 ratio=28.73 cc=1363 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.5708 k1 0.1 L 0.5 nst 1 | maxratio=138.129 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.572 k1 0.1 L 3.0 nst 6                                                   3 turns   17.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.572 k1 0.1 L 3.0 nst 6 | px d=6194 at=2 envX=1.404 dn=5763 ratio=90.04 cc=8310 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.572 k1 0.1 L 3.0 nst 6 | maxratio=287.878 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.572 k1 0.1 L 0.5 nst 1                                                   3 turns    4.6 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float64 2000 quarter a 1.572 k1 0.1 L 0.5 nst 1 | px d=1791 at=2 envX=1.353 dn=1647 ratio=25.73 cc=1329 envT=NaN bounded=65536/32768
+SUM Float64 2000 quarter a 1.572 k1 0.1 L 0.5 nst 1 | maxratio=136.695 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+# 8.72 min
+# exit 0 end 2026-12-13T02:30:58-05:00; GPU after: 3582964, julia;3582966, julia;3592773, julia;3594978, julia;3594979, julia;

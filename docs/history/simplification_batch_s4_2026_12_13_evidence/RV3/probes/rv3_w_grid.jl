@@ -9,6 +9,8 @@
 using Octopus, Printf
 const O = Octopus
 setprecision(BigFloat, 256)
+# RV3_PRELUDE=<file>: a file included first (an `@eval` of a candidate method, this process only)
+haskey(ENV, "RV3_PRELUDE") && (include(ENV["RV3_PRELUDE"]); println("# prelude: ", ENV["RV3_PRELUDE"]))
 wex(x, y) = O.faddeeva_w(Complex{BigFloat}(BigFloat(x), BigFloat(y)))
 function errs(pts)
     e = zeros(Float64, length(pts))

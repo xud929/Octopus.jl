@@ -48,6 +48,13 @@ function rv3_scan(name)
         for a in (1.5704, 1.5708, 1.572), (L, n) in ((3.0, 6), (0.5, 1))
             push!(out, ("quarter a $(a) k1 0.1 L $(L) nst $(n)", SBendSpec(L=L, h=4a * n / L, b0=4a * n / L, k1=0.1, nst=n)))
         end
+    elseif name == "quarter_below"  # below the 1.56 edge: where the kicked body's B starts
+        for a in (1.40, 1.45, 1.50, 1.52, 1.53, 1.54, 1.545, 1.55, 1.553, 1.5555, 1.558), k1 in (0.01, 0.1, 1.0)
+            push!(out, ("quarter a $(a) k1 $(k1) L 1 nst 2", SBendSpec(L=1.0, h=4a, b0=4a, k1=k1, nst=2)))
+        end
+        for a in (1.50, 1.54, 1.55), (L, n) in ((3.0, 6), (2.0, 2))
+            push!(out, ("quarter a $(a) k1 0.1 L $(L) nst $(n)", SBendSpec(L=L, h=4a * n / L, b0=4a * n / L, k1=0.1, nst=n)))
+        end
     elseif name == "pitch_beyond"  # beyond 10 mrad: how the pitched B grows with the pitch, long and strong magnets
         mags = (("sextupole L 1 k2 6 nst 2, x", p -> SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=p)),
                 ("quadrupole L 0.4 k1 0.8 nst 2, y", p -> QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=p)),
