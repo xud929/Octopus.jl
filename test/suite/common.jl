@@ -632,6 +632,15 @@ function rounding_suite_declared_bounds(::Type{T}) where {T}
     end
     for key in sort!(collect(keys(stated)))
         q, at = get(worst, key, (0.0, "none"))
+        # Without a CUDA arm (CI's runners have no GPU) no instance reads CPU against CUDA, so a CPU-against-CUDA
+        # bound has no rule to be held to: named and skipped, never judged against a rule of 0 (CI run 528 read
+        # `32768 <= 0` on the quarter turn and `4096 <= 0` on many steps in Float32 and stopped both files there).
+        if key[2] === :cpu_cuda && !CUDA_TESTS_ACTIVE
+            println("  declared bound in $(T): \"$(key[1])\" cpu_cuda $(stated[key]) NOT JUDGED: CUDA inactive, no ",
+                    "CPU-against-CUDA reading")
+            @test_skip "CUDA inactive: the CPU-against-CUDA bound $(stated[key]) of \"$(key[1])\" in $(T) has no reading"
+            continue
+        end
         rule = pow2up(4 * q)
         println("  declared bound in $(T): \"$(key[1])\" $(key[2]) $(stated[key]) against the rule's $(rule) from ",
                 "$(round(q; sigdigits=4)) ulps ($(at), $(Octopus._CROSS_BACKEND_SUITE_PARTICLES) particles)")
