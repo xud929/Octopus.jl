@@ -277,3 +277,31 @@ the full gate in its parallel form, CUDA active, with `only=core` before it, on 
 updated handoff, before the push (logs `only_core_<commit>.log`, `full_gate_<commit>.log` beside the others). The lesson:
 `../experiences.md`, "A check that reads a CUDA quantity needs a run without CUDA before the push". The archive's CI table
 holds run 528.
+
+## 11. Addendum (2026-12-13): CI run 529 green, and the gate's default worker count derived
+
+CI run 529 (id 49066828101, `95768e2c`, the fix's push) came back green in 53 min 44 s, the rounding files whole on the
+runner for the first time with the session's code (`rounding_float64.jl` 19.2 min, `rounding_float32.jl` 12.8; the
+archive's CI table).
+
+The owner asked, the same session, whether the parallel gate's cap of 8 workers was still needed, and then to change it
+in the session. The cap's own reason (`test/runtests.jl`: "past which the critical path, the slowest file, no longer
+moves") held when it was set (the parallel gate's stage 2: about 93 worker-minutes, `mpi.jl` 17 min the slowest) and no
+longer did: the suite's files summed to 292.6 worker-minutes against a slowest file of 27.5, so 8 workers made the gate
+wait on the cap. Measured on one tree (`95768e2c`, CUDA active, the host otherwise quiet, one after the other; evidence
+`simplification_batch_s3_2026_12_12_evidence/coordinator/workers/`):
+
+| workers at a time | wall | worker-minutes | the slowest file |
+|---|---|---|---|
+| 8 (the cap; the session's gate) | 37.3 min | 292.6 | `mpi.jl` 27.5 |
+| 11 (the derived count) | 29.5 min | 300.5 | `cuda_validation.jl` 29.5 |
+| 16 (the threads term alone) | 27.9 min | 311.7 | `cuda_validation.jl` 27.9 |
+
+Every testset unit ran exactly once in each (905). At 11 and 16 the wall is the slowest file's own time (its CUDA arm
+1749 and 1655 s), so the derived count takes nearly all of the gain with five fewer processes. The change (`test/runtests.jl`):
+the third term of the default is derived at the run from the files it selected, `⌈their minutes in
+test/suite_minutes.tsv (the run's device column) ÷ the slowest one's⌉`, beside half the host's threads per worker and one
+worker per 6 GiB, at least 1; the banner prints each term; `parallel=<N>` still sets it; CI's four-core runners still get
+one. `test/suite_minutes.tsv` rewritten from the session's gate (`95768e2c`, the cuda column) and CI run 529 (the cpu
+column), which the derivation reads; `docs/design/testing_lanes.md` section 6 states the new default with these numbers.
+The full gate ran at the new default on the commit carrying this addendum before its push (logs beside the others).

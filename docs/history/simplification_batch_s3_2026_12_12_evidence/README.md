@@ -11,7 +11,7 @@ in `result/simplification_batch_s3_2026_12_12/<unit>/`, regenerable from the pro
 
 | directory or file | what |
 |---|---|
-| `coordinator/` | the briefs of the session's units and reviewer (`common.md`, `brief_F1.md` to `brief_F7.md`, `brief_RV2.md`) |
+| `coordinator/` | the briefs of the session's units and reviewer (`common.md`, `brief_F1.md` to `brief_F7.md`, `brief_RV2.md`); `workers/` the full suite on `95768e2c` at 8, 11 and 16 workers at a time (the record's section 11), with the script that ran 11 and 16 |
 | `F1/` | unit F1 (`9ceb52a` .. `dc48685`): the reader's verification (RV-2), the scale over kept particles (RV-5), G through `_rounding_g` (RV-17), losses and unjudged turns (RV-9, RV-12), the suppressing branches' witnesses (RV-7), one rule (RV-11). `out/f1_nudge_summary2.out` the nudge's census over every row with three narrowed functions; `out/*_red_base*`, `green_*` the red and green runs; `out/f1_round_series.out` the round beam's truncated series; `report.md` |
 | `F2/` | unit F2 (`1782a0b`, `a0fca9f`, `3997243`): the declared classes. `out/bounds_base.out`, `bounds_new.out` every bound per cause and per coordinate; `out/base_declared_*`, `new_declared_*` the re-reads; `out/summary_base_scan_*` the guard scans; `out/new_beyond_*`, `new_newrows_*` the 10 mrad beyond rows and the new rows; `out/red_first_*`; `out/suite_*`; `report.md` |
 | `F3/` | unit F3 (`1ef3091e` .. `287bcf6a`): the widening through T (RV-6), the backend script's reasons (RV-16), MPFR's caches (RV-10). `out/f3_widen_*.out` the tables and knobs before and after; `out/f3_backend_synthetic*.out`; `out/f3_mpfr_warm_cost.out`, `f3_design_bits_*.out`; `out/f3_suite_runs.out`; `report.md` |

@@ -296,11 +296,20 @@ The record with its measurements is
   28 suite files, each a worker. The mover gained `--spans` (an untitled unit by its exact
   line span) and `--gap-comments` (the comment run a blank line separates from its unit).
 - **The default.** Plain `Pkg.test()` is the parallel form; `parallel=<N>` sets the workers at
-  a time, and without it the driver derives them from the machine and prints the derivation:
-  `clamp(min(threads ÷ (2 × worker threads), memory ÷ 6 GiB, 8), 1, 8)` -- 8 on the 128-thread
-  gate host at four threads (measured peak, all processes together: 54.2 GiB, 3.7 GiB the
-  largest), 1 on CI's four-core runners. `parallel=off` is the sequential form, an equal
-  gate and the reference of an equivalence run (`AGENTS.md`, the owner's text).
+  a time, and without it the driver derives them, at the run, from the machine and the selected
+  files and prints the derivation: `max(min(threads ÷ (2 × worker threads), memory ÷ 6 GiB,
+  ⌈the files' minutes ÷ the slowest file's⌉), 1)`, the minutes from `test/suite_minutes.tsv` in
+  the run's device column (more workers than the third term only wait on the slowest file) --
+  11 for the full suite on the 128-thread gate host at four threads (the 2026-12-13 table: 292.6
+  minutes over `mpi.jl`'s 27.5; threads 16, memory 83), 1 on CI's four-core runners. Until
+  2026-12-13 the third term was a fixed 8 (stage 2, when the suite summed to less than 8 times
+  its slowest file; measured peak then, all processes together: 54.2 GiB, 3.7 GiB the largest);
+  the suite outgrew it and the gate waited on it: on one tree (`95768e2c`, CUDA active, the
+  host quiet) 8 workers took 37.3 min, 11 took 29.5 and 16 took 27.9, each with the slowest file
+  (`cuda_validation.jl`, 27.9 to 29.5 min) as the wall at 11 and 16, every testset run exactly
+  once in each (the simplification batch's third session, its record's section 11).
+  `parallel=off` is the sequential form, an equal gate and the reference of an equivalence run
+  (`AGENTS.md`, the owner's text).
 - **The order.** Workers start slowest first by `test/suite_minutes.tsv`, each file's measured
   wall as a worker with CUDA active and without; the layout testset holds its files equal to
   the suite's, and `test/suite_minutes.jl` rewrites it from a parallel run's log or CI's join.

@@ -2,7 +2,8 @@
 
 **Status: awaiting approval.** Written 2026-12-12 by the rounding simplification batch's third session
 ([record](history/simplification_batch_s3_2026_12_12.md)); sections 1, 2 and 7 updated 2026-12-13 after CI run 528 came
-back red and was fixed (the record's section 10).
+back red and was fixed (the record's section 10), and again after CI run 529 and the gate's derived worker count (section
+11).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## 1. State, and how to verify it
@@ -15,8 +16,9 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
   evidence directory `df4f7f0`, F5 `4be8c1d`, F4 `fbcf4e4` to `8b6807e`, F2 `1782a0b` to `3997243`, F6 `61bf9e7`, F1
   `9ceb52a` to `dc48685`, F3 `1ef3091e` to `287bcf6a`, the reviewer's evidence to `6d266916`, F7 `3d98a2d3` and `43a1561c`,
   the reports, three ledger passes, the design note's line and the record (`bce06940`, pushed, CI run 528 red); then the
-  fix of CI run 528 `7ed58a5e` and the commit carrying this file (run 528 in the archive, the record's addendum, the
-  lesson). Check: `git log --oneline 2d2b1ed..HEAD`.
+  fix of CI run 528 `7ed58a5e`, its record `95768e2c` (CI run 529 green), and the commit carrying this file (the
+  gate's default worker count derived from the minutes table, the table rewritten, run 529 in the archive, the record's
+  section 11). Check: `git log --oneline 2d2b1ed..HEAD`.
 - **Working tree:** clean. Check: `git status --porcelain` prints nothing.
 - **Worktrees:** the main checkout and the owner's paper worktree (`paper-cpc`); every unit's agent worktree and branch
   retired, the coordinator's detached check, CPU-only and gate worktrees removed. Check: `git worktree list`,
@@ -24,14 +26,13 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 - **Running jobs:** none of the session's. Check: `pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec|[r]ounding_triage'` and
   `nvidia-smi --query-compute-apps=pid,process_name --format=csv`.
 - **CI:** run 528 (id 49041548370, `bce06940`) was **red**: unit F2's declared-bounds tripwire held CPU-against-CUDA bounds
-  to a rule of 0 on GPU-less runners and stopped both rounding files (recorded in the ledger archive's CI table; fixed by
-  `7ed58a5e`, both files green with CUDA hidden before the push). The run of the pushed fix is the next session's to read
-  first and record in the archive's CI table (public API: `curl -s
+  to a rule of 0 on GPU-less runners and stopped both rounding files (fixed by `7ed58a5e`); run 529 (id 49066828101,
+  `95768e2c`, the fix) **green**, 53 min 44 s, the rounding files 19.2 and 12.8 min on the runner; both in the ledger
+  archive's CI table. The run of the last push (the commit carrying this file: the gate's worker count, which CI's
+  one-worker shards do not use) is the next session's to read first and record in the archive's CI table (public API: `curl -s
   https://api.github.com/repos/xud929/Octopus.jl/actions/runs?per_page=3`, the jobs with `.../actions/runs/<id>/jobs`, the
   join's "Suite minutes per file" notice with `.../check-runs/<job id>/annotations`; a red run's logs need a token: ask the
-  owner for the download, as for run 528). It is the first CI run in which the rounding files run whole on the runner
-  with the third session's reader, 291 instance rows per precision and the Float32 w(z): read their minutes against run
-  527's 12.9 and 12.2.
+  owner for the download, as for run 528).
 - **`/tmp`:** about 3.9 GB of finished sessions' scratch (`/tmp/claude-octopus-plan8`, `-s9d`, `-cleanup`, `-plan6`) left
   in place, not the session's to delete (question 8).
 
@@ -61,8 +62,11 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
   `only=core` before it, on the commit carrying this file (logs under `result/simplification_batch_s3_2026_12_12/gates/`;
   the record's section 6), green on `bce06940` (905 units, 186,108 passes, 37.6 min). **CI run 528 red** on `bce06940`
   (the tripwire's CPU-against-CUDA half on GPU-less runners); fixed by `7ed58a5e`, both rounding files green with CUDA
-  hidden, the full gate again on the commit carrying this file before its push (the record's section 10). **Owed:** CI's
-  run of the fix, read and recorded; the owner's answers below.
+  hidden, the full gate again before its push (the record's section 10); CI run 529 green. **The gate's default worker
+  count** derived from the minutes table (the owner's request: the cap of 8 had become the gate's limit; on one tree 8
+  workers 37.3 min, the derived 11 29.5, 16 27.9; the record's section 11), the full gate at the new default on the
+  commit carrying this file before its push. **Owed:** CI's run of the last push, read and recorded; the owner's
+  answers below.
 
 ## 3. The next task
 

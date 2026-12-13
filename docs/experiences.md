@@ -4592,6 +4592,10 @@ exist, never a comparison against an empty reading.
 - **A declared bound is absolute while X scales with envX.** Unit F7 found a strong translated quadrupole at 0.83 of
   C_A max(envX, 1) (envX about 400) beyond the translation declaration's 4096: a declaration can be stricter than the
   undeclared rule. A row records it; read a declaration's bound against X's on large-envX instances.
+- **A limit justified by the critical path expires as the suite grows.** The parallel gate's cap of 8 workers was set
+  when the suite summed to less than 8 times its slowest file; at 292.6 worker-minutes against 27.5 the gate waited on
+  it (37.3 min at 8, 29.5 at 11, 27.9 at 16 on one tree). Derive such a limit from the measured minutes it rests on, and
+  print the derivation, rather than writing its value.
 - **The harness refuses a subagent's report file in its worktree too.** Every unit's report but one came back as its
   final message only; the coordinator saved each from the unit's transcript beside its evidence.
 

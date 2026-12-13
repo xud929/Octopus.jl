@@ -4,36 +4,36 @@
 # depends on them. Columns: file, minutes with CUDA active, minutes without
 # (CPU only, as on CI). The layout testset in test/runtests.jl holds the files
 # equal to the suite's. Rewritten from gate logs by test/suite_minutes.jl.
-# Source, cuda: the parallel full gate of 2d2b1ed (CUDA active, the simplification batch's second session; result/simplification_batch_s2_2026_12_11/gates/full_gate_2d2b1ed.log), read 2026-12-12
-# Source, cpu: CI run 527 (id 48970387114, 2d2b1ed), the join job's notice annotation (six shards, one worker each, GitHub's four-core runners; saved as result/simplification_batch_s3_2026_12_12/CO/ci527_join_notice.txt), read 2026-12-12
+# Source, cuda: the parallel full gate of 95768e2c (CUDA active, 8 workers, the simplification batch's third session; result/simplification_batch_s3_2026_12_12/gates/full_gate_95768e2c.log), read 2026-12-13
+# Source, cpu: CI run 529 (id 49066828101, 95768e2c), the join job's notice annotation (six shards, one worker each, GitHub's four-core runners; saved as result/simplification_batch_s3_2026_12_12/CO/ci529_join_notice.txt), read 2026-12-13
 # file	cuda	cpu
-core.jl	4.9	4.3
-analysis_twiss.jl	6.0	5.2
-lattice_machine.jl	18.9	19.2
-elements_tracking.jl	22.9	21.9
-beam_core.jl	8.8	5.9
-strong_strong.jl	22.7	15.4
-cuda.jl	11.7	0.6
-turn_modulation.jl	12.1	10.7
-contracts_metadata.jl	19.7	17.9
-artifact_observers.jl	12.7	9.6
-strong_beam_scales.jl	1.7	1.3
-machine_composition.jl	3.0	1.7
-madx_geometry.jl	0.4	0.4
-madx_expressions.jl	0.5	0.5
-ptc_elements.jl	1.3	1.5
+core.jl	5.1	3.8
+analysis_twiss.jl	5.9	6.0
+lattice_machine.jl	19.6	17.6
+elements_tracking.jl	23.5	22.6
+beam_core.jl	9.1	8.2
+strong_strong.jl	24.6	12.4
+cuda.jl	11.8	0.5
+turn_modulation.jl	12.2	8.9
+contracts_metadata.jl	20.9	10.5
+artifact_observers.jl	13.3	8.8
+strong_beam_scales.jl	1.7	0.9
+machine_composition.jl	3.0	2.3
+madx_geometry.jl	0.4	0.3
+madx_expressions.jl	0.6	0.6
+ptc_elements.jl	1.4	1.0
 madx_translator.jl	0.9	0.8
-madx_reference.jl	1.2	0.9
-madx_ptc.jl	1.8	1.8
-large_lattice_execution.jl	2.0	1.7
-element_constructors.jl	1.7	1.8
-lattice_identity.jl	3.6	2.1
-emittance_interface.jl	4.7	3.4
-beam_reference.jl	2.2	1.8
-task_selection.jl	5.8	3.2
-reference_preparation.jl	7.1	6.3
-mpi.jl	26.0	42.5
-examples_validation.jl	7.0	16.6
-cuda_validation.jl	26.0	0.2
-rounding_float64.jl	21.0	12.9
-rounding_float32.jl	18.6	12.2
+madx_reference.jl	1.1	1.0
+madx_ptc.jl	1.9	1.8
+large_lattice_execution.jl	2.1	1.6
+element_constructors.jl	1.7	1.2
+lattice_identity.jl	3.5	1.8
+emittance_interface.jl	4.6	3.4
+beam_reference.jl	2.2	1.7
+task_selection.jl	6.0	2.9
+reference_preparation.jl	7.6	8.3
+mpi.jl	27.5	47.7
+examples_validation.jl	7.2	14.9
+cuda_validation.jl	26.1	0.2
+rounding_float64.jl	25.8	19.2
+rounding_float32.jl	21.3	12.8

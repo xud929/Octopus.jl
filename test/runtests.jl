@@ -130,21 +130,31 @@ _WORKER_FILE === nothing || (_PARALLEL_ARG === nothing && _ONLY_FILES === nothin
 # How many workers run at a time when `parallel=` does not say: half this
 # machine's hardware threads over each worker's threads (a worker's child
 # processes -- the MPI launches, the example and CUDA-arm scripts -- take the
-# other half), at most one per 6 GiB of memory, at most 8 (past which the
-# critical path, the slowest file, no longer moves), and at least 1: 8 on the
-# 128-thread gate host at four threads, 1 on CI's four-core runners.
-# Derived from the machine and printed in the banner (AGENTS.md, the matrix).
-_default_workers_terms() = (threads=Sys.CPU_THREADS ÷ (2 * Threads.nthreads()),
-                            memory=Int(Sys.total_memory() ÷ (6 * 2^30)), cap=8)
-_default_workers() = let t = _default_workers_terms()
-    clamp(min(t.threads, t.memory, t.cap), 1, t.cap)
+# other half), at most one per 6 GiB of memory, at most the count past which
+# the slowest selected file bounds the wall (the selected files' measured
+# minutes in `test/suite_minutes.tsv`, the run's device column, summed over
+# the slowest one's and rounded up: more workers than that only wait on it),
+# and at least 1. Computed at the run from the files it selected, and printed
+# in the banner (AGENTS.md, the matrix). A fixed cap of 8 held the third place
+# until 2026-12-13: set when the suite summed to less than 8 times its slowest
+# file (the parallel gate's stage 2, 2026-12-05), it became the gate's limit
+# once the suite outgrew that (291.7 worker-minutes against a slowest file of
+# 29.0 on the 2026-12-12 gate: 8 workers took 37.6 min, the slowest file 29.0).
+_default_workers_terms(files, minutes; cuda::Bool) =
+    let m = Float64[pw_minutes_of(minutes, f; cuda=cuda) for f in files], longest = isempty(m) ? 0.0 : maximum(m)
+        (threads=Sys.CPU_THREADS ÷ (2 * Threads.nthreads()), memory=Int(Sys.total_memory() ÷ (6 * 2^30)),
+         critical=longest > 0 ? ceil(Int, sum(m) / longest) : max(length(m), 1), total=sum(m; init=0.0), longest=longest)
+    end
+_default_workers(files, minutes; cuda::Bool) = let t = _default_workers_terms(files, minutes; cuda=cuda)
+    max(min(t.threads, t.memory, t.critical), 1)
 end
 
-# The run's form: the number of workers at a time (the parallel form), or
-# `nothing` (the sequential form, `parallel=off`, and a worker, which runs its
-# one file).
+# The run's form: the number of workers at a time `parallel=<N>` set, or
+# `:default` (the parallel form at the count `_default_workers` derives at the
+# run from the selected files), or `nothing` (the sequential form,
+# `parallel=off`, and a worker, which runs its one file).
 const _PARALLEL = _WORKER_FILE !== nothing || _PARALLEL_ARG == "off" ? nothing :
-                  _PARALLEL_ARG === nothing ? _default_workers() : parse(Int, _PARALLEL_ARG)
+                  _PARALLEL_ARG === nothing ? :default : parse(Int, _PARALLEL_ARG)
 _IDLE_LIMIT_ARG === nothing || _PARALLEL !== nothing ||
     error("idle_limit= limits a parallel worker's silence; parallel=off runs no workers")
 !_KEEP_GOING || _PARALLEL !== nothing || _WORKER_FILE !== nothing ||
@@ -316,6 +326,7 @@ const _PW_WALL_LIMIT = 6 * 3600.0
 # the workers' logs in include order and a summary. The accounting is asserted
 # by the testset after the call.
 function _pw_parent_run()
+    nworkers = _PARALLEL isa Int ? _PARALLEL : _default_workers(_SELECTED_FILES, _SUITE_MINUTES; cuda=CUDA_TESTS_ACTIVE)
     run_dir = mktempdir(; prefix="octopus_parallel_gate_", cleanup=false)
     units = Dict(f => suite_units(read(joinpath(_suite_dir(), f), String); filename=f) for f in _SELECTED_FILES)
     # Slowest first, by the minutes each file measured as a worker on this
@@ -349,13 +360,14 @@ function _pw_parent_run()
                      "TMPDIR" => joinpath(dir, "tmp"))
         push!(items, PWItem(f, cmd, dir))
     end
-    printstyled("\n=== PARALLEL GATE: $(length(items)) suite files, at most $(_PARALLEL) workers at a time, lane=$(_TEST_LANE) ===\n";
+    printstyled("\n=== PARALLEL GATE: $(length(items)) suite files, at most $(nworkers) workers at a time, lane=$(_TEST_LANE) ===\n";
                 bold=true)
     if _PARALLEL_ARG === nothing
-        t = _default_workers_terms()
-        println("  workers at a time: the default for this machine, clamp(min($(Sys.CPU_THREADS) threads ÷ (2 × ",
+        t = _default_workers_terms(_SELECTED_FILES, _SUITE_MINUTES; cuda=CUDA_TESTS_ACTIVE)
+        println("  workers at a time: the default for this machine and these files, max(min($(Sys.CPU_THREADS) threads ÷ (2 × ",
                 Threads.nthreads(), " per worker) = $(t.threads), $(round(Sys.total_memory() / 2^30; digits=1)) GiB ÷ 6 GiB = ",
-                "$(t.memory), $(t.cap)), 1, $(t.cap)) = $(_PARALLEL); parallel=<N> sets it, parallel=off runs the sequential form")
+                "$(t.memory), ⌈$(round(t.total; digits=1)) min ÷ the slowest file's $(t.longest)⌉ = $(t.critical)), 1) = ",
+                "$(nworkers); parallel=<N> sets it, parallel=off runs the sequential form")
     else
         println("  workers at a time: parallel=$(_PARALLEL_ARG)")
     end
@@ -369,7 +381,7 @@ function _pw_parent_run()
                                color=:yellow, bold=true)
     println("  run directory: ", run_dir)
     t0 = time()
-    results = pw_run(items; slots=_PARALLEL, idle_limit=_PW_IDLE_LIMIT, max_wall=_PW_WALL_LIMIT)
+    results = pw_run(items; slots=nworkers, idle_limit=_PW_IDLE_LIMIT, max_wall=_PW_WALL_LIMIT)
     wall = time() - t0
     byname = Dict(r.item.name => r for r in results)
     # The logs, whole, in include order: the gate's log reads as a sequential
@@ -380,7 +392,7 @@ function _pw_parent_run()
         isfile(pw_log_path(r.item)) && write(stdout, read(pw_log_path(r.item)))
         printstyled("===== end of worker log: $(f) =====\n"; bold=true)
     end
-    printstyled("\n=== PARALLEL GATE SUMMARY: $(length(results)) workers, at most $(_PARALLEL) at a time, wall $(_pw_minutes(wall)) ===\n";
+    printstyled("\n=== PARALLEL GATE SUMMARY: $(length(results)) workers, at most $(nworkers) at a time, wall $(_pw_minutes(wall)) ===\n";
                 bold=true)
     println("  ", rpad("file", 28), rpad("verdict", 9), lpad("wall", 10), lpad("done", 6), lpad("skip", 6),
             lpad("fail", 6), lpad("pass", 9), lpad("failed", 8), lpad("errored", 9), lpad("broken", 8))
