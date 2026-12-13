@@ -1,0 +1,37 @@
+# JULIA_LOAD_PATH=@:<scratch env with ForwardDiff>:@stdlib numactl --cpunodebind=1 --membind=1 jl-S --project=. --threads=4 test/run_extracted_testsets.jl <titles below> (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+#   title: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)
+#   title: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)
+#   title: The elliptical strong-beam kick differentiates
+#   title: The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6))
+#   title: The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5)
+# tree: e0d7d0a4; pinned numactl node 1; start 2026-12-13T05:36:49-05:00
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live
+  41408.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 45 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+Precompiling packages...
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live
+   8052.8 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+  1 dependency had output during precompilation:
+┌ OctopusForwardDiffExt
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                                                 | Pass  Total  Time
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) |    4      4  7.2s
+=== extracted: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                             | Pass  Total   Time
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) |   23     23  17.3s
+=== extracted: The elliptical strong-beam kick differentiates (elements_tracking.jl) ===
+Test Summary:                                  | Pass  Total  Time
+The elliptical strong-beam kick differentiates |    1      1  6.5s
+=== extracted: The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6)) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                         | Pass  Total  Time
+The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6)) |   14     14  0.3s
+=== extracted: The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                        | Pass  Total  Time
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) |   36     36  1.8s
+=== extracted run finished; failed blocks: 0 ===
+# end 2026-12-13T05:38:28-05:00
