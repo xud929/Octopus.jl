@@ -146,5 +146,8 @@ progress at the interview, and `/tmp` 9.9 GB free rather than about 8.
    after CI run 531 is read (`sb1-CO` kept).
 5. **The Perlmutter harness:** not run; carried.
 
+CI run 531, the run of this handoff's push, came back green after the interview (59 min 54 s; recorded in the archive's
+CI table); the last session's `/tmp` scratch was removed then.
+
 Setup as the handoff's practice: one unit per item (the faces' offset at high, the Horner loop at xhigh with the GPU's
 priority), one independent reviewer at xhigh before the gate; the coordinator integrates and commits.
