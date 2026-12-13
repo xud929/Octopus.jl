@@ -1,0 +1,199 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/tmp/claude-octopus-sb4/RV3/tree_main_7fa7721f --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_pitch_exact.jl Float64 400 dense 1e-6 1e-5 3e-5 6e-5 6.2e-5 1e-4 2e-4 5e-4
+# tree: main 7fa7721f (W and D landed) exported (worktree HEAD 07639b07); start 2026-12-13T06:23:35-05:00; GPU before:
+# pkgdir /tmp/claude-octopus-sb4/RV3/tree_main_7fa7721f; Float64 N 400, CPU arm, threads 4
+quadrupole 0.4 m x_pitch 1.0e-6      pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.27/32768  px 6.76/32768  y 3.91/X 88  py 3.01/32768  z 63.7/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 x_pitch 1.0e-6 pitch sine 1e-06     2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.97/32768  px 25.6/32768  y 5.42/X 72.6  py 3.7/32768  z 108/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m x_pitch 1.0e-6      pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.87/32768  px 4.95/32768  y 4.46/X 70  py 2.41/32768  z 23.4/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 x_pitch 1.0e-6   pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.1/32768  px 5.11/32768  y 5.4/X 89.1  py 2.87/32768  z 81.8/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 x_pitch 1.0e-6 pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 9.35/32768  px 4.79/32768  y 4.65/X 71.2  py 1.99/32768  z 20/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad x_pitch 1.0e-6     pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 430/32768  px 1.03e+03/32768  y 5.18/X 88  py 1.63/32768  z 144/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m y_pitch 1.0e-6      pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.95/32768  px 3.33/32768  y 6.07/X 88  py 6.76/32768  z 63.2/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 y_pitch 1.0e-6 pitch sine 1e-06     2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.17/32768  px 22.7/32768  y 6.78/X 72.6  py 4.88/32768  z 108/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m y_pitch 1.0e-6      pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.61/32768  px 1.64/32768  y 8.31/X 70  py 7.29/32768  z 23.5/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 y_pitch 1.0e-6   pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.82/32768  px 2.63/32768  y 10.2/X 89.1  py 7.14/32768  z 82.2/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 y_pitch 1.0e-6 pitch sine 1e-06     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.28/32768  px 2.05/32768  y 8.79/X 71.2  py 7.46/32768  z 19.4/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad y_pitch 1.0e-6     pitch sine 9.99e-07  3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 268/32768  px 1.03e+03/32768  y 9.92/X 88  py 7.35/32768  z 21.4/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m x_pitch 1.0e-5      pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.88/32768  px 3.79/32768  y 3.66/X 88  py 2.8/32768  z 6.85/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 x_pitch 1.0e-5 pitch sine 1e-05     2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.99/32768  px 12.9/32768  y 5.18/X 72.6  py 3.58/32768  z 15.2/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m x_pitch 1.0e-5      pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 8.81/32768  px 4.06/32768  y 3.73/X 70  py 2/32768  z 6.06/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 x_pitch 1.0e-5   pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.15/32768  px 4.23/32768  y 5.13/X 89.1  py 2.73/32768  z 12.3/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 x_pitch 1.0e-5 pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.72/32768  px 4.04/32768  y 4.5/X 71.2  py 2/32768  z 6.05/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad x_pitch 1.0e-5     pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 393/32768  px 14.8/32768  y 5.37/X 88  py 2.14/32768  z 68.5/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m y_pitch 1.0e-5      pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.45/32768  px 3.16/32768  y 5.65/X 88  py 5.86/32768  z 6.72/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 y_pitch 1.0e-5 pitch sine 1e-05     2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.97/32768  px 26.7/32768  y 5.47/X 72.6  py 4.49/32768  z 16/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m y_pitch 1.0e-5      pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.15/32768  px 1.68/32768  y 8.34/X 70  py 6.27/32768  z 6.5/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 y_pitch 1.0e-5   pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.07/32768  px 3.99/32768  y 6.33/X 89.1  py 7.74/32768  z 12.3/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 y_pitch 1.0e-5 pitch sine 1e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.31/32768  px 2.06/32768  y 6.87/X 71.2  py 7.35/32768  z 6.13/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad y_pitch 1.0e-5     pitch sine 9.99e-06  3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 704/32768  px 1.02e+03/32768  y 9.73/X 88  py 6.15/32768  z 50.5/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m x_pitch 3.0e-5      pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.89/32768  px 4.27/32768  y 3.66/X 88  py 2.95/32768  z 29.4/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 x_pitch 3.0e-5 pitch sine 3e-05     2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 7.11/32768  px 8.84/32768  y 4.36/X 72.6  py 3.53/32768  z 93.3/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m x_pitch 3.0e-5      pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 8.17/32768  px 9.68/32768  y 4.78/X 70  py 1.87/32768  z 19.3/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 x_pitch 3.0e-5   pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.25/32768  px 7.9/32768  y 5.95/X 89.2  py 2.95/32768  z 69.2/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 x_pitch 3.0e-5 pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 10.1/32768  px 8.67/32768  y 4.17/X 71.2  py 1.83/32768  z 22.9/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad x_pitch 3.0e-5     pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 715/32768  px 2.05e+03/32768  y 5.4/X 88  py 1.73/32768  z 232/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m y_pitch 3.0e-5      pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.41/32768  px 3.35/32768  y 5.7/X 88  py 7.24/32768  z 30.8/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 y_pitch 3.0e-5 pitch sine 3e-05     2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.63/32768  px 23.2/32768  y 5.78/X 72.6  py 4.62/32768  z 93.7/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m y_pitch 3.0e-5      pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.87/32768  px 1.97/32768  y 8.51/X 70  py 17/32768  z 20.5/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 y_pitch 3.0e-5   pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.6/32768  px 2.65/32768  y 9.82/X 89.2  py 16.1/32768  z 70/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 y_pitch 3.0e-5 pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.99/32768  px 1.81/32768  y 10.6/X 71.2  py 19.7/32768  z 22.8/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad y_pitch 3.0e-5     pitch sine 3e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 533/32768  px 2.05e+03/32768  y 8.48/X 88  py 22.8/32768  z 71.7/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m x_pitch 6.0e-5      pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.11/32768  px 7.68/32768  y 3.19/X 88  py 2.8/32768  z 59.9/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 x_pitch 6.0e-5 pitch sine 6e-05     2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 7.52/32768  px 5.83/32768  y 7.36/X 72.6  py 3.81/32768  z 223/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m x_pitch 6.0e-5      pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 8.04/32768  px 16.3/32768  y 3.82/X 70  py 1.91/32768  z 44.6/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 x_pitch 6.0e-5   pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.89/32768  px 15.8/32768  y 4.95/X 89.2  py 3.72/32768  z 169/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 x_pitch 6.0e-5 pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 7.26/32768  px 16.6/32768  y 4.58/X 71.2  py 1.79/32768  z 70.8/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad x_pitch 6.0e-5     pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 587/32768  px 1.04e+03/32768  y 4.34/X 88  py 1.95/32768  z 99.5/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m y_pitch 6.0e-5      pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.27/32768  px 3.19/32768  y 5.34/X 88  py 7.64/32768  z 59/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 y_pitch 6.0e-5 pitch sine 6e-05     2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.68/32768  px 30.4/32768  y 9.55/X 72.6  py 4.84/32768  z 224/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m y_pitch 6.0e-5      pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.47/32768  px 1.85/32768  y 8.01/X 70  py 28.9/32768  z 45/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 y_pitch 6.0e-5   pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.44/32768  px 2.93/32768  y 9.05/X 89.2  py 35.6/32768  z 167/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 y_pitch 6.0e-5 pitch sine 6e-05     3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.61/32768  px 1.77/32768  y 8.62/X 71.2  py 30.2/32768  z 70.3/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad y_pitch 6.0e-5     pitch sine 5.99e-05  3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 823/32768  px 20/32768  y 9.64/X 88  py 31.9/32768  z 107/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m x_pitch 6.2e-5      pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.11/32768  px 10.5/32768  y 4.5/X 88  py 3.27/32768  z 44.9/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 x_pitch 6.2e-5 pitch sine 6.2e-05   2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 8.09/32768  px 4.78/32768  y 6.39/X 72.6  py 3.78/32768  z 125/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m x_pitch 6.2e-5      pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 7.46/32768  px 18.8/32768  y 3.96/X 70  py 2.28/32768  z 26.6/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 x_pitch 6.2e-5   pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.81/32768  px 16.5/32768  y 7.86/X 89.2  py 2.93/32768  z 95.8/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 x_pitch 6.2e-5 pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 9.62/32768  px 30.4/32768  y 3.91/X 71.2  py 2.18/32768  z 20.8/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad x_pitch 6.2e-5     pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 1.5e+03/32768  px 3.06e+03/32768  y 6.65/X 88  py 1.91/32768  z 47.7/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m y_pitch 6.2e-5      pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.81/32768  px 2.33/32768  y 5.31/X 88  py 5.36/32768  z 46.3/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 y_pitch 6.2e-5 pitch sine 6.2e-05   2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.22/32768  px 24.5/32768  y 8.85/X 72.6  py 5.83/32768  z 125/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m y_pitch 6.2e-5      pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.19/32768  px 2.04/32768  y 7.07/X 70  py 33/32768  z 26.1/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 y_pitch 6.2e-5   pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.57/32768  px 2.89/32768  y 12.2/X 89.2  py 56.8/32768  z 92.9/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 y_pitch 6.2e-5 pitch sine 6.2e-05   3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.42/32768  px 1.81/32768  y 8.77/X 71.2  py 40.8/32768  z 21.2/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad y_pitch 6.2e-5     pitch sine 6.19e-05  3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 541/32768  px 1.02e+03/32768  y 12.6/X 88  py 35.2/32768  z 63.4/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m x_pitch 0.0001      pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.86/32768  px 13.1/32768  y 3.4/X 88  py 2.98/32768  z 51.3/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 x_pitch 0.0001 pitch sine 0.0001    2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 8.3/32768  px 7.16/32768  y 5.29/X 72.6  py 3.1/32768  z 66.1/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m x_pitch 0.0001      pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.15/32768  px 22.5/32768  y 4.31/X 70  py 1.93/32768  z 16.4/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 x_pitch 0.0001   pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 6.63/32768  px 22.7/32768  y 6.25/X 89.2  py 2.53/32768  z 51.7/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 x_pitch 0.0001 pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.96/32768  px 26.5/32768  y 5.11/X 71.2  py 2.29/32768  z 29.7/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad x_pitch 0.0001     pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 410/32768  px 1.04e+03/32768  y 4.27/X 88  py 1.92/32768  z 228/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m y_pitch 0.0001      pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 2.93/32768  px 3.02/32768  y 6.22/X 88  py 9.72/32768  z 50.7/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 y_pitch 0.0001 pitch sine 0.0001    2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.5/32768  px 22.4/32768  y 4.81/X 64  py 5.08/32768  z 68.1/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m y_pitch 0.0001      pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.37/32768  px 2.09/32768  y 6.81/X 70  py 59.4/32768  z 15/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 y_pitch 0.0001   pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.57/32768  px 2.8/32768  y 12.3/X 89.2  py 41.6/32768  z 50.8/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 y_pitch 0.0001 pitch sine 0.0001    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.57/32768  px 1.94/32768  y 5.85/X 71.2  py 50.1/32768  z 29.1/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad y_pitch 0.0001     pitch sine 9.99e-05  3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 502/32768  px 1.03e+03/32768  y 14.8/X 88  py 41.8/32768  z 51.8/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m x_pitch 0.0002      pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 7.94/32768  px 22.3/32768  y 3.76/X 88  py 3.17/32768  z 13/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 x_pitch 0.0002 pitch sine 0.0002    2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+    x 18.9/32768  px 7.61/32768  y 4.47/4096  py 3.52/32768  z 132/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m x_pitch 0.0002      pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 10.3/32768  px 43.2/32768  y 3.25/X 68  py 2.02/32768  z 27.8/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 x_pitch 0.0002   pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 11.9/32768  px 55.9/32768  y 5.4/X 89.2  py 2.97/32768  z 101/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 x_pitch 0.0002 pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 16.2/32768  px 49.1/32768  y 4.42/X 71.2  py 1.82/32768  z 72.4/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad x_pitch 0.0002     pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 543/32768  px 2.05e+03/32768  y 4.75/X 88  py 2.47/32768  z 16.6/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m y_pitch 0.0002      pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.19/32768  px 3.01/32768  y 6.91/X 88  py 18.2/32768  z 13.4/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 y_pitch 0.0002 pitch sine 0.0002    2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+    x 5.21/32768  px 21.9/32768  y 7.54/4096  py 5.19/32768  z 132/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m y_pitch 0.0002      pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.83/32768  px 1.56/32768  y 8.34/X 70  py 84/32768  z 27.4/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 y_pitch 0.0002   pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.25/32768  px 3.08/32768  y 21.9/X 89.2  py 105/32768  z 100/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 y_pitch 0.0002 pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 5.38/32768  px 2.02/32768  y 8.32/X 71.2  py 114/32768  z 70.9/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad y_pitch 0.0002     pitch sine 0.0002    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+    x 261/32768  px 1.03e+03/32768  y 24.7/X 88  py 96.1/32768  z 119/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m x_pitch 0.0005      pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 24.3/32768  px 77.6/32768  y 4.11/X 64  py 3.21/32768  z 71.7/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 x_pitch 0.0005 pitch sine 0.0005    2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+    x 37.2/32768  px 3.71/32768  y 5.68/4096  py 4.2/32768  z 35/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m x_pitch 0.0005      pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 19.9/32768  px 128/32768  y 3.73/X 70  py 2.3/32768  z 9.48/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 x_pitch 0.0005   pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+    x 36.7/32768  px 189/32768  y 5.68/4096  py 3.01/32768  z 28.1/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 x_pitch 0.0005 pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 25.6/32768  px 203/32768  y 3.91/X 71.2  py 1.78/32768  z 7.4/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad x_pitch 0.0005     pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+    x 84.8/32768  px 50.2/32768  y 5.1/4096  py 2.08/32768  z 178/32768  pz 0/X 64; 0 violations
+quadrupole 0.4 m y_pitch 0.0005      pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 3.71/32768  px 2.46/32768  y 14.8/X 64  py 44.5/32768  z 72.3/32768  pz 0/X 64; 0 violations
+quadrupole 2 m k1 2.5 y_pitch 0.0005 pitch sine 0.0005    2 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+    x 6.19/32768  px 19.9/32768  y 8.32/4096  py 4.98/32768  z 35.6/32768  pz 0/X 64; 0 violations
+sextupole 0.25 m y_pitch 0.0005      pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.27/32768  px 1.86/32768  y 16/X 70  py 314/32768  z 9.92/32768  pz 0/X 64; 0 violations
+sextupole 1 m k2 20 y_pitch 0.0005   pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+    x 4.7/32768  px 2.78/32768  y 66.4/4096  py 293/32768  z 28/32768  pz 0/X 64; 0 violations
+octupole 0.3 m k3 300 y_pitch 0.0005 pitch sine 0.0005    3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+    x 4.43/32768  px 2.06/32768  y 21.5/X 71.2  py 324/32768  z 7.22/32768  pz 0/X 64; 0 violations
+sbend 1 m 0.1 rad y_pitch 0.0005     pitch sine 0.000499  3 turns; declared: a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+    x 485/32768  px 21.9/32768  y 82.8/4096  py 357/32768  z 314/32768  pz 0/X 64; 0 violations
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-13T06:25:33-05:00; GPU after: 3875924, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

@@ -6,7 +6,9 @@
 # CPU arm, every turn up to the survival turns, N particles): per instance the frame's pitch sine, the declaration's
 # causes, and per coordinate the worst distance from exact (ulps of its scale) against the bound the reader applies (the
 # declared exact bound, or "X" for C_A max(envX, 1)).
-# Usage: julia --project=<tree> --threads=4 rv3_pitch_exact.jl <Float64|Float32> <N>
+# Usage: julia --project=<tree> --threads=4 rv3_pitch_exact.jl <Float64|Float32> <N> [dense <pitch> ...]
+# With `dense`, the given pitches on a wider set of magnets (quadrupoles 0.4 m k1 0.8 and 2 m k1 2.5, sextupoles 0.25 m
+# k2 6 and 1 m k2 20, an octupole 0.3 m k3 300, the 1 m sector bend), in x and in y, and no offset-only rows.
 using Octopus, Logging, Printf
 const O = Octopus
 T = ARGS[1] == "Float32" ? Float32 : Float64
@@ -14,12 +16,23 @@ N = parse(Int, ARGS[2])
 println("# pkgdir ", pkgdir(Octopus), "; ", T, " N ", N, ", CPU arm, threads ", Threads.nthreads())
 edge = 1.0e-2 * (1 - 1.0e-4)
 cases = Tuple{String,Any}[]
-for p in (1.0e-6, 1.0e-5, 1.0e-4, 1.0e-3, edge)
+dense = length(ARGS) >= 3 && ARGS[3] == "dense"
+if dense
+    for p in parse.(Float64, ARGS[4:end]), (ax, kw) in (("x", :x_pitch), ("y", :y_pitch))
+        push!(cases, ("quadrupole 0.4 m $(ax)_pitch $(p)", QuadrupoleSpec(; L=0.4, k1=0.8, nst=2, kw => p)))
+        push!(cases, ("quadrupole 2 m k1 2.5 $(ax)_pitch $(p)", QuadrupoleSpec(; L=2.0, k1=2.5, nst=8, kw => p)))
+        push!(cases, ("sextupole 0.25 m $(ax)_pitch $(p)", SextupoleSpec(; L=0.25, k2=6.0, nst=2, kw => p)))
+        push!(cases, ("sextupole 1 m k2 20 $(ax)_pitch $(p)", SextupoleSpec(; L=1.0, k2=20.0, nst=4, kw => p)))
+        push!(cases, ("octupole 0.3 m k3 300 $(ax)_pitch $(p)", OctupoleSpec(; L=0.3, k3=300.0, nst=2, kw => p)))
+        push!(cases, ("sbend 1 m 0.1 rad $(ax)_pitch $(p)", SBendSpec(; L=1.0, angle=0.1, nst=4, kw => p)))
+    end
+end
+for p in (dense ? () : (1.0e-6, 1.0e-5, 1.0e-4, 1.0e-3, edge))
     push!(cases, ("quadrupole 0.4 m x_pitch $(p)", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_pitch=p)))
     push!(cases, ("sextupole 0.25 m y_pitch $(p)", SextupoleSpec(L=0.25, k2=6.0, nst=2, y_pitch=p)))
     push!(cases, ("sbend 1 m 0.1 rad x_pitch $(p)", SBendSpec(L=1.0, angle=0.1, nst=4, x_pitch=p)))
 end
-for o in (1.0e-5, 1.0e-4)
+for o in (dense ? () : (1.0e-5, 1.0e-4))
     push!(cases, ("quadrupole 0.4 m x_offset $(o)", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, x_offset=o)))
     push!(cases, ("sbend 1 m 0.1 rad x_offset $(o)", SBendSpec(L=1.0, angle=0.1, nst=4, x_offset=o)))
     push!(cases, ("sbend 3 m 0.3 rad x_offset $(o)", SBendSpec(L=3.0, angle=0.3, nst=8, x_offset=o)))

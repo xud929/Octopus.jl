@@ -35,7 +35,7 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-17 | Note | The solenoid band's bound moved 1024 -> 16384 (`4ca610d3`) by a 0.1 m magnet at pi; it applies to every solenoid in the band, those of 0.8 m and more reading at most 465 | S |
 | RV3-18 | Note | (on main `de6813f7`) The series' +40 % on the elliptic Float64 GPU kick is warp divergence alone: the same beam sorted by side of \|z\| = 1 costs 2.94 ns against 4.42 as drawn and 3.17 on Weideman's form; one Horner loop with per-lane coefficients would remove it. W's extraction-runner finding is the runner's documented limit | W |
 | RV3-19 | Note | (on main `7fa7721f`) The kicked body's limit quotes "A up to 4 rad, at most 0.74" (Float32's worst; Float64 reads 0.946 at 3 rad) and "B beyond about 3 rad per pass", while D's scan reads A at 4 to 8 rad from 4 steps and B only at 12.4 rad | D |
-| RV3-20 | Minor | (on main `7fa7721f`) The pitched frame's exact bound (32768, 8192 on the base) is declared at any pitch above zero: magnets pitched 1e-6 to 1e-4 read 1.6 to 64 ulps on x, px, py, z (A by X), so X stops reading those coordinates on every slightly pitched magnet; the B starts near 1e-3. Float32 offset-only curved frames take the cause through a spurious pitch sine (7.45e-9) | D |
+| RV3-20 | Minor | (on main `7fa7721f`) The pitched frame's exact bound (32768, 8192 on the base) is declared at any pitch above zero: below a pitch sine of 2^-14, x, px and py read at most 0.31 of X (Float64; every coordinate 0.45 in Float32), so X stops reading them on every slightly pitched magnet; z needs the bound at any pitch in Float64 (1.6 to 3.3 of X on strong magnets at 1e-6 to 6e-5, not monotonic). Float32 offset-only curved frames take the cause through a spurious pitch sine (7.45e-9) | D |
 
 Counts: 0 Critical; 4 Major, all resolved on the units' branches before they landed, on the coordinator's relay
 (RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 7 Minor (RV3-4,
@@ -45,7 +45,7 @@ calls the tree complete.
 
 ## Unit W (`4a15e55e`, `f6f610cf`, then `b265a55d` on W's branch, read before integration; each commit's source identical to the working tree RV3 previewed or re-read on the commit exported)
 
-### RV3-1 (Major, W): the wide Float64 strong beam's documented limit is, beyond the near-round range, the Float64 w's own error near the origin
+### RV3-1 (Major, W; resolved before landing by `f6f610cf`): the wide Float64 strong beam's documented limit is, beyond the near-round range, the Float64 w's own error near the origin
 
 - Brief: "W's decision on the wide Float64 strong beam (is the cause where W says it is: reproduce the measurement that
   decided it)"; W's brief item 4 ("First measure where the digits go ... then decide"); the lessons "A calibration
@@ -104,7 +104,7 @@ calls the tree complete.
   0.1 / 0.2 / 0.3 / 0.5 against 5.41 / 4.14 / 1.59 / 1.17 / 0.810 / 0.956 / 0.641 (`out/rv3_wide_rows_W_f6f610cf.out`).
   What the series leaves inside the near-round range W declared, with a consequence read in RV3-15.
 
-### RV3-6 (Note, W): two accuracy claims a wider grid reads past
+### RV3-6 (Note, W; resolved before landing by `f6f610cf`): two accuracy claims a wider grid reads past
 
 - Code: `src/math/SpecialMath.jl`, `faddeeva_w_upper_reim`'s docstring ("on the continued fraction's region at every
   angle, at most 1.95 eps ..."; "device against host within 3.2 eps ...") and the testset's (2c) (device within 4 eps of
@@ -120,7 +120,7 @@ calls the tree complete.
 - Direction: quote the edge and the far field in the docstring ("at most 2.6 eps on the region and its edges; the device
   within 4.5 ulps of |w|"), or extend the testset's device grid past 2e8.
 
-### RV3-7 (Note, W): the tails row is declared, so it cannot guard w's zone
+### RV3-7 (Note, W; resolved before landing by `f6f610cf`): the tails row is declared, so it cannot guard w's zone
 
 - Code: the row "strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone)",
   eta 0.001 below 0.2: declared, px and py bounded by 1024.
@@ -130,7 +130,7 @@ calls the tree complete.
   points (red on the base, 22.6 eps at (46.3, 44.7)).
 - Direction: call it a coverage row in its comment, the zone guarded by (2b).
 
-### RV3-8 (Note, W): the Float64 factor 8, measured through W's w
+### RV3-8 (Note, W; resolved before landing by `f6f610cf`): the Float64 factor 8, measured through W's w
 
 - Code: `src/elements/strong_beam.jl`, `_near_round_conditioning_factor(::Type{Float64}) = 8.0`; the theory note's
   section 7.
@@ -142,13 +142,13 @@ calls the tree complete.
   holds) and the balance falls at about 0.74 of the edge, inside the blend: conservative. Sound; recorded so the note can
   say what the 3.32 holds.
 
-### RV3-9 (Note, W): a stale NFS file committed as evidence
+### RV3-9 (Note, W; resolved before landing by `f6f610cf`): a stale NFS file committed as evidence
 
 - `docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/.nfs000000005f0aa96600013138` (21 lines, an old copy
   of W's `run_logged.sh`, an NFS placeholder of a file deleted while open) is in `4a15e55e`. Direction: drop it at
   integration.
 
-### RV3-15 (Minor, W): the near-round declaration widened for one row: x, y and pz of every near-round beam bounded at 2048
+### RV3-15 (Minor, W; resolved before landing by `b265a55d`): the near-round declaration widened for one row: x, y and pz of every near-round beam bounded at 2048
 
 - Brief's line: "the near-round declaration's re-derived bound"; the invariant "A fix has a blast radius you did not
   measure".
@@ -190,7 +190,7 @@ calls the tree complete.
   particles; deterministic, its extent the same from about 370 particles up): a declaration relative to the test beam,
   as its why says.
 
-### RV3-16 (Note, W): the new wide row at eta 0.3 reads at the correctly rounded floor, 4 % under X; the series' 3.15 eps
+### RV3-16 (Note, W; resolved before landing by `b265a55d`): the new wide row at eta 0.3 reads at the correctly rounded floor, 4 % under X; the series' 3.15 eps
 
 - (a) The set row "strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range" (undeclared, "a guard of w
   near the origin") reads 0.956 of C_A max(envX, 1) on py at 2000 particles (W: 0.952 at 400), and 0.956 with w correctly
@@ -294,7 +294,7 @@ calls the tree complete.
   `out/rv3_strong_quad_control_base.out`). `f3cdddb3` names (x, px, y, py) and adds the 2 m quadrupole at 0.45 mm as a
   row (t1 167.2 ulps, green on D's head, `out/rv3_set_rows_D_preview_Float64.out`).
 
-### RV3-12 (Major, D): the pitched frame's CPU-against-CUDA declaration silences G on every line holding a pitched magnet
+### RV3-12 (Major, D; resolved before landing by `8b0be643`): the pitched frame's CPU-against-CUDA declaration silences G on every line holding a pitched magnet
 
 - Brief: "the pitched frame's CPU-against-CUDA decision (does G still see a real CPU-CUDA defect there? plant one)"; the
   invariant "A check only counts while it executes".
@@ -334,7 +334,7 @@ calls the tree complete.
   373 at 1e-3, carried by envT; `out/rv3_line_real_{D_8b0be643,base}_{Float64,Float32}.out`; GPU co-tenants in each
   header).
 
-### RV3-10 (Minor, D): the translation's scaled bound has no live witness, and the reader's scaled path never runs
+### RV3-10 (Minor, D; resolved before landing by `8b0be643`): the translation's scaled bound has no live witness, and the reader's scaled path never runs
 
 - Brief: "the translation's envX-scaled bound (where else is a declared bound read ...)"; the invariant "A check only
   counts while it executes".
@@ -358,7 +358,7 @@ calls the tree complete.
   red first with the scaling disabled, `D/out/scaled_branch_redfirst.out`), and the translation's why closes F7's
   finding 1 as a dying beam. Read on the commit, not re-run.
 
-### RV3-5 (Minor, D): the kicked body's quarter-turn B starts at 1.553 rad per body step, below the documented 1.56
+### RV3-5 (Minor, D; resolved before landing by `49e84d64`): the kicked body's quarter-turn B starts at 1.553 rad per body step, below the documented 1.56
 
 - Code: `src/elements/lattice_magnets.jl`, `_DECLARED_QUARTER_TURN`'s note ("A body WITH KICKS ... turning 1.56 rad or more
   per body step is outside the declaration, a documented limit ... it reads B from 1.56") and the quarter turn's `why` ("A
@@ -413,29 +413,34 @@ calls the tree complete.
 - Direction: quote both precisions ("A up to 8 rad per pass at 4 to 31 steps, at most 0.98 / 1.00; B at 12.4 rad from 8
   steps and at 2 steps in the quarter-turn band") or state the limit as the scanned range's edge (between 8 and 12.4 rad).
 
-### RV3-20 (Minor, D, on main `7fa7721f`): the pitched frame's exact bound, 32768 at any pitch above zero, holds magnets pitched 1e-6 to 1e-4 that read X's own size
+### RV3-20 (Minor, D, on main `7fa7721f`): the pitched frame's exact bound, 32768 at any pitch above zero, holds x, px and py of slightly pitched magnets where X alone would; only z needs it there
 
 - Brief's line: the coordinator's relay of D's report ("the bounds that widened by the rule deserve your eye: pitched exact
   8192 -> 32768"); the invariant "A fix has a blast radius you did not measure".
 - Code: `src/elements/misalignment.jl`, `_declared_class(::MisalignedElement, turns, tracked)`: the pitched frame's cause
   `(:x, :px, :py, :z)`, exact `(32768, 32768)` for any pitch sine above zero, while its CPU-against-CUDA bound is scaled
   by the quantum ulp(sin pitch) and declared only from a pitch sine of 2^-14 (RV3-2's resolution).
-- Claim (`probes/rv3_pitch_exact.jl` on main exported, N 400, CPU arm, both precisions;
-  `out/rv3_pitch_exact_main7fa7_{Float64,Float32}.out`): a 0.4 m quadrupole and a 0.25 m sextupole pitched 1e-6, 1e-5
-  and 1e-4 read 1.6 to 64 ulps of their scale on x, px, py and z (the largest z 63.7 at 1e-6, Float64; py 59.4 at 1e-4
-  on the sextupole), A by X's own bound (about 64 to 88): the declaration they fall under is not needed there, and it
-  holds those four coordinates at 32768, 500 times their reading (8192 on the base, the same shape). The exact B the cause
-  exists for starts near 1e-3 (the sextupole's py 554 / 614 at 1e-3, 4.6e3 / 4.9e3 at 10 mrad; the quadrupole's px
-  1.4e3 / 1.2e3 at 10 mrad). So on every magnet pitched below about 1e-4 (the alignment errors a lattice carries) X no
-  longer reads x, px, py or z: a kernel defect there of up to 32768 ulps passes, where the scaled CPU-against-CUDA bound
-  keeps G's sensitivity. D's reason for a constant exact bound ("the exact B is not monotonic" in the pitch, RV2-9) is
-  about the B's shape above 1e-3, not about the pitches where there is none.
+- Claim (`probes/rv3_pitch_ratio.jl` on main exported, N 400, CPU arm, the witness ratio d / (C_A(P) max(envX, 1)) per
+  coordinate; quadrupoles 0.4 m k1 0.8 and 2 m k1 2.5, sextupoles 0.25 m k2 6 and 1 m k2 20, an octupole 0.3 m k3 300,
+  pitched in x and in y; `out/rv3_pitch_ratio_main7fa7_{Float64,Float32}.out`, `out/rv3_pitch_ratio_coords_main7fa7_Float64.out`):
+  below the CPU-against-CUDA threshold (pitch sines 1e-6, 1e-5, 3e-5, 6e-5) x, px and py read at most 0.31 of X's bound
+  in Float64 and every coordinate at most 0.45 in Float32: the declaration is not needed there, and it holds them at
+  32768, 500 times their reading (8192 on the base, the same shape); from 1e-4 py grows (0.92 on the y-pitched sextupole,
+  554 / 614 ulps at 1e-3, 4.6e3 / 4.9e3 at 10 mrad), the B the cause exists for. But z in Float64 reads B on the strong
+  magnets at every pitch, and not monotonically: the 2 m quadrupole 1.62 at 1e-6, 1.40 at 3e-5, 3.34 at 6e-5, 1.00 at
+  1e-4 (0.23 at 1e-5); the 1 m sextupole 1.28 / 1.08 / 2.63; the octupole 1.11 at 6e-5 (the unpitched magnets, a 1e-12
+  offset, at most 0.45). So the constant exact bound is needed on z in Float64 at any pitch, which is D's reason ("the
+  exact B is not monotonic"), and not on x, px and py below about 1e-4: on every slightly pitched magnet X no longer reads
+  x, px or py, where the scaled CPU-against-CUDA bound keeps G's sensitivity. (`probes/rv3_pitch_exact.jl`,
+  `out/rv3_pitch_exact_main7fa7_*` and `out/rv3_pitch_dense_main7fa7_*`: the raw ulps behind it; a first reading of the
+  two small magnets alone said "the B starts near 1e-3" for every coordinate, corrected here by the strong ones' z.)
 - Also read (D's finding "in Float32 the pitched frame is declared on offset-only curved frames because of a spurious pitch
   sine"): a 1 m sector bend of 0.1 rad with only an x offset of 1e-5 or 1e-4 has pitch sine 7.45e-9 in Float32 (0 in
   Float64, 0 for the 3 m bend) and so takes the pitched cause, its py held at 32768 where it reads 1.7 to 2.4.
-- Direction: declare the exact bound where the exact B begins (a pitch sine from about 1e-4, measured), or scale it by
-  the quantum as the CPU-against-CUDA bound is; and form the frame's pitch sine so that an offset-only frame reads 0 in
-  Float32.
+- Direction: split the cause's coordinates by pitch: z bounded at any pitch (Float64), x, px and py from a pitch sine of
+  2^-14 (or scaled by the quantum); in Float32 all four from the threshold; and form the frame's pitch sine so that an
+  offset-only frame reads 0 in Float32. Relayed to the coordinator for unit P, which the coordinator launched on RV3-19
+  and RV3-20.
 
 ### D: checked and found sound
 
@@ -479,7 +484,7 @@ calls the tree complete.
   the seam named, and the dual-rule testset reads RV3-11's three worst points and three rings at |z| = 1 - 1e-9, 1 + 1e-9
   and 1.0003, its bounds (16 / 1 on w', 32 / 16 on w'') unchanged. Read on the commit, not re-run.
 
-### RV3-13 (Minor, S): a solenoid with multipoles at nst 1 loses the pi band's declaration it read within
+### RV3-13 (Minor, S; resolved before landing by `4ca610d3`): a solenoid with multipoles at nst 1 loses the pi band's declaration it read within
 
 - Brief's line: "S's ... solenoid".
 - Code: `src/elements/solenoid.jl` (`b452b492`), `_declared_class(op::Solenoid{M,T,N})`: `N == 0 || return nothing`; its
@@ -505,7 +510,7 @@ calls the tree complete.
 - Status: resolved on S's branch by `4ca610d3` (the cause holds for `N == 0 || op.nst == 1` again). Re-read on the
   commit exported, with RV3-14's below.
 
-### RV3-14 (Minor, S, pre-existing): the plain solenoid's B reaches past the band's upper edge
+### RV3-14 (Minor, S, pre-existing; resolved before landing by `4ca610d3`): the plain solenoid's B reaches past the band's upper edge
 
 - Brief's line: "S's ... solenoid" (S's commit message: "the plain solenoid reads A outside the band at every angle (at
   most 1.00) and within its declared 1024 inside it").
