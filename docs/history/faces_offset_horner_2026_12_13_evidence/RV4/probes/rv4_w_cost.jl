@@ -12,13 +12,16 @@
 # compiled ops, 2e5 particles, 16 threads pinned, the median of 7 calls of 5 turns after 2 warm-ups) and one host call of
 # `faddeeva_w_upper_reim` on W's grid where the kick evaluates it (x, y in [0, 6]: 1e5 points, the series' region and
 # Weideman's separately; ns per call, the minimum and the median of 21 sweeps).
-# Usage: [RV4_PRELUDE=<file>] jl --project=<tree> --threads=16 rv4_w_cost.jl <arm label> [nogpu]
+# Usage: [RV4_PRELUDE=<file>] [RV4_NOHOST=1] [RV4_TURNS=n] jl --project=<tree> --threads=16 rv4_w_cost.jl <arm label> [nogpu]
 using Octopus, Printf, Random, Statistics
 const O = Octopus
 const CU = O.CUDA
 haskey(ENV, "RV4_PRELUDE") && include(ENV["RV4_PRELUDE"])
 const ARM = ARGS[1]
 const GPU = !(length(ARGS) >= 2 && ARGS[2] == "nogpu")
+# RV4_TURNS (default 10, W's): turns per timed call; at 100 the host's per-call state (unit H's finding: about 3 ms per
+# `track!` call in some blocks) is under 0.1 % of a call, so the wall clock reads the kernel
+const TURNS = parse(Int, get(ENV, "RV4_TURNS", "10"))
 apps() = replace(strip(read(`nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader`, String)), "\n" => "; ")
 gpu_state() = strip(read(`nvidia-smi --query-gpu=utilization.gpu,clocks.sm --format=csv,noheader`, String))
 println("# arm ", ARM, "; this process ", getpid(), "; threads ", Threads.nthreads(), "; prelude ", get(ENV, "RV4_PRELUDE", "none"))
@@ -53,20 +56,21 @@ if GPU
         policy = CUDAExecutionPolicy()
         s0, a0 = gpu_state(), apps()
         for _ in 1:3
-            track!(rep, (op,), 10; policy=policy); CU.synchronize()
+            track!(rep, (op,), TURNS; policy=policy); CU.synchronize()
         end
         ts = Float64[]
         for _ in 1:7
-            t0 = time_ns(); track!(rep, (op,), 10; policy=policy); CU.synchronize(); push!(ts, time_ns() - t0)
+            t0 = time_ns(); track!(rep, (op,), TURNS; policy=policy); CU.synchronize(); push!(ts, time_ns() - t0)
         end
-        @printf("CUDA %-10s %-34s %7.3f ns/particle/slice (min %.3f max %.3f; px hash %016x; util, SM clock %s -> %s; apps %s)\n",
-                ARM, label, median(ts) / (10 * 1_000_000 * ns), minimum(ts) / (10 * 1_000_000 * ns), maximum(ts) / (10 * 1_000_000 * ns),
+        @printf("CUDA %-10s %-34s %7.3f ns/particle/slice (min %.3f max %.3f; %d turns a call; px hash %016x; util, SM clock %s -> %s; apps %s)\n",
+                ARM, label, median(ts) / (TURNS * 1_000_000 * ns), minimum(ts) / (TURNS * 1_000_000 * ns), maximum(ts) / (TURNS * 1_000_000 * ns), TURNS,
                 pxhash(Array(rep.px)), s0, gpu_state(), a0)
         flush(stdout)
     end
 end
-# the host kick (the compiled ops on the CPU, threads as started)
-for (label, mk, ns, sx, sy, sorted) in FIXTURES[1:5]
+# the host kick (the compiled ops on the CPU, threads as started); RV4_NOHOST=1 skips the host parts
+const HOST = get(ENV, "RV4_NOHOST", "") != "1"
+HOST && for (label, mk, ns, sx, sy, sorted) in FIXTURES[1:5]
     op = compile_runtime(mk())
     rep = beam(200_000, sx, sy)
     for _ in 1:2
@@ -89,7 +93,7 @@ function sweep!(out, xs, ys)
 end
 rng = Random.Xoshiro(7)
 pts = [(6 * rand(rng), 6 * rand(rng)) for _ in 1:400_000]
-for (lab, sel) in (("series |z| < 1", p -> hypot(p...) < 1), ("Weideman 1 <= |z|, x, y < 6", p -> hypot(p...) >= 1))
+HOST && for (lab, sel) in (("series |z| < 1", p -> hypot(p...) < 1), ("Weideman 1 <= |z|, x, y < 6", p -> hypot(p...) >= 1))
     q = first(filter(sel, pts), 100_000)
     xs = first.(q); ys = last.(q); out = Vector{Tuple{Float64,Float64}}(undef, length(xs))
     sweep!(out, xs, ys); sweep!(out, xs, ys)
