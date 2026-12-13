@@ -1270,10 +1270,10 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("skew quad pole faces 0.3, every fringe, soft edge", QuadrupoleSpec(L=0.3, kn=(0.0, 1.2), ks=(0.0, 0.3), e1=0.3, e2=0.3, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
         ("sbend k1 pole faces 0.1, every fringe, soft edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
         ("sbend stepped, 0.75 rad per body step (R1-3)", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)),
-        # just inside the kicked bodies' documented edge, 0.6 rad per body step, with 16 steps (B from 0.8 there; unit D
-        # of the batch's fourth session, `_DECLARED_QUARTER_TURN`'s note; 0.44 / 0.65 of C_A max(envX, 1), Float64 /
-        # Float32, at 400 particles)
-        ("sbend stepped with a gradient, 16 steps at 0.6 rad per body step", SBendSpec(L=1.0, h=19.2, b0=19.2, k1=0.1, nst=16)),
+        # inside the kicked bodies' documented edge, 3 rad per pass below 32 steps (unit D of the batch's fourth session,
+        # `_DECLARED_QUARTER_TURN`'s note: B from about 6 rad per pass, 12.4 with 8 to 24 steps; this body 0.69 / 0.57 of
+        # C_A max(envX, 1), Float64 / Float32, at 2000 particles, `D/out/kicktotal_*`)
+        ("sbend stepped with a gradient, 3 rad per pass in 8 steps", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=8)),
         # SAD's hard-edge dipole fringe (plan step 7 (c), `bend_fringe_model = :sad`) on a bend, a faced bend and a
         # straight magnet with a dipole
         ("sbend, SAD fringe", SBendSpec(L=1.1, angle=0.198, bend_fringe_model=:sad)),

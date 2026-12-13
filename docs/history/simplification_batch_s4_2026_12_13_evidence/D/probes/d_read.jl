@@ -116,6 +116,12 @@ function scan(name)
             d = 1.0 / nst / 2
             push!(out, ("kickedge a $(a): L 1.0 nst $(nst) k1 0.1 o2", SBendSpec(L=1.0, h=a / d, b0=a / d, k1=0.1, nst=nst)))
         end
+    elseif name == "kicktotal"     # the kicked body's B by its total angle per pass and its step count (the reviewer's RV3-5, 8b0be643)
+        for th in (0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.424), nst in (2, 4, 8, 11, 16, 20, 24, 31)
+            push!(out, ("kicktotal angle $(th) per pass: L 1.0 nst $(nst) k1 0.1 o2", SBendSpec(L=1.0, h=th, b0=th, k1=0.1, nst=nst)))
+        end
+    elseif name == "kickrow"       # the set's row inside the kicked bodies' documented edge
+        push!(out, ("sbend stepped with a gradient, 3 rad per pass in 8 steps", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=8)))
     elseif name == "rows"          # unit D's candidate rows of the set
         push!(out, ("quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)",
                     QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3)))

@@ -2588,21 +2588,24 @@ end
 #   is declared (`_lattice_bend` takes its cancellation-free form per particle while `|h d| < pi/2` and its `den`, `D`
 #   stay positive, and leaves it near a quarter turn; the 2026-10-18 audit's F-162). The edge stays at 1.56: a plain
 #   bend reads A up to 1.570 and B from 1.5705 (the guard's inside row at the edge reads A: the bound is 11,000 times
-#   its reading there). A body WITH KICKS (multipole content, so body steps between kicks) turning 1.56 rad or more per
-#   body step is outside the declaration, a documented limit (unit D of the batch's fourth session, unit F2's finding 1;
-#   `D/out/base_quarter_*`, `D/out/quarter2_*`, 400 particles, both arms, every turn up to 3): it reads B well below
-#   the quarter turn (the session's reviewer's RV3-5 and unit D's dense scan, `D/out/kickonset*`, `D/out/kickedge*`,
-#   2000 particles, both precisions: 1.05 to 1.52 of C_A max(envX, 1) at 1.553 to 1.558 rad per body step with 2, 4 and
-#   8 steps, 1.04 at 1.45 and 1.20 at 1.3 with 8, 1.26 to 3.4 from 0.8 rad with 16; 1.0 to 7 from 1.56 up to the
-#   band), then, where the kicked particles leave the cancellation-free form,
+#   its reading there). A body WITH KICKS (multipole content, so body steps between kicks) is outside the declaration
+#   at every step angle, a documented limit (unit D of the batch's fourth session, unit F2's finding 1, the session's
+#   reviewer's RV3-5) stated by the body's total angle per pass and its step count, not its angle per step: below the
+#   many-steps declaration's edge of 32 steps a kicked body turning more than 3 rad per pass reads B (`D/out/kicktotal_*`,
+#   L 1 m, k1 0.1, order 2, 2 to 31 steps, 2000 particles, both precisions: A up to 4 rad per pass, at most 0.74 of
+#   C_A max(envX, 1); 1.00 at 6 rad with 24 steps in Float32; B at 12.4 rad, 1.11 to 1.22 in Float64 and 1.02 to 2.29
+#   in Float32 with 8 to 24 steps; the reviewer read 1.11 / 1.12 / 1.99 at 11 / 16 / 20 steps, worse with more steps
+#   until the many-steps declaration covers it at 32), more steps no remedy below that edge; and a body stepped near a
+#   quarter turn (`D/out/base_quarter_*`, `D/out/quarter2_*`, `D/out/kickonset*`, 400 and 2000 particles, both arms:
+#   1.05 to 1.52 at 1.553 to 1.558 rad per body step, 1.0 to 7 from 1.56 up to the band) reads, where the kicked
+#   particles leave the cancellation-free form,
 #   a band of 4.4e4 to 5.4e5 ulps from exact and CPU against CUDA up to about 1.59 (order 2; its lower edge 1.568 at
 #   nst 8, 1.5694 at nst 4, 1.5700 at nst 2, above 1.57 at nst 1 or a 2 m step, so no guard on the step angle alone
 #   holds it), and 6e3 to 3.5e4 from 1.6 to the half turn and beyond (3.2 rad per step); at order 4 2.3e3 to 1.1e4 from
 #   1.5699. A bound by the census's rule would be 2^21 / 2^22 ulps (Float64 / Float32), half the scale in Float32: no
-#   rounding bound. The remedy is the user's: more body
-#   steps, to 0.6 rad per body step or less, where the scans read A at 2, 8 and 16 steps (at most 0.93 of
-#   C_A max(envX, 1); the documented edge, with the margin to the first B read, 0.8 rad at 16 steps; the set's row
-#   "sbend stepped with a gradient, 16 steps at 0.6 rad per body step" reads just inside it). The instance unit F2 found is a row beyond the range
+#   rounding bound. A body turning several radians per pass is no physical magnet; the set's row "sbend stepped with a
+#   gradient, 3 rad per pass in 8 steps" reads inside the documented edge (0.69 / 0.57 of C_A max(envX, 1) at 2000
+#   particles). The instance unit F2 found is a row beyond the range
 #   (`_rounding_declaration_beyond_rows`), undeclared, its B read by name; a kernel that keeps the cancellation-free
 #   form per particle across the quarter turn is a proposal (unit D's report);
 # - the drift-kick body's kick content beyond the dipole and a normal gradient (`_dk_kick_extra_content`: a skew
@@ -2821,9 +2824,10 @@ function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, turns::I
             "arm at most 8946 / 6347 ulps from exact, CPU against CUDA 7306 / 6768, Float64 / Float32; at the guard's " *
             "1.56 edge a plain bend reads A, 5.8 ulps). A body with kicks at 1.56 rad or more per body step is outside " *
             "every declaration, a documented limit (unit D of the batch's fourth session: up to 5.4e5 ulps from exact " *
-            "in a band from 1.568 to 1.59 rad per step, 6 % of the scale in Float32, and 6e3 to 3.5e4 up to 3.2 rad; B " *
-            "already from 0.8 rad per step with 16 steps and from 1.553 with 2 to 8, the session's reviewer's RV3-5; " *
-            "more body steps, to 0.6 rad per step or less, read A, at most 0.93 of C_A max(envX, 1))"))
+            "in a band from 1.568 to 1.59 rad per step, 6 % of the scale in Float32, and 6e3 to 3.5e4 up to 3.2 rad; a " *
+            "kicked body below the many-steps edge of 32 steps reads B beyond about 3 rad per pass, by its total angle " *
+            "and its step count (1.02 to 2.29 of C_A max(envX, 1) at 12.4 rad with 8 to 24 steps, A up to 4 rad, the " *
+            "session's reviewer's RV3-5), so more steps are no remedy there)"))
     end
     if BEND === :drift_kick && _dk_kick_extra_content(op) > R(_DECLARED_DK_EXTRA_CONTENT)
         out = _merge_declared(out, DeclaredClass(

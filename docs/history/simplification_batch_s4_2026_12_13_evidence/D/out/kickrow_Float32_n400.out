@@ -1,0 +1,18 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float32 400 both kickrow
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 8b0be643, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 04:56:33 AM EST 2026
+# GPU co-tenants before: 3757062, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757052, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757065, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757067, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757071, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757075, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757061, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757063, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757073, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757744, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 8b0be643 (src/ modified in the working tree); Float32: 1 instances, N 400, arms both, scans kickrow, share 1/1, CUDA active, threads 4
+ok   sbend stepped with a gradient, 3 rad per pass in 8 steps                         3 turns   42.9 s alive t1 400 t2 400 t3 400 declared: none
+COORD Float32 400 sbend stepped with a gradient, 3 rad per pass in 8 steps | x d=5.004 at=3 envX=NaN ratio=0.07819 dsc=5.004 cc=5 ccat=3 envT=NaN bounded=-/-
+COORD Float32 400 sbend stepped with a gradient, 3 rad per pass in 8 steps | px d=27.55 at=3 envX=NaN ratio=0.4305 dsc=27.55 cc=34 ccat=1 envT=27 bounded=-/-
+COORD Float32 400 sbend stepped with a gradient, 3 rad per pass in 8 steps | y d=3.965 at=3 envX=NaN ratio=0.06195 dsc=3.965 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 400 sbend stepped with a gradient, 3 rad per pass in 8 steps | py d=3.663 at=3 envX=NaN ratio=0.05724 dsc=3.663 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 400 sbend stepped with a gradient, 3 rad per pass in 8 steps | z d=5.786 at=3 envX=NaN ratio=0.0904 dsc=5.786 cc=1 ccat=1 envT=2 bounded=-/-
+COORD Float32 400 sbend stepped with a gradient, 3 rad per pass in 8 steps | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 sbend stepped with a gradient, 3 rad per pass in 8 steps | maxratio=0.431 undeclaredB=none overbound=none maxd=27.55 px maxcc=34 px declared=none
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3783489, pidfile: /tmp/octopus_depots/sb4-D/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  38249.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 41 seconds. 156 already precompiled.
+# 0.82 min
+# GPU co-tenants after: 3757062, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757052, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757065, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757067, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757061, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757063, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3783489, julia;, Sun Dec 13 04:58:20 AM EST 2026

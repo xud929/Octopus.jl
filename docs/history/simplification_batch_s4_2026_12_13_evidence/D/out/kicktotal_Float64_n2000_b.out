@@ -1,0 +1,269 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float64 2000 cpu kicktotal 2/2
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 8b0be643, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 04:40:32 AM EST 2026
+# GPU co-tenants before: 3727411, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 8b0be643; Float64: 32 instances, N 2000, arms cpu, scans kicktotal, share 2/2, CUDA inactive, threads 4
+ok   kicktotal angle 0.5 per pass: L 1.0 nst 4 k1 0.1 o2                              3 turns   34.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 4 k1 0.1 o2 | x d=6.617 at=3 envX=NaN ratio=0.1034 dsc=6.617 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 4 k1 0.1 o2 | px d=8.442 at=3 envX=NaN ratio=0.1319 dsc=8.442 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 4 k1 0.1 o2 | y d=5.279 at=3 envX=NaN ratio=0.08248 dsc=5.279 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 4 k1 0.1 o2 | py d=4.591 at=3 envX=NaN ratio=0.07174 dsc=4.591 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 4 k1 0.1 o2 | z d=4.859 at=3 envX=NaN ratio=0.07592 dsc=4.859 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.132 undeclaredB=none overbound=none maxd=8.442 px maxcc=0 none declared=none
+ok   kicktotal angle 0.5 per pass: L 1.0 nst 11 k1 0.1 o2                             3 turns    4.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 11 k1 0.1 o2 | x d=9.906 at=3 envX=NaN ratio=0.1548 dsc=9.906 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 11 k1 0.1 o2 | px d=11.43 at=3 envX=NaN ratio=0.1786 dsc=11.43 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 11 k1 0.1 o2 | y d=7.013 at=3 envX=NaN ratio=0.1096 dsc=7.013 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 11 k1 0.1 o2 | py d=5.141 at=3 envX=NaN ratio=0.08033 dsc=5.141 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 11 k1 0.1 o2 | z d=7.878 at=3 envX=NaN ratio=0.1231 dsc=7.878 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 11 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 11 k1 0.1 o2 | maxratio=0.179 undeclaredB=none overbound=none maxd=11.43 px maxcc=0 none declared=none
+ok   kicktotal angle 0.5 per pass: L 1.0 nst 20 k1 0.1 o2                             3 turns    7.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 20 k1 0.1 o2 | x d=26.13 at=3 envX=NaN ratio=0.4083 dsc=26.13 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 20 k1 0.1 o2 | px d=34.61 at=3 envX=NaN ratio=0.5407 dsc=34.61 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 20 k1 0.1 o2 | y d=8.16 at=3 envX=NaN ratio=0.1275 dsc=8.16 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 20 k1 0.1 o2 | py d=5.623 at=3 envX=NaN ratio=0.08786 dsc=5.623 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 20 k1 0.1 o2 | z d=13.41 at=3 envX=NaN ratio=0.2096 dsc=13.41 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 20 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 20 k1 0.1 o2 | maxratio=0.541 undeclaredB=none overbound=none maxd=34.61 px maxcc=0 none declared=none
+ok   kicktotal angle 0.5 per pass: L 1.0 nst 31 k1 0.1 o2                             3 turns   11.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 31 k1 0.1 o2 | x d=15.98 at=3 envX=NaN ratio=0.2496 dsc=15.98 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 31 k1 0.1 o2 | px d=15.68 at=3 envX=NaN ratio=0.245 dsc=15.68 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 31 k1 0.1 o2 | y d=11 at=3 envX=NaN ratio=0.1719 dsc=11 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 31 k1 0.1 o2 | py d=7.65 at=3 envX=NaN ratio=0.1195 dsc=7.65 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 31 k1 0.1 o2 | z d=13.64 at=3 envX=NaN ratio=0.2132 dsc=13.64 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 31 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 0.5 per pass: L 1.0 nst 31 k1 0.1 o2 | maxratio=0.250 undeclaredB=none overbound=none maxd=15.98 x maxcc=0 none declared=none
+ok   kicktotal angle 1.0 per pass: L 1.0 nst 4 k1 0.1 o2                              3 turns    1.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 4 k1 0.1 o2 | x d=4.735 at=3 envX=NaN ratio=0.07398 dsc=4.735 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 4 k1 0.1 o2 | px d=6.272 at=2 envX=NaN ratio=0.098 dsc=6.272 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 4 k1 0.1 o2 | y d=4.686 at=3 envX=NaN ratio=0.07322 dsc=4.686 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 4 k1 0.1 o2 | py d=4.535 at=3 envX=NaN ratio=0.07085 dsc=4.535 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 4 k1 0.1 o2 | z d=5.24 at=3 envX=NaN ratio=0.08188 dsc=5.24 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.098 undeclaredB=none overbound=none maxd=6.272 px maxcc=0 none declared=none
+ok   kicktotal angle 1.0 per pass: L 1.0 nst 11 k1 0.1 o2                             3 turns    4.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 11 k1 0.1 o2 | x d=9.974 at=2 envX=NaN ratio=0.1558 dsc=9.974 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 11 k1 0.1 o2 | px d=9.844 at=2 envX=NaN ratio=0.1538 dsc=9.844 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 11 k1 0.1 o2 | y d=7.2 at=3 envX=NaN ratio=0.1125 dsc=7.2 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 11 k1 0.1 o2 | py d=7.145 at=3 envX=NaN ratio=0.1116 dsc=7.145 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 11 k1 0.1 o2 | z d=9.385 at=3 envX=NaN ratio=0.1466 dsc=9.385 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 11 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 11 k1 0.1 o2 | maxratio=0.156 undeclaredB=none overbound=none maxd=9.974 x maxcc=0 none declared=none
+ok   kicktotal angle 1.0 per pass: L 1.0 nst 20 k1 0.1 o2                             3 turns    8.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 20 k1 0.1 o2 | x d=15.58 at=2 envX=NaN ratio=0.2435 dsc=15.58 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 20 k1 0.1 o2 | px d=14.56 at=2 envX=NaN ratio=0.2274 dsc=14.56 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 20 k1 0.1 o2 | y d=7.311 at=3 envX=NaN ratio=0.1142 dsc=7.311 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 20 k1 0.1 o2 | py d=7.745 at=3 envX=NaN ratio=0.121 dsc=7.745 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 20 k1 0.1 o2 | z d=12.68 at=3 envX=NaN ratio=0.1981 dsc=12.68 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 20 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 20 k1 0.1 o2 | maxratio=0.244 undeclaredB=none overbound=none maxd=15.58 x maxcc=0 none declared=none
+ok   kicktotal angle 1.0 per pass: L 1.0 nst 31 k1 0.1 o2                             3 turns   12.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 31 k1 0.1 o2 | x d=8.744 at=2 envX=NaN ratio=0.1366 dsc=8.744 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 31 k1 0.1 o2 | px d=11.02 at=2 envX=NaN ratio=0.1722 dsc=11.02 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 31 k1 0.1 o2 | y d=10.62 at=3 envX=NaN ratio=0.166 dsc=10.62 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 31 k1 0.1 o2 | py d=11.02 at=3 envX=NaN ratio=0.1723 dsc=11.02 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 31 k1 0.1 o2 | z d=13.33 at=3 envX=NaN ratio=0.2083 dsc=13.33 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 31 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 1.0 per pass: L 1.0 nst 31 k1 0.1 o2 | maxratio=0.208 undeclaredB=none overbound=none maxd=13.33 z maxcc=0 none declared=none
+ok   kicktotal angle 2.0 per pass: L 1.0 nst 4 k1 0.1 o2                              3 turns    2.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 4 k1 0.1 o2 | x d=11.32 at=3 envX=NaN ratio=0.1769 dsc=11.32 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 4 k1 0.1 o2 | px d=8.843 at=3 envX=NaN ratio=0.1382 dsc=8.843 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 4 k1 0.1 o2 | y d=4.657 at=3 envX=NaN ratio=0.07277 dsc=4.657 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 4 k1 0.1 o2 | py d=3.38 at=3 envX=NaN ratio=0.05282 dsc=3.38 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 4 k1 0.1 o2 | z d=6.079 at=3 envX=NaN ratio=0.09498 dsc=6.079 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.177 undeclaredB=none overbound=none maxd=11.32 x maxcc=0 none declared=none
+ok   kicktotal angle 2.0 per pass: L 1.0 nst 11 k1 0.1 o2                             3 turns    4.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 11 k1 0.1 o2 | x d=20.97 at=3 envX=NaN ratio=0.3276 dsc=20.97 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 11 k1 0.1 o2 | px d=14.15 at=2 envX=NaN ratio=0.2212 dsc=14.15 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 11 k1 0.1 o2 | y d=6.374 at=3 envX=NaN ratio=0.09959 dsc=6.374 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 11 k1 0.1 o2 | py d=5.376 at=3 envX=NaN ratio=0.084 dsc=5.376 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 11 k1 0.1 o2 | z d=7.585 at=3 envX=NaN ratio=0.1185 dsc=7.585 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 11 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 11 k1 0.1 o2 | maxratio=0.328 undeclaredB=none overbound=none maxd=20.97 x maxcc=0 none declared=none
+ok   kicktotal angle 2.0 per pass: L 1.0 nst 20 k1 0.1 o2                             3 turns    8.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 20 k1 0.1 o2 | x d=23.84 at=3 envX=NaN ratio=0.3725 dsc=23.84 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 20 k1 0.1 o2 | px d=17.68 at=2 envX=NaN ratio=0.2762 dsc=17.68 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 20 k1 0.1 o2 | y d=8.436 at=3 envX=NaN ratio=0.1318 dsc=8.436 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 20 k1 0.1 o2 | py d=6.98 at=3 envX=NaN ratio=0.1091 dsc=6.98 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 20 k1 0.1 o2 | z d=10.01 at=3 envX=NaN ratio=0.1564 dsc=10.01 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 20 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 20 k1 0.1 o2 | maxratio=0.372 undeclaredB=none overbound=none maxd=23.84 x maxcc=0 none declared=none
+ok   kicktotal angle 2.0 per pass: L 1.0 nst 31 k1 0.1 o2                             3 turns   12.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 31 k1 0.1 o2 | x d=27.95 at=3 envX=NaN ratio=0.4368 dsc=27.95 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 31 k1 0.1 o2 | px d=18.66 at=2 envX=NaN ratio=0.2915 dsc=18.66 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 31 k1 0.1 o2 | y d=10.82 at=3 envX=NaN ratio=0.169 dsc=10.82 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 31 k1 0.1 o2 | py d=6.956 at=3 envX=NaN ratio=0.1087 dsc=6.956 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 31 k1 0.1 o2 | z d=12.78 at=3 envX=NaN ratio=0.1996 dsc=12.78 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 31 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 2.0 per pass: L 1.0 nst 31 k1 0.1 o2 | maxratio=0.437 undeclaredB=none overbound=none maxd=27.95 x maxcc=0 none declared=none
+ok   kicktotal angle 3.0 per pass: L 1.0 nst 4 k1 0.1 o2                              3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 4 k1 0.1 o2 | x d=5.975 at=3 envX=NaN ratio=0.09336 dsc=5.975 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 4 k1 0.1 o2 | px d=31.21 at=1 envX=NaN ratio=0.4876 dsc=31.21 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 4 k1 0.1 o2 | y d=4.243 at=3 envX=NaN ratio=0.0663 dsc=4.243 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 4 k1 0.1 o2 | py d=4 at=3 envX=NaN ratio=0.06249 dsc=4 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 4 k1 0.1 o2 | z d=4.502 at=3 envX=NaN ratio=0.07034 dsc=4.502 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.488 undeclaredB=none overbound=none maxd=31.21 px maxcc=0 none declared=none
+ok   kicktotal angle 3.0 per pass: L 1.0 nst 11 k1 0.1 o2                             3 turns    6.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 11 k1 0.1 o2 | x d=8.289 at=3 envX=NaN ratio=0.1295 dsc=8.289 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 11 k1 0.1 o2 | px d=40.68 at=1 envX=NaN ratio=0.6357 dsc=40.68 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 11 k1 0.1 o2 | y d=6.535 at=3 envX=NaN ratio=0.1021 dsc=6.535 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 11 k1 0.1 o2 | py d=5.967 at=3 envX=NaN ratio=0.09323 dsc=5.967 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 11 k1 0.1 o2 | z d=8.794 at=3 envX=NaN ratio=0.1374 dsc=8.794 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 11 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 11 k1 0.1 o2 | maxratio=0.636 undeclaredB=none overbound=none maxd=40.68 px maxcc=0 none declared=none
+ok   kicktotal angle 3.0 per pass: L 1.0 nst 20 k1 0.1 o2                             3 turns    9.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 20 k1 0.1 o2 | x d=22.37 at=3 envX=NaN ratio=0.3495 dsc=22.37 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 20 k1 0.1 o2 | px d=58.08 at=1 envX=NaN ratio=0.9076 dsc=58.08 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 20 k1 0.1 o2 | y d=7.299 at=3 envX=NaN ratio=0.1141 dsc=7.299 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 20 k1 0.1 o2 | py d=7.813 at=3 envX=NaN ratio=0.1221 dsc=7.813 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 20 k1 0.1 o2 | z d=9.663 at=3 envX=NaN ratio=0.151 dsc=9.663 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 20 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 20 k1 0.1 o2 | maxratio=0.908 undeclaredB=none overbound=none maxd=58.08 px maxcc=0 none declared=none
+ok   kicktotal angle 3.0 per pass: L 1.0 nst 31 k1 0.1 o2                             3 turns  105.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 31 k1 0.1 o2 | x d=19.23 at=3 envX=NaN ratio=0.3005 dsc=19.23 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 31 k1 0.1 o2 | px d=65.12 at=1 envX=1.616 ratio=0.761 dsc=48.7 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 31 k1 0.1 o2 | y d=8.863 at=3 envX=NaN ratio=0.1385 dsc=8.863 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 31 k1 0.1 o2 | py d=7.811 at=3 envX=NaN ratio=0.122 dsc=7.811 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 31 k1 0.1 o2 | z d=13.58 at=2 envX=NaN ratio=0.2122 dsc=13.58 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 31 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 3.0 per pass: L 1.0 nst 31 k1 0.1 o2 | maxratio=0.761 undeclaredB=none overbound=none maxd=65.12 px maxcc=0 none declared=none
+ok   kicktotal angle 4.0 per pass: L 1.0 nst 4 k1 0.1 o2                              3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 4 k1 0.1 o2 | x d=5.167 at=3 envX=NaN ratio=0.08073 dsc=5.167 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 4 k1 0.1 o2 | px d=11.09 at=3 envX=NaN ratio=0.1733 dsc=11.09 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 4 k1 0.1 o2 | y d=4.326 at=3 envX=NaN ratio=0.06759 dsc=4.326 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 4 k1 0.1 o2 | py d=3.68 at=3 envX=NaN ratio=0.05749 dsc=3.68 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 4 k1 0.1 o2 | z d=5.339 at=3 envX=NaN ratio=0.08342 dsc=5.339 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.173 undeclaredB=none overbound=none maxd=11.09 px maxcc=0 none declared=none
+ok   kicktotal angle 4.0 per pass: L 1.0 nst 11 k1 0.1 o2                             3 turns    4.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 11 k1 0.1 o2 | x d=6.994 at=2 envX=NaN ratio=0.1093 dsc=6.994 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 11 k1 0.1 o2 | px d=21.9 at=3 envX=NaN ratio=0.3422 dsc=21.9 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 11 k1 0.1 o2 | y d=5.626 at=3 envX=NaN ratio=0.0879 dsc=5.626 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 11 k1 0.1 o2 | py d=5.581 at=3 envX=NaN ratio=0.0872 dsc=5.581 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 11 k1 0.1 o2 | z d=6.86 at=2 envX=NaN ratio=0.1072 dsc=6.86 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 11 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 11 k1 0.1 o2 | maxratio=0.342 undeclaredB=none overbound=none maxd=21.9 px maxcc=0 none declared=none
+ok   kicktotal angle 4.0 per pass: L 1.0 nst 20 k1 0.1 o2                             3 turns    9.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 20 k1 0.1 o2 | x d=17.86 at=3 envX=NaN ratio=0.2791 dsc=17.86 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 20 k1 0.1 o2 | px d=25.95 at=2 envX=NaN ratio=0.4055 dsc=25.95 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 20 k1 0.1 o2 | y d=7.523 at=3 envX=NaN ratio=0.1175 dsc=7.523 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 20 k1 0.1 o2 | py d=6.543 at=3 envX=NaN ratio=0.1022 dsc=6.543 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 20 k1 0.1 o2 | z d=12.04 at=3 envX=NaN ratio=0.1882 dsc=12.04 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 20 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 20 k1 0.1 o2 | maxratio=0.406 undeclaredB=none overbound=none maxd=25.95 px maxcc=0 none declared=none
+ok   kicktotal angle 4.0 per pass: L 1.0 nst 31 k1 0.1 o2                             3 turns   14.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 31 k1 0.1 o2 | x d=20.75 at=3 envX=NaN ratio=0.3242 dsc=20.75 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 31 k1 0.1 o2 | px d=27.32 at=2 envX=NaN ratio=0.4269 dsc=27.32 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 31 k1 0.1 o2 | y d=11.67 at=3 envX=NaN ratio=0.1823 dsc=11.67 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 31 k1 0.1 o2 | py d=8.579 at=3 envX=NaN ratio=0.134 dsc=8.579 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 31 k1 0.1 o2 | z d=14.83 at=3 envX=NaN ratio=0.2318 dsc=14.83 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 31 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 4.0 per pass: L 1.0 nst 31 k1 0.1 o2 | maxratio=0.427 undeclaredB=none overbound=none maxd=27.32 px maxcc=0 none declared=none
+ok   kicktotal angle 6.0 per pass: L 1.0 nst 4 k1 0.1 o2                              3 turns    2.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 4 k1 0.1 o2 | x d=35.28 at=3 envX=NaN ratio=0.5513 dsc=35.28 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 4 k1 0.1 o2 | px d=22.27 at=1 envX=NaN ratio=0.3479 dsc=22.27 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 4 k1 0.1 o2 | y d=5.585 at=3 envX=NaN ratio=0.08727 dsc=5.585 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 4 k1 0.1 o2 | py d=3.483 at=3 envX=NaN ratio=0.05442 dsc=3.483 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 4 k1 0.1 o2 | z d=4.431 at=3 envX=NaN ratio=0.06924 dsc=4.431 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.551 undeclaredB=none overbound=none maxd=35.28 x maxcc=0 none declared=none
+ok   kicktotal angle 6.0 per pass: L 1.0 nst 11 k1 0.1 o2                             3 turns    5.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 11 k1 0.1 o2 | x d=30.86 at=3 envX=NaN ratio=0.4822 dsc=30.86 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 11 k1 0.1 o2 | px d=21.28 at=1 envX=NaN ratio=0.3325 dsc=21.28 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 11 k1 0.1 o2 | y d=5.557 at=3 envX=NaN ratio=0.08683 dsc=5.557 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 11 k1 0.1 o2 | py d=6.188 at=3 envX=NaN ratio=0.09669 dsc=6.188 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 11 k1 0.1 o2 | z d=7.731 at=3 envX=NaN ratio=0.1208 dsc=7.731 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 11 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 11 k1 0.1 o2 | maxratio=0.482 undeclaredB=none overbound=none maxd=30.86 x maxcc=0 none declared=none
+ok   kicktotal angle 6.0 per pass: L 1.0 nst 20 k1 0.1 o2                             3 turns    9.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 20 k1 0.1 o2 | x d=45.5 at=2 envX=NaN ratio=0.7109 dsc=45.5 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 20 k1 0.1 o2 | px d=50.22 at=3 envX=NaN ratio=0.7847 dsc=50.22 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 20 k1 0.1 o2 | y d=9.315 at=3 envX=NaN ratio=0.1455 dsc=9.315 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 20 k1 0.1 o2 | py d=6.481 at=3 envX=NaN ratio=0.1013 dsc=6.481 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 20 k1 0.1 o2 | z d=10.65 at=3 envX=NaN ratio=0.1663 dsc=10.65 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 20 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 20 k1 0.1 o2 | maxratio=0.785 undeclaredB=none overbound=none maxd=50.22 px maxcc=0 none declared=none
+ok   kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2                             3 turns  106.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2 | x d=64.25 at=3 envX=1.138 ratio=0.8821 dsc=56.45 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2 | px d=26.56 at=1 envX=NaN ratio=0.415 dsc=26.56 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2 | y d=8.015 at=1 envX=NaN ratio=0.1252 dsc=8.015 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2 | py d=7.963 at=3 envX=1.091 ratio=0.1141 dsc=7.3 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2 | z d=12.2 at=3 envX=1.2 ratio=0.1695 dsc=10.85 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2 | maxratio=0.882 undeclaredB=none overbound=none maxd=64.25 x maxcc=0 none declared=none
+ok   kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2                              3 turns    2.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2 | x d=14.25 at=3 envX=NaN ratio=0.2226 dsc=14.25 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2 | px d=10.6 at=2 envX=NaN ratio=0.1657 dsc=10.6 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2 | y d=4.745 at=3 envX=NaN ratio=0.07413 dsc=4.745 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2 | py d=4.188 at=3 envX=NaN ratio=0.06543 dsc=4.188 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2 | z d=4.502 at=3 envX=NaN ratio=0.07034 dsc=4.502 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.223 undeclaredB=none overbound=none maxd=14.25 x maxcc=0 none declared=none
+ok   kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2                             3 turns    6.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2 | x d=13.66 at=3 envX=NaN ratio=0.2135 dsc=13.66 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2 | px d=15.03 at=3 envX=NaN ratio=0.2349 dsc=15.03 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2 | y d=7.707 at=3 envX=NaN ratio=0.1204 dsc=7.707 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2 | py d=5.804 at=3 envX=NaN ratio=0.09069 dsc=5.804 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2 | z d=8.072 at=3 envX=NaN ratio=0.1261 dsc=8.072 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2 | maxratio=0.235 undeclaredB=none overbound=none maxd=15.03 px maxcc=0 none declared=none
+ok   kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2                             3 turns   11.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2 | x d=12.93 at=3 envX=NaN ratio=0.2021 dsc=12.93 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2 | px d=13.26 at=3 envX=NaN ratio=0.2072 dsc=13.26 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2 | y d=7.906 at=3 envX=NaN ratio=0.1235 dsc=7.906 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2 | py d=7.296 at=3 envX=NaN ratio=0.114 dsc=7.296 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2 | z d=11.16 at=3 envX=NaN ratio=0.1744 dsc=11.16 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2 | maxratio=0.207 undeclaredB=none overbound=none maxd=13.26 px maxcc=0 none declared=none
+ok   kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2                             3 turns   15.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2 | x d=22.07 at=3 envX=NaN ratio=0.3449 dsc=22.07 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2 | px d=17.24 at=3 envX=NaN ratio=0.2694 dsc=17.24 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2 | y d=9.147 at=3 envX=NaN ratio=0.1429 dsc=9.147 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2 | py d=7.838 at=3 envX=NaN ratio=0.1225 dsc=7.838 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2 | z d=13.51 at=3 envX=NaN ratio=0.211 dsc=13.51 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2 | maxratio=0.345 undeclaredB=none overbound=none maxd=22.07 x maxcc=0 none declared=none
+ok   kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2                           3 turns   21.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2 | x d=44.57 at=3 envX=NaN ratio=0.6964 dsc=44.57 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2 | px d=83.16 at=1 envX=1.573 ratio=0.8834 dsc=56.54 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2 | y d=4.367 at=3 envX=NaN ratio=0.06824 dsc=4.367 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2 | py d=4.379 at=3 envX=NaN ratio=0.06843 dsc=4.379 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2 | z d=4.801 at=3 envX=NaN ratio=0.07501 dsc=4.801 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.883 undeclaredB=none overbound=none maxd=83.16 px maxcc=0 none declared=none
+RED  kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2                          3 turns   53.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 [Float64, 1 turn, 2000 particles]: CPU px 109.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.53, 1) = 98.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 | x d=45.85 at=3 envX=NaN ratio=0.7164 dsc=45.85 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 | px d=108.8 at=1 envX=1.533 ratio=1.109 dsc=70.99 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 | y d=7.488 at=3 envX=NaN ratio=0.117 dsc=7.488 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 | py d=4.885 at=3 envX=NaN ratio=0.07632 dsc=4.885 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 | z d=7.848 at=3 envX=NaN ratio=0.1226 dsc=7.848 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 | maxratio=1.109 undeclaredB=px overbound=none maxd=108.8 px maxcc=0 none declared=none
+RED  kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2                          3 turns   88.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 [Float64, 1 turn, 2000 particles]: CPU px 179.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.53, 1) = 98.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+      RED kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 [Float64, 2 turns, 2000 particles]: CPU px 185.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.46, 1) = 93.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+      RED kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 [Float64, 3 turns, 2000 particles]: CPU px 131.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.06, 1) = 67.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 | x d=33.43 at=3 envX=0.981 ratio=0.5224 dsc=33.43 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 | px d=185.4 at=2 envX=1.456 ratio=1.99 dsc=127.3 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 | y d=8.442 at=3 envX=0.9601 ratio=0.1319 dsc=8.442 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 | py d=8.19 at=3 envX=1.115 ratio=0.1148 dsc=7.348 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 | z d=11.61 at=3 envX=1.193 ratio=0.1521 dsc=9.735 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 | maxratio=1.990 undeclaredB=px overbound=none maxd=185.4 px maxcc=0 none declared=none
+RED  kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2                          3 turns  102.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 [Float64, 1 turn, 2000 particles]: CPU px 139.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.53, 1) = 98.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+      RED kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 [Float64, 2 turns, 2000 particles]: CPU px 119.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.46, 1) = 93.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+      RED kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 [Float64, 3 turns, 2000 particles]: CPU px 89.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.06, 1) = 67.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 | x d=33.21 at=3 envX=0.981 ratio=0.519 dsc=33.21 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 | px d=139.1 at=1 envX=1.533 ratio=1.417 dsc=90.7 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 | y d=10.42 at=3 envX=0.9602 ratio=0.1628 dsc=10.42 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 | py d=9.189 at=3 envX=1.115 ratio=0.1288 dsc=8.244 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 | z d=14.77 at=3 envX=1.193 ratio=0.1935 dsc=12.38 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 | maxratio=1.417 undeclaredB=px overbound=none maxd=139.1 px maxcc=0 none declared=none
+# 11.69 min
+# GPU co-tenants after: 3757062, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757052, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757065, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757071, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757075, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757061, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757063, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757073, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3757744, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;, Sun Dec 13 04:52:32 AM EST 2026
