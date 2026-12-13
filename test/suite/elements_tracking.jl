@@ -6539,6 +6539,27 @@ end
         end
     end
 end
+@testset "The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6))" begin
+    # `_near_round_moments_0_6` summed 25 terms for q <= 2 in every type but Float32, so a BigFloat q (the round strong
+    # beam's 256-bit reference) read m1 4.7e-19 from the closed form (unit F1's `f1_round_series.jl`). The count is now
+    # sized to the precision for any type but Float32 and Float64 (whose counts, 17 and 25, are unchanged: the moments
+    # and the kick bitwise on 04d71c19's, `S/out/s_moments_fingerprint_*.out`). Red on 04d71c19: 2^-60.8 at 256 bits.
+    O = Octopus
+    for bits in (256, 512), q in ("0", "1e-12", "0.001", "0.5", "1.3", "1.999", "2")
+        got = setprecision(() -> O._near_round_moments_0_6(parse(BigFloat, q)), BigFloat, bits)
+        exact = setprecision(BigFloat, 4 * bits) do
+            qq = parse(BigFloat, q)
+            iszero(qq) && return [big(1) / j for j in 1:7]
+            m = [-expm1(-qq) / qq]
+            foreach(j -> push!(m, (j * m[end] - exp(-qq)) / qq), 1:6)
+            m
+        end
+        worst = maximum(Float64(abs(got[j] - exact[j]) / exact[j]) for j in 1:7)
+        @testset let bits = bits, q = q, worst_log2 = log2(max(worst, floatmin()))
+            @test all(x -> precision(x) == bits, got) && worst <= 2.0^-(bits - 8)
+        end
+    end
+end
 @testset "The bends' design orbits are formed at compile and stored, each number its exact value rounded once (plan step 9d unit SD)" begin
     # Plan step 9d (unit SD; the owner's decision of 2026-12-10, `docs/todo.md` "The designs formed at compile"):
     # a bend's design orbit depends on the element's parameters alone, and its kernel formed it per particle,

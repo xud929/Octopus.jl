@@ -1,0 +1,21 @@
+# JULIA_LOAD_PATH=@:<scratch env with ForwardDiff>:@stdlib numactl --cpunodebind=1 --membind=1 jl-S --project=. --threads=4 test/run_extracted_testsets.jl <titles below> (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+#   title: The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6))
+# tree: 9c8896e7 plus working-tree changes: src/contracts/rounding_reader.jl src/elements/solenoid.jl src/elements/strong_beam.jl test/suite/common.jl test/suite/elements_tracking.jl test/suite/rounding_float64.jl ; pinned numactl node 1; start 2026-12-13T02:37:28-05:00
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live
+  40982.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 43 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+Precompiling packages...
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live
+   8400.0 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+  1 dependency had output during precompilation:
+┌ OctopusForwardDiffExt
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6)) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                         | Pass  Total  Time
+The near-round moments' series is sized to the precision: a 256- or 512-bit q reads its moments to that precision (the rounding simplification batch's fourth session, unit S; small observation (6)) |   14     14  0.5s
+=== extracted run finished; failed blocks: 0 ===
+# end 2026-12-13T02:38:31-05:00

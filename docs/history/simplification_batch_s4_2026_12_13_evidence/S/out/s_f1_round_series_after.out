@@ -1,0 +1,12 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. --threads=4 docs/history/simplification_batch_s3_2026_12_12_evidence/F1/probes/f1_round_series.jl (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+# tree: 9c8896e7 plus uncommitted changes; pinned numactl node 1; start 2026-12-13T02:35:01-05:00
+Precompiling packages...
+  41998.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 45 seconds. 156 already precompiled.
+# tree 9c8896e7, threads 4
+class point: gaussian_strong_beam                            BigFloat calls   3600, q <= 2 in   3600, the truncated m1's largest relative error 4.31e-77 (2^-253.7)
+strong beam chromatic                                        BigFloat calls   1200, q <= 2 in   1200, the truncated m1's largest relative error 3.36e-77 (2^-254.0)
+strong beam chromatic, 3 slices                              BigFloat calls   3600, q <= 2 in   3600, the truncated m1's largest relative error 4.47e-77 (2^-253.6)
+strong beam exact                                            BigFloat calls   1200, q <= 2 in   1200, the truncated m1's largest relative error 4.25e-77 (2^-253.7)
+a round strong beam between drifts (cuda.jl sub-line)        BigFloat calls   1200, q <= 2 in    715, the truncated m1's largest relative error 1.02e-76 (2^-252.4)
+# end 2026-12-13T02:37:12-05:00

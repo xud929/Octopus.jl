@@ -1,0 +1,9 @@
+# numactl --cpunodebind=1 --membind=1 jl-S2 --project=. /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_moments_fingerprint.jl (in /tmp/claude-octopus-sb4/S/wtbase)
+# tree: 04d71c19 plus uncommitted changes; pinned numactl node 1; start 2026-12-13T02:34:39-05:00
+(1) moments, Float32 and Float64 and their duals, 20001 q: hash a5b57355c06286d0
+(1) the kick, Float32 and Float64, 8 eta x 369 points: hash f0012084cdcafd70
+(1) its ForwardDiff Jacobian (moves with the Faddeeva dual rule, not with the moments): hash 3f7b4cf2fa9e3925
+(2) BigFloat moments against the closed form in 2048 bits, largest relative error per moment (log2)
+   256 bits: m0 2^-62.3, m1 2^-60.8, m2 2^-60.0, m3 2^-59.4, m4 2^-59.0, m5 2^-58.7, m6 2^-58.5; q = 0 exact (1/(j+1)): true
+   512 bits: m0 2^-62.3, m1 2^-60.8, m2 2^-60.0, m3 2^-59.4, m4 2^-59.0, m5 2^-58.7, m6 2^-58.5; q = 0 exact (1/(j+1)): true
+# end 2026-12-13T02:34:57-05:00
