@@ -1783,7 +1783,10 @@ aperture)`), each a documented limit no declaration covers and X reads red (cate
 - a body with kicks at a quarter turn per body step, outside the quarter turn's declaration
   (unit F2's finding 1, `SBendSpec(L=1.0, h=6.282, b0=6.282, k1=0.1, nst=2)`, 1.5705 rad per
   step: px 1.87e5 / 2.29e5 ulps from exact, Float64 / Float32, 400 particles; documented by
-  unit D of the fourth session, `_DECLARED_QUARTER_TURN`'s note).
+  unit D of the fourth session, `_DECLARED_QUARTER_TURN`'s note);
+- a solenoid with multipole content beyond nst 1 inside the solenoid declaration's pi band
+  (F2's magnet at 3.14 rad per body step), a documented limit: its Strang loop's roundings
+  grow with nst (unit S of the fourth session, `_declared_class(::Solenoid)`'s note).
 Not rows of the set, whose every row reads green: the declarations' testsets read each by
 name, its declaration absent and X naming its B, so the range's edge is where X takes over,
 seen to fire (review lead RV-8; the B beyond each range is carried by the declaration's row,
@@ -1796,7 +1799,13 @@ function _rounding_declaration_beyond_rows(::Type{T}) where {T<:Union{Float32,Fl
     for (label, spec) in (("quadrupole y_pitch beyond the 10 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=beyond)),
                           ("sextupole of 1 m pitched beyond the 10 mrad edge", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=beyond)),
                           ("stepped body with a gradient at a quarter turn per body step (F2)",
-                           SBendSpec(L=1.0, h=6.282, b0=6.282, k1=0.1, nst=2)))
+                           SBendSpec(L=1.0, h=6.282, b0=6.282, k1=0.1, nst=2)),
+                          # the solenoid's declaration bounds the plain solenoid alone (`_declared_class(::Solenoid)`): a
+                          # solenoid with multipole content is a documented limit, here F2's magnet at 3.14 rad per body
+                          # step (`_solenoid_step_angle`, the half step L / (2 nst)), inside the pi band (RV2's reading:
+                          # px 1228 / 1426 ulps against the band's 1024; unit S of the batch's fourth session)
+                          ("solenoid with a quadrupole at 3.14 rad per body step (a documented limit, undeclared)",
+                           SolenoidSpec(L=0.8, ks=31.4, kn=(0.0, 0.2), nst=2)))
         _rounding_add!(out, label, P(spec))
     end
     return out

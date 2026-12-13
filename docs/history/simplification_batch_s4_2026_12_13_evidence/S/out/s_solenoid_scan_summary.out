@@ -1,0 +1,417 @@
+# python3 -I docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_summary.py /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s4_2026_12_13/S/solenoid_scan1_{Float64,Float32}_{1,2}of2.out (the scans ran on the tree 0026b0fc with the base's src/elements/solenoid.jl: the readings are the kernel's, the declared column the base's declaration)
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_scan.jl Float64 2000 both dense,ends,plain 1/2
+# tree: 0026b0fc; pinned numactl node 1; start 2026-12-13T02:10:42-05:00; GPU before: 3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3582575, julia;3582574, julia;3583730, julia;
+# Float64: 91 instances, N 2000, arms both, scans dense,ends,plain, share 1/2, CUDA active, threads 4
+# 5.10 min
+# end 2026-12-13T02:15:55-05:00; GPU after: 3575406, julia;3580702, julia;3580700, julia;3582037, julia;3582964, julia;3582966, julia;3585051, julia;
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_scan.jl Float64 2000 both dense,ends,plain 2/2
+# tree: 0026b0fc; pinned numactl node 1; start 2026-12-13T02:10:42-05:00; GPU before: 3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3582575, julia;3582574, julia;3583730, julia;
+# Float64: 91 instances, N 2000, arms both, scans dense,ends,plain, share 2/2, CUDA active, threads 4
+# 4.02 min
+# end 2026-12-13T02:14:50-05:00; GPU after: 3575406, julia;3580702, julia;3580700, julia;3582037, julia;3582964, julia;3582966, julia;3585026, julia;3585051, julia;3585064, [No data];
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_scan.jl Float32 2000 both dense,ends,plain 1/2
+# tree: 0026b0fc; pinned numactl node 1; start 2026-12-13T02:10:42-05:00; GPU before: 3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3582575, julia;3582574, julia;3583730, julia;
+# Float32: 91 instances, N 2000, arms both, scans dense,ends,plain, share 1/2, CUDA active, threads 4
+# 5.19 min
+# end 2026-12-13T02:16:01-05:00; GPU after: 3575406, julia;3580702, julia;3580700, julia;3582037, julia;3582964, julia;3582966, julia;
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_scan.jl Float32 2000 both dense,ends,plain 2/2
+# tree: 0026b0fc; pinned numactl node 1; start 2026-12-13T02:10:42-05:00; GPU before: 3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3582575, julia;3582574, julia;3583730, julia;
+# Float32: 91 instances, N 2000, arms both, scans dense,ends,plain, share 2/2, CUDA active, threads 4
+# 4.01 min
+# end 2026-12-13T02:14:51-05:00; GPU after: 3575406, julia;3580702, julia;3580700, julia;3582037, julia;3582964, julia;3582966, julia;3585026, julia;3585051, julia;
+# the table: the largest ratio over x, px, y, py, z, pz and turns 1 to 3, either arm; ! B undeclared or over its declared bound, d declared within its bounds, . not scanned
+magnet                                   T          0.25    0.5    1.0    1.5    2.0    2.5    2.8    2.9    3.0   3.05    3.1   3.14    3.2    3.3    3.5    4.0    4.5    5.0    6.0
+solenoid L 0.8 nst 1 kn (0.0, 0.2)       Float32       .      .  0.31       .  1.00       .      .  0.64       .      .      .  4.84d      .      .  0.85       .      .      .      .
+solenoid L 0.8 nst 1 kn (0.0, 0.2)       Float64       .      .  0.29       .  0.78       .      .  0.61       .      .      .  4.35d      .      .  0.66       .      .      .      .
+solenoid L 0.8 nst 2 kn (0.0, 0.2)       Float32   0.28   0.31   0.62   0.80   1.05!  1.24!  1.59!  1.32!  1.20!  1.31!  1.76d 14.28!  1.65!  1.79!  1.89!  1.84!  1.71!  2.00!  2.27!
+solenoid L 0.8 nst 2 kn (0.0, 0.2)       Float64   0.24   0.23   0.56   0.89   0.89   0.90   1.22!  0.97   0.88   1.08!  1.49d 11.24!  1.32d  1.16!  1.56!  1.48!  1.28!  1.48!  2.40!
+solenoid L 0.8 nst 8 kn (0.0, 0.2)       Float32       .      .  2.17!      .  3.73!      .      .  5.59!      .      .      . 14.99!      .      .  4.71!      .      .      .      .
+solenoid L 0.8 nst 8 kn (0.0, 0.2)       Float64       .      .  1.49!      .  2.70!      .      .  3.63!      .      .      . 11.90!      .      .  3.42!      .      .      .      .
+solenoid L 0.8 plain                     Float32   0.30   0.26   0.14   0.18   0.28   0.35   0.46   0.74   0.69   0.75d  1.28d  3.40d  1.08d  0.72   0.48   0.86   0.76   0.71   0.95
+solenoid L 0.8 plain                     Float64   0.32   0.26   0.18   0.23   0.27   0.40   0.65   0.92   0.87   1.02d  1.73d  3.98d  1.52d  0.89   1.00   0.55   0.80   0.65   0.70
+solenoid L 2.0 nst 4 kn (0.0, 0.2)       Float32       .      .  0.90       .  1.43!      .      .  1.75!      .      .      . 10.15!      .      .  2.45!      .      .      .      .
+solenoid L 2.0 nst 4 kn (0.0, 0.2)       Float64       .      .  0.78       .  1.33!      .      .  1.44!      .      .      .  9.05!      .      .  1.86!      .      .      .      .
+solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0)  Float32   0.28   0.32   0.57   0.63   0.84   1.20!  1.37!  1.01!  1.14!  1.40!  1.78!  8.44d  1.47!  1.33!  1.38!  1.14!  2.04!  1.81!  2.03!
+solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0)  Float64   0.25   0.25   0.64   0.64   0.80   0.84   0.94   0.97   0.84   1.03!  1.42d  7.18d  1.09d  1.09!  1.13!  1.29!  1.56!  1.39!  1.52!
+solenoid L 4.0 nst 2 kn (0.0, 0.02)      Float32   0.16   0.27   0.65   0.63   0.82   1.21!  1.37!  1.03!  1.16!  1.38!  1.55!  6.53!  1.32!  1.37!  1.49!  1.16!  2.04!  1.87!  2.05!
+solenoid L 4.0 nst 2 kn (0.0, 0.02)      Float64   0.12   0.24   0.59   0.60   0.88   0.86   1.08!  0.98   0.86   1.26!  1.36d  4.36d  1.02d  1.20!  1.33!  1.25!  1.57!  1.46!  1.66!
+solenoid L 4.0 nst 2 kn (0.0, 0.2)       Float32   0.28   0.31   0.31   0.77   0.89   1.09!  1.31!  1.17!  1.11!  1.21!  1.45d  1.11d  1.47!  1.23!  1.34!  1.29!  1.75!  2.02!  2.08!
+solenoid L 4.0 nst 2 kn (0.0, 0.2)       Float64   0.22   0.28   0.39   0.85   0.78   0.98   0.94   0.96   0.82   1.01!  1.49d  1.18d  1.07d  1.13!  1.29!  1.14!  1.67!  1.54!  1.57!
+solenoid L 4.0 nst 2 kn (0.0, 1.0)       Float32   0.86   0.87   0.42   1.35!  0.56   1.05!  0.64   1.03!  0.69   0.65d  0.59d  1.11!  0.74d  1.08!  1.04!  1.65!  1.92!  1.09!  2.20!
+solenoid L 4.0 nst 2 kn (0.0, 1.0)       Float64   0.67   0.91   0.38   1.20!  0.53   0.98   0.55   1.18!  0.61   0.50d  0.62d  1.10!  0.85d  1.12!  1.01!  1.93!  1.81!  1.11!  2.01!
+solenoid L 4.0 plain                     Float32   0.12   0.15   0.15   0.13   0.19   0.24   0.71   0.74   0.36   0.41d  0.71d  0.69d  0.46d  0.62   0.51   0.45   0.43   0.40   0.52
+solenoid L 4.0 plain                     Float64   0.13   0.18   0.17   0.19   0.33   0.33   0.59   0.83   0.56   0.59d  0.98d  1.09d  0.67d  0.65   0.85   0.63   0.62   0.60   0.76
+solenoid L 6.0 nst 1 kn (0.0, 0.2)       Float32       .      .  0.39       .  0.50       .      .  0.46       .      .      .  0.52d      .      .  0.95       .      .      .      .
+solenoid L 6.0 nst 1 kn (0.0, 0.2)       Float64       .      .  0.44       .  0.69       .      .  0.68       .      .      .  0.56d      .      .  0.70       .      .      .      .
+solenoid L 6.0 nst 4 kn (0.0, 0.2)       Float32       .      .  0.67       .  1.78!      .      .  2.15!      .      .      .  2.14!      .      .  3.31!      .      .      .      .
+solenoid L 6.0 nst 4 kn (0.0, 0.2)       Float64       .      .  0.57       .  1.33!      .      .  1.93!      .      .      .  1.61!      .      .  2.04!      .      .      .      .
+solenoid L 6.0 nst 8 kn (0.0, 0.2)       Float32       .      .  2.40!      .  3.73!      .      .  3.98!      .      .      .  6.94!      .      .  6.59!      .      .      .      .
+solenoid L 6.0 nst 8 kn (0.0, 0.2)       Float64       .      .  1.52!      .  2.27!      .      .  2.92!      .      .      .  5.44!      .      .  4.37!      .      .      .      .
+solenoid L 6.0 plain                     Float32   0.17   0.16   0.14   0.18   0.22   0.32   0.57   0.43   0.34   0.46d  0.70d  0.62d  0.56d  0.47   0.47   0.45   0.49   0.41   0.43
+solenoid L 6.0 plain                     Float64   0.18   0.19   0.15   0.28   0.26   0.42   0.78   0.60   0.57   0.61d  0.92d  0.91d  0.54d  0.56   0.61   0.60   0.57   0.67   0.55
+# the largest CPU-against-CUDA reading (ulps of the coordinate's scale): multipole Float32 384, multipole Float64 256, plain Float32 246, plain Float64 307
+# every SUM line
+SUM Float32 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.307 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 2.0 | maxratio=0.997 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 2.9 | maxratio=0.644 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 3.14 | maxratio=4.841 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 3.5 | maxratio=0.847 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 0.25 | maxratio=0.277 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 0.5 | maxratio=0.313 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.621 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 1.5 | maxratio=0.795 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 2.0 | maxratio=1.049 undeclaredB=y overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 2.5 | maxratio=1.237 undeclaredB=px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 2.8 | maxratio=1.587 undeclaredB=px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 2.9 | maxratio=1.323 undeclaredB=x,px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.0 | maxratio=1.196 undeclaredB=x,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.05 | maxratio=1.313 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.1 | maxratio=1.760 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.14 | maxratio=14.278 undeclaredB=none overbound=px 1426.0 > 1024; py 1029.0 > 1024 declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.2 | maxratio=1.649 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.3 | maxratio=1.791 undeclaredB=x,px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.5 | maxratio=1.887 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 4.0 | maxratio=1.838 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 4.5 | maxratio=1.711 undeclaredB=x,px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 5.0 | maxratio=1.996 undeclaredB=x,px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 6.0 | maxratio=2.267 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 1.0 | maxratio=2.165 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 2.0 | maxratio=3.730 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 2.9 | maxratio=5.587 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 3.14 | maxratio=14.989 undeclaredB=x,y overbound=px 1441.0 > 1024; py 2197.0 > 1024 declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 3.5 | maxratio=4.707 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 0.25 | maxratio=0.300 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 0.5 | maxratio=0.263 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 1.0 | maxratio=0.138 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 1.5 | maxratio=0.180 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 2.0 | maxratio=0.282 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 2.5 | maxratio=0.347 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 2.8 | maxratio=0.464 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 2.9 | maxratio=0.739 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 3.0 | maxratio=0.690 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 3.05 | maxratio=0.752 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 3.1 | maxratio=1.277 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 3.14 | maxratio=3.404 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 3.2 | maxratio=1.085 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 3.3 | maxratio=0.719 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 3.5 | maxratio=0.482 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 4.0 | maxratio=0.864 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 4.5 | maxratio=0.757 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 5.0 | maxratio=0.711 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 0.8 plain ANGLE 6.0 | maxratio=0.949 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.896 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 2.0 | maxratio=1.431 undeclaredB=x,px,py overbound=none declared=none
+SUM Float32 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 2.9 | maxratio=1.755 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 3.14 | maxratio=10.147 undeclaredB=x,y overbound=px 1099.0 > 1024 declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 3.5 | maxratio=2.452 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 0.25 | maxratio=0.278 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 0.5 | maxratio=0.322 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 1.0 | maxratio=0.574 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 1.5 | maxratio=0.626 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 2.0 | maxratio=0.841 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 2.5 | maxratio=1.201 undeclaredB=y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 2.8 | maxratio=1.369 undeclaredB=px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 2.9 | maxratio=1.013 undeclaredB=y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.0 | maxratio=1.137 undeclaredB=x overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.05 | maxratio=1.395 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.1 | maxratio=1.776 undeclaredB=x overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.14 | maxratio=8.436 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.2 | maxratio=1.474 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.3 | maxratio=1.332 undeclaredB=px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.5 | maxratio=1.378 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 4.0 | maxratio=1.143 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 4.5 | maxratio=2.040 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 5.0 | maxratio=1.808 undeclaredB=x,px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 6.0 | maxratio=2.028 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 0.25 | maxratio=0.160 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 0.5 | maxratio=0.273 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 1.0 | maxratio=0.651 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 1.5 | maxratio=0.626 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 2.0 | maxratio=0.823 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 2.5 | maxratio=1.209 undeclaredB=y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 2.8 | maxratio=1.367 undeclaredB=px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 2.9 | maxratio=1.026 undeclaredB=y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.0 | maxratio=1.162 undeclaredB=x overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.05 | maxratio=1.377 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.1 | maxratio=1.554 undeclaredB=x overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.14 | maxratio=6.531 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.2 | maxratio=1.323 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.3 | maxratio=1.369 undeclaredB=px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.5 | maxratio=1.485 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 4.0 | maxratio=1.164 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 4.5 | maxratio=2.039 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 5.0 | maxratio=1.869 undeclaredB=x,px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 6.0 | maxratio=2.052 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 0.25 | maxratio=0.282 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 0.5 | maxratio=0.306 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.307 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 1.5 | maxratio=0.765 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 2.0 | maxratio=0.886 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 2.5 | maxratio=1.095 undeclaredB=y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 2.8 | maxratio=1.315 undeclaredB=px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 2.9 | maxratio=1.169 undeclaredB=y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.0 | maxratio=1.111 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.05 | maxratio=1.211 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.1 | maxratio=1.454 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.14 | maxratio=1.106 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.2 | maxratio=1.467 undeclaredB=x overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.3 | maxratio=1.227 undeclaredB=px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.5 | maxratio=1.340 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 4.0 | maxratio=1.293 undeclaredB=px,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 4.5 | maxratio=1.752 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 5.0 | maxratio=2.021 undeclaredB=x,px,y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 6.0 | maxratio=2.081 undeclaredB=x,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 0.25 | maxratio=0.863 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 0.5 | maxratio=0.870 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 1.0 | maxratio=0.421 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 1.5 | maxratio=1.355 undeclaredB=x overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 2.0 | maxratio=0.562 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 2.5 | maxratio=1.051 undeclaredB=py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 2.8 | maxratio=0.639 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 2.9 | maxratio=1.034 undeclaredB=py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.0 | maxratio=0.689 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.05 | maxratio=0.648 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.1 | maxratio=0.587 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.14 | maxratio=1.108 undeclaredB=x overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.2 | maxratio=0.736 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.3 | maxratio=1.084 undeclaredB=x overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.5 | maxratio=1.043 undeclaredB=px overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 4.0 | maxratio=1.654 undeclaredB=px,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 4.5 | maxratio=1.923 undeclaredB=x overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 5.0 | maxratio=1.094 undeclaredB=y overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 6.0 | maxratio=2.201 undeclaredB=x,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 0.25 | maxratio=0.122 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 0.5 | maxratio=0.152 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 1.0 | maxratio=0.146 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 1.5 | maxratio=0.131 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 2.0 | maxratio=0.190 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 2.5 | maxratio=0.238 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 2.8 | maxratio=0.714 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 2.9 | maxratio=0.740 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 3.0 | maxratio=0.357 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 3.05 | maxratio=0.412 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 3.1 | maxratio=0.714 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 3.14 | maxratio=0.690 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 3.2 | maxratio=0.463 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 3.3 | maxratio=0.619 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 3.5 | maxratio=0.513 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 4.0 | maxratio=0.446 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 4.5 | maxratio=0.433 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 5.0 | maxratio=0.397 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 4.0 plain ANGLE 6.0 | maxratio=0.523 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.393 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 2.0 | maxratio=0.500 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 2.9 | maxratio=0.460 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 3.14 | maxratio=0.521 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 3.5 | maxratio=0.951 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.670 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 2.0 | maxratio=1.781 undeclaredB=y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 2.9 | maxratio=2.152 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 3.14 | maxratio=2.144 undeclaredB=x,y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 3.5 | maxratio=3.313 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 1.0 | maxratio=2.401 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 2.0 | maxratio=3.732 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 2.9 | maxratio=3.980 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 3.14 | maxratio=6.939 undeclaredB=x,y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 3.5 | maxratio=6.590 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 0.25 | maxratio=0.167 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 0.5 | maxratio=0.163 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 1.0 | maxratio=0.141 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 1.5 | maxratio=0.185 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 2.0 | maxratio=0.222 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 2.5 | maxratio=0.317 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 2.8 | maxratio=0.566 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 2.9 | maxratio=0.432 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 3.0 | maxratio=0.343 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 3.05 | maxratio=0.456 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 3.1 | maxratio=0.703 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 3.14 | maxratio=0.616 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 3.2 | maxratio=0.564 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 3.3 | maxratio=0.468 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 3.5 | maxratio=0.469 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 4.0 | maxratio=0.448 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 4.5 | maxratio=0.487 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 5.0 | maxratio=0.410 undeclaredB=none overbound=none declared=none
+SUM Float32 2000 solenoid L 6.0 plain ANGLE 6.0 | maxratio=0.429 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.287 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 2.0 | maxratio=0.782 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 2.9 | maxratio=0.611 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 3.14 | maxratio=4.354 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 nst 1 kn (0.0, 0.2) ANGLE 3.5 | maxratio=0.663 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 0.25 | maxratio=0.244 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 0.5 | maxratio=0.227 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.565 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 1.5 | maxratio=0.888 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 2.0 | maxratio=0.894 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 2.5 | maxratio=0.896 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 2.8 | maxratio=1.218 undeclaredB=px overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 2.9 | maxratio=0.971 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.0 | maxratio=0.884 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.05 | maxratio=1.085 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.1 | maxratio=1.486 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.14 | maxratio=11.240 undeclaredB=none overbound=px 1228.0 > 1024 declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.2 | maxratio=1.317 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.3 | maxratio=1.161 undeclaredB=y overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 3.5 | maxratio=1.565 undeclaredB=x,py overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 4.0 | maxratio=1.483 undeclaredB=x,px,py overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 4.5 | maxratio=1.283 undeclaredB=x,px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 5.0 | maxratio=1.477 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 2 kn (0.0, 0.2) ANGLE 6.0 | maxratio=2.399 undeclaredB=x,py overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 1.0 | maxratio=1.489 undeclaredB=x,px,py overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 2.0 | maxratio=2.697 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 2.9 | maxratio=3.633 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 3.14 | maxratio=11.902 undeclaredB=x,y overbound=px 1192.0 > 1024; py 1615.0 > 1024 declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 nst 8 kn (0.0, 0.2) ANGLE 3.5 | maxratio=3.424 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 0.25 | maxratio=0.316 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 0.5 | maxratio=0.256 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 1.0 | maxratio=0.184 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 1.5 | maxratio=0.232 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 2.0 | maxratio=0.273 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 2.5 | maxratio=0.399 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 2.8 | maxratio=0.646 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 2.9 | maxratio=0.916 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 3.0 | maxratio=0.868 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 3.05 | maxratio=1.017 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 3.1 | maxratio=1.727 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 3.14 | maxratio=3.985 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 3.2 | maxratio=1.518 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 3.3 | maxratio=0.889 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 3.5 | maxratio=0.996 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 4.0 | maxratio=0.550 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 4.5 | maxratio=0.800 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 5.0 | maxratio=0.654 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 0.8 plain ANGLE 6.0 | maxratio=0.704 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.783 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 2.0 | maxratio=1.331 undeclaredB=x,px,py overbound=none declared=none
+SUM Float64 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 2.9 | maxratio=1.442 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 3.14 | maxratio=9.047 undeclaredB=x,y overbound=px 1033.0 > 1024 declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 2.0 nst 4 kn (0.0, 0.2) ANGLE 3.5 | maxratio=1.861 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 0.25 | maxratio=0.253 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 0.5 | maxratio=0.249 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 1.0 | maxratio=0.642 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 1.5 | maxratio=0.637 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 2.0 | maxratio=0.799 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 2.5 | maxratio=0.842 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 2.8 | maxratio=0.936 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 2.9 | maxratio=0.969 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.0 | maxratio=0.838 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.05 | maxratio=1.030 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.1 | maxratio=1.424 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.14 | maxratio=7.177 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.2 | maxratio=1.093 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.3 | maxratio=1.088 undeclaredB=y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 3.5 | maxratio=1.133 undeclaredB=x overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 4.0 | maxratio=1.286 undeclaredB=x,px,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 4.5 | maxratio=1.562 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 5.0 | maxratio=1.390 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.0, 2.0) ANGLE 6.0 | maxratio=1.516 undeclaredB=x,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 0.25 | maxratio=0.120 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 0.5 | maxratio=0.244 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 1.0 | maxratio=0.590 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 1.5 | maxratio=0.604 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 2.0 | maxratio=0.881 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 2.5 | maxratio=0.857 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 2.8 | maxratio=1.081 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 2.9 | maxratio=0.978 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.0 | maxratio=0.859 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.05 | maxratio=1.265 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.1 | maxratio=1.357 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.14 | maxratio=4.363 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.2 | maxratio=1.023 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.3 | maxratio=1.199 undeclaredB=y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 3.5 | maxratio=1.335 undeclaredB=x,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 4.0 | maxratio=1.254 undeclaredB=x,px,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 4.5 | maxratio=1.566 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 5.0 | maxratio=1.460 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.02) ANGLE 6.0 | maxratio=1.661 undeclaredB=x,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 0.25 | maxratio=0.221 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 0.5 | maxratio=0.277 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.390 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 1.5 | maxratio=0.854 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 2.0 | maxratio=0.783 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 2.5 | maxratio=0.978 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 2.8 | maxratio=0.936 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 2.9 | maxratio=0.957 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.0 | maxratio=0.818 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.05 | maxratio=1.006 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.1 | maxratio=1.492 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.14 | maxratio=1.177 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.2 | maxratio=1.070 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.3 | maxratio=1.127 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 3.5 | maxratio=1.294 undeclaredB=x,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 4.0 | maxratio=1.137 undeclaredB=px,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 4.5 | maxratio=1.670 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 5.0 | maxratio=1.543 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 0.2) ANGLE 6.0 | maxratio=1.575 undeclaredB=x,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 0.25 | maxratio=0.667 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 0.5 | maxratio=0.905 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 1.0 | maxratio=0.381 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 1.5 | maxratio=1.196 undeclaredB=x overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 2.0 | maxratio=0.525 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 2.5 | maxratio=0.985 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 2.8 | maxratio=0.547 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 2.9 | maxratio=1.176 undeclaredB=py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.0 | maxratio=0.606 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.05 | maxratio=0.496 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.1 | maxratio=0.618 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.14 | maxratio=1.100 undeclaredB=x overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.2 | maxratio=0.851 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.3 | maxratio=1.117 undeclaredB=x overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 3.5 | maxratio=1.012 undeclaredB=px overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 4.0 | maxratio=1.931 undeclaredB=px,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 4.5 | maxratio=1.806 undeclaredB=x overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 5.0 | maxratio=1.111 undeclaredB=y overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 nst 2 kn (0.0, 1.0) ANGLE 6.0 | maxratio=2.011 undeclaredB=x,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 0.25 | maxratio=0.128 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 0.5 | maxratio=0.178 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 1.0 | maxratio=0.168 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 1.5 | maxratio=0.193 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 2.0 | maxratio=0.330 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 2.5 | maxratio=0.327 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 2.8 | maxratio=0.586 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 2.9 | maxratio=0.834 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 3.0 | maxratio=0.559 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 3.05 | maxratio=0.589 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 3.1 | maxratio=0.985 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 3.14 | maxratio=1.095 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 3.2 | maxratio=0.665 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 3.3 | maxratio=0.653 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 3.5 | maxratio=0.853 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 4.0 | maxratio=0.634 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 4.5 | maxratio=0.619 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 5.0 | maxratio=0.600 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 4.0 plain ANGLE 6.0 | maxratio=0.763 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.444 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 2.0 | maxratio=0.688 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 2.9 | maxratio=0.682 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 3.14 | maxratio=0.563 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 6.0 nst 1 kn (0.0, 0.2) ANGLE 3.5 | maxratio=0.699 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 1.0 | maxratio=0.567 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 2.0 | maxratio=1.326 undeclaredB=py overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 2.9 | maxratio=1.925 undeclaredB=px,y overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 3.14 | maxratio=1.613 undeclaredB=y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 6.0 nst 4 kn (0.0, 0.2) ANGLE 3.5 | maxratio=2.039 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 1.0 | maxratio=1.521 undeclaredB=py overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 2.0 | maxratio=2.273 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 2.9 | maxratio=2.919 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 3.14 | maxratio=5.442 undeclaredB=x,y overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 6.0 nst 8 kn (0.0, 0.2) ANGLE 3.5 | maxratio=4.373 undeclaredB=x,px,y,py overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 0.25 | maxratio=0.180 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 0.5 | maxratio=0.187 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 1.0 | maxratio=0.152 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 1.5 | maxratio=0.282 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 2.0 | maxratio=0.263 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 2.5 | maxratio=0.420 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 2.8 | maxratio=0.775 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 2.9 | maxratio=0.598 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 3.0 | maxratio=0.574 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 3.05 | maxratio=0.613 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 3.1 | maxratio=0.915 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 3.14 | maxratio=0.911 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 3.2 | maxratio=0.544 undeclaredB=none overbound=none declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 3.3 | maxratio=0.555 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 3.5 | maxratio=0.614 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 4.0 | maxratio=0.600 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 4.5 | maxratio=0.574 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 5.0 | maxratio=0.672 undeclaredB=none overbound=none declared=none
+SUM Float64 2000 solenoid L 6.0 plain ANGLE 6.0 | maxratio=0.549 undeclaredB=none overbound=none declared=none

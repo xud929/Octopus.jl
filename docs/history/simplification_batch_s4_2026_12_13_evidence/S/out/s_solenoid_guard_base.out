@@ -1,0 +1,15 @@
+# numactl --cpunodebind=1 --membind=1 jl-S2 --project=. /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_guard.jl (in /tmp/claude-octopus-sb4/S/wtbase)
+# tree: 04d71c19 plus uncommitted changes; pinned numactl node 1; start 2026-12-13T02:26:33-05:00
+Float64 F2's magnet at 3.14 rad per body step: L 0.8, ks 31.4, kn (0, 0.2), nst 2 (the beyond row) declared: a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+Float64 the todo row's literal: L 0.8, ks 15.7, kn (0, 0.2), nst 2 (1.57 rad per body step) declared: none
+Float64 the set's "solenoid kn" (0.03 rad per body step)                                 declared: none
+Float64 the set's "solenoid kn, 1.1 rad per body step"                                   declared: none
+Float64 plain: L 2, ks 3.14 (3.14 rad per step)                                          declared: a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+Float64 plain: L 2, ks 3.3 (3.3 rad per step)                                            declared: none
+Float32 F2's magnet at 3.14 rad per body step: L 0.8, ks 31.4, kn (0, 0.2), nst 2 (the beyond row) declared: a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+Float32 the todo row's literal: L 0.8, ks 15.7, kn (0, 0.2), nst 2 (1.57 rad per body step) declared: none
+Float32 the set's "solenoid kn" (0.03 rad per body step)                                 declared: none
+Float32 the set's "solenoid kn, 1.1 rad per body step"                                   declared: none
+Float32 plain: L 2, ks 3.14 (3.14 rad per step)                                          declared: a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+Float32 plain: L 2, ks 3.3 (3.3 rad per step)                                            declared: none
+# end 2026-12-13T02:26:45-05:00

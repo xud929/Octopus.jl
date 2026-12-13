@@ -485,7 +485,8 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
          outside="sbend fringe ref_tilt"),
     "a solenoid turning within 0.1 rad of pi per body step (ks d/2)" =>
         (inside=(Float64="solenoid at the 3.14 rad per step edge", Float32="solenoid beyond the 3.14 rad per step edge"),
-         outside="solenoid 3.3 rad per body step (beyond the pi band)"),
+         outside="solenoid 3.3 rad per body step (beyond the pi band)",
+         beyond=("solenoid with a quadrupole at 3.14 rad per body step (a documented limit, undeclared)",)),
     "damping only inside dispersion or coupling maps" =>
         (inside="radiation damping in maps", outside="radiation exciting in maps"),
     "a patch whose offset turned by its angles exceeds 1 mm" =>

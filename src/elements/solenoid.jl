@@ -452,8 +452,24 @@ end
 # observation (5); `F2/out/scan_*`): the B is a band around pi, A at 3.05 rad per step (at most 0.54 of C_A max(envX,
 # 1)), B from 3.1 to 3.15 (1.12 to 3.1) and A again from 3.3 (at most 0.51) up to 6.0; the declaration is that band,
 # within 0.1 rad of pi (until then every angle from 3.0 up).
+#
+# The PLAIN solenoid only (no multipole content, `N == 0`): a solenoid with multipoles is a documented limit, outside
+# every declaration (unit S of the batch's fourth session, 2026-12-13; F2's finding 2, F7's finding 3). Its Strang loop
+# applies 2 nst body maps (each with its two edge conversions) per pass, and their roundings add up past X on x, px, y
+# and py at almost any rotation per step: measured densely (`S/probes/s_solenoid_scan.jl`, 2000 particles, both arms,
+# every turn to 3, `S/out/s_solenoid_scan_summary.out`): B at nst 2 from 1.5 to 6.0 rad per step (1.01 to 2.4 of
+# C_A(P) max(envX, 1) outside the band, any kn tried: a quadrupole of 0.02, 0.2 or 1.0, a sextupole of 2), at nst 4
+# from 2.0 rad and at nst 8 from 1.0 rad (up to 6.6 at nst 8 outside the band, 15 inside it, where px reads 1441 and
+# py 2197 ulps against the band's 1024), growing with nst; A at nst 1, and at nst 2 below 1.5 rad per step; G holds. The
+# plain solenoid of 0.8 to 6 m reads A outside the band at every angle (at most 1.00) and within its bound inside it.
+# A bound by the census's rule would grow with nst without limit; the kernel rewrite that would remove most of it
+# (one rotation per Strang step, the edge conversions at the element's ends only) is a proposal for the owner. The
+# instance set holds the plain rows and two multipole rows that read A ("solenoid kn", "solenoid kn, 1.1 rad per body
+# step"); the declaration's beyond row (`_rounding_declaration_beyond_rows`) is F2's magnet at 3.14 rad per body step,
+# read red by X.
 const _DECLARED_SOLENOID_PI_BAND = 0.1
-function _declared_class(op::Solenoid)
+function _declared_class(op::Solenoid{M,T,N}) where {M,T,N}
+    N == 0 || return nothing
     R = typeof(float(real(op.L)))
     abs(R(_solenoid_step_angle(op)) - R(pi)) <= R(_DECLARED_SOLENOID_PI_BAND) || return nothing
     return DeclaredClass("a solenoid turning within 0.1 rad of pi per body step (ks d/2)", (:px, :py), (nothing, nothing), (1024, 1024), 3,
