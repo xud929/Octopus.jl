@@ -1,0 +1,181 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_base_girder_Float32_n2000_cpu.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_base_girder_Float32_n2000_cpu.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/read_base_girder_Float32_n2000_cpu.excerpt.out ^      RED )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=4 rv4_read.jl Float32 2000 cpu girder
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:30:27-05:00
+# GPU co-tenants before: 4108279, julia;
+# tree 465e4705; Float32: 48 instances, N 2000, arms cpu, scans girder, share 1/1, CUDA inactive, threads 4
+ok   pitch 1.0e-8 xy: girder straight 3.5 m (quads, drifts)                 3 turns   29.1 s sine 1e-08 q 9.537e-07 declared: none
+SUM Float32 2000 pitch 1.0e-8 xy: girder straight 3.5 m (quads, drifts) | sine=1e-08 q=9.537e-07 maxratio=0.182 Bcoords=none maxd=11.62 py maxcc=0 none declared=none
+ok   pitch 1.0e-8 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.5 s sine 1e-08 q 9.537e-07 declared: none
+SUM Float32 2000 pitch 1.0e-8 xy madx: girder straight 3.5 m (quads, drifts) | sine=1e-08 q=9.537e-07 maxratio=0.201 Bcoords=none maxd=12.85 py maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.5 s sine 1e-06 q 0.0001221 declared: none
+SUM Float32 2000 pitch 1.0e-6 xy: girder straight 3.5 m (quads, drifts) | sine=1e-06 q=0.0001221 maxratio=0.188 Bcoords=none maxd=12.06 py maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.6 s sine 1e-06 q 0.0001221 declared: none
+SUM Float32 2000 pitch 1.0e-6 xy madx: girder straight 3.5 m (quads, drifts) | sine=1e-06 q=0.0001221 maxratio=0.167 Bcoords=none maxd=10.66 py maxcc=0 none declared=none
+ok   pitch 2.9e-5 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.7 s sine 2.9e-05 q 0.001953 declared: none
+SUM Float32 2000 pitch 2.9e-5 xy: girder straight 3.5 m (quads, drifts) | sine=2.9e-05 q=0.001953 maxratio=0.362 Bcoords=none maxd=23.2 z maxcc=0 none declared=none
+ok   pitch 2.9e-5 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.8 s sine 2.9e-05 q 0.001953 declared: members 1
+SUM Float32 2000 pitch 2.9e-5 xy madx: girder straight 3.5 m (quads, drifts) | sine=2.9e-05 q=0.001953 maxratio=0.362 Bcoords=none maxd=23.16 z maxcc=0 none declared=none
+ok   pitch 3.04e-5 xy: girder straight 3.5 m (quads, drifts)                3 turns    0.5 s sine 3.04e-05 q 0.001953 declared: none
+SUM Float32 2000 pitch 3.04e-5 xy: girder straight 3.5 m (quads, drifts) | sine=3.04e-05 q=0.001953 maxratio=0.376 Bcoords=none maxd=24.09 z maxcc=0 none declared=none
+ok   pitch 3.04e-5 xy madx: girder straight 3.5 m (quads, drifts)           3 turns    0.6 s sine 3.04e-05 q 0.001953 declared: members 1
+SUM Float32 2000 pitch 3.04e-5 xy madx: girder straight 3.5 m (quads, drifts) | sine=3.04e-05 q=0.001953 maxratio=0.363 Bcoords=none maxd=23.21 z maxcc=0 none declared=none
+ok   pitch 4.0e-5 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.5 s sine 4e-05 q 0.003906 declared: members 1
+SUM Float32 2000 pitch 4.0e-5 xy: girder straight 3.5 m (quads, drifts) | sine=4e-05 q=0.003906 maxratio=0.505 Bcoords=none maxd=32.31 z maxcc=0 none declared=none
+ok   pitch 4.0e-5 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.8 s sine 4e-05 q 0.003906 declared: members 1
+SUM Float32 2000 pitch 4.0e-5 xy madx: girder straight 3.5 m (quads, drifts) | sine=4e-05 q=0.003906 maxratio=0.507 Bcoords=none maxd=32.45 z maxcc=0 none declared=none
+ok   pitch 6.2e-5 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.5 s sine 6.2e-05 q 0.007812 declared: members 1
+SUM Float32 2000 pitch 6.2e-5 xy: girder straight 3.5 m (quads, drifts) | sine=6.2e-05 q=0.007812 maxratio=0.786 Bcoords=none maxd=50.33 z maxcc=0 none declared=none
+ok   pitch 6.2e-5 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.4 s sine 6.2e-05 q 0.007812 declared: members 1
+SUM Float32 2000 pitch 6.2e-5 xy madx: girder straight 3.5 m (quads, drifts) | sine=6.2e-05 q=0.007812 maxratio=0.907 Bcoords=none maxd=58.03 z maxcc=0 none declared=none
+ok   pitch 0.0001 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.5 s sine 0.0001 q 0.007812 declared: members 1
+SUM Float32 2000 pitch 0.0001 xy: girder straight 3.5 m (quads, drifts) | sine=0.0001 q=0.007812 maxratio=1.907 Bcoords=z maxd=122.1 z maxcc=0 none declared=none
+ok   pitch 0.0001 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.5 s sine 0.0001 q 0.007812 declared: members 1
+SUM Float32 2000 pitch 0.0001 xy madx: girder straight 3.5 m (quads, drifts) | sine=0.0001 q=0.007812 maxratio=1.933 Bcoords=z maxd=123.7 z maxcc=0 none declared=none
+ok   pitch 0.001 xy: girder straight 3.5 m (quads, drifts)                  3 turns    0.5 s sine 0.001 q 0.125 declared: members 1
+SUM Float32 2000 pitch 0.001 xy: girder straight 3.5 m (quads, drifts) | sine=0.001 q=0.125 maxratio=8.305 Bcoords=z maxd=531.5 z maxcc=0 none declared=none
+ok   pitch 0.001 xy madx: girder straight 3.5 m (quads, drifts)             3 turns    0.4 s sine 0.001 q 0.125 declared: members 1
+SUM Float32 2000 pitch 0.001 xy madx: girder straight 3.5 m (quads, drifts) | sine=0.001 q=0.125 maxratio=8.328 Bcoords=z maxd=533 z maxcc=0 none declared=none
+ok   pitch 1.0e-8 xy: girder straight 20 m (quads, drifts)                  3 turns    4.1 s sine 1e-08 q 9.537e-07 declared: none
+SUM Float32 2000 pitch 1.0e-8 xy: girder straight 20 m (quads, drifts) | sine=1e-08 q=9.537e-07 maxratio=0.688 Bcoords=none maxd=44.01 z maxcc=0 none declared=none
+ok   pitch 1.0e-8 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.6 s sine 1e-08 q 9.537e-07 declared: none
+SUM Float32 2000 pitch 1.0e-8 xy madx: girder straight 20 m (quads, drifts) | sine=1e-08 q=9.537e-07 maxratio=0.610 Bcoords=none maxd=39.06 z maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 1e-06 q 0.0001221 declared: none
+SUM Float32 2000 pitch 1.0e-6 xy: girder straight 20 m (quads, drifts) | sine=1e-06 q=0.0001221 maxratio=0.552 Bcoords=none maxd=35.3 z maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.6 s sine 1e-06 q 0.0001221 declared: none
+SUM Float32 2000 pitch 1.0e-6 xy madx: girder straight 20 m (quads, drifts) | sine=1e-06 q=0.0001221 maxratio=0.404 Bcoords=none maxd=25.85 z maxcc=0 none declared=none
+RED  pitch 2.9e-5 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 2.9e-05 q 0.001953 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float32 2000 pitch 2.9e-5 xy: girder straight 20 m (quads, drifts) | sine=2.9e-05 q=0.001953 maxratio=44.466 Bcoords=x,y,z maxd=2846 y maxcc=0 none declared=none
+RED  pitch 2.9e-5 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.5 s sine 2.9e-05 q 0.001953 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float32 2000 pitch 2.9e-5 xy madx: girder straight 20 m (quads, drifts) | sine=2.9e-05 q=0.001953 maxratio=16.668 Bcoords=x,y,z maxd=1067 y maxcc=0 none declared=none
+RED  pitch 3.04e-5 xy: girder straight 20 m (quads, drifts)                 3 turns    0.5 s sine 3.04e-05 q 0.001953 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float32 2000 pitch 3.04e-5 xy: girder straight 20 m (quads, drifts) | sine=3.04e-05 q=0.001953 maxratio=18.736 Bcoords=x,y,z maxd=1199 y maxcc=0 none declared=none
+RED  pitch 3.04e-5 xy madx: girder straight 20 m (quads, drifts)            3 turns    0.4 s sine 3.04e-05 q 0.001953 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float32 2000 pitch 3.04e-5 xy madx: girder straight 20 m (quads, drifts) | sine=3.04e-05 q=0.001953 maxratio=48.147 Bcoords=x,y,z maxd=3081 y maxcc=0 none declared=none
+RED  pitch 4.0e-5 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 4e-05 q 0.003906 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float32 2000 pitch 4.0e-5 xy: girder straight 20 m (quads, drifts) | sine=4e-05 q=0.003906 maxratio=39.152 Bcoords=x,y,z maxd=2506 y maxcc=0 none declared=none
+RED  pitch 4.0e-5 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.4 s sine 4e-05 q 0.003906 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float32 2000 pitch 4.0e-5 xy madx: girder straight 20 m (quads, drifts) | sine=4e-05 q=0.003906 maxratio=177.046 Bcoords=x,y,z maxd=1.133e+04 y maxcc=0 none declared=none
+RED  pitch 6.2e-5 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 6.2e-05 q 0.007812 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float32 2000 pitch 6.2e-5 xy: girder straight 20 m (quads, drifts) | sine=6.2e-05 q=0.007812 maxratio=13364.965 Bcoords=x,y,z maxd=8.554e+05 y maxcc=0 none declared=none
+RED  pitch 6.2e-5 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.3 s sine 6.2e-05 q 0.007812 declared: members 1
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+      RED pitch 6.2e-5 xy madx: girder straight 20 m (quads, drifts) [Float32, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+SUM Float32 2000 pitch 6.2e-5 xy madx: girder straight 20 m (quads, drifts) | sine=6.2e-05 q=0.007812 maxratio=0.000 Bcoords=none maxd=0 none maxcc=0 none declared=none
+RED  pitch 0.0001 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 0.0001 q 0.007812 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float32 2000 pitch 0.0001 xy: girder straight 20 m (quads, drifts) | sine=0.0001 q=0.007812 maxratio=219.334 Bcoords=x,y,z maxd=1.404e+04 y maxcc=0 none declared=none
+RED  pitch 0.0001 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.4 s sine 0.0001 q 0.007812 declared: members 1
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+      RED pitch 0.0001 xy madx: girder straight 20 m (quads, drifts) [Float32, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+SUM Float32 2000 pitch 0.0001 xy madx: girder straight 20 m (quads, drifts) | sine=0.0001 q=0.007812 maxratio=0.000 Bcoords=none maxd=0 none maxcc=0 none declared=none
+RED  pitch 0.001 xy: girder straight 20 m (quads, drifts)                   3 turns    0.3 s sine 0.001 q 0.125 declared: members 1
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+      RED pitch 0.001 xy: girder straight 20 m (quads, drifts) [Float32, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+SUM Float32 2000 pitch 0.001 xy: girder straight 20 m (quads, drifts) | sine=0.001 q=0.125 maxratio=0.000 Bcoords=none maxd=0 none maxcc=0 none declared=none
+RED  pitch 0.001 xy madx: girder straight 20 m (quads, drifts)              3 turns    0.3 s sine 0.001 q 0.125 declared: members 1
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2, 3]
+      RED pitch 0.001 xy madx: girder straight 20 m (quads, drifts) [Float32, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+SUM Float32 2000 pitch 0.001 xy madx: girder straight 20 m (quads, drifts) | sine=0.001 q=0.125 maxratio=0.000 Bcoords=none maxd=0 none maxcc=0 none declared=none
+RED  pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns   13.3 s sine 2.98e-08 q 3.815e-06 declared: none
+      RED pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU x 250.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.834, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU px 2570.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.45, 1) = 92.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU x 1210.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU px 2550.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.3, 1) = 83.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU x 1610.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU px 3750.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+SUM Float32 2000 pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1) | sine=2.98e-08 q=3.815e-06 maxratio=31.706 Bcoords=x,px maxd=3746 px maxcc=0 none declared=none
+RED  pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    5.3 s sine 1.49e-08 q 1.907e-06 declared: none
+      RED pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU px 677.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.45, 1) = 92.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU x 241.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU px 671.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.3, 1) = 83.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU x 366.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU px 990.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo
+SUM Float32 2000 pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=1.49e-08 q=1.907e-06 maxratio=8.377 Bcoords=x,px maxd=989.8 px maxcc=0 none declared=none
+RED  pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    6.5 s sine 9.988e-07 q 0.0001221 declared: none
+      RED pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU x 390.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.834, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU z 171.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU x 390.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU z 339.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.01, 1) = 64.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU x 290.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU z 505.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.03, 1) = 65.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1) | sine=9.988e-07 q=0.0001221 maxratio=7.696 Bcoords=x,z maxd=505.4 z maxcc=0 none declared=none
+RED  pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    6.4 s sine 1e-06 q 0.0001221 declared: none
+      RED pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU x 346.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.834, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU px 225.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.45, 1) = 92.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU x 263.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU px 230.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.3, 1) = 83.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU z 82.2 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.01, 1) = 64.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+      RED pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU x 133.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU px 348.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo
+      RED pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU z 122.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.03, 1) = 65.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+SUM Float32 2000 pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=1e-06 q=0.0001221 maxratio=5.409 Bcoords=x,px,z maxd=348.5 px maxcc=0 none declared=none
+RED  pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    5.3 s sine 2.9e-05 q 0.001953 declared: none
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU x 94.3 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.834, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU px 510.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.45, 1) = 92.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU z 73.4 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU x 285.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU px 503.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.3, 1) = 83.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU z 144.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.01, 1) = 64.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU x 353.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU px 741.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md r
+      RED pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU z 211.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.03, 1) = 65.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) | sine=2.9e-05 q=0.001953 maxratio=6.269 Bcoords=x,px,z maxd=740.7 px maxcc=0 none declared=none
+RED  pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    5.6 s sine 2.9e-05 q 0.001953 declared: none
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU x 167.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.834, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU px 317.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.45, 1) = 92.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU z 72.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md r
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU x 284.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU px 311.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.3, 1) = 83.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU z 143.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.01, 1) = 64.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU x 298.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU px 453.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo
+      RED pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU z 210.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.03, 1) = 65.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.m
+SUM Float32 2000 pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=2.9e-05 q=0.001953 maxratio=4.066 Bcoords=x,px,z maxd=453.5 px maxcc=0 none declared=none
+RED  pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1)                  3 turns    6.9 s sine 3.04e-05 q 0.001953 declared: none
+      RED pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU x 498.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.834, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU px 511.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.45, 1) = 92.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU x 686.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU px 498.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.3, 1) = 83.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU x 650.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md ro
+      RED pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU px 721.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+SUM Float32 2000 pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1) | sine=3.04e-05 q=0.001953 maxratio=9.353 Bcoords=x,px maxd=721.4 px maxcc=0 none declared=none
+RED  pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1)             3 turns    6.2 s sine 3.04e-05 q 0.001953 declared: none
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU x 375.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.834, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU px 218.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.45, 1) = 92.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 1 turn, 2000 particles]: CPU z 116.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.2: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU x 454.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU px 209.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.3, 1) = 83.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 2 turns, 2000 particles]: CPU z 229.0 ulps of its scale from the 256-bit result exceeds C_A(6) x max(envX 1.01, 1) = 64.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU x 397.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.15, 1) = 73.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU px 299.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its tod
+      RED pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) [Float32, 3 turns, 2000 particles]: CPU z 339.0 ulps of its scale from the 256-bit result exceeds C_A(9) x max(envX 1.03, 1) = 65.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.
+SUM Float32 2000 pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=3.04e-05 q=0.001953 maxratio=6.190 Bcoords=x,px,z maxd=454.2 x maxcc=0 none declared=none
+ok   pitch 4.0e-5 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    0.7 s sine 4.001e-05 q 0.003906 declared: members 1
+SUM Float32 2000 pitch 4.0e-5 xy: girder curved 3 m (bends 0.05, 0.1) | sine=4.001e-05 q=0.003906 maxratio=24.331 Bcoords=x,px,z maxd=1557 px maxcc=0 none declared=none
+ok   pitch 4.0e-5 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.7 s sine 4e-05 q 0.003906 declared: members 1
+SUM Float32 2000 pitch 4.0e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=4e-05 q=0.003906 maxratio=17.199 Bcoords=x,px,z maxd=1101 x maxcc=0 none declared=none
+ok   pitch 6.2e-5 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    0.8 s sine 6.2e-05 q 0.007812 declared: members 1
+SUM Float32 2000 pitch 6.2e-5 xy: girder curved 3 m (bends 0.05, 0.1) | sine=6.2e-05 q=0.007812 maxratio=34.753 Bcoords=x,px,z maxd=2224 px maxcc=0 none declared=none
+ok   pitch 6.2e-5 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.9 s sine 6.2e-05 q 0.007812 declared: members 1
+SUM Float32 2000 pitch 6.2e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=6.2e-05 q=0.007812 maxratio=34.301 Bcoords=x,px,z maxd=2195 px maxcc=0 none declared=none
+ok   pitch 0.0001 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    0.8 s sine 0.0001 q 0.007812 declared: members 1
+SUM Float32 2000 pitch 0.0001 xy: girder curved 3 m (bends 0.05, 0.1) | sine=0.0001 q=0.007812 maxratio=46.061 Bcoords=x,px,z maxd=2948 px maxcc=0 none declared=none
+ok   pitch 0.0001 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.9 s sine 0.0001 q 0.007812 declared: members 1
+SUM Float32 2000 pitch 0.0001 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=0.0001 q=0.007812 maxratio=7.446 Bcoords=x,px,z maxd=476.5 px maxcc=0 none declared=none
+ok   pitch 0.001 xy: girder curved 3 m (bends 0.05, 0.1)                    3 turns    0.9 s sine 0.001 q 0.125 declared: members 1
+SUM Float32 2000 pitch 0.001 xy: girder curved 3 m (bends 0.05, 0.1) | sine=0.001 q=0.125 maxratio=38.374 Bcoords=x,px,y,py,z maxd=2456 px maxcc=0 none declared=none
+ok   pitch 0.001 xy madx: girder curved 3 m (bends 0.05, 0.1)               3 turns    0.9 s sine 0.001 q 0.125 declared: members 1
+SUM Float32 2000 pitch 0.001 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=0.001 q=0.125 maxratio=29.571 Bcoords=x,px,y,py,z maxd=1893 px maxcc=0 none declared=none
+# 2.02 min
+# exit 0 end 2026-12-13T12:32:45-05:00; GPU co-tenants after:

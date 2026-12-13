@@ -1,0 +1,15 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/cost_tree_uq_r3_uq.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/cost_tree_uq_r3_uq.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/cost_tree_uq_r3_uq.excerpt.out ^CUDA ^# )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=16 rv4_w_cost.jl uq
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:29:39-05:00
+# GPU co-tenants before:
+installed: variant uq
+# arm uq; this process 4108279; threads 16; prelude /tmp/claude-octopus-fh/RV4/hsnap/prelude2_uq.jl
+# apps at start: ; GPU util, SM clock: 0 %, 210 MHz
+CUDA uq         elliptic 110 x 12 um, 1 slice        3.211 ns/particle/slice (min 3.210 max 3.216; 100 turns a call; px hash 4b61cf69159b5efd; util, SM clock 0 %, 210 MHz -> 0 %, 2670 MHz; apps 4108279, julia, 258 MiB)
+CUDA uq         elliptic 110 x 12 um, 5 slices       3.171 ns/particle/slice (min 3.161 max 3.179; 100 turns a call; px hash 0563ec176154503e; util, SM clock 0 %, 2580 MHz -> 98 %, 2670 MHz; apps 4108279, julia, 342 MiB)
+CUDA uq         near round eta 0.001, 1 slice        5.155 ns/particle/slice (min 5.148 max 5.292; 100 turns a call; px hash edb193bf038b561f; util, SM clock 98 %, 2670 MHz -> 98 %, 2670 MHz; apps 4108279, julia, 374 MiB)
+CUDA uq         near round eta 0.01, 1 slice         5.882 ns/particle/slice (min 5.881 max 5.883; 100 turns a call; px hash 3d920750b2f8645e; util, SM clock 98 %, 2670 MHz -> 98 %, 2670 MHz; apps 4108279, julia, 406 MiB)
+CUDA uq         wide 1 mm eta 0.3, 1 slice           3.057 ns/particle/slice (min 3.055 max 3.064; 100 turns a call; px hash 3c183d7e6f9fa4ad; util, SM clock 98 %, 2670 MHz -> 96 %, 2670 MHz; apps 4108279, julia, 406 MiB)
+CUDA uq         elliptic 1 slice, sorted by side     2.990 ns/particle/slice (min 2.968 max 2.996; 100 turns a call; px hash ef69b5b6abd4a77d; util, SM clock 0 %, 2670 MHz -> 97 %, 2670 MHz; apps 4108279, julia, 406 MiB)
+# apps at the end: 4108279, julia, 406 MiB; GPU util, SM clock: 97 %, 2670 MHz
+# exit 0 end 2026-12-13T12:30:43-05:00; GPU co-tenants after:

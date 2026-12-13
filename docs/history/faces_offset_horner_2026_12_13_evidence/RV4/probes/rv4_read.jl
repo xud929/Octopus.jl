@@ -77,6 +77,16 @@ function scan(name)
             p in PSPARSE, (ml, kw) in (("xy", (x_pitch=p, y_pitch=p)), ("xy madx", (x_pitch=p, y_pitch=p, misalign_convention=:madx)))
             push!(out, ("pitch $(p) $(ml): $(lab)", f(kw)))
         end
+    elseif name == "girderoff"    # a misaligned beam line holding bends, no pitch: an offset, a roll (the curved element's
+                                  # cause guards a misaligned lattice magnet with h != 0, not a line whose members bend)
+        for (lab, f) in (("girder curved 3 m (bends 0.05, 0.1)", kw -> BeamLine("G", SBendSpec(L=1.0, angle=0.05, nst=4), DriftSpec(L=0.5),
+                                                                                SBendSpec(L=1.5, angle=0.1, nst=4); kw...)),
+                         ("girder of one bend 1 m 0.1", kw -> BeamLine("G", SBendSpec(L=1.0, angle=0.1, nst=4); kw...)),
+                         ("bend 1 m 0.1 itself", kw -> SBendSpec(; L=1.0, angle=0.1, nst=4, kw...))),
+            (ml, kw) in (("x_offset 1e-7", (x_offset=1.0e-7,)), ("x_offset 1e-4", (x_offset=1.0e-4,)), ("y_offset 1e-4", (y_offset=1.0e-4,)),
+                         ("z_offset 1e-3", (z_offset=1.0e-3,)), ("tilt 0.01", (tilt=0.01,)), ("x_offset 1e-4 madx", (x_offset=1.0e-4, misalign_convention=:madx)))
+            push!(out, ("$(ml): $(lab)", f(kw)))
+        end
     elseif name == "curved"       # bends: P's two, a long weak one
         for (lab, f) in (("sbend L 1 angle 0.1 nst 4, x", p -> SBendSpec(L=1.0, angle=0.1, nst=4, x_pitch=p)),
                          ("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y", p -> SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, y_pitch=p)),

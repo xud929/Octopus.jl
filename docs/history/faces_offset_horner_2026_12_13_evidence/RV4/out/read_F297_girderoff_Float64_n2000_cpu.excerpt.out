@@ -1,0 +1,43 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_F297_girderoff_Float64_n2000_cpu.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_F297_girderoff_Float64_n2000_cpu.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/read_F297_girderoff_Float64_n2000_cpu.excerpt.out ^      RED )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/F_297ae792 --threads=4 rv4_read.jl Float64 2000 cpu girderoff
+# tree /tmp/claude-octopus-fh/RV4/F_297ae792, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:36:13-05:00
+# GPU co-tenants before:
+# tree 297ae792; Float64: 18 instances, N 2000, arms cpu, scans girderoff, share 1/1, CUDA inactive, threads 4
+ok   x_offset 1e-7: girder curved 3 m (bends 0.05, 0.1)                     3 turns   30.9 s sine 2.776e-17 q 3.553e-15 declared: members 1
+SUM Float64 2000 x_offset 1e-7: girder curved 3 m (bends 0.05, 0.1) | sine=2.776e-17 q=3.553e-15 maxratio=46.938 Bcoords=x,px maxd=3004 px maxcc=0 none declared=none
+ok   x_offset 1e-4: girder curved 3 m (bends 0.05, 0.1)                     3 turns    1.0 s sine 2.776e-17 q 3.553e-15 declared: members 1
+SUM Float64 2000 x_offset 1e-4: girder curved 3 m (bends 0.05, 0.1) | sine=2.776e-17 q=3.553e-15 maxratio=46.927 Bcoords=x,px maxd=3003 px maxcc=0 none declared=none
+ok   y_offset 1e-4: girder curved 3 m (bends 0.05, 0.1)                     3 turns    0.9 s sine 2.776e-17 q 3.553e-15 declared: members 1
+SUM Float64 2000 y_offset 1e-4: girder curved 3 m (bends 0.05, 0.1) | sine=2.776e-17 q=3.553e-15 maxratio=46.935 Bcoords=x,px maxd=3004 px maxcc=0 none declared=none
+ok   z_offset 1e-3: girder curved 3 m (bends 0.05, 0.1)                     3 turns    1.0 s sine 2.776e-17 q 3.553e-15 declared: members 1
+SUM Float64 2000 z_offset 1e-3: girder curved 3 m (bends 0.05, 0.1) | sine=2.776e-17 q=3.553e-15 maxratio=46.933 Bcoords=x,px maxd=3004 px maxcc=0 none declared=none
+ok   tilt 0.01: girder curved 3 m (bends 0.05, 0.1)                         3 turns    1.5 s sine 0.0009983 q 0.125 declared: members 1
+SUM Float64 2000 tilt 0.01: girder curved 3 m (bends 0.05, 0.1) | sine=0.0009983 q=0.125 maxratio=10.416 Bcoords=x,px maxd=666.6 px maxcc=0 none declared=none
+ok   x_offset 1e-4 madx: girder curved 3 m (bends 0.05, 0.1)                3 turns    1.1 s sine 0 q 0 declared: none
+SUM Float64 2000 x_offset 1e-4 madx: girder curved 3 m (bends 0.05, 0.1) | sine=0 q=0 maxratio=0.106 Bcoords=none maxd=6.766 y maxcc=0 none declared=none
+ok   x_offset 1e-7: girder of one bend 1 m 0.1                              3 turns    4.9 s sine 0 q 0 declared: none
+SUM Float64 2000 x_offset 1e-7: girder of one bend 1 m 0.1 | sine=0 q=0 maxratio=0.117 Bcoords=none maxd=7.497 x maxcc=0 none declared=none
+ok   x_offset 1e-4: girder of one bend 1 m 0.1                              3 turns    0.5 s sine 0 q 0 declared: none
+SUM Float64 2000 x_offset 1e-4: girder of one bend 1 m 0.1 | sine=0 q=0 maxratio=0.137 Bcoords=none maxd=8.75 x maxcc=0 none declared=none
+ok   y_offset 1e-4: girder of one bend 1 m 0.1                              3 turns    0.5 s sine 0 q 0 declared: none
+SUM Float64 2000 y_offset 1e-4: girder of one bend 1 m 0.1 | sine=0 q=0 maxratio=0.112 Bcoords=none maxd=7.172 y maxcc=0 none declared=none
+ok   z_offset 1e-3: girder of one bend 1 m 0.1                              3 turns    0.5 s sine 0 q 0 declared: none
+SUM Float64 2000 z_offset 1e-3: girder of one bend 1 m 0.1 | sine=0 q=0 maxratio=0.103 Bcoords=none maxd=6.589 x maxcc=0 none declared=none
+ok   tilt 0.01: girder of one bend 1 m 0.1                                  3 turns    5.0 s sine 0.0004998 q 0.0625 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+SUM Float64 2000 tilt 0.01: girder of one bend 1 m 0.1 | sine=0.0004998 q=0.0625 maxratio=9.001 Bcoords=x,px maxd=758.3 px maxcc=0 none declared=a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad) || a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   x_offset 1e-4 madx: girder of one bend 1 m 0.1                         3 turns    0.5 s sine 0 q 0 declared: none
+SUM Float64 2000 x_offset 1e-4 madx: girder of one bend 1 m 0.1 | sine=0 q=0 maxratio=0.083 Bcoords=none maxd=5.308 x maxcc=0 none declared=none
+ok   x_offset 1e-7: bend 1 m 0.1 itself                                     3 turns   10.9 s sine 0 q 0 declared: a misaligned curved element (any offset or roll of a curved frame)
+SUM Float64 2000 x_offset 1e-7: bend 1 m 0.1 itself | sine=0 q=0 maxratio=0.050 Bcoords=none maxd=4.221 x maxcc=0 none declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   x_offset 1e-4: bend 1 m 0.1 itself                                     3 turns    3.9 s sine 0 q 0 declared: a misaligned curved element (any offset or roll of a curved frame)
+SUM Float64 2000 x_offset 1e-4: bend 1 m 0.1 itself | sine=0 q=0 maxratio=0.057 Bcoords=none maxd=5.588 x maxcc=0 none declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   y_offset 1e-4: bend 1 m 0.1 itself                                     3 turns    3.8 s sine 0 q 0 declared: a misaligned curved element (any offset or roll of a curved frame)
+SUM Float64 2000 y_offset 1e-4: bend 1 m 0.1 itself | sine=0 q=0 maxratio=0.090 Bcoords=none maxd=7.172 y maxcc=0 none declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   z_offset 1e-3: bend 1 m 0.1 itself                                     3 turns    4.0 s sine 0 q 0 declared: a misaligned curved element (any offset or roll of a curved frame)
+SUM Float64 2000 z_offset 1e-3: bend 1 m 0.1 itself | sine=0 q=0 maxratio=0.058 Bcoords=none maxd=4.441 y maxcc=0 none declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   tilt 0.01: bend 1 m 0.1 itself                                         3 turns    4.6 s sine 0.0004998 q 0.0625 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+SUM Float64 2000 tilt 0.01: bend 1 m 0.1 itself | sine=0.0004998 q=0.0625 maxratio=9.031 Bcoords=x,px maxd=760.9 px maxcc=0 none declared=a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad) || a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   x_offset 1e-4 madx: bend 1 m 0.1 itself                                3 turns    4.1 s sine 0 q 0 declared: a misaligned curved element (any offset or roll of a curved frame)
+SUM Float64 2000 x_offset 1e-4 madx: bend 1 m 0.1 itself | sine=0 q=0 maxratio=0.049 Bcoords=none maxd=3.954 y maxcc=0 none declared=a misaligned curved element (any offset or roll of a curved frame)
+# 1.51 min
+# exit 0 end 2026-12-13T12:38:03-05:00; GPU co-tenants after: 4111626, julia;4111628, julia;

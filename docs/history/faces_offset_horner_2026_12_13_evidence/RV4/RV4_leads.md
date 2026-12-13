@@ -19,7 +19,11 @@ process only. No file outside this directory changed.
 | RV4-1 | Minor | The red-first test's 256-bit reference is the tree's own frames compiled in BigFloat, which run the new `_misalign_matrix_delta`: a defect in the delta that both arms share passes it. Planted: the `:bmad` delta composed in MAD-X's order (the faces moved sideways by 0.44 mm on a 3 m quadrupole pitched 1 mrad and rolled 0.3) passes 4074 of its 4075 assertions (the one failure Float32 rounding noise, 2.90e-10 against 2.33e-10), "Misalignment maps", the curved-girder identity and "PTC consistency"; the cross term dropped passes all 4075 and is caught by "PTC consistency" alone. An independent 512-bit reference reads both at 1e9 to 1e15 ulps | F |
 | RV4-2 | Minor | (pre-existing, fixed by F's form, not pinned) A straight magnet with a z offset alone reads B on z undeclared on the base: z formed as (L/2 + dz) - L/2, an ulp of L/2 on dz; up to 31.9 / 55.3 of C_A max(envX, 1) (Float32 / Float64; 23.4 on a 10 m quadrupole at z_offset 1e-3, 6.0 on 3 m); on F's tree every one of the 150 instances per precision of the same scan reads z within X (at most 0.56). F's test pins no z offset | F |
 | RV4-3 | Note | (pre-existing, H's file; not caused by any variant) On the elliptic kick's own Faddeeva arguments the device's Float64 w reads up to 4.15 eps of \|w\| from the host's (at z = (1.198, 0.0264), Weideman's form), above the docstring's "within 2.6 eps of \|w\|" (W's grid) and the 4 eps bound of the suite's block (2c), which holds on its own grid; each arm is within 4.2 eps of the 256-bit w there, inside the docstring's "within 5.0 eps" | H |
-Counts so far: 0 Critical, 0 Major, 2 Minor, 1 Note. (The review continues; this table is updated as leads are
+| RV4-4 | Major | (pre-existing B, exposed by the removal F's brief plans) A misaligned beam line whose members bend reads B on x and px that no cause covers (the curved element's guards a misaligned lattice magnet with h != 0, not a line): on the base and on F's `297ae792` a 3 m girder of two bends reads up to 47 of C_A max(envX, 1) in Float64 with an offset alone, 3.7 to 80 pitched; in Float32 it is RED undeclared already on the base (25.5 offset alone; 4.1 to 31.7 pitched below a pitch sine of 2^-15). In Float64 the same instances read "ok" only because the face offset's z-only cause (fired by any pitch, and by a rounding-noise pitch sine of an offset-only girder) makes the girder a line with a declared member, and the member rule turns X off on every coordinate: removing that cause turns them RED | F |
+| RV4-5 | Minor | (for F's re-read of the misaligned curved element, `(:x, :px, :z)`, 32768 / 65536) F's form fixed the offsets of curved bodies: a 1 m bend of 0.1 rad with an offset alone reads 0.05 to 0.09 of X (base 2.2 to 9.1, the bound's census instances), a girder of that one bend 0.08 to 0.14 (base RED 2.0 to 9.1); the 3 m bend's z 75.5 ulps at worst (1.14 of X; base 1440); x and px of pitched and rolled bends unchanged (up to 3150 / 4343 ulps). The cause's guard "any offset or roll" and its z now hold many instances far inside X | F |
+| RV4-6 | Note | H's decision reproduced independently (one process per arm, the arms interleaved over 3 rounds, 100 turns a call): the wide 1 mm beam 3.020 (tree) against 3.057 (`uq`) ns per particle per slice, +1.2 %, spreads 0.006 / 0.016, so slower beyond the spread as H measured on the device clock; elliptic -27.5 %, nearly round -20 / -19 %; the px hashes of all six processes equal per fixture (1e6 particles, 110 turns, the device bitwise); `q`, `qc`, `p`, `pc`, `uq` bitwise the base's w on the device on every RV4 grid, `p`, `q`, `uq`, `b` on the host; `qc` and `pc` differ on the host only in the NaN payload at a NaN argument (17 points). The rule applied as written | H |
+
+Counts so far: 0 Critical, 1 Major, 3 Minor, 2 Notes. (The review continues; this table is updated as leads are
 reproduced.)
 
 ## Unit F (read on its agent worktree, wip commit `297ae792`, before it landed)
@@ -94,6 +98,68 @@ reproduced.)
   alone on a long straight magnet (10 m, both conventions, both precisions), its faces' z exactly the offset (the base
   reads 5504 ulps of it) or its reader row within X (the base 23.4).
 
+### RV4-4 (Major, F; pre-existing B, exposed by the planned removal): a misaligned beam line whose members bend reads B on x and px that no cause covers, and X reads it in Float64 only once the face offset's cause is gone
+
+- Brief's line (brief_RV4, item 1): "the misaligned beam line's floor-plan frames"; "every instance it declared still
+  declared or within X"; F's brief item 3 (remove the face-offset cause where z reads within X); the lessons "A
+  declaration on an element changes how every line holding it is judged" and "A unit that removes one of two merged
+  causes re-reads the declaration that remains".
+- Code: `src/elements/misalignment.jl`, `_declared_class(::MisalignedElement, turns, tracked)`: the misaligned curved
+  element's cause is guarded by `inner isa LatticeMagnet && !iszero(inner.h)`, so a misaligned `BeamLine` (a
+  `MisalignedElement{CompositeLine}`, `_misalign_frames_from`) holding bends never takes it; the face offset's cause
+  (`(:z,)`, Float64 8192 at any pitch sine above zero) does, whenever `_frame_pitch_sine` is above zero: any pitch, and
+  an offset-only girder whose composed design axes leave a rounding-noise sine (Float64). `src/contracts/rounding_reader.jl`,
+  `_rounding_declared_of`: a girder is an instance of several element specs, so its declaration is a line member, and
+  "the line holds a declared member: X not judged" on every coordinate (`_rounding_read`, the exact check NOT JUDGED).
+- Claim: the girder's x and px read B with no cause naming them (the same mechanism as the misaligned curved element's:
+  the frame change's axes at the bend angle's scale, here the girder's composed floor-plan axes). Float32 reports it RED
+  already on the base; Float64 reads "ok" only through the member rule, which a z-only declaration switches on for x and
+  px; removing the face offset's cause makes every such Float64 instance RED undeclared.
+- Reproduction (`probes/rv4_read.jl`, scans `girder` and `girderoff`, 2000 particles, every turn up to 3, CPU arm;
+  `probes/rv4_girder_decl.jl` for the declarations):
+  - base, Float64 (`out/read_base_girderoff_Float64_n2000_cpu.excerpt.out`): a 3 m girder (SBend 1 m 0.05 rad, drift
+    0.5 m, SBend 1.5 m 0.1 rad) with x_offset 1e-7 / 1e-4, y_offset 1e-4, z_offset 1e-3: x and px 46.7 to 47.8 of C_A
+    max(envX, 1), verdict "ok, declared: members 1"; a girder of one bend (1 m, 0.1 rad) with the same offsets: RED,
+    declared none, 2.0 to 9.1; the bend itself, misaligned alike: declared by the curved element, 0.09 to 9.1. Pitched
+    (`out/read_base_girder_Float64_n2000_cpu.excerpt.out`): 9.3 to 80 on x and px, every one "ok, members 1".
+  - base, Float32 (`out/read_base_girderoff_Float32_n2000_cpu.excerpt.out`, `..._girder_Float32_...`): the 3 m girder
+    RED undeclared with an offset alone (25.4 to 25.6), and pitched below a pitch sine of 2^-15 (8 of 16 rows RED, 4.1 to
+    31.7); a girder of one bend RED at x_offset 1e-7 / 1e-4 and MAD-X's convention (1.3 to 4.6).
+  - F's `297ae792` (`out/read_F297_girderoff_Float64_n2000_cpu.excerpt.out`, `out/read_F297_scans_*`): F's form fixes the
+    one-bend girder (0.08 to 0.14) but not the 3 m girder, whose x and px are its composed axes' (46.9 with an offset
+    alone, 10.4 rolled, 3.7 to 80 pitched; Float32 2.6 to 46 pitched, RED below 2^-15 as on the base); still "ok,
+    members 1" in Float64 through the face offset's member. The declarations are the same on both trees
+    (`out/girder_decl_{base,F297}.out`: the girder's own pitch sine 1e-8 to 4e-5, the face offset (and from 2^-15 the
+    momenta) declared, members 1 in Float64; in Float32 the face offset bounds nothing below 2^-15, members 0, so X
+    judges and reads RED).
+  - No row of the instance set is a misaligned line with bending members, so the suite stays green either way.
+- Direction: before (or with) the removal, give a misaligned line whose members bend a cause of its own on x and px
+  (the curved element's, extended to `MisalignedElement{CompositeLine}` with a bending member, or a sibling cause; its
+  bound by the census rule on girders of 1 to several bends, both conventions, offsets, rolls and pitches, both
+  precisions), add such a girder to the instance set as its witness, and state in the report which instances the
+  removal turns from "members" to judged; the spurious pitch sine of an offset-only composed girder is a sibling of D's
+  Float32 offset-only finding (P's finding 3).
+
+### RV4-5 (Minor, F): the misaligned curved element's cause now holds offset-only bends reading far inside X
+
+- Brief's line (brief_RV4, item 1, and F's brief item 3): "Re-read the merged bounds the cause shared a coordinate with
+  (the misaligned curved element's z ...)"; the lesson "A bound taken from the worst instance of a cause applies to its
+  best".
+- Code: `_declared_class(::MisalignedElement)`, "a misaligned curved element (any offset or roll of a curved frame)",
+  `(:x, :px, :z)`, exact (32768, 65536), guarded on any motion of a curved frame.
+- Claim: F's form removes the offsets' share of this cause's B. On `297ae792`: a 1 m bend of 0.1 rad with x_offset 1e-7
+  / 1e-4, y_offset 1e-4, z_offset 1e-3 or MAD-X's convention reads 0.05 to 0.09 of X (base 2.2 to 9.1, from
+  `out/read_base_girderoff_Float64_n2000_cpu.excerpt.out`, "bend 1 m 0.1 itself"); unit D's `curvedoffset` scan
+  (`out/read_F297_curvedoffset_*_n2000_cpu.excerpt.out`, 42 instances per precision) reads at most 11.7 (Float64, 893
+  ulps, offsets of 1 cm on a 0.5 m bend of 1e-3 rad, where the translation's cause applies) and 2.87 for a 1e-7 offset
+  (base 38.6, 2649 ulps), Float32 18.2 (1532 to 2049 ulps, the drift-kick bend at any offset, the unexplained Float32
+  term of the cause's row); the 3 m bend's z at most 75.5 ulps (1.14 of X at a 6.2e-5 pitch; base 1440); pitched and
+  rolled bends' x and px unchanged (1 m 0.1 rad: 9.0 to 27.7 of X, 3150 ulps at 1e-3; 3 m 0.3 rad: up to 49.0; Float32
+  up to 67.9, 4343 ulps).
+- Direction: F's re-read of this cause on the census rule, both precisions, the best instances included: the guard
+  (any offset, or a roll and a pitch only), the coordinate z (75.5 ulps against a bound of 32768) and the Float64 bound
+  (893 to 3150 ulps now against 32768) stated or narrowed; the drift-kick Float32 term kept as the row says.
+
 ## Unit H (read through its probes' variants, installed in RV4's process on the base, before it landed)
 
 ### RV4-3 (Note, H's file; pre-existing on the base, unchanged by every variant read): the device's distance from the host on the kick's own arguments
@@ -117,6 +183,34 @@ reproduced.)
 - Direction: none required; if H's change touches the docstring, the device-host figure on the kick's own arguments
   (4.15) is the one a reader of the kick needs.
 
+### RV4-6 (Note, H, on main `2a0dcdd2`): the decision reproduced; the rule applied as written
+
+- Brief's line (brief_RV4, item 2): "Reproduce the decisive timings (interleaved, co-tenants stated) and the
+  bitwise-equality claim on a grid H did not use"; "If H did not [adopt]: are the numbers that decided it sound?".
+- Code: no `src/` file changed (`git diff 465e4705 2a0dcdd2 -- src test ext validation` empty); H's variants in
+  `H/probes/h_variants.jl`, its device clock in `H/probes/h_cost_gpu_events.jl` (CUDA events around the strong beam's
+  kernel launched as `track!` launches it).
+- Claim, reproduced by another method: one process per arm (`probes/rv4_w_cost.jl` through `probes/rv4_w_cost.sh`: the
+  base tree, or the base with H's `uq` installed by `Core.eval` before anything compiled), the arms interleaved tree,
+  uq, tree, uq, tree, uq, W's fixtures and measure but 100 turns a timed call (the host's per-call state H found, about
+  3 ms, under 0.1 % of a call), the GPU idle before every process and no other compute process during any
+  (`out/cost_tree_uq_r*.excerpt.out`, headers and "apps" lines). Medians of the round medians, ns per particle per slice
+  (tree / uq, the rounds' range): wide 1 mm 3.020 [3.019, 3.025] / 3.057 [3.051, 3.067], **+1.2 %, slower beyond either
+  spread**; elliptic 1 slice 4.434 / 3.215 (-27.5 %); 5 slices 4.323 / 3.162 (-26.9 %); near round eta 0.001 6.426 /
+  5.160 (-19.7 %), 0.01 7.262 / 5.898 (-18.8 %); sorted elliptic 2.962 / 2.979 (+0.6 %). H's device clock read the wide
+  beam +1.1 % (2.907 / 2.940) and these ratios to within 1 %. The px hash after 110 turns is one per fixture over all six
+  processes: the device's kick under `uq` is the tree's to the bit on 1e6 particles.
+- The bitwise claim on RV4's grid (`probes/rv4_w_bitwise.jl`, 3.4e6 points per grid set above, every point also through
+  the reflection): `p`, `q`, `uq`, `b` bitwise the base's w on the host, `q`, `qc`, `p`, `pc`, `uq` on the device
+  (`out/w_bitwise_Hvariant_*_{host,device}.out`); `qc` and `pc` differ from the base on the host at 17 points, every one a
+  NaN argument whose NaN result carries another payload (the base and the variants both return NaN; outside the
+  physics); `p`'s ForwardDiff first and second derivatives and the kick's Jacobian digest-equal to the base's.
+- The rule as written: the owner's "faster on the elliptic, near-round and wide beams alike" and the coordinator's
+  reading (every fixture faster beyond the spread) both fail on the wide beam for every variant H read; not adopted, no
+  `src/` change, the measurement recorded. Sound. One remark for the owner's next reading (no lead): the wide beam's
+  particles all take the series, where the tree's loop is already one uniform loop, so no unified loop can be faster
+  there by construction; the rule as worded admits only variants that do not touch the series' lanes.
+
 ## Checked and found sound (so far)
 
 - F's frames (`297ae792`), `probes/rv4_frames.jl` against the independent 512-bit reference, 1826 cases per precision
@@ -137,6 +231,14 @@ reproduced.)
     it (6.6e-30 / 3.5e-20 m, far below any beam's scale);
     curved girders still read 1e6 to 1e9 ulps transversely and on z against this reference, which takes the girder's
     design frames as rounded to T (their non-orthogonality is part of its problem and not of F's form): not judged here.
+- F's `297ae792` on the census's terms for z (`probes/rv4_read.jl`, scans `long`, `dense`, `girder`, `curved`, 2000
+  particles, every turn up to 3, CPU arm; `out/read_F297_scans_*`): on 334 straight instances per precision (straight
+  magnets of 10, 20 and 30 m and a 30 m drift pitched in x, y and both at 32 pitches from 1e-9 to 10 mrad, dense through
+  2^-15 to 2^-14; P's five strongest 3 m magnets on the same grid; a 3.5 m straight girder, both conventions) z reads at
+  most 0.455 of C_A max(envX, 1) in Float64 (a 30 m quadrupole at 4e-5) and 0.763 in Float32 (a 20 m sextupole at 2e-5,
+  the smallest headroom found), none RED; P's z readings were 1191 / 957 ulps on 3 m magnets and 2317 on 10 m, and the
+  base's 3.5 m girder read z 9.6 to 11.5 of X in Float64. The 20 m girder of the scan loses particles at its third turn
+  from a 2.9e-5 pitch on both trees (its 8 m drifts: a dying beam, not judged).
 - H's candidate variants `p` and `b` (H's `probes/h_variants.jl`, snapshot of 11:50) and `q` and `uq` (snapshot of
   12:25), each installed by `Core.eval` in the probe's process on the base: the Float64 w bitwise the base's on the host
   on every grid of `probes/rv4_w_bitwise.jl`

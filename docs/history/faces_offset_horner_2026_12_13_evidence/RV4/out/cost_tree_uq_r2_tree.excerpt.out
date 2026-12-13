@@ -1,0 +1,14 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/cost_tree_uq_r2_tree.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/cost_tree_uq_r2_tree.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/cost_tree_uq_r2_tree.excerpt.out ^CUDA ^# )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=16 rv4_w_cost.jl tree
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:26:09-05:00
+# GPU co-tenants before:
+# arm tree; this process 4104972; threads 16; prelude none
+# apps at start: ; GPU util, SM clock: 0 %, 210 MHz
+CUDA tree       elliptic 110 x 12 um, 1 slice        4.421 ns/particle/slice (min 4.413 max 4.454; 100 turns a call; px hash 4b61cf69159b5efd; util, SM clock 0 %, 210 MHz -> 98 %, 2685 MHz; apps 4104972, julia, 258 MiB)
+CUDA tree       elliptic 110 x 12 um, 5 slices       4.327 ns/particle/slice (min 4.257 max 4.367; 100 turns a call; px hash 0563ec176154503e; util, SM clock 1 %, 2580 MHz -> 98 %, 2670 MHz; apps 4104972, julia, 342 MiB)
+CUDA tree       near round eta 0.001, 1 slice        6.426 ns/particle/slice (min 6.426 max 6.427; 100 turns a call; px hash edb193bf038b561f; util, SM clock 98 %, 2670 MHz -> 99 %, 2670 MHz; apps 4104972, julia, 374 MiB)
+CUDA tree       near round eta 0.01, 1 slice         7.262 ns/particle/slice (min 7.261 max 7.266; 100 turns a call; px hash 3d920750b2f8645e; util, SM clock 99 %, 2670 MHz -> 81 %, 2670 MHz; apps 4104972, julia, 406 MiB)
+CUDA tree       wide 1 mm eta 0.3, 1 slice           3.019 ns/particle/slice (min 3.016 max 3.021; 100 turns a call; px hash 3c183d7e6f9fa4ad; util, SM clock 81 %, 2670 MHz -> 97 %, 2670 MHz; apps 4104972, julia, 406 MiB)
+CUDA tree       elliptic 1 slice, sorted by side     2.957 ns/particle/slice (min 2.954 max 2.964; 100 turns a call; px hash ef69b5b6abd4a77d; util, SM clock 0 %, 2670 MHz -> 97 %, 2670 MHz; apps 4104972, julia, 406 MiB)
+# apps at the end: 4104972, julia, 406 MiB; GPU util, SM clock: 97 %, 2670 MHz
+# exit 0 end 2026-12-13T12:27:23-05:00; GPU co-tenants after:

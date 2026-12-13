@@ -1,0 +1,123 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_base_girder_Float64_n2000_cpu.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_base_girder_Float64_n2000_cpu.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/read_base_girder_Float64_n2000_cpu.excerpt.out ^      RED )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=4 rv4_read.jl Float64 2000 cpu girder
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:30:27-05:00
+# GPU co-tenants before: 4108279, julia;
+# tree 465e4705; Float64: 48 instances, N 2000, arms cpu, scans girder, share 1/1, CUDA inactive, threads 4
+ok   pitch 1.0e-8 xy: girder straight 3.5 m (quads, drifts)                 3 turns   28.9 s sine 1e-08 q 9.537e-07 declared: members 1
+SUM Float64 2000 pitch 1.0e-8 xy: girder straight 3.5 m (quads, drifts) | sine=1e-08 q=9.537e-07 maxratio=9.603 Bcoords=z maxd=614.6 z maxcc=0 none declared=none
+ok   pitch 1.0e-8 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.5 s sine 1e-08 q 9.537e-07 declared: members 1
+SUM Float64 2000 pitch 1.0e-8 xy madx: girder straight 3.5 m (quads, drifts) | sine=1e-08 q=9.537e-07 maxratio=9.603 Bcoords=z maxd=614.6 z maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.5 s sine 1e-06 q 0.0001221 declared: members 1
+SUM Float64 2000 pitch 1.0e-6 xy: girder straight 3.5 m (quads, drifts) | sine=1e-06 q=0.0001221 maxratio=8.550 Bcoords=z maxd=547.2 z maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.6 s sine 1e-06 q 0.0001221 declared: members 1
+SUM Float64 2000 pitch 1.0e-6 xy madx: girder straight 3.5 m (quads, drifts) | sine=1e-06 q=0.0001221 maxratio=8.580 Bcoords=z maxd=549.1 z maxcc=0 none declared=none
+ok   pitch 2.9e-5 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.7 s sine 2.9e-05 q 0.001953 declared: members 1
+SUM Float64 2000 pitch 2.9e-5 xy: girder straight 3.5 m (quads, drifts) | sine=2.9e-05 q=0.001953 maxratio=9.150 Bcoords=z maxd=585.6 z maxcc=0 none declared=none
+ok   pitch 2.9e-5 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.7 s sine 2.9e-05 q 0.001953 declared: members 1
+SUM Float64 2000 pitch 2.9e-5 xy madx: girder straight 3.5 m (quads, drifts) | sine=2.9e-05 q=0.001953 maxratio=9.188 Bcoords=z maxd=588.1 z maxcc=0 none declared=none
+ok   pitch 3.04e-5 xy: girder straight 3.5 m (quads, drifts)                3 turns    0.5 s sine 3.04e-05 q 0.001953 declared: members 1
+SUM Float64 2000 pitch 3.04e-5 xy: girder straight 3.5 m (quads, drifts) | sine=3.04e-05 q=0.001953 maxratio=4.898 Bcoords=z maxd=313.4 z maxcc=0 none declared=none
+ok   pitch 3.04e-5 xy madx: girder straight 3.5 m (quads, drifts)           3 turns    0.5 s sine 3.04e-05 q 0.001953 declared: members 1
+SUM Float64 2000 pitch 3.04e-5 xy madx: girder straight 3.5 m (quads, drifts) | sine=3.04e-05 q=0.001953 maxratio=4.868 Bcoords=z maxd=311.6 z maxcc=0 none declared=none
+ok   pitch 4.0e-5 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.8 s sine 4e-05 q 0.003906 declared: members 1
+SUM Float64 2000 pitch 4.0e-5 xy: girder straight 3.5 m (quads, drifts) | sine=4e-05 q=0.003906 maxratio=11.546 Bcoords=z maxd=739 z maxcc=0 none declared=none
+ok   pitch 4.0e-5 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.7 s sine 4e-05 q 0.003906 declared: members 1
+SUM Float64 2000 pitch 4.0e-5 xy madx: girder straight 3.5 m (quads, drifts) | sine=4e-05 q=0.003906 maxratio=11.546 Bcoords=z maxd=738.9 z maxcc=0 none declared=none
+ok   pitch 6.2e-5 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.6 s sine 6.2e-05 q 0.007812 declared: members 1
+SUM Float64 2000 pitch 6.2e-5 xy: girder straight 3.5 m (quads, drifts) | sine=6.2e-05 q=0.007812 maxratio=10.268 Bcoords=z maxd=657.1 z maxcc=0 none declared=none
+ok   pitch 6.2e-5 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.4 s sine 6.2e-05 q 0.007812 declared: members 1
+SUM Float64 2000 pitch 6.2e-5 xy madx: girder straight 3.5 m (quads, drifts) | sine=6.2e-05 q=0.007812 maxratio=4.286 Bcoords=z maxd=274.3 z maxcc=0 none declared=none
+ok   pitch 0.0001 xy: girder straight 3.5 m (quads, drifts)                 3 turns    0.4 s sine 0.0001 q 0.007812 declared: members 1
+SUM Float64 2000 pitch 0.0001 xy: girder straight 3.5 m (quads, drifts) | sine=0.0001 q=0.007812 maxratio=8.719 Bcoords=z maxd=558 z maxcc=0 none declared=none
+ok   pitch 0.0001 xy madx: girder straight 3.5 m (quads, drifts)            3 turns    0.5 s sine 0.0001 q 0.007812 declared: members 1
+SUM Float64 2000 pitch 0.0001 xy madx: girder straight 3.5 m (quads, drifts) | sine=0.0001 q=0.007812 maxratio=2.737 Bcoords=z maxd=175.1 z maxcc=0 none declared=none
+ok   pitch 0.001 xy: girder straight 3.5 m (quads, drifts)                  3 turns    0.5 s sine 0.001 q 0.125 declared: members 1
+SUM Float64 2000 pitch 0.001 xy: girder straight 3.5 m (quads, drifts) | sine=0.001 q=0.125 maxratio=9.763 Bcoords=z maxd=624.8 z maxcc=0 none declared=none
+ok   pitch 0.001 xy madx: girder straight 3.5 m (quads, drifts)             3 turns    0.5 s sine 0.001 q 0.125 declared: members 1
+SUM Float64 2000 pitch 0.001 xy madx: girder straight 3.5 m (quads, drifts) | sine=0.001 q=0.125 maxratio=9.724 Bcoords=z maxd=622.3 z maxcc=0 none declared=none
+ok   pitch 1.0e-8 xy: girder straight 20 m (quads, drifts)                  3 turns    5.4 s sine 1e-08 q 9.537e-07 declared: members 1
+SUM Float64 2000 pitch 1.0e-8 xy: girder straight 20 m (quads, drifts) | sine=1e-08 q=9.537e-07 maxratio=36.152 Bcoords=z maxd=2314 z maxcc=0 none declared=none
+ok   pitch 1.0e-8 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.6 s sine 1e-08 q 9.537e-07 declared: members 1
+SUM Float64 2000 pitch 1.0e-8 xy madx: girder straight 20 m (quads, drifts) | sine=1e-08 q=9.537e-07 maxratio=36.144 Bcoords=z maxd=2313 z maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy: girder straight 20 m (quads, drifts)                  3 turns    0.4 s sine 1e-06 q 0.0001221 declared: members 1
+SUM Float64 2000 pitch 1.0e-6 xy: girder straight 20 m (quads, drifts) | sine=1e-06 q=0.0001221 maxratio=32.140 Bcoords=z maxd=2057 z maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.5 s sine 1e-06 q 0.0001221 declared: members 1
+SUM Float64 2000 pitch 1.0e-6 xy madx: girder straight 20 m (quads, drifts) | sine=1e-06 q=0.0001221 maxratio=32.149 Bcoords=z maxd=2058 z maxcc=0 none declared=none
+RED  pitch 2.9e-5 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 2.9e-05 q 0.001953 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float64 2000 pitch 2.9e-5 xy: girder straight 20 m (quads, drifts) | sine=2.9e-05 q=0.001953 maxratio=38.973 Bcoords=x,y,z maxd=2494 z maxcc=0 none declared=none
+RED  pitch 2.9e-5 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.5 s sine 2.9e-05 q 0.001953 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float64 2000 pitch 2.9e-5 xy madx: girder straight 20 m (quads, drifts) | sine=2.9e-05 q=0.001953 maxratio=44.723 Bcoords=x,y,z maxd=2862 y maxcc=0 none declared=none
+RED  pitch 3.04e-5 xy: girder straight 20 m (quads, drifts)                 3 turns    0.5 s sine 3.04e-05 q 0.001953 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float64 2000 pitch 3.04e-5 xy: girder straight 20 m (quads, drifts) | sine=3.04e-05 q=0.001953 maxratio=77.704 Bcoords=x,y,z maxd=4973 z maxcc=0 none declared=none
+RED  pitch 3.04e-5 xy madx: girder straight 20 m (quads, drifts)            3 turns    0.5 s sine 3.04e-05 q 0.001953 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float64 2000 pitch 3.04e-5 xy madx: girder straight 20 m (quads, drifts) | sine=3.04e-05 q=0.001953 maxratio=56.692 Bcoords=x,y,z maxd=3628 y maxcc=0 none declared=none
+RED  pitch 4.0e-5 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 4e-05 q 0.003906 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float64 2000 pitch 4.0e-5 xy: girder straight 20 m (quads, drifts) | sine=4e-05 q=0.003906 maxratio=16.114 Bcoords=x,y,z maxd=1031 z maxcc=0 none declared=none
+RED  pitch 4.0e-5 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.5 s sine 4e-05 q 0.003906 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float64 2000 pitch 4.0e-5 xy madx: girder straight 20 m (quads, drifts) | sine=4e-05 q=0.003906 maxratio=139.905 Bcoords=x,y,z maxd=8954 y maxcc=0 none declared=none
+RED  pitch 6.2e-5 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 6.2e-05 q 0.007812 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float64 2000 pitch 6.2e-5 xy: girder straight 20 m (quads, drifts) | sine=6.2e-05 q=0.007812 maxratio=19419.165 Bcoords=x,y,z maxd=1.243e+06 y maxcc=0 none declared=none
+RED  pitch 6.2e-5 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.4 s sine 6.2e-05 q 0.007812 declared: members 1
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+      RED pitch 6.2e-5 xy madx: girder straight 20 m (quads, drifts) [Float64, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+SUM Float64 2000 pitch 6.2e-5 xy madx: girder straight 20 m (quads, drifts) | sine=6.2e-05 q=0.007812 maxratio=0.000 Bcoords=none maxd=0 none maxcc=0 none declared=none
+RED  pitch 0.0001 xy: girder straight 20 m (quads, drifts)                  3 turns    0.5 s sine 0.0001 q 0.007812 declared: members 1
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+SUM Float64 2000 pitch 0.0001 xy: girder straight 20 m (quads, drifts) | sine=0.0001 q=0.007812 maxratio=206.545 Bcoords=x,y,z maxd=1.322e+04 y maxcc=0 none declared=none
+RED  pitch 0.0001 xy madx: girder straight 20 m (quads, drifts)             3 turns    0.4 s sine 0.0001 q 0.007812 declared: members 1
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+      RED pitch 0.0001 xy madx: girder straight 20 m (quads, drifts) [Float64, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+SUM Float64 2000 pitch 0.0001 xy madx: girder straight 20 m (quads, drifts) | sine=0.0001 q=0.007812 maxratio=0.000 Bcoords=none maxd=0 none maxcc=0 none declared=none
+RED  pitch 0.001 xy: girder straight 20 m (quads, drifts)                   3 turns    0.4 s sine 0.001 q 0.125 declared: members 1
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+      RED pitch 0.001 xy: girder straight 20 m (quads, drifts) [Float64, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+SUM Float64 2000 pitch 0.001 xy: girder straight 20 m (quads, drifts) | sine=0.001 q=0.125 maxratio=0.000 Bcoords=none maxd=0 none maxcc=0 none declared=none
+RED  pitch 0.001 xy madx: girder straight 20 m (quads, drifts)              3 turns    0.5 s sine 0.001 q 0.125 declared: members 1
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2, 3]
+      RED pitch 0.001 xy madx: girder straight 20 m (quads, drifts) [Float64, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+SUM Float64 2000 pitch 0.001 xy madx: girder straight 20 m (quads, drifts) | sine=0.001 q=0.125 maxratio=0.000 Bcoords=none maxd=0 none maxcc=0 none declared=none
+ok   pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    6.6 s sine 1e-08 q 9.537e-07 declared: members 1
+SUM Float64 2000 pitch 1.0e-8 xy: girder curved 3 m (bends 0.05, 0.1) | sine=1e-08 q=9.537e-07 maxratio=42.979 Bcoords=x,px,z maxd=2751 px maxcc=0 none declared=none
+ok   pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.9 s sine 1e-08 q 9.537e-07 declared: members 1
+SUM Float64 2000 pitch 1.0e-8 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=1e-08 q=9.537e-07 maxratio=9.256 Bcoords=x,px,z maxd=592.4 x maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    0.9 s sine 1e-06 q 0.0001221 declared: members 1
+SUM Float64 2000 pitch 1.0e-6 xy: girder curved 3 m (bends 0.05, 0.1) | sine=1e-06 q=0.0001221 maxratio=23.504 Bcoords=x,px,z maxd=1504 px maxcc=0 none declared=none
+ok   pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.9 s sine 1e-06 q 0.0001221 declared: members 1
+SUM Float64 2000 pitch 1.0e-6 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=1e-06 q=0.0001221 maxratio=53.285 Bcoords=x,px,z maxd=3410 px maxcc=0 none declared=none
+ok   pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    1.0 s sine 2.9e-05 q 0.001953 declared: members 1
+SUM Float64 2000 pitch 2.9e-5 xy: girder curved 3 m (bends 0.05, 0.1) | sine=2.9e-05 q=0.001953 maxratio=31.831 Bcoords=x,px,z maxd=2037 px maxcc=0 none declared=none
+ok   pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.9 s sine 2.9e-05 q 0.001953 declared: members 1
+SUM Float64 2000 pitch 2.9e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=2.9e-05 q=0.001953 maxratio=9.742 Bcoords=x,z maxd=623.5 x maxcc=0 none declared=none
+ok   pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1)                  3 turns    1.0 s sine 3.04e-05 q 0.001953 declared: members 1
+SUM Float64 2000 pitch 3.04e-5 xy: girder curved 3 m (bends 0.05, 0.1) | sine=3.04e-05 q=0.001953 maxratio=26.823 Bcoords=x,px,z maxd=1717 px maxcc=0 none declared=none
+ok   pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1)             3 turns    0.9 s sine 3.04e-05 q 0.001953 declared: members 1
+SUM Float64 2000 pitch 3.04e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=3.04e-05 q=0.001953 maxratio=12.541 Bcoords=x,px,z maxd=802.6 px maxcc=0 none declared=none
+ok   pitch 4.0e-5 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    0.9 s sine 4e-05 q 0.003906 declared: members 1
+SUM Float64 2000 pitch 4.0e-5 xy: girder curved 3 m (bends 0.05, 0.1) | sine=4e-05 q=0.003906 maxratio=32.809 Bcoords=x,px,z maxd=2100 px maxcc=0 none declared=none
+ok   pitch 4.0e-5 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.9 s sine 4e-05 q 0.003906 declared: members 1
+SUM Float64 2000 pitch 4.0e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=4e-05 q=0.003906 maxratio=23.178 Bcoords=x,px,z maxd=1483 px maxcc=0 none declared=none
+ok   pitch 6.2e-5 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    0.9 s sine 6.2e-05 q 0.007812 declared: members 1
+SUM Float64 2000 pitch 6.2e-5 xy: girder curved 3 m (bends 0.05, 0.1) | sine=6.2e-05 q=0.007812 maxratio=56.426 Bcoords=x,px,z maxd=3611 px maxcc=0 none declared=none
+ok   pitch 6.2e-5 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.9 s sine 6.2e-05 q 0.007812 declared: members 1
+SUM Float64 2000 pitch 6.2e-5 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=6.2e-05 q=0.007812 maxratio=22.598 Bcoords=x,px maxd=1446 px maxcc=0 none declared=none
+ok   pitch 0.0001 xy: girder curved 3 m (bends 0.05, 0.1)                   3 turns    0.9 s sine 0.0001 q 0.007812 declared: members 1
+SUM Float64 2000 pitch 0.0001 xy: girder curved 3 m (bends 0.05, 0.1) | sine=0.0001 q=0.007812 maxratio=79.903 Bcoords=x,px,z maxd=5114 px maxcc=0 none declared=none
+ok   pitch 0.0001 xy madx: girder curved 3 m (bends 0.05, 0.1)              3 turns    0.9 s sine 0.0001 q 0.007812 declared: members 1
+SUM Float64 2000 pitch 0.0001 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=0.0001 q=0.007812 maxratio=18.595 Bcoords=x,px maxd=1190 px maxcc=0 none declared=none
+ok   pitch 0.001 xy: girder curved 3 m (bends 0.05, 0.1)                    3 turns    1.0 s sine 0.001 q 0.125 declared: members 1
+SUM Float64 2000 pitch 0.001 xy: girder curved 3 m (bends 0.05, 0.1) | sine=0.001 q=0.125 maxratio=11.327 Bcoords=x,px,y,py,z maxd=724.9 px maxcc=0 none declared=none
+ok   pitch 0.001 xy madx: girder curved 3 m (bends 0.05, 0.1)               3 turns    0.9 s sine 0.001 q 0.125 declared: members 1
+SUM Float64 2000 pitch 0.001 xy madx: girder curved 3 m (bends 0.05, 0.1) | sine=0.001 q=0.125 maxratio=24.596 Bcoords=x,px,y,py,z maxd=1574 px maxcc=0 none declared=none
+# 1.34 min
+# exit 0 end 2026-12-13T12:32:04-05:00; GPU co-tenants after:
