@@ -1,0 +1,31 @@
+# excerpt of result/simplification_batch_s4_2026_12_13/W/suite_nocuda_4a15e55e.log (293866 bytes): its header, the driver's banner and worker lines, the Faddeeva testsets' summaries and their CUDA skips, the declarations' strong-beam lines, the summary and accounting
+# env CUDA_VISIBLE_DEVICES= numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking,rounding_float64"], julia_args=["--threads=4"])'
+# tree: 4a15e55e (status: 0 changed paths under src, ext, test); start 2026-12-13T03:03:49-05:00; GPU before: 3630494, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE: 3 suite files, at most 3 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(128 threads ÷ (2 × 4 per worker) = 16, 503.1 GiB ÷ 6 GiB = 83, ⌈45.6 min ÷ the slowest file's 22.6⌉ = 3), 1) = 3; parallel=<N> sets it, parallel=off runs the sequential form
+  order (slowest first, measured cpu minutes): elements_tracking.jl 22.6, rounding_float64.jl 19.2, core.jl 3.8
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 3649679)
+PARALLEL GATE [0.0 min]: started rounding_float64.jl (pid 3649683)
+PARALLEL GATE [0.0 min]: started core.jl (pid 3649684)
+PARALLEL GATE [5.3 min]: core.jl ended: ok (exit 0) after 5.3 min
+PARALLEL GATE [20.8 min]: rounding_float64.jl ended: ok (exit 0) after 20.8 min
+PARALLEL GATE [21.4 min]: elements_tracking.jl ended: ok (exit 0) after 21.4 min
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  26.8s
+Near-round Gaussian transition |  133    133  5.2s
+Near-round precision support and tracking consumers |   29     29  9.9s
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  209       1    210  4.8s
+  declared in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64": witness strong beam round at IP, alpha (F-118) at 1.03 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.31); outside strong beam elliptic
+  declared in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64": beyond its range, wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range: wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 1 turn, 400 particles]: CPU py 577.0 ulps of its sca
+  declared bound in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" exact 1024 against the rule's 1024 from 145.6 ulps (strong beam near round beyond the 0.01 eta edge px, 400 particles)
+=== PARALLEL GATE SUMMARY: 3 workers, at most 3 at a time, wall 21.4 min ===
+  testset units expected: 171; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   13     13  0.5s
+=== ONLY elements_tracking,rounding_float64: 27 suite files NOT RUN ===
+# exit 0 end 2026-12-13T03:25:55-05:00; GPU after: 3664258, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3670855, julia;
+=== PARALLEL GATE SUMMARY: 3 workers, at most 3 at a time, wall 21.4 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.3 min    26     0     0      405       0        0       1
+  elements_tracking.jl        ok         21.4 min   134     0     0     7632       0        0      31
+  rounding_float64.jl         ok         20.8 min    11     0     0     3504       0        0       2
+  testset units expected: 171; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)

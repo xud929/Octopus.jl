@@ -481,6 +481,10 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
         (inside="backlog: patch angles 0.05 with offsets (_patch_map radicand)", outside="patch beyond the angle edge"),
     "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" =>
         (inside="strong beam round at IP, alpha (F-118)", outside="strong beam elliptic"),
+    # unit W of the fourth session (review lead RV3-15): the wide core, a cause of its own
+    "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64" =>
+        (inside="strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core",
+         outside="strong beam near round, eta 0.002"),
 )
 
 # Every regime literal of a `DeclaredClass(...)` call under src/ (the parser: a declaration is reached by its literal).

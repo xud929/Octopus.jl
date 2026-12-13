@@ -331,7 +331,7 @@ every angle, at most 1.95 eps on 13926 points of `|z|` in [5, 3e4) (161 radii
 x 91 angles), 1.86 on 19036 random points and 1.81 on 108432 points of a dense
 grid of `|z|` in [10, 400] (`docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/w_cf_terms.out`),
 and 2.61 on the fraction's own edge `x = 6`, `y` just above 1 (the third
-review pass, lead RV3-6); the series at `|z| < 1` at most 3.15 eps on the
+review pass, lead RV3-6); the series at `|z| < 1` at most 3.54 eps on the
 upper half plane (toward `|z| = 1` on the imaginary axis, where it
 alternates), 0.80 below `|z| = 0.5` and 0.25 below 0.01 (Weideman's form read
 4.3 to 5.6 there; `W/out/w_origin.out`, `w_series_check.out`). Until 2026-12-13 the fraction
@@ -637,7 +637,8 @@ end
 # before the one rounding of 1 + Re u: the O(1) term enters once, at the end, so the result is within the rounding of
 # 1 + u plus u's own error (a few eps of |u| ~ 1.13 |z|, more toward |z| = 1 on the imaginary axis, where the series
 # alternates). At |z| < 1 with N = 39 (its first omitted term below 2^-60 there): at most 0.25 eps of |w| below
-# |z| = 0.01, 0.42 below 0.2, 0.80 below 0.5, 1.44 below 0.8 (2.21 on a denser grid), 2.45 below 0.95 and 3.15 below 1,
+# |z| = 0.01, 0.42 below 0.2, 0.80 below 0.5, 1.44 below 0.8 (2.21 on a denser grid), 2.45 below 0.95 and 3.15 below 1
+# (3.54 at |z| = 0.98 on the session reviewer's grid, review lead RV3-16),
 # every angle of the upper half plane, where Weideman's N = 40 form read 4.3 to 5.6; 49 ns a host call against
 # Weideman's 62
 # (docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/w_origin.out, w_series_check.out). The radius 1, not

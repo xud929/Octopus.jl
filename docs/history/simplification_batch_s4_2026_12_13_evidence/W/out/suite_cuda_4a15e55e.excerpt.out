@@ -1,0 +1,47 @@
+# excerpt of result/simplification_batch_s4_2026_12_13/W/suite_cuda_4a15e55e.log (465712 bytes): its header, the driver's banner and worker lines, the summary and accounting, the near-round and Faddeeva testsets' summaries, the declarations' strong-beam lines, the end
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float64,rounding_float32,elements_tracking,strong_strong,cuda,strong_beam_scales"], julia_args=["--threads=4"])'
+# tree: 4a15e55e (status: 0 changed paths under src, ext, test); start 2026-12-13T02:35:55-05:00; GPU before: 3582964, julia;3582966, julia;3592773, julia;3594978, julia;3594979, julia;3600261, julia;3600258, julia;3603175, julia;3603176, julia;3605407, julia;3605412, julia;
+=== PARALLEL GATE: 7 suite files, at most 5 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(128 threads ÷ (2 × 4 per worker) = 16, 503.1 GiB ÷ 6 GiB = 83, ⌈113.8 min ÷ the slowest file's 25.8⌉ = 5), 1) = 5; parallel=<N> sets it, parallel=off runs the sequential form
+PARALLEL GATE [0.0 min]: started rounding_float64.jl (pid 3609400)
+PARALLEL GATE [0.0 min]: started strong_strong.jl (pid 3609405)
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 3609406)
+PARALLEL GATE [0.0 min]: started rounding_float32.jl (pid 3609407)
+PARALLEL GATE [0.0 min]: started cuda.jl (pid 3609409)
+PARALLEL GATE [12.8 min]: cuda.jl ended: ok (exit 0) after 12.8 min
+PARALLEL GATE [12.9 min]: started core.jl (pid 3631016)
+PARALLEL GATE [18.5 min]: core.jl ended: ok (exit 0) after 5.7 min
+PARALLEL GATE [18.6 min]: started strong_beam_scales.jl (pid 3638553)
+PARALLEL GATE [20.4 min]: strong_beam_scales.jl ended: ok (exit 0) after 1.8 min
+PARALLEL GATE [23.2 min]: rounding_float32.jl ended: ok (exit 0) after 23.2 min
+PARALLEL GATE [24.7 min]: strong_strong.jl ended: ok (exit 0) after 24.7 min
+PARALLEL GATE [25.8 min]: rounding_float64.jl ended: ok (exit 0) after 25.8 min
+PARALLEL GATE [26.1 min]: elements_tracking.jl ended: ok (exit 0) after 26.1 min
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  27.1s
+Near-round Gaussian transition |  133    133  5.3s
+Near-round precision support and tracking consumers |   29     29  10.0s
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) |   46     46  3.8s
+The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) |   42     42  0.5s
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  210    210  6.2s
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) |   11     11  14.7s
+The near-round Gauss-Legendre reference has not drifted from its twin |    2      2  0.4s
+CUDA near-round Gaussian transition matches CPU |  100    100  7.4s
+  declared in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64": witness strong beam round at IP, alpha (F-118) at 1.03 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.31); outside strong beam elliptic
+  declared in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64": beyond its range, wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range: wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 1 turn, 400 particles]: CPU py 577.0 ulps of its sca
+  declared bound in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" exact 1024 against the rule's 1024 from 145.6 ulps (strong beam near round beyond the 0.01 eta edge px, 400 particles)
+=== PARALLEL GATE SUMMARY: 7 workers, at most 5 at a time, wall 26.1 min ===
+  testset units expected: 345; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   25     25  0.5s
+=== ONLY rounding_float64,rounding_float32,elements_tracking,strong_strong,cuda,strong_beam_scales: 23 suite files NOT RUN ===
+# exit 0 end 2026-12-13T03:03:27-05:00; GPU after: 3630494, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE SUMMARY: 7 workers, at most 5 at a time, wall 26.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.7 min    26     0     0      406       0        0       0
+  elements_tracking.jl        ok         26.1 min   134     0     0     8056       0        0       0
+  strong_strong.jl            ok         24.7 min   134     0     0    34482       0        0       0
+  cuda.jl                     ok         12.8 min    25     0     0      925       0        0       0
+  strong_beam_scales.jl       ok          1.8 min     9     0     0       63       0        0       0
+  rounding_float64.jl         ok         25.8 min    11     0     0     3505       0        0       0
+  rounding_float32.jl         ok         23.2 min     6     0     0     3368       0        0       0
+  testset units expected: 345; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)

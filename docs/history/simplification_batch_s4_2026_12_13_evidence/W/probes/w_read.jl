@@ -61,9 +61,13 @@ function scan(name)
         for eta in (0.1, 0.8), kbb in (1.0e-3, 1.0e-4, 1.0e-5, 1.0e-6, 1.0e-7, 1.0e-8)
             push!(out, ("kbb sigma 0.001 eta $(eta) kbb $(kbb)", near_round(eta; sigma=1.0e-3, kbb=kbb)))
         end
+    elseif name == "core"           # review lead RV3-15: where x, y and pz read B, in the reader's radius and eta, kbb 1e-4
+        for sigma in (1.0e-4, 1.4e-4, 2.0e-4, 2.5e-4, 3.0e-4, 4.0e-4), eta in (0.001, 0.002, 0.005, 0.01, 0.02)
+            push!(out, ("core sigma $(sigma) eta $(eta) kbb 1e-4", near_round(eta; sigma=sigma, kbb=1.0e-4)))
+        end
     elseif name == "setwide"        # the set's two wide rows (unit W, 2026-12-13), by their labels
         for r in O._rounding_instances(T; labels=["strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core",
-                                                  "strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range"])
+                                                  "strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range"])
             push!(out, (r.label, r.element))
         end
     elseif name == "rv3"            # review lead RV3-1's rows: a 1 mm beam, kbb 1e-4, across eta, and eta 0.3 at kbb 1e-6

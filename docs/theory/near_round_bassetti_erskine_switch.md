@@ -709,12 +709,19 @@ inside the near-round declaration's range and far under its bound; and at
 $\eta=0.01$ 398 ulps of $p_y$ (5.34 of the bound) with $x$, $y$ and $p_z$
 beyond it too (1.40 / 1.94 / 1.22, through the virtual drift and the
 longitudinal response). That residue is the difference's amplification of
-$w$'s rounding itself: no evaluator of $w$ removes it. The near-round
-declaration (`_declared_class` of the Gaussian strong beam) names it on $x$,
-$p_x$, $y$, $p_y$ and $p_z$, its bound measured by the census's rule on this
-beam at $\eta=0.01$, a row of the rounding reader's set; the beam at
-$\eta=0.3$ is a row too, A, and red if $w$ near the origin loses its accuracy
-(6.81 with Weideman's form). Deeper in the core the reading grows as
+$w$'s rounding itself: no evaluator of $w$ removes it. The rounding reader
+declares it as a cause of its own (`_declared_class` of the Gaussian strong
+beam): a nearly round beam whose reader's particles stay inside the strong
+beam's sigma (their largest radius over $\sqrt{v}$ below 1, the op's quantity
+that sets the amplification, measured from 0.3 to 1.3 by $\eta$ 0.001 to 0.02:
+$x$, $y$ or $p_z$ beyond the bound from 0.64 down, within it at 0.91 and 1.27;
+`W/out/read_core_Float64_n2000.out`), on $x$, $p_x$, $y$, $p_y$ and $p_z$, its
+bound 2048 by the census's rule on this beam at $\eta=0.01$, a row of the set;
+the near-round cause keeps $p_x$ and $p_y$ at 1024, so an $x$, $y$ or $p_z$
+defect on an ordinary nearly round beam stays the reader's to see (the third
+review pass, lead RV3-15). The 1 mm beam at $\eta=0.5$ is a row too, A (0.67),
+and red if $w$ near the origin loses its accuracy (4.36 with Weideman's form).
+Deeper in the core the reading grows as
 $1/(R_{\max}\sqrt{\eta})$ without a useful bound (a 2 mm beam at
 $\eta=0.005$: 1200 ulps of $p_y$; `W/out/w_r0_rows.out`): beyond the set's
 measured reach, documented here. Its remedy is a representation without the

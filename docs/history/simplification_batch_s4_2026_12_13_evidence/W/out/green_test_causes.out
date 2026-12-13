@@ -1,0 +1,14 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 test/run_extracted_testsets.jl The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W)
+# tree: f6f610cf (src/ or ext/ modified in the working tree); start 2026-12-13T04:35:33-05:00; GPU before: 3727411, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+Precompiling packages...
+  35258.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+Precompiling packages...
+   8174.9 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                | Pass  Total   Time
+The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W) |   15     15  32.9s
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 end 2026-12-13T04:37:04-05:00; GPU after: 3727411, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

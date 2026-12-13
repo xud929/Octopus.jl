@@ -1,0 +1,21 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl Float64 2000 both setwide
+# tree: f6f610cf (src/ or ext/ modified in the working tree); start 2026-12-13T04:39:32-05:00; GPU before: 3727411, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree f6f610cf (src/ modified in the working tree); Float64: 2 instances, N 2000, arms both, scans setwide, share 1/1, CUDA active, threads 4
+ok   strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core 3 turns   61.0 s min eta 0.01 Rmax 0.1268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64; and a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | x d=192.8 at=3 ratio=1.403 cc=100 bounded=2048/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | px d=307.2 at=3 ratio=4.153 cc=166 bounded=2048/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | y d=248 at=3 ratio=1.938 cc=165 bounded=2048/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | py d=398.2 at=3 ratio=5.336 cc=305 bounded=2048/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | pz d=154.6 at=3 ratio=1.222 cc=128.5 bounded=2048/-
+SUM Float64 2000 strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core | maxratio=5.336 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64 || a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64
+ok   strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range        3 turns    0.8 s min eta 0.5 Rmax 0.09012 declared: none
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range | x d=3.028 at=3 ratio=0.04732 cc=2 bounded=-/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range | px d=7.715 at=3 ratio=0.1205 cc=4 bounded=-/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range | y d=17.84 at=3 ratio=0.2787 cc=14 bounded=-/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range | py d=42.6 at=2 ratio=0.6657 cc=31 bounded=-/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range | pz d=8.75 at=3 ratio=0.1367 cc=5.5 bounded=-/-
+SUM Float64 2000 strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range | maxratio=0.666 undeclaredB=none overbound=none declared=none
+# 1.06 min
+# exit 0 end 2026-12-13T04:41:12-05:00; GPU after: 3727411, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

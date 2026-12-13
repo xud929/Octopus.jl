@@ -1397,22 +1397,23 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         # a nearly round beam whose particles reach its tails (the third session's review lead RV2-1): sigma 100/6 um,
         # so the reader's beam reaches 6 to 7.6 sigma and hands w |z| up to about 120, the continued fraction's zone
         # 20 <= |z| < 160 where Johnson's fitted count was one level short (unit W, 2026-12-13). A coverage row, not the
-        # zone's guard: declared (eta below 0.2, bound 1024), it read 23.52 ulps on the old count and 8.41 on the new, so
+        # zone's guard: declared (eta below 0.2, bound 1024 on px, py), it read 23.52 ulps on the old count and 8.41 on the new, so
         # a w far worse in the zone stays green here (review lead RV3-7); the zone is guarded by the Faddeeva testset's
         # points of block (2b) in test/suite/elements_tracking.jl (red on the old count, 22.6 eps at (46.3, 44.7))
         ("strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone)",
          near_round(0.001; sigma=100.0e-6 / 6)),
-        # a wide strong beam (unit F7's finding 2; unit W, 2026-12-13, review lead RV3-1): 1 mm, kbb 1e-4, the reader's
-        # beam within 0.13 of its sigma, its kick setting the momenta's scale, where the Bassetti-Erskine difference
-        # exceeds the kick by about 2 / (R sqrt(eta)) and amplifies the Float64 w's error near the origin. Inside the
-        # near-round range (eta 0.01) the near-round cause's measured row on x, px, y, py and pz (B by X on x, y and pz,
-        # 1.40 / 1.94 / 1.22 of C_A max(envX, 1), py 398 ulps, on the w with the Maclaurin series near the origin; 2382 on
-        # py with Weideman's form there); beyond it (eta 0.3) A since the series, 0.956 (6.81 with Weideman's form): a
-        # guard of w near the origin
+        # a wide strong beam (unit F7's finding 2; unit W, 2026-12-13, review leads RV3-1, RV3-15, RV3-16): 1 mm, kbb
+        # 1e-4, the reader's beam within 0.13 of its sigma, its kick setting the momenta's scale, where the
+        # Bassetti-Erskine difference exceeds the kick by about 2 / (R sqrt(eta)) and amplifies the Float64 w's rounding.
+        # At eta 0.01 the wide core's declared cause's measured row (B by X on x, y and pz, 1.19 / 1.94 / 1.56 of
+        # C_A max(envX, 1) at 400 particles, py 398.2 ulps, on the w with the Maclaurin series near the origin; 2382 on
+        # py with Weideman's form there); beyond the near-round range (eta 0.5) A since the series, 0.67 at 2000 particles
+        # (4.36 with Weideman's form): a guard of w near the origin, its headroom 1.5 (at eta 0.3 it read 0.956, the
+        # correctly rounded w's own reading, 4% headroom)
         ("strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core",
          near_round(0.01; sigma=1.0e-3, kbb=1.0e-4)),
-        ("strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range",
-         near_round(0.3; sigma=1.0e-3, kbb=1.0e-4)),
+        ("strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range",
+         near_round(0.5; sigma=1.0e-3, kbb=1.0e-4)),
         ("strong beam near round, eta 0.002, exact drift", near_round(0.002; virtual_drift=ExactHamiltonianDrift())),
         ("strong beam near round, eta 0.002, chromatic drift", near_round(0.002; virtual_drift=ChromaticDrift())),
         ("strong beam round at IP, 3 slices (F-118)",

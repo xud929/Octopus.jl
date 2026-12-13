@@ -4554,7 +4554,8 @@ end
     # (2d) near the origin, the Maclaurin series (`_faddeeva_w_series_reim`, |z| < 1; the third review pass's lead
     # RV3-1: Weideman's form read 4.3 to 5.6 eps of |w| there, which the strong beam's kick multiplies by about
     # 2 / (R sqrt(eta)) near the axis of an elliptic beam): within 1 eps below |z| = 0.5 (measured 0.80 at worst on the
-    # upper half plane, 0.25 below 0.01) and 4 eps below 1 (3.15, toward |z| = 1 on the imaginary axis;
+    # upper half plane, 0.25 below 0.01) and 4 eps below 1 (3.15 on W's grid, 3.54 at |z| = 0.98 on the reviewer's,
+    # toward |z| = 1 on the imaginary axis;
     # W/out/w_series_check.out). Red on 4a15e55e: the base's worst points of four bands below 0.5, 5.93 / 5.51 / 4.97 /
     # 4.93 eps (W/out/red_test_series.out), and of two above, 4.90 / 4.46; 0.07 to 0.47 with the series. Its
     # coefficients are the generator's, which the closed forms of 1/Gamma(n/2 + 1) in 256 bits hold (n even: 1/(n/2)!;
@@ -4688,6 +4689,41 @@ end
         @test !occursin(".f64", ptx)
     else
         @test_skip "CUDA device not available: the Float32 Faddeeva function's device rounding and PTX are not checked"
+    end
+end
+@testset "The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W)" begin
+    # Unit W's f6f610cf widened the near-round cause to x, y and pz at 2048 for a wide strong beam's residue (the
+    # amplification of w's rounding near the axis, reaching x and y through the virtual drift and pz through the
+    # longitudinal response), which covered every nearly round row: an x, y or pz defect of up to 2048 ulps there passed
+    # X, about 65 ulps on the base (review lead RV3-15). The wide core is a cause of its own, guarded on the op's
+    # quantity that sets the amplification: the reader's particles inside the strong beam's sigma
+    # (`_strong_beam_core_radius` below `_DECLARED_WIDE_CORE_RADIUS`, measured from 0.3 to 1.3 by eta 0.001 to 0.02:
+    # W/out/read_core_Float64_n2000.out); the near-round cause names px and py at 1024. Red on f6f610cf: an ordinary
+    # near-round row's declaration named x, y and pz at 2048, and no wide-core cause existed (W/out/red_test_causes.out).
+    O = Octopus
+    wide = "strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core"
+    ordinary = ["strong beam near round, eta 0.002", "strong beam round at IP, alpha (F-118)",
+                "strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone)"]
+    for r in O._rounding_instances(Float64; labels=vcat(ordinary, wide))
+        op = only(op for op in O._rounding_compiled_ops(r.element) if op isa O.GaussianStrongBeam)
+        d = O._declared_class(op)
+        causes = O._declared_causes(d)
+        R = O._strong_beam_core_radius(op.thin.moments, op.thin.zo, op.slice_center)
+        @testset let row = r.label, core_radius = R
+            near = filter(c -> startswith(c.regime, "a strong beam nearly round where"), collect(causes))
+            @test length(near) == 1 && only(near).coordinates == (:px, :py) && only(near).exact_bound == (1024, nothing)
+            if r.label == wide
+                @test R < O._DECLARED_WIDE_CORE_RADIUS
+                core = filter(c -> occursin("inside its sigma", c.regime), collect(causes))
+                @test length(core) == 1 && only(core).coordinates == (:x, :px, :y, :py, :pz) &&
+                      only(core).exact_bound == (2048, nothing)
+            else
+                @test R >= O._DECLARED_WIDE_CORE_RADIUS
+                @test length(causes) == 1
+                # an x, y or pz defect on an ordinary nearly round row stays X's, not a declaration's
+                @test all(c -> O._declared_exact(d, Float64, c) === nothing, (:x, :y, :pz))
+            end
+        end
     end
 end
 @testset "The marker completes the one precision rule: its runtime carries the type, a mismatched beam is refused by name on both backends" begin
