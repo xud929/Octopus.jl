@@ -1,0 +1,54 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/tmp/claude-octopus-sb4/RV3/tree_W_b265a55d --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_row_coords.jl Float64 400 strong beam
+# tree: W head b265a55d exported (CUDA_VISIBLE_DEVICES=) (worktree HEAD f4445c2b); start 2026-12-13T05:26:43-05:00; GPU before: 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# pkgdir /tmp/claude-octopus-sb4/RV3/tree_W_b265a55d; Float64 N 400, CUDA inactive: 35 of 295 rows match "strong beam"
+# per coordinate: d = worst distance from exact over arms and turns (ulps of its scale) / X's undeclared bound C_A(P) max(envX, 1) at that turn / the declared bound (- none)
+strong beam chromatic                                                                           3 turns undeclared: x 3.97/64/-  px 3.95/64/-  y 2.75/64/-  py 3.85/64/-  z 0.963/64/-  pz 3.86/64/-
+strong beam chromatic, 3 slices                                                                 3 turns undeclared: x 5.87/64/-  px 5.19/64/-  y 4.72/64/-  py 4.32/64/-  z 3.8/64/-  pz 4.18/64/-
+strong beam elliptic chromatic                                                                  3 turns undeclared: x 0.982/64/-  px 4.41/64/-  y 1.05/64/-  py 2.6/64/-  z 0.967/64/-  pz 2.2/64/-
+strong beam exact                                                                               3 turns undeclared: x 3.18/64/-  px 4.28/64/-  y 3.27/64/-  py 4.15/64/-  z 0.932/64/-  pz 3.42/64/-
+strong beam elliptic                                                                            3 turns undeclared: x 1.3/64/-  px 4.89/64/-  y 1.29/64/-  py 2.6/64/-  z 0/64/-  pz 2.04/64/-
+strong beam elliptic exact                                                                      3 turns undeclared: x 0.938/64/-  px 4.61/64/-  y 1.64/64/-  py 2.96/64/-  z 0.981/64/-  pz 1.92/64/-
+strong beam round at IP, alpha (F-118)                                                          3 turns declared: x 1.73/65/-  px 89.5/87/1024  y 0.952/65.4/-  py 86.4/83.8/1024  z 0/64/-  pz 1.99/64/-
+strong beam round at IP, beta (F-118)                                                           3 turns declared: x 1.77/65/-  px 22.7/87.3/1024  y 1.31/65.4/-  py 30.7/84/1024  z 0/64/-  pz 2.05/64/-
+strong beam round at IP, x-py (F-118)                                                           3 turns declared: x 0.989/65/-  px 86.3/87.4/1024  y 1.24/64.9/-  py 67.9/83.8/1024  z 0/64/-  pz 2.05/64/-
+strong beam near round, eta 0.002                                                               3 turns declared: x 0.988/64.5/-  px 97.6/87.2/1024  y 0.972/65.4/-  py 64.6/83.8/1024  z 0/64/-  pz 1.97/64/-
+strong beam near round at the 0.01 eta edge                                                     3 turns declared: x 0.97/65/-  px 44.7/86.6/1024  y 0.952/64.9/-  py 42.8/83.4/1024  z 0/64/-  pz 1.69/64/-
+strong beam near round beyond the 0.01 eta edge                                                 3 turns declared: x 1.84/65.4/-  px 79.8/86.6/1024  y 0.998/64.5/-  py 66.3/83.4/1024  z 0/64/-  pz 1.61/64/-
+strong beam near round, eta 0.001                                                               3 turns declared: x 0.979/65.4/-  px 57.5/87.3/1024  y 1.33/65.4/-  py 76.7/83.8/1024  z 0/64/-  pz 2.01/64/-
+strong beam near round, eta 5e-4                                                                3 turns declared: x 0.947/65.4/-  px 82/87.3/1024  y 0.949/65.4/-  py 46/83.8/1024  z 0/64/-  pz 1.95/64/-
+strong beam near round, eta 2e-4 (the series blend)                                             3 turns declared: x 1.33/65.4/-  px 37.2/87.4/1024  y 1.6/65.4/-  py 30.3/83.9/1024  z 0/64/-  pz 1.69/64/-
+strong beam near round, eta 3e-4 (the elliptic side at the switch)                              3 turns declared: x 0.99/65.4/-  px 91.2/87.4/1024  y 1.97/65.4/-  py 59.9/83.8/1024  z 0/64/-  pz 1.76/64/-
+strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction 3 turns declared: x 0.991/68.2/-  px 5.29/80.2/1024  y 1.07/68.2/-  py 4.49/64/1024  z 0/64/-  pz 1.73/64.1/-
+strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core         3 turns declared: x 162/137/2048  px 254/74/2048  y 248/128/2048  py 398/74.6/2048  z 0/64/-  pz 147/94.3/2048
+strong beam wide (1 mm, kbb 1e-4) at eta 0.5, beyond the near-round range                       3 turns undeclared: x 2.53/64/-  px 6.08/64/-  y 15.6/64/-  py 41/64/-  z 0/64/-  pz 7.58/64/-
+strong beam near round, eta 0.002, exact drift                                                  3 turns declared: x 1.36/65.4/-  px 113/87.2/1024  y 1.46/65.4/-  py 98.8/83.8/1024  z 0.94/64/-  pz 1.95/64/-
+strong beam near round, eta 0.002, chromatic drift                                              3 turns declared: x 1.4/65.4/-  px 83.5/87.2/1024  y 1.17/64.9/-  py 66.6/83.8/1024  z 0.965/64/-  pz 1.92/64/-
+strong beam round at IP, 3 slices (F-118)                                                       3 turns declared: x 4.04/65.5/-  px 30.2/68.7/1024  y 4.06/65.4/-  py 36.3/64/1024  z 0/64/-  pz 2.3/64/-
+a round strong beam between drifts (cuda.jl sub-line)                                           3 turns undeclared: x 3.52/64/-  px 2.54/64/-  y 2.97/64/-  py 2.09/64/-  z 2.8/64/-  pz 1.78/64/-
+an elliptic strong beam between drifts, misaligned (cuda.jl sub-line)                           3 turns undeclared: x 3.22/64/-  px 3.79/64/-  y 2.55/64/-  py 2.94/64/-  z 2.61/64/-  pz 1.66/64/-
+two strong beams in one misaligned line (cuda.jl attribution)                                   3 turns undeclared: x 4.19/64/-  px 4.09/64/-  y 4.28/64/-  py 4.6/64/-  z 1.3/64/-  pz 2.21/64/-
+elliptic strong beam at x_offset 1 cm                                                           3 turns declared: x 181/64/4096  px 2.03/64.2/-  y 0.958/64/4096  py 1.5/64.3/-  z 0/64/-  pz 1.85/64/-
+strong beam near round, eta 0.085 (RV2-9)                                                       3 turns declared: x 1.53/64.9/-  px 22.7/80.4/1024  y 0.984/64.5/-  py 13.8/79.9/1024  z 0/64/-  pz 1.91/64/-
+added: strong beam near round, eta 0.005                                                        3 turns declared: x 0.968/64.5/-  px 117/87/1024  y 0.975/64.9/-  py 64.8/83.6/1024  z 0/64/-  pz 2.09/64/-
+added: strong beam near round, eta 0.02                                                         3 turns declared: x 1.07/65.4/-  px 96.6/85.7/1024  y 0.944/64.5/-  py 39/82.9/1024  z 0/64/-  pz 2.05/64/-
+added: strong beam near round, eta 0.05                                                         3 turns declared: x 0.998/64.9/-  px 37.6/83.3/1024  y 1.01/65.4/-  py 22.2/81.5/1024  z 0/64/-  pz 2.39/64/-
+added: strong beam near round, eta 0.07                                                         3 turns declared: x 0.936/65.4/-  px 31.9/81.6/1024  y 0.95/64.9/-  py 17.6/80.6/1024  z 0/64/-  pz 2.4/64/-
+added: strong beam near round, eta 0.1                                                          3 turns declared: x 0.968/65.3/-  px 15.9/79.1/1024  y 0.996/65.3/-  py 13.4/79.3/1024  z 0/64/-  pz 1.99/64/-
+added: strong beam near round, eta 0.2                                                          3 turns declared: x 1.31/65.2/-  px 13.3/70.9/1024  y 0.967/65.3/-  py 15.2/102/1024  z 0/64/-  pz 2.04/64/-
+added: strong beam elliptic 60 x 20 um (eta 0.8)                                                3 turns undeclared: x 1/64/-  px 7.05/64/-  y 1.92/64/-  py 2.97/64/-  z 0/64/-  pz 1.6/64/-
+added: strong beam flat 200 x 3 um                                                              3 turns undeclared: x 1.92/64/-  px 3.97/64/-  y 0.952/64/-  py 2.22/64/-  z 0/64/-  pz 1.83/64/-
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  33286.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 35 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+│  [Output was shown above]
+└
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-13T05:32:05-05:00; GPU after: 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
