@@ -207,6 +207,9 @@ RV3-16 open). The integrated tree's rounding files follow at the end when the co
 - On `f6f610cf`: RV3-6's numbers in the docstring (2.61 eps at the fraction's x = 6 edge, the device 4.47 at the 2e8
   shortcut), RV3-7's comment (a coverage row; the zone's guard block (2b)), RV3-8's reading in the note's section 7,
   RV3-9's file removed; read on the commit.
+- On `f6f610cf`: the 35 strong-beam rows of the set judged as the suite judges them (`probes/rv3_set_rows.jl`, 400
+  particles, CUDA active, both arms), none red in either precision, the two wide rows among them
+  (`out/rv3_set_rows_strongbeam_W_f6f610cf_{Float64,Float32}.out`).
 
 ## Unit D (`60aea5e1`, `f3cdddb3`, `8ce7fa79`, `2f3f04b6`, then `8b0be643` on D's branch, read before integration; the worktree equal to the branch head, `8b0be643` read exported)
 
@@ -328,6 +331,22 @@ RV3-16 open). The integrated tree's rounding files follow at the end when the co
   is now undeclared everywhere), but the documented range starts 0.007 rad above the onset and its remedy leaves that
   band B.
 - Direction: state the limit from 1.55 (the measured onset) and the remedy as "at most 1.55 rad per body step".
+- Status, on D's `8b0be643` (exported): D measured the onset densely and moved the documented edge and the remedy to
+  "more body steps, to 0.6 rad per step or less, read A, at most 0.93 of C_A max(envX, 1)" (its scans: 2, 8 and 16 steps
+  at 0.4 to 0.6 rad per step), and added a row at 0.6 rad with 16 steps. The remedy does not hold where the scans did not
+  look: D's own 1.553-rad magnet (L 1, h 12.424, k1 0.1, order 2, a body of 12.4 rad per pass) re-stepped at the same h
+  reads B undeclared at 11, 16 and 20 steps, 0.565 / 0.388 / 0.311 rad per body step (1.11 / 1.12 / 1.99 of C_A
+  max(envX, 1), px 109 to 185 ulps, X red; at 8000 particles 11 steps reads 1.13), worse with more steps, until the many-steps declaration takes it at 32 steps
+  (64 steps: 1.14, declared); A at 10, 12, 13 and 14 steps (0.90 / 0.78 / 0.97 / 0.996). The B follows the body's total
+  angle per pass and its step count, not the angle per step: h 1 reads at most 0.33 from 2 to 31 steps, h 3 up to 0.95 (24
+  steps), h 6 up to 0.98 (24 steps); h 25.6 (D's 0.8-rad, 16-step magnet) re-stepped to 22 and 32 steps reads A (0.78)
+  and B under the many-steps declaration at 64 and 128 (1.31, 2.57). The same on the base
+  (`out/rv3_kicked_point_base_F64_h12.out`: 1.109 / 1.122 / 1.990): the kernel's, pre-existing; the documented edge and
+  remedy are D's. Float64, N 2000, CPU arm (`probes/rv3_kicked_remedy.jl`, `probes/rv3_kicked_point.jl`;
+  `out/rv3_kicked_remedy_D_8b0be643_Float64.out`, `out/rv3_kicked_point_D_8b0be643_F64_h*.out`, the 8000-particle
+  read `out/rv3_kicked_point_D_8b0be643_F64_h12_n8000.out`). Still open: state the
+  limit by the body's total angle per pass and its step count (a multi-radian kicked body below the many-steps edge),
+  and drop "more body steps" as its remedy below 32 steps.
 
 ### D: checked and found sound
 
