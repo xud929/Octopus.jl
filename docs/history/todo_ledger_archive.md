@@ -3918,3 +3918,10 @@ from the join's "Suite minutes per file" notice, a check-run annotation):
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 529 | 49066828101 | `95768e2c` | the fix of CI run 528 (`7ed58a5e`: the declared-bounds tripwire's CPU-against-CUDA half named NOT JUDGED without a CUDA arm), its record, lesson and the handoff brought up to date | 2026-12-13T04:29:17Z | 2026-12-13T05:23:01Z | 53 min 44 s | success: six shards (27 min 39 s to 53 min 21 s) and the accounting job; the first CI run with the two rounding files whole on the third session's code: `rounding_float64.jl` 19.2 min and `rounding_float32.jl` 12.8 against run 527's 12.9 and 12.2 (the per-coordinate nudge, 291 rows per precision); `mpi.jl` 47.7 (the longest job's file), `elements_tracking.jl` 22.6, `lattice_machine.jl` 17.6, `examples_validation.jl` 14.9 |
+
+The CI run since the last table (read from the public Actions API on 2026-12-13, at the interview of the simplification
+batch's fourth session; the minutes per file from the join's "Suite minutes per file" notice, a check-run annotation):
+
+| run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
+|---|---|---|---|---|---|---|---|
+| 530 | 49074904800 | `1295e006` | the parallel gate's default worker count derived from the measured minutes (CI's one-worker shards do not use it), `test/suite_minutes.tsv` rewritten, the third session's record section 11 | 2026-12-13T06:05:50Z | 2026-12-13T07:08:47Z | 62 min 57 s | success: six shards (28 min 20 s to 62 min 38 s) and the accounting job; `rounding_float64.jl` 15.9 min and `rounding_float32.jl` 16.0 against run 529's 19.2 and 12.8; `mpi.jl` 59.2 (the longest job's file, against 47.7: the runner's variance, no change to it), `examples_validation.jl` 21.9, `contracts_metadata.jl` 16.3, `elements_tracking.jl` 15.8, `lattice_machine.jl` 15.8 |

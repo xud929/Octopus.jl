@@ -155,7 +155,7 @@ interview (the record's section 7 and the rows hold the numbers):
 batch's fourth session, one interview, after section 1 was verified: `main` level with `origin/main` at `1295e006` after
 a fetch, the tree clean, the main checkout and `paper-cpc` the only worktrees, no job running, the GPU idle). Two
 differences from section 1: CI run 530 (id 49074904800, `1295e006`) was still running at the interview (started 06:05
-UTC; read when it finished, below); and `/tmp` held 5.4 GB of finished sessions' scratch in sixteen `claude-octopus-*`
+UTC; read when it finished: **green**, 62 min 57 s, the rounding files 15.9 and 16.0 min on the runner, `mpi.jl` 59.2; in the ledger archive's CI table); and `/tmp` held 5.4 GB of finished sessions' scratch in sixteen `claude-octopus-*`
 entries, not the 3.9 GB of the four named, with 4.7 GB free.
 
 1. **The next session:** (A), the simplification batch's follow-ups: units W, D and S, then one reviewer over W and D;
