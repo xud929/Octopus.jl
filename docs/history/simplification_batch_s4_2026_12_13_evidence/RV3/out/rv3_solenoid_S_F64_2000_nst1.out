@@ -1,0 +1,31 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/tmp/claude-octopus-sb4/RV3/tree_S_1b808792 --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_solenoid.jl Float64 2000 nst1 0.8 1.0 2.0 2.9 3.0 3.05 3.1 3.14 3.2 3.3 3.5
+# tree: S head 1b808792 exported (worktree HEAD c5605c42); start 2026-12-13T03:55:14-05:00; GPU before: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687342, julia;3692966, julia;
+# pkgdir /tmp/claude-octopus-sb4/RV3/tree_S_1b808792
+# Float64 N 2000 family nst1 L 0.8, CPU arm, threads 4
+a 1.00 step 1.0000 turns 3 declared none  worst ratio 0.287 (px, turn 1) violations 0
+a 2.00 step 2.0000 turns 3 declared none  worst ratio 0.782 (py, turn 1) violations 0
+a 2.90 step 2.9000 turns 3 declared none  worst ratio 0.591 (y, turn 3) violations 0
+a 3.00 step 3.0000 turns 3 declared none  worst ratio 0.531 (px, turn 2) violations 0
+a 3.05 step 3.0500 turns 3 declared none  worst ratio 0.916 (py, turn 2) violations 0
+a 3.10 step 3.1000 turns 3 declared none  worst ratio 1.737 (py, turn 1) violations 5
+    RED nst1 L 0.8 a 3.1 [Float64, 1 turn, 2000 particles]: CPU px 88.8 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.855, 1) = 64.0: a design signal (category B): rewrite the formula from small quantitie
+    RED nst1 L 0.8 a 3.1 [Float64, 1 turn, 2000 particles]: CPU py 118.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.07, 1) = 68.2: a design signal (category B): rewrite the formula from small quantitie
+    RED nst1 L 0.8 a 3.1 [Float64, 2 turns, 2000 particles]: CPU px 135.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.54, 1) = 98.6: a design signal (category B): rewrite the formula from small quantiti
+    RED nst1 L 0.8 a 3.1 [Float64, 2 turns, 2000 particles]: CPU py 113.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.05, 1) = 67.3: a design signal (category B): rewrite the formula from small quantiti
+    RED nst1 L 0.8 a 3.1 [Float64, 3 turns, 2000 particles]: CPU py 75.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.801, 1) = 64.0: a design signal (category B): rewrite the formula from small quantiti
+a 3.14 step 3.1400 turns 3 declared none  worst ratio 4.354 (px, turn 2) violations 6
+    RED nst1 L 0.8 a 3.14 [Float64, 1 turn, 2000 particles]: CPU px 219.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.896, 1) = 64.0: a design signal (category B): rewrite the formula from small quantit
+    RED nst1 L 0.8 a 3.14 [Float64, 1 turn, 2000 particles]: CPU py 175.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.739, 1) = 64.0: a design signal (category B): rewrite the formula from small quantit
+    RED nst1 L 0.8 a 3.14 [Float64, 2 turns, 2000 particles]: CPU px 360.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.29, 1) = 82.7: a design signal (category B): rewrite the formula from small quantit
+    RED nst1 L 0.8 a 3.14 [Float64, 2 turns, 2000 particles]: CPU py 308.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.23, 1) = 78.7: a design signal (category B): rewrite the formula from small quantit
+    RED nst1 L 0.8 a 3.14 [Float64, 3 turns, 2000 particles]: CPU px 245.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.844, 1) = 64.0: a design signal (category B): rewrite the formula from small quanti
+    RED nst1 L 0.8 a 3.14 [Float64, 3 turns, 2000 particles]: CPU py 221.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.862, 1) = 64.0: a design signal (category B): rewrite the formula from small quanti
+a 3.20 step 3.2000 turns 3 declared none  worst ratio 1.194 (py, turn 1) violations 2
+    RED nst1 L 0.8 a 3.2 [Float64, 1 turn, 2000 particles]: CPU py 82.5 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.08, 1) = 69.1: a design signal (category B): rewrite the formula from small quantities
+    RED nst1 L 0.8 a 3.2 [Float64, 3 turns, 2000 particles]: CPU px 81.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.12, 1) = 71.8: a design signal (category B): rewrite the formula from small quantitie
+a 3.30 step 3.3000 turns 3 declared none  worst ratio 0.659 (px, turn 1) violations 0
+a 3.50 step 3.5000 turns 3 declared none  worst ratio 0.663 (px, turn 3) violations 0
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-13T03:56:03-05:00; GPU after: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687342, julia;3692966, julia;

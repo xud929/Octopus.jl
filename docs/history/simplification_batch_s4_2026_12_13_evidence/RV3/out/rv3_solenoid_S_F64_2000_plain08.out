@@ -1,0 +1,44 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/tmp/claude-octopus-sb4/RV3/tree_S_1b808792 --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_solenoid.jl Float64 2000 plain 0.8
+# tree: S head 1b808792 exported (worktree HEAD c5605c42); start 2026-12-13T03:51:32-05:00; GPU before: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687342, julia;
+# pkgdir /tmp/claude-octopus-sb4/RV3/tree_S_1b808792
+# Float64 N 2000 family plain L 0.8, CPU arm, threads 4
+a 2.60 step 2.6000 turns 3 declared none  worst ratio 0.748 (px, turn 2) violations 0
+a 2.70 step 2.7000 turns 3 declared none  worst ratio 0.624 (px, turn 2) violations 0
+a 2.80 step 2.8000 turns 3 declared none  worst ratio 0.646 (px, turn 2) violations 0
+a 2.90 step 2.9000 turns 3 declared none  worst ratio 0.916 (px, turn 3) violations 0
+a 2.95 step 2.9500 turns 3 declared none  worst ratio 0.584 (px, turn 3) violations 0
+a 3.00 step 3.0000 turns 3 declared none  worst ratio 0.868 (py, turn 3) violations 0
+a 3.03 step 3.0300 turns 3 declared none  worst ratio 0.852 (py, turn 2) violations 0
+a 3.05 step 3.0500 turns 3 declared band  worst ratio 1.017 (py, turn 2) violations 0
+a 3.10 step 3.1000 turns 3 declared band  worst ratio 1.698 (py, turn 2) violations 0
+a 3.14 step 3.1400 turns 3 declared band  worst ratio 3.836 (py, turn 3) violations 0
+a 3.20 step 3.2000 turns 3 declared band  worst ratio 1.279 (px, turn 3) violations 0
+a 3.24 step 3.2400 turns 3 declared band  worst ratio 1.109 (px, turn 2) violations 0
+a 3.26 step 3.2600 turns 3 declared none  worst ratio 1.075 (px, turn 3) violations 1
+    RED plain L 0.8 a 3.26 [Float64, 3 turns, 2000 particles]: CPU px 74.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.07, 1) = 68.8: a design signal (category B): rewrite the formula from small quantit
+a 3.30 step 3.3000 turns 3 declared none  worst ratio 0.889 (py, turn 3) violations 0
+a 3.35 step 3.3500 turns 3 declared none  worst ratio 0.743 (px, turn 1) violations 0
+a 3.40 step 3.4000 turns 3 declared none  worst ratio 0.702 (py, turn 2) violations 0
+a 3.45 step 3.4500 turns 3 declared none  worst ratio 0.926 (py, turn 2) violations 0
+a 3.50 step 3.5000 turns 3 declared none  worst ratio 0.996 (py, turn 3) violations 0
+a 3.55 step 3.5500 turns 3 declared none  worst ratio 0.619 (py, turn 3) violations 0
+a 3.60 step 3.6000 turns 3 declared none  worst ratio 0.890 (py, turn 2) violations 0
+a 3.70 step 3.7000 turns 3 declared none  worst ratio 0.866 (py, turn 2) violations 0
+a 3.80 step 3.8000 turns 3 declared none  worst ratio 0.667 (px, turn 3) violations 0
+a 4.50 step 4.5000 turns 3 declared none  worst ratio 0.791 (py, turn 3) violations 0
+a 6.00 step 6.0000 turns 3 declared none  worst ratio 0.704 (py, turn 1) violations 0
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  35223.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+│  [Output was shown above]
+└
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-13T03:53:00-05:00; GPU after: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687342, julia;3692965, julia;3692966, julia;

@@ -26,11 +26,14 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-8 | Note | The Float64 factor 8 is measured through W's w: the observed 3.32 falls to 2.50 with w correctly rounded and the sweep's force error from 8.07e-12 to 1.14e-12; 8 sits above both (sound) | W |
 | RV3-9 | Note | A stale NFS copy of W's runner committed as evidence (`W/probes/.nfs000000005f0aa96600013138`) | W |
 | RV3-10 | Minor | With survival read through the wrap, the scaled translation's only witness (F7's quadrupole) is read at its one surviving turn, 6.7 ulps: no instance of the set or of two scans of surviving beams reaches the absolute 4096, so the reader's scaled branch (envX in the declared path, category C, its sentence) never runs, and no reader-level test drives it | D |
-| RV3-11 | Note | The ForwardDiff rule's w' and w'' read 8.6 and 20.4 eps of Float64 on the \|z\| = 1 seam against the comment's 6.7 and 12.8 (the fix itself sound: 2.6e8 -> 8.6) | S |
+| RV3-11 | Note, resolved before landing | The ForwardDiff rule's w' and w'' read 8.6 and 20.4 eps of Float64 on the \|z\| = 1 seam against the comment's 6.7 and 12.8 (the fix itself sound: 2.6e8 -> 8.6); unit S quotes the seam and its test reads it (`1b808792`) | S |
+| RV3-13 | Minor | The solenoid declaration narrowed to the plain solenoid (`b452b492`) drops a solenoid with multipoles at nst 1 inside the pi band, which the base declared within its 1024 (px 360 ulps): it now reads X red undeclared (1.01 to 4.7 of C_A max(envX, 1) at 3.05 to 3.2 rad per step, both precisions); the documented limit's "A at nst 1" holds outside the band only, and the B there is the band's own cause, not the 2 nst body maps | S |
+| RV3-14 | Minor | (pre-existing) The plain solenoid's pi band (0.1 rad) stops short of its B: 3.25 and 3.26 rad per step read X red undeclared in Float64 (px 68 to 82 ulps, 1.06 to 1.09 of the bound, L 0.8 and 0.3, 2000 and 8000 particles, base and S's head); S's "the plain solenoid reads A outside the band at every angle" holds on its grid (3.2, then 3.3) | S |
 | RV3-12 | Major | The pitched frame's scaled CPU-against-CUDA bound (`8ce7fa79`, from a pitch sine of 6.1e-5) makes the reader's member rule name G NOT JUDGED on every line holding a magnet pitched that much: a FODO cell pitched 1e-4 loses G for every element and coordinate (a planted 4096-ulp px defect: RED on the base, unread on D's head) | D |
 
 Counts: 0 Critical, 4 Major (RV3-2 and RV3-3 resolved on unit D's branch before it landed, on the coordinator's relay;
-RV3-1 and RV3-12 open), 3 Minor (RV3-4 resolved the same way; RV3-5 and RV3-10 open), 5 Note. The integrated tree's rounding files
+RV3-1 and RV3-12 open), 5 Minor (RV3-4 resolved the same way; RV3-5, RV3-10, RV3-13 and RV3-14 open), 5 Note (RV3-11
+resolved on S's branch). The integrated tree's rounding files
 follow at the end when the coordinator calls the tree complete.
 
 ## Unit W (`4a15e55e` on W's branch, read before integration; its source identical to the working tree RV3 previewed)
@@ -272,9 +275,9 @@ follow at the end when the coordinator calls the tree complete.
   survival) judged as the suite judges them on D's head, Float64, N 400, CUDA active: none red
   (`out/rv3_set_rows_D_preview_Float64.out`).
 
-## Unit S (its branch head `b452b492`, read before integration, where time allowed)
+## Unit S (`b452b492`, then `1b808792` on S's branch, read before integration, where time allowed)
 
-### RV3-11 (Note, S): the dual rule's accuracy claims, read on a wider grid
+### RV3-11 (Note, S; resolved before landing by `1b808792`): the dual rule's accuracy claims, read on a wider grid
 
 - Code: `ext/OctopusForwardDiffRules.jl` (`efd1cefd`), the rule's comment: "in the upper half plane at most 6.7 eps of
   Float64 and 0.49 of Float32 from the 256-bit w' for |z| from 1e-3 to 1e4 ... second derivatives at most 12.8 / 6.7".
@@ -287,6 +290,51 @@ follow at the end when the coordinator calls the tree complete.
   Float32 at or below the base's. The fix is sound; the comment's bounds are a grid's, short by 1.3 to 1.6 times on the
   |z| = 1 seam.
 - Direction: quote the seam (8.6 / 20.4 eps of Float64) or the grid the numbers hold on.
+- Status: resolved on S's branch by `1b808792` (no code change): the comment quotes 8.6 / 0.50 and 20.4 / 8.8 eps with
+  the seam named, and the dual-rule testset reads RV3-11's three worst points and three rings at |z| = 1 - 1e-9, 1 + 1e-9
+  and 1.0003, its bounds (16 / 1 on w', 32 / 16 on w'') unchanged. Read on the commit, not re-run.
+
+### RV3-13 (Minor, S): a solenoid with multipoles at nst 1 loses the pi band's declaration it read within
+
+- Brief's line: "S's ... solenoid".
+- Code: `src/elements/solenoid.jl` (`b452b492`), `_declared_class(op::Solenoid{M,T,N})`: `N == 0 || return nothing`; its
+  comment: "B at nst 2 from 1.5 to 6.0 rad per step ... growing with nst; A at nst 1, and at nst 2 below 1.5 rad per step"
+  and "Its Strang loop applies 2 nst body maps (each with its two edge conversions) per pass, and their roundings add up
+  past X".
+- Claim: a solenoid with a quadrupole of 0.2 at nst 1 (L 0.8, ks = 2a / (L / 2) for a rotation `a` per body step) reads
+  inside the band what the plain solenoid reads there, the band's own cause, and the base's declaration held it: on the
+  base declared and green at 3.05 / 3.1 / 3.14 / 3.2 rad (worst 0.90 / 1.74 / 4.35 / 1.19 of C_A max(envX, 1), px 360
+  ulps at most, under the band's 1024); on S's head the same readings, undeclared, X red at 3.1, 3.14 and 3.2 in Float64
+  (5, 6 and 2 violations) and from 3.05 in Float32 (1.01 / 1.82 / 4.74 / 1.14). Outside the band nst 1 reads A in both
+  precisions (0.29 to 1.00 at 1, 2, 2.9, 3.0, 3.3, 3.5 rad; Float32 0.997 at 2 rad). S's own scan shows the same:
+  `S/out/s_solenoid_scan_summary.out`, "nst 1 kn (0.0, 0.2)", 4.35d / 4.84d at 3.14 (the declared column the base's). So
+  the narrowing turns a multipole solenoid that the census's rule held (the band's bound over every turn read) into a
+  red, and the limit's sentence "A at nst 1" holds outside the band only. Loud (X names it), not silent; no row of the set
+  is such a magnet.
+- Reproduction: `probes/rv3_solenoid.jl Float64|Float32 2000 nst1 0.8 <angles>` on S's head exported
+  (`out/rv3_solenoid_S_F64_2000_nst1.out`, `out/rv3_solenoid_S_F32_2000_nst1.out`) and on the base
+  (`out/rv3_solenoid_base_F64_2000_nst1.out`), CPU arm (X reads either arm; the CUDA arm not run).
+- Direction: keep the band declaration where its bound holds (nst 1, the Strang loop's one kick between two half
+  rotations: `N == 0 || op.nst == 1`, measured at the band's angles), or state in the limit that a multipole solenoid in
+  the band reads B at every nst, nst 1 included.
+
+### RV3-14 (Minor, S, pre-existing): the plain solenoid's B reaches past the band's upper edge
+
+- Brief's line: "S's ... solenoid" (S's commit message: "the plain solenoid reads A outside the band at every angle (at
+  most 1.00) and within its declared 1024 inside it").
+- Code: `src/elements/solenoid.jl`, `_DECLARED_SOLENOID_PI_BAND = 0.1` (F2's onset scan of the third session: "B from
+  3.1 to 3.15 ... and A again from 3.3"), unchanged by S.
+- Claim: between the band's upper edge (pi + 0.1 = 3.2416) and F2's and S's next grid point (3.3) the plain straight
+  solenoid reads B undeclared in Float64: L 0.8 at 3.25 rad per step px 69.7 ulps against 64.0 (8000 particles; 68.2 at
+  2000, 1.066) and at 3.26 px 74.0 against 68.8 (1.075, both N); L 0.3 at 3.25 px 81.9 against 77.2 (1.06); 3.27 to 3.3
+  read 0.72 to 0.997 (3.28: 0.997 / 0.998). The same on the base (`out/rv3_solenoid_base_F64_2000_plain08_edge.out`:
+  1.066 / 1.075 at 3.25 / 3.26). Float32 reads A there (0.78 at 3.26). The lower edge holds (3.03: 0.85 to 0.91, both N).
+  Inside the band the plain rows read within 1024 (3.14: 3.8 / 9.3 of the bound at L 0.8 / 0.3, px and py under 1024).
+- Reproduction: `probes/rv3_solenoid.jl Float64 2000|8000 plain 0.8|0.3 <angles>` (`out/rv3_solenoid_S_F64_2000_plain08.out`,
+  `out/rv3_solenoid_S_F64_8000_plain08_edge.out`, `out/rv3_solenoid_S_F64_2000_plain03.out`,
+  `out/rv3_solenoid_S_F32_2000_plain08.out`), CPU arm.
+- Direction: widen the band's upper side to where the scans read A (3.3, 0.16 from pi; the lower side holds at 0.1), or
+  quote the edge's B as a documented limit; scan the edge at 0.01 rad before choosing.
 
 ### S: checked and found sound
 
@@ -301,4 +349,5 @@ follow at the end when the coordinator calls the tree complete.
 - The solenoid with multipoles a documented limit: S's own dense scan (`S/out/s_solenoid_scan_summary.out`: 19 step
   angles from 0.25 to 6 rad, L 0.8 to 6 m, nst 1 to 8, quadrupole and sextupole content, both precisions and arms, N 2000)
   reads B at nst >= 2 on most angles and inside the band up to 15 times the bound, so a bound by the rule would grow with
-  nst; the plain solenoid reads within its 1024. Not re-scanned by RV3.
+  nst; the plain solenoid reads within its 1024 inside the band. RV3 re-read nst 1 and the plain solenoid's edges only
+  (RV3-13, RV3-14), on S's head exported (`git archive 1b808792`); the nst >= 2 scan not re-run.
