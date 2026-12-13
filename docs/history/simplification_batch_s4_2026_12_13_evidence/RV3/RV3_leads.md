@@ -34,14 +34,14 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-16 | Note, resolved before landing | The new wide row at eta 0.3 reads 0.956 of X's bound, the correctly rounded w's floor: 4 % headroom for the kick's own rounding; the series' "3.15 eps" reads 3.54 at \|z\| 0.98 | W |
 | RV3-17 | Note, resolved before landing | The solenoid band's bound moved 1024 -> 16384 (`4ca610d3`) by a 0.1 m magnet at pi; it applies to every solenoid in the band, those of 0.8 m and more reading at most 465; unit S split the cause on \|ks\| (`b896a66f`) | S |
 | RV3-18 | Note | (on main `de6813f7`) The series' +40 % on the elliptic Float64 GPU kick is warp divergence alone: the same beam sorted by side of \|z\| = 1 costs 2.94 ns against 4.42 as drawn and 3.17 on Weideman's form; one Horner loop with per-lane coefficients would remove it. W's extraction-runner finding is the runner's documented limit | W |
-| RV3-19 | Note | (on main `7fa7721f`) The kicked body's limit quotes "A up to 4 rad, at most 0.74" (Float32's worst; Float64 reads 0.946 at 3 rad) and "B beyond about 3 rad per pass", while D's scan reads A at 4 to 8 rad from 4 steps and B only at 12.4 rad | D |
-| RV3-20 | Minor | (on main `7fa7721f`) The pitched frame's exact bound (32768, 8192 on the base) is declared at any pitch above zero: below a pitch sine of 2^-14, x, px and py read at most 0.31 of X (Float64; every coordinate 0.45 in Float32), so X stops reading them on every slightly pitched magnet; z needs the bound at any pitch in Float64 (1.6 to 3.3 of X on strong magnets at 1e-6 to 6e-5, not monotonic). Float32 offset-only curved frames take the cause through a spurious pitch sine (7.45e-9) | D |
+| RV3-19 | Note, resolved before landing | (on main `7fa7721f`) The kicked body's limit quotes "A up to 4 rad, at most 0.74" (Float32's worst; Float64 reads 0.946 at 3 rad) and "B beyond about 3 rad per pass", while D's scan reads A at 4 to 8 rad from 4 steps and B only at 12.4 rad; unit P states the measured onset (`52020d86`) | D |
+| RV3-20 | Minor, resolved before landing | (on main `7fa7721f`) The pitched frame's exact bound (32768, 8192 on the base) is declared at any pitch above zero: below a pitch sine of 2^-14, x, px and py read at most 0.31 of X (Float64; every coordinate 0.45 in Float32), so X stops reading them on every slightly pitched magnet; z needs the bound at any pitch in Float64 (1.6 to 3.3 of X on strong magnets at 1e-6 to 6e-5, not monotonic). Float32 offset-only curved frames take the cause through a spurious pitch sine (7.45e-9); unit P splits the cause, z at any pitch, the momenta from 2^-15 (`52020d86`) | D |
 
 Counts: 0 Critical; 4 Major, all resolved on the units' branches before they landed, on the coordinator's relay
-(RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 7 Minor (RV3-4,
-RV3-5, RV3-10, RV3-13, RV3-14 and RV3-15 resolved; RV3-20 open, with unit P); 9 Notes (RV3-6, RV3-7, RV3-8, RV3-9,
-RV3-11, RV3-16 and RV3-17 resolved; RV3-18 and RV3-19 open, RV3-19 with unit P). The integrated tree's rounding files
-follow at the end.
+(RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 7 Minor, all
+resolved before landing (RV3-4, RV3-5, RV3-10, RV3-13, RV3-14, RV3-15; RV3-20 by unit P's `52020d86`); 9 Notes (RV3-6 to
+RV3-9, RV3-11, RV3-16, RV3-17 and RV3-19 resolved; RV3-18 open, a proposal and a test-runner limit). The integrated
+tree's rounding files without CUDA are green (its section at the end).
 
 ## Unit W (`4a15e55e`, `f6f610cf`, then `b265a55d` on W's branch, read before integration; each commit's source identical to the working tree RV3 previewed or re-read on the commit exported)
 
@@ -396,7 +396,7 @@ follow at the end.
   pass in 8 steps; py past the many-steps edge measured (A, at most 0.24, on bodies to 3 rad per pass) and the 76.8-rad
   body named beyond the limit. Read on the commits; the numbers the text quotes are RV3-19's.
 
-### RV3-19 (Note, D, on main `7fa7721f`): the kicked body's limit quotes one precision's worst, and B where its scan read A
+### RV3-19 (Note, D, on main `7fa7721f`; resolved before landing by unit P's `52020d86`): the kicked body's limit quotes one precision's worst, and B where its scan read A
 
 - Code: `src/elements/lattice_magnets.jl` (`49e84d64`), the quarter turn's guard note: "below the many-steps
   declaration's edge of 32 steps a kicked body turning more than 3 rad per pass reads B (... A up to 4 rad per pass, at
@@ -413,7 +413,7 @@ follow at the end.
 - Direction: quote both precisions ("A up to 8 rad per pass at 4 to 31 steps, at most 0.98 / 1.00; B at 12.4 rad from 8
   steps and at 2 steps in the quarter-turn band") or state the limit as the scanned range's edge (between 8 and 12.4 rad).
 
-### RV3-20 (Minor, D, on main `7fa7721f`): the pitched frame's exact bound, 32768 at any pitch above zero, holds x, px and py of slightly pitched magnets where X alone would; only z needs it there
+### RV3-20 (Minor, D, on main `7fa7721f`; resolved before landing by unit P's `52020d86`): the pitched frame's exact bound, 32768 at any pitch above zero, holds x, px and py of slightly pitched magnets where X alone would; only z needs it there
 
 - Brief's line: the coordinator's relay of D's report ("the bounds that widened by the rule deserve your eye: pitched exact
   8192 -> 32768"); the invariant "A fix has a blast radius you did not measure".
@@ -617,3 +617,41 @@ together. Both rounding files, `CUDA_VISIBLE_DEVICES=` (`out/suite_rounding_floa
 - NAMED: CPU against CUDA NOT RUN 307 per precision (291 on the base: the set grew by 32 rows per precision); the other
   named lines the base's plus the declared CPU-against-CUDA bounds without a CUDA reading (the many-steps, the quarter turn
   and the pitched frame in Float32; the quarter turn and the pitched frame in Float64).
+
+### The integrated tree without CUDA: main `bc63cee7` (W, D and S landed), its source read on `999b8340`
+
+The coordinator landed S by fast-forward: main `bc63cee7` is S's rebased head `999b8340` plus S's report (`git diff
+--stat 999b8340 bc63cee7 -- src test ext validation` empty). RV3 ran both rounding files on `999b8340` exported to `/tmp`
+(outside any checkout: `pw_commit` reads "unknown" in parent and workers alike), `CUDA_VISIBLE_DEVICES=`, 4 threads, NUMA
+node 1, 06:41 to 07:20 (`probes/run_rounding_nocuda.sh`; `out/suite_rounding_float64_WDS999b8340_nocuda_excerpt.out`,
+`out/suite_rounding_float32_WDS999b8340_nocuda_excerpt.out`, held to the base's by `probes/suite_compare.py`):
+
+- Float64: "Testing Octopus tests passed"; core.jl ok (405 passes, 1 broken), rounding_float64.jl ok (3751 passes, 0
+  failed, 0 errored, 3 broken), 38 testset units expected, 0 exactly-once violations, 21.0 min. Every base testset
+  present and one new (D's survival-hook testset); the set's judge 1228 + 1 broken of 1229 (1164 + 1 on the base), the
+  declared classes 103 + 2 of 105 (80 + 1 of 81), the turn pins 325 (299).
+- Float32: green; rounding_float32.jl ok (3542 passes, 0 failed, 4 broken), 32 units, 0 exactly-once violations, 17.2
+  min; every base testset present; the judge 1228 + 1 of 1229, the declared classes 91 + 3 of 94, the turn pins 325.
+- Skips, named: CPU against CUDA NOT RUN 307 per precision (291 on the base: 32 rows more per precision), the CUDA
+  halves' Broken; other NOT JUDGED lines 6 per precision (the base's 5, plus the declared CPU-against-CUDA bounds read
+  without CUDA: the quarter turn and the pitched frame in Float64; the many-steps, the quarter turn and the pitched frame
+  in Float32), and the 28 suite files the `only=` run does not run.
+- Not run by RV3: the CUDA-active reads and the gate (the coordinator's), and unit P's delta (below), which lands after
+  this tree.
+
+### Unit P (`52020d86` on P's branch, on main `bc63cee7`; read exported, before it landed): RV3-19 and RV3-20
+
+- RV3-20: the pitched frame split into "a pitched frame's face offset" (z; exact 8192 at any pitch in Float64, 4096 from
+  2^-15 in Float32; P traced the z B to `_misalign_frames` forming L/2 - (L/2) cos p as a difference near L/2) and "a
+  pitched frame's momenta" (x, px, py; exact 32768 from a pitch sine of 2^-15, one binade under 2^-14 because a 3 m
+  octupole read py 1.08 at 6.1e-5; CPU-against-CUDA unchanged from 2^-14); the misaligned curved element's Float64 bound
+  16384 -> 32768 (a pitched bend's x and px below 2^-15 now its alone). Re-read with RV3's probes on the commit
+  (`out/rv3_pitch_ratio_P_{Float64,Float32}.out`, `out/rv3_pitch_exact_P_Float32.out`): below 2^-15 x, px and py
+  undeclared and within X (at most 0.26 of C_A max(envX, 1) in Float64, 0.48 in Float32), z under the face-offset cause
+  in Float64 at every pitch (1.6 to 3.3 of X, far under 8192), Float32 below 2^-15 undeclared and every coordinate within
+  X; the Float32 offset-only 1 m bend takes no pitched cause (pitch sine 7.45e-9), its py read by X, green; no
+  violation on any instance. Resolved.
+- RV3-19: the limit's text states the measured onset (A up to 8 rad per pass at 4 to 31 steps, at most 0.978 / 0.998;
+  B between 8 and 12.4 rad and at 2 steps from 8 rad), with Float32's missing points re-measured. Read on the commit.
+  Resolved.
+- P's two rounding files (its commit message: recorded in its next commit) and the gate were not read by RV3.
