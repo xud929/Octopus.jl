@@ -550,11 +550,14 @@ follow at the end.
   cause for magnets whose worst readings differ by 25 times.
 - Direction: a guard reading the length (or ks, the quantity the reading scales with) that keeps 1024 on the long
   magnets and 16384 on the short ones; or state the cost in the cause's why.
-- Status: resolved on S's branch by `b896a66f` (read on the commit, not re-run): the band's cause split on |ks| (the
+- Status: resolved on S's branch by `b896a66f`: the band's cause split on |ks| (the
   edge's k y term, which the reading follows rather than L): up to 8.5 per m exact 2048 (worst 404 / 279), 8.5 to 140
   per m 16384 (3012 / 3008), above 140 per m undeclared with a beyond row (the 0.03 m solenoid at pi); red first by a
   planted 1000-eps defect on px and py of the plain kernel, green under the single 16384 on `4ca610d3`, red (2650 ulps
-  against 2048) on a 2 m solenoid after.
+  against 2048) on a 2 m solenoid after. Re-read on S's rebased head `999b8340` exported (`probes/rv3_solenoid_band.jl`,
+  `out/rv3_solenoid_band_S_999b8340_{Float64,Float32}.out`): every band instance declared and within its cause's bound
+  (L 2.0 and 0.8 at pi, |ks| 3.1 and 7.9: px / py 130 and 348 ulps under 2048; L 0.3, 0.1, 0.05: up to 2723 under 16384),
+  the 0.03 m solenoid at pi (|ks| 209) undeclared and X red (px / py to 3460 ulps), the edges as on `4ca610d3`.
 
 ### S: checked and found sound
 
