@@ -338,6 +338,13 @@ What it changed against RV4-1 to RV4-5, and what RV4 read on it:
   scan `girderpatch`, `out/read_{base,Fa801}_girderpatch_*`): `_holds_bend` is false there, and every instance reads
   within X on `a801bff3` (at most 0.98 in Float64, the roll; 0.94 in Float32), the 1e-6 pitch's z 2.2 of X on the base
   (declared then by the faces' offset) 0.21 now: the curved cause need not reach patches.
+- F's `d16ea61d` beyond row for the pitched frame's momenta, re-read (`probes/rv4_read.jl` scan `beyond`, 400 particles,
+  CPU arm; `out/read_{base,Fa801}_beyond_*`; the frames of `a801bff3` are `d16ea61d`'s): the 1 cm quadrupole at a pitch of
+  10.1 mrad reads py undeclared, 2293 / 3354 ulps (35.8 / 52.4 of X, Float64 / Float32), RED as a beyond row must; the
+  old rows read green on F's tree (the 0.4 m quadrupole and the 1 m sextupole at 10.1 mrad, their px and py inside the
+  translation's 4096; the sextupole's base B was z, 90 to 135 ulps, the faces' offset); a 0.25 m sextupole at 50 mrad
+  reads py 25500 / 21000 ulps against the translation's 4096 on the base and on F's tree alike, RED by its declared class
+  (the documented limit beyond 10 mrad, as F's text states); the 1 cm quadrupole at 9.9 mrad, inside, declared and green.
 - H's candidate variants `p` and `b` (H's `probes/h_variants.jl`, snapshot of 11:50) and `q` and `uq` (snapshot of
   12:25), each installed by `Core.eval` in the probe's process on the base: the Float64 w bitwise the base's on the host
   on every grid of `probes/rv4_w_bitwise.jl`

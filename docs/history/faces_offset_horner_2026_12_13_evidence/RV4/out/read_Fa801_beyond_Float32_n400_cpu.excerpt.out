@@ -1,0 +1,23 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_Fa801_beyond_Float32_n400_cpu.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_Fa801_beyond_Float32_n400_cpu.out docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/read_Fa801_beyond_Float32_n400_cpu.excerpt.out ^      RED )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/F_a801bff3 --threads=4 rv4_read.jl Float32 400 cpu beyond
+# tree /tmp/claude-octopus-fh/RV4/F_a801bff3, HEAD a801bff3, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T13:22:51-05:00
+# GPU co-tenants before:
+# tree a801bff3; Float32: 5 instances, N 400, arms cpu, scans beyond, share 1/1, CUDA inactive, threads 4
+RED  beyond: quadrupole of 1 cm y_pitch 0.0101                              3 turns   27.8 s sine 0.0101 q 1 declared: none
+      RED beyond: quadrupole of 1 cm y_pitch 0.0101 [Float32, 1 turn, 400 particles]: CPU py 1170.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.532, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED beyond: quadrupole of 1 cm y_pitch 0.0101 [Float32, 2 turns, 400 particles]: CPU py 2190.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.564, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED beyond: quadrupole of 1 cm y_pitch 0.0101 [Float32, 3 turns, 400 particles]: CPU py 3350.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.596, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 400 beyond: quadrupole of 1 cm y_pitch 0.0101 | sine=0.0101 q=1 maxratio=52.401 Bcoords=py maxd=3354 py maxcc=0 none declared=none
+ok   beyond: quadrupole L 0.4 k1 0.8 nst 2 y_pitch 0.0101                   3 turns    0.7 s sine 0.0101 q 1 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+SUM Float32 400 beyond: quadrupole L 0.4 k1 0.8 nst 2 y_pitch 0.0101 | sine=0.0101 q=1 maxratio=8.681 Bcoords=y,py maxd=555.6 py maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   beyond: sextupole L 1 k2 6 nst 2 x_pitch 0.0101                        3 turns    5.0 s sine 0.0101 q 1 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+SUM Float32 400 beyond: sextupole L 1 k2 6 nst 2 x_pitch 0.0101 | sine=0.0101 q=1 maxratio=13.347 Bcoords=x,px maxd=854.2 px maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  beyond: sextupole L 0.25 k2 6 nst 2 y_pitch 0.05                       3 turns    0.5 s sine 0.04998 q 4 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED beyond: sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float32, 1 turn, 400 particles]: CPU py 9290.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.0, 1) = 4110.0 ("Moderate cancellations the rounding triage found")
+      RED beyond: sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float32, 2 turns, 400 particles]: CPU py 15400.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.01, 1) = 4120.0 ("Moderate cancellations the rounding triage found")
+      RED beyond: sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float32, 3 turns, 400 particles]: CPU py 21000.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.01, 1) = 4130.0 ("Moderate cancellations the rounding triage found")
+SUM Float32 400 beyond: sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 | sine=0.04998 q=4 maxratio=325.603 Bcoords=y,py maxd=2.102e+04 py maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   beyond: quadrupole of 1 cm y_pitch 0.0099 (inside)                     3 turns    0.4 s sine 0.0099 q 1 declared: a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)
+SUM Float32 400 beyond: quadrupole of 1 cm y_pitch 0.0099 (inside) | sine=0.0099 q=1 maxratio=52.660 Bcoords=py maxd=3370 py maxcc=0 none declared=a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)
+# 0.70 min
+# exit 0 end 2026-12-13T13:23:50-05:00; GPU co-tenants after:

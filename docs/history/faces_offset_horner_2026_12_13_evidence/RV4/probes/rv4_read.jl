@@ -87,6 +87,15 @@ function scan(name)
                          ("z_offset 1e-3", (z_offset=1.0e-3,)), ("tilt 0.01", (tilt=0.01,)), ("x_offset 1e-4 madx", (x_offset=1.0e-4, misalign_convention=:madx)))
             push!(out, ("$(ml): $(lab)", f(kw)))
         end
+    elseif name == "beyond"       # beyond the pitched frame's 10 mrad edge: unit F's new beyond row (a 1 cm quadrupole), the
+                                  # old rows (0.4 m quadrupole, 1 m sextupole), a 0.25 m sextupole at 50 mrad
+        for (lab, sp) in (("quadrupole of 1 cm y_pitch 0.0101", QuadrupoleSpec(L=0.01, k1=0.8, nst=1, y_pitch=0.0101)),
+                          ("quadrupole L 0.4 k1 0.8 nst 2 y_pitch 0.0101", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=0.0101)),
+                          ("sextupole L 1 k2 6 nst 2 x_pitch 0.0101", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=0.0101)),
+                          ("sextupole L 0.25 k2 6 nst 2 y_pitch 0.05", SextupoleSpec(L=0.25, k2=6.0, nst=2, y_pitch=0.05)),
+                          ("quadrupole of 1 cm y_pitch 0.0099 (inside)", QuadrupoleSpec(L=0.01, k1=0.8, nst=1, y_pitch=0.0099)))
+            push!(out, ("beyond: " * lab, sp))
+        end
     elseif name == "girderpatch"  # a misaligned beam line whose design axes turn through a patch, no bend (the curved
                                   # cause's `_holds_bend` reads bends only): an offset, a pitch, a roll
         for (lab, f) in (("girder of quad, patch angle_y 0.05, quad", kw -> BeamLine("G", QuadrupoleSpec(L=1.0, k1=0.3, nst=4), DriftSpec(L=0.4),
