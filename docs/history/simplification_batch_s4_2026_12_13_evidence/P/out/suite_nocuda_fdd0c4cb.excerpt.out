@@ -1,0 +1,204 @@
+# excerpt of result/simplification_batch_s4_2026_12_13/P/suite_nocuda_fdd0c4cb.out (p_suite_excerpt.sh)
+# command: nocuda numactl --cpunodebind=0 --membind=0 jl-P --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float64,rounding_float32"], julia_args=["--threads=4"])'
+# tree /tmp/claude-octopus-sb4/P/tree_fdd0c4cb, HEAD fdd0c4cb, status: 0 changed files under src/ and test/, Sun Dec 13 07:39:25 AM EST 2026
+# GPU co-tenants before:
+Test Summary:                                                                                                                 | Pass  Total  Time
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  4.0s
+=== PARALLEL GATE: 3 suite files, at most 2 workers at a time, lane=full ===
+PARALLEL GATE [0.0 min]: started rounding_float64.jl (pid 3931755)
+PARALLEL GATE [0.0 min]: started rounding_float32.jl (pid 3931758)
+PARALLEL GATE [10.0 min]: running rounding_float32.jl for 10.0 min, in "The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [10.0 min]: running rounding_float64.jl for 10.0 min, in "The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [10.0 min]: waiting: core.jl
+PARALLEL GATE [18.6 min]: rounding_float32.jl ended: ok (exit 0) after 18.6 min
+PARALLEL GATE [18.7 min]: started core.jl (pid 3939404)
+PARALLEL GATE [20.0 min]: running core.jl for 1.3 min, in "Architecture integrity"
+PARALLEL GATE [20.0 min]: running rounding_float64.jl for 20.0 min, in "The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [22.1 min]: rounding_float64.jl ended: ok (exit 0) after 22.1 min
+PARALLEL GATE [23.7 min]: core.jl ended: ok (exit 0) after 5.0 min
+Test Summary:        | Pass  Broken  Total  Time
+CUDA coverage status |    2       1      3  0.9s
+Test Summary:          | Pass  Total     Time
+Architecture integrity |   49     49  2m46.6s
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   21     21  0.1s
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.4s
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.7s
+Test Summary:                                | Pass  Total  Time
+Observer schema keys must name public fields |    4      4  3.3s
+Test Summary:                                              | Pass  Total   Time
+The module precompiles without overwriting its own methods |    5      5  35.9s
+Test Summary:                                                         | Pass  Total  Time
+Metadata queries and the validator check declarations, not themselves |   27     27  5.6s
+Test Summary:                                                | Pass  Total  Time
+The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+Test Summary:                                                                                                       | Pass  Total  Time
+register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+Test Summary:                                                                                 | Pass  Total  Time
+A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+Test Summary:                                                                       | Pass  Total  Time
+The element registry's save and restore cover every container a registration writes |   10     10  5.2s
+Test Summary:                                                                                      | Pass  Total  Time
+Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.1s
+Test Summary:                                                                                       | Pass  Total  Time
+No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.5s
+Test Summary:                                                                                                                                                 | Pass  Total  Time
+No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |   12     12  3.0s
+Test Summary:                                                                                                 | Pass  Total   Time
+The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.1s
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+Test Summary:                                                                      | Pass  Total  Time
+No tracked source or document holds a control character other than newline and tab |    3      3  0.1s
+Test Summary:                                                                                                                                 | Pass  Total  Time
+The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.1s
+Test Summary:                                                  | Pass  Total  Time
+The documented configuration-status vocabulary is the real one |    9      9  1.8s
+Test Summary:                                            | Pass  Total  Time
+Every exported API name appears in the registry snapshot |   17     17  0.5s
+Test Summary:                        | Pass  Total  Time
+Every registry type describes itself |   12     12  1.1s
+Test Summary:                                                                                                                | Pass  Total   Time
+The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  24.9s
+Test Summary:                                                                                                                                                                             | Pass  Total   Time
+The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  11.8s
+Test Summary:                                                                                                | Pass  Total  Time
+The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+Test Summary:                                                                              | Pass  Total  Time
+The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+rounding reader, Float64: 309 instances, 2 on the CPU arm alone, CUDA inactive
+      NAMED class point: phase_space_reset [Float64, 1 turn, 400 particles]: NOT JUDGED: the class protocol refuses 1 turn (a task-managed kind is measured by mutate and restore, which needs at least 2)
+      NAMED class point: phase_space_reset [Float64, 2 turns, 400 particles]: NOT JUDGED: a task-managed kind is judged at its last turn only (one mutate-and-restore run of 3 turns)
+rounding reader, Float64: 13.57 min for the set
+Test Summary:                                                                                                                                                              | Pass  Broken  Total      Time
+The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1236       1   1237  16m05.5s
+  declared in Float64: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)": witness added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off at 6.0 of C_A(P) max(envX, 1) (CPU px, 3 turns, envX 1.33); outside drift-kick body
+  declared in Float64: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces": witness sbend quarter turn with pole faces at 89.1 of C_A(P) max(envX, 1) (CPU px, 3 turns, envX 1.09); outside sbend just under the quarter-turn edge
+  declared in Float64: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces": beyond its range, stepped body with a gradient at a quarter turn per body step (F2): stepped body with a gradient at a quarter turn per body step (F2) [Float64, 1 turn, 400 particles]: CPU x 4270.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float64: "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)": witness drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step at 4.12 of C_A(P) max(envX, 1) (CPU py, 1 turns, envX 0.806); outside drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)
+  declared in Float64: "a misaligned curved element (any offset or roll of a curved frame)": witness added: sbend angle 0.1 nst 2, tilt 0.01 only at 14.4 of C_A(P) max(envX, 1) (CPU x, 2 turns, envX 1.29); outside sbend fringe ref_tilt
+  declared in Float64: "a patch whose offset turned by its angles exceeds 1 mm": witness backlog: patch angles 0.05 with offsets (_patch_map radicand) at 2.64 of C_A(P) max(envX, 1) (CPU y, 1 turns, envX 0.54); outside patch beyond the angle edge
+  declared in Float64: "a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)": witness quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20) at 2.74 of C_A(P) max(envX, 1) (CPU z, 3 turns, envX 1.02); outside sext tilt
+  declared in Float64: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)": witness sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) at 13.9 of C_A(P) max(envX, 1) (CPU px, 2 turns, envX 0.51); outside quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)
+  declared in Float64: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)": beyond its range, quadrupole y_pitch beyond the 10 mrad edge: quadrupole y_pitch beyond the 10 mrad edge [Float64, 3 turns, 400 particles]: CPU z 66.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float64: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)": beyond its range, sextupole of 1 m pitched beyond the 10 mrad edge: sextupole of 1 m pitched beyond the 10 mrad edge [Float64, 3 turns, 400 particles]: CPU z 89.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float64: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m": witness solenoid L 0.1 at pi per step (the band's largest reading) at 15.6 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.4); outside solenoid 3.35 rad per body step (beyond the pi band)
+  declared in Float64: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m": beyond its range, solenoid with a quadrupole at 3.14 rad per body step (a documented limit, undeclared): solenoid with a quadrupole at 3.14 rad per body step (a documented limit, undeclared) [Float64, 1 turn, 400 particles]: CPU px 782.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float64: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m": beyond its range, solenoid L 0.03 at pi per step (|ks| 209, beyond the declared 140 per m: a documented limit): solenoid L 0.03 at pi per step (|ks| 209, beyond the declared 140 per m: a documented limit) [Float64, 1 turn, 400 particles]: CPU px 2640.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.35, 1) = 150.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float64: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| up to 8.5 per m": witness solenoid at the 3.14 rad per step edge at 3.1 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.14); outside solenoid L 0.1 at pi per step (the band's largest reading)
+  declared in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64": witness strong beam round at IP, alpha (F-118) at 1.03 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.31); outside strong beam elliptic
+  declared in Float64: "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64": witness strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core at 5.34 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.17); outside strong beam near round, eta 0.002
+  declared in Float64: "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)": witness octupole at x and y offsets 1 cm (R1-8) at 9.32 of C_A(P) max(envX, 1) (CPU y, 3 turns, envX 1.06); outside sextupole translated at the 0.0001 m edge
+  declared in Float64: "damping only inside dispersion or coupling maps": witness radiation damping in maps at 1.16 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 2.86); outside radiation exciting in maps
+  declared causes in Float64: 13 read on the set's declared instances, 13 bounding a coordinate
+  declared bound in Float64: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)" exact 4096 against the rule's 4096 from 660.7 ulps (added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off px, 400 particles)
+  declared bound in Float64: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces" cpu_cuda 32768 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+  declared bound in Float64: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces" exact 65536 against the rule's 32768 from 6228.0 ulps (sbend quarter turn with pole faces px, 400 particles)
+  declared bound in Float64: "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)" exact 2048 against the rule's 2048 from 263.8 ulps (drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step py, 400 particles)
+  declared bound in Float64: "a misaligned curved element (any offset or roll of a curved frame)" exact 32768 against the rule's 16384 from 2646.0 ulps (added: sbend L 1.1 angle 0.198 faces 0.1 nst 4, x_offset 1e-7 only x, 400 particles)
+  declared bound in Float64: "a patch whose offset turned by its angles exceeds 1 mm" exact 1024 against the rule's 1024 from 169.1 ulps (backlog: patch angles 0.05 with offsets (_patch_map radicand) y, 400 particles)
+  declared bound in Float64: "a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)" exact 8192 against the rule's 4096 from 593.1 ulps (quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20) z, 400 particles)
+  declared bound in Float64: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" cpu_cuda 16384 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+  declared bound in Float64: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" exact 32768 against the rule's 32768 from 4712.0 ulps (sextupole of 0.25 m pitched by 10 mrad in y (RV2-12) py, 400 particles)
+  declared bound in Float64: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m" exact 16384 against the rule's 16384 from 3140.0 ulps (solenoid with a quadrupole at nst 1, L 0.1, at pi per body step px, 400 particles)
+  declared bound in Float64: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| up to 8.5 per m" exact 2048 against the rule's 1024 from 226.3 ulps (solenoid at the 3.14 rad per step edge py, 400 particles)
+  declared bound in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" exact 1024 against the rule's 2048 from 398.2 ulps (strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core py, 400 particles)
+  declared bound in Float64: "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64" exact 2048 against the rule's 2048 from 398.2 ulps (strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core py, 400 particles)
+  declared bound in Float64: "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)" exact 4096 against the rule's 32768 from 4712.0 ulps (sextupole of 0.25 m pitched by 10 mrad in y (RV2-12) py, over max(envX, 1), 400 particles)
+  declared bound in Float64: "damping only inside dispersion or coupling maps" exact 1024 against the rule's 1024 from 211.9 ulps (radiation damping in maps py, 400 particles)
+Test Summary:                                                                                                                                                                   | Pass  Broken  Total   Time
+The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |  110       2    112  47.0s
+Test Summary:                                                                                                                                                                                                                                                              | Pass  Total  Time
+A merged declaration bounds each coordinate by the causes that name it and names only the causes of its precision; the declarations' rows read without docs/todo.md skip loudly (the rounding simplification batch's third session, unit F2: RV-13, small observation (7)) |   16     16  2.7s
+Test Summary:                                                                                                                                                                                                                                                                       | Pass  Total   Time
+A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D) |   58     58  51.3s
+Test Summary:                                                                                                                                                                                                                             | Pass  Total  Time
+The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7) |   18     18  5.0s
+Test Summary:                                                                                                                                                                                                                                                                                                               | Pass  Total  Time
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P) |   46     46  2.3s
+Test Summary:                                                                                                                                                                            | Pass  Total   Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   21     21  15.8s
+Test Summary:                                                                                                                                               | Pass  Total  Time
+Every Float64 instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2; moved here by unit U1b) |  620    620  5.4s
+Test Summary:                                                                                                                                                                                                                                                                                                  | Pass  Total   Time
+The Float64 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) | 1266   1266  32.9s
+Test Summary:                                                                                                                             | Pass  Total  Time
+The rounding reader's constants, metric, members, element-boundary scale and survival check (the rounding simplification batch, unit U1a) |   38     38  3.4s
+  RV-7 (c): RV-7 (c): a thin RF cavity at 100 THz [Float64, 1 turn, 400 particles]: pz's exact map is sensitive (envX 21000.0 > X_C = 1024): category C, judged by its observables, NOT JUDGED in ulps
+Test Summary:                                                                                                                                                                           | Pass  Total     Time
+The rounding reader's red witnesses: G, the untouched check, the metric's scale, a stale declaration, a closed row, a failed verification (the rounding simplification batch, unit U1a) |   68     68  1m44.3s
+Test Summary:                                                                                                                                    | Pass  Total     Time
+Every concrete track op of Octopus appears in the compiled line of an instance of the rounding set (the rounding simplification batch, unit U1a) |    1      1  1m11.3s
+Test Summary:                                                                                                                                                                                                  | Pass  Total  Time
+The Float64 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4) |  327    327  4.3s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+rounding reader, Float32: 309 instances, 2 on the CPU arm alone, CUDA inactive
+      NAMED class point: phase_space_reset [Float32, 1 turn, 400 particles]: NOT JUDGED: the class protocol refuses 1 turn (a task-managed kind is measured by mutate and restore, which needs at least 2)
+      NAMED class point: phase_space_reset [Float32, 2 turns, 400 particles]: NOT JUDGED: a task-managed kind is judged at its last turn only (one mutate-and-restore run of 3 turns)
+rounding reader, Float32: 13.88 min for the set
+Test Summary:                                                                                                                                                              | Pass  Broken  Total      Time
+The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1236       1   1237  16m33.1s
+  declared in Float32: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)": witness added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off at 10.3 of C_A(P) max(envX, 1) (CPU px, 3 turns, envX 1.33); outside drift-kick body
+  declared in Float32: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces": witness sbend quarter turn with pole faces at 84.2 of C_A(P) max(envX, 1) (CPU x, 2 turns, envX 0.667); outside sbend just under the quarter-turn edge
+  declared in Float32: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces": beyond its range, stepped body with a gradient at a quarter turn per body step (F2): stepped body with a gradient at a quarter turn per body step (F2) [Float32, 1 turn, 400 particles]: CPU x 2940.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.0, 1) = 64.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float32: "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)": witness drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step at 3.05 of C_A(P) max(envX, 1) (CPU py, 1 turns, envX 0.806); outside drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)
+  declared in Float32: "a misaligned curved element (any offset or roll of a curved frame)": witness added: sbend angle 0.1 nst 2, x_offset 1e-4 only at 18.2 of C_A(P) max(envX, 1) (CPU px, 3 turns, envX 1.31); outside sbend fringe ref_tilt
+  declared in Float32: "a patch whose offset turned by its angles exceeds 1 mm": witness backlog: patch angles 0.05 with offsets (_patch_map radicand) at 2.51 of C_A(P) max(envX, 1) (CPU y, 1 turns, envX 0.54); outside patch beyond the angle edge
+  declared in Float32: "a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)": witness quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20) at 6.21 of C_A(P) max(envX, 1) (CPU z, 3 turns, envX 1.15); outside sext tilt
+  declared in Float32: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)": witness sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) at 18.3 of C_A(P) max(envX, 1) (CPU px, 2 turns, envX 0.51); outside quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)
+  declared in Float32: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)": beyond its range, quadrupole y_pitch beyond the 10 mrad edge: quadrupole y_pitch beyond the 10 mrad edge [Float32, 3 turns, 400 particles]: CPU z 74.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float32: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)": beyond its range, sextupole of 1 m pitched beyond the 10 mrad edge: sextupole of 1 m pitched beyond the 10 mrad edge [Float32, 3 turns, 400 particles]: CPU z 89.5 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.0, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float32: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m": witness solenoid L 0.1 at pi per step (the band's largest reading) at 19.5 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.4); outside solenoid 3.35 rad per body step (beyond the pi band)
+  declared in Float32: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m": beyond its range, solenoid with a quadrupole at 3.14 rad per body step (a documented limit, undeclared): solenoid with a quadrupole at 3.14 rad per body step (a documented limit, undeclared) [Float32, 1 turn, 400 particles]: CPU px 1440.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.85, 1) = 118.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float32: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m": beyond its range, solenoid L 0.03 at pi per step (|ks| 209, beyond the declared 140 per m: a documented limit): solenoid L 0.03 at pi per step (|ks| 209, beyond the declared 140 per m: a documented limit) [Float32, 1 turn, 400 particles]: CPU px 2800.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.35, 1) = 150.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+  declared in Float32: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| up to 8.5 per m": witness solenoid beyond the 3.14 rad per step edge at 2.4 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.14); outside solenoid L 0.1 at pi per step (the band's largest reading)
+  declared in Float32: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64": bounds nothing in Float32 (its declaration's own bounds), not read here
+  declared in Float32: "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64": bounds nothing in Float32 (its declaration's own bounds), not read here
+  declared in Float32: "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)": witness octupole at x and y offsets 1 cm (R1-8) at 10.6 of C_A(P) max(envX, 1) (CPU y, 3 turns, envX 1.06); outside sextupole translated at the 0.0001 m edge
+  declared in Float32: "damping only inside dispersion or coupling maps": witness radiation damping in maps at 1.19 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 2.86); outside radiation exciting in maps
+  declared causes in Float32: 11 read on the set's declared instances, 11 bounding a coordinate
+  declared bound in Float32: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)" cpu_cuda 4096 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+  declared bound in Float32: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)" exact 8192 against the rule's 8192 from 1106.0 ulps (added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off px, 400 particles)
+  declared bound in Float32: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces" cpu_cuda 32768 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+  declared bound in Float32: "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces" exact 32768 against the rule's 32768 from 5639.0 ulps (sbend quarter turn with pole faces px, 400 particles)
+  declared bound in Float32: "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)" exact 1024 against the rule's 1024 from 195.2 ulps (drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step py, 400 particles)
+  declared bound in Float32: "a misaligned curved element (any offset or roll of a curved frame)" exact 65536 against the rule's 65536 from 15210.0 ulps (added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 only px, 400 particles)
+  declared bound in Float32: "a patch whose offset turned by its angles exceeds 1 mm" exact 1024 against the rule's 1024 from 160.9 ulps (backlog: patch angles 0.05 with offsets (_patch_map radicand) y, 400 particles)
+  declared bound in Float32: "a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)" exact 4096 against the rule's 2048 from 458.4 ulps (quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20) z, 400 particles)
+  declared bound in Float32: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" cpu_cuda 16384 NOT JUDGED: CUDA inactive, no CPU-against-CUDA reading
+  declared bound in Float32: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" exact 32768 against the rule's 32768 from 6671.0 ulps (sextupole of 0.25 m pitched by 10 mrad in y (RV2-12) py, 400 particles)
+  declared bound in Float32: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m" exact 16384 against the rule's 32768 from 4678.0 ulps (solenoid with a quadrupole at nst 1, L 0.1, at pi per body step px, 400 particles)
+  declared bound in Float32: "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| up to 8.5 per m" exact 2048 against the rule's 1024 from 175.2 ulps (solenoid beyond the 3.14 rad per step edge py, 400 particles)
+  declared bound in Float32: "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)" exact 4096 against the rule's 32768 from 6671.0 ulps (sextupole of 0.25 m pitched by 10 mrad in y (RV2-12) py, over max(envX, 1), 400 particles)
+  declared bound in Float32: "damping only inside dispersion or coupling maps" exact 1024 against the rule's 1024 from 218.7 ulps (radiation damping in maps py, 400 particles)
+Test Summary:                                                                                                                                                                   | Pass  Broken  Total   Time
+The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |   98       3    101  37.7s
+Test Summary:                                                                                                                                                                                                                                                                                                               | Pass  Total  Time
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P) |   47     47  5.3s
+Test Summary:                                                                                                                                                                            | Pass  Total   Time
+The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   24     24  18.0s
+Test Summary:                                                                                                                                               | Pass  Total  Time
+Every Float32 instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2; moved here by unit U1b) |  620    620  5.7s
+Test Summary:                                                                                                                                                                                                                                                                                                  | Pass  Total   Time
+The Float32 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) | 1266   1266  35.9s
+Test Summary:                                                                                                                                                                                                  | Pass  Total  Time
+The Float32 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4) |  327    327  4.6s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+=== PARALLEL GATE SUMMARY: 3 workers, at most 2 at a time, wall 23.7 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.0 min    26     0     0      405       0        0       1
+  rounding_float64.jl         ok         22.1 min    13     0     0     3825       0        0       3
+  rounding_float32.jl         ok         18.6 min     7     0     0     3618       0        0       4
+  testset units expected: 46; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   13     13  0.6s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+# exit 0 Sun Dec 13 08:03:52 AM EST 2026; GPU co-tenants after:
