@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-13 by the faces' offset session
+**Status: approved.** Written 2026-12-13 by the faces' offset session
 ([record](history/faces_offset_horner_2026_12_13.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -123,5 +123,25 @@ for the last session's); the one-interview rule. Questions for the owner at appr
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+Approved by the owner on 2026-12-13 at the interview of the session that read this handoff (about 22:40 UTC).
+Section 1 verified: as recorded, except CI run 532 (id 49167567579, `3d68b15f`, created 21:40:56 UTC) still in progress
+at the interview (shards 2 to 6 green, shard 1 running), and `/tmp` 10 GB free.
+
+1. **The next session:** plan step (10), the turn-modulation redesign's design note, with the handoff's setup: the note
+   written by the coordinator, read-only explorers surveying the current code while it is written, one independent
+   reviewer of the draft at xhigh before the handoff.
+2. **The Horner loop's trade:** the rule's verdict kept; neither `uq` nor `q` adopted; the 40% on the elliptic Float64
+   GPU kick accepted (the row closed into the archive).
+3. **A misaligned line's declared wrap (RV4-9):** yes, read such a line as a declared instance, in a later batch with
+   the rounding rows after step (10); the row stays open.
+4. **The push:** once the fast lane is green on the session's final (markdown-only) tree, push without asking again.
+   The faces' offset session's `/tmp/claude-octopus-fh/` and depot `fh-CI` removed after CI run 532 is read
+   (`sb1-CO` kept).
+5. **The Perlmutter harness:** not run; carried.
+
+CI run 532, the run of this handoff's push, came back green after the interview (68 min 28 s; recorded in the archive's
+CI table); the faces' offset session's `/tmp/claude-octopus-fh/` and depot `fh-CI` were removed then.
+
+Setup as approved: the coordinator writes the note (`docs/design/turn_values.md`); three read-only explorers surveyed the
+turn-modulation runtime, the knobs, ramp and strong-beam scales, and the turn loop, policies and baselines while it was
+written; one independent reviewer at xhigh reads the draft before the handoff.
