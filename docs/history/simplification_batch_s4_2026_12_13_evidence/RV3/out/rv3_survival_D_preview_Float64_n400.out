@@ -1,0 +1,149 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03 --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_read.jl Float64 400 cpu survival
+# tree: D working tree preview 03:03 (worktree HEAD 5187b42e); start 2026-12-13T03:03:49-05:00; GPU before: 3630494, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 60aea5e1 (src/ modified in the working tree); Float64: 16 instances, N 400, arms cpu, scans survival, share 1/1, CUDA inactive, threads 4
+ok   exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10)                                    2 turns   76.2 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) | x d=47.49 at=2 envX=0.7343 dn=47.49 ratio=0.7421 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) | px d=77.03 at=1 envX=1.702 dn=61.05 ratio=0.9539 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) | y d=13.37 at=1 envX=1.417 dn=9.955 ratio=0.1555 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) | py d=11.07 at=1 envX=1.411 dn=8.626 ratio=0.1348 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) | z d=14.47 at=2 envX=1.019 dn=14.2 ratio=0.2219 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) | maxratio=0.954 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   exact sbend L 3 angle 0.3 k1 1 nst 32 o4                                             2 turns   27.2 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED exact sbend L 3 angle 0.3 k1 1 nst 32 o4 [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 32 o4 | x d=15.45 at=2 envX=0.7343 dn=15.45 ratio=0.2414 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 32 o4 | px d=38.37 at=1 envX=1.702 dn=24.41 ratio=0.3814 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 32 o4 | y d=13.06 at=1 envX=1.417 dn=9.862 ratio=0.1541 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 32 o4 | py d=11.48 at=2 envX=0.8881 dn=11.48 ratio=0.1793 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 32 o4 | z d=12.36 at=2 envX=1.019 dn=12.13 ratio=0.1896 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 32 o4 | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 32 o4 | maxratio=0.381 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   exact sbend L 3 angle 0.3 k1 1 nst 40 o4                                             2 turns   33.1 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED exact sbend L 3 angle 0.3 k1 1 nst 40 o4 [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 40 o4 | x d=13.54 at=2 envX=0.7343 dn=13.54 ratio=0.2115 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 40 o4 | px d=51.57 at=1 envX=1.702 dn=33.73 ratio=0.5271 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 40 o4 | y d=14 at=2 envX=0.8886 dn=14 ratio=0.2188 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 40 o4 | py d=13.78 at=1 envX=1.411 dn=13.66 ratio=0.2135 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 40 o4 | z d=13.87 at=2 envX=1.019 dn=13.61 ratio=0.2127 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 40 o4 | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 40 o4 | maxratio=0.527 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   exact sbend L 3 angle 0.3 k1 1 nst 56 o4                                             2 turns   45.9 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED exact sbend L 3 angle 0.3 k1 1 nst 56 o4 [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 56 o4 | x d=18.28 at=2 envX=0.7343 dn=18.28 ratio=0.2857 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 56 o4 | px d=70.27 at=1 envX=1.702 dn=41.28 ratio=0.645 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 56 o4 | y d=13.72 at=1 envX=1.417 dn=10.85 ratio=0.1696 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 56 o4 | py d=11.99 at=1 envX=1.411 dn=11.2 ratio=0.175 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 56 o4 | z d=17.31 at=2 envX=1.019 dn=17 ratio=0.2656 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 56 o4 | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 56 o4 | maxratio=0.645 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   exact sbend L 3 angle 0.3 k1 1 nst 64 o4                                             2 turns   52.6 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED exact sbend L 3 angle 0.3 k1 1 nst 64 o4 [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 64 o4 | x d=62.25 at=2 envX=0.7343 dn=62.25 ratio=0.9727 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 64 o4 | px d=97.07 at=2 envX=1.188 dn=81.67 ratio=1.276 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 64 o4 | y d=13.97 at=1 envX=1.417 dn=11.17 ratio=0.1745 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 64 o4 | py d=13.84 at=1 envX=1.411 dn=9.812 ratio=0.1533 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 64 o4 | z d=18.22 at=2 envX=1.019 dn=17.89 ratio=0.2795 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 64 o4 | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend L 3 angle 0.3 k1 1 nst 64 o4 | maxratio=1.276 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4                                           3 turns   61.3 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4 [Float64, 3 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4 | x d=44.57 at=2 envX=0.5769 dn=44.57 ratio=0.6963 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4 | px d=141.3 at=3 envX=1.365 dn=103.5 ratio=1.617 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4 | y d=12.6 at=3 envX=0.8831 dn=12.6 ratio=0.1969 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4 | py d=12.35 at=3 envX=0.7844 dn=12.35 ratio=0.1929 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4 | z d=25.26 at=3 envX=1.939 dn=15.28 ratio=0.2387 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4 | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend L 3 angle 0.3 k1 0.8 nst 48 o4 | maxratio=1.617 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4                                           2 turns   42.0 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4 [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4 | x d=44.65 at=2 envX=1.173 dn=38.08 ratio=0.5949 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4 | px d=80.02 at=2 envX=1.39 dn=57.56 ratio=0.8993 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4 | y d=9.888 at=2 envX=0.7807 dn=9.888 ratio=0.1545 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4 | py d=8.698 at=1 envX=1.02 dn=8.529 ratio=0.1333 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4 | z d=16.07 at=2 envX=1.058 dn=15.2 ratio=0.2374 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4 | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend L 3 angle 0.3 k1 1.2 nst 48 o4 | maxratio=0.899 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4                                           2 turns   40.5 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4 [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4 | x d=40.73 at=1 envX=1.517 dn=26.84 ratio=0.4194 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4 | px d=103.4 at=2 envX=1.494 dn=69.2 ratio=1.081 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4 | y d=12.99 at=1 envX=1.36 dn=9.547 ratio=0.1492 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4 | py d=10.4 at=2 envX=1.028 dn=10.12 ratio=0.1581 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4 | z d=17.24 at=2 envX=1.291 dn=13.35 ratio=0.2086 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4 | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend L 3 angle 0.3 k1 1.5 nst 48 o4 | maxratio=1.081 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong)                    3 turns   12.9 s declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+      NAMED dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong) [Float64, 3 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong) | x d=12.07 at=2 envX=1.297 dn=9.309 ratio=0.1454 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong) | px d=10.74 at=3 envX=0.8505 dn=10.74 ratio=0.1678 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong) | y d=13.62 at=2 envX=1.406 dn=11.07 ratio=0.1729 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong) | py d=12.51 at=2 envX=1.409 dn=11.32 ratio=0.1769 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong) | z d=12.06 at=3 envX=1.384 dn=9.19 ratio=0.1436 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong) | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 dk L 2.5 angle 0.2 k1 1.0 k1s 0.1 nst 8 o4 (skew content, strong) | maxratio=0.177 undeclaredB=none overbound=0 declared=a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+ok   dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong)                             3 turns   30.2 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong) [Float64, 3 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong) | x d=27.6 at=3 envX=1.899 dn=20.7 ratio=0.3235 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong) | px d=53.21 at=3 envX=1.332 dn=39.95 ratio=0.6242 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong) | y d=14.71 at=3 envX=0.9998 dn=14.71 ratio=0.2298 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong) | py d=11.57 at=3 envX=0.9968 dn=11.57 ratio=0.1807 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong) | z d=23.24 at=2 envX=1.004 dn=23.15 ratio=0.3617 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong) | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 dk L 2.5 angle 0.2 k1 1.0 nst 40 o4 (many steps, strong) | maxratio=0.624 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong)                    2 turns    4.6 s declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+      NAMED dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong) [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong) | x d=11.34 at=2 envX=1.259 dn=9.008 ratio=0.1408 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong) | px d=70.12 at=1 envX=1.662 dn=42.18 ratio=0.659 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong) | y d=8.966 at=2 envX=1.024 dn=8.754 ratio=0.1368 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong) | py d=10.86 at=2 envX=1.254 dn=8.657 ratio=0.1353 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong) | z d=12.07 at=2 envX=1.029 dn=11.73 ratio=0.1833 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong) | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 dk L 2.5 angle 0.2 k1 1.5 k1s 0.1 nst 8 o4 (skew content, strong) | maxratio=0.659 undeclaredB=none overbound=0 declared=a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+ok   dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong)                             2 turns   20.7 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong) [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong) | x d=25.83 at=2 envX=1.438 dn=17.96 ratio=0.2807 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong) | px d=68.16 at=1 envX=1.434 dn=47.54 ratio=0.7429 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong) | y d=12.04 at=2 envX=0.9853 dn=12.04 ratio=0.1881 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong) | py d=11.46 at=2 envX=1.206 dn=9.498 ratio=0.1484 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong) | z d=29.53 at=2 envX=1.026 dn=28.79 ratio=0.4499 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong) | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 dk L 2.5 angle 0.2 k1 1.5 nst 40 o4 (many steps, strong) | maxratio=0.743 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong)                    2 turns    4.6 s declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+      NAMED dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong) [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong) | x d=9.705 at=2 envX=1.242 dn=8.515 ratio=0.133 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong) | px d=27.34 at=1 envX=0.7546 dn=27.34 ratio=0.4272 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong) | y d=9.946 at=2 envX=1.279 dn=7.776 ratio=0.1215 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong) | py d=7.366 at=2 envX=0.9018 dn=7.366 ratio=0.1151 cc=0 envT=NaN bounded=2048/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong) | z d=6.659 at=2 envX=1.186 dn=5.617 ratio=0.08776 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong) | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 dk L 2.5 angle 0.2 k1 2.0 k1s 0.1 nst 8 o4 (skew content, strong) | maxratio=0.427 undeclaredB=none overbound=0 declared=a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+ok   dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong)                             2 turns   20.3 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+      NAMED dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong) [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong) | x d=19 at=2 envX=1.779 dn=13.63 ratio=0.213 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong) | px d=52.76 at=1 envX=1.74 dn=30.32 ratio=0.4738 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong) | y d=10.24 at=2 envX=1.258 dn=8.134 ratio=0.1271 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong) | py d=7.912 at=2 envX=0.8877 dn=7.912 ratio=0.1236 cc=0 envT=NaN bounded=-/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong) | z d=35.45 at=2 envX=1.187 dn=29.87 ratio=0.4667 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong) | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 dk L 2.5 angle 0.2 k1 2.0 nst 40 o4 (many steps, strong) | maxratio=0.474 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad                2 turns    6.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      NAMED misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad | x d=6.088 at=2 envX=0.01029 dn=6.088 ratio=0.09513 cc=0 envT=NaN bounded=32768/16384
+COORD Float64 400 misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad | px d=12.28 at=2 envX=0.06219 dn=12.28 ratio=0.1918 cc=0 envT=NaN bounded=32768/16384
+COORD Float64 400 misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad | y d=12.38 at=2 envX=1.418 dn=8.736 ratio=0.1365 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad | py d=7.709 at=2 envX=1.104 dn=6.982 ratio=0.1091 cc=0 envT=NaN bounded=32768/16384
+COORD Float64 400 misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad | z d=289.9 at=2 envX=2.055 dn=144.7 ratio=2.26 cc=0 envT=NaN bounded=32768/16384
+COORD Float64 400 misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 misaligned dying quad L 2.5 k1 2.5 nst 8 o4 offset 1 mm, pitch 1 mrad | maxratio=2.260 undeclaredB=none overbound=0 declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01                 2 turns   51.7 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body); and a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+      NAMED misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01 [Float64, 2 turns, 400 particles]: CPU against CUDA NOT RUN: the row runs the CPU arm alone (arms = :cpu)
+COORD Float64 400 misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01 | x d=3452 at=1 envX=2.169 dn=1592 ratio=24.87 cc=0 envT=NaN bounded=32768/16384
+COORD Float64 400 misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01 | px d=2006 at=1 envX=0.5384 dn=2006 ratio=31.34 cc=0 envT=NaN bounded=32768/16384
+COORD Float64 400 misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01 | y d=26.44 at=2 envX=0.227 dn=26.44 ratio=0.4132 cc=0 envT=NaN bounded=4096/-
+COORD Float64 400 misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01 | py d=21 at=1 envX=0.1785 dn=21 ratio=0.3281 cc=0 envT=NaN bounded=32768/16384
+COORD Float64 400 misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01 | z d=20.18 at=2 envX=1.117 dn=18.06 ratio=0.2822 cc=0 envT=NaN bounded=32768/16384
+COORD Float64 400 misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01 | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 400 misaligned dying exact sbend L 3 angle 0.3 k1 1 nst 48 o4, tilt 0.01 | maxratio=31.340 undeclaredB=none overbound=0 declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body) || a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+# 9.05 min
+# exit 0 end 2026-12-13T03:13:02-05:00; GPU after:
