@@ -87,6 +87,14 @@ function scan(name)
                          ("z_offset 1e-3", (z_offset=1.0e-3,)), ("tilt 0.01", (tilt=0.01,)), ("x_offset 1e-4 madx", (x_offset=1.0e-4, misalign_convention=:madx)))
             push!(out, ("$(ml): $(lab)", f(kw)))
         end
+    elseif name == "girderpatch"  # a misaligned beam line whose design axes turn through a patch, no bend (the curved
+                                  # cause's `_holds_bend` reads bends only): an offset, a pitch, a roll
+        for (lab, f) in (("girder of quad, patch angle_y 0.05, quad", kw -> BeamLine("G", QuadrupoleSpec(L=1.0, k1=0.3, nst=4), DriftSpec(L=0.4),
+                                                                                    PatchSpec(angle_y=0.05, dz=0.01), QuadrupoleSpec(L=1.0, k1=-0.3, nst=4); kw...)),),
+            (ml, kw) in (("x_offset 1e-7", (x_offset=1.0e-7,)), ("x_offset 1e-4", (x_offset=1.0e-4,)), ("tilt 0.01", (tilt=0.01,)),
+                         ("pitch xy 1e-6", (x_pitch=1.0e-6, y_pitch=1.0e-6)), ("x_offset 1e-4 madx", (x_offset=1.0e-4, misalign_convention=:madx)))
+            push!(out, ("$(ml): $(lab)", f(kw)))
+        end
     elseif name == "alignedbends" # unit D's curved bodies aligned (their own readings, beside `curvedoffset`'s misaligned)
         for (lab, sp) in (("sbend L 0.5 angle 1e-3", SBendSpec(L=0.5, angle=1.0e-3)),
                           ("dk sbend L 1 angle 0.1 nst 4", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)),
