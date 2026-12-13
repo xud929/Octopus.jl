@@ -122,6 +122,18 @@ function scan(name)
         end
     elseif name == "kickrow"       # the set's row inside the kicked bodies' documented edge
         push!(out, ("sbend stepped with a gradient, 3 rad per pass in 8 steps", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=8)))
+    elseif name == "manysteps"     # py across the many-steps declaration's regime (the reviewer's RV3-5 reading (2))
+        dk(; kw...) = SBendSpec(; bend_model=:drift_kick, kw...)
+        push!(out, ("manysteps reviewer: L 1 h 76.8 k1 0.1 nst 64 o2 (0.6 rad per step)", SBendSpec(L=1.0, h=76.8, b0=76.8, k1=0.1, nst=64)))
+        for (lab, f) in (("exact L 1 angle 0.3 k1 0.5", n -> SBendSpec(L=1.0, angle=0.3, k1=0.5, nst=n)),
+                         ("exact L 3 angle 0.3 k1 0.2 o4", n -> SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=n, integrator_order=4)),
+                         ("exact L 1 angle 3.0 k1 0.1", n -> SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=n)),
+                         ("dk L 2 angle 0.4 k1 0.5 o4", n -> dk(L=2.0, angle=0.4, k1=0.5, nst=n, integrator_order=4)),
+                         ("dk L 1 angle 0.1 o4", n -> dk(L=1.0, angle=0.1, nst=n, integrator_order=4)),
+                         ("dk L 2 angle 0.2 k2 10 o4", n -> dk(L=2.0, angle=0.2, k2=10.0, nst=n, integrator_order=4))),
+            n in (20, 32, 48, 64)
+            push!(out, ("manysteps nst $(n): $(lab)", f(n)))
+        end
     elseif name == "rows"          # unit D's candidate rows of the set
         push!(out, ("quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)",
                     QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3)))

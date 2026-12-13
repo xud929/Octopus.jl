@@ -1,0 +1,102 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float32 400 cpu manysteps 2/2
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 93ed1fa3, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 05:33:34 AM EST 2026
+# GPU co-tenants before: 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 93ed1fa3; Float32: 12 instances, N 400, arms cpu, scans manysteps, share 2/2, CUDA inactive, threads 4
+ok   manysteps nst 20: exact L 1 angle 0.3 k1 0.5                                     3 turns   44.6 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 20: exact L 1 angle 0.3 k1 0.5 | x d=9.544 at=3 envX=1.843 ratio=0.08093 dsc=5.18 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 1 angle 0.3 k1 0.5 | px d=14.57 at=3 envX=1.386 ratio=0.1644 dsc=10.52 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 1 angle 0.3 k1 0.5 | y d=10.1 at=3 envX=1.24 ratio=0.1273 dsc=8.147 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 1 angle 0.3 k1 0.5 | py d=5.35 at=1 envX=1.4 ratio=0.06933 dsc=4.437 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 20: exact L 1 angle 0.3 k1 0.5 | z d=7.762 at=3 envX=1.022 ratio=0.1186 dsc=7.593 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 1 angle 0.3 k1 0.5 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 20: exact L 1 angle 0.3 k1 0.5 | maxratio=0.164 undeclaredB=none overbound=none maxd=14.57 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 48: exact L 1 angle 0.3 k1 0.5                                     3 turns   31.9 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 48: exact L 1 angle 0.3 k1 0.5 | x d=23.3 at=3 envX=1.843 ratio=0.1975 dsc=12.64 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 1 angle 0.3 k1 0.5 | px d=29.35 at=3 envX=1.386 ratio=0.331 dsc=21.18 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 1 angle 0.3 k1 0.5 | y d=14.43 at=2 envX=1.261 ratio=0.1789 dsc=11.45 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 1 angle 0.3 k1 0.5 | py d=8.602 at=1 envX=1.401 ratio=0.1164 dsc=7.447 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 48: exact L 1 angle 0.3 k1 0.5 | z d=15.23 at=3 envX=1.022 ratio=0.2328 dsc=14.9 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 1 angle 0.3 k1 0.5 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 48: exact L 1 angle 0.3 k1 0.5 | maxratio=0.331 undeclaredB=none overbound=none maxd=29.35 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 20: exact L 3 angle 0.3 k1 0.2 o4                                  3 turns   41.2 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 20: exact L 3 angle 0.3 k1 0.2 o4 | x d=23.84 at=2 envX=2.001 ratio=0.1862 dsc=11.92 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 3 angle 0.3 k1 0.2 o4 | px d=58.32 at=3 envX=1.782 ratio=0.5112 dsc=32.72 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 3 angle 0.3 k1 0.2 o4 | y d=12.05 at=3 envX=1.121 ratio=0.168 dsc=10.75 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 3 angle 0.3 k1 0.2 o4 | py d=8.668 at=3 envX=1.002 ratio=0.1352 dsc=8.652 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 20: exact L 3 angle 0.3 k1 0.2 o4 | z d=11.09 at=2 envX=1.018 ratio=0.1703 dsc=10.9 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 3 angle 0.3 k1 0.2 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 20: exact L 3 angle 0.3 k1 0.2 o4 | maxratio=0.511 undeclaredB=none overbound=none maxd=58.32 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 48: exact L 3 angle 0.3 k1 0.2 o4                                  3 turns   76.6 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 48: exact L 3 angle 0.3 k1 0.2 o4 | x d=35.82 at=2 envX=2.001 ratio=0.2798 dsc=17.91 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 3 angle 0.3 k1 0.2 o4 | px d=84.99 at=3 envX=1.782 ratio=0.745 dsc=47.68 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 3 angle 0.3 k1 0.2 o4 | y d=17.29 at=3 envX=1.121 ratio=0.241 dsc=15.42 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 3 angle 0.3 k1 0.2 o4 | py d=15.09 at=3 envX=1.002 ratio=0.2353 dsc=15.06 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 48: exact L 3 angle 0.3 k1 0.2 o4 | z d=17 at=3 envX=1.034 ratio=0.2568 dsc=16.44 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 3 angle 0.3 k1 0.2 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 48: exact L 3 angle 0.3 k1 0.2 o4 | maxratio=0.745 undeclaredB=none overbound=none maxd=84.99 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 20: exact L 1 angle 3.0 k1 0.1                                     3 turns   15.5 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 20: exact L 1 angle 3.0 k1 0.1 | x d=12.24 at=3 envX=1.397 ratio=0.1369 dsc=8.764 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 1 angle 3.0 k1 0.1 | px d=47.13 at=3 envX=1.849 ratio=0.4541 dsc=29.06 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 1 angle 3.0 k1 0.1 | y d=7.077 at=3 envX=0.9595 ratio=0.1106 dsc=7.077 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 1 angle 3.0 k1 0.1 | py d=6.077 at=3 envX=1.068 ratio=0.08887 dsc=5.687 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 20: exact L 1 angle 3.0 k1 0.1 | z d=7.804 at=3 envX=1.181 ratio=0.1033 dsc=6.61 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: exact L 1 angle 3.0 k1 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 20: exact L 1 angle 3.0 k1 0.1 | maxratio=0.454 undeclaredB=none overbound=none maxd=47.13 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 48: exact L 1 angle 3.0 k1 0.1                                     3 turns   32.5 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 48: exact L 1 angle 3.0 k1 0.1 | x d=30.2 at=3 envX=1.397 ratio=0.3378 dsc=21.62 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 1 angle 3.0 k1 0.1 | px d=50.4 at=3 envX=1.849 ratio=0.4526 dsc=28.97 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 1 angle 3.0 k1 0.1 | y d=11.41 at=3 envX=0.9595 ratio=0.1783 dsc=11.41 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 1 angle 3.0 k1 0.1 | py d=10.18 at=3 envX=1.069 ratio=0.1489 dsc=9.529 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 48: exact L 1 angle 3.0 k1 0.1 | z d=13.86 at=3 envX=1.181 ratio=0.1834 dsc=11.74 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: exact L 1 angle 3.0 k1 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 48: exact L 1 angle 3.0 k1 0.1 | maxratio=0.453 undeclaredB=none overbound=none maxd=50.4 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 20: dk L 2 angle 0.4 k1 0.5 o4                                     3 turns   27.1 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.4 k1 0.5 o4 | x d=17.47 at=1 envX=1.527 ratio=0.2102 dsc=13.45 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.4 k1 0.5 o4 | px d=31.74 at=3 envX=1.251 ratio=0.401 dsc=25.66 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.4 k1 0.5 o4 | y d=15.54 at=3 envX=1.282 ratio=0.1895 dsc=12.13 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.4 k1 0.5 o4 | py d=10.07 at=3 envX=0.9056 ratio=0.1574 dsc=10.07 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.4 k1 0.5 o4 | z d=25.18 at=3 envX=1.036 ratio=0.3798 dsc=24.31 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.4 k1 0.5 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 20: dk L 2 angle 0.4 k1 0.5 o4 | maxratio=0.401 undeclaredB=none overbound=none maxd=31.74 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 48: dk L 2 angle 0.4 k1 0.5 o4                                     3 turns   46.2 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.4 k1 0.5 o4 | x d=27.64 at=3 envX=1.083 ratio=0.3989 dsc=25.53 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.4 k1 0.5 o4 | px d=43.21 at=3 envX=1.251 ratio=0.5948 dsc=38.06 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.4 k1 0.5 o4 | y d=21 at=3 envX=1.282 ratio=0.256 dsc=16.38 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.4 k1 0.5 o4 | py d=12.06 at=3 envX=0.9056 ratio=0.1885 dsc=12.06 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.4 k1 0.5 o4 | z d=60.19 at=3 envX=1.036 ratio=0.9079 dsc=58.1 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.4 k1 0.5 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 48: dk L 2 angle 0.4 k1 0.5 o4 | maxratio=0.908 undeclaredB=none overbound=none maxd=60.19 z maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 20: dk L 1 angle 0.1 o4                                            3 turns   11.2 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 20: dk L 1 angle 0.1 o4 | x d=31.02 at=2 envX=1.292 ratio=0.3752 dsc=24.01 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 1 angle 0.1 o4 | px d=28.64 at=2 envX=1.844 ratio=0.2918 dsc=18.67 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 1 angle 0.1 o4 | y d=98.11 at=3 envX=1.375 ratio=1.115 dsc=71.34 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 1 angle 0.1 o4 | py d=0.9934 at=3 envX=1 ratio=0.01552 dsc=0.9932 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 20: dk L 1 angle 0.1 o4 | z d=12.82 at=3 envX=1.005 ratio=0.1994 dsc=12.76 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 1 angle 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 20: dk L 1 angle 0.1 o4 | maxratio=1.115 undeclaredB=none overbound=none maxd=98.11 y maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 48: dk L 1 angle 0.1 o4                                            3 turns   12.5 s alive t1 400 t2 400 t3 400 declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 48: dk L 1 angle 0.1 o4 | x d=225.4 at=2 envX=1.292 ratio=2.727 dsc=174.5 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 1 angle 0.1 o4 | px d=101 at=3 envX=1.309 ratio=1.206 dsc=77.17 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 1 angle 0.1 o4 | y d=261 at=3 envX=1.375 ratio=2.965 dsc=189.7 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 1 angle 0.1 o4 | py d=0.9933 at=3 envX=1 ratio=0.01552 dsc=0.9931 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 400 manysteps nst 48: dk L 1 angle 0.1 o4 | z d=35.3 at=2 envX=1.002 ratio=0.5503 dsc=35.22 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 1 angle 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 48: dk L 1 angle 0.1 o4 | maxratio=2.965 undeclaredB=none overbound=none maxd=261 y maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 20: dk L 2 angle 0.2 k2 10 o4                                      3 turns   25.2 s alive t1 400 t2 400 t3 400 declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole); and a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.2 k2 10 o4 | x d=25.65 at=3 envX=1.005 ratio=0.399 dsc=25.54 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.2 k2 10 o4 | px d=21.55 at=2 envX=1.699 ratio=0.26 dsc=16.64 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.2 k2 10 o4 | y d=9.857 at=3 envX=0.9124 ratio=0.154 dsc=9.857 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.2 k2 10 o4 | py d=14.19 at=2 envX=1.141 ratio=0.1944 dsc=12.44 cc=0 ccat=0 envT=NaN bounded=1024/-
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.2 k2 10 o4 | z d=21.66 at=3 envX=1.028 ratio=0.3293 dsc=21.07 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 20: dk L 2 angle 0.2 k2 10 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 20: dk L 2 angle 0.2 k2 10 o4 | maxratio=0.399 undeclaredB=none overbound=none maxd=25.65 x maxcc=0 none declared=a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole) || a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   manysteps nst 48: dk L 2 angle 0.2 k2 10 o4                                      3 turns   43.9 s alive t1 400 t2 400 t3 400 declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole); and a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.2 k2 10 o4 | x d=77.88 at=1 envX=1.293 ratio=0.9412 dsc=60.23 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.2 k2 10 o4 | px d=103.9 at=3 envX=1.239 ratio=1.311 dsc=83.89 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.2 k2 10 o4 | y d=18.32 at=3 envX=0.9123 ratio=0.2862 dsc=18.32 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.2 k2 10 o4 | py d=13.79 at=2 envX=1.141 ratio=0.1889 dsc=12.09 cc=0 ccat=0 envT=NaN bounded=1024/-
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.2 k2 10 o4 | z d=17.35 at=2 envX=1.01 ratio=0.2685 dsc=17.18 cc=0 ccat=0 envT=NaN bounded=8192/4096
+COORD Float32 400 manysteps nst 48: dk L 2 angle 0.2 k2 10 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 manysteps nst 48: dk L 2 angle 0.2 k2 10 o4 | maxratio=1.311 undeclaredB=none overbound=none maxd=103.9 px maxcc=0 none declared=a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole) || a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+# 7.08 min
+# GPU co-tenants after: , Sun Dec 13 05:40:58 AM EST 2026

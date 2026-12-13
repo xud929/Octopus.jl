@@ -2595,7 +2595,11 @@ end
 #   L 1 m, k1 0.1, order 2, 2 to 31 steps, 2000 particles, both precisions: A up to 4 rad per pass, at most 0.74 of
 #   C_A max(envX, 1); 1.00 at 6 rad with 24 steps in Float32; B at 12.4 rad, 1.11 to 1.22 in Float64 and 1.02 to 2.29
 #   in Float32 with 8 to 24 steps; the reviewer read 1.11 / 1.12 / 1.99 at 11 / 16 / 20 steps, worse with more steps
-#   until the many-steps declaration covers it at 32), more steps no remedy below that edge; and a body stepped near a
+#   until the many-steps declaration covers it at 32), more steps no remedy below that edge; from 32 steps the
+#   many-steps declaration bounds x, px, y and z and py stays X's: py reads A there up to 3 rad per pass (at most 0.24 of
+#   C_A max(envX, 1) on bodies of 1 to 3 m at 20 to 64 steps, both precisions, `D/out/manysteps_*`), while the
+#   reviewer's body of 76.8 rad per pass at 64 steps reads py 78 / 85 ulps (0.60 / 0.86 at 400 particles; red at the
+#   reviewer's reading, 77.8 against 64), beyond this limit, so py is not added; and a body stepped near a
 #   quarter turn (`D/out/base_quarter_*`, `D/out/quarter2_*`, `D/out/kickonset*`, 400 and 2000 particles, both arms:
 #   1.05 to 1.52 at 1.553 to 1.558 rad per body step, 1.0 to 7 from 1.56 up to the band) reads, where the kicked
 #   particles leave the cancellation-free form,
