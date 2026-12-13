@@ -57,6 +57,9 @@ struct RefTilted{E,T<:Number} <: AbstractTrackOp
     s::T
 end
 
+# a design roll encloses a curved body when its element does (`_holds_bend`, misalignment.jl)
+_holds_bend(op::RefTilted) = _holds_bend(op.inner)
+
 # Its subject's beam element type, widened to the roll's own `T` when a dual
 # `ref_tilt` widened the wrap, as for `MisalignedElement` (`_wrap_numeric_type`,
 # src/elements/misalignment.jl; F-126).

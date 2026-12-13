@@ -222,6 +222,54 @@ independently*, not related by inversion. Getting this wrong is invisible on a
 straight magnet and wrong at first order on every bend in the ring — the worst
 possible failure mode, since a FODO test would pass.
 
+### 5.1 Forming the faces' offsets from small quantities
+
+The frames are composed once, at compile time (`_misalign_frames`), but how the
+offsets are *formed* decides their rounding. With the reference frame
+$(A_c, C)$ at arc length $s_\mathrm{ref}$, the body's faces at $X_\mathrm{en}$
+and $X_\mathrm{ex}$ in its own reference axes, and the misalignment $(W, d)$,
+the body's entrance origin is $C + A_c(d + W X_\mathrm{en})$, while the design
+entrance face is $C + A_c X_\mathrm{en}$, the origin itself (the arc is
+homogeneous: surveying to $s_\mathrm{ref}$ and back is the identity). The
+offset the frame change needs is their difference,
+
+$$o_\mathrm{in} = A_c\,\big(d + (W - I)\,X_\mathrm{en}\big),$$
+
+and at the exit, the design exit face being $C + A_c X_\mathrm{ex}$,
+
+$$o_\mathrm{out} = -\,Q_\mathrm{ex}^{T} A_c\,\big(d + (W - I)\,X_\mathrm{ex}\big).$$
+
+Composed literally, as the difference of the two faces' positions, each
+offset is a difference of numbers of the element's size and carries an ulp of
+$L/2$ whatever the misalignment. For a straight magnet pitched by $p$ about its
+centre the faces' longitudinal offset is
+
+$$\frac{L}{2}(1 - \cos p) = \frac{L}{2}\, 2\sin^2\frac{p}{2} \approx \frac{L p^2}{4},$$
+
+which the difference formed as $L/2 - (L/2)\cos p$: up to 1191 ulps of the
+default beam's $z$ scale from exact on a 3 m magnet and 2317 on a 10 m one in
+Float64, and exactly 0 in Float32 below a pitch of about $3\times10^{-4}$, where
+$\cos p$ rounds to 1 (unit P of the rounding simplification batch's fourth
+session, `history/simplification_batch_s4_2026_12_13_evidence/P/out/zoffset_base.out`).
+Octopus forms $W - I$ itself from small quantities
+(`_misalign_matrix_delta`): each elementary rotation is $I + E$ with $E$
+holding the angle's sine and its versine $2\sin^2(a/2)$, never $\cos a - 1$,
+and a product's delta is $(I + A)(I + B) - I = A + B + AB$. Each offset is then
+correct to a few ulps of its own size: at most 5.7 ulps of $L p^2$ on straight
+magnets of 0.2 to 30 m pitched $10^{-8}$ to 10 mrad, in both conventions, with
+a roll and through MAD-X's `ref_tilt` (whose conjugation keeps the form,
+$R^T W R - I = R^T (W - I) R$), and an on-axis particle's $z$ after one pass
+within 0.7 ulps of the beam's $z$ scale on magnets to 10 m (unit F of the
+faces' offset session, `history/faces_offset_horner_2026_12_13_evidence/F/out/`).
+
+The same identity holds for a curved body and for a misaligned beam line
+(`_misalign_frames_from`: the design faces pulled back into the reference
+frame, $X_\mathrm{ref} + A_\mathrm{ref} X$, with $A_\mathrm{ref}$ a rotation),
+so both take the same form. The axes $Q$ are unchanged: a curved body's
+$A_c W A_\mathrm{en}$ still rounds at the bend angle's scale where a pure
+misalignment is a small rotation; forming those as small rotations too is a
+separate proposal.
+
 ## 6. Comparison
 
 | | PTC | Bmad |

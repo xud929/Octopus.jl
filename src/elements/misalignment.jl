@@ -55,6 +55,30 @@ function _misalign_matrix(::Type{T}, θ, φ, ψ, madx::Bool) where {T}
 end
 
 """
+    _misalign_matrix_delta(T, θ, φ, ψ, madx) -> W - I
+
+`_misalign_matrix`'s `W` minus the identity, formed from small quantities: each
+elementary rotation is `I + E` with `E` holding the angle's sine and its
+versine `1 - cos a = 2 sin^2(a/2)` (never `cos a - 1`, a difference of numbers
+near 1), and the product's delta is composed as `(I + A)(I + B) - I = A + B +
+A B`, in the order `_misalign_matrix` composes. Every entry is then correct to
+a few ulps of its own size, the diagonal's `O(a^2)` included, where `W[i,i] - 1`
+would carry an ulp of 1. It is what the frames' offsets use
+(`_misalign_frames`): a face's displacement is `(W - I) X` with `X` of the
+element's length, so an ulp of 1 there is an ulp of `L/2` on the offset (the
+pitched faces' longitudinal offset, `(L/2) 2 sin^2(p/2)`).
+"""
+function _misalign_matrix_delta(::Type{T}, θ, φ, ψ, madx::Bool) where {T}
+    sv(a) = (a = T(a); (sin(a), 2 * sin(a / 2)^2))
+    (sθ, vθ), (sφ, vφ), (sψ, vψ) = sv(θ), sv(φ), sv(ψ)
+    n = zero(T)
+    Ey = (-vθ, n, sθ, n, n, n, -sθ, n, -vθ)
+    Ex = (n, n, n, n, -vφ, sφ, n, -sφ, -vφ)        # R_x(-phi) - I
+    Ez = (-vψ, -sψ, n, sψ, -vψ, n, n, n, n)
+    return madx ? _m3d(_m3d(Ez, Ex), Ey) : _m3d(_m3d(Ey, Ex), Ez)
+end
+
+"""
 Move the particle from one frame to another and drift it onto the new face.
 
 `Q` holds the destination frame's axes as columns, expressed in the source
@@ -106,6 +130,8 @@ end
 @inline _m3tv(A, v) = (A[1] * v[1] + A[4] * v[2] + A[7] * v[3],
                        A[2] * v[1] + A[5] * v[2] + A[8] * v[3],
                        A[3] * v[1] + A[6] * v[2] + A[9] * v[3])
+# the delta of a product, (I + A)(I + B) - I, from the factors' deltas
+@inline _m3d(A, B) = A .+ B .+ _m3(A, B)
 
 """
     _survey_frame(T, h, s)
@@ -138,9 +164,10 @@ function _survey_frame(::Type{T}, h::T, s::T) where {T}
 end
 
 """
-    _misalign_frames(T, W, d, h, L, sref)
+    _misalign_frames(T, W, Wd, d, h, L, sref)
 
-Build the two `(Q, o)` pairs `_frame_change` needs, from the survey.
+Build the two `(Q, o)` pairs `_frame_change` needs, from the survey. `Wd` is
+`W - I` formed from small quantities (`_misalign_matrix_delta`).
 
 The body is the design element displaced rigidly about the design point at arc
 length `sref`: the body reference frame sits at that design frame, offset by `d`
@@ -164,27 +191,45 @@ pair. For a straight element the two are related by a translation and inverting
 would happen to work; for a bend the design frame has turned by `hL` in between,
 so it would be wrong at first order in the bend angle -- and wrong in a way a
 FODO test cannot see, because it needs a bend to show up at all.
+
+**The offsets are formed from small quantities.** The body's entrance origin is
+`C + Ac (d + W Xen)` and the design entrance face's is `C + Ac Xen`, the origin
+itself (the arc's homogeneity: the survey to `sref` and back is the identity);
+their difference is `Ac (d + (W - I) Xen)`, and that is what is formed, with
+`W - I` from sines and versines (`Wd`). Likewise the exit: the design exit face
+is `C + Ac Xex`, so `Xd - o_ex = -Ac (d + (W - I) Xex)`. Formed as the
+difference of the two faces instead, an offset is a difference of numbers of
+the element's size and carries an ulp of `L/2` whatever the misalignment: the
+pitched straight magnet's faces' longitudinal offset `(L/2)(1 - cos p) = (L/2)
+2 sin^2(p/2)` read 1191 ulps of the beam's z scale from exact on a 3 m magnet
+(Float64), and 0 in Float32 below a pitch of about 3e-4 (unit P of the rounding
+simplification batch's fourth session, `P/out/zoffset_*`); formed here, each
+offset is correct to a few ulps of its own size (unit F of the faces' offset
+session, `F/out/frames_*`). The axes `Q` are unchanged: a curved body's
+`Ac W Aen` still rounds at the bend angle's scale (forming them as small
+rotations is a separate proposal).
 """
-function _misalign_frames(::Type{T}, W::NTuple{9,T}, d::NTuple{3,T},
+function _misalign_frames(::Type{T}, W::NTuple{9,T}, Wd::NTuple{9,T}, d::NTuple{3,T},
                           h::T, L::T, sref::T) where {T}
-    Ac, C = _survey_frame(T, h, sref)                # design reference point
-    Ob = C .+ _m3v(Ac, d)                            # body reference origin
+    z = zero(T)
+    Ac, _ = _survey_frame(T, h, sref)                # design reference point's axes
     Ab = _m3(Ac, W)                                  # body reference axes
     Aen, Xen = _survey_frame(T, h, -sref)            # body entrance, in body axes
     Aex, Xex = _survey_frame(T, h, L - sref)         # body exit, in body axes
     Q_in = _m3(Ab, Aen)
-    o_in = Ob .+ _m3v(Ab, Xen)
     Q_ex = _m3(Ab, Aex)
-    o_ex = Ob .+ _m3v(Ab, Xex)
-    Ad, Xd = _survey_frame(T, h, L)                  # design exit face
+    Ad, _ = _survey_frame(T, h, L)                   # design exit face's axes
     # Express the design exit frame in body-exit coordinates.
     Q_out = _m3t(Q_ex, Ad)
-    o_out = _m3tv(Q_ex, Xd .- o_ex)
+    # Each body face's origin relative to its design face, from small
+    # quantities (the docstring): the design entrance face is the origin.
+    o_in = _m3v(Ac, d .+ _m3v(Wd, Xen))
+    o_out = (z, z, z) .- _m3tv(Q_ex, _m3v(Ac, d .+ _m3v(Wd, Xex)))
     return Q_in, o_in, Q_out, o_out
 end
 
 """
-    _misalign_frames_from(T, W, d, Aref, Xref, Aend, Xend)
+    _misalign_frames_from(T, W, Wd, d, Aref, Xref, Aend, Xend)
 
 `_misalign_frames` for a body whose design geometry is GIVEN as frames rather
 than a single arc: the reference frame `(Aref, Xref)` (where the displacement
@@ -201,12 +246,17 @@ transforms this form computes explicitly (`Aref'` and the exit pulled back by
 `(Aref, Xref)`), by the arc's homogeneity. That identity is pinned executably
 in the suite ("A curved girder surveys its own geometry"), which is what lets
 the arc fast path above keep its closed form instead of delegating here.
+
+The offsets are formed from small quantities as the arc form's are: the design
+faces pulled back into the reference frame are `Xen` and `Xex`, the body's
+faces `Xref + Aref (d + W X)`, the design faces `Xref + Aref X` (`Aref` a
+rotation), so each body face sits at `Aref (d + (W - I) X)` from its design
+face, `W - I` given as `Wd`.
 """
-function _misalign_frames_from(::Type{T}, W::NTuple{9,T}, d::NTuple{3,T},
+function _misalign_frames_from(::Type{T}, W::NTuple{9,T}, Wd::NTuple{9,T}, d::NTuple{3,T},
                                Aref::NTuple{9,T}, Xref::NTuple{3,T},
                                Aend::NTuple{9,T}, Xend::NTuple{3,T}) where {T}
     z = zero(T)
-    Ob = Xref .+ _m3v(Aref, d)                       # body reference origin
     Ab = _m3(Aref, W)                                # body reference axes
     # Design faces pulled back into the reference frame's axes: the entrance
     # is the design-entrance identity, the exit is (Aend, Xend).
@@ -216,11 +266,10 @@ function _misalign_frames_from(::Type{T}, W::NTuple{9,T}, d::NTuple{3,T},
     Aex = _m3t(Aref, Aend)
     Xex = _m3tv(Aref, Xend .- Xref)
     Q_in = _m3(Ab, Aen)
-    o_in = Ob .+ _m3v(Ab, Xen)
     Q_ex = _m3(Ab, Aex)
-    o_ex = Ob .+ _m3v(Ab, Xex)
     Q_out = _m3t(Q_ex, Aend)
-    o_out = _m3tv(Q_ex, Xend .- o_ex)
+    o_in = _m3v(Aref, d .+ _m3v(Wd, Xen))
+    o_out = (z, z, z) .- _m3tv(Q_ex, _m3v(Aref, d .+ _m3v(Wd, Xex)))
     return Q_in, o_in, Q_out, o_out
 end
 
@@ -293,18 +342,20 @@ _is_identity3(Q::NTuple{9,T}) where {T} =
 #   sine of 2^-14 up (`_DECLARED_PITCH_CC_SCALE_MIN`; the session's reviewer planted a device defect on px that a bound
 #   constant in the pitch let pass at every pitch). Unit P of the session split the cause in two, each from where its B
 #   begins (review lead RV3-20: the exact bound at any pitch held x, px and py of every slightly pitched magnet at 32768,
-#   where they read X's own size): the B below 2^-15 is z's alone, the faces' longitudinal offset rounded at compile (an
-#   ulp of L/2 whatever the pitch, in Float64), so z is declared at any pitch in Float64 (from 2^-15 in Float32, where
-#   it reads within X below), and x, px and py from 2^-15 (`_DECLARED_PITCH_EXACT_MIN`, a binade under their first B,
-#   1.08 at 6.1e-5), their CPU-against-CUDA bound from 2^-14 as before (`P/out/`: pitches 1e-8 to 10 mrad, dense from
-#   2^-16 to 2^-13, magnets of 0.2 to 10 m). The upper edge, 10 mrad, is a documented limit: beyond it the quantum
+#   where they read X's own size): the B below 2^-15 was z's alone, the faces' longitudinal offset rounded at compile
+#   (an ulp of L/2 whatever the pitch, in Float64), declared at any pitch in Float64 (from 2^-15 in Float32), and x, px
+#   and py from 2^-15 (`_DECLARED_PITCH_EXACT_MIN`, a binade under their first B, 1.08 at 6.1e-5), their CPU-against-CUDA
+#   bound from 2^-14 as before (`P/out/`: pitches 1e-8 to 10 mrad, dense from 2^-16 to 2^-13, magnets of 0.2 to 10 m).
+#   Unit F of the faces' offset session (2026-12-13) formed the faces' offsets from small quantities
+#   (`_misalign_frames`, `_misalign_matrix_delta`) and removed z's cause: on unit P's scan widened to straight magnets of
+#   20 and 30 m, z reads within X at every pitch in both precisions (`F/out/`). The upper edge, 10 mrad, is a documented limit: beyond it the quantum
 #   doubles with each power of two of the pitch (40 to 70 mrad: 1.2e4 / 1.4e4 ulps from exact on a 1 m octupole, CPU
 #   against CUDA 7088 / 8054, `D/out/base_pitchbeyond_*`), so a wider guard needs a wider bound, and a misalignment
 #   pitch beyond 10 mrad (0.57 degrees) is no alignment error; such a magnet is judged by G and X as any instance, which
 #   read its B by name (`_rounding_declaration_beyond_rows`).
 const _DECLARED_TRANSLATION = 1.0e-4
 const _DECLARED_PITCH_MAX = 1.0e-2
-# the pitched frame's exact bounds (its momenta's, and its face offset's in Float32) apply from the binade whose
+# the pitched frame's exact bound (its momenta's) applies from the binade whose
 # quantum, ulp(sin pitch), is 2^-8 of the 10 mrad edge's (a pitch sine from 2^-15 = 3.05e-5 up): the momenta's B from
 # exact begins in the binade above it (a 3 m octupole of k3 300 pitched in x and y reads py 1.08 of C_A max(envX, 1) at
 # 6.1e-5 in Float64), and below it every instance of the scan reads x, px and py within X, at most 0.46 (unit P of the
@@ -337,8 +388,9 @@ _frame_pitch_sine(elem::MisalignedElement) =
 # owner's answer 4 of 2026-12-11); unit D of its fourth session re-derived the pitched frame's and the misaligned curved
 # element's bounds on dense scans (`D/out/`), each beyond the set's readings by more than the rule's four. A roll alone
 # on a curved frame turns the s axis (`_frame_pitch_sine` 5e-4 at 0.01 rad on a 0.1 rad bend) and so reads in the
-# pitched frame's causes and the misaligned curved element at once, all bounding x, px or z (its reading, 1191 ulps of
-# x's scale in Float64, 757 in Float32): the kernel's own quantity, kept. A Float32
+# pitched frame's momenta and the misaligned curved element at once, all bounding x, px or z (its reading, 1191 ulps of
+# x's scale in Float64, 757 in Float32; 761 / 17 since the faces' offset session formed the offsets from small
+# quantities, unit F, 2000 particles): the kernel's own quantity, kept. A Float32
 # cause of its own for a faced curved body in a rolled frame (z within 1024) was removed by unit D of the batch's fourth
 # session (the owner's answer 5 of 2026-12-13; small observation (3), unit F2's finding 5): a roll makes the frame move,
 # so the misaligned curved element is always merged with it and bounds the same z by 8192; it never bound a coordinate
@@ -353,35 +405,13 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
     R = typeof(float(real(first(elem.qin))))         # the frame's own precision: each edge compared as R holds it
     pitch = R(_frame_pitch_sine(elem))
     if zero(R) < pitch <= R(_DECLARED_PITCH_MAX)
-        # two causes, each from where its B begins (review lead RV3-20 of the batch's fourth session, its unit P): the
-        # faces' longitudinal offset on z at any pitch in Float64 (from a pitch sine of 2^-15 in Float32), and the
-        # momenta's quantum on x, px and py from a pitch sine of 2^-15 (the quantum ulp(sin pitch) 2^-8 of 10 mrad's),
-        # their CPU-against-CUDA bound from 2^-14, scaled by that quantum (below it G judges with its envT; below 2^-15
-        # X reads x, px and py, and z in Float32)
+        # the momenta's quantum on x, px and py from a pitch sine of 2^-15 (the quantum ulp(sin pitch) 2^-8 of 10 mrad's),
+        # their CPU-against-CUDA bound from 2^-14, scaled by that quantum (below it G judges with its envT; below 2^-15 X
+        # reads x, px and py); review lead RV3-20 of the batch's fourth session, its unit P. z is X's at every pitch: the
+        # faces' longitudinal offset is formed from small quantities (`_misalign_frames`; the faces' offset session, unit
+        # F, which removed the cause "a pitched frame's face offset" that declared it)
         q = Float64(eps(pitch) / eps(R(_DECLARED_PITCH_MAX)))
         exact = q >= _DECLARED_PITCH_EXACT_MIN
-        out = _merge_declared(out, DeclaredClass(
-            "a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)", (:z,), (nothing, nothing),
-            (8192, exact ? 4096 : nothing), 3, ("Moderate cancellations the rounding triage found",),
-            "the faces' longitudinal offset, L/2 - (L/2) cos(pitch) on a straight magnet pitched about its centre " *
-            "(`_misalign_frames`), is formed at compile as the difference of two numbers near L/2: it carries up to an " *
-            "ulp of L/2 whatever the pitch, while it is L pitch^2 / 4, and the frame change moves every particle's z by " *
-            "it at each face (`_frame_change`), a shift common to the beam each pass (a 3 m quadrupole: up to 2.8e-16 m " *
-            "per face, 194 ulps of the default beam's z scale per pass on an on-axis particle, `P/out/zoffset_*`). In " *
-            "Float32 cos(pitch) rounds to 1 below a pitch of about 3e-4, so the offset is 0, its error L pitch^2 / 4 " *
-            "itself, growing with the pitch: within X below a pitch sine of 2^-15 (at most 0.50 of C_A(P) max(envX, 1) " *
-            "on magnets to 10 m; a 10 m quadrupole reads 1.10 at 6e-5), so the Float32 bound applies from there. Bound " *
-            "by the census's rule (unit P of the rounding simplification batch's fourth session, review lead RV3-20; " *
-            "2000 particles, both arms, every turn up to 3, pitches 1e-8 to 10 mrad, dense around 2^-15 to 2^-14, in x, " *
-            "in y and in both, on quadrupoles, sextupoles, octupoles and multipoles of 0.2 to 3 m; `P/out/`): z at most " *
-            "1191 / 957 ulps of its scale from exact (Float64 / Float32, a 3 m octupole of k3 300 pitched in x and y), so " *
-            "8192 / 4096; B in Float64 at every pitch read from 1e-8 up, not monotonic in it (unit F7, review lead " *
-            "RV2-9); straight magnets of 6 and 10 m read z at most 2317 / 2294, within it (the offset's ulp of L/2 grows " *
-            "with the length: a straight magnet beyond 10 m is past what was measured), and a curved frame's z, 1440 / " *
-            "843 on a 3 m bend, is the misaligned curved element's too. Its CPU-against-CUDA difference is G's: the " *
-            "frames are compiled on the host and both arms shift z alike (at most 22 ulps, 0.69 of 32 max(envT, 1), " *
-            "where the pitched frame's bound had held it at 16384 times the quantum). Beyond 10 mrad: the momenta's " *
-            "documented limit"))
         if exact
             cc = q >= _DECLARED_PITCH_CC_SCALE_MIN ? 16384 : nothing
             out = _merge_declared(out, DeclaredClass(
@@ -434,28 +464,61 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
             "unit F7, review lead RV2-9)";
             exact_scaled=true))
     end
-    inner = elem.inner
-    if inner isa LatticeMagnet && !iszero(inner.h)
-        moves = !(_is_identity3(elem.qin) && _is_identity3(elem.qout)) ||
-                any(!iszero, (elem.oin..., elem.oout...))
-        moves && (out = _merge_declared(out, DeclaredClass(
-            "a misaligned curved element (any offset or roll of a curved frame)", (:x, :px, :z), (nothing, nothing), (32768, 65536), 3,
+    # a curved body, or a misaligned beam line holding one (review lead RV4-4 of the faces' offset session: a girder's
+    # composed floor-plan axes round as a curved body's do, and no cause covered it), whose frame's axes turn: a frame
+    # whose axes are the identity is a translation, its offsets formed from small quantities, and reads within X (an
+    # offset alone on a 1 m bend of 0.1 rad, 0.06 of C_A max(envX, 1) in Float64; review lead RV4-5)
+    turns = !(_is_identity3(elem.qin) && _is_identity3(elem.qout))
+    if turns && _holds_bend(elem.inner)
+        out = _merge_declared(out, DeclaredClass(
+            "a misaligned curved element or beam line holding a bend (its frame's axes turn)", (:x, :px, :z), (nothing, nothing), (32768, 32768), 3,
             ("A misaligned curved element's frame change rounds beyond the exact bound",),
-            "the frame change around a curved body: an offset alone or a roll alone (the B from a roll of 1e-6 rad and an " *
-            "offset of 1e-7 m up, gone again at a 0.3 rad roll in Float64, 16 ulps, so the guard stays any motion: RV-4; " *
-            "it bounds the faces' `_rot_xz` radicand on a rolled faced bend too, 132.9 ulps of z's scale from exact in " *
-            "Float32). Bounds by the census's rule on unit D's dense scan of the rounding simplification batch's fourth " *
-            "session (offsets of 1e-7 to 1 cm in x, y and z on curved bodies of 0.5 to 3 m, 1e-3 to 0.3 rad, with and " *
-            "without faces, gradients and steps; 400 and 2000 particles, every turn up to 3): at most 2649 ulps of x's " *
-            "scale from exact in Float64 (a 1.1 m bend of 0.198 rad with faces 0.1, offset 1e-7) and 15200 of px's in " *
-            "Float32 (a 3 m bend of 0.3 rad, k1 0.2, 8 steps at order 4, offset 1e-5), beyond the 8192 the set's 0.1 rad " *
-            "bends had set (213 / 2041 at a 0.1 mm offset, 1191 at a 0.01 rad roll in Float64). A curved frame pitched " *
-            "below a pitch sine of 2^-15, where the pitched frame's momenta are not declared (unit P of the session, " *
-            "review lead RV3-20), is held by this bound alone on x and px: a 3 m bend of 0.3 rad pitched 3e-7 in y " *
-            "reads px 4565 / x 3530 in Float64 (5110 / 4233 in Float32), so 32768 in Float64 (16384 before)")))
+            "the frame change around a curved body: its axes, `Ac W Aen` and `Ac W Aex` (`_misalign_frames`), are " *
+            "products of rotations by the bend angle rounded at that angle's scale, where the misalignment's own rotation " *
+            "is small (an offset alone or a roll alone: the B from a roll of 1e-6 rad and an offset of 1e-7 m up, gone " *
+            "again at a 0.3 rad roll in Float64, 16 ulps, so the guard was any motion, RV-4, until the offsets below; it bounds the faces' " *
+            "`_rot_xz` radicand on a rolled faced bend too, 132.9 ulps of z's scale from exact in Float32). Its offsets " *
+            "were a second cause, the difference of the body's faces and the design faces, two numbers of the element's " *
+            "size (unit D's census of the rounding simplification batch's fourth session: 2649 ulps of x's scale in " *
+            "Float64 on a faced bend offset 1e-7, 15200 of px's in Float32 on a 3 m bend offset 1e-5, `D/out/`); unit F " *
+            "of the faces' offset session (2026-12-13) formed them from small quantities, and those bends read 8.8 and " *
+            "12.5 ulps since. Bounds by the census's rule on unit F's scan (`F/out/`: unit D's offsets of 1e-7 to 1 cm " *
+            "and rolls of 0.01 and 0.3 on curved bodies of 0.5 to 3 m, 1e-3 to 0.3 rad, with and without faces, " *
+            "gradients and steps, and unit P's pitches of 1e-8 to 10 mrad on a 1 m and a 3 m bend; 400 and 2000 " *
+            "particles, every turn up to 3): where this bound alone holds x and px (a curved frame pitched below a pitch " *
+            "sine of 2^-15, where the pitched frame's momenta are not declared, or not pitched), at most px 5871 ulps of " *
+            "its scale in Float64 (a 3 m bend of 0.3 rad, k1 0.2, 8 steps at order 4, pitched 2e-5 in y, 400 particles) " *
+            "and 3074 in Float32 (a 1 m bend of 0.1 rad pitched 1e-8 in x); a girder holding bends (below) px 7260 / " *
+            "4913 (a 3 m bend in a line pitched 1e-7 in x and y, MAD-X's convention / 2e-5 in y, Bmad's; 400 " *
+            "particles), so 32768 in both (65536 in Float32 before, from the offsets' 15200); " *
+            "z at most 113 / 90 ulps, 1.7 / 1.37 of C_A(P) max(envX, 1) (it read 1440 / 843 before, the offsets'), so " *
+            "z stays named. A curved frame pitched from 2^-15 up reads x and px up to 11850 / 10460 ulps at 400 particles " *
+            "(7527 / 6258 on x), under the pitched frame's momenta's 32768, a factor 2.8 / 3.1 inside it where the rule " *
+            "asks four (13250 / 11250 on 465e4705: the axes' rounding, not the offsets'; a finding of unit F). Guarded on " *
+            "the frame's axes turning, not on any motion (review lead RV4-5): with the offsets formed from small " *
+            "quantities a frame whose axes are exactly the identity is a translation, and every such curved instance of " *
+            "the scan reads within X (offsets alone up to 1 mm, at most 0.20 of C_A max(envX, 1) in Float64 and 0.41 in " *
+            "Float32, 2000 particles; at 1 cm the translation's cause holds x and y), while an offset alone whose axes " *
+            "round off the identity stays declared and reads B (a 0.5 m bend of 1e-3 rad, pitch sine 2.2e-19 in Float64, " *
+            "px 201 ulps, 2.87 of C_A max(envX, 1); a 1 m bend of 0.1 rad in Float32, pitch sine 7.5e-9, px 2049). A " *
+            "misaligned beam line holding a bend (a girder, `_misalign_frames_from`) takes the cause too (review lead " *
+            "RV4-4): its composed floor-plan axes round as a curved body's, and no cause covered its x and px (Float32 " *
+            "red undeclared on 465e4705; Float64 read through the faces' offset's z-only cause, which turned X off on the " *
+            "line; RV4's 3 m girder of two bends, 47 of C_A max(envX, 1) with an offset alone in Float64); unit F's scan " *
+            "`girders` (`F/out/`: girders of one to three bends and a straight one, both conventions, offsets, rolls of " *
+            "0.01 and 0.3 and pitches 1e-7 to 10 mrad, 400 and 2000 particles) reads z at most 70.8 / 51.6 ulps, 1.07 / " *
+            "0.78 of C_A max(envX, 1), and x and px as above; pitched from 2^-15 up, px 4077 / 8679 (the same finding as " *
+            "the curved bodies')"))
     end
     return out
 end
+
+# Whether a runtime op is, or holds, a curved body (`_declared_class(::MisalignedElement)`'s curved cause): a lattice
+# magnet with a nonzero frame curvature, or a line, a misalignment or a design roll enclosing one (the last two methods
+# beside their types, `RefTilted` in ref_tilt.jl and `CompositeLine` in beam_line.jl).
+_holds_bend(op) = false
+_holds_bend(op::LatticeMagnet) = !iszero(op.h)
+_holds_bend(op::MisalignedElement) = _holds_bend(op.inner)
 
 # The survival check (`_lattice_survives`, src/elements/lattice_magnets.jl) of a misaligned magnet: the wrap tracked
 # whole, its frame change included, the enclosed magnet's curvature and precision (the fourth session's reviewer: a
@@ -643,21 +706,24 @@ function _misalignment_wrap(spec, inner; design=nothing)
     _misaligned_identity(inner, T, L, h) && return inner
     sref = madx ? zero(T) : L / 2          # MAD-X references the entrance
     W = _misalign_matrix(T, xp, yp, tl, madx)
+    Wd = _misalign_matrix_delta(T, xp, yp, tl, madx)  # W - I, for the offsets
     d = (dx, dy, dz)
     psi = T(getparam(spec, :ref_tilt, zero(T)))
     if madx && psi != 0
         # Carry an error stated in the unrolled design frame into the rolled one
         # the body lives in. R_z comes from `_misalign_matrix` rather than being
-        # written out here, for the reason the patch does the same.
+        # written out here, for the reason the patch does the same. The
+        # conjugation keeps the delta's form: R' W R - I = R' (W - I) R.
         R = _misalign_matrix(T, zero(T), zero(T), psi, false)
         W = _m3(_m3t(R, W), R)
+        Wd = _m3(_m3t(R, Wd), R)
         d = _m3tv(R, d)
     end
     qin, oin, qout, oout = if design === nothing
-        _misalign_frames(T, W, d, h, L, sref)
+        _misalign_frames(T, W, Wd, d, h, L, sref)
     else
         Aref, Xref, Aend, Xend = design(T, madx ? :entrance : :centre)
-        _misalign_frames_from(T, W, d, Aref, Xref, Aend, Xend)
+        _misalign_frames_from(T, W, Wd, d, Aref, Xref, Aend, Xend)
     end
     return MisalignedElement(inner, qin, oin, qout, oout)
 end

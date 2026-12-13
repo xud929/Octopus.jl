@@ -475,18 +475,15 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
     "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)" =>
         (inside="added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off",
          outside="drift-kick body"),
-    # the pitched frame's two causes (unit P of the fourth session, review lead RV3-20): the momenta's outside row is
-    # pitched below a pitch sine of 2^-15; the face offset is read from that sine in Float32, so its witness there is
-    # a magnet pitched above it, and below it in Float64, where z alone is declared
+    # the pitched frame's momenta (unit P of the fourth session, review lead RV3-20): its outside row is pitched below a
+    # pitch sine of 2^-15 (the faces' offset cause beside it removed by the faces' offset session, unit F: z within X)
     "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" =>
         (inside="sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", outside="quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)",
          beyond=("quadrupole y_pitch beyond the 10 mrad edge", "sextupole of 1 m pitched beyond the 10 mrad edge")),
-    "a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)" =>
-        (inside=(Float64="quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)", Float32="quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)"),
-         outside="sext tilt"),
     "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)" =>
         (inside="octupole at x and y offsets 1 cm (R1-8)", outside="sextupole translated at the 0.0001 m edge"),
-    "a misaligned curved element (any offset or roll of a curved frame)" =>
+    # (renamed by unit F of the faces' offset session: guarded on the frame's axes turning, girders holding a bend too)
+    "a misaligned curved element or beam line holding a bend (its frame's axes turn)" =>
         (inside=(Float64="added: sbend angle 0.1 nst 2, tilt 0.01 only", Float32="added: sbend angle 0.1 nst 2, x_offset 1e-4 only"),
          outside="sbend fringe ref_tilt"),
     "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| up to 8.5 per m" =>
@@ -703,34 +700,39 @@ function rounding_suite_declared_bounds(::Type{T}) where {T}
     return nothing
 end
 
-# The pitched frame's two causes in one precision (`_declared_class(::MisalignedElement, ...)`, src/elements/misalignment.jl;
+# The pitched frame's cause in one precision (`_declared_class(::MisalignedElement, ...)`, src/elements/misalignment.jl;
 # review lead RV3-20 of the batch's fourth session, its unit P): the momenta (x, px, py) declared only from a pitch sine
-# of 2^-15, a binade under where their quantum's B begins, their CPU-against-CUDA bound from 2^-14, and the faces'
-# longitudinal offset (z) at any pitch in Float64, from 2^-15 in Float32. Below the threshold X reads x, px and py (and
-# z in Float32): a defect planted on the CUDA arm's px (256 ulps of its scale, the
-# reader's CUDA arm the CPU arm's own series moved) is read by the CUDA arm's X, where the base's exact bound, 32768 at
-# any pitch, let it pass; in Float32 z is X's too. Unit D's finding: a Float32 sector bend offset in x alone reads a
-# pitch sine of 7.45e-9 (the frame's rounding residue), which took the pitched frame's cause and held py at 32768; it
-# is below the threshold, so no pitched cause is in force there, and its reading is green with py by X. Red on the base
-# (7fa7721f): the planted px and z read by G alone, the guards' regimes absent, the bend's py declared.
+# of 2^-15, a binade under where their quantum's B begins, their CPU-against-CUDA bound from 2^-14. Below the threshold
+# X reads x, px and py: a defect planted on the CUDA arm's px (256 ulps of its scale, the reader's CUDA arm the CPU arm's
+# own series moved) is read by the CUDA arm's X, where the base's exact bound, 32768 at any pitch, let it pass. z is X's
+# at every pitch in both precisions since the faces' offset session (2026-12-13, unit F): the faces' longitudinal offset
+# is formed from small quantities (`_misalign_matrix_delta`), and the cause that declared it (Float64 8192 at any pitch,
+# Float32 4096 from 2^-15) is gone, so a z defect planted below and above the threshold is read by X in each precision
+# (red on 465e4705, where the face offset's bound held it). Unit D's finding: a Float32 sector bend offset in x alone
+# reads a pitch sine of 7.45e-9 (the frame's rounding residue), which took the pitched frame's cause and held py at
+# 32768; it is below the threshold, so no pitched cause is in force there, and its reading is green with py by X. Red on
+# the base of unit P (7fa7721f): the planted px and z read by G alone, the guards' regimes absent, the bend's py declared.
 function rounding_suite_pitched_frame(::Type{T}) where {T}
     O = Octopus
     momenta = "a pitched frame's momenta"
-    offset = "a pitched frame's face offset"
     op(spec) = only(O._rounding_compiled_ops(O._cross_backend_in_precision(spec, T)))
     regimes(spec) = (d = O._declared_for(O._declared_class(op(spec)), T); d === nothing ? String[] : [k.regime for k in O._declared_causes(d)])
     sext(p) = SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=p)
-    # the guards: below a pitch sine of 2^-15 (3.05e-5) no momenta, z in Float64 alone; from it, both, their
-    # CPU-against-CUDA bound from 2^-14 (6.1e-5); beyond 10 mrad none
+    # the guards: below a pitch sine of 2^-15 (3.05e-5) nothing; from it the momenta, their CPU-against-CUDA bound from
+    # 2^-14 (6.1e-5); beyond 10 mrad none; z declared by no pitched cause at any pitch
     for p in (1.0e-8, 1.0e-6, 3.0e-5, 3.1e-5, 6.0e-5, 6.2e-5, 1.0e-4, 1.0e-3, 0.0099, 0.0101)
         rs = regimes(sext(p))
         d = O._declared_class(op(sext(p)))
+        # below 2^-15 nothing is declared at all (the faces' offset's cause gone): each bound read as `nothing` there
+        ex(c) = d === nothing ? nothing : O._declared_exact(d, T, c)
+        cc(c) = d === nothing ? nothing : O._declared_cpu_cuda(d, T, c)
         @testset let T = T, pitch = p, regimes = rs
             @test any(r -> startswith(r, momenta), rs) == (3.1e-5 <= p < 0.01)
-            @test any(r -> startswith(r, offset), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+            @test (d === nothing) == (p < 3.1e-5)
+            @test !any(r -> occursin("face offset", r), rs) && ex(:z) === nothing
             # (beyond 10 mrad the sextupole's ends move 1.26 mm: px is the translation's, 4096)
-            @test O._declared_exact(d, T, :px) === (3.1e-5 <= p < 0.01 ? 32768 : p < 0.01 ? nothing : 4096)
-            @test (O._declared_cpu_cuda(d, T, :px) !== nothing) == (6.2e-5 <= p < 0.01)
+            @test ex(:px) === (3.1e-5 <= p < 0.01 ? 32768 : p < 0.01 ? nothing : 4096)
+            @test (cc(:px) !== nothing) == (6.2e-5 <= p < 0.01)
         end
     end
     base = O._contract_default_initial_rep(400, T)
@@ -747,10 +749,11 @@ function rounding_suite_pitched_frame(::Type{T}) where {T}
         end
         return out
     end
-    # the CUDA arm's X reads a planted px (and in Float32 z) below the threshold; at 1 mrad the momenta's bound holds it
+    # the CUDA arm's X reads a planted px below the threshold, at 1 mrad the momenta's bound holds it; X reads a planted z
+    # below and above it in each precision (the face offset's bound held it in Float64 at both, in Float32 at 1 mrad)
     quad(p) = O._cross_backend_in_precision(QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=p), T)
-    cases = Any[(1.0e-5, :px, 2, 256, true), (1.0e-5, :px, 2, 0, false), (1.0e-3, :px, 2, 256, false)]
-    T === Float32 && push!(cases, (1.0e-5, :z, 5, 256, true))
+    cases = Any[(1.0e-5, :px, 2, 256, true), (1.0e-5, :px, 2, 0, false), (1.0e-3, :px, 2, 256, false),
+                (1.0e-5, :z, 5, 256, true), (1.0e-3, :z, 5, 256, true), (1.0e-3, :z, 5, 0, false)]
     for (p, c, i, k, caught) in cases
         r = Logging.with_logger(Logging.NullLogger()) do
             O._rounding_read("pitched $(p), $(c) planted $(k)", quad(p), T; turns=3, cuda_series=C1 -> planted(C1, k, i))
@@ -766,8 +769,13 @@ function rounding_suite_pitched_frame(::Type{T}) where {T}
     rb = Logging.with_logger(() -> O._rounding_read("offset-only bend", bend, T; turns=3, arms=:cpu), Logging.NullLogger())
     @testset let T = T, sine = sine, violations = rb.violations
         @test T === Float32 ? 0 < sine < 2.0^-14 : sine == 0
-        @test rb.declared !== nothing && !any(k -> startswith(k.regime, "a pitched frame"), O._declared_causes(rb.declared))
-        @test :py ∉ rb.declared.coordinates && isempty(rb.violations)
+        # in Float64 its axes are exactly the identity, a translation: the curved cause, guarded on the axes turning since
+        # the faces' offset session (review lead RV4-5), declares nothing, and X reads it within (0.06 of C_A max(envX,
+        # 1)); in Float32 the axes' residue keeps it declared
+        @test (rb.declared === nothing) == (T === Float64)
+        @test rb.declared === nothing || (!any(k -> startswith(k.regime, "a pitched frame"), O._declared_causes(rb.declared)) &&
+                                          :py ∉ rb.declared.coordinates)
+        @test isempty(rb.violations)
     end
     return nothing
 end

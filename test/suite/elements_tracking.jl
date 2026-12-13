@@ -2855,6 +2855,139 @@ end
               typeof(compile_runtime(QuadrupoleSpec(L=0.4, k1=1.7)))
     end
 end
+@testset "A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values" begin
+    # The faces' longitudinal offset of a straight magnet pitched by p about its centre is (L/2) 2 sin^2(p/2), about
+    # L p^2 / 4. `_misalign_frames` formed it as the difference of the body's face and the design face, two numbers near
+    # L/2, so it carried an ulp of L/2 at any pitch: up to 8.1e15 ulps of its own size in Float64 (exactly 0 at 1e-8),
+    # and 0 in Float32 below a pitch of about 3e-4, where cos p rounds to 1; an on-axis particle's z after one pass read
+    # up to 1230 / 1053 ulps of the default beam's z scale from exact on a 10 m magnet (Float64 / Float32; unit P of the
+    # rounding simplification batch's fourth session, `P/out/zoffset_*`; unit F of the faces' offset session,
+    # `F/out/frames_*`). Formed from small quantities (`_misalign_matrix_delta`), each offset is within 5.73 ulps of
+    # L p^2 and the pass within 0.7 ulps of z's scale. The reference of the offsets runs no delta (review lead RV4-1: a
+    # reference compiled by the same code inherits a delta wrong in exact arithmetic): it is 465e4705's composition, the
+    # difference of the two faces, `faces_by_difference` below, evaluated in 256 bits on the parameters rounded through
+    # T, where its cancellation costs nothing; and the delta itself is held entrywise to `_misalign_matrix(BigFloat, ...)
+    # - I`, so a delta composed in the wrong order or without its cross term reads red here (RV4's two planted defects).
+    O = Octopus
+    setprecision(BigFloat, 256) do
+        B(T, v) = BigFloat(T(v))
+        # 465e4705's `_misalign_frames` in 256 bits: the body's faces minus the design faces, the survey shared, no delta
+        function faces_by_difference(::Type{T}, h, L, xp, yp, tl, rt, conv, d) where {T}
+            madx = conv === :madx
+            h, L = BigFloat(h), BigFloat(L)
+            W = O._misalign_matrix(BigFloat, B(T, xp), B(T, yp), B(T, tl), madx)
+            d = map(v -> B(T, v), d)
+            if madx && rt != 0
+                R = O._misalign_matrix(BigFloat, 0, 0, B(T, rt), false)
+                W = O._m3(O._m3t(R, W), R); d = O._m3tv(R, d)
+            end
+            sref = madx ? zero(BigFloat) : L / 2
+            Ac, C = O._survey_frame(BigFloat, h, sref)
+            Ob = C .+ O._m3v(Ac, d); Ab = O._m3(Ac, W)
+            Aen, Xen = O._survey_frame(BigFloat, h, -sref); Aex, Xex = O._survey_frame(BigFloat, h, L - sref)
+            Q_ex = O._m3(Ab, Aex)
+            Ad, Xd = O._survey_frame(BigFloat, h, L)
+            return Ob .+ O._m3v(Ab, Xen), O._m3tv(Q_ex, Xd .- (Ob .+ O._m3v(Ab, Xex)))
+        end
+        ref(s) = compile_runtime(O._cross_backend_in_precision(s, BigFloat))
+        frames(op) = op isa MisalignedElement ? op : op.inner      # a RefTilted wrap (MAD-X's ref_tilt) holds the frames
+        function onaxis_z(op, ::Type{R}) where {R}
+            r = Phase6DRep(R[0], R[0], R[0], R[0], R[0], R[0])
+            O.track!(r, (op,), 1)
+            return r.z[1]
+        end
+        # (1) the delta entrywise against W - I in 256 bits, both conventions, the three angles nonzero, small and large:
+        # each entry within 8 ulps of the larger of its own size and the second order's (max angle^2)
+        I9 = (1, 0, 0, 0, 1, 0, 0, 0, 1)
+        for T in (Float64, Float32), madx in (false, true),
+            (θ, φ, ψ) in ((1.0e-8, -2.0e-8, 3.0e-8), (1.0e-5, 2.0e-5, -0.3), (1.0e-3, -7.0e-4, 0.02), (0.01, 0.008, -0.3),
+                          (2.0e-3, 1.0e-3, 1.0), (3.0e-4, -1.0e-2, 1.0e-6))
+            Wd = O._misalign_matrix_delta(T, θ, φ, ψ, madx)
+            W = O._misalign_matrix(BigFloat, B(T, θ), B(T, φ), B(T, ψ), madx) .- I9
+            a2 = maximum(abs, (Float64(T(θ)), Float64(T(φ)), Float64(T(ψ))))^2
+            @testset let T = T, madx = madx, angles = (θ, φ, ψ)
+                @test eltype(Wd) === T
+                @test all(abs(BigFloat(Wd[k]) - W[k]) <= 8 * eps(T(max(Float64(abs(W[k])), a2))) for k in 1:9)
+            end
+        end
+        # (2) pitched straight magnets: the offsets against the difference of the faces, the on-axis pass against the
+        # tracked 256-bit element
+        for T in (Float64, Float32), conv in (:bmad, :madx), L in (0.2, 1.0, 3.0, 10.0),
+            p in (1.0e-8, 1.0e-6, 1.0e-5, 3.0e-5, 1.0e-4, 1.0e-3, 1.0e-2), how in (:x, :y, :xy, :xy_tilt, :ref_tilt)
+            how === :ref_tilt && conv === :bmad && continue
+            xp, yp, tl, rt = how === :x ? (p, 0.0, 0.0, 0.0) : how === :y ? (0.0, p, 0.0, 0.0) : how === :xy ? (p, p, 0.0, 0.0) :
+                             how === :xy_tilt ? (p, -p, 0.3, 0.0) : (p, p, 0.0, 0.3)
+            s = O._cross_backend_in_precision(QuadrupoleSpec(; L=L, k1=0.05, nst=4, misalign_convention=conv, x_pitch=xp,
+                                                             y_pitch=yp, tilt=tl, ref_tilt=rt), T)
+            full = compile_runtime(s); fullb = ref(s)
+            op = frames(full)
+            @test op isa MisalignedElement && eltype(op.oin) === T
+            rin, rout = faces_by_difference(T, 0, T(L), xp, yp, tl, rt, conv, (0.0, 0.0, 0.0))
+            tol = 8 * eps(T(L * p^2))
+            @testset let T = T, conv = conv, L = L, pitch = p, how = how
+                @test abs(BigFloat(op.oin[3]) - rin[3]) <= tol
+                @test abs(BigFloat(op.oout[3]) - rout[3]) <= tol
+                # the transverse offsets, first order in the pitch, within a few ulps of their size
+                for k in 1:2, (a, b) in ((op.oin, rin), (op.oout, rout))
+                    @test abs(BigFloat(a[k]) - b[k]) <= 8 * eps(T(abs(b[k])))
+                end
+                # the tracking-level reading: an on-axis particle's z after one pass, against 256 bits, within 4 ulps
+                # of the default beam's z scale (0.01 m)
+                @test abs(BigFloat(onaxis_z(full, T)) - onaxis_z(fullb, BigFloat)) <= 4 * eps(T(0.01))
+            end
+        end
+        # Float32 represents the offset where the difference read 0: a 3 m magnet pitched 1e-4 in x, (L/2) 2 sin^2(p/2)
+        # = 7.5e-9 m to a few ulps (cos(1f-4) rounds to 1, so L/2 - (L/2) cos p was exactly 0 at both faces)
+        let op = compile_runtime(O._cross_backend_in_precision(QuadrupoleSpec(L=3.0, k1=0.05, nst=4, x_pitch=1.0e-4), Float32))
+            @test cos(1.0f-4) == 1.0f0
+            exact = 3.0f0 / 2 * 2 * sin(BigFloat(1.0f-4) / 2)^2
+            @test op.oin[3] != 0 && abs(op.oin[3] - exact) <= 2 * eps(Float32(exact))
+            @test op.oout[3] != 0 && abs(op.oout[3] + exact) <= 2 * eps(Float32(exact))
+        end
+        # (3) a z offset alone (review lead RV4-2: the same cancellation with no pitch, (L/2 + dz) - L/2, an ulp of L/2
+        # on dz; on 465e4705 a 10 m quadrupole at dz 1e-3 read z 23.4 times C_A max(envX, 1), undeclared): the faces' z
+        # is the offset exactly, in both conventions and precisions
+        for T in (Float64, Float32), conv in (:bmad, :madx), L in (3.0, 10.0, 30.0), dz in (1.0e-6, 1.0e-3)
+            op = compile_runtime(O._cross_backend_in_precision(QuadrupoleSpec(; L=L, k1=0.01, nst=4, z_offset=dz,
+                                                                              misalign_convention=conv), T))
+            @testset let T = T, conv = conv, L = L, dz = dz
+                @test op.oin == (zero(T), zero(T), T(dz)) && op.oout == (zero(T), zero(T), -T(dz))
+            end
+        end
+        # (4) the same form reaches a curved body (the arc's design faces are C + Ac X, so the body's faces sit at
+        # Ac (d + (W - I) X) from them; against the difference of the faces) and a misaligned beam line
+        # (`_misalign_frames_from`; against its tracked 256-bit element, which shares the delta that (1) holds): every
+        # offset within a few ulps of its face's largest component, where the difference of the faces carried an ulp of
+        # the element's size (on 465e4705: 1.4e16 ulps on the 3 m bend at offset 1e-7). The axes Q are unchanged.
+        for T in (Float64, Float32), conv in (:bmad, :madx),
+            (lab, kw) in (("bend pitched", (L=3.0, angle=0.3, y_pitch=1.0e-5)), ("bend offset", (L=1.0, angle=0.3, x_offset=1.0e-7)),
+                          ("bend offset, pitched, rolled", (L=3.0, angle=0.3, x_offset=1.0e-7, y_pitch=1.0e-3, tilt=0.01)))
+            op = frames(compile_runtime(O._cross_backend_in_precision(SBendSpec(; nst=4, misalign_convention=conv, kw...), T)))
+            g(k) = Float64(get(kw, k, 0.0))
+            rin, rout = faces_by_difference(T, op.inner.h, op.inner.L, g(:x_pitch), g(:y_pitch), g(:tilt), 0.0, conv,
+                                            (g(:x_offset), 0.0, 0.0))
+            @testset let T = T, conv = conv, instance = lab
+                for (a, b) in ((op.oin, rin), (op.oout, rout))
+                    @test maximum(abs(BigFloat(a[k]) - b[k]) for k in 1:3) <= 8 * eps(T(maximum(abs, b)))
+                end
+            end
+        end
+        for T in (Float64, Float32), conv in (:bmad, :madx),
+            (lab, f) in (("line of a quadrupole", c -> BeamLine("G", DriftSpec(L=0.5), QuadrupoleSpec(L=0.4, k1=1.7, nst=2);
+                                                                x_pitch=1.0e-5, y_pitch=1.0e-5, misalign_convention=c)),
+                         ("line of a bend", c -> BeamLine("G", DriftSpec(L=0.5), SBendSpec(L=1.0, angle=0.1, nst=4);
+                                                          y_pitch=1.0e-5, misalign_convention=c)))
+            sT = O._cross_backend_in_precision(f(conv), T)
+            op = frames(only(O._rounding_compiled_ops(sT)))
+            opb = frames(only(O._rounding_compiled_ops(O._cross_backend_in_precision(sT, BigFloat))))
+            @testset let T = T, conv = conv, instance = lab
+                for (a, b) in ((op.oin, opb.oin), (op.oout, opb.oout))
+                    @test maximum(abs(BigFloat(a[k]) - b[k]) for k in 1:3) <= 8 * eps(T(maximum(abs, b)))
+                end
+            end
+        end
+    end
+end
 @testset "An invalid misalign_convention is refused by name on every route, with or without an alignment error" begin
     # U31-6 (2026-10-18 audit; hygiene batch, owner decision 18): the check sat
     # after `_misalignment_wrap`'s early return, so `:middle` -- or the String

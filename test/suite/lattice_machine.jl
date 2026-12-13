@@ -4813,12 +4813,13 @@ end
         # -- the executable derive-check that lets the arc fast path keep its
         # closed form instead of delegating.
         W = Octopus._misalign_matrix(Float64, 1.0e-3, -7.0e-4, 0.02, false)
+        Wd = Octopus._misalign_matrix_delta(Float64, 1.0e-3, -7.0e-4, 0.02, false)
         d = (1.0e-3, -8.0e-4, 2.0e-3)
         h, L, sref = 0.27, 1.1, 0.55
-        old = Octopus._misalign_frames(Float64, W, d, h, L, sref)
+        old = Octopus._misalign_frames(Float64, W, Wd, d, h, L, sref)
         Aref, Xref = Octopus._survey_frame(Float64, h, sref)
         Aend, Xend = Octopus._survey_frame(Float64, h, L)
-        new = Octopus._misalign_frames_from(Float64, W, d, Aref, Xref, Aend, Xend)
+        new = Octopus._misalign_frames_from(Float64, W, Wd, d, Aref, Xref, Aend, Xend)
         @test maximum(maximum(abs, collect(a .- b)) for (a, b) in zip(old, new)) < 1.0e-15
     end
 

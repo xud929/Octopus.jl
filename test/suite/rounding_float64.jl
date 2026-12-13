@@ -221,7 +221,8 @@ end
 @testset "The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7)" begin
     # Each instance read B (beyond C_A(P) max(envX, 1)) undeclared on F2's guards and is declared on the guards unit F7
     # restored (the base's edges, each B not monotonic in the guard's quantity; F7/out/): the pitched frame at any pitch
-    # (a 3 m quadrupole B down to a pitch of 1e-7), the translation above 0.1 mm, the drift-kick body's content beyond
+    # (a 3 m quadrupole B down to a pitch of 1e-7, z's alone there, the faces' offset: within X since the faces' offset
+    # session formed it from small quantities), the translation above 0.1 mm, the drift-kick body's content beyond
     # the dipole and a normal gradient at either order, the curved body with kicks from 32 steps in Float64 and from 20 in
     # Float32 (below F2's 24, a 1 m body of 22 steps read B), the near
     # round strong beam below eta 0.2. Their readings are the instance set's rows "(RV2-9)", judged by the set's testset.
@@ -235,9 +236,9 @@ end
     coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
     both = (Float64, Float32)
     cases = (("a 3 m quadrupole pitched 0.07 mrad in x and y", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=0.7e-4, y_pitch=0.7e-4), "a pitched frame", both),
-             # below a pitch sine of 2^-15 the B is Float64's z alone (the faces' offset), declared in Float64 alone: in
-             # Float32 it reads A, 0.16 of C_A max(envX, 1) (F7's scan; review lead RV3-20, unit P)
-             ("a 3 m quadrupole pitched 1e-7 in x and y", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=1.0e-7, y_pitch=1.0e-7), "a pitched frame", (Float64,)),
+             # (a 3 m quadrupole pitched 1e-7 in x and y, below a pitch sine of 2^-15, read B on Float64's z alone, the
+             # faces' offset: declared in Float64 until the faces' offset session formed it from small quantities, and
+             # read within X since, undeclared: the testset after this one)
              ("a 2 m sextupole pitched 0.05 mrad", SextupoleSpec(L=2.0, k2=6.0, nst=4, x_pitch=0.5e-4), "a pitched frame", both),
              ("a 0.5 m octupole of k3 300 at 0.45 mm", OctupoleSpec(L=0.5, k3=300.0, nst=4, x_offset=0.45e-3, y_offset=0.45e-3),
               "a transverse translation", both),
@@ -259,7 +260,7 @@ end
     @test O._DECLARED_MANY_STEPS == (Float64=32, Float32=20) && O._DECLARED_DK_EXTRA_CONTENT == 0
 end
 
-@testset "The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)" begin
+@testset "The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F)" begin
     rounding_suite_pitched_frame(Float64)
 end
 

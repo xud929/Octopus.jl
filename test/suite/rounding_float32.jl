@@ -14,7 +14,7 @@ end
     rounding_suite_declarations(Float32)
 end
 
-@testset "The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)" begin
+@testset "The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F)" begin
     rounding_suite_pitched_frame(Float32)
 end
 

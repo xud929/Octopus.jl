@@ -1184,7 +1184,10 @@ struct CompositeLine{T<:Tuple} <: AbstractTrackOp
         return new{T}(ops)
     end
 end
+
 CompositeLine(ops::T) where {T<:Tuple} = CompositeLine{T}(ops)
+# a line holds a curved body when a member does (`_holds_bend`, misalignment.jl: a misaligned girder's declared class)
+_holds_bend(op::CompositeLine) = any(_holds_bend, op.ops)
 
 # The beam element type a kept-whole line requires (`_required_beam_eltype`,
 # src/track/Track.jl): its members' common type, so a misaligned line's frame

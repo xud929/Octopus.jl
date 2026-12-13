@@ -1645,11 +1645,11 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
         # both precisions (unit F7's scan, 0.79 in Float32)
         ("quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9)", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=0.7e-4, y_pitch=0.7e-4)),
         ("sextupole of 2 m pitched by 0.05 mrad (RV2-9)", SextupoleSpec(L=2.0, k2=6.0, nst=4, x_pitch=0.5e-4)),
-        # unit P of the batch's fourth session (review lead RV3-20): the pitched frame's two causes on each side of a pitch
-        # sine of 2^-15. Below it a 3 m quadrupole pitched 0.02 mrad in x and y reads z B in Float64 alone (the faces'
-        # offset, z 181 ulps at 2000 particles, F7/out/), its x, px and py X's: the face offset's Float64 witness and the
-        # momenta's outside row; above it the same magnet pitched 1 mrad reads z 593 / 458 ulps (Float64 / Float32, 400
-        # particles, `D/out/base_pitchcc_*`): the face offset's Float32 witness and its Float32 bound's row in the suite
+        # unit P of the batch's fourth session (review lead RV3-20): the pitched frame's momenta on each side of a pitch
+        # sine of 2^-15. Below it a 3 m quadrupole pitched 0.02 mrad in x and y reads x, px and py within X: the momenta's
+        # outside row; above it the same magnet pitched 1 mrad. Both were the witnesses of the faces' offset cause too (z
+        # 181 ulps below, 593 / 458 above, Float64 / Float32, on 7fa7721f), removed by unit F of the faces' offset session
+        # (2026-12-13), which formed that offset from small quantities: z reads within X on both since (`F/out/`)
         ("quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=2.0e-5, y_pitch=2.0e-5)),
         ("quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=1.0e-3, y_pitch=1.0e-3)),
         ("octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9)", OctupoleSpec(L=0.5, k3=300.0, nst=4, x_offset=0.45e-3, y_offset=0.45e-3)),
@@ -1724,6 +1724,20 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
     # 15200 in Float32, beyond the base's 8192: red there)
     A("sbend L 1.1 angle 0.198 faces 0.1 nst 4, x_offset 1e-7 only", SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1, nst=4, x_offset=1.0e-7))
     A("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 only", SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, x_offset=1.0e-5))
+    # and its worst readings once the faces' offsets are formed from small quantities (unit F of the faces' offset
+    # session, 2026-12-13, `F/out/`): the two rows above fell to 8.8 / 19.3 ulps (Float64, 2000 particles) and 7.4 / 12.5
+    # (Float32); what remains is the frames' axes, the curved body's `Ac W Aen` rounded at the bend angle's scale: a
+    # curved frame pitched below a pitch sine of 2^-15, where the pitched frame's momenta are not declared, px 2039 /
+    # 3072 ulps on a 1 m bend pitched 1e-8 in x and 5871 / 18.4 on a 3 m bend pitched 2e-5 in y (Float64 / Float32, 400
+    # particles)
+    A("sbend L 1 angle 0.1 nst 4, x_pitch 1e-8", SBendSpec(L=1.0, angle=0.1, nst=4, x_pitch=1.0e-8))
+    A("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y_pitch 2e-5", SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, y_pitch=2.0e-5))
+    # a misaligned beam line holding bends (review lead RV4-4 of the faces' offset session): its composed axes round as a
+    # curved body's, x and px 47 of C_A max(envX, 1) in Float64 with an offset alone (RV4's reading), undeclared before
+    # (Float32 red; Float64 read only through the faces' offset's z-only cause); declared by the curved cause since, a
+    # line whose member is declared, so G judges it and X does not
+    A("girder of two bends, 3 m, x_offset 1e-4 (RV4-4)", BeamLine("G", SBendSpec(L=1.0, angle=0.05, nst=4), DriftSpec(L=0.5),
+                                                                   SBendSpec(L=1.5, angle=0.1, nst=4); x_offset=1.0e-4))
     # bodies of many steps (the owner's answer 3), and on each side of the declaration's edges at order 4 (32 steps in
     # Float64, 20 in Float32; units F2 and F7 of the batch's third session, review leads RV-4 and RV2-9: nst 56 the step
     # count RV2 read B at, 1.80 of C_A max(envX, 1), between F2's scan points 48 and 64)
