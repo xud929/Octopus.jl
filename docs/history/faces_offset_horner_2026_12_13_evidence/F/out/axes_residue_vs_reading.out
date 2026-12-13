@@ -1,0 +1,227 @@
+# f_qresidue.jl on e506d49a joined by f_qjoin.py with curved400_*.out (297ae792's frames, the same):
+# the misaligned curved element's x and px reading against the axes' rounding residue (review lead RV4-8)
+## qresidue.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/tree_e506 --threads=4 /tmp/claude-octopus-fh/F/f_qresidue.jl
+# tree /tmp/claude-octopus-fh/F/tree_e506 at e506d49a, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 01:52:42 PM EST 2026
+# CUDA_VISIBLE_DEVICES=unset
+# exit 0 at Sun Dec 13 01:53:42 PM EST 2026
+# Float64: 108 instances; reading (worst of x, px, ulps of scale, 400 particles) | axes residue (eps) | identity | label
+Float64       2.4 | 7.78e-62 | true  | curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2
+Float64       2.6 | 7.78e-62 | true  | curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2
+Float64       2.9 | 7.78e-62 | true  | curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2
+Float64       3.0 | 7.78e-62 | true  | curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2
+Float64       3.9 | 7.78e-62 | true  | curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2
+Float64       5.1 |        1 | false | curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float64       6.9 |        1 | false | curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float64       6.9 |        1 | false | curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1
+Float64       7.5 |        1 | false | curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float64       7.8 |        1 | false | curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float64       7.8 |        1 | false | curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float64       8.0 |        1 | false | curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float64       8.2 |        1 | false | curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1
+Float64       8.4 |        1 | false | curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1
+Float64       8.4 | 7.78e-62 | true  | curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4
+Float64       8.5 | 7.78e-62 | true  | curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4
+Float64       8.8 |        1 | false | curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1
+Float64       9.4 |        1 | false | curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float64       9.6 |        1 | false | curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1
+Float64       9.7 | 7.78e-62 | true  | curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4
+Float64       9.9 |        1 | false | curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float64      10.5 |    0.542 | false | curved offset tilt 0.3: sbend L 0.5 angle 1e-3
+Float64      10.7 | 7.78e-62 | true  | curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4
+Float64      12.3 | 7.78e-62 | true  | curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4
+Float64      14.5 |    0.519 | false | curved offset tilt 0.3: dk sbend L 1 angle 0.1 nst 4
+Float64      15.5 |    0.519 | false | curved offset tilt 0.3: sbend L 1 angle 0.1 nst 2
+Float64      15.8 |        1 | false | curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float64      15.9 |        1 | false | curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float64      16.0 |        1 | false | curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float64      16.8 |        1 | false | curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float64      24.5 |        1 | false | curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1
+Float64      27.5 |     1.08 | false | curved offset tilt 0.3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float64      28.0 |    0.641 | false | curved offset tilt 0.3: sbend L 1.1 angle 0.198 faces 0.1
+Float64      36.7 |    0.827 | false | pitch 9.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64      37.3 | 7.78e-62 | true  | curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2
+Float64      52.0 |     1.08 | false | curved offset tilt 0.3: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float64      82.7 |    0.951 | false | pitch 7.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64      94.0 | 7.78e-62 | true  | curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4
+Float64     102.6 |    0.522 | false | curved offset tilt 0.01: sbend L 0.5 angle 1e-3
+Float64     135.8 |    0.693 | false | pitch 0.0005: sbend L 1 angle 0.1 nst 4, x
+Float64     196.2 |     0.77 | false | pitch 0.0004: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64     199.7 |        1 | false | curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3
+Float64     199.9 |        1 | false | curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3
+Float64     200.0 |        1 | false | curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3
+Float64     200.3 |        1 | false | curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3
+Float64     200.4 |        1 | false | curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3
+Float64     200.8 |        1 | false | curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3
+Float64     278.2 |    0.481 | false | pitch 1.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64     311.8 |    0.733 | false | pitch 0.0006: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64     530.3 |    0.479 | false | pitch 9.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64     530.8 |    0.425 | false | pitch 2.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64     640.0 |     1.16 | false | pitch 3.0e-7: sbend L 1 angle 0.1 nst 4, x
+Float64     761.1 |    0.481 | false | curved offset tilt 0.01: dk sbend L 1 angle 0.1 nst 4
+Float64     793.8 |    0.489 | false | pitch 0.005: sbend L 1 angle 0.1 nst 4, x
+Float64     928.4 |    0.775 | false | pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    1015.0 |      0.8 | false | pitch 1.0e-6: sbend L 1 angle 0.1 nst 4, x
+Float64    1020.0 |    0.481 | false | curved offset tilt 0.01: sbend L 1 angle 0.1 nst 2
+Float64    1021.0 |    0.713 | false | pitch 0.00015: sbend L 1 angle 0.1 nst 4, x
+Float64    1022.0 |      1.1 | false | pitch 6.1e-5: sbend L 1 angle 0.1 nst 4, x
+Float64    1023.0 |    0.618 | false | pitch 0.0001: sbend L 1 angle 0.1 nst 4, x
+Float64    1027.0 |    0.201 | false | pitch 4.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64    1029.0 |      1.7 | false | pitch 3.0e-6: sbend L 1 angle 0.1 nst 4, x
+Float64    1030.0 |    0.327 | false | pitch 6.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64    1031.0 |    0.607 | false | pitch 0.0006: sbend L 1 angle 0.1 nst 4, x
+Float64    1032.0 |    0.533 | false | pitch 5.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64    1034.0 |    0.583 | false | pitch 7.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64    1040.0 |    0.842 | false | pitch 0.002: sbend L 1 angle 0.1 nst 4, x
+Float64    1058.0 |    0.397 | false | pitch 0.0008: sbend L 1 angle 0.1 nst 4, x
+Float64    1058.0 |    0.995 | false | pitch 1.0e-8: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    1344.0 |    0.974 | false | pitch 3.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    1426.0 |     1.01 | false | pitch 0.001: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    1581.0 |    0.935 | false | pitch 0.01: sbend L 1 angle 0.1 nst 4, x
+Float64    1593.0 |    0.902 | false | pitch 6.1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    1609.0 |    0.867 | false | pitch 0.0008: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    1720.0 |    0.846 | false | pitch 0.00025: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    1762.0 |     1.12 | false | curved offset tilt 0.01: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float64    2039.0 |    0.225 | false | pitch 1.0e-8: sbend L 1 angle 0.1 nst 4, x
+Float64    2042.0 |    0.518 | false | pitch 1.0e-7: sbend L 1 angle 0.1 nst 4, x
+Float64    2047.0 |     1.12 | false | pitch 0.00025: sbend L 1 angle 0.1 nst 4, x
+Float64    2048.0 |    0.747 | false | pitch 0.0002: sbend L 1 angle 0.1 nst 4, x
+Float64    2053.0 |     0.57 | false | curved offset tilt 0.01: sbend L 1.1 angle 0.198 faces 0.1
+Float64    2056.0 |    0.386 | false | pitch 0.0004: sbend L 1 angle 0.1 nst 4, x
+Float64    2056.0 |     1.12 | false | curved offset tilt 0.01: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float64    2059.0 |    0.168 | false | pitch 3.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64    2106.0 |     1.07 | false | pitch 0.0001: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    2214.0 |    0.836 | false | pitch 1.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    2242.0 |    0.541 | false | pitch 0.00015: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    2249.0 |    0.797 | false | pitch 0.0002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    2394.0 |    0.872 | false | pitch 4.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    2465.0 |     1.12 | false | pitch 0.01: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    2964.0 |    0.688 | false | pitch 0.0003: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    3066.0 |      0.2 | false | pitch 8.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float64    3074.0 |    0.981 | false | pitch 6.2e-5: sbend L 1 angle 0.1 nst 4, x
+Float64    3078.0 |    0.278 | false | pitch 0.00012: sbend L 1 angle 0.1 nst 4, x
+Float64    3085.0 |    0.497 | false | pitch 1.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    3098.0 |    0.288 | false | pitch 0.0003: sbend L 1 angle 0.1 nst 4, x
+Float64    3143.0 |    0.535 | false | pitch 0.001: sbend L 1 angle 0.1 nst 4, x
+Float64    3367.0 |     1.02 | false | pitch 3.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    3384.0 |    0.728 | false | pitch 0.0005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    3782.0 |     0.92 | false | pitch 3.0e-6: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    4683.0 |    0.987 | false | pitch 8.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    5659.0 |    0.987 | false | pitch 1.0e-6: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    5756.0 |     1.09 | false | pitch 6.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    5871.0 |    0.843 | false | pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    6272.0 |    0.874 | false | pitch 6.2e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64    7022.0 |     1.07 | false | pitch 5.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64   10880.0 |     1.04 | false | pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float64   11850.0 |     1.38 | false | pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+# Float64 rank correlation of reading and axes residue: 0.014
+# Float32: 108 instances; reading (worst of x, px, ulps of scale, 400 particles) | axes residue (eps) | identity | label
+Float32       4.0 | 7.24e-71 | true  | curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3
+Float32       4.0 | 3.62e-71 | true  | curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float32       4.0 | 7.24e-71 | true  | curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3
+Float32       4.0 | 7.24e-71 | true  | curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3
+Float32       4.1 | 7.24e-71 | true  | curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3
+Float32       4.5 | 7.24e-71 | true  | curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3
+Float32       5.1 | 3.62e-71 | true  | curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float32       5.6 | 3.62e-71 | true  | curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float32       5.6 |      0.5 | false | curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1
+Float32       6.0 |      0.5 | false | curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1
+Float32       6.2 |    0.427 | false | curved offset tilt 0.01: sbend L 0.5 angle 1e-3
+Float32       6.2 | 3.62e-71 | true  | curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float32       6.2 |      0.5 | false | curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1
+Float32       6.3 | 3.62e-71 | true  | curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float32       6.7 |      0.5 | false | curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1
+Float32       7.0 |      0.5 | false | curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1
+Float32       7.7 |        0 | true  | curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float32       8.7 |        0 | true  | curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float32       9.4 | 3.62e-71 | true  | curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float32      10.9 |    0.214 | false | curved offset tilt 0.3: sbend L 0.5 angle 1e-3
+Float32      14.9 | 6.17e-08 | false | pitch 1.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      14.9 | 0.000419 | false | pitch 1.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      15.8 |        0 | true  | curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float32      15.9 |        0 | true  | curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float32      16.4 |        0 | true  | curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float32      16.4 | 3.77e-07 | false | pitch 3.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      18.1 |        0 | true  | curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float32      18.4 |  0.00168 | false | pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      18.4 | 4.19e-06 | false | pitch 1.0e-6: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      18.4 | 3.77e-05 | false | pitch 3.0e-6: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      18.7 | 3.17e-09 | false | pitch 1.0e-8: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      19.2 | 7.24e-71 | true  | curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3
+Float32      20.4 |    0.121 | false | curved offset tilt 0.01: sbend L 1 angle 0.1 nst 2
+Float32      21.5 |    0.892 | false | curved offset tilt 0.3: sbend L 1.1 angle 0.198 faces 0.1
+Float32      24.7 |      0.5 | false | curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1
+Float32      29.1 |    0.214 | false | curved offset tilt 0.3: sbend L 1 angle 0.1 nst 2
+Float32      29.4 |    0.121 | false | curved offset tilt 0.01: dk sbend L 1 angle 0.1 nst 4
+Float32      29.6 |  0.00377 | false | pitch 3.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      32.6 |    0.214 | false | curved offset tilt 0.3: dk sbend L 1 angle 0.1 nst 4
+Float32      34.1 |    0.502 | false | curved offset tilt 0.3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float32      41.1 |  0.00671 | false | pitch 4.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      55.8 |    0.501 | false | curved offset tilt 0.3: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float32      57.8 |   0.0105 | false | pitch 5.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      79.6 |   0.0151 | false | pitch 6.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      82.2 |   0.0156 | false | pitch 6.1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32      88.2 |   0.0161 | false | pitch 6.2e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     104.8 |   0.0206 | false | pitch 7.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     133.5 |   0.0604 | false | pitch 0.00012: sbend L 1 angle 0.1 nst 4, x
+Float32     136.0 |   0.0268 | false | pitch 8.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     167.7 |    0.034 | false | pitch 9.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     182.8 |   0.0111 | false | pitch 1.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32     204.9 |   0.0419 | false | pitch 0.0001: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     206.3 |    0.158 | false | pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     206.3 |    0.367 | false | curved offset tilt 0.01: sbend L 1 angle 0.3 k1 0.5 nst 4
+Float32     224.9 |        1 | false | pitch 1.0e-6: sbend L 1 angle 0.1 nst 4, x
+Float32     239.5 |     1.04 | false | pitch 0.0001: sbend L 1 angle 0.1 nst 4, x
+Float32     289.2 |   0.0176 | false | pitch 6.1e-5: sbend L 1 angle 0.1 nst 4, x
+Float32     290.1 |   0.0604 | false | pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     324.6 |    0.694 | false | pitch 0.001: sbend L 1 angle 0.1 nst 4, x
+Float32     354.7 |   0.0217 | false | pitch 3.0e-6: sbend L 1 angle 0.1 nst 4, x
+Float32     447.9 |   0.0944 | false | pitch 0.00015: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     452.1 |    0.367 | false | curved offset tilt 0.01: sbend L 3 angle 0.3 k1 0.2 nst 8 o4
+Float32     470.1 |    0.168 | false | pitch 0.0002: sbend L 1 angle 0.1 nst 4, x
+Float32     589.9 |    0.262 | false | pitch 0.00025: sbend L 1 angle 0.1 nst 4, x
+Float32     792.3 |    0.168 | false | pitch 0.0002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32     810.4 |    0.367 | false | pitch 0.01: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32    1024.0 |   0.0293 | false | pitch 3.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    1029.0 |     0.51 | false | pitch 0.0006: sbend L 1 angle 0.1 nst 4, x
+Float32    1029.0 |        1 | false | pitch 2.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    1030.0 |    0.903 | false | curved offset tilt 0.01: sbend L 1.1 angle 0.198 faces 0.1
+Float32    1031.0 |     1.02 | false | pitch 7.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    1036.0 |    0.377 | false | pitch 0.0003: sbend L 1 angle 0.1 nst 4, x
+Float32    1050.0 |    0.184 | false | pitch 0.0008: sbend L 1 angle 0.1 nst 4, x
+Float32    1143.0 |    0.357 | false | pitch 0.005: sbend L 1 angle 0.1 nst 4, x
+Float32    1232.0 |    0.244 | false | pitch 0.00025: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32    1526.0 |   0.0625 | false | curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2
+Float32    1531.0 |   0.0625 | false | curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4
+Float32    1531.0 |   0.0625 | false | curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4
+Float32    1531.0 |   0.0625 | false | curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4
+Float32    1532.0 |   0.0625 | false | curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4
+Float32    1532.0 |   0.0625 | false | curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4
+Float32    1660.0 |   0.0951 | false | pitch 0.0005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32    1768.0 |    0.131 | false | pitch 0.0003: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32    1775.0 |    0.184 | false | pitch 0.0008: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32    1961.0 |   0.0981 | false | pitch 0.0006: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32    2035.0 |   0.0372 | false | pitch 9.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    2040.0 |   0.0443 | false | pitch 4.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    2041.0 |   0.0459 | false | pitch 3.0e-7: sbend L 1 angle 0.1 nst 4, x
+Float32    2044.0 |   0.0585 | false | pitch 6.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    2046.0 |   0.0625 | false | curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2
+Float32    2046.0 |   0.0625 | false | curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2
+Float32    2046.0 |   0.0625 | false | curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2
+Float32    2046.0 |   0.0625 | false | curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2
+Float32    2046.0 |   0.0625 | false | curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2
+Float32    2048.0 |   0.0696 | false | pitch 5.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    2049.0 |   0.0625 | false | curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4
+Float32    2060.0 |    0.171 | false | pitch 0.0004: sbend L 1 angle 0.1 nst 4, x
+Float32    2140.0 |    0.223 | false | pitch 0.002: sbend L 1 angle 0.1 nst 4, x
+Float32    2553.0 |    0.427 | false | pitch 0.01: sbend L 1 angle 0.1 nst 4, x
+Float32    3068.0 |   0.0938 | false | pitch 6.2e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    3069.0 |   0.0944 | false | pitch 0.00015: sbend L 1 angle 0.1 nst 4, x
+Float32    3070.0 |   0.0986 | false | pitch 1.0e-7: sbend L 1 angle 0.1 nst 4, x
+Float32    3071.0 |   0.0989 | false | pitch 8.0e-5: sbend L 1 angle 0.1 nst 4, x
+Float32    3072.0 |    0.104 | false | pitch 1.0e-8: sbend L 1 angle 0.1 nst 4, x
+Float32    3133.0 |    0.171 | false | pitch 0.0004: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32    4104.0 |    0.549 | false | pitch 0.0005: sbend L 1 angle 0.1 nst 4, x
+Float32    8677.0 |    0.601 | false | pitch 0.001: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+Float32   10460.0 |    0.521 | false | pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y
+# Float32 rank correlation of reading and axes residue: 0.432

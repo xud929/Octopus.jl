@@ -1,0 +1,80 @@
+# f_read.jl scan curvedall (every curved instance) on 297ae792, CPU arm, 400 particles
+## curved400_Float32_s1.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float32 400 cpu curvedall 1/3
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:31:24 PM EST 2026
+# GPU co-tenants before:
+# tree 297ae792; Float32: 44 instances, N 400, arms cpu, scans curvedall, share 1/3, CUDA inactive, threads 4
+# 4.78 min
+# GPU co-tenants after: , Sun Dec 13 12:36:34 PM EST 2026
+## curved400_Float32_s2.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float32 400 cpu curvedall 2/3
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:31:24 PM EST 2026
+# GPU co-tenants before:
+# tree 297ae792; Float32: 44 instances, N 400, arms cpu, scans curvedall, share 2/3, CUDA inactive, threads 4
+# 4.84 min
+# GPU co-tenants after: , Sun Dec 13 12:36:38 PM EST 2026
+## curved400_Float32_s3.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float32 400 cpu curvedall 3/3
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:31:24 PM EST 2026
+# GPU co-tenants before:
+# tree 297ae792; Float32: 44 instances, N 400, arms cpu, scans curvedall, share 3/3, CUDA inactive, threads 4
+# 4.64 min
+# GPU co-tenants after: , Sun Dec 13 12:36:26 PM EST 2026
+## curved400_Float64_s1.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float64 400 cpu curvedall 1/3
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:31:24 PM EST 2026
+# GPU co-tenants before:
+# tree 297ae792; Float64: 44 instances, N 400, arms cpu, scans curvedall, share 1/3, CUDA inactive, threads 4
+# 4.98 min
+# GPU co-tenants after: , Sun Dec 13 12:36:46 PM EST 2026
+## curved400_Float64_s2.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float64 400 cpu curvedall 2/3
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:31:24 PM EST 2026
+# GPU co-tenants before:
+# tree 297ae792; Float64: 44 instances, N 400, arms cpu, scans curvedall, share 2/3, CUDA inactive, threads 4
+# 4.74 min
+# GPU co-tenants after: , Sun Dec 13 12:36:32 PM EST 2026
+## curved400_Float64_s3.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float64 400 cpu curvedall 3/3
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:31:24 PM EST 2026
+# GPU co-tenants before:
+# tree 297ae792; Float64: 44 instances, N 400, arms cpu, scans curvedall, share 3/3, CUDA inactive, threads 4
+# 4.59 min
+# GPU co-tenants after: , Sun Dec 13 12:36:24 PM EST 2026
+Float32 curved above       px n  58 | X ratio 163.500 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d  10460.0 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved above       py n  58 | X ratio   0.938 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     60.0 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved above       pz n  58 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 curved above       x  n  58 | X ratio  58.490 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   6258.0 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved above       y  n  58 | X ratio   0.560 (pitch 0.001: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     35.8 (pitch 0.001: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved above       z  n  58 | X ratio   1.329 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     88.0 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       px n  41 | X ratio  27.350 (pitch 1.0e-8: sbend L 1 angle 0.1 nst 4, x) | d   3072.0 (pitch 1.0e-8: sbend L 1 angle 0.1 nst 4, x) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       py n  41 | X ratio   0.121 (pitch 1.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d      7.7 (pitch 1.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       pz n  41 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 curved below       x  n  41 | X ratio  14.210 (pitch 1.0e-7: sbend L 1 angle 0.1 nst 4, x) | d   1090.0 (pitch 1.0e-7: sbend L 1 angle 0.1 nst 4, x) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       y  n  41 | X ratio  19.110 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | d   1683.0 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       z  n  41 | X ratio   0.178 (curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4) | d     11.4 (curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   px n  33 | X ratio   0.218 (curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d     18.1 (curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   py n  33 | X ratio   0.130 (curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d      8.4 (curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   pz n  33 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   x  n  33 | X ratio   3.624 (curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1) | d    231.9 (curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   y  n  33 | X ratio   3.595 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | d    273.2 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   z  n  33 | X ratio   0.170 (curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d     11.3 (curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       px n  58 | X ratio 185.100 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d  11850.0 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       py n  58 | X ratio   1.002 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     64.1 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       pz n  58 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 curved above       x  n  58 | X ratio  70.710 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   7527.0 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       y  n  58 | X ratio   0.543 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     34.7 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       z  n  58 | X ratio   1.703 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d    112.8 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       px n  24 | X ratio  91.730 (pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   5871.0 (pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       py n  24 | X ratio   0.146 (pitch 1.0e-6: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d      9.4 (pitch 1.0e-6: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       pz n  24 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 curved below       x  n  24 | X ratio  30.790 (pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   3278.0 (pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       y  n  24 | X ratio  11.750 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | d    893.0 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       z  n  24 | X ratio   0.865 (pitch 1.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     57.2 (pitch 1.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   px n  50 | X ratio   0.248 (curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d     16.0 (curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   py n  50 | X ratio   0.126 (curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d      8.1 (curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   pz n  50 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   x  n  50 | X ratio   5.886 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | d    376.7 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   y  n  50 | X ratio  10.520 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | d    842.1 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   z  n  50 | X ratio   0.139 (curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d      9.2 (curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+# THREW or RED (the tree's declarations): 0

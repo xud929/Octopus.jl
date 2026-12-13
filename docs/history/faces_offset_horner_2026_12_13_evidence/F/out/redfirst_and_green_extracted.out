@@ -1,0 +1,130 @@
+# the new testset extracted: its first form on 465e4705 (redfirst_base) and on the working tree
+# (extracted_new_wip); its final form on 465e4705 with the delta installed by a prelude, on RV4's two
+# planted deltas, on the working tree (green); the affected testsets on the working tree (extracted_wip3)
+## extracted_new_wip2.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b/test/run_extracted_testsets.jl <titles below>
+#   A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+# tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b, HEAD 297ae792, status:  M docs/theory/misalignment_and_patch_maps.md  M src/contracts/rounding_reader.jl  M src/elements/misalignment.jl  M test/suite/common.jl  M test/suite/elements_tracking.jl  M test/suite/rounding_float32.jl  M test/suite/rounding_float64.jl ?? docs/history/faces_offset_horner_2026_12_13_evide
+# pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:23:45 PM EST 2026; CUDA_VISIBLE_DEVICES=unset
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 Sun Dec 13 12:25:33 PM EST 2026
+Test Summary:                                                                                                | Pass  Total   Time
+A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values | 4147   4147  27.7s
+## extracted_wip3.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b/test/run_extracted_testsets.jl <titles below>
+#   The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F)
+#   The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F)
+#   PTC consistency
+#   Nested lines have length, reflection keeps state, folded sugar is rejected everywhere
+#   A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+#   Misalignment maps
+# tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b, HEAD 297ae792, status:  M docs/history/faces_offset_horner_2026_12_13_evidence/F/probes/f_read.jl  M docs/theory/misalignment_and_patch_maps.md  M src/contracts/rounding_reader.jl  M src/elements/beam_line.jl  M src/elements/misalignment.jl  M src/elements/ref_tilt.jl  M test/suite/common.jl  M test/suite/elements_
+# pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:45:58 PM EST 2026; CUDA_VISIBLE_DEVICES=unset
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F) (rounding_flo
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F) |   60     60  56.8s
+=== extracted: The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F) (rounding_flo
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F) |   60     60  15.1s
+=== extracted: PTC consistency (elements_tracking.jl) ===
+=== extracted: Nested lines have length, reflection keeps state, folded sugar is rejected everywhere (lattice_machine.jl) ===
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+=== extracted: Misalignment maps (elements_tracking.jl) ===
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 Sun Dec 13 12:49:24 PM EST 2026
+Test Summary:                                                                                                                                                                                                                                                                                                                                                                       | Pass  Total   Time
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F) |   60     60  56.8s
+Test Summary:                                                                                                                                                                                                                                                                                                                                                                       | Pass  Total   Time
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, z declared by none (its faces' offset formed from small quantities); below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P; the faces' offset session, unit F) |   60     60  15.1s
+Test Summary:   | Pass  Total   Time
+PTC consistency |   50     50  19.1s
+Test Summary:                                                                         | Pass  Total  Time
+Nested lines have length, reflection keeps state, folded sugar is rejected everywhere |   48     48  8.0s
+Test Summary:                                                                                                | Pass  Total   Time
+A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values | 4147   4147  10.1s
+Test Summary:     | Pass  Total  Time
+Misalignment maps |   28     28  7.1s
+## redfirst2_base.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/base --threads=4 /tmp/claude-octopus-fh/F/base/test/run_extracted_testsets.jl <titles below>
+#   A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+# tree /tmp/claude-octopus-fh/F/base, HEAD 465e4705, status:  M test/suite/elements_tracking.jl
+# pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:25:52 PM EST 2026; CUDA_VISIBLE_DEVICES=unset
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+=== extracted run finished; failed blocks: 1 ===
+# exit 1 Sun Dec 13 12:26:11 PM EST 2026
+Test Summary:                                                                                                | Error  Total  Time
+A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values |     1      1  5.1s
+## redfirst2_base_withdelta.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/base --threads=4 /tmp/claude-octopus-fh/F/base/test/run_extracted_testsets.jl <titles below>
+#   A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+# tree /tmp/claude-octopus-fh/F/base, HEAD 465e4705, status:  M test/suite/elements_tracking.jl
+# pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:27:40 PM EST 2026; CUDA_VISIBLE_DEVICES=unset
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /tmp/claude-octopus-fh/F/prelude_delta_on_base.jl ===
+prelude: the new tree's _misalign_matrix_delta installed on the base (prelude_delta_on_base.jl)
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+=== extracted run finished; failed blocks: 1 ===
+# exit 1 Sun Dec 13 12:28:18 PM EST 2026
+FAILED x315  Expression: abs(BigFloat(onaxis_z(full, T)) - onaxis_z(fullb, BigFloat)) <= 4 * eps(T(0.01))
+FAILED x224  Expression: abs(BigFloat(op.oin[3]) - rin[3]) <= tol
+FAILED x504  Expression: abs(BigFloat(op.oout[3]) - rout[3]) <= tol
+FAILED x30  Expression: maximum((abs(BigFloat(a[k]) - b[k]) for k = 1:3)) <= 8 * eps(T(maximum(abs, b)))
+FAILED x24  Expression: op.oin == (zero(T), zero(T), T(dz)) && op.oout == (zero(T), zero(T), -(T(dz)))
+FAILED x1  Expression: op.oin[3] != 0 && abs(op.oin[3] - exact) <= 2 * eps(Float32(exact))
+FAILED x1  Expression: op.oout[3] != 0 && abs(op.oout[3] + exact) <= 2 * eps(Float32(exact))
+Test Summary:                                                                                                | Pass  Fail  Total   Time
+A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values | 3048  1099   4147  26.3s
+## redfirst2_plant_cross.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b/test/run_extracted_testsets.jl <titles below>
+#   A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+# tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b, HEAD 297ae792, status:  M docs/theory/misalignment_and_patch_maps.md  M src/contracts/rounding_reader.jl  M src/elements/misalignment.jl  M test/suite/common.jl  M test/suite/elements_tracking.jl  M test/suite/rounding_float32.jl  M test/suite/rounding_float64.jl ?? docs/history/faces_offset_horner_2026_12_13_evide
+# pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:26:50 PM EST 2026; CUDA_VISIBLE_DEVICES=unset
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /tmp/claude-octopus-fh/F/rv4_plant_delta_cross.jl ===
+planted: _m3d drops the cross term A B (rv4_plant_delta_cross.jl)
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+=== extracted run finished; failed blocks: 1 ===
+# exit 1 Sun Dec 13 12:27:28 PM EST 2026
+FAILED x357  Expression: abs(BigFloat(a[k]) - b[k]) <= 8 * eps(T(abs(b[k])))
+FAILED x56  Expression: abs(BigFloat(op.oin[3]) - rin[3]) <= tol
+FAILED x170  Expression: abs(BigFloat(op.oout[3]) - rout[3]) <= tol
+FAILED x22  Expression: all((abs(BigFloat(Wd[k]) - W[k]) <= 8 * eps(T(max(Float64(abs(W[k])), a2))) for k = 1:9))
+FAILED x6  Expression: maximum((abs(BigFloat(a[k]) - b[k]) for k = 1:3)) <= 8 * eps(T(maximum(abs, b)))
+Test Summary:                                                                                                | Pass  Fail  Total   Time
+A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values | 3536   611   4147  25.8s
+## redfirst2_plant_order.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b/test/run_extracted_testsets.jl <titles below>
+#   A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+# tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b, HEAD 297ae792, status:  M docs/theory/misalignment_and_patch_maps.md  M src/contracts/rounding_reader.jl  M src/elements/misalignment.jl  M test/suite/common.jl  M test/suite/elements_tracking.jl  M test/suite/rounding_float32.jl  M test/suite/rounding_float64.jl ?? docs/history/faces_offset_horner_2026_12_13_evide
+# pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 12:26:11 PM EST 2026; CUDA_VISIBLE_DEVICES=unset
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /tmp/claude-octopus-fh/F/rv4_plant_delta_order.jl ===
+planted: _misalign_matrix_delta composes MAD-X's order for :bmad too (rv4_plant_delta_order.jl)
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+=== extracted run finished; failed blocks: 1 ===
+# exit 1 Sun Dec 13 12:26:50 PM EST 2026
+FAILED x337  Expression: abs(BigFloat(a[k]) - b[k]) <= 8 * eps(T(abs(b[k])))
+FAILED x64  Expression: abs(BigFloat(op.oout[3]) - rout[3]) <= tol
+FAILED x11  Expression: all((abs(BigFloat(Wd[k]) - W[k]) <= 8 * eps(T(max(Float64(abs(W[k])), a2))) for k = 1:9))
+FAILED x4  Expression: maximum((abs(BigFloat(a[k]) - b[k]) for k = 1:3)) <= 8 * eps(T(maximum(abs, b)))
+Test Summary:                                                                                                | Pass  Fail  Total   Time
+A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values | 3731   416   4147  25.9s
+## redfirst_base.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/base --threads=4 /tmp/claude-octopus-fh/F/base/test/run_extracted_testsets.jl <titles below>
+#   A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+# tree /tmp/claude-octopus-fh/F/base, HEAD 465e4705, status:  M test/suite/elements_tracking.jl
+# pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:44:43 AM EST 2026; CUDA_VISIBLE_DEVICES=unset
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+=== extracted run finished; failed blocks: 1 ===
+# exit 1 Sun Dec 13 11:45:28 AM EST 2026
+FAILED x315  Expression: abs(BigFloat(onaxis_z(full, T)) - onaxis_z(fullb, BigFloat)) <= 4 * eps(T(0.01))
+FAILED x224  Expression: abs(BigFloat(op.oin[3]) - opb.oin[3]) <= tol
+FAILED x504  Expression: abs(BigFloat(op.oout[3]) - opb.oout[3]) <= tol
+FAILED x30  Expression: maximum((abs(BigFloat(a[k]) - b[k]) for k = 1:3)) <= 8 * eps(T(scale))
+FAILED x1  Expression: op.oin[3] != 0 && abs(op.oin[3] - exact) <= 2 * eps(Float32(exact))
+FAILED x1  Expression: op.oout[3] != 0 && abs(op.oout[3] + exact) <= 2 * eps(Float32(exact))
+Test Summary:                                                                                                | Pass  Fail  Total   Time
+A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values | 3000  1075   4075  26.0s

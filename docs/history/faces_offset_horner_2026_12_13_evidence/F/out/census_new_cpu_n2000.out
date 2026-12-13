@@ -1,0 +1,275 @@
+# f_read.jl scans below,above,long,offsetonly,curvedoffset,lines,setmis on 297ae792 (the frames of
+# a801bff3; readings do not depend on the declarations), CPU arm, 2000 particles, 4 shares per precision
+## new_cpu_Float32_n2000_s1.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float32 2000 cpu below,above,long,offsetonly,curvedoffset,lines,setmis 1/4
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 297ae792; Float32: 171 instances, N 2000, arms cpu, scans below,above,long,offsetonly,curvedoffset,lines,setmis, share 1/4, CUDA inactive, threads 4
+# 30.97 min
+# GPU co-tenants after: , Sun Dec 13 12:22:48 PM EST 2026
+## new_cpu_Float32_n2000_s2.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float32 2000 cpu below,above,long,offsetonly,curvedoffset,lines,setmis 2/4
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 297ae792; Float32: 171 instances, N 2000, arms cpu, scans below,above,long,offsetonly,curvedoffset,lines,setmis, share 2/4, CUDA inactive, threads 4
+# 33.43 min
+# GPU co-tenants after: 4103357, julia;, Sun Dec 13 12:25:15 PM EST 2026
+## new_cpu_Float32_n2000_s3.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float32 2000 cpu below,above,long,offsetonly,curvedoffset,lines,setmis 3/4
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 297ae792; Float32: 171 instances, N 2000, arms cpu, scans below,above,long,offsetonly,curvedoffset,lines,setmis, share 3/4, CUDA inactive, threads 4
+# 33.10 min
+# GPU co-tenants after: 4102268, julia;, Sun Dec 13 12:24:55 PM EST 2026
+## new_cpu_Float32_n2000_s4.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float32 2000 cpu below,above,long,offsetonly,curvedoffset,lines,setmis 4/4
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 297ae792; Float32: 170 instances, N 2000, arms cpu, scans below,above,long,offsetonly,curvedoffset,lines,setmis, share 4/4, CUDA inactive, threads 4
+# 33.38 min
+# GPU co-tenants after: 4103357, julia;, Sun Dec 13 12:25:15 PM EST 2026
+## new_cpu_Float64_n2000_s1.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float64 2000 cpu below,above,long,offsetonly,curvedoffset,lines,setmis 1/4
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 297ae792; Float64: 171 instances, N 2000, arms cpu, scans below,above,long,offsetonly,curvedoffset,lines,setmis, share 1/4, CUDA inactive, threads 4
+# 33.01 min
+# GPU co-tenants after: 4102268, julia;, Sun Dec 13 12:24:45 PM EST 2026
+## new_cpu_Float64_n2000_s2.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float64 2000 cpu below,above,long,offsetonly,curvedoffset,lines,setmis 2/4
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 297ae792; Float64: 171 instances, N 2000, arms cpu, scans below,above,long,offsetonly,curvedoffset,lines,setmis, share 2/4, CUDA inactive, threads 4
+# 35.00 min
+# GPU co-tenants after: 4104972, julia;, Sun Dec 13 12:26:44 PM EST 2026
+## new_cpu_Float64_n2000_s3.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float64 2000 cpu below,above,long,offsetonly,curvedoffset,lines,setmis 3/4
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 297ae792; Float64: 171 instances, N 2000, arms cpu, scans below,above,long,offsetonly,curvedoffset,lines,setmis, share 3/4, CUDA inactive, threads 4
+# 34.84 min
+# GPU co-tenants after: 4104972, julia;, Sun Dec 13 12:26:31 PM EST 2026
+## new_cpu_Float64_n2000_s4.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float64 2000 cpu below,above,long,offsetonly,curvedoffset,lines,setmis 4/4
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 297ae792; Float64: 170 instances, N 2000, arms cpu, scans below,above,long,offsetonly,curvedoffset,lines,setmis, share 4/4, CUDA inactive, threads 4
+# 34.72 min
+# GPU co-tenants after: 4104972, julia;, Sun Dec 13 12:26:27 PM EST 2026
+Float32 curved above       px n  58 | X ratio  81.770 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   5233.0 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved above       py n  58 | X ratio   1.118 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     71.5 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved above       pz n  58 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 curved above       x  n  58 | X ratio  48.920 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   3131.0 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved above       y  n  58 | X ratio   0.710 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     45.4 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved above       z  n  58 | X ratio   1.367 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     90.7 (pitch 0.002: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       px n  41 | X ratio  27.210 (pitch 1.0e-8: sbend L 1 angle 0.1 nst 4, x) | d   3074.0 (pitch 1.0e-8: sbend L 1 angle 0.1 nst 4, x) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       py n  41 | X ratio   0.166 (pitch 1.0e-6: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     10.6 (pitch 1.0e-6: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       pz n  41 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 curved below       x  n  41 | X ratio  12.930 (pitch 1.0e-7: sbend L 1 angle 0.1 nst 4, x) | d   1090.0 (pitch 1.0e-7: sbend L 1 angle 0.1 nst 4, x) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       y  n  41 | X ratio  14.960 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | d   1198.0 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | cc     0.0, G ratio  0.000 ()
+Float32 curved below       z  n  41 | X ratio   0.179 (curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4) | d     11.5 (curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   px n  33 | X ratio   0.299 (curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d     19.1 (curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   py n  33 | X ratio   0.134 (curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d      8.6 (curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   pz n  33 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   x  n  33 | X ratio   3.638 (curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1) | d    257.8 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   y  n  33 | X ratio   3.945 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | d    299.9 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | cc     0.0, G ratio  0.000 ()
+Float32 curved unpitched   z  n  33 | X ratio   0.170 (curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d     11.3 (curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line above         px n   8 | X ratio  67.860 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | d   4343.0 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line above         py n   8 | X ratio   6.997 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d    447.8 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 line above         pz n   8 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 line above         x  n   8 | X ratio  30.830 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | d   1973.0 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line above         y  n   8 | X ratio   2.395 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d    153.3 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 line above         z  n   8 | X ratio   0.608 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | d     40.3 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line below         px n  20 | X ratio  38.370 (bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | d   2456.0 (bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line below         py n  20 | X ratio   0.268 (bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1) | d     17.2 (bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 line below         pz n  20 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 line below         x  n  20 | X ratio  23.890 (bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d   1529.0 (bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line below         y  n  20 | X ratio   0.193 (madx pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | d     13.9 (madx pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line below         z  n  20 | X ratio   0.765 (bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | d     50.7 (bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     px n  12 | X ratio   0.242 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d     15.5 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     py n  12 | X ratio   0.126 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | d      8.1 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     pz n  12 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     x  n  12 | X ratio   0.118 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d      7.5 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     y  n  12 | X ratio   0.171 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | d     11.0 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     z  n  12 | X ratio   0.149 (bmad x_offset 1e-4: line quad 3 k1 0.5 + drift 1) | d      9.5 (bmad x_offset 1e-4: line quad 3 k1 0.5 + drift 1) | cc     0.0, G ratio  0.000 ()
+Float32 long above         px n  60 | X ratio   0.676 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | d     99.7 (pitch 5.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long above         py n  60 | X ratio   9.632 (pitch 0.001: sextupole L 6 k2 2 nst 8, y) | d    765.1 (pitch 0.001: sextupole L 6 k2 2 nst 8, y) | cc     0.0, G ratio  0.000 ()
+Float32 long above         pz n  60 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 long above         x  n  60 | X ratio   0.808 (pitch 0.001: quadrupole L 20 k1 0.02 nst 24, x and y) | d   3946.0 (pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long above         y  n  60 | X ratio  21.930 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | d   3431.0 (pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long above         z  n  60 | X ratio   0.582 (pitch 0.01: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d   3940.0 (pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         px n  36 | X ratio   0.210 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d     80.0 (pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         py n  36 | X ratio   0.214 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d     69.5 (pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         pz n  36 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 long below         x  n  36 | X ratio   0.377 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d   3667.0 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         y  n  36 | X ratio   0.273 (pitch 3.0e-5: quadrupole L 30 k1 0.01 nst 32, y) | d   3188.0 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         z  n  36 | X ratio   0.399 (pitch 3.0e-5: quadrupole L 30 k1 0.01 nst 32, y) | d   3662.0 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 set above          px n  17 | X ratio  18.320 (set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)) | d   1172.0 (set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)) | cc     0.0, G ratio  0.000 ()
+Float32 set above          py n  17 | X ratio 121.000 (set: sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)) | d   7801.0 (set: sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)) | cc     0.0, G ratio  0.000 ()
+Float32 set above          pz n  17 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 set above          x  n  17 | X ratio  11.680 (set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)) | d    747.5 (set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)) | cc     0.0, G ratio  0.000 ()
+Float32 set above          y  n  17 | X ratio   6.113 (set: sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)) | d    428.2 (set: sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)) | cc     0.0, G ratio  0.000 ()
+Float32 set above          z  n  17 | X ratio   0.201 (set: quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)) | d     14.9 (set: quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float32 set below          px n   2 | X ratio  18.120 (set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only) | d   2049.0 (set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only) | cc     0.0, G ratio  0.000 ()
+Float32 set below          py n   2 | X ratio   0.084 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | d      5.4 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float32 set below          pz n   2 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 set below          x  n   2 | X ratio   9.115 (set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only) | d    768.8 (set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only) | cc     0.0, G ratio  0.000 ()
+Float32 set below          y  n   2 | X ratio   0.105 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | d      6.7 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float32 set below          z  n   2 | X ratio   0.144 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | d      9.2 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float32 set unpitched      px n  30 | X ratio   2.189 (set: quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)) | d    140.1 (set: quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)) | cc     0.0, G ratio  0.000 ()
+Float32 set unpitched      py n  30 | X ratio   0.165 (set: quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)) | d     10.6 (set: quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)) | cc     0.0, G ratio  0.000 ()
+Float32 set unpitched      pz n  30 | X ratio   0.030 (set: two strong beams in one misaligned line (cuda.jl attribution)) | d      1.9 (set: two strong beams in one misaligned line (cuda.jl attribution)) | cc     0.0, G ratio  0.000 ()
+Float32 set unpitched      x  n  30 | X ratio  10.680 (set: octupole at x and y offsets 1 cm (R1-8)) | d    761.2 (set: octupole at x and y offsets 1 cm (R1-8)) | cc     0.0, G ratio  0.000 ()
+Float32 set unpitched      y  n  30 | X ratio  10.620 (set: octupole at x and y offsets 1 cm (R1-8)) | d    718.5 (set: octupole at x and y offsets 1 cm (R1-8)) | cc     0.0, G ratio  0.000 ()
+Float32 set unpitched      z  n  30 | X ratio   0.170 (set: added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 only) | d     11.3 (set: added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 only) | cc     0.0, G ratio  0.000 ()
+Float32 straight above     px n 263 | X ratio  65.300 (pitch 0.01: octupole L 1 k3 300 nst 4, x) | d   4216.0 (pitch 0.01: octupole L 1 k3 300 nst 4, x) | cc     0.0, G ratio  0.000 ()
+Float32 straight above     py n 263 | X ratio 121.000 (pitch 0.01: sextupole L 0.25 k2 6 nst 2, y) | d   7801.0 (pitch 0.01: sextupole L 0.25 k2 6 nst 2, y) | cc     0.0, G ratio  0.000 ()
+Float32 straight above     pz n 263 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 straight above     x  n 263 | X ratio  14.010 (pitch 0.01: octupole L 1 k3 300 nst 4, x) | d    896.4 (pitch 0.01: octupole L 1 k3 300 nst 4, x) | cc     0.0, G ratio  0.000 ()
+Float32 straight above     y  n 263 | X ratio  13.290 (pitch 0.01: sextupole L 3 k2 20 nst 6, y) | d    987.3 (pitch 0.01: sextupole L 3 k2 20 nst 6, y) | cc     0.0, G ratio  0.000 ()
+Float32 straight above     z  n 263 | X ratio   0.407 (pitch 0.0005: octupole L 3 k3 300 nst 8, x and y) | d     26.1 (pitch 0.0005: octupole L 3 k3 300 nst 8, x and y) | cc     0.0, G ratio  0.000 ()
+Float32 straight below     px n  96 | X ratio   0.161 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | d     10.3 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | cc     0.0, G ratio  0.000 ()
+Float32 straight below     py n  96 | X ratio   0.261 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | d     16.7 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | cc     0.0, G ratio  0.000 ()
+Float32 straight below     pz n  96 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 straight below     x  n  96 | X ratio   0.213 (pitch 3.0e-7: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | d     13.7 (pitch 3.0e-7: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | cc     0.0, G ratio  0.000 ()
+Float32 straight below     y  n  96 | X ratio   0.175 (pitch 1.0e-8: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | d     11.2 (pitch 1.0e-8: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | cc     0.0, G ratio  0.000 ()
+Float32 straight below     z  n  96 | X ratio   0.344 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | d     22.0 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | cc     0.0, G ratio  0.000 ()
+Float32 straight unpitched px n   6 | X ratio   0.070 (offset only tilt 0.01: quadrupole L 0.4 k1 0.8 nst 2) | d      4.5 (offset only tilt 0.01: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float32 straight unpitched py n   6 | X ratio   0.081 (offset only tilt 0.01: quadrupole L 0.4 k1 0.8 nst 2) | d      5.2 (offset only tilt 0.01: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float32 straight unpitched pz n   6 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 straight unpitched x  n   6 | X ratio   0.097 (offset only x_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | d      6.2 (offset only x_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float32 straight unpitched y  n   6 | X ratio   0.085 (offset only y_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | d      5.4 (offset only y_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float32 straight unpitched z  n   6 | X ratio   0.046 (offset only y_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | d      2.9 (offset only y_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       px n  58 | X ratio  92.590 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   5926.0 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       py n  58 | X ratio   1.180 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     75.5 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       pz n  58 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 curved above       x  n  58 | X ratio  58.850 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   3766.0 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       y  n  58 | X ratio   0.625 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     40.0 (pitch 0.005: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved above       z  n  58 | X ratio   1.715 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d    113.6 (pitch 0.00012: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       px n  24 | X ratio  45.910 (pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   2938.0 (pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       py n  24 | X ratio   0.165 (pitch 3.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     10.6 (pitch 3.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       pz n  24 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 curved below       x  n  24 | X ratio  25.670 (pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d   1643.0 (pitch 2.0e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       y  n  24 | X ratio  11.750 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | d    893.0 (curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3) | cc     0.0, G ratio  0.000 ()
+Float64 curved below       z  n  24 | X ratio   0.903 (pitch 1.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | d     59.8 (pitch 1.0e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   px n  50 | X ratio   0.301 (curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d     19.2 (curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   py n  50 | X ratio   0.132 (curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d      8.4 (curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   pz n  50 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   x  n  50 | X ratio   7.267 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | d    465.1 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   y  n  50 | X ratio  10.520 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | d    842.1 (curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4) | cc     0.0, G ratio  0.000 ()
+Float64 curved unpitched   z  n  50 | X ratio   0.173 (curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | d     11.1 (curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line above         px n   8 | X ratio  50.320 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d   3220.0 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line above         py n   8 | X ratio   6.732 (madx pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d    430.9 (madx pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line above         pz n   8 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 line above         x  n   8 | X ratio  30.710 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d   1966.0 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line above         y  n   8 | X ratio   2.142 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d    137.1 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line above         z  n   8 | X ratio   0.380 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | d     25.2 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line below         px n  18 | X ratio  56.780 (madx pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | d   3754.0 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line below         py n  18 | X ratio   0.258 (bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1) | d     16.5 (bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line below         pz n  18 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 line below         x  n  18 | X ratio  46.600 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | d   2983.0 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line below         y  n  18 | X ratio   0.180 (bmad pitch 2e-5 x and y: line quad 3 k1 0.5 + drift 1) | d     11.5 (bmad pitch 2e-5 x and y: line quad 3 k1 0.5 + drift 1) | cc     0.0, G ratio  0.000 ()
+Float64 line below         z  n  18 | X ratio   1.846 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | d    122.3 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     px n  14 | X ratio   0.370 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d     23.7 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     py n  14 | X ratio   0.130 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d      8.3 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     pz n  14 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     x  n  14 | X ratio   0.183 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d     11.7 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     y  n  14 | X ratio   0.155 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d      9.9 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     z  n  14 | X ratio   0.151 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | d      9.7 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 long above         px n  60 | X ratio   0.716 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | d     83.7 (pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long above         py n  60 | X ratio  10.200 (pitch 0.001: sextupole L 6 k2 2 nst 8, y) | d    810.4 (pitch 0.001: sextupole L 6 k2 2 nst 8, y) | cc     0.0, G ratio  0.000 ()
+Float64 long above         pz n  60 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 long above         x  n  60 | X ratio   0.908 (pitch 0.001: quadrupole L 20 k1 0.02 nst 24, x and y) | d   2693.0 (pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long above         y  n  60 | X ratio  21.380 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | d   2345.0 (pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long above         z  n  60 | X ratio   0.536 (pitch 0.01: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d   2694.0 (pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         px n  36 | X ratio   0.224 (pitch 1.0e-8: quadrupole L 20 k1 0.02 nst 24, x and y) | d     77.6 (pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         py n  36 | X ratio   0.225 (pitch 3.0e-5: quadrupole L 20 k1 0.02 nst 24, x and y) | d     69.4 (pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         pz n  36 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 long below         x  n  36 | X ratio   0.327 (pitch 3.0e-5: quadrupole L 20 k1 0.02 nst 24, x and y) | d   4247.0 (pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         y  n  36 | X ratio   0.254 (pitch 3.0e-5: quadrupole L 30 k1 0.01 nst 32, y) | d   4491.0 (pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         z  n  36 | X ratio   0.297 (pitch 3.0e-5: quadrupole L 30 k1 0.01 nst 32, y) | d   5174.0 (pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 set above          px n  17 | X ratio  22.720 (set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)) | d   1454.0 (set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)) | cc     0.0, G ratio  0.000 ()
+Float64 set above          py n  17 | X ratio  81.580 (set: sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)) | d   5259.0 (set: sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)) | cc     0.0, G ratio  0.000 ()
+Float64 set above          pz n  17 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 set above          x  n  17 | X ratio   8.778 (set: pitched sextupole at x_offset 1 cm) | d    600.6 (set: added: fingerprint sbend_misaligned) | cc     0.0, G ratio  0.000 ()
+Float64 set above          y  n  17 | X ratio   4.901 (set: sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)) | d    343.3 (set: sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)) | cc     0.0, G ratio  0.000 ()
+Float64 set above          z  n  17 | X ratio   0.176 (set: quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)) | d     13.1 (set: quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float64 set below          px n   1 | X ratio   0.082 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | d      5.3 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float64 set below          py n   1 | X ratio   0.104 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | d      6.7 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float64 set below          pz n   1 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 set below          x  n   1 | X ratio   0.125 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | d      8.2 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float64 set below          y  n   1 | X ratio   0.079 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | d      6.4 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float64 set below          z  n   1 | X ratio   0.153 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | d     10.1 (set: quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)) | cc     0.0, G ratio  0.000 ()
+Float64 set unpitched      px n  31 | X ratio   1.938 (set: quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)) | d    124.0 (set: quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)) | cc     0.0, G ratio  0.000 ()
+Float64 set unpitched      py n  31 | X ratio   0.168 (set: quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)) | d     10.8 (set: quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)) | cc     0.0, G ratio  0.000 ()
+Float64 set unpitched      pz n  31 | X ratio   0.036 (set: two strong beams in one misaligned line (cuda.jl attribution)) | d      2.3 (set: two strong beams in one misaligned line (cuda.jl attribution)) | cc     0.0, G ratio  0.000 ()
+Float64 set unpitched      x  n  31 | X ratio   7.722 (set: octupole at x and y offsets 1 cm (R1-8)) | d    550.3 (set: octupole at x and y offsets 1 cm (R1-8)) | cc     0.0, G ratio  0.000 ()
+Float64 set unpitched      y  n  31 | X ratio   9.446 (set: octupole at x and y offsets 1 cm (R1-8)) | d    639.1 (set: octupole at x and y offsets 1 cm (R1-8)) | cc     0.0, G ratio  0.000 ()
+Float64 set unpitched      z  n  31 | X ratio   0.143 (set: added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 only) | d      9.5 (set: added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 only) | cc     0.0, G ratio  0.000 ()
+Float64 straight above     px n 263 | X ratio  48.960 (pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y) | d   3480.0 (pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y) | cc     0.0, G ratio  0.000 ()
+Float64 straight above     py n 263 | X ratio  81.580 (pitch 0.01: sextupole L 0.25 k2 6 nst 2, y) | d   5259.0 (pitch 0.01: sextupole L 0.25 k2 6 nst 2, y) | cc     0.0, G ratio  0.000 ()
+Float64 straight above     pz n 263 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 straight above     x  n 263 | X ratio  10.480 (pitch 0.005: octupole L 3 k3 300 nst 8, x and y) | d    670.6 (pitch 0.005: octupole L 3 k3 300 nst 8, x and y) | cc     0.0, G ratio  0.000 ()
+Float64 straight above     y  n 263 | X ratio  12.860 (pitch 0.01: sextupole L 3 k2 20 nst 6, y) | d    955.5 (pitch 0.01: sextupole L 3 k2 20 nst 6, y) | cc     0.0, G ratio  0.000 ()
+Float64 straight above     z  n 263 | X ratio   0.240 (pitch 0.002: quadrupole L 3 k1 0.5 nst 8, x and y) | d     15.5 (pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | cc     0.0, G ratio  0.000 ()
+Float64 straight below     px n  96 | X ratio   0.205 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | d     13.1 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | cc     0.0, G ratio  0.000 ()
+Float64 straight below     py n  96 | X ratio   0.455 (pitch 2.0e-5: octupole L 3 k3 300 nst 8, x and y) | d     29.2 (pitch 2.0e-5: octupole L 3 k3 300 nst 8, x and y) | cc     0.0, G ratio  0.000 ()
+Float64 straight below     pz n  96 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 straight below     x  n  96 | X ratio   0.232 (pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | d     14.8 (pitch 3.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | cc     0.0, G ratio  0.000 ()
+Float64 straight below     y  n  96 | X ratio   0.189 (pitch 3.0e-5: octupole L 3 k3 300 nst 8, x and y) | d     13.6 (pitch 3.0e-7: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | cc     0.0, G ratio  0.000 ()
+Float64 straight below     z  n  96 | X ratio   0.183 (pitch 2.0e-5: octupole L 3 k3 300 nst 8, x and y) | d     14.5 (pitch 2.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x) | cc     0.0, G ratio  0.000 ()
+Float64 straight unpitched px n   6 | X ratio   0.065 (offset only tilt 0.01: quadrupole L 0.4 k1 0.8 nst 2) | d      4.2 (offset only tilt 0.01: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float64 straight unpitched py n   6 | X ratio   0.071 (offset only tilt 0.01: quadrupole L 0.4 k1 0.8 nst 2) | d      4.5 (offset only tilt 0.01: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float64 straight unpitched pz n   6 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 straight unpitched x  n   6 | X ratio   0.110 (offset only x_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | d      7.0 (offset only x_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float64 straight unpitched y  n   6 | X ratio   0.095 (offset only y_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | d      6.1 (offset only y_offset 1e-4: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+Float64 straight unpitched z  n   6 | X ratio   0.079 (offset only x_offset 1e-5: quadrupole L 0.4 k1 0.8 nst 2) | d      5.1 (offset only x_offset 1e-5: quadrupole L 0.4 k1 0.8 nst 2) | cc     0.0, G ratio  0.000 ()
+# THREW or RED (the tree's declarations): 48
+RED  pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.2 s sine 1e-08 q 9.537e-07 declared: none
+RED  pitch 2.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   13.4 s sine 2e-05 q 0.001953 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 6.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   13.7 s sine 6e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.8 s sine 0.0003 q 0.03125 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  bmad pitch 1e-7 x and y: line drift 0.5 + sbend 1 angle 0.1            3 turns   11.5 s sine 1.043e-07 q 7.629e-06 declared: none
+RED  bmad x_offset 1e-7: line drift 0.5 + sbend 1 angle 0.1                 3 turns    5.5 s sine 7.451e-09 q 9.537e-07 declared: none
+RED  bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns   96.1 s sine 2.98e-08 q 3.815e-06 declared: none
+RED  madx pitch 1e-7 x and y: line drift 0.5 + sbend 1 angle 0.1            3 turns    5.9 s sine 1e-07 q 7.629e-06 declared: none
+RED  pitch 1.0e-7: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.0 s sine 1e-07 q 7.629e-06 declared: none
+RED  pitch 3.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.8 s sine 3e-05 q 0.001953 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 6.1e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.9 s sine 6.1e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalig
+RED  pitch 0.001: multipole L 20 k1 0.02 k2 0.5 nst 24, x                   3 turns   12.4 s sine 0.001 q 0.125 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignment
+RED  bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1            3 turns   11.4 s sine 2e-05 q 0.001953 declared: none
+RED  bmad pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  102.5 s sine 1.192e-07 q 1.526e-05 declared: none
+RED  bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns   96.4 s sine 2.98e-08 q 3.815e-06 declared: none
+RED  madx pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1            3 turns    6.1 s sine 2e-05 q 0.001953 declared: none
+RED  madx pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  102.0 s sine 1e-07 q 7.629e-06 declared: none
+RED  pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   11.6 s sine 1e-06 q 0.0001221 declared: none
+RED  pitch 4.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.9 s sine 4e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 7.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   13.1 s sine 7e-05 q 0.007812 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  110.3 s sine 2e-05 q 0.001953 declared: none
+RED  madx pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  101.3 s sine 2e-05 q 0.001953 declared: none
+THREW pitch 0.01: multipole L 3 k1 2 k2 20 nst 8 o4, x and y: survives no pass
+RED  pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.1 s sine 1e-05 q 0.0009766 declared: none
+RED  pitch 5.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.8 s sine 5e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   13.5 s sine 0.0001 q 0.007812 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalign
+RED  bmad x_offset 1e-4: line drift 0.5 + sbend 1 angle 0.1                 3 turns   11.0 s sine 7.451e-09 q 9.537e-07 declared: none
+RED  pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.7 s sine 1e-08 q 9.537e-07 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 2.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   13.0 s sine 2e-05 q 0.001953 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm
+RED  pitch 6.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.5 s sine 6e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.8 s sine 0.0003 q 0.03125 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns  107.0 s sine 5.551e-17 q 7.105e-15 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 1.0e-7: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.8 s sine 1e-07 q 7.629e-06 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 3.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.8 s sine 3e-05 q 0.001953 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm
+RED  pitch 6.1e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.2 s sine 6.1e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalig
+RED  pitch 0.001: multipole L 20 k1 0.02 k2 0.5 nst 24, x                   3 turns   12.9 s sine 0.001 q 0.125 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignment
+RED  bmad pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  112.3 s sine 1e-07 q 7.629e-06 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns   97.3 s sine 5.551e-17 q 7.105e-15 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  madx pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns   88.5 s sine 1e-07 q 7.629e-06 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.3 s sine 1e-06 q 0.0001221 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 4.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.1 s sine 4e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 7.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.6 s sine 7e-05 q 0.007812 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  107.5 s sine 2e-05 q 0.001953 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  madx pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns   92.9 s sine 2e-05 q 0.001953 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+THREW pitch 0.01: multipole L 3 k1 2 k2 20 nst 8 o4, x and y: survives no pass
+RED  pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.8 s sine 1e-05 q 0.0009766 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 5.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.6 s sine 5e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   13.2 s sine 0.0001 q 0.007812 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalign

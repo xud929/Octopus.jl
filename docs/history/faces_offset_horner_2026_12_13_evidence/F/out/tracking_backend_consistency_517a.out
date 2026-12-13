@@ -1,0 +1,200 @@
+  lattice cell DBA+sext                                        t=3 x=31.0 px=29.0 y=13.5 py=28.5 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  lattice cell TBA                                             t=3 x=27.0 px=18.5 y=17.0 py=43.0 (envT 38.0, bound 1220.0) z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  lattice cell TBA+sext                                        t=3 x=30.5 px=23.5 y=24.0 py=45.0 (envT 44.0, bound 1410.0) z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  a round strong beam between drifts (cuda.jl sub-line)        t=3 x=3.0 px=3.0 y=3.0 py=2.0 z=0 pz=0.25 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  an elliptic strong beam between drifts, misaligned (cuda.jl sub-line) t=3 x=2.0 px=2.0 y=2.94 py=3.94 z=0 pz=0.125 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  two strong beams in one misaligned line (cuda.jl attribution) t=3 x=4.0 px=3.0 y=7.12 py=9.12 z=0 pz=1.0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  the backend-consistency script's composed line               t=2 x=20.0 px=24.0 y=16.0 py=12.0 z=3.0 pz=5.0 [Float32, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  thin lens k1l 100 then a 1 cm drift (R1-1)                   t=3 x=3.0 px=384.0 (envT 384.0, bound 12300.0) y=3.0 py=2.0 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  thin lens -100 with skew, then an exact +100 lens (R1-7)     t=3 x=0 px=768.0 (envT 768.0, bound 24600.0) y=0 py=768.0 (envT 768.0, bound 24600.0) z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  sextupole translated at the 0.0001 m edge                    t=3 x=0 px=1.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  octupole translated at the 0.0001 m edge                     t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  sextupole translated beyond the 0.0001 m edge                t=3 x=0 px=1.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  sextupole at x_offset 1 cm (R1-8)                            t=3 x=128.0 (envT 192.0, bound 6140.0) px=2.0 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  octupole at x and y offsets 1 cm (R1-8)                      t=3 x=128.0 (envT 256.0, bound 8190.0) px=1.5 y=256.0 (envT 256.0, bound 8190.0) py=3.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  quadrupole with fringes at x and y offsets 1 cm              t=3 x=12.0 px=6.0 y=28.0 py=11.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  multipole at y_offset 1 cm                                   t=3 x=4.0 px=2.5 y=16.0 py=3.0 z=0.5 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  zero-zeta crab dispersion at x_offset 1 cm                   t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  elliptic strong beam at x_offset 1 cm                        t=3 x=0 px=3.0 y=0 py=3.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)     t=3 x=512.0 (declared 16384) px=677.0 (declared 16384) y=2.0 py=8.0 (declared 16384) z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the ele
+  sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)         t=3 x=2.0 (declared 16384) px=3.0 (declared 16384) y=224.0 (envT 192.0, bound 6140.0) py=3580.0 (declared 16384) z=2.5 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse trans
+  sextupole translated beyond the 0.01 m edge                  t=3 x=128.0 (envT 256.0, bound 8190.0) px=2.0 y=0 py=0.5 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  pitched sextupole inside the 0.0001 m offset edge            t=3 x=20.0 (declared 1024) px=112.0 (declared 1024) y=1.0 py=1.0 (declared 1024) z=0.0312 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)"]
+  pitched sextupole at x_offset 1 cm                           t=3 x=256.0 (declared 2048) px=22.0 (declared 2048) y=1.0 py=1.0 (declared 2048) z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element
+  quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9)    t=3 x=15.0 (declared 128) px=38.0 (declared 128) y=6.0 py=8.0 (declared 128) z=4.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element rou
+  sextupole of 2 m pitched by 0.05 mrad (RV2-9)                t=3 x=10.0 px=8.0 y=1.0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)   t=3 x=10.0 px=20.2 y=5.5 py=7.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)      t=3 x=72.1 (declared 2048) px=521.0 (declared 2048) y=14.0 py=18.0 (declared 2048) z=11.5 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the elem
+  octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9) t=3 x=0 px=0.5 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  ┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.0
+│   b0 = 0.0
+│   K0 = 1.0
+│   nst = 1
+│   integrator_order = 2
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Main.Octopus /tmp/claude-octopus-fh/F/tree_517a/src/elements/lattice_magnets.jl:3136
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   b0 = 0.0
+│   K0 = 1.2
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Main.Octopus /tmp/claude-octopus-fh/F/tree_517a/src/elements/lattice_magnets.jl:3136
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000011999999998, b0 = 0.0, kick dipole K0 = 1.2000011999999998, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 p
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000011999999998
+│   b0 = 0.0
+│   K0 = 1.2000011999999998
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Main.Octopus /tmp/claude-octopus-fh/F/tree_517a/src/elements/lattice_magnets.jl:3136
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick dipole K0 = 0.3, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 10 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   b0 = 0.0
+│   K0 = 0.3
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 3
+│   twin_pass = 10
+│   nst_needed = 2
+└ @ Main.Octopus /tmp/claude-octopus-fh/F/tree_517a/src/elements/lattice_magnets.jl:3136
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.1999999284744263, b0 = 0.0, kick dipole K0 = 1.1999999284744263, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 p
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.1999999284744263
+│   b0 = 0.0
+│   K0 = 1.1999999284744263
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Main.Octopus /tmp/claude-octopus-fh/F/tree_517a/src/elements/lattice_magnets.jl:3136
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000012397766113, b0 = 0.0, kick dipole K0 = 1.2000012397766113, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 p
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000012397766113
+│   b0 = 0.0
+│   K0 = 1.2000012397766113
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Main.Octopus /tmp/claude-octopus-fh/F/tree_517a/src/elements/lattice_magnets.jl:3136
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, b0 = 0.0, kick dipole K0 = 0.30000001192092896, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 10 (the large-step survival criterion: lost within 30 passe
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   b0 = 0.0
+│   K0 = 0.30000001192092896
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 3
+│   twin_pass = 10
+│   nst_needed = 2
+└ @ Main.Octopus /tmp/claude-octopus-fh/F/tree_517a/src/elements/lattice_magnets.jl:3136
+drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9) t=3 x=10.0 px=9.0 y=9.5 py=24.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  strong beam near round, eta 0.085 (RV2-9)                    t=3 x=1.0 px=5.0 y=1.0 py=9.94 z=0 pz=0.00024 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  drift-kick body of 2 m, 0.4 rad, k1 0.5, 18 steps under Forest-Ruth (under the Float32 many-steps edge) t=3 x=16.5 px=46.0 (envT 26.0, bound 832.0) y=19.0 py=12.0 z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) t=1 x=5.0 px=9.0 y=10.0 py=8.0 z=3.0 pz=0 [Float32, 1 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) t=2 x=27.0 (declared 4096) px=41.0 (declared 4096) y=14.0 (declared 4096) py=13.0 z=2.0 (declared 4096) pz=0 [Float32, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact`
+  quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px) t=2 x=64.0 (envT 64.0, bound 2050.0) px=159.0 (envT 152.0, bound 4860.0) y=8.0 py=13.0 z=8.5 pz=0 [Float32, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+loss summary: 6725 of 10000 particles lost (3275 live)
+  aperture_1              6725
+  aperture killing                                             t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong long magnet dk o4 L2.5 k1 2.5 nst8             t=2 x=27.0 px=15.0 y=15.0 py=12.0 z=12.0 pz=0 [Float32, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong long magnet dk o2 L2.5 k1 2.5 nst8             t=2 x=13.0 px=28.0 y=9.0 py=6.0 z=7.0 pz=0 [Float32, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8 t=2 x=17.5 px=20.0 y=16.0 py=13.0 z=12.0 pz=0 [Float32, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8 t=2 x=13.5 px=9.0 y=12.0 py=10.0 z=12.0 pz=0 [Float32, 2 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off t=3 x=292.0 (declared 4096) px=366.0 (declared 4096) y=8.5 (declared 4096) py=0 z=3.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exa
+  added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off t=3 x=298.0 (declared 4096) px=125.0 (declared 4096) y=9.0 (declared 4096) py=0 z=8.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or
+  added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap t=3 x=289.0 (declared 4096) px=347.0 (declared 4096) y=14.5 (declared 4096) py=1.0 z=4.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a d
+  added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap t=3 x=300.0 (declared 4096) px=127.0 (declared 4096) y=28.5 (declared 4096) py=1.0 z=9.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32
+  added: faces twin (b): multipole h 0.1 b0 0 kn (0.1, 0.2) nst 4 faces 0.05 t=3 x=10.0 px=6.0 y=5.0 py=5.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong beam near round, eta 0.005                     t=3 x=2.0 px=3.0 y=1.0 py=2.0 z=0 pz=0.25 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong beam near round, eta 0.02                      t=3 x=1.0 px=3.0 y=1.0 py=3.0 z=0 pz=0.0078 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong beam near round, eta 0.05                      t=3 x=1.0 px=7.0 y=1.0 py=12.8 z=0 pz=0.0625 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong beam near round, eta 0.07                      t=3 x=1.0 px=6.0 y=1.0 py=10.9 z=0 pz=0.25 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong beam near round, eta 0.1                       t=3 x=1.0 px=5.0 y=1.0 py=9.09 z=0 pz=0.125 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong beam near round, eta 0.2                       t=3 x=1.0 px=3.0 y=1.0 py=6.5 z=0 pz=0.25 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong beam elliptic 60 x 20 um (eta 0.8)             t=3 x=2.0 px=3.0 y=1.0 py=3.0 z=0 pz=1.0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: strong beam flat 200 x 3 um                           t=3 x=1.0 px=2.0 y=1.0 py=2.0 z=0 pz=0.5 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: dk pure dipole o2 angle 0.01 nst 8                    t=3 x=46.0 (envT 5.0, bound 160.0) px=13.5 y=12.0 py=0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: dk pure dipole o4 angle 0.01 nst 6                    t=3 x=50.5 (envT 6.0, bound 192.0) px=18.0 y=17.5 py=0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: dk pure dipole o2 angle 0.01 nst 8, K0 0.999 h        t=3 x=35.0 (envT 5.0, bound 160.0) px=8.0 y=15.0 py=0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: dk pure dipole o4 angle 0.01 nst 6, K0 1.001 h        t=3 x=60.0 (envT 6.0, bound 192.0) px=11.0 y=14.5 py=0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: exact sector bend angle 1.0                           t=3 x=2.0 px=34.0 (envT 32.0, bound 1020.0) y=1.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: exact sector bend angle 1.0 nst 3 order 4             t=3 x=2.0 px=34.0 (envT 32.0, bound 1020.0) y=1.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: fingerprint sbend_misaligned                          t=3 x=4.0 (declared 1024) px=3.0 (declared 1024) y=3.0 py=3.0 (declared 1024) z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element ro
+  added: sbend angle 0.1 nst 2, x_offset 1e-4 only             t=3 x=2.0 px=2.0 y=1.5 py=1.0 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: sbend angle 0.1 nst 2, tilt 0.01 only                 t=3 x=4.0 (declared 1024) px=3.0 (declared 1024) y=4.0 py=2.0 (declared 1024) z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element ro
+  added: sbend L 1.1 angle 0.198 faces 0.1 nst 4, x_offset 1e-7 only t=3 x=2.0 px=3.0 y=2.25 py=2.0 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 only t=3 x=9.0 px=12.0 y=12.0 py=11.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: sbend L 1 angle 0.1 nst 4, x_pitch 1e-8               t=3 x=2.0 px=2.0 y=1.0 py=1.0 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y_pitch 2e-5     t=3 x=10.0 px=11.0 y=11.0 py=10.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y_pitch 2e-3     t=3 x=11.0 (declared 4096) px=17.0 (declared 4096) y=31.0 py=28.0 (declared 4096) z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the elemen
+  added: girder of two bends, 3 m, x_offset 1e-4 (RV4-4)       t=3 x=3.0 px=3.0 y=3.0 py=1.0 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: dk body h 0.1 K0 h nst 32 o2                          t=3 x=12.0 (declared 4096) px=14.0 (declared 4096) y=4.12 (declared 4096) py=0.25 z=2.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 64 o2                          t=3 x=212.0 (declared 4096) px=53.0 (declared 4096) y=8.5 (declared 4096) py=1.0 z=5.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 16 o4                          t=3 x=15.0 px=16.0 y=7.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: dk body h 0.1 K0 h nst 24 o4                          t=3 x=15.0 (declared 4096) px=27.0 (declared 4096) y=9.25 (declared 4096) py=1.0 z=3.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 32 o4                          t=3 x=160.0 (declared 4096) px=38.0 (declared 4096) y=9.0 (declared 4096) py=1.0 z=4.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 48 o4                          t=3 x=186.0 (declared 4096) px=83.0 (declared 4096) y=36.0 (declared 4096) py=1.0 z=4.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 56 o4                          t=3 x=245.0 (declared 4096) px=89.0 (declared 4096) y=13.8 (declared 4096) py=1.0 z=4.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)"]
+  added: dk body h 0.1 K0 h nst 64 o4                          t=3 x=300.0 (declared 4096) px=127.0 (declared 4096) y=8.5 (declared 4096) py=1.0 z=5.0 (declared 4096) pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)"]
+  added: sextupole x_pitch 0.0001                              t=3 x=6.0 (declared 128) px=4.0 (declared 128) y=0 py=0.5 (declared 128) z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)"]
+  added: sextupole x_pitch 0.0002                              t=3 x=8.0 (declared 256) px=28.0 (declared 256) y=0.25 py=1.0 (declared 256) z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1); declared: "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)"]
+  added: sextupole x_offset 0.0005 (the R1-8 sextupole)        t=3 x=0 px=1.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: octupole x and y offsets 0.0005 (the R1-8 octupole)   t=3 x=0 px=1.0 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: sextupole x_offset 0.001 (the R1-8 sextupole)         t=3 x=0 px=1.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: octupole x and y offsets 0.001 (the R1-8 octupole)    t=3 x=0 px=0.5 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: sextupole x_offset 0.003 (the R1-8 sextupole)         t=3 x=16.0 px=2.0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  added: octupole x and y offsets 0.003 (the R1-8 octupole)    t=3 x=0 px=1.0 y=0 py=1.0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: sbend angle 1.0e-5, L 0.5 (z through dphi / b0)     t=3 x=0.5 px=3.0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: sbend angle 1.0e-7, L 0.5 (z through dphi / b0)     t=3 x=0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)     t=3 x=0 px=0 y=3.0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: drift-kick body with faces and fint                 t=3 x=12.0 px=6.0 y=4.0 py=1.0 z=2.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: lorentz boost 0.06                                  t=3 x=2.0 px=0 y=0 py=0 z=0 pz=1.0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: inverse lorentz boost 0.06                          t=3 x=2.0 px=0 y=0.00024 py=0 z=0 pz=1.0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: lorentz boost 0.1                                   t=3 x=2.0 px=0 y=0.00049 py=0 z=0 pz=1.0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: inverse lorentz boost 0.1                           t=3 x=1.0 px=0 y=0 py=0 z=0 pz=1.0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: lorentz boost 0.3                                   t=3 x=1.0 px=0 y=0.125 py=0 z=0 pz=1.0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: inverse lorentz boost 0.3                           t=3 x=1.0 px=0 y=1.0 py=0 z=0 pz=1.0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: quad pole faces 0.7, every fringe, soft edge        t=3 x=11.5 px=7.75 y=6.0 py=4.0 z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: sbend k1 pole faces 0.7, every fringe, soft edge    t=3 x=9.0 px=2.5 y=5.0 py=4.0 z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: drift, an entry pole face at 0.7                    t=3 x=0 px=0 y=0 py=0 z=0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.01            t=3 x=2.0 px=2.0 y=3.0 py=1.5 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.05            t=3 x=2.0 px=2.0 y=3.0 py=1.5 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: exact fringe, faces 0.05, FINT*HGAP 0.2             t=3 x=2.0 px=2.0 y=1.0 py=1.0 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)    t=3 x=9.0 px=8.0 y=3.0 py=3.0 z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)      t=3 x=4.5 px=3.0 y=4.0 py=7.0 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: patch angles 0.05 with offsets (_patch_map radicand) t=3 x=5.0 px=2.0 y=5.0 py=2.0 z=4.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: solenoid | patch | drift (the split residual)       t=3 x=4.0 px=7.0 y=3.0 py=5.0 z=3.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  backlog: misaligned quad | ref-tilted faced bend | patch (the mixed context) t=3 x=6.0 px=6.0 y=6.0 py=5.0 z=1.0 pz=0 [Float32, 3 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)]
+  per-instance arm: 811.4 s
+  311 in Float64 and 311 in Float32 instances within G on CPU/CPU and CPU/GPU, each at its row's turns; 0 in Float64 and 0 in Float32 NOT JUDGED (named above); 2 in Float64 and 2 in Float32 row(s) on the CPU arm alone (the suite's X)
+tracking backend consistency validation complete
+# exit 0 Sun Dec 13 03:40:37 PM EST 2026

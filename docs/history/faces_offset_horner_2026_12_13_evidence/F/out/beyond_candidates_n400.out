@@ -1,0 +1,53 @@
+# f_read.jl scan beyondcand on 297ae792, CPU arm, 400 particles: the pitched frame's beyond rows
+## beyondcand_Float32_n400.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float32 400 cpu beyondcand
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 01:19:13 PM EST 2026
+# GPU co-tenants before: 4125293, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 297ae792; Float32: 5 instances, N 400, arms cpu, scans beyondcand, share 1/1, CUDA inactive, threads 4
+RED  quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge         3 turns   26.7 s sine 0.01 q 1 declared: none
+      RED quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge [Float32, 1 turn, 400 particles]: CPU py 1060.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.532, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its
+      RED quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge [Float32, 2 turns, 400 particles]: CPU py 2070.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.564, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its
+      RED quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge [Float32, 3 turns, 400 particles]: CPU py 3020.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.596, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its
+SUM Float32 400 quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge | sine=0.01 q=1 maxratio=47.200 Bcoords=py maxd=3021 py maxcc=0 none declared=none
+ok   quadrupole L 0.4 k1 0.8 nst 2 y_pitch beyond the 10 mrad edge          3 turns    0.8 s sine 0.01 q 1 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+SUM Float32 400 quadrupole L 0.4 k1 0.8 nst 2 y_pitch beyond the 10 mrad edge | sine=0.01 q=1 maxratio=9.113 Bcoords=y,py maxd=583.2 py maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   sextupole L 1 k2 6 nst 2 x_pitch beyond the 10 mrad edge               3 turns    4.9 s sine 0.01 q 1 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+SUM Float32 400 sextupole L 1 k2 6 nst 2 x_pitch beyond the 10 mrad edge | sine=0.01 q=1 maxratio=17.596 Bcoords=x,px maxd=1126 px maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  octupole L 1 k3 300 nst 4 x_pitch 0.05                                 3 turns    5.3 s sine 0.04998 q 4 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED octupole L 1 k3 300 nst 4 x_pitch 0.05 [Float32, 1 turn, 400 particles]: CPU px 6090.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.1, 1) = 4520.0 ("Moderate cancellations the rounding triage found")
+      RED octupole L 1 k3 300 nst 4 x_pitch 0.05 [Float32, 2 turns, 400 particles]: CPU px 9570.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.17, 1) = 4810.0 ("Moderate cancellations the rounding triage found")
+      RED octupole L 1 k3 300 nst 4 x_pitch 0.05 [Float32, 3 turns, 400 particles]: CPU px 11600.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.21, 1) = 4950.0 ("Moderate cancellations the rounding triage found")
+SUM Float32 400 octupole L 1 k3 300 nst 4 x_pitch 0.05 | sine=0.04998 q=4 maxratio=150.252 Bcoords=x,px maxd=1.163e+04 px maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  sextupole L 0.25 k2 6 nst 2 y_pitch 0.05                               3 turns    0.6 s sine 0.04998 q 4 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float32, 1 turn, 400 particles]: CPU py 9290.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.0, 1) = 4110.0 ("Moderate cancellations the rounding triage found")
+      RED sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float32, 2 turns, 400 particles]: CPU py 15400.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.01, 1) = 4120.0 ("Moderate cancellations the rounding triage found")
+      RED sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float32, 3 turns, 400 particles]: CPU py 21000.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.01, 1) = 4130.0 ("Moderate cancellations the rounding triage found")
+SUM Float32 400 sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 | sine=0.04998 q=4 maxratio=325.603 Bcoords=y,py maxd=2.102e+04 py maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+# 0.77 min
+# GPU co-tenants after: 4125293, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;, Sun Dec 13 01:20:16 PM EST 2026
+## beyondcand_Float64_n400.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/wt1 --threads=4 f_read.jl Float64 400 cpu beyondcand
+# tree /tmp/claude-octopus-fh/F/wt1, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 01:19:13 PM EST 2026
+# GPU co-tenants before: 4125293, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 297ae792; Float64: 5 instances, N 400, arms cpu, scans beyondcand, share 1/1, CUDA inactive, threads 4
+RED  quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge         3 turns   26.9 s sine 0.01 q 1 declared: none
+      RED quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge [Float64, 1 turn, 400 particles]: CPU py 1680.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.532, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its
+      RED quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge [Float64, 2 turns, 400 particles]: CPU py 2130.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.564, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its
+      RED quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge [Float64, 3 turns, 400 particles]: CPU py 2570.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.596, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its
+SUM Float64 400 quadrupole L 0.01 k1 0.8 nst 1 y_pitch beyond the 10 mrad edge | sine=0.01 q=1 maxratio=40.198 Bcoords=py maxd=2573 py maxcc=0 none declared=none
+ok   quadrupole L 0.4 k1 0.8 nst 2 y_pitch beyond the 10 mrad edge          3 turns    0.8 s sine 0.01 q 1 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+SUM Float64 400 quadrupole L 0.4 k1 0.8 nst 2 y_pitch beyond the 10 mrad edge | sine=0.01 q=1 maxratio=11.885 Bcoords=y,py maxd=760.7 py maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   sextupole L 1 k2 6 nst 2 x_pitch beyond the 10 mrad edge               3 turns    5.0 s sine 0.01 q 1 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+SUM Float64 400 sextupole L 1 k2 6 nst 2 x_pitch beyond the 10 mrad edge | sine=0.01 q=1 maxratio=18.188 Bcoords=x,px maxd=1164 px maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  octupole L 1 k3 300 nst 4 x_pitch 0.05                                 3 turns    5.5 s sine 0.04998 q 4 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED octupole L 1 k3 300 nst 4 x_pitch 0.05 [Float64, 1 turn, 400 particles]: CPU px 5340.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.1, 1) = 4520.0 ("Moderate cancellations the rounding triage found")
+      RED octupole L 1 k3 300 nst 4 x_pitch 0.05 [Float64, 2 turns, 400 particles]: CPU px 11500.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.17, 1) = 4810.0 ("Moderate cancellations the rounding triage found")
+      RED octupole L 1 k3 300 nst 4 x_pitch 0.05 [Float64, 3 turns, 400 particles]: CPU px 11300.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.21, 1) = 4950.0 ("Moderate cancellations the rounding triage found")
+SUM Float64 400 octupole L 1 k3 300 nst 4 x_pitch 0.05 | sine=0.04998 q=4 maxratio=153.363 Bcoords=x,px maxd=1.151e+04 px maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  sextupole L 0.25 k2 6 nst 2 y_pitch 0.05                               3 turns    0.5 s sine 0.04998 q 4 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float64, 1 turn, 400 particles]: CPU py 15600.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.0, 1) = 4110.0 ("Moderate cancellations the rounding triage found")
+      RED sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float64, 2 turns, 400 particles]: CPU py 20600.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.01, 1) = 4120.0 ("Moderate cancellations the rounding triage found")
+      RED sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 [Float64, 3 turns, 400 particles]: CPU py 25500.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 1.01, 1) = 4130.0 ("Moderate cancellations the rounding triage found")
+SUM Float64 400 sextupole L 0.25 k2 6 nst 2 y_pitch 0.05 | sine=0.04998 q=4 maxratio=395.055 Bcoords=y,py maxd=2.55e+04 py maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+# 0.78 min
+# GPU co-tenants after: 4125293, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;, Sun Dec 13 01:20:16 PM EST 2026

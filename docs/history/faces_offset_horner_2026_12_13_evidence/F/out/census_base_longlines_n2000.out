@@ -1,0 +1,131 @@
+# f_read.jl scans long,lines on 465e4705, CPU arm, 2000 particles
+## base_cpu_longlines_Float32_n2000.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/base --threads=4 f_read.jl Float32 2000 cpu long,lines
+# tree /tmp/claude-octopus-fh/F/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 465e4705; Float32: 136 instances, N 2000, arms cpu, scans long,lines, share 1/1, CUDA inactive, threads 4
+# 27.68 min
+# GPU co-tenants after: , Sun Dec 13 12:17:04 PM EST 2026
+## base_cpu_longlines_Float64_n2000.out
+# command: numactl --cpunodebind=1 --membind=1 jl-F --project=/tmp/claude-octopus-fh/F/base --threads=4 f_read.jl Float64 2000 cpu long,lines
+# tree /tmp/claude-octopus-fh/F/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 11:49:05 AM EST 2026
+# GPU co-tenants before: 4064781, julia;
+# tree 465e4705; Float64: 136 instances, N 2000, arms cpu, scans long,lines, share 1/1, CUDA inactive, threads 4
+# 30.24 min
+# GPU co-tenants after: , Sun Dec 13 12:19:38 PM EST 2026
+Float32 line above         px n   8 | X ratio  36.900 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | d   2611.0 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line above         py n   8 | X ratio   6.997 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d    447.8 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 line above         pz n   8 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 line above         x  n   8 | X ratio  37.500 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | d   2540.0 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line above         y  n   8 | X ratio   2.195 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d    140.5 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 line above         z  n   8 | X ratio  12.500 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | d    828.5 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line below         px n  20 | X ratio  43.510 (bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | d   2785.0 (bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line below         py n  20 | X ratio   0.268 (bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1) | d     17.2 (bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 line below         pz n  20 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 line below         x  n  20 | X ratio  25.910 (bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d   2043.0 (bmad x_offset 1e-4: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 line below         y  n  20 | X ratio   0.207 (madx pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | d     14.9 (madx pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line below         z  n  20 | X ratio   6.194 (bmad pitch 1e-7 x and y: line drift 0.5 + sbend 1 angle 0.1) | d    399.5 (bmad pitch 1e-7 x and y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     px n  12 | X ratio   8.639 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d    552.9 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     py n  12 | X ratio   0.126 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | d      8.1 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     pz n  12 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     x  n  12 | X ratio   6.841 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d    437.8 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     y  n  12 | X ratio   0.153 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | d     11.0 (madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 line unpitched     z  n  12 | X ratio   0.376 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d     24.9 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float32 long above         px n  60 | X ratio   0.621 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | d    105.3 (pitch 0.001: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long above         py n  60 | X ratio   9.632 (pitch 0.001: sextupole L 6 k2 2 nst 8, y) | d    765.1 (pitch 0.001: sextupole L 6 k2 2 nst 8, y) | cc     0.0, G ratio  0.000 ()
+Float32 long above         pz n  60 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 long above         x  n  60 | X ratio   0.862 (pitch 0.001: quadrupole L 20 k1 0.02 nst 24, x and y) | d   4316.0 (pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long above         y  n  60 | X ratio  20.970 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | d   3757.0 (pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long above         z  n  60 | X ratio  47.580 (pitch 0.001: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d   4318.0 (pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         px n  36 | X ratio   0.210 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d     80.0 (pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         py n  36 | X ratio   0.214 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d     69.5 (pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         pz n  36 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float32 long below         x  n  36 | X ratio   0.377 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d   3667.0 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         y  n  36 | X ratio   0.273 (pitch 3.0e-5: quadrupole L 30 k1 0.01 nst 32, y) | d   3188.0 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float32 long below         z  n  36 | X ratio   0.896 (pitch 3.0e-5: quadrupole L 20 k1 0.02 nst 24, x and y) | d   3662.0 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 line above         px n   8 | X ratio  50.220 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d   3214.0 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line above         py n   8 | X ratio   6.732 (madx pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d    430.9 (madx pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line above         pz n   8 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 line above         x  n   8 | X ratio  30.590 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d   1958.0 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line above         y  n   8 | X ratio   2.066 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | d    132.2 (bmad pitch 1e-3 y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line above         z  n   8 | X ratio  13.920 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | d    922.8 (bmad pitch 1e-3 y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line below         px n  18 | X ratio  62.760 (madx pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | d   4017.0 (madx pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line below         py n  18 | X ratio   0.258 (bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1) | d     16.5 (bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line below         pz n  18 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 line below         x  n  18 | X ratio  44.540 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | d   3017.0 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line below         y  n  18 | X ratio   0.157 (bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d     11.3 (bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line below         z  n  18 | X ratio  11.060 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | d    733.0 (bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     px n  14 | X ratio   4.011 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d    256.7 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     py n  14 | X ratio   0.130 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d      8.3 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     pz n  14 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     x  n  14 | X ratio   8.932 (bmad x_offset 1e-7: line drift 0.5 + sbend 1 angle 0.1) | d    853.3 (bmad x_offset 1e-7: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     y  n  14 | X ratio   0.138 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | d      9.9 (madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4) | cc     0.0, G ratio  0.000 ()
+Float64 line unpitched     z  n  14 | X ratio   5.803 (bmad x_offset 1e-4: line drift 0.5 + sbend 1 angle 0.1) | d    374.3 (bmad x_offset 1e-4: line drift 0.5 + sbend 1 angle 0.1) | cc     0.0, G ratio  0.000 ()
+Float64 long above         px n  60 | X ratio   0.816 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | d     83.7 (pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long above         py n  60 | X ratio  10.200 (pitch 0.001: sextupole L 6 k2 2 nst 8, y) | d    810.4 (pitch 0.001: sextupole L 6 k2 2 nst 8, y) | cc     0.0, G ratio  0.000 ()
+Float64 long above         pz n  60 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 long above         x  n  60 | X ratio   0.940 (pitch 0.001: quadrupole L 20 k1 0.02 nst 24, x and y) | d   1510.0 (pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long above         y  n  60 | X ratio  25.980 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | d   1662.0 (pitch 0.01: sextupole L 6 k2 2 nst 8, y) | cc     0.0, G ratio  0.000 ()
+Float64 long above         z  n  60 | X ratio  76.380 (pitch 6.0e-5: quadrupole L 20 k1 0.02 nst 24, x and y) | d   4933.0 (pitch 6.0e-5: quadrupole L 20 k1 0.02 nst 24, x and y) | cc     0.0, G ratio  0.000 ()
+Float64 long below         px n  36 | X ratio   0.216 (pitch 3.0e-5: quadrupole L 10 k1 0.05 nst 16, x) | d     95.8 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         py n  36 | X ratio   0.218 (pitch 3.0e-5: quadrupole L 20 k1 0.02 nst 24, x and y) | d     83.7 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         pz n  36 | X ratio   0.000 () | d      0.0 () | cc     0.0, G ratio  0.000 ()
+Float64 long below         x  n  36 | X ratio   0.301 (pitch 3.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d   5491.0 (pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         y  n  36 | X ratio   0.260 (pitch 1.0e-6: quadrupole L 30 k1 0.01 nst 32, y) | d   9545.0 (pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+Float64 long below         z  n  36 | X ratio  48.010 (pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | d  11000.0 (pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x) | cc     0.0, G ratio  0.000 ()
+# THREW or RED (the tree's declarations): 55
+RED  pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   14.5 s sine 1e-08 q 9.537e-07 declared: none
+RED  pitch 1.0e-7: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.7 s sine 1e-07 q 7.629e-06 declared: none
+RED  pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.5 s sine 1e-06 q 0.0001221 declared: none
+RED  pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.9 s sine 1e-05 q 0.0009766 declared: none
+RED  pitch 2.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.5 s sine 2e-05 q 0.001953 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 3.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.4 s sine 3e-05 q 0.001953 declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 4.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   12.2 s sine 4e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 5.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.9 s sine 5e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 6.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   11.7 s sine 6e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 6.1e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   11.8 s sine 6.1e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalig
+RED  pitch 7.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   11.4 s sine 7e-05 q 0.007812 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   11.9 s sine 0.0001 q 0.007812 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalign
+RED  pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   11.1 s sine 0.0003 q 0.03125 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 0.001: multipole L 20 k1 0.02 k2 0.5 nst 24, x                   3 turns   11.4 s sine 0.001 q 0.125 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignment
+RED  bmad pitch 1e-7 x and y: line drift 0.5 + sbend 1 angle 0.1            3 turns   10.3 s sine 1.043e-07 q 7.629e-06 declared: none
+RED  bmad pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1            3 turns    4.8 s sine 2e-05 q 0.001953 declared: none
+RED  bmad x_offset 1e-4: line drift 0.5 + sbend 1 angle 0.1                 3 turns    5.5 s sine 7.451e-09 q 9.537e-07 declared: none
+RED  bmad x_offset 1e-7: line drift 0.5 + sbend 1 angle 0.1                 3 turns    5.2 s sine 7.451e-09 q 9.537e-07 declared: none
+RED  bmad pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns   82.6 s sine 1.192e-07 q 1.526e-05 declared: none
+RED  bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns   79.1 s sine 2e-05 q 0.001953 declared: none
+RED  bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns  104.8 s sine 2.98e-08 q 3.815e-06 declared: none
+RED  bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns  104.0 s sine 2.98e-08 q 3.815e-06 declared: none
+RED  madx pitch 1e-7 x and y: line drift 0.5 + sbend 1 angle 0.1            3 turns    5.9 s sine 1e-07 q 7.629e-06 declared: none
+RED  madx pitch 2e-5 x and y: line drift 0.5 + sbend 1 angle 0.1            3 turns    5.9 s sine 2e-05 q 0.001953 declared: none
+RED  madx x_offset 1e-4: line drift 0.5 + sbend 1 angle 0.1                 3 turns    6.0 s sine 0 q 0 declared: none
+RED  madx pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  104.3 s sine 1e-07 q 7.629e-06 declared: none
+RED  madx pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  101.0 s sine 2e-05 q 0.001953 declared: none
+RED  madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns  100.3 s sine 0 q 0 declared: none
+RED  madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns   98.7 s sine 0 q 0 declared: none
+RED  pitch 1.0e-8: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   15.2 s sine 1e-08 q 9.537e-07 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 1.0e-7: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   11.1 s sine 1e-07 q 7.629e-06 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 1.0e-6: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.1 s sine 1e-06 q 0.0001221 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 1.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns    9.8 s sine 1e-05 q 0.0009766 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  pitch 2.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.9 s sine 2e-05 q 0.001953 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm
+RED  pitch 3.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.8 s sine 3e-05 q 0.001953 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm
+RED  pitch 4.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.6 s sine 4e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 5.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns   10.9 s sine 5e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 6.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns    9.8 s sine 6e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 6.1e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns    9.5 s sine 6.1e-05 q 0.003906 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalig
+RED  pitch 7.0e-5: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns    9.8 s sine 7e-05 q 0.007812 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 0.0001: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns    9.8 s sine 0.0001 q 0.007812 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalign
+RED  pitch 0.0003: multipole L 20 k1 0.02 k2 0.5 nst 24, x                  3 turns    9.9 s sine 0.0003 q 0.03125 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignm
+RED  pitch 0.001: multipole L 20 k1 0.02 k2 0.5 nst 24, x                   3 turns   10.2 s sine 0.001 q 0.125 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a pitched frame's momenta (a misalignment
+RED  bmad x_offset 1e-4: line drift 0.5 + sbend 1 angle 0.1                 3 turns    5.7 s sine 0 q 0 declared: none
+RED  bmad x_offset 1e-7: line drift 0.5 + sbend 1 angle 0.1                 3 turns    6.1 s sine 0 q 0 declared: none
+RED  bmad pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns   97.2 s sine 1e-07 q 7.629e-06 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  bmad pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns  103.0 s sine 2e-05 q 0.001953 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  bmad x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns  101.9 s sine 5.551e-17 q 7.105e-15 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  bmad x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns  103.8 s sine 5.551e-17 q 7.105e-15 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  madx x_offset 1e-4: line drift 0.5 + sbend 1 angle 0.1                 3 turns    5.9 s sine 0 q 0 declared: none
+RED  madx x_offset 1e-7: line drift 0.5 + sbend 1 angle 0.1                 3 turns    5.9 s sine 0 q 0 declared: none
+RED  madx pitch 1e-7 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns   97.2 s sine 1e-07 q 7.629e-06 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  madx pitch 2e-5 x and y: line sbend 3 angle 0.3 k1 0.2 o4              3 turns   99.2 s sine 2e-05 q 0.001953 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)
+RED  madx x_offset 1e-4: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns   96.1 s sine 0 q 0 declared: none
+RED  madx x_offset 1e-7: line sbend 3 angle 0.3 k1 0.2 o4                   3 turns   93.3 s sine 0 q 0 declared: none
