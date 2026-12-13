@@ -432,7 +432,8 @@ function rounding_suite_judge(::Type{T}) where {T}
             println("      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: ",
                     join(("t$(t) ($(round(v.d; sigdigits=4)), $(round(v.cc; sigdigits=4)))" for (t, v) in sort!(collect(r.declared_worst); by=first)), ", "),
                     "; bounds exact $(r.declared.exact_bound[k])$(r.declared.exact_scaled ? " (x max(envX, 1) where a cause scales)" : ""), ",
-                    "CPU-CUDA $(r.declared.cpu_cuda_bound[k])")
+                    "CPU-CUDA $(r.declared.cpu_cuda_bound[k])",
+                    join(" ($(first(c.regime, 24)): x $(c.cpu_cuda_scale))" for c in Octopus._declared_causes(r.declared) if c.cpu_cuda_scale != 1))
         end
         foreach(x -> println("      RED ", x), (x for x in v.reasons if !(x in r.violations)))   # the rule's own reasons
         @testset let instance = inst.label, T = T, reasons = v.reasons
@@ -637,14 +638,17 @@ function rounding_suite_declared_bounds(::Type{T}) where {T}
             raw(row) = kind === :exact ? max(isnan(row.d_cpu) ? 0.0 : row.d_cpu, isnan(row.d_cuda) ? 0.0 : row.d_cuda) :
                                          (isnan(row.cc) ? 0.0 : row.cc)
             # every cause naming c with a bound in T is held to the reading; the bounding cause of c (the cause naming c
-            # whose bound is the merge's) is noted for the check below
+            # whose bound, as it applies here, is the merge's) is noted for the check below. A CPU-against-CUDA bound
+            # applied at a scale (`cpu_cuda_scale`, the pitched frame's quantum) is read in its stated form, cc / scale.
             for k in O._declared_causes(r.declared)
                 (c in k.coordinates && bound(k, T) !== nothing) || continue
-                bound(k, T) == b && push!(bounding, k.regime)
+                bound(k, T, c) == b && push!(bounding, k.regime)
                 scaled = kind === :exact && k.exact_scaled
-                q = maximum((scaled && !isnan(row.envX) ? raw(row) / max(row.envX, 1.0) : raw(row) for row in r.rows if row.c == c); init=0.0)
+                ccs = kind === :cpu_cuda ? k.cpu_cuda_scale : 1.0
+                q = maximum((scaled && !isnan(row.envX) ? raw(row) / max(row.envX, 1.0) : raw(row) / ccs for row in r.rows if row.c == c); init=0.0)
                 stated[(k.regime, kind)] = bound(k, T)
-                q > get(worst, (k.regime, kind), (-1.0, ""))[1] && (worst[(k.regime, kind)] = (q, "$(inst.label) $(c)$(scaled ? ", over max(envX, 1)" : "")"))
+                q > get(worst, (k.regime, kind), (-1.0, ""))[1] &&
+                    (worst[(k.regime, kind)] = (q, "$(inst.label) $(c)$(scaled ? ", over max(envX, 1)" : "")$(ccs == 1 ? "" : ", over its scale $(ccs)")"))
             end
         end
     end

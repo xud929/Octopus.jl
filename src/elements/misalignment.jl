@@ -296,6 +296,10 @@ _is_identity3(Q::NTuple{9,T}) where {T} =
 #   instance, which read its B by name (`_rounding_declaration_beyond_rows`).
 const _DECLARED_TRANSLATION = 1.0e-4
 const _DECLARED_PITCH_MAX = 1.0e-2
+# the pitched frame's CPU-against-CUDA bound applies from the binade whose quantum, ulp(sin pitch), is 2^-7 of the
+# 10 mrad edge's (a pitch sine from 2^-14 = 6.1e-5 up): up to 8 ulps of the default beam's py scale there, 3.5 quanta
+# passing G's 32 (unit D of the batch's fourth session; its reviewer's planted defect, `RV3/probes/rv3_plant_g.jl`)
+const _DECLARED_PITCH_CC_SCALE_MIN = 2.0^-7
 
 """
     _frame_pitch_sine(elem::MisalignedElement) -> Real
@@ -334,8 +338,12 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
     R = typeof(float(real(first(elem.qin))))         # the frame's own precision: each edge compared as R holds it
     pitch = R(_frame_pitch_sine(elem))
     if zero(R) < pitch <= R(_DECLARED_PITCH_MAX)
+        # the CPU-against-CUDA bound applies scaled by the quantum, ulp(sin pitch) / ulp(sin 10 mrad) in R, and only from
+        # the binade at which the quantum can pass G's 32 (below it G judges with its envT)
+        q = Float64(eps(pitch) / eps(R(_DECLARED_PITCH_MAX)))
+        cc = q >= _DECLARED_PITCH_CC_SCALE_MIN ? 16384 : nothing
         out = _merge_declared(out, DeclaredClass(
-            "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (16384, 16384), (32768, 32768), 3,
+            "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (cc, cc), (32768, 32768), 3,
             ("Moderate cancellations the rounding triage found",),
             "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5): the " *
             "momenta come back quantized at ulp(sin pitch), up to 1024 ulps of the beam's own px and py scale at 10 mrad, " *
@@ -347,7 +355,12 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
             "3348 / 3582, Float64 / Float32, both on a 0.25 m sextupole pitched 10 mrad in y; any pitch above zero, the " *
             "B being there from 1e-7 on a 3 m quadrupole and not monotonic in the pitch (unit F7, review lead RV2-9). " *
             "Beyond 10 mrad (a limit, documented: `_DECLARED_PITCH_MAX`) the quantum doubles at each power of two of " *
-            "the pitch, 1.2e4 / 1.4e4 ulps from exact at 40 to 70 mrad"))
+            "the pitch, 1.2e4 / 1.4e4 ulps from exact at 40 to 70 mrad. The CPU-against-CUDA bound applies times " *
+            "ulp(sin pitch) / ulp(sin 10 mrad), as the quantum scales (the census at that scale: at most 3584 in every " *
+            "binade from 1e-4 to 10 mrad), and from a pitch sine of 2^-14 (6.1e-5) up, 128 there; below it the quantum is " *
+            "at most 4 ulps of the beam's px and py and G judges with its envT (the session's reviewer: a device defect " *
+            "planted on px passed a bound constant in the pitch up to 16384 ulps at every pitch)";
+            cpu_cuda_scale=cc === nothing ? 1.0 : q))
     end
     offset = R(maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2])))
     if offset > R(_DECLARED_TRANSLATION)

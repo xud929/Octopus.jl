@@ -680,8 +680,15 @@ exceeds `_ROUNDING_X_C` is category C as under X); its census is the worst of
 `d / max(envX, 1)`. For a cause whose rounding is set by a large intermediate that also sets
 the exact map's own sensitivity (the transverse translation: a strong magnet's displaced
 beam; unit D of the rounding simplification batch's fourth session, the owner's answer 4 of
-2026-12-13), where an absolute bound would be stricter than the undeclared rule. The
-CPU-against-CUDA bound stays absolute.
+2026-12-13), where an absolute bound would be stricter than the undeclared rule.
+
+`cpu_cuda_scale` (keyword, default 1, a power of two in (0, 1]): the CPU-against-CUDA bound
+applies as `cpu_cuda_bound x cpu_cuda_scale`, the cause setting the scale from its op's own
+quantity where the difference it bounds scales with it (the pitched frame: a quantum of
+ulp(sin pitch), the scale ulp(sin pitch) / ulp(sin 10 mrad) in T; unit D of the fourth
+session, its reviewer's planted device defect, which a bound constant in the pitch let pass at
+every pitch); the stated bound is the census's at scale 1, read as `cc / scale`. The merge's
+summary scale is 1 (each coordinate's bound read per cause).
 
 One method of `_declared_class(op)` beside each kind's kernel answers it, its guard
 reading the kernel's own quantity; `nothing` (the default) is undeclared. An op has at most
@@ -701,10 +708,11 @@ struct DeclaredClass
     why::String
     causes::Tuple{Vararg{DeclaredClass}}
     exact_scaled::Bool
+    cpu_cuda_scale::Float64
     function DeclaredClass(regime::AbstractString, coordinates::Tuple{Vararg{Symbol}},
                            cpu_cuda_bound::NTuple{2,Union{Integer,Nothing}}, exact_bound::NTuple{2,Union{Integer,Nothing}},
                            turns::Integer, todo_rows::Tuple{Vararg{AbstractString}}, why::AbstractString;
-                           exact_scaled::Bool=false)
+                           exact_scaled::Bool=false, cpu_cuda_scale::Real=1.0)
         isempty(strip(regime)) && throw(ArgumentError("DeclaredClass: an empty regime"))
         isempty(strip(why)) && throw(ArgumentError("DeclaredClass: $(repr(regime)) states no why"))
         isempty(coordinates) && throw(ArgumentError("DeclaredClass: $(repr(regime)) bounds no coordinate"))
@@ -722,9 +730,14 @@ struct DeclaredClass
         isempty(todo_rows) && throw(ArgumentError("DeclaredClass: $(repr(regime)) names no docs/todo.md row"))
         exact_scaled && all(isnothing, exact_bound) && throw(ArgumentError(
             "DeclaredClass: $(repr(regime)) scales an exact bound it does not state"))
+        sc = Float64(cpu_cuda_scale)
+        (0 < sc <= 1 && sc == exp2(exponent(sc))) || throw(ArgumentError(
+            "DeclaredClass: $(repr(regime)) states a CPU-against-CUDA scale $(cpu_cuda_scale); give a power of two in (0, 1]"))
+        sc == 1 || any(!isnothing, cpu_cuda_bound) || throw(ArgumentError(
+            "DeclaredClass: $(repr(regime)) scales a CPU-against-CUDA bound it does not state"))
         return new(String(regime), coordinates, map(b -> b === nothing ? nothing : Int(b), cpu_cuda_bound),
                    map(b -> b === nothing ? nothing : Int(b), exact_bound), Int(turns), map(String, todo_rows), String(why), (),
-                   exact_scaled)
+                   exact_scaled, sc)
     end
     # the merge of two or more declarations of one cause each (`_merge_declared`): its fields the summary (the union
     # of the coordinates, the larger bound in each precision, the smaller turns, every row and text, scaled where any
@@ -738,7 +751,7 @@ struct DeclaredClass
                    Tuple(unique!(collect(Symbol, Iterators.flatten(c.coordinates for c in causes)))),
                    (bound(:cpu_cuda_bound, 1), bound(:cpu_cuda_bound, 2)), (bound(:exact_bound, 1), bound(:exact_bound, 2)),
                    minimum(c.turns for c in causes), Tuple(unique!(collect(String, Iterators.flatten(c.todo_rows for c in causes)))),
-                   join((c.why for c in causes), "; and "), causes, any(c -> c.exact_scaled, causes))
+                   join((c.why for c in causes), "; and "), causes, any(c -> c.exact_scaled, causes), 1.0)
     end
 end
 
@@ -767,13 +780,18 @@ end
     _declared_cpu_cuda(d, T, c), _declared_exact(d, T, c) -> Union{Int,Nothing}
 
 The bound a declaration puts on coordinate `c` in precision `T`, CPU against CUDA or each
-arm from the 256-bit result: the larger of the bounds of the causes that name `c`
+arm from the 256-bit result: the larger of the bounds of the causes that name `c` (a CPU-against-CUDA
+bound as it applies, times its cause's `cpu_cuda_scale`)
 (`_declared_causes`; review lead RV-13 of the rounding simplification batch: a merge bounds a
 coordinate by the causes that act on it, never by one that does not), `nothing` where no
 cause bounds `c` in `T` (G, resp. X, judges it). The two-argument forms are the summary over
 every coordinate.
 """
-_declared_cpu_cuda(d::DeclaredClass, ::Type{T}, c::Symbol) where {T} = _declared_per_coordinate(_declared_cpu_cuda, d, T, c)
+_declared_cpu_cuda(d::DeclaredClass, ::Type{T}, c::Symbol) where {T} = _declared_per_coordinate(_declared_cpu_cuda_scaled, d, T, c)
+# a cause's CPU-against-CUDA bound in T as it applies: the stated bound times its `cpu_cuda_scale` (an Int: the scale is
+# a power of two and a bound applied at least 1)
+_declared_cpu_cuda_scaled(k::DeclaredClass, ::Type{T}) where {T} =
+    (b = _declared_cpu_cuda(k, T); b === nothing ? nothing : (v = b * k.cpu_cuda_scale; isinteger(v) ? Int(v) : v))
 _declared_exact(d::DeclaredClass, ::Type{T}, c::Symbol) where {T} = _declared_per_coordinate(_declared_exact, d, T, c)
 
 """

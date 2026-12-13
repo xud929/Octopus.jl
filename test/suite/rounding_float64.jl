@@ -125,6 +125,39 @@ end
     let r = Logging.with_logger(() -> O._rounding_read("F7", f7, Float64; turns=1, arms=:cpu), Logging.NullLogger())
         @test r.alive[1] == 400 && O._rounding_verdict(r).green
     end
+    # (the session's reviewer, on the pitched frame's CPU-against-CUDA bound) the difference it bounds is a quantum of
+    # ulp(sin pitch), so the bound applies times ulp(sin pitch) / ulp(sin 10 mrad) and only from a pitch sine of 2^-14:
+    # a device defect planted on px (the reader's CUDA arm the CPU arm's series, px moved 256 ulps of its scale) is caught
+    # at 1e-6 by G (envT) and at 1e-4 by the bound at its scale, 128; a bound constant in the pitch (16384) let it pass at
+    # every pitch (`RV3/probes/rv3_plant_g.jl`); unplanted, both read green
+    pitched(p) = O._cross_backend_in_precision(SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=p), Float64)
+    ccbound(p) = O._declared_cpu_cuda(O._declared_class(only(O._rounding_compiled_ops(pitched(p)))), Float64, :px)
+    @test ccbound(1.0e-6) === nothing && ccbound(5.0e-5) === nothing && ccbound(1.0e-4) == 128
+    @test ccbound(1.0e-3) == 2048 && ccbound(5.0e-3) == 8192 && ccbound(0.0099) == 16384
+    let base = O._contract_default_initial_rep(400, Float64)
+        function planted(C1, k)
+            out = Dict{Int,Any}()
+            for (t, rep) in C1
+                r = O._rounding_host(rep)
+                a = coordinate_arrays(r)[2]
+                q = eps(max(O._rounding_maxabs(base)[2], O._rounding_maxabs(rep)[2]))
+                for i in eachindex(a)
+                    isfinite(a[i]) && (a[i] += (isodd(i) ? 1 : -1) * k * q)
+                end
+                out[t] = r
+            end
+            return out
+        end
+        for p in (1.0e-6, 1.0e-4), k in (0, 256)
+            r = Logging.with_logger(Logging.NullLogger()) do
+                O._rounding_read("planted px $(k) at pitch $(p)", pitched(p), Float64; turns=3, cuda_series=C1 -> planted(C1, k))
+            end
+            caught = any(v -> occursin("CPU against CUDA px", v), r.violations)
+            @testset let pitch = p, k = k, violations = r.violations
+                @test caught == (k > 0)
+            end
+        end
+    end
 end
 @testset "The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7)" begin
     # Each instance read B (beyond C_A(P) max(envX, 1)) undeclared on F2's guards and is declared on the guards unit F7
