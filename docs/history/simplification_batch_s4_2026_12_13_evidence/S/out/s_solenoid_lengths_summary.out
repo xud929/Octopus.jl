@@ -1,0 +1,69 @@
+# python3 -I docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_lengths.py /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s4_2026_12_13/S/solenoid_scan{2,3,4}_*.out (scans nst1band, plainedge, nearpi, lengths: 2000 particles, both arms, CUDA active)
+(1) worst px / py inside the band, per kind and length, with |ks| at pi
+  Float32  nst 1 (0.0, 0.0, 2.0)  L  0.80 |ks| at pi    15.7  worst    1144
+  Float32  nst 1 (0.0, 0.02)      L  0.80 |ks| at pi    15.7  worst    1062
+  Float32  nst 1 (0.0, 0.2)       L  0.10 |ks| at pi   125.7  worst    3008
+  Float32  nst 1 (0.0, 0.2)       L  0.20 |ks| at pi    62.8  worst    2447
+  Float32  nst 1 (0.0, 0.2)       L  0.30 |ks| at pi    41.9  worst    2674
+  Float32  nst 1 (0.0, 0.2)       L  0.40 |ks| at pi    31.4  worst    1271
+  Float32  nst 1 (0.0, 0.2)       L  0.60 |ks| at pi    20.9  worst     854
+  Float32  nst 1 (0.0, 0.2)       L  0.80 |ks| at pi    15.7  worst    1106
+  Float32  nst 1 (0.0, 0.2)       L  1.20 |ks| at pi    10.5  worst     546
+  Float32  nst 1 (0.0, 0.2)       L  2.00 |ks| at pi     6.3  worst     199
+  Float32  nst 1 (0.0, 0.2)       L  4.00 |ks| at pi     3.1  worst      26
+  Float32  nst 1 (0.0, 0.2)       L  6.00 |ks| at pi     2.1  worst      35
+  Float32  nst 1 (0.0, 1.0)       L  0.80 |ks| at pi    15.7  worst     533
+  Float32  plain                  L  0.03 |ks| at pi   209.4  worst    3486
+  Float32  plain                  L  0.05 |ks| at pi   125.7  worst    2672
+  Float32  plain                  L  0.07 |ks| at pi    89.8  worst    1930
+  Float32  plain                  L  0.10 |ks| at pi    62.8  worst    2374
+  Float32  plain                  L  0.15 |ks| at pi    41.9  worst    1963
+  Float32  plain                  L  0.20 |ks| at pi    31.4  worst    1470
+  Float32  plain                  L  0.30 |ks| at pi    20.9  worst    1183
+  Float32  plain                  L  0.40 |ks| at pi    15.7  worst     648
+  Float32  plain                  L  0.50 |ks| at pi    12.6  worst     559
+  Float32  plain                  L  0.60 |ks| at pi    10.5  worst     578
+  Float32  plain                  L  0.80 |ks| at pi     7.9  worst     279
+  Float32  plain                  L  1.00 |ks| at pi     6.3  worst     273
+  Float32  plain                  L  1.50 |ks| at pi     4.2  worst     188
+  Float32  plain                  L  2.00 |ks| at pi     3.1  worst     100
+  Float32  plain                  L  3.00 |ks| at pi     2.1  worst      91
+  Float32  plain                  L  4.00 |ks| at pi     1.6  worst      55
+  Float32  plain                  L  6.00 |ks| at pi     1.0  worst      61
+  Float64  nst 1 (0.0, 0.0, 2.0)  L  0.80 |ks| at pi    15.7  worst     889
+  Float64  nst 1 (0.0, 0.02)      L  0.80 |ks| at pi    15.7  worst    1008
+  Float64  nst 1 (0.0, 0.2)       L  0.10 |ks| at pi   125.7  worst    3012
+  Float64  nst 1 (0.0, 0.2)       L  0.20 |ks| at pi    62.8  worst    2105
+  Float64  nst 1 (0.0, 0.2)       L  0.30 |ks| at pi    41.9  worst    1677
+  Float64  nst 1 (0.0, 0.2)       L  0.40 |ks| at pi    31.4  worst    1019
+  Float64  nst 1 (0.0, 0.2)       L  0.60 |ks| at pi    20.9  worst     595
+  Float64  nst 1 (0.0, 0.2)       L  0.80 |ks| at pi    15.7  worst     896
+  Float64  nst 1 (0.0, 0.2)       L  1.20 |ks| at pi    10.5  worst     412
+  Float64  nst 1 (0.0, 0.2)       L  2.00 |ks| at pi     6.3  worst     233
+  Float64  nst 1 (0.0, 0.2)       L  4.00 |ks| at pi     3.1  worst      36
+  Float64  nst 1 (0.0, 0.2)       L  6.00 |ks| at pi     2.1  worst      33
+  Float64  nst 1 (0.0, 1.0)       L  0.80 |ks| at pi    15.7  worst     509
+  Float64  plain                  L  0.03 |ks| at pi   209.4  worst    4103
+  Float64  plain                  L  0.05 |ks| at pi   125.7  worst    2466
+  Float64  plain                  L  0.07 |ks| at pi    89.8  worst    2371
+  Float64  plain                  L  0.10 |ks| at pi    62.8  worst    2439
+  Float64  plain                  L  0.15 |ks| at pi    41.9  worst    2326
+  Float64  plain                  L  0.20 |ks| at pi    31.4  worst    1275
+  Float64  plain                  L  0.30 |ks| at pi    20.9  worst    1070
+  Float64  plain                  L  0.40 |ks| at pi    15.7  worst     762
+  Float64  plain                  L  0.50 |ks| at pi    12.6  worst     594
+  Float64  plain                  L  0.60 |ks| at pi    10.5  worst     462
+  Float64  plain                  L  0.80 |ks| at pi     7.9  worst     404
+  Float64  plain                  L  1.00 |ks| at pi     6.3  worst     278
+  Float64  plain                  L  1.50 |ks| at pi     4.2  worst     248
+  Float64  plain                  L  2.00 |ks| at pi     3.1  worst     145
+  Float64  plain                  L  3.00 |ks| at pi     2.1  worst     124
+  Float64  plain                  L  4.00 |ks| at pi     1.6  worst     102
+  Float64  plain                  L  6.00 |ks| at pi     1.0  worst      81
+(2) per |ks| tier: the worst px / py, the rule (x 4 to a power of 2), the largest X ratio on the other coordinates
+  Float32  |ks| 8.5 to 140  worst   3008 (L 0.1 nst 1 kn (0.0, 0.2) a 3.1413 |ks| 125.7) rule  16384; x, y, z at most 0.96 of X
+  Float32  |ks| above 140   worst   3486 (L 0.03 plain a 3.1416 |ks| 209.4) rule  16384; x, y, z at most 0.41 of X
+  Float32  |ks| up to 8.5   worst    279 (L 0.8 plain a 3.1386 |ks| 7.8) rule   2048; x, y, z at most 0.74 of X
+  Float64  |ks| 8.5 to 140  worst   3012 (L 0.1 nst 1 kn (0.0, 0.2) a 3.1416 |ks| 125.7) rule  16384; x, y, z at most 0.72 of X
+  Float64  |ks| above 140   worst   4103 (L 0.03 plain a 3.1416 |ks| 209.4) rule  32768; x, y, z at most 0.41 of X
+  Float64  |ks| up to 8.5   worst    404 (L 0.8 plain a 3.1417 |ks| 7.9) rule   2048; x, y, z at most 0.71 of X

@@ -460,7 +460,7 @@ end
 # 1.00) and 3.27 to 3.40 (at most 1.00); so the band runs from 0.13 rad below pi to 0.16 above it. Inside it px and py
 # reach 3012 ulps of their scale (Float64, L 0.1 at pi, no pole: 2.2e3 to 3.0e3 within 3e-3 of pi; L 0.3 1.7e3 to 2.7e3,
 # L 0.8 600; Float32 3008), beyond the 1024 the band stated from F2's L >= 0.8 rows: the bound by the census's rule,
-# the worst x 4 to a power of 2, is 16384 in both precisions.
+# the worst x 4 to a power of 2, is 16384 in both precisions for those strong magnets (split on |ks| below).
 #
 # The cause holds for the plain solenoid (`N == 0`) and for a solenoid with multipole content at nst 1, whose Strang
 # step is one kick between two half rotations: there it reads what the plain one reads (RV3-13: L 0.8, a quadrupole of
@@ -477,18 +477,37 @@ end
 # L 0.8 and 6, six instances of 736 on 2.95 to 3.40): x is not a coordinate of the cause, and widening the band past
 # them would not bound x, so they read red. The declaration's
 # beyond row (`_rounding_declaration_beyond_rows`) is F2's magnet at nst 2 and 3.14 rad per body step, read red by X.
+#
+# The bound follows the solenoid strength |ks| (the edge's `k y` term the rotation turns into px and py), not the
+# length: a solenoid with a quadrupole at nst 1 and 0.8 m (|ks| 15.7 at pi) reads as the plain one of 0.4 m (15.7), not
+# as the plain one of 0.8 m (7.9) (`S/out/s_solenoid_lengths_summary.out`, the third review pass's lead RV3-17: one
+# bound of 16384 let a defect of up to 16384 ulps pass X on every long solenoid in the band, whose readings are 465 at
+# most). Two causes, split on |ks|: up to 8.5 per m (the plain solenoid from about 0.8 m) the worst over the band is 404
+# ulps (Float64; 279 Float32), the rule's bound 2048; from 8.5 to 140 per m, 3012 / 3008, the bound 16384. Above 140
+# per m (a plain solenoid shorter than 0.05 m at pi; 4103 ulps at 0.03 m) the reading keeps growing with |ks|: a
+# documented limit, undeclared (a field of 140 T at B rho 1 T m).
 const _DECLARED_SOLENOID_PI_BELOW = 0.13
 const _DECLARED_SOLENOID_PI_ABOVE = 0.16
+const _DECLARED_SOLENOID_KS_SPLIT = 8.5
+const _DECLARED_SOLENOID_KS_MAX = 140.0
 function _declared_class(op::Solenoid{M,T,N}) where {M,T,N}
     (N == 0 || op.nst == 1) || return nothing
     R = typeof(float(real(op.L)))
     a = R(_solenoid_step_angle(op))
     R(pi) - R(_DECLARED_SOLENOID_PI_BELOW) <= a <= R(pi) + R(_DECLARED_SOLENOID_PI_ABOVE) || return nothing
-    return DeclaredClass("a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)",
-                         (:px, :py), (nothing, nothing), (16384, 16384), 3,
-                         ("Moderate cancellations the rounding triage found",),
-                         "the body's rotation by `sincos(kappa L/2)` near pi per step: O(1) intermediates cancel onto px and py " *
-                         "(3012 / 3008 ulps of their scale from exact at pi per step on a 0.1 m solenoid, Float64 / Float32, " *
+    ks = R(abs(real(op.ks)))
+    ks <= R(_DECLARED_SOLENOID_KS_MAX) || return nothing
+    why = "the body's rotation by `sincos(kappa L/2)` near pi per step: O(1) intermediates cancel onto px and py, " *
+          "growing with |ks| (the edge's k y term)"
+    rows = ("Moderate cancellations the rounding triage found",)
+    ks <= R(_DECLARED_SOLENOID_KS_SPLIT) &&
+        return DeclaredClass("a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| up to 8.5 per m",
+                             (:px, :py), (nothing, nothing), (2048, 2048), 3, rows,
+                             why * " (404 / 279 ulps of their scale from exact at most, Float64 / Float32, 2000 particles, " *
+                             "unit S of the rounding simplification batch's fourth session)")
+    return DeclaredClass("a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| from 8.5 to 140 per m",
+                         (:px, :py), (nothing, nothing), (16384, 16384), 3, rows,
+                         why * " (3012 / 3008 ulps of their scale from exact at pi per step, |ks| 126, Float64 / Float32, " *
                          "2000 particles, unit S of the rounding simplification batch's fourth session)")
 end
 

@@ -1,0 +1,7 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_split.jl (in /tmp/claude-octopus-sb4/S/wthead)
+# tree: 4ca610d3; pinned numactl node 1; start 2026-12-13T04:55:10-05:00
+Float64 long: L 2, 3.14 rad per step (|ks| 3.14)      green; declared: bound 16384: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 short: L 0.1 at pi per step (|ks| 62.8)       green; declared: bound 16384: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 long: L 2, 3.14 rad per step (|ks| 3.14)      green; declared: bound 16384: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 short: L 0.1 at pi per step (|ks| 62.8)       green; declared: bound 16384: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+# end 2026-12-13T04:55:50-05:00

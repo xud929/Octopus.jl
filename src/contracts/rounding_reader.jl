@@ -1812,7 +1812,11 @@ function _rounding_declaration_beyond_rows(::Type{T}) where {T<:Union{Float32,Fl
                           # step (`_solenoid_step_angle`, the half step L / (2 nst)), inside the pi band (RV2's reading:
                           # px 1228 / 1426 ulps against the band's 1024; unit S of the batch's fourth session)
                           ("solenoid with a quadrupole at 3.14 rad per body step (a documented limit, undeclared)",
-                           SolenoidSpec(L=0.8, ks=31.4, kn=(0.0, 0.2), nst=2)))
+                           SolenoidSpec(L=0.8, ks=31.4, kn=(0.0, 0.2), nst=2)),
+                          # and a plain solenoid at pi per step stronger than the declared |ks| <= 140 per m (4103 ulps of
+                          # px's scale at 0.03 m, Float64, 2000 particles: the reading grows with |ks|; unit S, lead RV3-17)
+                          ("solenoid L 0.03 at pi per step (|ks| 209, beyond the declared 140 per m: a documented limit)",
+                           SolenoidSpec(L=0.03, ks=2 * 3.1416 / 0.03)))
         _rounding_add!(out, label, P(spec))
     end
     return out

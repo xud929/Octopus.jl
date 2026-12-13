@@ -13,7 +13,8 @@
 # Scans: `dense` (the angle grid below x the magnets below), `ends` (L 6 and 0.8, nst 1 to 8 at the band's angles),
 # `plain` (no multipole, L 0.8 to 6); after the third review pass (RV3-13, RV3-14): `nst1band` (multipole content at
 # nst 1 from 2.95 to 3.40 rad per step by 0.01, L 0.3 to 6, quadrupoles of 0.02 to 1 and a sextupole), `plainedge` (the
-# plain solenoid over the same angles, L 0.3 to 6), `nearpi` (both, within 3e-3 of pi, L 0.1 to 0.8).
+# plain solenoid over the same angles, L 0.3 to 6), `nearpi` (both, within 3e-3 of pi, L 0.1 to 0.8), `lengths`
+# (lead RV3-17: L 0.03 to 6 plain and 0.1 to 4 at nst 1 with a quadrupole, nine angles across the band).
 using Octopus, Logging, Printf
 const O = Octopus
 T = ARGS[1] == "Float32" ? Float32 : Float64
@@ -73,6 +74,15 @@ function scan(name)
         for a in round.(2.90:0.02:3.40; digits=2)   # and the 0.1 m magnets over the band and its edges
             push!(out, sol(a; L=0.1))
             push!(out, sol(a; L=0.1, nst=1, kn=(0.0, 0.2)))
+        end
+    elseif name == "lengths"      # lead RV3-17: the band's readings against L and ks (plain, and a quadrupole at nst 1)
+        for a in (3.03, 3.08, 3.12, 3.14, Float64(pi), 3.16, 3.20, 3.26, 3.30)
+            for L in (0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0)
+                push!(out, sol(a; L=L))
+            end
+            for L in (0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1.2, 2.0, 4.0)
+                push!(out, sol(a; L=L, nst=1, kn=(0.0, 0.2)))
+            end
         end
     elseif name == "plain"
         for a in ANGLES, L in (0.8, 6.0)
