@@ -28,15 +28,17 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-10 | Minor, resolved before landing | With survival read through the wrap, the scaled translation's only witness (F7's quadrupole) is read at its one surviving turn, 6.7 ulps: no instance of the set or of two scans of surviving beams reaches the absolute 4096, so the reader's scaled branch (envX in the declared path, category C, its sentence) never runs, and no reader-level test drives it; a synthetic-arm test drives it since `8b0be643` | D |
 | RV3-11 | Note, resolved before landing | The ForwardDiff rule's w' and w'' read 8.6 and 20.4 eps of Float64 on the \|z\| = 1 seam against the comment's 6.7 and 12.8 (the fix itself sound: 2.6e8 -> 8.6); unit S quotes the seam and its test reads it (`1b808792`) | S |
 | RV3-12 | Major, resolved before landing | The pitched frame's scaled CPU-against-CUDA bound (`8ce7fa79`, from a pitch sine of 6.1e-5) makes the reader's member rule name G NOT JUDGED on every line holding a magnet pitched that much: a FODO cell pitched 1e-4 loses G for every element and coordinate (a planted 4096-ulp px defect: RED on the base, unread on D's head); unit D floors the line's G instead (`8b0be643`), the base's sensitivity restored and the real CUDA arm green | D |
-| RV3-13 | Minor | The solenoid declaration narrowed to the plain solenoid (`b452b492`) drops a solenoid with multipoles at nst 1 inside the pi band, which the base declared within its 1024 (px 360 ulps): it now reads X red undeclared (1.01 to 4.7 of C_A max(envX, 1) at 3.05 to 3.2 rad per step, both precisions); the documented limit's "A at nst 1" holds outside the band only, and the B there is the band's own cause, not the 2 nst body maps | S |
-| RV3-14 | Minor | (pre-existing) The plain solenoid's pi band (0.1 rad) stops short of its B: 3.25 and 3.26 rad per step read X red undeclared in Float64 (px 68 to 82 ulps, 1.06 to 1.09 of the bound, L 0.8 and 0.3, 2000 and 8000 particles, base and S's head); S's "the plain solenoid reads A outside the band at every angle" holds on its grid (3.2, then 3.3) | S |
+| RV3-13 | Minor, resolved before landing | The solenoid declaration narrowed to the plain solenoid (`b452b492`) drops a solenoid with multipoles at nst 1 inside the pi band, which the base declared within its 1024 (px 360 ulps): it now reads X red undeclared (1.01 to 4.7 of C_A max(envX, 1) at 3.05 to 3.2 rad per step, both precisions); the documented limit's "A at nst 1" holds outside the band only, and the B there is the band's own cause, not the 2 nst body maps | S |
+| RV3-14 | Minor, resolved before landing | (pre-existing) The plain solenoid's pi band (0.1 rad) stops short of its B: 3.25 and 3.26 rad per step read X red undeclared in Float64 (px 68 to 82 ulps, 1.06 to 1.09 of the bound, L 0.8 and 0.3, 2000 and 8000 particles, base and S's head); S's "the plain solenoid reads A outside the band at every angle" holds on its grid (3.2, then 3.3) | S |
 | RV3-15 | Minor | The near-round declaration widened for the wide row's residue (`f6f610cf`) bounds x, y and pz of all 22 declared near-round rows at 2048 where X held them at about 65 (they read 1 to 4 ulps), and px, py at 2048 (at most 117 read): a defect of the near-round kick's x, y, pz up to 2048 ulps passes X on every nearly round beam | W |
 | RV3-16 | Note | The new wide row at eta 0.3 reads 0.956 of X's bound, the correctly rounded w's floor: 4 % headroom for the kick's own rounding; the series' "3.15 eps" reads 3.54 at \|z\| 0.98 | W |
+| RV3-17 | Note | The solenoid band's bound moved 1024 -> 16384 (`4ca610d3`) by a 0.1 m magnet at pi; it applies to every solenoid in the band, those of 0.8 m and more reading at most 465 | S |
 
 Counts: 0 Critical; 4 Major, all resolved on the units' branches before they landed, on the coordinator's relay
-(RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 6 Minor (RV3-4
-and RV3-10 resolved; RV3-5, RV3-13, RV3-14 and RV3-15 open); 6 Notes (RV3-6, RV3-7, RV3-8, RV3-9 and RV3-11 resolved;
-RV3-16 open). The integrated tree's rounding files follow at the end when the coordinator calls the tree complete.
+(RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 6 Minor (RV3-4,
+RV3-10, RV3-13 and RV3-14 resolved; RV3-5 and RV3-15 open); 7 Notes (RV3-6, RV3-7, RV3-8, RV3-9 and RV3-11 resolved;
+RV3-16 and RV3-17 open). The integrated tree's rounding files follow at the end when the coordinator calls the tree
+complete.
 
 ## Unit W (`4a15e55e`, then `f6f610cf` on W's branch, read before integration; each commit's source identical to the working tree RV3 previewed or re-read on the commit exported)
 
@@ -371,7 +373,7 @@ RV3-16 open). The integrated tree's rounding files follow at the end when the co
   survival) judged as the suite judges them on D's head, Float64, N 400, CUDA active: none red
   (`out/rv3_set_rows_D_preview_Float64.out`).
 
-## Unit S (`b452b492`, then `1b808792` on S's branch, read before integration, where time allowed)
+## Unit S (`b452b492`, `1b808792`, then `4ca610d3` on S's branch, read before integration, where time allowed)
 
 ### RV3-11 (Note, S; resolved before landing by `1b808792`): the dual rule's accuracy claims, read on a wider grid
 
@@ -413,6 +415,8 @@ RV3-16 open). The integrated tree's rounding files follow at the end when the co
 - Direction: keep the band declaration where its bound holds (nst 1, the Strang loop's one kick between two half
   rotations: `N == 0 || op.nst == 1`, measured at the band's angles), or state in the limit that a multipole solenoid in
   the band reads B at every nst, nst 1 included.
+- Status: resolved on S's branch by `4ca610d3` (the cause holds for `N == 0 || op.nst == 1` again). Re-read on the
+  commit exported, with RV3-14's below.
 
 ### RV3-14 (Minor, S, pre-existing): the plain solenoid's B reaches past the band's upper edge
 
@@ -431,6 +435,29 @@ RV3-16 open). The integrated tree's rounding files follow at the end when the co
   `out/rv3_solenoid_S_F32_2000_plain08.out`), CPU arm.
 - Direction: widen the band's upper side to where the scans read A (3.3, 0.16 from pi; the lower side holds at 0.1), or
   quote the edge's B as a documented limit; scan the edge at 0.01 rad before choosing.
+- Status: resolved on S's branch by `4ca610d3`: S re-scanned the band at 0.01 rad (2.95 to 3.40, L 0.1 to 6 m, both
+  precisions and arms) and moved it to pi - 0.13 .. pi + 0.16 (the lower side short too: B from 3.03 at L 0.3), its exact
+  bound 1024 -> 16384 by the census's rule (3012 ulps of px / py on a 0.1 m solenoid at pi, red on the base as well). Re-read
+  on the commit exported (`probes/rv3_solenoid_band.jl`, the plain solenoid and a quadrupole at nst 1, L 0.1 / 0.3 / 0.8 /
+  2.0 m, at 3.00, 3.01 | 3.02, pi, 3.29, 3.30 | 3.31 to 3.35 rad per body step, N 2000, CPU arm;
+  `out/rv3_solenoid_band_S_4ca610d3_{Float64,Float32}.out`): every instance outside the band A in Float64 (at most 0.987;
+  one at exactly 1.000, a quadrupole at nst 1, L 2.0, 3.32 rad, py 64.0 ulps against 64.0), inside it declared and within
+  16384 (L 0.1 at pi 2397 / 2571 ulps, L 0.03 3457 / 3368, Float64 / Float32); in Float32 one red outside, x 1.02 at 3.32
+  rad (a quadrupole at nst 1, L 0.8): one of the six S names in the cause's comment as staying red (x is not the cause's
+  coordinate). RV3-13's magnet and the 3.25 / 3.26 rows read declared and green there (S's `S/out/s_solenoid_rv3_after.out`).
+
+### RV3-17 (Note, S): the band's new bound is set by 0.1 m solenoids and applies to every solenoid in the band
+
+- Code: `src/elements/solenoid.jl` (`4ca610d3`), the cause's exact bound `(16384, 16384)` on px and py (1024 before),
+  "by the census's rule ... 3012 x 4 to a power of 2", from a 0.1 m solenoid at pi per body step.
+- Claim: the reading inside the band grows as the solenoid shortens (at pi per body step, px / py ulps of their scale,
+  Float64: L 2.0 130, L 0.8 348 / 435 (plain / a quadrupole at nst 1), L 0.3 964 / 1384, L 0.1 2397 / 2318, L 0.05
+  2723, L 0.03 3457; `out/rv3_solenoid_band_S_4ca610d3_Float64.out`). The bound is the shortest magnet's: on solenoids of
+  0.8 m and more, which the base held at 1024 (and which read at most 465 in either precision), it is now 35 times their
+  reading. A 0.03 m solenoid turning pi per step (ks about 209 per metre) reads 3457, still within 16384. As RV3-15, one
+  cause for magnets whose worst readings differ by 25 times.
+- Direction: a guard reading the length (or ks, the quantity the reading scales with) that keeps 1024 on the long
+  magnets and 16384 on the short ones; or state the cost in the cause's why.
 
 ### S: checked and found sound
 
