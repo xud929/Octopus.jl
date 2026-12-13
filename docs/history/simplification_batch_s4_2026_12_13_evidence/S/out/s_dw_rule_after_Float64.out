@@ -1,0 +1,50 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_dw_rule.jl Float64 (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+# tree: 0026b0fc plus uncommitted changes; pinned numactl node 1; start 2026-12-13T02:21:43-05:00
+# s_dw_rule.jl Float64: a Complex{Dual} reaches faddeeva_w(z::Complex{ForwardDiff.Dual{T, V, N}}) where {T, V, N} @ OctopusForwardDiffExt /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/ext/OctopusForwardDiffRules.jl:23
+(a) the region grid: worst |dw - w'| / |w'| in eps(Float64) per |z| band (upper half plane, lower half plane)
+  |z| in [    0.0,     1.0) upper:       6.65 eps (at -0.8241 +0.3163i)
+  |z| in [    0.0,     1.0) lower:       5.46 eps (at 0.8254 -0.0001i)
+  |z| in [    1.0,     2.0) upper:       5.72 eps (at 1.725 +0.1i)
+  |z| in [    1.0,     2.0) lower:       4.92 eps (at 1.321 -0.0001i)
+  |z| in [    2.0,     4.0) upper:       6.26 eps (at -2.957 +3.621e-16i)
+  |z| in [    2.0,     4.0) lower:       7.64 eps (at 0.7031 -3.308i)
+  |z| in [    4.0,     5.0) upper:       3.50 eps (at 4.137 +0.0001i)
+  |z| in [    4.0,     5.0) lower:      12.85 eps (at 0.7402 -4.673i)
+  |z| in [    5.0,     6.0) upper:       4.26 eps (at 5.788 +0.0001i)
+  |z| in [    5.0,     6.0) lower:      23.64 eps (at 0.3029 -5.78i)
+  |z| in [    6.0,     6.5) upper:       2.64 eps (at 6.181 +0.3239i)
+  |z| in [    6.0,     6.5) lower:      26.67 eps (at 0.3239 -6.181i)
+  |z| in [    6.5,     7.0) upper:       3.33 eps (at 6.62 +0i)
+  |z| in [    6.5,     7.0) lower:      27.18 eps (at 1.376 -6.475i)
+  |z| in [    7.0,     8.0) upper:       4.14 eps (at 7.041 +0.74i)
+  |z| in [    7.0,     8.0) lower:      21.62 eps (at 4.161 -5.727i)
+  |z| in [    8.0,    10.0) upper:       3.36 eps (at -7.821 +2.096i)
+  |z| in [    8.0,    10.0) lower:      54.02 eps (at 0.4532 -8.648i)
+  |z| in [   10.0,    20.0) upper:       3.10 eps (at 15.68 +11.4i)
+  |z| in [   10.0,    20.0) lower:     231.95 eps (at 0.8871 -16.93i)
+  |z| in [   20.0,   100.0) upper:       3.18 eps (at -16.77 +12.19i)
+  |z| in [   20.0,   100.0) lower:    3464.60 eps (at 68.7 -68.7i)
+  |z| in [  100.0, 10000.0) upper:       2.48 eps (at 118.9 +0.1i)
+  |z| in [  100.0, 10000.0) lower:        NaN eps (at 6.363e-15 -103.9i)
+(b) the beam grid (RV2's): the rule's worst and the kick's Jacobian, per eta
+  eta 0.001   dw/dz: rule       6.31 eps (at |z| 0.974); kick Jacobian   10300.19 eps of each entry's scale
+  eta 0.01    dw/dz: rule       7.00 eps (at |z| 0.762); kick Jacobian     860.64 eps of each entry's scale
+  eta 0.05    dw/dz: rule       8.63 eps (at |z| 0.869); kick Jacobian     249.35 eps of each entry's scale
+  eta 0.2     dw/dz: rule       7.48 eps (at |z| 0.961); kick Jacobian      42.24 eps of each entry's scale
+  eta 0.5     dw/dz: rule       8.46 eps (at |z| 0.992); kick Jacobian      15.97 eps of each entry's scale
+  eta 0.9     dw/dz: rule       6.72 eps (at |z| 0.995); kick Jacobian       8.20 eps of each entry's scale
+  eta 0.99    dw/dz: rule       7.58 eps (at |z| 0.985); kick Jacobian       6.35 eps of each entry's scale
+  eta 0.999   dw/dz: rule       7.82 eps (at |z| 0.938); kick Jacobian       5.84 eps of each entry's scale
+(c) second derivatives through a dual of duals: worst |w''_rule - w''| / |w''| in eps(Float64) per |z| band (upper half plane)
+  |z| in [    0.0,     1.0):       9.29 eps
+  |z| in [    1.0,     2.0):       8.01 eps
+  |z| in [    2.0,     4.0):       6.04 eps
+  |z| in [    4.0,     5.0):       2.79 eps
+  |z| in [    5.0,     6.0):       3.97 eps
+  |z| in [    6.5,     7.0):      12.80 eps
+  |z| in [    8.0,    10.0):       3.26 eps
+  |z| in [   10.0,    20.0):       2.49 eps
+  |z| in [   20.0,   100.0):       2.85 eps
+  |z| in [  100.0, 10000.0):       2.78 eps
+  the kick's Hessian of Kx at eta 0.05, (1.2, 0.7): [-0.6650268782967985 -0.02853283418608546; -0.02853283418608546 -0.22573433652413674] finite: true
+# end 2026-12-13T02:22:21-05:00

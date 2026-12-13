@@ -1,0 +1,205 @@
+# JULIA_LOAD_PATH=@:<scratch env with ForwardDiff>:@stdlib numactl --cpunodebind=1 --membind=1 jl-S2 --project=. --threads=4 test/run_extracted_testsets.jl <titles below> (in /tmp/claude-octopus-sb4/S/wtbase)
+#   title: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)
+#   title: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)
+# tree: 04d71c19 plus working-tree changes: test/suite/elements_tracking.jl ; pinned numactl node 1; start 2026-12-13T02:19:16-05:00
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live
+  43786.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 45 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+Precompiling packages...
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live
+   7849.8 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+  1 dependency had output during precompilation:
+┌ OctopusForwardDiffExt
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) (elements_tracking.jl) ===
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S): Test Failed at elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:35
+  Expression: worst1 <= if T === Float64
+        16
+    else
+        1
+    end
+   Evaluated: 1.9681923971484914e8 <= 16
+     Context: T = Float64
+              points = 410
+              worst_dw_eps = 1.9681923971484914e8
+              worst_d2w_eps = 1.968192365400419e16
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:35 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S): Test Failed at elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:36
+  Expression: worst2 <= if T === Float64
+        32
+    else
+        16
+    end
+   Evaluated: 1.968192365400419e16 <= 32
+     Context: T = Float64
+              points = 410
+              worst_dw_eps = 1.9681923971484914e8
+              worst_d2w_eps = 1.968192365400419e16
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:36 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S): Test Failed at elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:35
+  Expression: worst1 <= if T === Float64
+        16
+    else
+        1
+    end
+   Evaluated: 1.7744378370982188e8 <= 1
+     Context: T = Float32
+              points = 410
+              worst_dw_eps = 1.7744378370982188e8
+              worst_d2w_eps = 1.7744378686433126e16
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:35 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S): Test Failed at elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:36
+  Expression: worst2 <= if T === Float64
+        32
+    else
+        16
+    end
+   Evaluated: 1.7744378686433126e16 <= 16
+     Context: T = Float32
+              points = 410
+              worst_dw_eps = 1.7744378370982188e8
+              worst_d2w_eps = 1.7744378686433126e16
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:34 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)]:36 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                                                                                                                                 | Fail  Total  Time
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) |    4      4  8.3s
+RNG of the outermost testset: Xoshiro(0xec872d10d38b516a, 0x139e585f5f71989a, 0xa1bd0a78f797d04f, 0xcaa11db0dc82e42d, 0xda7b3a61cf6b69fe)
+!!! block failed: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) -- Some tests did not pass: 0 passed, 4 failed, 0 errored, 0 broken.
+=== extracted: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) (elements_tracking.jl) ===
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6): Test Failed at elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:92
+  Expression: faddeeva_w_upper_reim(p...) === (0.0, 0.0)
+   Evaluated: (NaN, NaN) === (0.0, 0.0)
+     Context: argument = (Inf, Inf)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:90 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:92 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6): Test Failed at elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:93
+  Expression: faddeeva_w(complex(p...)) === complex(0.0, 0.0)
+   Evaluated: NaN + NaN*im === 0.0 + 0.0im
+     Context: argument = (Inf, Inf)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:90 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:93 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6): Test Failed at elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:92
+  Expression: faddeeva_w_upper_reim(p...) === (0.0, 0.0)
+   Evaluated: (NaN, NaN) === (0.0, 0.0)
+     Context: argument = (-Inf, Inf)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:90 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:92 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6): Test Failed at elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:93
+  Expression: faddeeva_w(complex(p...)) === complex(0.0, 0.0)
+   Evaluated: NaN + NaN*im === 0.0 + 0.0im
+     Context: argument = (-Inf, Inf)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:90 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)]:93 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                                             | Pass  Fail  Total   Time
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) |   19     4     23  17.6s
+  the Float32 form's constants                                                                                                                                            |    4            4   0.6s
+  no Float64 operation                                                                                                                                                    |    1            1   7.8s
+RNG of the outermost testset: Xoshiro(0xec872d10d38b516a, 0x139e585f5f71989a, 0xa1bd0a78f797d04f, 0xcaa11db0dc82e42d, 0xda7b3a61cf6b69fe)
+!!! block failed: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) -- Some tests did not pass: 19 passed, 4 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)
+  FAILED: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)
+# end 2026-12-13T02:20:49-05:00

@@ -1,0 +1,19 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_dw_jacobian_ab.jl Float32 (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+# tree: 0026b0fc plus uncommitted changes; pinned numactl node 1; start 2026-12-13T02:15:50-05:00
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3588801, pidfile: /tmp/octopus_depots/sb4-S/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  40605.9 ms  ✓ Octopus
+  1 dependency successfully precompiled in 42 seconds. 156 already precompiled.
+Precompiling packages...
+    OctopusForwardDiffExt Being precompiled by another process (pid: 3588801, pidfile: /tmp/octopus_depots/sb4-S/compiled/v1.12/OctopusForwardDiffExt/0eor8_OmnzV.ji.pidfile)
+   6636.8 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+r0        eta 0.05      eta 0.1       eta 0.2       eta 0.5       eta 0.9       eta 0.99
+0                60.54         37.52         12.72          7.75          5.20          1.75
+0.25             60.54         37.52         12.72          7.75          5.20          1.75
+0.5              60.54         37.52         12.72          7.75          5.20          1.75
+1                60.54         37.52         12.72          7.75          5.20          1.75
+2                60.54         37.52         12.72          7.75          5.20          1.75
+3                60.54         37.52         12.72          7.75          5.20          1.75
+Inf              60.54         37.52         12.72          7.75          5.20          1.75
+# end 2026-12-13T02:16:57-05:00

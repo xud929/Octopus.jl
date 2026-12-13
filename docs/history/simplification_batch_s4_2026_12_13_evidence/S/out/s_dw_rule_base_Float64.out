@@ -1,0 +1,89 @@
+# numactl --cpunodebind=1 --membind=1 jl-S2 --project=. /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_dw_rule.jl Float64 (in /tmp/claude-octopus-sb4/S/wt1)
+# tree: 0026b0fc; pinned numactl node 1; start 2026-12-13T02:09:35-05:00
+Precompiling packages...
+  42531.9 ms  ✓ CUDACore
+   4109.3 ms  ✓ CUDACore → SpecialFunctionsExt
+   5159.3 ms  ✓ cuFFT
+   5787.2 ms  ✓ cuRAND
+   7006.0 ms  ✓ NVML
+   8384.4 ms  ✓ CUPTI
+   8952.5 ms  ✓ cuSPARSE
+  12465.0 ms  ✓ cuBLAS
+  11112.6 ms  ✓ cuSOLVER
+  15809.8 ms  ✓ CUDATools
+   6173.5 ms  ✓ CUDA
+   5797.0 ms  ✓ Atomix → AtomixCUDAExt
+Info Given Octopus was explicitly requested, output will be shown live
+  45916.8 ms  ✓ Octopus
+  13 dependencies successfully precompiled in 126 seconds. 144 already precompiled.
+  13 dependencies had output during precompilation:
+┌ cuBLAS
+┌ cuSOLVER
+┌ Octopus
+┌ cuSPARSE
+┌ cuFFT
+┌ Atomix → AtomixCUDAExt
+┌ CUDACore
+┌ CUPTI
+┌ CUDACore → SpecialFunctionsExt
+┌ NVML
+┌ CUDATools
+┌ CUDA
+┌ cuRAND
+Precompiling packages...
+   7160.1 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 7 seconds
+Precompiling packages...
+Info Given OctopusForwardDiffExt was explicitly requested, output will be shown live
+   8990.5 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+  1 dependency had output during precompilation:
+┌ OctopusForwardDiffExt
+# s_dw_rule.jl Float64: a Complex{Dual} reaches faddeeva_w(z::Complex{ForwardDiff.Dual{T, V, N}}) where {T, V, N} @ OctopusForwardDiffExt /tmp/claude-octopus-sb4/S/wt1/ext/OctopusForwardDiffRules.jl:23
+(a) the region grid: worst |dw - w'| / |w'| in eps(Float64) per |z| band (upper half plane, lower half plane)
+  |z| in [    0.0,     1.0) upper:       6.65 eps (at -0.8241 +0.3163i)
+  |z| in [    0.0,     1.0) lower:       5.46 eps (at 0.8254 -0.0001i)
+  |z| in [    1.0,     2.0) upper:      15.02 eps (at -1.599 +1.162i)
+  |z| in [    1.0,     2.0) lower:      11.03 eps (at 1.845 -0.1i)
+  |z| in [    2.0,     4.0) upper:      61.77 eps (at -3.617 +4.429e-16i)
+  |z| in [    2.0,     4.0) lower:      51.35 eps (at 3.847 -0.4043i)
+  |z| in [    4.0,     5.0) upper:      70.12 eps (at 4.732 +1e-12i)
+  |z| in [    4.0,     5.0) lower:      70.12 eps (at 4.732 -1e-12i)
+  |z| in [    5.0,     6.0) upper:     109.86 eps (at 5.756 +0.605i)
+  |z| in [    5.0,     6.0) lower:     109.14 eps (at 5.756 -0.605i)
+  |z| in [    6.0,     6.5) upper:     164.86 eps (at 6.054 +1.287i)
+  |z| in [    6.0,     6.5) lower:     157.65 eps (at 6.054 -1.287i)
+  |z| in [    6.5,     7.0) upper:     159.32 eps (at 6.62 +1e-12i)
+  |z| in [    6.5,     7.0) lower:     159.32 eps (at 6.62 -1e-12i)
+  |z| in [    7.0,     8.0) upper:     347.65 eps (at -2.34 +7.201i)
+  |z| in [    7.0,     8.0) lower:     173.41 eps (at 7.571 -0.01i)
+  |z| in [    8.0,    10.0) upper:     351.17 eps (at 4.33 +7.499i)
+  |z| in [    8.0,    10.0) lower:     329.97 eps (at 8.946 -2.397i)
+  |z| in [   10.0,    20.0) upper:    1853.19 eps (at -6.446 +14.48i)
+  |z| in [   10.0,    20.0) lower:     946.68 eps (at 15.07 -12.2i)
+  |z| in [   20.0,   100.0) upper:  189619.30 eps (at 43.45 +48.26i)
+  |z| in [   20.0,   100.0) lower:  124611.35 eps (at 58.24 -37.82i)
+  |z| in [  100.0, 10000.0) upper: 252358024.92 eps (at -8695 +913.9i)
+  |z| in [  100.0, 10000.0) lower:        NaN eps (at 6.363e-15 -103.9i)
+(b) the beam grid (RV2's): the rule's worst and the kick's Jacobian, per eta
+  eta 0.001   dw/dz: rule  207868.70 eps (at |z| 63.8); kick Jacobian   82534.78 eps of each entry's scale
+  eta 0.01    dw/dz: rule   16654.05 eps (at |z| 34.8); kick Jacobian    2280.07 eps of each entry's scale
+  eta 0.05    dw/dz: rule    4137.57 eps (at |z| 22.3); kick Jacobian     258.87 eps of each entry's scale
+  eta 0.2     dw/dz: rule     605.35 eps (at |z| 12.5); kick Jacobian      42.24 eps of each entry's scale
+  eta 0.5     dw/dz: rule     287.33 eps (at |z| 8.63); kick Jacobian      17.01 eps of each entry's scale
+  eta 0.9     dw/dz: rule     179.83 eps (at |z| 8.72); kick Jacobian       8.20 eps of each entry's scale
+  eta 0.99    dw/dz: rule     194.46 eps (at |z| 7.81); kick Jacobian       6.73 eps of each entry's scale
+  eta 0.999   dw/dz: rule     155.11 eps (at |z| 7.54); kick Jacobian       5.84 eps of each entry's scale
+(c) second derivatives through a dual of duals: worst |w''_rule - w''| / |w''| in eps(Float64) per |z| band (upper half plane)
+  |z| in [    0.0,     1.0):       9.29 eps
+  |z| in [    1.0,     2.0):      46.56 eps
+  |z| in [    2.0,     4.0):     477.26 eps
+  |z| in [    4.0,     5.0):    1289.58 eps
+  |z| in [    5.0,     6.0):    2184.00 eps
+  |z| in [    6.5,     7.0):    7213.82 eps
+  |z| in [    8.0,    10.0):    9565.33 eps
+  |z| in [   10.0,    20.0):  327487.47 eps
+  |z| in [   20.0,   100.0): 653943590.79 eps
+  |z| in [  100.0, 10000.0): 1532213950021.05 eps
+  the kick's Hessian of Kx at eta 0.05, (1.2, 0.7): [-0.6650268782967895 -0.0285328341861178; -0.028532834186118683 -0.22573433652414596] finite: true
+# end 2026-12-13T02:12:42-05:00

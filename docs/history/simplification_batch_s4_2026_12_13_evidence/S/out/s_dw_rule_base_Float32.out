@@ -1,0 +1,84 @@
+# numactl --cpunodebind=1 --membind=1 jl-S2 --project=. /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_dw_rule.jl Float32 (in /tmp/claude-octopus-sb4/S/wt1)
+# tree: 0026b0fc; pinned numactl node 1; start 2026-12-13T02:09:35-05:00
+Precompiling packages...
+    CUDACore Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/CUDACore/mcKyc_OmnzV.ji.pidfile)
+  42893.5 ms  ✓ CUDACore
+    cuFFT Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/cuFFT/XwQlj_OmnzV.ji.pidfile)
+    cuRAND Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/cuRAND/VLzXk_OmnzV.ji.pidfile)
+    SpecialFunctionsExt Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/SpecialFunctionsExt/ycgUA_OmnzV.ji.pidfile)
+    CUPTI Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/CUPTI/OuEGu_OmnzV.ji.pidfile)
+    NVML Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/NVML/P9TkG_OmnzV.ji.pidfile)
+    cuSPARSE Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/cuSPARSE/Dbmja_OmnzV.ji.pidfile)
+    cuBLAS Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/cuBLAS/EI0St_OmnzV.ji.pidfile)
+   4091.9 ms  ✓ CUDACore → SpecialFunctionsExt
+   5136.5 ms  ✓ cuFFT
+   5694.4 ms  ✓ cuRAND
+   6982.0 ms  ✓ NVML
+   8369.1 ms  ✓ CUPTI
+    CUDATools Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/CUDATools/v1A2g_OmnzV.ji.pidfile)
+   8891.1 ms  ✓ cuSPARSE
+  12409.1 ms  ✓ cuBLAS
+    cuSOLVER Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/cuSOLVER/oYUMB_OmnzV.ji.pidfile)
+  11209.4 ms  ✓ cuSOLVER
+  15857.5 ms  ✓ CUDATools
+    CUDA Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/CUDA/oWw5k_OmnzV.ji.pidfile)
+   6212.6 ms  ✓ CUDA
+    AtomixCUDAExt Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/AtomixCUDAExt/B0Tg4_OmnzV.ji.pidfile)
+   5869.6 ms  ✓ Atomix → AtomixCUDAExt
+    Octopus Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  46095.4 ms  ✓ Octopus
+  13 dependencies successfully precompiled in 127 seconds. 144 already precompiled.
+Precompiling packages...
+    ForwardDiff Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/ForwardDiff/k0ETY_OmnzV.ji.pidfile)
+   7026.4 ms  ✓ ForwardDiff (serial)
+  1 dependency successfully precompiled in 7 seconds
+Precompiling packages...
+    OctopusForwardDiffExt Being precompiled by another process (pid: 3583301, pidfile: /tmp/octopus_depots/sb4-S2/compiled/v1.12/OctopusForwardDiffExt/0eor8_OmnzV.ji.pidfile)
+   8961.1 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+# s_dw_rule.jl Float32: a Complex{Dual} reaches faddeeva_w(z::Complex{ForwardDiff.Dual{T, V, N}}) where {T, V, N} @ OctopusForwardDiffExt /tmp/claude-octopus-sb4/S/wt1/ext/OctopusForwardDiffRules.jl:23
+(a) the region grid: worst |dw - w'| / |w'| in eps(Float32) per |z| band (upper half plane, lower half plane)
+  |z| in [    0.0,     1.0) upper:       3.53 eps (at 0.1963 +0.9234i)
+  |z| in [    0.0,     1.0) lower:       1.69 eps (at 0.8152 -0.1291i)
+  |z| in [    1.0,     2.0) upper:      13.67 eps (at 0.1932 +1.838i)
+  |z| in [    1.0,     2.0) lower:       7.80 eps (at 1.976 -0.01i)
+  |z| in [    2.0,     4.0) upper:      37.22 eps (at 0.3535 +3.363i)
+  |z| in [    2.0,     4.0) lower:      41.98 eps (at 3.784 -0.8042i)
+  |z| in [    4.0,     5.0) upper:      60.10 eps (at 0.4625 +4.4i)
+  |z| in [    4.0,     5.0) lower:      52.16 eps (at 4.098 -2.366i)
+  |z| in [    5.0,     6.0) upper:      80.54 eps (at 0.3029 +5.78i)
+  |z| in [    5.0,     6.0) lower:      71.84 eps (at 5.504 -1.788i)
+  |z| in [    6.0,     6.5) upper:      92.84 eps (at 0.9683 +6.113i)
+  |z| in [    6.0,     6.5) lower:      98.25 eps (at 4.81 -3.895i)
+  |z| in [    6.5,     7.0) upper:      92.64 eps (at 2.046 +6.296i)
+  |z| in [    6.5,     7.0) lower:      89.52 eps (at 5.144 -4.166i)
+  |z| in [    7.0,     8.0) upper:     173.80 eps (at 7.406 +1.574i)
+  |z| in [    7.0,     8.0) lower:     173.80 eps (at 7.406 -1.574i)
+  |z| in [    8.0,    10.0) upper:     196.54 eps (at 5.444 +7.492i)
+  |z| in [    8.0,    10.0) lower:        Inf eps (at 5.671e-16 -9.261i)
+  |z| in [   10.0,    20.0) upper:     932.74 eps (at 19.28 +2.026i)
+  |z| in [   10.0,    20.0) lower:        NaN eps (at 6.486e-16 -10.59i)
+  |z| in [   20.0,   100.0) upper:   22561.26 eps (at 97.03 +5.085i)
+  |z| in [   20.0,   100.0) lower:        NaN eps (at 1.27e-15 -20.73i)
+  |z| in [  100.0, 10000.0) upper: 185590098.40 eps (at 523.4 +9986i)
+  |z| in [  100.0, 10000.0) lower:        NaN eps (at 6.363e-15 -103.9i)
+(b) the beam grid (RV2's): the rule's worst and the kick's Jacobian, per eta
+  eta 0.05    dw/dz: rule    2049.91 eps (at |z| 27.3); kick Jacobian      85.57 eps of each entry's scale
+  eta 0.1     dw/dz: rule     842.68 eps (at |z| 19); kick Jacobian      42.03 eps of each entry's scale
+  eta 0.2     dw/dz: rule     478.30 eps (at |z| 14.7); kick Jacobian      18.48 eps of each entry's scale
+  eta 0.5     dw/dz: rule     232.08 eps (at |z| 10.2); kick Jacobian       8.75 eps of each entry's scale
+  eta 0.9     dw/dz: rule     118.46 eps (at |z| 7.21); kick Jacobian       5.20 eps of each entry's scale
+  eta 0.99    dw/dz: rule     131.20 eps (at |z| 6.95); kick Jacobian       2.04 eps of each entry's scale
+(c) second derivatives through a dual of duals: worst |w''_rule - w''| / |w''| in eps(Float32) per |z| band (upper half plane)
+  |z| in [    0.0,     1.0):       3.14 eps
+  |z| in [    1.0,     2.0):      36.23 eps
+  |z| in [    2.0,     4.0):     505.48 eps
+  |z| in [    4.0,     5.0):     602.49 eps
+  |z| in [    5.0,     6.0):    2023.89 eps
+  |z| in [    6.5,     7.0):    4078.57 eps
+  |z| in [    8.0,    10.0):   10311.95 eps
+  |z| in [   10.0,    20.0):  179882.81 eps
+  |z| in [   20.0,   100.0): 96384788.35 eps
+  |z| in [  100.0, 10000.0): 1610776022969.77 eps
+  the kick's Hessian of Kx at eta 0.05, (1.2, 0.7): Float32[-0.66503984 -0.028527934; -0.028528288 -0.22572154] finite: true
+# end 2026-12-13T02:12:45-05:00

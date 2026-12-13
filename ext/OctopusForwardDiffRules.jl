@@ -17,18 +17,103 @@
 Octopus._near_round_conditioning_factor(::Type{ForwardDiff.Dual{T,V,N}}) where {T,V,N} =
     Octopus._near_round_conditioning_factor(V)
 
-# Holomorphic chain rule for the Faddeeva function: w′(z) = −2·z·w(z) + 2i/√π.
-# The primal is evaluated once at the dual's value; the complex derivative is
-# distributed over the partials of the real and imaginary parts.
+# Holomorphic chain rule for the Faddeeva function. The primal is evaluated once at the dual's
+# value (`Octopus.faddeeva_w`, the function whose value the dual carries); the complex derivative
+# w'(z) (`_faddeeva_dw`) is distributed over the partials of the real and imaginary parts.
 function Octopus.faddeeva_w(z::Complex{ForwardDiff.Dual{T,V,N}}) where {T,V,N}
     zv = Complex(ForwardDiff.value(real(z)), ForwardDiff.value(imag(z)))
     w = Octopus.faddeeva_w(zv)
-    dw = -2 * zv * w + Complex(zero(V), 2 / sqrt(V(pi)))
+    dw = _faddeeva_dw(zv, w)
     pr = ForwardDiff.partials(real(z))
     pim = ForwardDiff.partials(imag(z))
     rep = ForwardDiff.Partials(ntuple(k -> real(dw) * pr[k] - imag(dw) * pim[k], Val(N)))
     imp = ForwardDiff.Partials(ntuple(k -> imag(dw) * pr[k] + real(dw) * pim[k], Val(N)))
     return Complex(ForwardDiff.Dual{T}(real(w), rep), ForwardDiff.Dual{T}(imag(w), imp))
+end
+
+# w'(z) without the cancellation of w' = -2 z w + 2i/sqrt(pi) (the second review pass's lead RV2-2,
+# unit S of the simplification batch's fourth session, 2026-12-13). The identity cancels as |z| grows
+# (w -> i/(sqrt(pi) z), so -2 z w and 2i/sqrt(pi) agree to 1/(2 z^2)) and amplifies w's own error by
+# about 2 |z|^2: on a first-quadrant grid it read 35 to 280 eps of Float64 at |z| 2 to 7 and 2.2e5 at
+# |z| 30 to 100 (`docs/history/simplification_batch_s4_2026_12_13_evidence/S/out/s_dw_options_*.out`).
+# The identity is kept where it is accurate, |z| < 1 (its error there at most 6.7 eps, the cancellation
+# small; near the origin it is the constant 2i/sqrt(pi) to within 0.5 eps, which the kick's Jacobian at
+# small amplitude reads: with the forms below everywhere it read 2 to 3 times the base's at eta >= 0.2,
+# `S/out/s_dw_jacobian_ab_Float64.out`, r0 = 0 against r0 = 1). Formed elsewhere, in the upper half plane,
+# from forms of w' itself:
+# - |z|^2 >= R2 (45 in Float64, 25 in Float32; there the series' smallest term and the Stokes term it
+#   omits, 2 sqrt(pi) |z|^3 e^{-|z|^2} of w', are below an eps): the asymptotic series of w',
+#   -(i/(sqrt(pi) z^2)) sum_m (2m+1)!! (2 z^2)^-m, summed until a term is below eps/8 (the sum is within
+#   2 % of 1 there) or grows;
+# - between: the derivative of Weideman's rational form at N = 48 (its coefficients `_DW_WEIDEMAN`, from
+#   `Octopus._faddeeva_weideman_coefficients`, the generator the primal's N = 40 tuple was printed
+#   from, evaluated once at load): the N = 40 form's derivative reads up to 31 eps there (its
+#   truncation), N = 48 at most 7.
+# Below the real axis, the reflection's own derivative, w'(z) = w'(-z) - 4 z exp(-z^2). A plain Float32
+# argument is formed in Float64 and rounded (within 0.5 eps of Float32; the ForwardDiff rule runs on the
+# host); a nested dual (a second derivative) is formed in its own type, the forms above differentiated
+# again; any other value type (a BigFloat reference's dual) keeps the identity, whose cancellation is
+# far below its precision. Outside |z| < 1 the derivative does not read the primal (its continued
+# fraction, its term counts): it is w's derivative, not the approximant's. Measured
+# (`S/out/s_dw_rule_after_*.out` against `_base_*`): in the upper half plane at most 6.7 eps of Float64
+# and 0.49 of Float32 from the 256-bit w' for |z| from 1e-3 to 1e4 (the identity alone 2.5e8 and 1.9e8),
+# 8.6 / 0.50 on the strong beam's arguments (the worst where |z| < 1 keeps the identity); second
+# derivatives at most 12.8 / 6.7 (1.5e12 / 1.6e12); the kick's Jacobian on RV2's grid at or below the
+# base's at every eta (eta 0.001: 8.3e4 -> 1.0e4 eps of Float64, the rest the kick's own); below the
+# real axis the exp's own conditioning, as the primal's.
+const _DW_WEIDEMAN = Octopus._faddeeva_weideman_coefficients(48)
+_dw_asymptotic_r2(::Type{Float64}) = 45.0
+_dw_asymptotic_r2(::Type{Float32}) = 25.0f0
+
+_faddeeva_dw_identity(z::Complex{S}, w) where {S} = -2 * z * w + Complex(zero(S), 2 / sqrt(S(pi)))
+_dw_abs2(z) = Octopus._primal(real(z))^2 + Octopus._primal(imag(z))^2
+
+function _faddeeva_dw(z::Complex{S}, w) where {S}
+    P = typeof(Octopus._primal(zero(S)))
+    (P <: Union{Float32,Float64} && _dw_abs2(z) >= 1) || return _faddeeva_dw_identity(z, w)
+    return _faddeeva_dw_formed(z, P)
+end
+function _faddeeva_dw(z::Complex{Float32}, w)
+    z64 = Complex{Float64}(z)
+    _dw_abs2(z64) >= 1 || return Complex{Float32}(_faddeeva_dw_identity(z64, Octopus.faddeeva_w(z64)))
+    return Complex{Float32}(_faddeeva_dw_formed(z64, Float64))
+end
+
+function _faddeeva_dw_formed(z::Complex{S}, ::Type{P}) where {S,P}
+    zr, zi = reim(z)
+    Octopus._primal(zi) < 0 || return _faddeeva_dw_upper(z, P)
+    er, ei = Octopus._cexp_reim(zi * zi - zr * zr, -2 * zr * zi)
+    return _faddeeva_dw_upper(-z, P) - 4 * z * Complex(er, ei)
+end
+
+function _faddeeva_dw_upper(z::Complex{S}, ::Type{P}) where {S,P}
+    zr, zi = reim(z)
+    ispi = S(Octopus.FADDEEVA_WEIDEMAN_INVSQRTPI)
+    if Octopus._primal(zr)^2 + Octopus._primal(zi)^2 >= _dw_asymptotic_r2(P)
+        t = inv(2 * z * z)
+        s = one(Complex{S})
+        term = s
+        last = P(Inf)
+        for m in 1:64
+            term *= (2m + 1) * t
+            a = abs(Complex(Octopus._primal(real(term)), Octopus._primal(imag(term))))
+            (a < eps(P) / 8 || a > last) && break
+            s += term
+            last = a
+        end
+        return Complex(zero(S), -ispi) / (z * z) * s
+    end
+    coeffs, L0 = _DW_WEIDEMAN
+    L = S(P(L0))
+    den = L - im * z
+    Z = (L + im * z) / den
+    p = zero(Complex{S})
+    dp = zero(Complex{S})
+    for c in coeffs
+        dp = dp * Z + p
+        p = p * Z + S(P(c))
+    end
+    return 4im * L * dp / den^4 + 4im * p / den^3 + im * ispi / den^2
 end
 
 # The ForwardDiff route of the one-turn-matrix helper (design note

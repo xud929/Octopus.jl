@@ -1,0 +1,17 @@
+# JULIA_LOAD_PATH=@:<scratch env with ForwardDiff>:@stdlib numactl --cpunodebind=1 --membind=1 jl-S --project=. --threads=4 test/run_extracted_testsets.jl <titles below> (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+#   title: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S)
+#   title: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6)
+#   title: The elliptical strong-beam kick differentiates
+# tree: 0026b0fc plus working-tree changes: ext/OctopusForwardDiffRules.jl src/math/SpecialMath.jl test/suite/elements_tracking.jl ; pinned numactl node 1; start 2026-12-13T02:20:56-05:00
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                                                                                 | Pass  Total  Time
+The Faddeeva function's ForwardDiff rule forms w'(z) without the identity's cancellation: within 16 eps of Float64 and 1 eps of Float32 from |z| 1e-3 to 1e4, second derivatives too (lead RV2-2; the rounding simplification batch's fourth session, unit S) |    4      4  7.2s
+=== extracted: The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                             | Pass  Total   Time
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) |   23     23  18.1s
+=== extracted: The elliptical strong-beam kick differentiates (elements_tracking.jl) ===
+Test Summary:                                  | Pass  Total  Time
+The elliptical strong-beam kick differentiates |    1      1  7.5s
+=== extracted run finished; failed blocks: 0 ===
+# end 2026-12-13T02:21:43-05:00
