@@ -1,0 +1,560 @@
+# F b0b580b6 b0b580b63d9213b2f154d5da5286d6fa95e0f6d3 start 2026-12-13T20:49:08Z GPU apps:
+pathof(Octopus) = /tmp/claude-octopus-fh/CO/wt-fp-F/src/Octopus.jl
+CPUThreadsBackend	Float64	drift	25ebe292a0731ee5	4096	LatticeMagnet
+CPUThreadsBackend	Float64	drift_L035	fe3640f8011bd586	4096	LatticeMagnet
+CPUThreadsBackend	Float64	drift_L100	bcc490043288f4a8	4096	LatticeMagnet
+CPUThreadsBackend	Float64	drift_misaligned	393f081cd86554e0	4096	MisalignedElement
+CPUThreadsBackend	Float64	drift_curved_true_h0	2cdabd8e036a4160	4096	LatticeMagnet
+CPUThreadsBackend	Float64	drift_curved_h	56e5309e3fdc4e6d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	drift_faces_e1e2	25ebe292a0731ee5	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_nst1_o2	dca1553eb0a264fe	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sext_nst1_o2	7861bc504f28bbab	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_exact_nst1_o2	288e0b1877a8a3b9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_dk_nst1_o2	f86c0195e5944b76	4096	LatticeMagnet
+CPUThreadsBackend	Float64	combined_nst1_o2	8e020bfb6e32ac4d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_nst1_o4	b52da6bfcb5d131c	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sext_nst1_o4	9363f76aeb64427a	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_exact_nst1_o4	288e0b1877a8a3b9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_dk_nst1_o4	1a78ee446e2d20cd	4096	LatticeMagnet
+CPUThreadsBackend	Float64	combined_nst1_o4	9889bfb30fee605b	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_nst2_o2	35371db61de394e9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sext_nst2_o2	719937bc16e9e367	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_exact_nst2_o2	288e0b1877a8a3b9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_dk_nst2_o2	d7ac96701c3bc139	4096	LatticeMagnet
+CPUThreadsBackend	Float64	combined_nst2_o2	5756f9c73bb9f4e6	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_nst2_o4	904ac9cd15d84898	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sext_nst2_o4	b293be48e84283d2	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_exact_nst2_o4	288e0b1877a8a3b9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_dk_nst2_o4	610d6b07371c86e4	4096	LatticeMagnet
+CPUThreadsBackend	Float64	combined_nst2_o4	6462ceea43977eee	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_nst4_o2	b288f21556cf6bc8	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sext_nst4_o2	ca72920737ea9e52	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_exact_nst4_o2	288e0b1877a8a3b9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_dk_nst4_o2	20c7725a7b96cc91	4096	LatticeMagnet
+CPUThreadsBackend	Float64	combined_nst4_o2	afd590a20eada856	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_nst4_o4	7ec6916dcfa8a074	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sext_nst4_o4	6090a00fb475b534	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_exact_nst4_o4	288e0b1877a8a3b9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_dk_nst4_o4	916784ea3d866198	4096	LatticeMagnet
+CPUThreadsBackend	Float64	combined_nst4_o4	f7de77bad97310ce	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_curved_true_h0	469ae3c8fd39d9d7	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_curved_h	4ce2dceaa9934dd8	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_dipole_kn	4dc16772f97b6dcb	4096	LatticeMagnet
+CPUThreadsBackend	Float64	oct	a15f03dce3574284	4096	LatticeMagnet
+CPUThreadsBackend	Float64	multipole	bd1ea76781339615	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_straight_frame	4623c1cdab4fa4ec	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_h_ne_b0	f15badff8b4f299e	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_curved_true_h0_b0	4623c1cdab4fa4ec	4096	LatticeMagnet
+CPUThreadsBackend	Float64	rbend	5077e78bc8f394b7	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_fringe_all	2d3de05013725c91	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_fringe_multipole_hf	35371db61de394e9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_fringe_soft	6cf7eb5425815a3a	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_bend_fringe_on	f06aef60d0ded877	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_fringe_all_faces	a7bfcd723e2afc68	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_nofringe	c9ddf7d39144fbf8	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_kill_ent	38e7928228c5c71d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_dk_fringe_faces	da17e55fefbeb3f5	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_misaligned	8a246e5c3942759c	4096	MisalignedElement
+CPUThreadsBackend	Float64	sbend_misaligned	5d052979f3e0c970	4096	MisalignedElement
+CPUThreadsBackend	Float64	sext_ref_tilt	292c3466b16f9679	4096	RefTilted
+CPUThreadsBackend	Float64	sbend_knob_k1	79a84d0119cec53d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_faces	780fa15d84d0e35a	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_faces_dk	cdf942877acc9c4b	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_nofringe	cb61a082ba2c0234	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_b0_kn1_total_zero_faces	b8b36ec6bb17984a	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_b0_nst1_o4	9c610515715919fd	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_b0_nst2_o4	3be6788bef290153	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_b0_nst3_o4	bb8e487c9537d6f3	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_b0_nst4_o4	75c5f186268c1d2d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_b0_nst3_o2	9a535d3b71ed63a2	4096	LatticeMagnet
+CPUThreadsBackend	Float64	multipole_b0_o4	9fa4470a91e0cdb3	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sext_b0_o4	a0a9aa24c6a39394	4096	LatticeMagnet
+CPUThreadsBackend	Float64	quad_b0_misaligned_o4	7fe3ada76a42de21	4096	MisalignedElement
+CPUThreadsBackend	Float64	sbend_fringe_model_exact	949e1fa0911401b0	4096	LatticeMagnet
+CPUThreadsBackend	Float64	sbend_fringe_model_exact_faces	9306b5c746106535	4096	LatticeMagnet
+CPUThreadsBackend	Float64	new_sbend_fringe_model_sad	e4c9c499a79ea555	4096	LatticeMagnet
+CPUThreadsBackend	Float64	ctl_rf_cavity_ptc	4c7ba258f548c8f3	4096	RFCavity
+CPUThreadsBackend	Float64	ctl_rf_cavity_ptc_o4	8a1a810c2a73edaf	4096	RFCavity
+CPUThreadsBackend	Float64	ctl_crab_cavity_ptc	f928502502ee70ba	4096	CrabCavity
+CPUThreadsBackend	Float64	ctl_corrector_ptc	7471c45b19b91a01	4096	Corrector
+CPUThreadsBackend	Float64	ctl_thin_rf_cavity_L	9975147becb2c0c1	4096	ThinRFCavity
+CPUThreadsBackend	Float64	ctl_solenoid	cd315362801acd10	4096	Solenoid
+CPUThreadsBackend	Float64	ctl_solenoid_nst	2deae44b5d6f94ad	4096	Solenoid
+CPUThreadsBackend	Float64	knob_b0_1	56e5309e3fdc4e6d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_quad_1	35371db61de394e9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_2	7a7c9157a5f3be85	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_quad_2	3c36a5782eb42d82	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_3	56e5309e3fdc4e6d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_quad_3	35371db61de394e9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_4	647a984038a964c9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_quad_4	d90b8f821a4516da	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_5	56e5309e3fdc4e6d	4096	LatticeMagnet
+CPUThreadsBackend	Float64	knob_b0_quad_5	35371db61de394e9	4096	LatticeMagnet
+CPUThreadsBackend	Float64	whole_line	4efc4e181b1fa706	4096	LatticeMagnet
+CUDABackend	Float64	drift	25ebe292a0731ee5	4096	LatticeMagnet
+G Float64 drift: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	drift_L035	fe3640f8011bd586	4096	LatticeMagnet
+G Float64 drift_L035: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	drift_L100	bcc490043288f4a8	4096	LatticeMagnet
+G Float64 drift_L100: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	drift_misaligned	294b9b8238d81f8f	4096	MisalignedElement
+G Float64 drift_misaligned: within: worst x 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	drift_curved_true_h0	890ff3ef0f0cfbc4	4096	LatticeMagnet
+G Float64 drift_curved_true_h0: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	drift_curved_h	adafadb0f31a3f86	4096	LatticeMagnet
+G Float64 drift_curved_h: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	drift_faces_e1e2	25ebe292a0731ee5	4096	LatticeMagnet
+G Float64 drift_faces_e1e2: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_nst1_o2	efb9de07a5ab4f39	4096	LatticeMagnet
+G Float64 quad_nst1_o2: within: worst px 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sext_nst1_o2	25dda1aeea6bd63b	4096	LatticeMagnet
+G Float64 sext_nst1_o2: within: worst px 1.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_exact_nst1_o2	37e8ea864ea370b1	4096	LatticeMagnet
+G Float64 sbend_exact_nst1_o2: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_dk_nst1_o2	71d4ed3f0ab7f18f	4096	LatticeMagnet
+G Float64 sbend_dk_nst1_o2: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	combined_nst1_o2	7bbf50300c5dcb99	4096	LatticeMagnet
+G Float64 combined_nst1_o2: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_nst1_o4	4dd840830823011b	4096	LatticeMagnet
+G Float64 quad_nst1_o4: within: worst py 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sext_nst1_o4	50a4ee4e0f0d6b62	4096	LatticeMagnet
+G Float64 sext_nst1_o4: within: worst px 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_exact_nst1_o4	37e8ea864ea370b1	4096	LatticeMagnet
+G Float64 sbend_exact_nst1_o4: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_dk_nst1_o4	3b3c66793544896f	4096	LatticeMagnet
+G Float64 sbend_dk_nst1_o4: within: worst x 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	combined_nst1_o4	4de1b1e11be7e79d	4096	LatticeMagnet
+G Float64 combined_nst1_o4: within: worst px 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_nst2_o2	ba2bbae56b236e0e	4096	LatticeMagnet
+G Float64 quad_nst2_o2: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sext_nst2_o2	59fb632e6e935427	4096	LatticeMagnet
+G Float64 sext_nst2_o2: within: worst x 1.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_exact_nst2_o2	37e8ea864ea370b1	4096	LatticeMagnet
+G Float64 sbend_exact_nst2_o2: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_dk_nst2_o2	4f1877547652bb78	4096	LatticeMagnet
+G Float64 sbend_dk_nst2_o2: within: worst x 7.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	combined_nst2_o2	9cd26750c5214759	4096	LatticeMagnet
+G Float64 combined_nst2_o2: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_nst2_o4	ead287aa2370d762	4096	LatticeMagnet
+G Float64 quad_nst2_o4: within: worst py 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sext_nst2_o4	ea3523c7ad9440b0	4096	LatticeMagnet
+G Float64 sext_nst2_o4: within: worst px 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_exact_nst2_o4	37e8ea864ea370b1	4096	LatticeMagnet
+G Float64 sbend_exact_nst2_o4: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_dk_nst2_o4	11e4c61b1df1fbc5	4096	LatticeMagnet
+G Float64 sbend_dk_nst2_o4: within: worst x 12.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	combined_nst2_o4	33ca630e021280ae	4096	LatticeMagnet
+G Float64 combined_nst2_o4: within: worst px 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_nst4_o2	007308c6a482a411	4096	LatticeMagnet
+G Float64 quad_nst4_o2: within: worst y 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sext_nst4_o2	afc63fcb91cd7f8a	4096	LatticeMagnet
+G Float64 sext_nst4_o2: within: worst x 1.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_exact_nst4_o2	37e8ea864ea370b1	4096	LatticeMagnet
+G Float64 sbend_exact_nst4_o2: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_dk_nst4_o2	896ae1ac9e1dbae6	4096	LatticeMagnet
+G Float64 sbend_dk_nst4_o2: within: worst x 11.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	combined_nst4_o2	ce1009bb1dab3b0e	4096	LatticeMagnet
+G Float64 combined_nst4_o2: within: worst y 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_nst4_o4	135b7de07cfe57c6	4096	LatticeMagnet
+G Float64 quad_nst4_o4: within: worst y 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sext_nst4_o4	054f539b08f33aaa	4096	LatticeMagnet
+G Float64 sext_nst4_o4: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_exact_nst4_o4	37e8ea864ea370b1	4096	LatticeMagnet
+G Float64 sbend_exact_nst4_o4: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_dk_nst4_o4	f9f75095703801a6	4096	LatticeMagnet
+G Float64 sbend_dk_nst4_o4: within: worst x 13.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	combined_nst4_o4	515ce7a8c243a769	4096	LatticeMagnet
+G Float64 combined_nst4_o4: within: worst px 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_curved_true_h0	8dc539fd008afd3d	4096	LatticeMagnet
+G Float64 quad_curved_true_h0: within: worst px 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_curved_h	aebe30eb9c091a60	4096	LatticeMagnet
+G Float64 quad_curved_h: within: worst x 8.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_dipole_kn	2e8c74b025c15027	4096	LatticeMagnet
+G Float64 quad_dipole_kn: within: worst y 3.5 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	oct	57c08ff766f475c0	4096	LatticeMagnet
+G Float64 oct: within: worst px 0.03125 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	multipole	c7be1ce82a17a7db	4096	LatticeMagnet
+G Float64 multipole: within: worst px 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_straight_frame	99468e363e57caf3	4096	LatticeMagnet
+G Float64 sbend_straight_frame: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_h_ne_b0	20b9c5c76c811485	4096	LatticeMagnet
+G Float64 sbend_h_ne_b0: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_curved_true_h0_b0	7737311c91ea9e98	4096	LatticeMagnet
+G Float64 sbend_curved_true_h0_b0: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	rbend	7d25c78ac3f957e2	4096	LatticeMagnet
+G Float64 rbend: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_fringe_all	eb75a65492043194	4096	LatticeMagnet
+G Float64 quad_fringe_all: within: worst px 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_fringe_multipole_hf	ba2bbae56b236e0e	4096	LatticeMagnet
+G Float64 quad_fringe_multipole_hf: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_fringe_soft	df2d32a11c46ddd5	4096	LatticeMagnet
+G Float64 quad_fringe_soft: within: worst px 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_bend_fringe_on	9844a949f08c279d	4096	LatticeMagnet
+G Float64 quad_bend_fringe_on: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_fringe_all_faces	6c333c9ed82625c0	4096	LatticeMagnet
+G Float64 sbend_fringe_all_faces: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_nofringe	ddf61da1f1cc0155	4096	LatticeMagnet
+G Float64 sbend_nofringe: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_kill_ent	00256bbf03aef7d9	4096	LatticeMagnet
+G Float64 sbend_kill_ent: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_dk_fringe_faces	ca13ac1ebaa328b8	4096	LatticeMagnet
+G Float64 sbend_dk_fringe_faces: within: worst x 13.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_misaligned	e30fd0b18272a76c	4096	MisalignedElement
+G Float64 quad_misaligned: within: worst px 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_misaligned	dc8a4048e5dc4fe2	4096	MisalignedElement
+G Float64 sbend_misaligned: within: worst x 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sext_ref_tilt	16a6ede3dd3ed4ce	4096	RefTilted
+G Float64 sext_ref_tilt: within: worst y 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_knob_k1	33a8349ff30a35ae	4096	LatticeMagnet
+G Float64 sbend_knob_k1: within: worst y 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_b0_kn1_faces	efb46d59aa8b8652	4096	LatticeMagnet
+G Float64 sbend_b0_kn1_faces: within: worst px 79.0 ulps of scale against 992.0
+CUDABackend	Float64	sbend_b0_kn1_faces_dk	17a3458bf937a524	4096	LatticeMagnet
+G Float64 sbend_b0_kn1_faces_dk: within: worst x 11.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_b0_kn1_nofringe	937f62243696645f	4096	LatticeMagnet
+G Float64 sbend_b0_kn1_nofringe: within: worst px 72.0 ulps of scale against 1024.0
+CUDABackend	Float64	sbend_b0_kn1_total_zero_faces	38d3ebb555fd4e58	4096	LatticeMagnet
+G Float64 sbend_b0_kn1_total_zero_faces: within: worst z 8.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_b0_nst1_o4	a4e1711111d4f603	4096	LatticeMagnet
+G Float64 quad_b0_nst1_o4: within: worst x 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_b0_nst2_o4	faa0e39ecf341961	4096	LatticeMagnet
+G Float64 quad_b0_nst2_o4: within: worst x 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_b0_nst3_o4	fd8466409932f0f5	4096	LatticeMagnet
+G Float64 quad_b0_nst3_o4: within: worst x 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_b0_nst4_o4	12acc8119e691ed0	4096	LatticeMagnet
+G Float64 quad_b0_nst4_o4: within: worst x 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_b0_nst3_o2	cabdfa7af3f91eac	4096	LatticeMagnet
+G Float64 quad_b0_nst3_o2: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	multipole_b0_o4	141ea06ef60f1c47	4096	LatticeMagnet
+G Float64 multipole_b0_o4: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sext_b0_o4	fb5cb8143189fe29	4096	LatticeMagnet
+G Float64 sext_b0_o4: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	quad_b0_misaligned_o4	dd8579b55a1baf14	4096	MisalignedElement
+G Float64 quad_b0_misaligned_o4: within: worst py 5.5 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_fringe_model_exact	b9e98eb7bfa1ff25	4096	LatticeMagnet
+G Float64 sbend_fringe_model_exact: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	sbend_fringe_model_exact_faces	b0c72d749730a042	4096	LatticeMagnet
+G Float64 sbend_fringe_model_exact_faces: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	new_sbend_fringe_model_sad	64bed5727cd7bc7a	4096	LatticeMagnet
+G Float64 new_sbend_fringe_model_sad: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	ctl_rf_cavity_ptc	7cca9502895bc4e6	4096	RFCavity
+G Float64 ctl_rf_cavity_ptc: within: worst pz 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	ctl_rf_cavity_ptc_o4	721f26da240a18cd	4096	RFCavity
+G Float64 ctl_rf_cavity_ptc_o4: within: worst pz 7.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	ctl_crab_cavity_ptc	3c95d0ca6daed47e	4096	CrabCavity
+G Float64 ctl_crab_cavity_ptc: within: worst x 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	ctl_corrector_ptc	7471c45b19b91a01	4096	Corrector
+G Float64 ctl_corrector_ptc: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	ctl_thin_rf_cavity_L	4ac46894079a53b0	4096	ThinRFCavity
+G Float64 ctl_thin_rf_cavity_L: within: worst y 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	ctl_solenoid	1644a22c4ba7a0b9	4096	Solenoid
+G Float64 ctl_solenoid: within: worst py 19.5 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	ctl_solenoid_nst	d678a74453bf76f4	4096	Solenoid
+G Float64 ctl_solenoid_nst: within: worst py 17.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_1	adafadb0f31a3f86	4096	LatticeMagnet
+G Float64 knob_b0_1: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_quad_1	ba2bbae56b236e0e	4096	LatticeMagnet
+G Float64 knob_b0_quad_1: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_2	6877d6fe65283c21	4096	LatticeMagnet
+G Float64 knob_b0_2: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_quad_2	a3a423fb758533f6	4096	LatticeMagnet
+G Float64 knob_b0_quad_2: within: worst y 2.5 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_3	adafadb0f31a3f86	4096	LatticeMagnet
+G Float64 knob_b0_3: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_quad_3	ba2bbae56b236e0e	4096	LatticeMagnet
+G Float64 knob_b0_quad_3: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_4	605c0c5d18cb6b68	4096	LatticeMagnet
+G Float64 knob_b0_4: within: worst z 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_quad_4	ed949001069c20c1	4096	LatticeMagnet
+G Float64 knob_b0_quad_4: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_5	adafadb0f31a3f86	4096	LatticeMagnet
+G Float64 knob_b0_5: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	knob_b0_quad_5	ba2bbae56b236e0e	4096	LatticeMagnet
+G Float64 knob_b0_quad_5: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float64	whole_line	c694c878f81794c0	4096	LatticeMagnet
+G Float64 whole_line: within: worst x 11.0 ulps of scale against 224.0
+X Float64 whole_line: declared members the reader would name (X NOT JUDGED there): MisalignedElement in "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"; MisalignedElement in "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element or beam line holding a bend (its frame's axes turn); and a pitched curved frame's px (a curved element or beam line holding a bend, its pitch sine from 2^-15 up to 10 mrad)"
+X Float64 whole_line CPU: within C_A(20) = 71.55 x max(envX, 1) (ulps of the element-boundary scale: x 5.86, px 16.92, y 11.74, py 10.83, z 12.66, pz 0.0; envX not run: every coordinate <= C_A(P))
+X Float64 whole_line CUDA: within C_A(20) = 71.55 x max(envX, 1) (ulps of the element-boundary scale: x 5.72, px 14.63, y 11.74, py 10.83, z 11.78, pz 0.0; envX not run: every coordinate <= C_A(P))
+CPUThreadsBackend	Float32	drift	e423316b3e8dcf6a	4096	LatticeMagnet
+CPUThreadsBackend	Float32	drift_L035	75247d74e24671ae	4096	LatticeMagnet
+CPUThreadsBackend	Float32	drift_L100	164d17c7ced2ca13	4096	LatticeMagnet
+CPUThreadsBackend	Float32	drift_misaligned	7019edac955f7833	4096	MisalignedElement
+CPUThreadsBackend	Float32	drift_curved_true_h0	05ea5f1064f4bc69	4096	LatticeMagnet
+CPUThreadsBackend	Float32	drift_curved_h	060fb2a7b89eeee3	4096	LatticeMagnet
+CPUThreadsBackend	Float32	drift_faces_e1e2	e423316b3e8dcf6a	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_nst1_o2	3cf1fc388b9b9084	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sext_nst1_o2	caab9f849086f084	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_exact_nst1_o2	3906700d9e5397d2	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_dk_nst1_o2	a4e825eb6a480428	4096	LatticeMagnet
+CPUThreadsBackend	Float32	combined_nst1_o2	324fc353d1ef2586	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_nst1_o4	0ddf3a885ebe2b32	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sext_nst1_o4	45ae3f9c2ad64367	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_exact_nst1_o4	3906700d9e5397d2	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_dk_nst1_o4	89d5e28ae83e9af5	4096	LatticeMagnet
+CPUThreadsBackend	Float32	combined_nst1_o4	70878ce124c5726c	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_nst2_o2	28e4461a107e3c5e	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sext_nst2_o2	0268a7b602f32011	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_exact_nst2_o2	3906700d9e5397d2	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_dk_nst2_o2	4accbd8e15623382	4096	LatticeMagnet
+CPUThreadsBackend	Float32	combined_nst2_o2	fa948a82da401661	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_nst2_o4	1e1ba6d25713b498	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sext_nst2_o4	a50d16f5dfcdaac9	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_exact_nst2_o4	3906700d9e5397d2	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_dk_nst2_o4	7585f1421e93631b	4096	LatticeMagnet
+CPUThreadsBackend	Float32	combined_nst2_o4	6da102c2d891cf82	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_nst4_o2	598b1c9b6a5e4cbf	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sext_nst4_o2	7a522ac77b9681fe	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_exact_nst4_o2	3906700d9e5397d2	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_dk_nst4_o2	02850aa09f16413e	4096	LatticeMagnet
+CPUThreadsBackend	Float32	combined_nst4_o2	119c27135fe17b73	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_nst4_o4	6fc723e82436d7d7	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sext_nst4_o4	84c49c34d912ceb9	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_exact_nst4_o4	3906700d9e5397d2	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_dk_nst4_o4	ab451068687ba9cf	4096	LatticeMagnet
+CPUThreadsBackend	Float32	combined_nst4_o4	10283c8d010dc0e4	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_curved_true_h0	7cbc7cc42a99e3d7	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_curved_h	28ccffaa07d1df32	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_dipole_kn	28f76532196466e7	4096	LatticeMagnet
+CPUThreadsBackend	Float32	oct	465e0cd858a08c49	4096	LatticeMagnet
+CPUThreadsBackend	Float32	multipole	000be882e094dcf2	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_straight_frame	4f8900f819704aeb	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_h_ne_b0	6918e44bff184df3	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_curved_true_h0_b0	4f8900f819704aeb	4096	LatticeMagnet
+CPUThreadsBackend	Float32	rbend	d0b342c9d7bbceb1	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_fringe_all	bff1efc47a062eb9	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_fringe_multipole_hf	28e4461a107e3c5e	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_fringe_soft	f3a5f8c25c6c5a37	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_bend_fringe_on	6086e07eaa07df51	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_fringe_all_faces	9a35776d20975438	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_nofringe	39a5c151e064346f	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_kill_ent	571c2375ebafd51b	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_dk_fringe_faces	a26bc7dc77f38877	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_misaligned	bc3b0737a5ba8b07	4096	MisalignedElement
+CPUThreadsBackend	Float32	sbend_misaligned	ee1f5b6266406e39	4096	MisalignedElement
+CPUThreadsBackend	Float32	sext_ref_tilt	20f1c6d9edd59c8f	4096	RefTilted
+CPUThreadsBackend	Float32	sbend_knob_k1	e7ae82e2103202d8	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_faces	f7cde26b861dc575	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_faces_dk	f0cb26b5accd142c	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_nofringe	684086f72935c280	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_b0_kn1_total_zero_faces	6429bf4f9771d27b	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_b0_nst1_o4	5687a139d618a2d6	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_b0_nst2_o4	d331b5f3c6d6b8e6	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_b0_nst3_o4	9bf2a8f4ef66d9e7	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_b0_nst4_o4	8b9bd3ba985a91ea	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_b0_nst3_o2	f23074212ef3665b	4096	LatticeMagnet
+CPUThreadsBackend	Float32	multipole_b0_o4	4a7bfc3df884808c	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sext_b0_o4	38275ab6e3588b60	4096	LatticeMagnet
+CPUThreadsBackend	Float32	quad_b0_misaligned_o4	fe75640c29b6b8f4	4096	MisalignedElement
+CPUThreadsBackend	Float32	sbend_fringe_model_exact	f4ff9f518c6b359f	4096	LatticeMagnet
+CPUThreadsBackend	Float32	sbend_fringe_model_exact_faces	67014c1c1ca73d20	4096	LatticeMagnet
+CPUThreadsBackend	Float32	new_sbend_fringe_model_sad	47b3c9e3af40f0b1	4096	LatticeMagnet
+CPUThreadsBackend	Float32	ctl_rf_cavity_ptc	1c6ca65fcc50c7e0	4096	RFCavity
+CPUThreadsBackend	Float32	ctl_rf_cavity_ptc_o4	179c4e74f1de11ae	4096	RFCavity
+CPUThreadsBackend	Float32	ctl_crab_cavity_ptc	b28ab7741a2c9fea	4096	CrabCavity
+CPUThreadsBackend	Float32	ctl_corrector_ptc	8a046167404d5a65	4096	Corrector
+CPUThreadsBackend	Float32	ctl_thin_rf_cavity_L	b2fa9e9138f6f1eb	4096	ThinRFCavity
+CPUThreadsBackend	Float32	ctl_solenoid	f00ab70a20a90cb5	4096	Solenoid
+CPUThreadsBackend	Float32	ctl_solenoid_nst	e58b25ac47685f96	4096	Solenoid
+CPUThreadsBackend	Float32	knob_b0_1	060fb2a7b89eeee3	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_quad_1	28e4461a107e3c5e	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_2	cf9ebe9b9c805069	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_quad_2	9df4927dac662d83	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_3	060fb2a7b89eeee3	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_quad_3	28e4461a107e3c5e	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_4	44221319da780f30	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_quad_4	0c3c69a9291b5a10	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_5	060fb2a7b89eeee3	4096	LatticeMagnet
+CPUThreadsBackend	Float32	knob_b0_quad_5	28e4461a107e3c5e	4096	LatticeMagnet
+CPUThreadsBackend	Float32	whole_line	84bedafd6ef0f865	4096	LatticeMagnet
+CUDABackend	Float32	drift	e423316b3e8dcf6a	4096	LatticeMagnet
+G Float32 drift: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	drift_L035	75247d74e24671ae	4096	LatticeMagnet
+G Float32 drift_L035: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	drift_L100	164d17c7ced2ca13	4096	LatticeMagnet
+G Float32 drift_L100: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+Precompiling packages...
+  35127.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+CUDABackend	Float32	drift_misaligned	6a17f8be4fd8ce1d	4096	MisalignedElement
+G Float32 drift_misaligned: within: worst x 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	drift_curved_true_h0	96468a88747a856f	4096	LatticeMagnet
+G Float32 drift_curved_true_h0: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	drift_curved_h	1f0729bf47b37518	4096	LatticeMagnet
+G Float32 drift_curved_h: within: worst z 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	drift_faces_e1e2	e423316b3e8dcf6a	4096	LatticeMagnet
+G Float32 drift_faces_e1e2: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_nst1_o2	c2224086fd64f37c	4096	LatticeMagnet
+G Float32 quad_nst1_o2: within: worst px 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sext_nst1_o2	8c53ead271a9388e	4096	LatticeMagnet
+G Float32 sext_nst1_o2: within: worst px 1.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_exact_nst1_o2	2dc262a72e5b74ca	4096	LatticeMagnet
+G Float32 sbend_exact_nst1_o2: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_dk_nst1_o2	eba164ec190059c2	4096	LatticeMagnet
+G Float32 sbend_dk_nst1_o2: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	combined_nst1_o2	47c986a7de272bdd	4096	LatticeMagnet
+G Float32 combined_nst1_o2: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_nst1_o4	4a03aedaf333a2c9	4096	LatticeMagnet
+G Float32 quad_nst1_o4: within: worst py 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sext_nst1_o4	6e87c5912785a07c	4096	LatticeMagnet
+G Float32 sext_nst1_o4: within: worst px 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_exact_nst1_o4	2dc262a72e5b74ca	4096	LatticeMagnet
+G Float32 sbend_exact_nst1_o4: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_dk_nst1_o4	fc5e2120f7316ea7	4096	LatticeMagnet
+G Float32 sbend_dk_nst1_o4: within: worst x 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	combined_nst1_o4	b1788ae178532d35	4096	LatticeMagnet
+G Float32 combined_nst1_o4: within: worst px 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_nst2_o2	0f3943d3477d3259	4096	LatticeMagnet
+G Float32 quad_nst2_o2: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sext_nst2_o2	38c01dd81f3ee5eb	4096	LatticeMagnet
+G Float32 sext_nst2_o2: within: worst px 1.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_exact_nst2_o2	2dc262a72e5b74ca	4096	LatticeMagnet
+G Float32 sbend_exact_nst2_o2: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_dk_nst2_o2	554f712ffe88ed17	4096	LatticeMagnet
+G Float32 sbend_dk_nst2_o2: within: worst x 10.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	combined_nst2_o2	c1048a035ffd450d	4096	LatticeMagnet
+G Float32 combined_nst2_o2: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_nst2_o4	35649051b8230df1	4096	LatticeMagnet
+G Float32 quad_nst2_o4: within: worst px 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sext_nst2_o4	a5cf757d78158e83	4096	LatticeMagnet
+G Float32 sext_nst2_o4: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_exact_nst2_o4	2dc262a72e5b74ca	4096	LatticeMagnet
+G Float32 sbend_exact_nst2_o4: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_dk_nst2_o4	412616a34e473000	4096	LatticeMagnet
+G Float32 sbend_dk_nst2_o4: within: worst x 14.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	combined_nst2_o4	f86d3e3feb9193bb	4096	LatticeMagnet
+G Float32 combined_nst2_o4: within: worst py 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_nst4_o2	58735464bef74852	4096	LatticeMagnet
+G Float32 quad_nst4_o2: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sext_nst4_o2	74d8c24ad194401e	4096	LatticeMagnet
+G Float32 sext_nst4_o2: within: worst px 1.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_exact_nst4_o2	2dc262a72e5b74ca	4096	LatticeMagnet
+G Float32 sbend_exact_nst4_o2: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_dk_nst4_o2	531a1f41a67bcce4	4096	LatticeMagnet
+G Float32 sbend_dk_nst4_o2: within: worst x 22.5 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	combined_nst4_o2	75165c4e47331195	4096	LatticeMagnet
+G Float32 combined_nst4_o2: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_nst4_o4	8d571615c49f4ce7	4096	LatticeMagnet
+G Float32 quad_nst4_o4: within: worst px 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sext_nst4_o4	a9241b9745c777f8	4096	LatticeMagnet
+G Float32 sext_nst4_o4: within: worst px 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_exact_nst4_o4	2dc262a72e5b74ca	4096	LatticeMagnet
+G Float32 sbend_exact_nst4_o4: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_dk_nst4_o4	1cae74225ba8233e	4096	LatticeMagnet
+G Float32 sbend_dk_nst4_o4: within: worst x 19.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	combined_nst4_o4	f64098c807e917ab	4096	LatticeMagnet
+G Float32 combined_nst4_o4: within: worst y 7.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_curved_true_h0	ccbdbb579583f044	4096	LatticeMagnet
+G Float32 quad_curved_true_h0: within: worst px 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_curved_h	e96be2b595a85997	4096	LatticeMagnet
+G Float32 quad_curved_h: within: worst x 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_dipole_kn	a5f945b8fa0fa41b	4096	LatticeMagnet
+G Float32 quad_dipole_kn: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	oct	5f8015a115ccbd36	4096	LatticeMagnet
+G Float32 oct: within: worst px 0.007812 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	multipole	d04f382e9a64cb51	4096	LatticeMagnet
+G Float32 multipole: within: worst px 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_straight_frame	1af8bb54514dde5c	4096	LatticeMagnet
+G Float32 sbend_straight_frame: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_h_ne_b0	6753e39202d0f3e8	4096	LatticeMagnet
+G Float32 sbend_h_ne_b0: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_curved_true_h0_b0	6bf8dfd32dc56272	4096	LatticeMagnet
+G Float32 sbend_curved_true_h0_b0: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	rbend	56ede75fe758d180	4096	LatticeMagnet
+G Float32 rbend: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_fringe_all	381d85463842dcdc	4096	LatticeMagnet
+G Float32 quad_fringe_all: within: worst px 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_fringe_multipole_hf	0f3943d3477d3259	4096	LatticeMagnet
+G Float32 quad_fringe_multipole_hf: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_fringe_soft	0f07e2c31f69a31f	4096	LatticeMagnet
+G Float32 quad_fringe_soft: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_bend_fringe_on	890c93fcaaa2a777	4096	LatticeMagnet
+G Float32 quad_bend_fringe_on: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_fringe_all_faces	29057c3e02588d56	4096	LatticeMagnet
+G Float32 sbend_fringe_all_faces: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_nofringe	5bccd7e1ccb5e4a4	4096	LatticeMagnet
+G Float32 sbend_nofringe: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_kill_ent	94ddd6dd42eab987	4096	LatticeMagnet
+G Float32 sbend_kill_ent: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_dk_fringe_faces	b3d99cff3c6aee53	4096	LatticeMagnet
+G Float32 sbend_dk_fringe_faces: within: worst x 24.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_misaligned	efbf94512c245f84	4096	MisalignedElement
+G Float32 quad_misaligned: within: worst px 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_misaligned	93d727af2b4ca307	4096	MisalignedElement
+G Float32 sbend_misaligned: within: worst x 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sext_ref_tilt	ea3c850afa7e38cb	4096	RefTilted
+G Float32 sext_ref_tilt: within: worst px 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_knob_k1	71604c032ad8d095	4096	LatticeMagnet
+G Float32 sbend_knob_k1: within: worst y 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_b0_kn1_faces	9d89d6bd19c7df1f	4096	LatticeMagnet
+G Float32 sbend_b0_kn1_faces: within: worst px 87.0 ulps of scale against 1024.0
+CUDABackend	Float32	sbend_b0_kn1_faces_dk	dd25d87f94445410	4096	LatticeMagnet
+G Float32 sbend_b0_kn1_faces_dk: within: worst x 18.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_b0_kn1_nofringe	1c11476a8747df5c	4096	LatticeMagnet
+G Float32 sbend_b0_kn1_nofringe: within: worst x 38.0 ulps of scale against 480.0
+CUDABackend	Float32	sbend_b0_kn1_total_zero_faces	803d478011f513d3	4096	LatticeMagnet
+G Float32 sbend_b0_kn1_total_zero_faces: within: worst z 7.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_b0_nst1_o4	2dcb48e7cea6e8bf	4096	LatticeMagnet
+G Float32 quad_b0_nst1_o4: within: worst x 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_b0_nst2_o4	7873f05807a97eb6	4096	LatticeMagnet
+G Float32 quad_b0_nst2_o4: within: worst x 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_b0_nst3_o4	d763a15b57345d4c	4096	LatticeMagnet
+G Float32 quad_b0_nst3_o4: within: worst x 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_b0_nst4_o4	8102e7314dfe6228	4096	LatticeMagnet
+G Float32 quad_b0_nst4_o4: within: worst x 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_b0_nst3_o2	b39b274985e842ba	4096	LatticeMagnet
+G Float32 quad_b0_nst3_o2: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	multipole_b0_o4	875a8fe4b35b3c42	4096	LatticeMagnet
+G Float32 multipole_b0_o4: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sext_b0_o4	9914e5e99aafd130	4096	LatticeMagnet
+G Float32 sext_b0_o4: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	quad_b0_misaligned_o4	38450e42cf6fbb42	4096	MisalignedElement
+G Float32 quad_b0_misaligned_o4: within: worst x 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_fringe_model_exact	90529853b344c79f	4096	LatticeMagnet
+G Float32 sbend_fringe_model_exact: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	sbend_fringe_model_exact_faces	e462c539e160bfb5	4096	LatticeMagnet
+G Float32 sbend_fringe_model_exact_faces: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	new_sbend_fringe_model_sad	b327331b86b870b5	4096	LatticeMagnet
+G Float32 new_sbend_fringe_model_sad: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	ctl_rf_cavity_ptc	4dd118b6f2a16a62	4096	RFCavity
+G Float32 ctl_rf_cavity_ptc: within: worst pz 5.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	ctl_rf_cavity_ptc_o4	b39ec5058b2f6e2f	4096	RFCavity
+G Float32 ctl_rf_cavity_ptc_o4: within: worst pz 8.5 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	ctl_crab_cavity_ptc	a8c289bee987b4b7	4096	CrabCavity
+G Float32 ctl_crab_cavity_ptc: within: worst y 6.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	ctl_corrector_ptc	8a046167404d5a65	4096	Corrector
+G Float32 ctl_corrector_ptc: within: worst none 0.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	ctl_thin_rf_cavity_L	a4d54d862f3b36bd	4096	ThinRFCavity
+G Float32 ctl_thin_rf_cavity_L: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	ctl_solenoid	d83f3ca444ef01fc	4096	Solenoid
+G Float32 ctl_solenoid: within: worst py 16.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	ctl_solenoid_nst	efc442426577108e	4096	Solenoid
+G Float32 ctl_solenoid_nst: within: worst py 16.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_1	1f0729bf47b37518	4096	LatticeMagnet
+G Float32 knob_b0_1: within: worst z 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_quad_1	0f3943d3477d3259	4096	LatticeMagnet
+G Float32 knob_b0_quad_1: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_2	7071685240d3eaad	4096	LatticeMagnet
+G Float32 knob_b0_2: within: worst x 2.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_quad_2	59d5b031c5fb01f7	4096	LatticeMagnet
+G Float32 knob_b0_quad_2: within: worst y 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_3	1f0729bf47b37518	4096	LatticeMagnet
+G Float32 knob_b0_3: within: worst z 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_quad_3	0f3943d3477d3259	4096	LatticeMagnet
+G Float32 knob_b0_quad_3: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_4	6b823f2f85123844	4096	LatticeMagnet
+G Float32 knob_b0_4: within: worst z 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_quad_4	dc2c1601f03009b9	4096	LatticeMagnet
+G Float32 knob_b0_quad_4: within: worst x 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_5	1f0729bf47b37518	4096	LatticeMagnet
+G Float32 knob_b0_5: within: worst z 4.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	knob_b0_quad_5	0f3943d3477d3259	4096	LatticeMagnet
+G Float32 knob_b0_quad_5: within: worst px 3.0 ulps of scale against 32.0 (envT not run: every coordinate <= 32)
+CUDABackend	Float32	whole_line	c64edcfc8aeaefaf	4096	LatticeMagnet
+G Float32 whole_line: within: worst x 12.0 ulps of scale against 192.0
+X Float32 whole_line: declared members the reader would name (X NOT JUDGED there): MisalignedElement in "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"; MisalignedElement in "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element or beam line holding a bend (its frame's axes turn); and a pitched curved frame's px (a curved element or beam line holding a bend, its pitch sine from 2^-15 up to 10 mrad)"
+X Float32 whole_line CPU: within C_A(20) = 71.55 x max(envX, 1) (ulps of the element-boundary scale: x 6.52, px 17.79, y 9.979, py 8.419, z 11.64, pz 0.0; envX not run: every coordinate <= C_A(P))
+X Float32 whole_line CUDA: within C_A(20) = 71.55 x max(envX, 1) (ulps of the element-boundary scale: x 6.737, px 20.17, y 9.979, py 8.298, z 12.4, pz 0.0; envX not run: every coordinate <= C_A(P))
+FINGERPRINT G: 182 within, 0 beyond (CUDA against CPU on this tree, 32 x max(envT, 1))
+FINGERPRINT X whole_line: 4 within, 0 beyond or failed
+EXIT 0 2026-12-13T20:54:50Z

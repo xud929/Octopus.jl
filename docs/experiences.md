@@ -4658,6 +4658,47 @@ from the violations alone also reads the losses check.
   HEAD in the driver's recorded-commit check, and a unit landed mid-run: one false red. (The second session's lesson,
   met again by a reviewer.)
 
+## A cause that one member of a line declares can hide what no cause names
+
+The faces' offset session (2026-12-13, record [`history/faces_offset_horner_2026_12_13.md`](history/faces_offset_horner_2026_12_13.md)) set out to remove a cause that bounded z
+alone (a pitched frame's faces' offset), its B gone once the offsets were formed from small quantities. The reviewer
+read the instances the cause reached as the suite reads them and found misaligned beam lines holding bends whose x and
+px read up to 47 of X with no cause naming them (lead RV4-4): Float32 read them RED already, Float64 read "ok" only
+because the z-only cause, fired by any pitch and by the rounding-noise pitch sine of an offset-only girder, made the
+girder a line with a declared member, and the reader's member rule turns X off on every coordinate of such a line. The
+removal would have turned them RED; no row of the instance set was such a line, so the suite would have stayed green
+either way. Unit F gave those lines a cause of their own before the removal. **How to apply:** before removing (or
+narrowing) a cause, read every instance it reaches with the cause gone, lines holding the element included, and give a
+B the member rule was hiding a cause of its own first; a line whose only declared op is its wrap is judged by the
+member rule on every coordinate, not only the ones its cause names (the row "A misaligned line's declared wrap silences
+X on all its coordinates").
+
+## A fix for divergent warps is paid by the warps that never diverged
+
+Unit H measured one Horner loop over per-lane coefficients for the Float64 w(z), meant to remove the 40% the near-origin
+series costs an elliptic beam whose warps straddle |z| = 1. Every variant removed it (-27 to -28%, near round up to
+-20%), and every variant was slower, beyond the spread, on the wide beam whose particles all take the series (+0.7 to
++1.5%): those warps had nothing to remove, and a per-lane selection adds work to each of their steps. The owner's rule,
+faster on every fixture, kept the code. **How to apply:** time a branch-free or unified rewrite on the inputs where
+every lane takes one side, as well as the mixed ones, and on the device clock (CUDA events): the wall clock of a long
+probe process carried a host-side state of about 3 ms per call that came and went between blocks.
+
+## Small lessons of the faces' offset session
+
+- **A 256-bit reference computed through the code under test checks its rounding, not its algebra.** F's first red-first
+  test compared the new delta's frames with the same delta in BigFloat; a delta composed in the wrong order passed 4074
+  of 4075 assertions and one without its cross term all of them (lead RV4-1). Its references now avoid the delta: the
+  rotation matrix minus the identity in 256 bits, and the base's difference of the faces.
+- **Removing a cause's B moves the beyond rows too.** Two rows asserting an undeclared B beyond the pitched frame's 10
+  mrad edge had read z, the faces' offset; with z fixed they read no violation and the declared-classes testsets went red
+  (unit F's first run). A beyond row is re-read with the cause it borders.
+- **A helper that reads a declaration meets `nothing` once a cause can disappear.** The pitched frame's CPU-against-CUDA
+  helper took a removed cause's declaration as given and threw a MethodError that stopped `rounding_float64.jl` with 9
+  units unrun (unit F's second run): every reader of a declaration takes "none declared" as a value.
+- **A bound narrowed to the worst instance of one cause can fall under the rule where causes merge.** Unit F's Float32
+  curved bound 65536 -> 32768 left a pitched curved frame's px, where two causes merge, 3.1 times inside the bound
+  instead of the rule's four (lead RV4-10); the merged coordinate is read as its own instance set.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

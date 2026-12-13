@@ -1,0 +1,22 @@
+NOT COMPARED CPUThreadsBackend Float32 new_sbend_fringe_model_sad: A 47b3c9e3af40f0b1, B 47b3c9e3af40f0b1
+DIFFERS CPUThreadsBackend Float32 quad_misaligned: x 8.0 ulps of scale on 966 particles; px 2.0 ulps of scale on 92 particles; y 2.0 ulps of scale on 194 particles; py 2.0 ulps of scale on 126 particles; z 10.0 ulps of scale on 4096 particles
+DIFFERS CPUThreadsBackend Float32 sbend_misaligned: x 117.5 ulps of scale on 4096 particles; px 5.0 ulps of scale on 4062 particles; y 3.0 ulps of scale on 2856 particles; py 2.0 ulps of scale on 17 particles; z 289.0 ulps of scale on 4096 particles
+DIFFERS CPUThreadsBackend Float32 whole_line: x 4.0 ulps of scale on 1164 particles; px 7.0 ulps of scale on 1626 particles; y 5.0 ulps of scale on 1887 particles; py 4.0 ulps of scale on 2109 particles; z 114.0 ulps of scale on 4096 particles
+NOT COMPARED CPUThreadsBackend Float64 new_sbend_fringe_model_sad: A e4c9c499a79ea555, B e4c9c499a79ea555
+DIFFERS CPUThreadsBackend Float64 quad_misaligned: x 13.0 ulps of scale on 3668 particles; px 3.0 ulps of scale on 607 particles; y 3.0 ulps of scale on 1450 particles; py 3.0 ulps of scale on 482 particles; z 48.0 ulps of scale on 4096 particles
+DIFFERS CPUThreadsBackend Float64 sbend_misaligned: x 10.0 ulps of scale on 4096 particles; px 4.0 ulps of scale on 3538 particles; y 3.0 ulps of scale on 2851 particles; py 2.0 ulps of scale on 14 particles; z 5.0 ulps of scale on 3316 particles
+DIFFERS CPUThreadsBackend Float64 whole_line: x 3.0 ulps of scale on 379 particles; px 7.0 ulps of scale on 485 particles; y 4.0 ulps of scale on 798 particles; py 4.0 ulps of scale on 903 particles; z 29.0 ulps of scale on 4093 particles
+NOT COMPARED CUDABackend Float32 new_sbend_fringe_model_sad: A b327331b86b870b5, B b327331b86b870b5
+CUDA DIFFERS (judged by G per tree) CUDABackend Float32 quad_misaligned: x 8.0 ulps of scale on 959 particles; px 2.0 ulps of scale on 77 particles; y 2.5 ulps of scale on 188 particles; py 2.0 ulps of scale on 130 particles; z 10.0 ulps of scale on 4096 particles
+CUDA DIFFERS (judged by G per tree) CUDABackend Float32 sbend_misaligned: x 118.0 ulps of scale on 4096 particles; px 4.0 ulps of scale on 4096 particles; y 3.0 ulps of scale on 2807 particles; py 1.0 ulps of scale on 19 particles; z 289.0 ulps of scale on 4096 particles
+CUDA DIFFERS (judged by G per tree) CUDABackend Float32 whole_line: x 4.0 ulps of scale on 1177 particles; px 7.0 ulps of scale on 1790 particles; y 4.0 ulps of scale on 2011 particles; py 3.0 ulps of scale on 2266 particles; z 110.0 ulps of scale on 4096 particles
+NOT COMPARED CUDABackend Float64 new_sbend_fringe_model_sad: A 64bed5727cd7bc7a, B 64bed5727cd7bc7a
+CUDA DIFFERS (judged by G per tree) CUDABackend Float64 quad_misaligned: x 14.0 ulps of scale on 3671 particles; px 3.0 ulps of scale on 650 particles; y 3.0 ulps of scale on 1430 particles; py 2.0 ulps of scale on 487 particles; z 48.0 ulps of scale on 4096 particles
+CUDA DIFFERS (judged by G per tree) CUDABackend Float64 sbend_misaligned: x 10.0 ulps of scale on 4096 particles; px 3.0 ulps of scale on 3691 particles; y 3.0 ulps of scale on 2747 particles; py 1.0 ulps of scale on 25 particles; z 5.0 ulps of scale on 3309 particles
+CUDA DIFFERS (judged by G per tree) CUDABackend Float64 whole_line: x 4.0 ulps of scale on 385 particles; px 7.0 ulps of scale on 565 particles; y 3.0 ulps of scale on 833 particles; py 3.0 ulps of scale on 917 particles; z 30.0 ulps of scale on 4094 particles
+G of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/CO/fingerprint/dir_base: 182 within, 0 beyond or failed
+X whole_line of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/CO/fingerprint/dir_base: 4 within, 0 beyond or failed
+G of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/CO/fingerprint/dir_F: 182 within, 0 beyond or failed
+X whole_line of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/CO/fingerprint/dir_F: 4 within, 0 beyond or failed
+FINGERPRINT: 348 bitwise, 6 CPU differ, 6 CUDA differ (not a claim), 4 new-only or unsupported
+EXIT 1

@@ -1016,6 +1016,13 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [`faces_offset_horner_2026_12_13.md`](history/faces_offset_horner_2026_12_13.md) —
+  the faces' offset session (2026-12-13): the owner's answers (a small code batch of the fourth session's owner items
+  in plan step (10)'s place), CI run 531; unit F (a misaligned frame's faces' offsets formed from small quantities,
+  the faces' offset cause removed, the curved cause guarded on turning axes and extended to misaligned lines holding a
+  bend, a pitched curved frame's px a cause of its own), unit H (the Float64 w(z) as one Horner loop over per-lane
+  coefficients, measured and not adopted: slower on the all-series wide beam), the review (1 Major, 5 Minor, fixed
+  before landing), the lattice-magnet fingerprint re-recorded, the gate, the owner's questions.
 - [`simplification_batch_s4_2026_12_13.md`](history/simplification_batch_s4_2026_12_13.md) —
   the rounding simplification batch's fourth session (2026-12-13): the owner's answers (every recommendation), CI run
   530; the third session's follow-ups as units W (the Float64 w(z) sized for Float64: Johnson's fraction at nu + 1, a

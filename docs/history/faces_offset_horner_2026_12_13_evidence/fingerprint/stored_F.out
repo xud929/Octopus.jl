@@ -1,0 +1,16 @@
+DIFFERS from the stored digest: CPUThreadsBackend Float32 quad_misaligned
+DIFFERS from the stored digest: CPUThreadsBackend Float32 sbend_misaligned
+DIFFERS from the stored digest: CPUThreadsBackend Float32 whole_line
+DIFFERS from the stored digest: CPUThreadsBackend Float64 quad_misaligned
+DIFFERS from the stored digest: CPUThreadsBackend Float64 sbend_misaligned
+DIFFERS from the stored digest: CPUThreadsBackend Float64 whole_line
+CUDA differs from the stored digest (judged by G per tree): CUDABackend Float32 quad_misaligned
+CUDA differs from the stored digest (judged by G per tree): CUDABackend Float32 sbend_misaligned
+CUDA differs from the stored digest (judged by G per tree): CUDABackend Float32 whole_line
+CUDA differs from the stored digest (judged by G per tree): CUDABackend Float64 quad_misaligned
+CUDA differs from the stored digest (judged by G per tree): CUDABackend Float64 sbend_misaligned
+CUDA differs from the stored digest (judged by G per tree): CUDABackend Float64 whole_line
+G of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/CO/fingerprint/dir_F: 182 within, 0 beyond or failed
+X whole_line of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/CO/fingerprint/dir_F: 4 within, 0 beyond or failed
+FINGERPRINT (stored): 348 equal, 6 CPU differ, 6 CUDA differ (not a claim), 4 new-only or unsupported
+EXIT 1

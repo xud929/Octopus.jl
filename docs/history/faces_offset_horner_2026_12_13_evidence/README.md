@@ -14,5 +14,14 @@ method and rerun from the repository root with the paths adjusted. A long log is
 its tail and the lines naming a verdict); bulk data stays in `result/faces_offset_horner_2026_12_13/<unit>/`,
 regenerable from the probes.
 
-The coordinator writes the table of directories below when the units have landed; a unit adds its directory, never
-this file.
+The units landed in this order: H (evidence only, cherry-picked as `2a0dcdd2`, `7e7b39d9`), the reviewer (fast-forward
+to `839ecc72`), F (fast-forward: `674dc1bb`, `fd6a1377`, `a73252a3`, `e0554fa8`, evidence `b0b580b6`); each `report.md`
+is the unit's final message, saved by the coordinator.
+
+| directory or file | what |
+|---|---|
+| `coordinator/` | the briefs of the session's units and reviewer (`common.md`, `brief_F.md`, `brief_H.md`, `brief_RV4.md`); `extract_report.py`, which saves a unit's final message from its transcript; `ci_watch.sh` (a CI run read from the public API) and `branch_watch.sh` (the units' branches watched); `run_fp.sh` (the lattice-magnet fingerprint on the base and on F's tree, compared and checked against the stored table); the gate's scripts (`run_gate.sh`: `only=core`, then the full gate in its parallel form, CUDA active; `run_cpu_only.sh`, `run_cpu_only_both.sh`: the two rounding files with CUDA hidden) |
+| `F/` | unit F: the frames against 256 bits before and after (`out/frames_base_and_new.out`), the census on the base and on F's tree (`out/census_*`, `curved400_*`, `girders_new.out`, `both_arms_n400.out`), the candidates beyond the edges (`out/beyond_candidates_n400.out`, `curved_candidates_n400.out`), RV4-8's search for the quantity (`out/axes_residue_vs_reading.out`), the girder's axes (`out/q_identity.out`), the red-first and green extracted runs (`out/redfirst_and_green_extracted.out`), the suite runs on each of its commits with CUDA active and on the final one with CUDA hidden (`out/suite_*`), `tracking_backend_consistency` (`out/tracking_backend_consistency_517a.out`); `report.md` |
+| `H/` | unit H: the baseline (`out/baseline_*`), the variants explored with their device code summaries (`out/explore*.out`), the GPU costs on the device clock (`out/cost_gpu_events_r5*.out`) and the wall clock (`out/cost_gpu_r4.out`), the host costs (`out/cost_host*.out`), the bitwise checks (`out/bitwise.out`), `only=core` on its evidence commit; `report.md` |
+| `fingerprint/` | the coordinator's lattice-magnet fingerprint on the base (`bb638e9b`) and on F's tree (`b0b580b6`): the runs (`run_base.out`, `run_F.out`), `compare.out` (348 bitwise, 12 moved), `stored_base.out` (360 equal to the table before), `stored_F.out` (against it: 12 differ) and `stored_F_new_table.out` (against the re-recorded table: 360 equal), X on `whole_line` and G per case on each tree (`x_whole_line_*.tsv`, `g_verdicts_*.tsv`) |
+| `RV4/` | the review (reviewer RV4): `RV4_leads.md` (1 Major, 5 Minor, 4 Note) with every reproduction: the frames against an independent 512-bit reference (`out/frames_*`), the planted deltas (`out/extracted_*plant*`), the reader's scans on the base, F's wip and F's commits (`out/read_*`), the girders' declarations (`out/girder_decl_*`), the derivatives (`out/frames_dual_*`), H's decision reproduced (`out/cost_tree_uq*`, `w_bitwise_*`, `w_devpoint_base.out`), the rounding files with CUDA hidden on F's trees; `report.md` |
