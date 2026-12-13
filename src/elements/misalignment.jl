@@ -425,8 +425,10 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
                 "session; 400 and 2000 particles, both arms, every turn up to 3, pitches 1e-5 to 10 mrad in x and y on " *
                 "quadrupoles, sextupoles, octupoles and multipoles of 0.2 to 3 m): each arm at most 6179 / 7801 ulps " *
                 "from exact, CPU against CUDA 3348 / 3582, Float64 / Float32, both on a 0.25 m sextupole pitched 10 mrad " *
-                "in y (unit P's denser scan, magnets to 10 m, reads no more: px 3480 / 4216 on straight magnets, 6629 / " *
-                "5633 on a 3 m bend). Declared from a pitch sine of 2^-15 " *
+                "in y (unit P's denser scan, magnets to 10 m, reads no more: px 3480 / 4216 on straight magnets at 2000 " *
+                "particles; a 3 m bend reads 6629 / 5633 there and 13250 / 11250 at 400 on 465e4705, 11850 / 10460 since, " *
+                "beyond this bound's census by the rule's factor four: held by the pitched curved frame's own cause, " *
+                "65536, review lead RV4-10). Declared from a pitch sine of 2^-15 " *
                 "(3.05e-5) up, a binade under where the quantum's B begins (a 3 m octupole of k3 300 pitched in x and y, " *
                 "py 1.08 of C_A(P) max(envX, 1) at 6.1e-5 in Float64): below it x, px and py read within X, at most " *
                 "0.46 / 0.26 (unit P, review lead RV3-20: the exact bound at any pitch held them at 32768 where " *
@@ -493,8 +495,8 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
             "particles), so 32768 in both (65536 in Float32 before, from the offsets' 15200); " *
             "z at most 113 / 90 ulps, 1.7 / 1.37 of C_A(P) max(envX, 1) (it read 1440 / 843 before, the offsets'), so " *
             "z stays named. A curved frame pitched from 2^-15 up reads x and px up to 11850 / 10460 ulps at 400 particles " *
-            "(7527 / 6258 on x), under the pitched frame's momenta's 32768, a factor 2.8 / 3.1 inside it where the rule " *
-            "asks four (13250 / 11250 on 465e4705: the axes' rounding, not the offsets'; a finding of unit F). Guarded on " *
+            "(7527 / 6258 on x; 13250 / 11250 on 465e4705: the axes' rounding, not the offsets'), its px beyond a quarter " *
+            "of the merged 32768 and so held by a cause of its own, the pitched curved frame's px (review lead RV4-10). Guarded on " *
             "the frame's axes turning, not on any motion (review lead RV4-5): with the offsets formed from small " *
             "quantities a frame whose axes are exactly the identity is a translation, and every such curved instance of " *
             "the scan reads within X (offsets alone up to 1 mm, at most 0.20 of C_A max(envX, 1) in Float64 and 0.41 in " *
@@ -514,7 +516,29 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
             "it holds: a 3 m bend of 0.3 rad, k1 0.2, 8 steps at order 4, pitched below 2^-15 reads x and px 5.3 to 17.6 " *
             "ulps in Float32 (0.08 to 0.27 of C_A max(envX, 1), a factor about 1900 inside 32768) and 531 to 2924 in " *
             "Float64 (a factor 11 to 62), where a 1 m bend of 0.1 rad reads 3074 in Float32: the quantity the reading " *
-            "follows is not the bend angle alone and was not found in this session (review lead RV4-8)"))
+            "follows is not the bend angle alone, nor the axes' rounding residue (at most 0.6 eps on 108 curved " *
+            "instances per precision, rank correlation 0.01 / 0.43 with the reading, `F/out/axes_residue_vs_reading.out`), " *
+            "and was not found in this session (review lead RV4-8)"))
+        # pitched from 2^-15 up, its px merges with the pitched frame's momenta, 32768, where it reads more than a quarter
+        # of it (review lead RV4-10): a cause of its own on px, so neither the unpitched curved frames nor the straight
+        # magnets' momenta are loosened
+        if zero(R) < pitch <= R(_DECLARED_PITCH_MAX) && Float64(eps(pitch) / eps(R(_DECLARED_PITCH_MAX))) >= _DECLARED_PITCH_EXACT_MIN
+            out = _merge_declared(out, DeclaredClass(
+                "a pitched curved frame's px (a curved element or beam line holding a bend, its pitch sine from 2^-15 up to 10 mrad)",
+                (:px,), (nothing, nothing), (65536, 65536), 3,
+                ("A misaligned curved element's frame change rounds beyond the exact bound",),
+                "a curved frame pitched from a pitch sine of 2^-15 up takes both the misaligned curved element's cause " *
+                "(its axes, 32768) and the pitched frame's momenta (the quantum, 32768), and its px reads beyond either's " *
+                "census by the rule's factor four: up to 11850 ulps of px's scale in Float64 (a 3 m bend of 0.3 rad, k1 " *
+                "0.2, 8 steps at order 4, pitched 1.2e-4 in y) and 10460 in Float32 (the same bend pitched 2 mrad), 400 " *
+                "particles; a girder holding such a bend 8679 in Float32 pitched 1 mrad (unit F of the faces' offset " *
+                "session, `F/out/curved400_new.out`, `F/out/girders_new.out`; review lead RV4-10, whose scan of 22 pitches " *
+                "from 3.06e-5 to the 10 mrad edge on the same bodies reads none higher). On 465e4705 the same bend read " *
+                "13250 / 11250, where the curved element's Float32 bound, 65536, held it, and Float64's 32768 did not by " *
+                "the rule. The reading jumps between neighbouring pitches (36 ulps at 4.5e-5, 7022 at 5e-5): the rule's " *
+                "factor four, not a denser grid, bounds the worst. So 65536 in both; x reads at most 7527 / 6258 there, " *
+                "within the curved element's 32768"))
+        end
     end
     return out
 end

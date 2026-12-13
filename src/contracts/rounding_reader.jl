@@ -1732,6 +1732,9 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
     # particles)
     A("sbend L 1 angle 0.1 nst 4, x_pitch 1e-8", SBendSpec(L=1.0, angle=0.1, nst=4, x_pitch=1.0e-8))
     A("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y_pitch 2e-5", SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, y_pitch=2.0e-5))
+    # the pitched curved frame's px (review lead RV4-10): the same bend pitched 2 mrad, px 10880 / 10460 ulps (Float64 /
+    # Float32, 400 particles), beyond a quarter of the merged 32768: its own cause's witness and its bound's row
+    A("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y_pitch 2e-3", SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, y_pitch=2.0e-3))
     # a misaligned beam line holding bends (review lead RV4-4 of the faces' offset session): its composed axes round as a
     # curved body's, x and px 47 of C_A max(envX, 1) in Float64 with an offset alone (RV4's reading), undeclared before
     # (Float32 red; Float64 read only through the faces' offset's z-only cause); declared by the curved cause since, a

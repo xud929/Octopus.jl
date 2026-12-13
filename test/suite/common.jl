@@ -486,6 +486,10 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
     "a misaligned curved element or beam line holding a bend (its frame's axes turn)" =>
         (inside=(Float64="added: sbend angle 0.1 nst 2, tilt 0.01 only", Float32="added: sbend angle 0.1 nst 2, x_offset 1e-4 only"),
          outside="sbend fringe ref_tilt"),
+    # (the faces' offset session, review lead RV4-10) a curved frame pitched from 2^-15 up: px beyond the merged 32768's
+    # census; outside, the same bend pitched below 2^-15
+    "a pitched curved frame's px (a curved element or beam line holding a bend, its pitch sine from 2^-15 up to 10 mrad)" =>
+        (inside="added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y_pitch 2e-3", outside="added: sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y_pitch 2e-5"),
     "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2), |ks| up to 8.5 per m" =>
         (inside=(Float64="solenoid at the 3.14 rad per step edge", Float32="solenoid beyond the 3.14 rad per step edge"),
          outside="solenoid L 0.1 at pi per step (the band's largest reading)"),
