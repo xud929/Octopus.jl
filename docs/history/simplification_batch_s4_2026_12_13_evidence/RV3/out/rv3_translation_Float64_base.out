@@ -1,0 +1,723 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_read.jl Float64 2000 both translation
+# tree: 04d71c19 (worktree HEAD 04d71c19); start 2026-12-13T02:00:42-05:00; GPU before: 3574334, julia;3574341, julia;3574347, julia;3574344, julia;3574343, julia;3574345, julia;
+# tree 04d71c19; Float64: 81 instances, N 2000, arms both, scans translation, share 1/1, CUDA active, threads 4
+ok   offset 0.0001001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                          2 turns   52.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=5.083 at=2 envX=0.07275 dn=5.083 ratio=0.07942 cc=5.5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=9.362 at=1 envX=0.652 dn=9.362 ratio=0.1463 cc=11 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=5.712 at=2 envX=0.3823 dn=5.712 ratio=0.08924 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=8.904 at=1 envX=0.6843 dn=8.904 ratio=0.1391 cc=10 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=9.678 at=2 envX=0.8829 dn=9.678 ratio=0.1512 cc=11 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0001001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.151 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                            2 turns    5.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=8.925 at=2 envX=0.09318 dn=8.925 ratio=0.1395 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=8.926 at=2 envX=0.4073 dn=8.926 ratio=0.1395 cc=12 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=9.118 at=2 envX=0.4079 dn=9.118 ratio=0.1425 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=6.217 at=2 envX=0.2892 dn=6.217 ratio=0.09714 cc=5.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=17.2 at=2 envX=1.131 dn=15.2 ratio=0.2375 cc=18 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00015: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.238 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                            2 turns    5.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=4.805 at=2 envX=0.07732 dn=4.805 ratio=0.07508 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=8.473 at=1 envX=0.3264 dn=8.473 ratio=0.1324 cc=11 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=13.71 at=2 envX=0.474 dn=13.71 ratio=0.2143 cc=12 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=8.822 at=2 envX=0.3176 dn=8.822 ratio=0.1378 cc=8 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=21.04 at=2 envX=0.8504 dn=21.04 ratio=0.3287 cc=21 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00025: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.329 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.00035: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                            2 turns    5.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+COORD Float64 2000 offset 0.00035: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=829.9 at=2 envX=27.92 dn=29.73 ratio=0.4645 cc=714.5 envT=112.2 bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=368.6 at=2 envX=12.38 dn=29.78 ratio=0.4653 cc=316 envT=16 bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=3305 at=2 envX=110.5 dn=29.9 ratio=0.4672 cc=2851 envT=354.2 bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=2047 at=2 envX=68.47 dn=29.9 ratio=0.4672 cc=1766 envT=150 bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=5831 at=2 envX=195.1 dn=29.88 ratio=0.4669 cc=5032 envT=640 bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.00035: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.467 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                            2 turns    4.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CPU y 20900.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+      RED offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CUDA y 12900.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=3729 at=2 envX=70.64 dn=52.8 ratio=0.825 cc=1426 envT=365 bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=2774 at=2 envX=52.72 dn=52.63 ratio=0.8223 cc=1058 envT=99 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=2.087e+04 at=2 envX=395 dn=52.83 ratio=0.8255 cc=7958 envT=1354 bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=1.599e+04 at=2 envX=302.6 dn=52.83 ratio=0.8255 cc=6097 envT=722 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=1.816e+04 at=2 envX=343.8 dn=52.83 ratio=0.8254 cc=6925 envT=1212 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.00045: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.825 undeclaredB=none overbound=2 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                             2 turns    4.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CPU against CUDA x 6580.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CPU against CUDA px 539.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CPU against CUDA y 36200.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CPU against CUDA py 15800.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CPU against CUDA z 16600.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CPU y 43700.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+      RED offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CUDA y 17600.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+COORD Float64 2000 offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=4073 at=2 envX=178.4 dn=22.82 ratio=0.3566 cc=6581 envT=0 bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=579.6 at=2 envX=14.55 dn=39.84 ratio=0.6225 cc=539 envT=0 bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=4.372e+04 at=2 envX=1082 dn=40.4 ratio=0.6313 cc=3.621e+04 envT=0 bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=2.642e+04 at=2 envX=654 dn=40.4 ratio=0.6313 cc=1.577e+04 envT=0 bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=1.487e+04 at=2 envX=449.4 dn=33.1 ratio=0.5171 cc=1.658e+04 envT=0 bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.0006: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.631 undeclaredB=none overbound=2 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                              2 turns    4.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CPU y 22300.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+      RED offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: CUDA y 22300.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+COORD Float64 2000 offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=3508 at=2 envX=70.87 dn=49.5 ratio=0.7734 cc=5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=976 at=2 envX=19.88 dn=49.09 ratio=0.7671 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=2.226e+04 at=2 envX=450.1 dn=49.46 ratio=0.7728 cc=9 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=1.228e+04 at=2 envX=248.4 dn=49.46 ratio=0.7728 cc=8 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=1.543e+04 at=2 envX=311.9 dn=49.46 ratio=0.7728 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.773 undeclaredB=none overbound=2 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                              2 turns    0.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=13 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y                               2 turns    0.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=3 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=10 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=9.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x and y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0001001: quadrupole L 2 k1 2.5 nst 8 o4, y                                  2 turns    4.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=8.238 at=2 envX=1.006 dn=8.19 ratio=0.128 cc=13 envT=11 bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=52.99 at=2 envX=1.223 dn=43.33 ratio=0.677 cc=52 envT=60 bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=7.255 at=2 envX=0.5875 dn=7.255 ratio=0.1134 cc=9 envT=9 bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=6.39 at=1 envX=0.6264 dn=6.39 ratio=0.09985 cc=7 envT=8 bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=8.952 at=2 envX=1.097 dn=8.161 ratio=0.1275 cc=4 envT=8 bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.0001001: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.677 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: quadrupole L 2 k1 2.5 nst 8 o4, y                                    2 turns    4.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=9.604 at=2 envX=1.006 dn=9.543 ratio=0.1491 cc=10 envT=12 bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=48.82 at=2 envX=1.225 dn=39.86 ratio=0.6227 cc=46 envT=56 bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=5.715 at=2 envX=0.2947 dn=5.715 ratio=0.0893 cc=7 envT=7 bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=8.871 at=2 envX=0.4635 dn=8.871 ratio=0.1386 cc=10 envT=11 bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=9.787 at=2 envX=1.123 dn=8.714 ratio=0.1362 cc=5 envT=6 bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.00015: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.623 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: quadrupole L 2 k1 2.5 nst 8 o4, y                                    2 turns    5.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=8.469 at=2 envX=1.008 dn=8.404 ratio=0.1313 cc=10 envT=11 bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=55.06 at=2 envX=1.23 dn=44.78 ratio=0.6996 cc=60.94 envT=60 bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=9.244 at=1 envX=0.3988 dn=9.244 ratio=0.1444 cc=8 envT=9 bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=6.55 at=1 envX=0.3136 dn=6.55 ratio=0.1023 cc=8 envT=9 bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=10.18 at=2 envX=1.177 dn=8.647 ratio=0.1351 cc=6 envT=8 bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.00025: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.700 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00035: quadrupole L 2 k1 2.5 nst 8 o4, y                                    2 turns    4.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00035: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=10.34 at=2 envX=1.009 dn=10.25 ratio=0.1601 cc=13 envT=13 bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=45.39 at=2 envX=1.236 dn=36.74 ratio=0.574 cc=56 envT=60 bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=10.94 at=2 envX=0.3004 dn=10.94 ratio=0.1709 cc=13 envT=14 bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=8.406 at=2 envX=0.2337 dn=8.406 ratio=0.1313 cc=10 envT=10 bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=6.755 at=1 envX=1 dn=6.752 ratio=0.1055 cc=4.5 envT=6.5 bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.00035: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.574 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00045: quadrupole L 2 k1 2.5 nst 8 o4, y                                    2 turns    4.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00045: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=9.177 at=2 envX=1.011 dn=9.074 ratio=0.1418 cc=10 envT=12 bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=50.51 at=2 envX=1.243 dn=40.64 ratio=0.6351 cc=53.81 envT=60 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=6.476 at=2 envX=0.1522 dn=6.476 ratio=0.1012 cc=8 envT=8 bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=10.38 at=2 envX=0.235 dn=10.38 ratio=0.1622 cc=11 envT=11 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=7.14 at=2 envX=0.6455 dn=7.14 ratio=0.1116 cc=6 envT=8 bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.00045: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.635 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0006: quadrupole L 2 k1 2.5 nst 8 o4, y                                     2 turns    4.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0006: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=8.488 at=2 envX=1.015 dn=8.361 ratio=0.1306 cc=11 envT=13 bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=63.22 at=2 envX=1.256 dn=50.34 ratio=0.7865 cc=58 envT=64 bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=8.68 at=2 envX=0.1559 dn=8.68 ratio=0.1356 cc=10 envT=9 bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=6.539 at=2 envX=0.1186 dn=6.539 ratio=0.1022 cc=8 envT=6.5 bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=10.69 at=2 envX=0.6927 dn=10.69 ratio=0.1671 cc=11 envT=9 bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.0006: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.787 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.001: quadrupole L 2 k1 2.5 nst 8 o4, y                                      2 turns    5.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.001: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=10.06 at=2 envX=1.03 dn=9.764 ratio=0.1526 cc=10 envT=12 bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=51.68 at=2 envX=1.304 dn=39.64 ratio=0.6194 cc=50.5 envT=60 bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=8.548 at=2 envX=0.08618 dn=8.548 ratio=0.1336 cc=9 envT=8 bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=11.73 at=2 envX=0.1231 dn=11.73 ratio=0.1833 cc=13 envT=13 bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=17.12 at=2 envX=0.4262 dn=17.12 ratio=0.2674 cc=17 envT=17 bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.001: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.619 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y                                      2 turns    0.6 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y [Float64, 2 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y [Float64, 2 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=8 envT=8 bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=36.5 envT=44 bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=5 envT=5 bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=9 envT=6 bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=4 envT=3 bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.003: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y                                       2 turns    0.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y [Float64, 2 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y [Float64, 2 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=7 envT=8 bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=35.25 envT=44 bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=8 envT=6 bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=7 envT=5 bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=8 envT=6 bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.01: quadrupole L 2 k1 2.5 nst 8 o4, y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0001001: quadrupole L 3 k1 1.5 nst 8 o4, x and y                            2 turns    4.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=7.122 at=2 envX=0.1734 dn=7.122 ratio=0.1113 cc=5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=9.901 at=2 envX=0.5928 dn=9.901 ratio=0.1547 cc=14 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=9.327 at=2 envX=0.4186 dn=9.327 ratio=0.1457 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=9.716 at=2 envX=0.5061 dn=9.716 ratio=0.1518 cc=8 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=7.704 at=2 envX=0.8015 dn=7.704 ratio=0.1204 cc=5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0001001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.155 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: quadrupole L 3 k1 1.5 nst 8 o4, x and y                              2 turns    4.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=6.483 at=2 envX=0.1747 dn=6.483 ratio=0.1013 cc=5.75 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=10.89 at=1 envX=0.4148 dn=10.89 ratio=0.1702 cc=10 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=9.294 at=2 envX=0.4234 dn=9.294 ratio=0.1452 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=11.35 at=2 envX=0.5084 dn=11.35 ratio=0.1773 cc=10 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=9.008 at=2 envX=0.8873 dn=9.008 ratio=0.1408 cc=8 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00015: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.177 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: quadrupole L 3 k1 1.5 nst 8 o4, x and y                              2 turns    4.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=4.689 at=2 envX=0.08915 dn=4.689 ratio=0.07327 cc=4.25 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=14.59 at=1 envX=0.4154 dn=14.59 ratio=0.2279 cc=15 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=7.969 at=2 envX=0.2186 dn=7.969 ratio=0.1245 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=9.109 at=2 envX=0.2572 dn=9.109 ratio=0.1423 cc=10 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=10.24 at=2 envX=0.538 dn=10.24 ratio=0.16 cc=11 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00025: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.228 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00035: quadrupole L 3 k1 1.5 nst 8 o4, x and y                              2 turns    4.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=6.571 at=2 envX=0.09177 dn=6.571 ratio=0.1027 cc=5.25 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=11.9 at=2 envX=0.2984 dn=11.9 ratio=0.186 cc=16 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=10.11 at=2 envX=0.2288 dn=10.11 ratio=0.1579 cc=11 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=11.23 at=2 envX=0.2613 dn=11.23 ratio=0.1755 cc=13 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=18.77 at=2 envX=0.6491 dn=18.77 ratio=0.2933 cc=16 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00035: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.293 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00045: quadrupole L 3 k1 1.5 nst 8 o4, x and y                              2 turns    4.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=7.958 at=2 envX=0.09562 dn=7.958 ratio=0.1243 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=10.59 at=1 envX=0.2084 dn=10.59 ratio=0.1655 cc=12 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=13.17 at=2 envX=0.2436 dn=13.17 ratio=0.2058 cc=12 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=7.415 at=1 envX=0.2065 dn=7.415 ratio=0.1159 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=13.42 at=2 envX=0.3935 dn=13.42 ratio=0.2097 cc=15 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00045: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.210 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0006: quadrupole L 3 k1 1.5 nst 8 o4, x and y                               2 turns    4.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=5.333 at=2 envX=0.05237 dn=5.333 ratio=0.08333 cc=5.5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=16.83 at=1 envX=0.2088 dn=16.83 ratio=0.263 cc=16 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=9.753 at=1 envX=0.1697 dn=9.753 ratio=0.1524 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=9.671 at=2 envX=0.1402 dn=9.671 ratio=0.1511 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=29.22 at=2 envX=0.5322 dn=29.22 ratio=0.4565 cc=26 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0006: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.456 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y                                2 turns    0.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=3 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=12 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.001: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y                                2 turns    0.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=17 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=10 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.003: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y                                 2 turns    0.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2]
+      RED offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y [Float64, 2 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=17 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=8 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.01: quadrupole L 3 k1 1.5 nst 8 o4, x and y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0001001: quadrupole L 3 k1 0.5 nst 8 o2, x                                  3 turns    8.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=6.948 at=3 envX=0.5155 dn=6.948 ratio=0.1086 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=4.813 at=3 envX=0.1621 dn=4.813 ratio=0.0752 cc=4.312 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=7.55 at=3 envX=1.316 dn=5.735 ratio=0.08962 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=5.063 at=3 envX=0.9221 dn=5.063 ratio=0.0791 cc=5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=11.09 at=3 envX=1.027 dn=10.8 ratio=0.1687 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0001001: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.169 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: quadrupole L 3 k1 0.5 nst 8 o2, x                                    3 turns    3.6 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=4.407 at=3 envX=0.2577 dn=4.407 ratio=0.06886 cc=4.5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=5.432 at=3 envX=0.1626 dn=5.432 ratio=0.08488 cc=6.75 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=7.524 at=3 envX=1.316 dn=5.716 ratio=0.08931 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=4.924 at=3 envX=0.9221 dn=4.924 ratio=0.07694 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=9.786 at=3 envX=1.027 dn=9.529 ratio=0.1489 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00015: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.149 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: quadrupole L 3 k1 0.5 nst 8 o2, x                                    3 turns    3.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=5.796 at=3 envX=0.2578 dn=5.796 ratio=0.09057 cc=10 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=8.685 at=3 envX=0.1635 dn=8.685 ratio=0.1357 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=7.708 at=3 envX=1.316 dn=5.855 ratio=0.09149 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=4.64 at=3 envX=0.9221 dn=4.64 ratio=0.07251 cc=5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=9.461 at=3 envX=1.027 dn=9.213 ratio=0.1439 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00025: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.144 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00035: quadrupole L 3 k1 0.5 nst 8 o2, x                                    3 turns    4.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=3.425 at=3 envX=0.1289 dn=3.425 ratio=0.05352 cc=4.5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=5.076 at=3 envX=0.08221 dn=5.076 ratio=0.07931 cc=5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=9.802 at=3 envX=1.316 dn=7.461 ratio=0.1166 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=6.545 at=3 envX=0.9221 dn=6.545 ratio=0.1023 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=8.526 at=3 envX=1.027 dn=8.302 ratio=0.1297 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00035: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.130 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00045: quadrupole L 3 k1 0.5 nst 8 o2, x                                    3 turns    3.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=5.628 at=3 envX=0.1289 dn=5.628 ratio=0.08794 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=5.726 at=2 envX=0.1881 dn=5.726 ratio=0.08947 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=7.22 at=3 envX=1.316 dn=5.485 ratio=0.08571 cc=9 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=4.409 at=3 envX=0.9221 dn=4.409 ratio=0.06889 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=8.598 at=3 envX=1.027 dn=8.372 ratio=0.1308 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00045: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.131 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0006: quadrupole L 3 k1 0.5 nst 8 o2, x                                     3 turns    4.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=3.149 at=3 envX=0.0645 dn=3.149 ratio=0.04921 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=8.066 at=3 envX=0.08335 dn=8.066 ratio=0.126 cc=8 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=7.7 at=3 envX=1.316 dn=5.85 ratio=0.0914 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=5.046 at=3 envX=0.9221 dn=5.046 ratio=0.07884 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=9.624 at=3 envX=1.027 dn=9.371 ratio=0.1464 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0006: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.146 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.001: quadrupole L 3 k1 0.5 nst 8 o2, x                                      3 turns    3.6 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=5.359 at=3 envX=0.06457 dn=5.359 ratio=0.08373 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=5.802 at=3 envX=0.04259 dn=5.802 ratio=0.09065 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=8.083 at=3 envX=1.316 dn=6.14 ratio=0.09594 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=5.063 at=3 envX=0.9221 dn=5.063 ratio=0.07911 cc=5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=9.805 at=3 envX=1.027 dn=9.547 ratio=0.1492 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.001: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.149 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.003: quadrupole L 3 k1 0.5 nst 8 o2, x                                      3 turns    4.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=4.13 at=3 envX=0.01623 dn=4.13 ratio=0.06453 cc=5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=5.586 at=1 envX=0.04722 dn=5.586 ratio=0.08729 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=8.47 at=3 envX=1.316 dn=6.434 ratio=0.1005 cc=9 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=5.569 at=3 envX=0.9221 dn=5.569 ratio=0.08701 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=9.322 at=3 envX=1.027 dn=9.076 ratio=0.1418 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.003: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.142 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.01: quadrupole L 3 k1 0.5 nst 8 o2, x                                       3 turns    3.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 0.5 nst 8 o2, x | x d=6.028 at=3 envX=0.008275 dn=6.028 ratio=0.09419 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 0.5 nst 8 o2, x | px d=8.28 at=2 envX=0.01218 dn=8.28 ratio=0.1294 cc=8 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 0.5 nst 8 o2, x | y d=8.172 at=3 envX=1.316 dn=6.208 ratio=0.097 cc=9 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 0.5 nst 8 o2, x | py d=5.654 at=3 envX=0.9222 dn=5.654 ratio=0.08834 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 0.5 nst 8 o2, x | z d=9.306 at=3 envX=1.027 dn=9.06 ratio=0.1416 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 3 k1 0.5 nst 8 o2, x | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.01: quadrupole L 3 k1 0.5 nst 8 o2, x | maxratio=0.142 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0001001: quadrupole L 1 k1 5 nst 4 o4, x and y                              3 turns    4.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=7.211 at=3 envX=0.4871 dn=7.211 ratio=0.1127 cc=10 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=9.15 at=3 envX=0.2682 dn=9.15 ratio=0.143 cc=8.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=6.006 at=3 envX=0.4129 dn=6.006 ratio=0.09384 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=6.028 at=3 envX=0.4559 dn=6.028 ratio=0.09418 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=9.159 at=3 envX=1.274 dn=7.189 ratio=0.1123 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0001001: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.143 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: quadrupole L 1 k1 5 nst 4 o4, x and y                                3 turns    4.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=5.37 at=3 envX=0.2438 dn=5.37 ratio=0.0839 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=7.379 at=1 envX=0.4822 dn=7.379 ratio=0.1153 cc=6.25 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=7.064 at=3 envX=0.417 dn=7.064 ratio=0.1104 cc=10 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=7.344 at=3 envX=0.4576 dn=7.344 ratio=0.1147 cc=10 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=9.749 at=3 envX=1.353 dn=7.206 ratio=0.1126 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00015: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.115 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: quadrupole L 1 k1 5 nst 4 o4, x and y                                3 turns    3.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=7.178 at=3 envX=0.2445 dn=7.178 ratio=0.1121 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=7.212 at=3 envX=0.1361 dn=7.212 ratio=0.1127 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=7.226 at=2 envX=0.3538 dn=7.226 ratio=0.1129 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=5.768 at=3 envX=0.2311 dn=5.768 ratio=0.09013 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=7.565 at=3 envX=0.7619 dn=7.565 ratio=0.1182 cc=8 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00025: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.118 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00035: quadrupole L 1 k1 5 nst 4 o4, x and y                                3 turns    4.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00035: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=4.833 at=2 envX=0.04807 dn=4.833 ratio=0.07551 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=14.35 at=3 envX=0.1375 dn=14.35 ratio=0.2242 cc=13 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=8.094 at=3 envX=0.2226 dn=8.094 ratio=0.1265 cc=9 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=7.859 at=3 envX=0.2342 dn=7.859 ratio=0.1228 cc=11 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=13.87 at=3 envX=0.8601 dn=13.87 ratio=0.2168 cc=13 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00035: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.224 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00045: quadrupole L 1 k1 5 nst 4 o4, x and y                                3 turns    4.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00045: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=6.062 at=3 envX=0.1232 dn=6.062 ratio=0.09472 cc=9 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=7.538 at=3 envX=0.06932 dn=7.538 ratio=0.1178 cc=8.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=9.497 at=3 envX=0.2342 dn=9.497 ratio=0.1484 cc=11 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=9.755 at=3 envX=0.2384 dn=9.755 ratio=0.1524 cc=11 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=10.68 at=3 envX=0.4884 dn=10.68 ratio=0.1669 cc=11 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00045: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.167 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0006: quadrupole L 1 k1 5 nst 4 o4, x and y                                 3 turns    4.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0006: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=3.811 at=3 envX=0.0618 dn=3.811 ratio=0.05954 cc=4.5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=9.089 at=3 envX=0.06922 dn=9.089 ratio=0.142 cc=10 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=7.874 at=2 envX=0.1782 dn=7.874 ratio=0.123 cc=9 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=7.42 at=3 envX=0.124 dn=7.42 ratio=0.1159 cc=9 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=18.17 at=3 envX=0.5964 dn=18.17 ratio=0.284 cc=22 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0006: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.284 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y                                  3 turns    3.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CPU against CUDA x 3.03e6 ulps of its scale exceeds 32 x max(envT 460.0, 1) = 14700.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CPU against CUDA px 121000.0 ulps of its scale exceeds 32 x max(envT 646.0, 1) = 20700.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CPU against CUDA y 1.3e6 ulps of its scale exceeds 32 x max(envT 692.0, 1) = 22100.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CPU against CUDA py 287000.0 ulps of its scale exceeds 32 x max(envT 1490.0, 1) = 47800.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CPU against CUDA z 2.17e6 ulps of its scale exceeds 32 x max(envT 1180.0, 1) = 37600.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CPU x 2.06e6 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CUDA x 968000.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CPU y 886000.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+      RED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: CUDA y 416000.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+      NAMED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: px's exact map is sensitive (envX 2920.0 > X_C = 1024): category C, judged by its observables, NOT JUDGED in ulps
+      NAMED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: py's exact map is sensitive (envX 6910.0 > X_C = 1024): category C, judged by its observables, NOT JUDGED in ulps
+      NAMED offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: z's exact map is sensitive (envX 52200.0 > X_C = 1024): category C, judged by its observables, NOT JUDGED in ulps
+COORD Float64 2000 offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=2.06e+06 at=3 envX=7.277e+04 dn=28.31 ratio=0.4424 cc=3.028e+06 envT=460 bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=8.264e+04 at=3 envX=2919 dn=28.31 ratio=0.4424 cc=1.215e+05 envT=645.5 bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=8.86e+05 at=3 envX=3.129e+04 dn=28.31 ratio=0.4424 cc=1.302e+06 envT=691.9 bounded=4096/-
+COORD Float64 2000 offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=1.955e+05 at=3 envX=6906 dn=28.31 ratio=0.4424 cc=2.874e+05 envT=1494 bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=1.478e+06 at=3 envX=5.221e+04 dn=28.31 ratio=0.4424 cc=2.173e+06 envT=1176 bounded=-/-
+COORD Float64 2000 offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.001: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.442 undeclaredB=none overbound=4 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y                                  3 turns    0.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [3]
+      RED offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=11 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=7.25 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.003: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y                                   3 turns    0.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED the 256-bit reference did not verify
+      RED the CPU arm's beam loses particles no aperture stopped at turns [2, 3]
+      RED offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+      NAMED offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 2 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+      NAMED offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y [Float64, 3 turns, 2000 particles]: NOT JUDGED: no survivor on the CPU arm
+COORD Float64 2000 offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y | x d=0 at=0 envX=NaN dn=0 ratio=0 cc=3 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y | px d=0 at=0 envX=NaN dn=0 ratio=0 cc=4 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y | y d=0 at=0 envX=NaN dn=0 ratio=0 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y | py d=0 at=0 envX=NaN dn=0 ratio=0 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.01: quadrupole L 1 k1 5 nst 4 o4, x and y | maxratio=0.000 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0001001: sextupole L 3 k2 20 nst 6, x and y                                 3 turns   10.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: sextupole L 3 k2 20 nst 6, x and y | x d=9.627 at=2 envX=1.363 dn=7.061 ratio=0.1103 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: sextupole L 3 k2 20 nst 6, x and y | px d=5.403 at=3 envX=1.759 dn=3.072 ratio=0.048 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: sextupole L 3 k2 20 nst 6, x and y | y d=10.85 at=3 envX=1.124 dn=9.652 ratio=0.1508 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: sextupole L 3 k2 20 nst 6, x and y | py d=3.487 at=3 envX=0.9146 dn=3.487 ratio=0.05449 cc=1.031 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: sextupole L 3 k2 20 nst 6, x and y | z d=9.132 at=3 envX=1 dn=9.132 ratio=0.1427 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0001001: sextupole L 3 k2 20 nst 6, x and y | maxratio=0.151 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: sextupole L 3 k2 20 nst 6, x and y                                   3 turns    3.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x and y | x d=12.05 at=2 envX=1.388 dn=8.887 ratio=0.1389 cc=3 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x and y | px d=8.834 at=3 envX=1.902 dn=4.644 ratio=0.07257 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x and y | y d=13.29 at=3 envX=1.096 dn=12.13 ratio=0.1895 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x and y | py d=4.241 at=3 envX=0.9862 dn=4.241 ratio=0.06627 cc=0.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x and y | z d=7.559 at=3 envX=1 dn=7.559 ratio=0.1181 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00015: sextupole L 3 k2 20 nst 6, x and y | maxratio=0.189 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: sextupole L 3 k2 20 nst 6, x and y                                   3 turns    3.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: sextupole L 3 k2 20 nst 6, x and y | x d=13.11 at=2 envX=1.439 dn=9.108 ratio=0.1423 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: sextupole L 3 k2 20 nst 6, x and y | px d=7.732 at=3 envX=2.194 dn=3.523 ratio=0.05505 cc=5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: sextupole L 3 k2 20 nst 6, x and y | y d=15.73 at=3 envX=1.111 dn=15.56 ratio=0.2431 cc=1 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: sextupole L 3 k2 20 nst 6, x and y | py d=6.28 at=3 envX=1.118 dn=5.616 ratio=0.08774 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: sextupole L 3 k2 20 nst 6, x and y | z d=7.699 at=3 envX=1 dn=7.699 ratio=0.1203 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00025: sextupole L 3 k2 20 nst 6, x and y | maxratio=0.243 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00035: sextupole L 3 k2 20 nst 6, x and y                                   3 turns    3.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00035: sextupole L 3 k2 20 nst 6, x and y | x d=15.33 at=2 envX=1.49 dn=10.47 ratio=0.1637 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: sextupole L 3 k2 20 nst 6, x and y | px d=11.48 at=3 envX=2.494 dn=4.602 ratio=0.0719 cc=4 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: sextupole L 3 k2 20 nst 6, x and y | y d=15.68 at=2 envX=0.8957 dn=15.68 ratio=0.2451 cc=3 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: sextupole L 3 k2 20 nst 6, x and y | py d=4.265 at=3 envX=0.6175 dn=4.265 ratio=0.06665 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: sextupole L 3 k2 20 nst 6, x and y | z d=6.833 at=3 envX=1 dn=6.833 ratio=0.1068 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00035: sextupole L 3 k2 20 nst 6, x and y | maxratio=0.245 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00045: sextupole L 3 k2 20 nst 6, x and y                                   3 turns    3.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x and y | x d=24.22 at=2 envX=1.541 dn=17.05 ratio=0.2664 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x and y | px d=13.19 at=2 envX=1.921 dn=8.667 ratio=0.1354 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x and y | y d=22.04 at=2 envX=0.9004 dn=22.04 ratio=0.3444 cc=1 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x and y | py d=7.471 at=3 envX=0.6685 dn=7.471 ratio=0.1167 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x and y | z d=9.126 at=3 envX=1 dn=9.126 ratio=0.1426 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00045: sextupole L 3 k2 20 nst 6, x and y | maxratio=0.344 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0006: sextupole L 3 k2 20 nst 6, x and y                                    3 turns    3.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0006: sextupole L 3 k2 20 nst 6, x and y | x d=29.49 at=2 envX=1.618 dn=18.87 ratio=0.2948 cc=16 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: sextupole L 3 k2 20 nst 6, x and y | px d=17.7 at=2 envX=2.163 dn=9.705 ratio=0.1516 cc=4 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: sextupole L 3 k2 20 nst 6, x and y | y d=18.77 at=1 envX=0.6923 dn=18.77 ratio=0.2933 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: sextupole L 3 k2 20 nst 6, x and y | py d=6.406 at=2 envX=0.6108 dn=6.406 ratio=0.1001 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: sextupole L 3 k2 20 nst 6, x and y | z d=7.397 at=3 envX=1 dn=7.397 ratio=0.1156 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0006: sextupole L 3 k2 20 nst 6, x and y | maxratio=0.295 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.001: sextupole L 3 k2 20 nst 6, x and y                                     3 turns    3.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.001: sextupole L 3 k2 20 nst 6, x and y | x d=48.02 at=3 envX=1.603 dn=39.09 ratio=0.6108 cc=16 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: sextupole L 3 k2 20 nst 6, x and y | px d=23.27 at=3 envX=1.167 dn=19.95 ratio=0.3117 cc=7 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: sextupole L 3 k2 20 nst 6, x and y | y d=36.23 at=1 envX=0.6949 dn=36.23 ratio=0.5661 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: sextupole L 3 k2 20 nst 6, x and y | py d=7.3 at=3 envX=0.2038 dn=7.3 ratio=0.1141 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: sextupole L 3 k2 20 nst 6, x and y | z d=8.029 at=3 envX=1 dn=8.029 ratio=0.1254 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.001: sextupole L 3 k2 20 nst 6, x and y | maxratio=0.611 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.003: sextupole L 3 k2 20 nst 6, x and y                                     3 turns    3.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.003: sextupole L 3 k2 20 nst 6, x and y | x d=86.86 at=1 envX=1.216 dn=71.45 ratio=1.116 cc=64 envT=80 bounded=4096/-
+COORD Float64 2000 offset 0.003: sextupole L 3 k2 20 nst 6, x and y | px d=25.74 at=3 envX=0.5298 dn=25.74 ratio=0.4022 cc=14 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: sextupole L 3 k2 20 nst 6, x and y | y d=16.67 at=1 envX=0.1777 dn=16.67 ratio=0.2605 cc=4 envT=8 bounded=4096/-
+COORD Float64 2000 offset 0.003: sextupole L 3 k2 20 nst 6, x and y | py d=6.92 at=3 envX=0.12 dn=6.92 ratio=0.1081 cc=5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: sextupole L 3 k2 20 nst 6, x and y | z d=7.622 at=3 envX=1 dn=7.622 ratio=0.1191 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.003: sextupole L 3 k2 20 nst 6, x and y | maxratio=1.116 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  offset 0.01: sextupole L 3 k2 20 nst 6, x and y                                      3 turns    3.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED offset 0.01: sextupole L 3 k2 20 nst 6, x and y [Float64, 3 turns, 2000 particles]: CUDA px 73.8 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.365, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED offset 0.01: sextupole L 3 k2 20 nst 6, x and y [Float64, 3 turns, 2000 particles]: CUDA py 76.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.382, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 offset 0.01: sextupole L 3 k2 20 nst 6, x and y | x d=58.94 at=3 envX=0.2879 dn=58.94 ratio=0.9209 cc=40 envT=48 bounded=4096/-
+COORD Float64 2000 offset 0.01: sextupole L 3 k2 20 nst 6, x and y | px d=73.82 at=3 envX=0.3651 dn=73.82 ratio=1.154 cc=48 envT=56 bounded=-/-
+COORD Float64 2000 offset 0.01: sextupole L 3 k2 20 nst 6, x and y | y d=2.705 at=3 envX=0.01296 dn=2.705 ratio=0.04226 cc=2 envT=2.25 bounded=4096/-
+COORD Float64 2000 offset 0.01: sextupole L 3 k2 20 nst 6, x and y | py d=76.21 at=3 envX=0.3823 dn=76.21 ratio=1.191 cc=56 envT=58 bounded=-/-
+COORD Float64 2000 offset 0.01: sextupole L 3 k2 20 nst 6, x and y | z d=31.55 at=3 envX=1.152 dn=27.4 ratio=0.4281 cc=20 envT=26 bounded=-/-
+COORD Float64 2000 offset 0.01: sextupole L 3 k2 20 nst 6, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.01: sextupole L 3 k2 20 nst 6, x and y | maxratio=1.191 undeclaredB=px,py overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0001001: sextupole L 2 k2 20 nst 4 o4, y                                    3 turns   10.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: sextupole L 2 k2 20 nst 4 o4, y | x d=6.885 at=3 envX=1.336 dn=5.155 ratio=0.08055 cc=3 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: sextupole L 2 k2 20 nst 4 o4, y | px d=5.553 at=3 envX=1.284 dn=4.326 ratio=0.06759 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: sextupole L 2 k2 20 nst 4 o4, y | y d=8.316 at=3 envX=0.9112 dn=8.316 ratio=0.1299 cc=3 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: sextupole L 2 k2 20 nst 4 o4, y | py d=3.666 at=3 envX=0.7236 dn=3.666 ratio=0.05729 cc=1.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: sextupole L 2 k2 20 nst 4 o4, y | z d=9.087 at=3 envX=1 dn=9.087 ratio=0.142 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0001001: sextupole L 2 k2 20 nst 4 o4, y | maxratio=0.142 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: sextupole L 2 k2 20 nst 4 o4, y                                      3 turns    5.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4 o4, y | x d=7.965 at=3 envX=1.347 dn=6.105 ratio=0.09539 cc=3 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4 o4, y | px d=5.318 at=3 envX=1.317 dn=4.039 ratio=0.06311 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4 o4, y | y d=13.09 at=3 envX=0.9206 dn=13.09 ratio=0.2045 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4 o4, y | py d=4.631 at=2 envX=0.6527 dn=4.631 ratio=0.07236 cc=1.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4 o4, y | z d=7.036 at=3 envX=1 dn=7.036 ratio=0.1099 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00015: sextupole L 2 k2 20 nst 4 o4, y | maxratio=0.204 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: sextupole L 2 k2 20 nst 4 o4, y                                      3 turns    4.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: sextupole L 2 k2 20 nst 4 o4, y | x d=7.235 at=3 envX=1.369 dn=5.322 ratio=0.08315 cc=5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: sextupole L 2 k2 20 nst 4 o4, y | px d=6.721 at=3 envX=1.383 dn=4.859 ratio=0.07592 cc=4 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: sextupole L 2 k2 20 nst 4 o4, y | y d=19.28 at=1 envX=1.263 dn=15.76 ratio=0.2462 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: sextupole L 2 k2 20 nst 4 o4, y | py d=3.873 at=3 envX=0.8421 dn=3.873 ratio=0.06051 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: sextupole L 2 k2 20 nst 4 o4, y | z d=8.462 at=3 envX=1 dn=8.462 ratio=0.1322 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00025: sextupole L 2 k2 20 nst 4 o4, y | maxratio=0.246 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00035: sextupole L 2 k2 20 nst 4 o4, y                                      3 turns    4.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00035: sextupole L 2 k2 20 nst 4 o4, y | x d=7.15 at=3 envX=1.392 dn=5.49 ratio=0.08578 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: sextupole L 2 k2 20 nst 4 o4, y | px d=5.394 at=3 envX=1.45 dn=3.72 ratio=0.05813 cc=4 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: sextupole L 2 k2 20 nst 4 o4, y | y d=18.39 at=1 envX=1.267 dn=16.38 ratio=0.2559 cc=8 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: sextupole L 2 k2 20 nst 4 o4, y | py d=3.993 at=3 envX=0.92 dn=3.993 ratio=0.06239 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: sextupole L 2 k2 20 nst 4 o4, y | z d=7.818 at=3 envX=1 dn=7.818 ratio=0.1222 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00035: sextupole L 2 k2 20 nst 4 o4, y | maxratio=0.256 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00045: sextupole L 2 k2 20 nst 4 o4, y                                      3 turns    4.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4 o4, y | x d=6.884 at=3 envX=1.415 dn=5.072 ratio=0.07926 cc=7 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4 o4, y | px d=6.436 at=2 envX=1.291 dn=5.253 ratio=0.08208 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4 o4, y | y d=37.56 at=1 envX=1.272 dn=29.53 ratio=0.4614 cc=16 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4 o4, y | py d=4.01 at=3 envX=0.9971 dn=4.01 ratio=0.06265 cc=4 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4 o4, y | z d=8.8 at=3 envX=1 dn=8.8 ratio=0.1375 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00045: sextupole L 2 k2 20 nst 4 o4, y | maxratio=0.461 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0006: sextupole L 2 k2 20 nst 4 o4, y                                       3 turns    5.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0006: sextupole L 2 k2 20 nst 4 o4, y | x d=4.5 at=2 envX=1.079 dn=4.17 ratio=0.06516 cc=4 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: sextupole L 2 k2 20 nst 4 o4, y | px d=8.221 at=3 envX=0.8088 dn=8.221 ratio=0.1285 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: sextupole L 2 k2 20 nst 4 o4, y | y d=39.57 at=1 envX=1.279 dn=31.82 ratio=0.4972 cc=16 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: sextupole L 2 k2 20 nst 4 o4, y | py d=5.66 at=3 envX=1.111 dn=5.093 ratio=0.07957 cc=3.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: sextupole L 2 k2 20 nst 4 o4, y | z d=7.612 at=3 envX=1 dn=7.612 ratio=0.1189 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0006: sextupole L 2 k2 20 nst 4 o4, y | maxratio=0.497 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.001: sextupole L 2 k2 20 nst 4 o4, y                                        3 turns    4.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.001: sextupole L 2 k2 20 nst 4 o4, y | x d=6.851 at=3 envX=0.7705 dn=6.851 ratio=0.107 cc=6 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: sextupole L 2 k2 20 nst 4 o4, y | px d=12.95 at=3 envX=0.4723 dn=12.95 ratio=0.2024 cc=4 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: sextupole L 2 k2 20 nst 4 o4, y | y d=127.9 at=2 envX=1.725 dn=74.13 ratio=1.158 cc=48 envT=48 bounded=4096/-
+COORD Float64 2000 offset 0.001: sextupole L 2 k2 20 nst 4 o4, y | py d=7.147 at=3 envX=1.484 dn=4.815 ratio=0.07523 cc=6 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: sextupole L 2 k2 20 nst 4 o4, y | z d=6.775 at=3 envX=1 dn=6.775 ratio=0.1059 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.001: sextupole L 2 k2 20 nst 4 o4, y | maxratio=1.158 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.003: sextupole L 2 k2 20 nst 4 o4, y                                        3 turns    4.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.003: sextupole L 2 k2 20 nst 4 o4, y | x d=9.435 at=3 envX=0.2522 dn=9.435 ratio=0.1474 cc=7 envT=8 bounded=4096/-
+COORD Float64 2000 offset 0.003: sextupole L 2 k2 20 nst 4 o4, y | px d=7.87 at=2 envX=0.1473 dn=7.87 ratio=0.123 cc=5 envT=8 bounded=-/-
+COORD Float64 2000 offset 0.003: sextupole L 2 k2 20 nst 4 o4, y | y d=138.7 at=1 envX=1.395 dn=107 ratio=1.672 cc=64 envT=56 bounded=4096/-
+COORD Float64 2000 offset 0.003: sextupole L 2 k2 20 nst 4 o4, y | py d=14.84 at=3 envX=0.5591 dn=14.84 ratio=0.2319 cc=9 envT=11 bounded=-/-
+COORD Float64 2000 offset 0.003: sextupole L 2 k2 20 nst 4 o4, y | z d=7.151 at=3 envX=1 dn=7.151 ratio=0.1117 cc=0 envT=1 bounded=-/-
+COORD Float64 2000 offset 0.003: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=1 bounded=-/-
+SUM Float64 2000 offset 0.003: sextupole L 2 k2 20 nst 4 o4, y | maxratio=1.672 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.01: sextupole L 2 k2 20 nst 4 o4, y                                         3 turns    4.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.01: sextupole L 2 k2 20 nst 4 o4, y | x d=8.775 at=3 envX=0.03575 dn=8.775 ratio=0.1371 cc=5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: sextupole L 2 k2 20 nst 4 o4, y | px d=17.82 at=3 envX=0.07406 dn=17.82 ratio=0.2785 cc=15 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: sextupole L 2 k2 20 nst 4 o4, y | y d=299.9 at=1 envX=0.8831 dn=299.9 ratio=4.687 cc=128 envT=192 bounded=4096/-
+COORD Float64 2000 offset 0.01: sextupole L 2 k2 20 nst 4 o4, y | py d=18.24 at=3 envX=0.09131 dn=18.24 ratio=0.2851 cc=14 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: sextupole L 2 k2 20 nst 4 o4, y | z d=7.672 at=3 envX=1.001 dn=7.665 ratio=0.1198 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: sextupole L 2 k2 20 nst 4 o4, y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.01: sextupole L 2 k2 20 nst 4 o4, y | maxratio=4.687 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0001001: octupole L 1 k3 300 nst 4, x and y                                 3 turns   11.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: octupole L 1 k3 300 nst 4, x and y | x d=7.045 at=1 envX=1.25 dn=6.389 ratio=0.09983 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: octupole L 1 k3 300 nst 4, x and y | px d=3.296 at=3 envX=1 dn=3.295 ratio=0.05148 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: octupole L 1 k3 300 nst 4, x and y | y d=9.783 at=2 envX=1.25 dn=7.824 ratio=0.1222 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: octupole L 1 k3 300 nst 4, x and y | py d=3.326 at=3 envX=1.001 dn=3.325 ratio=0.05195 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: octupole L 1 k3 300 nst 4, x and y | z d=9.915 at=3 envX=1 dn=9.915 ratio=0.1549 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0001001: octupole L 1 k3 300 nst 4, x and y | maxratio=0.155 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: octupole L 1 k3 300 nst 4, x and y                                   3 turns    2.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | x d=14.48 at=1 envX=1.25 dn=11.58 ratio=0.181 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | px d=4.108 at=3 envX=1 dn=4.107 ratio=0.06417 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | y d=9.356 at=2 envX=1.25 dn=9.309 ratio=0.1455 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | py d=3.212 at=3 envX=1.001 dn=3.21 ratio=0.05015 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | z d=5.645 at=3 envX=1 dn=5.645 ratio=0.08821 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00015: octupole L 1 k3 300 nst 4, x and y | maxratio=0.181 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: octupole L 1 k3 300 nst 4, x and y                                   3 turns    2.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: octupole L 1 k3 300 nst 4, x and y | x d=12.81 at=1 envX=1.25 dn=11.55 ratio=0.1804 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: octupole L 1 k3 300 nst 4, x and y | px d=3.224 at=3 envX=1.001 dn=3.222 ratio=0.05034 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: octupole L 1 k3 300 nst 4, x and y | y d=20.96 at=2 envX=1.25 dn=16.76 ratio=0.2619 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: octupole L 1 k3 300 nst 4, x and y | py d=3.032 at=3 envX=1.001 dn=3.028 ratio=0.04732 cc=0.125 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: octupole L 1 k3 300 nst 4, x and y | z d=6.909 at=3 envX=1 dn=6.909 ratio=0.108 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00025: octupole L 1 k3 300 nst 4, x and y | maxratio=0.262 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00035: octupole L 1 k3 300 nst 4, x and y                                   3 turns    2.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00035: octupole L 1 k3 300 nst 4, x and y | x d=15.73 at=1 envX=1.25 dn=13.79 ratio=0.2155 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: octupole L 1 k3 300 nst 4, x and y | px d=3.219 at=3 envX=1.001 dn=3.216 ratio=0.05025 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: octupole L 1 k3 300 nst 4, x and y | y d=20.74 at=2 envX=1.25 dn=16.59 ratio=0.2592 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: octupole L 1 k3 300 nst 4, x and y | py d=3.198 at=3 envX=1.002 dn=3.19 ratio=0.04985 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: octupole L 1 k3 300 nst 4, x and y | z d=6.613 at=3 envX=1 dn=6.613 ratio=0.1033 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00035: octupole L 1 k3 300 nst 4, x and y | maxratio=0.259 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00045: octupole L 1 k3 300 nst 4, x and y                                   3 turns    2.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | x d=25.86 at=1 envX=1.25 dn=23.18 ratio=0.3622 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | px d=3.421 at=3 envX=1.001 dn=3.416 ratio=0.05338 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | y d=35.46 at=2 envX=1.251 dn=28.36 ratio=0.4431 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | py d=3.391 at=3 envX=1.003 dn=3.38 ratio=0.05281 cc=0.25 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | z d=6.35 at=3 envX=1 dn=6.35 ratio=0.09922 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00045: octupole L 1 k3 300 nst 4, x and y | maxratio=0.443 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0006: octupole L 1 k3 300 nst 4, x and y                                    3 turns    2.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0006: octupole L 1 k3 300 nst 4, x and y | x d=31.18 at=3 envX=0.8757 dn=31.18 ratio=0.4871 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: octupole L 1 k3 300 nst 4, x and y | px d=3.417 at=3 envX=1.002 dn=3.41 ratio=0.05328 cc=0.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: octupole L 1 k3 300 nst 4, x and y | y d=42.61 at=2 envX=1.251 dn=34.07 ratio=0.5323 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: octupole L 1 k3 300 nst 4, x and y | py d=3.344 at=3 envX=1.005 dn=3.327 ratio=0.05198 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: octupole L 1 k3 300 nst 4, x and y | z d=6.748 at=3 envX=1 dn=6.748 ratio=0.1054 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0006: octupole L 1 k3 300 nst 4, x and y | maxratio=0.532 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.001: octupole L 1 k3 300 nst 4, x and y                                     3 turns    2.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.001: octupole L 1 k3 300 nst 4, x and y | x d=51.33 at=1 envX=1.25 dn=47.07 ratio=0.7355 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: octupole L 1 k3 300 nst 4, x and y | px d=3.164 at=3 envX=1.005 dn=3.147 ratio=0.04917 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: octupole L 1 k3 300 nst 4, x and y | y d=72.71 at=2 envX=1.251 dn=58.11 ratio=0.908 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: octupole L 1 k3 300 nst 4, x and y | py d=2.627 at=2 envX=1.007 dn=2.607 ratio=0.04074 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: octupole L 1 k3 300 nst 4, x and y | z d=6.535 at=3 envX=1 dn=6.535 ratio=0.1021 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.001: octupole L 1 k3 300 nst 4, x and y | maxratio=0.908 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.003: octupole L 1 k3 300 nst 4, x and y                                     3 turns    2.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.003: octupole L 1 k3 300 nst 4, x and y | x d=123.4 at=1 envX=1.252 dn=118.5 ratio=1.851 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: octupole L 1 k3 300 nst 4, x and y | px d=5 at=3 envX=1.042 dn=4.801 ratio=0.07501 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: octupole L 1 k3 300 nst 4, x and y | y d=165.9 at=2 envX=1.257 dn=131.9 ratio=2.062 cc=32 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: octupole L 1 k3 300 nst 4, x and y | py d=5.935 at=3 envX=0.5487 dn=5.935 ratio=0.09273 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: octupole L 1 k3 300 nst 4, x and y | z d=5.43 at=3 envX=1 dn=5.43 ratio=0.08484 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.003: octupole L 1 k3 300 nst 4, x and y | maxratio=2.062 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.01: octupole L 1 k3 300 nst 4, x and y                                      3 turns    3.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.01: octupole L 1 k3 300 nst 4, x and y | x d=247.8 at=1 envX=0.6333 dn=247.8 ratio=3.872 cc=16 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: octupole L 1 k3 300 nst 4, x and y | px d=12.88 at=2 envX=0.1606 dn=12.88 ratio=0.2012 cc=6 envT=6 bounded=-/-
+COORD Float64 2000 offset 0.01: octupole L 1 k3 300 nst 4, x and y | y d=225.9 at=1 envX=0.5711 dn=225.9 ratio=3.53 cc=128 envT=64 bounded=4096/-
+COORD Float64 2000 offset 0.01: octupole L 1 k3 300 nst 4, x and y | py d=14.59 at=2 envX=0.1021 dn=14.59 ratio=0.2279 cc=3 envT=8 bounded=-/-
+COORD Float64 2000 offset 0.01: octupole L 1 k3 300 nst 4, x and y | z d=5.971 at=3 envX=1 dn=5.971 ratio=0.0933 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: octupole L 1 k3 300 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.01: octupole L 1 k3 300 nst 4, x and y | maxratio=3.872 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0001001: multipole L 2 k1 0.5 k2 4 nst 4, x and y                           3 turns    6.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0001001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=2.18 at=3 envX=0.2956 dn=2.18 ratio=0.03407 cc=0.5 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=4.337 at=3 envX=0.6724 dn=4.337 ratio=0.06777 cc=0.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=4.932 at=3 envX=0.6303 dn=4.932 ratio=0.07707 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0001001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=3.001 at=3 envX=0.4389 dn=3.001 ratio=0.04689 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=5.721 at=3 envX=1.001 dn=5.717 ratio=0.08933 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0001001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0001001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.089 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, x and y                             3 turns    2.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=2.761 at=3 envX=0.323 dn=2.761 ratio=0.04314 cc=1 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=5.125 at=3 envX=0.7466 dn=5.125 ratio=0.08007 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=6.185 at=2 envX=0.6182 dn=6.185 ratio=0.09664 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=4.343 at=3 envX=0.4394 dn=4.343 ratio=0.06785 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=5.937 at=3 envX=1.001 dn=5.931 ratio=0.09268 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00015: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.097 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00025: multipole L 2 k1 0.5 k2 4 nst 4, x and y                             3 turns    2.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00025: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=2.421 at=3 envX=0.1889 dn=2.421 ratio=0.03782 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=4.65 at=3 envX=0.4477 dn=4.65 ratio=0.07266 cc=0.5 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=4.679 at=3 envX=0.3161 dn=4.679 ratio=0.07312 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00025: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=3.356 at=3 envX=0.2202 dn=3.356 ratio=0.05244 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=7.213 at=3 envX=1.001 dn=7.203 ratio=0.1125 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00025: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00025: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.113 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00035: multipole L 2 k1 0.5 k2 4 nst 4, x and y                             3 turns    2.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00035: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=3.187 at=3 envX=0.2161 dn=3.187 ratio=0.04979 cc=2 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=6.668 at=3 envX=0.5222 dn=6.668 ratio=0.1042 cc=2.25 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=6.623 at=3 envX=0.3167 dn=6.623 ratio=0.1035 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00035: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=3.996 at=3 envX=0.2207 dn=3.996 ratio=0.06244 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=7.163 at=3 envX=1.002 dn=7.15 ratio=0.1117 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00035: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00035: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.112 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, x and y                             3 turns    2.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=2.873 at=1 envX=0.1262 dn=2.873 ratio=0.04489 cc=1 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=11.79 at=3 envX=0.5967 dn=11.79 ratio=0.1842 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=5.405 at=1 envX=0.3145 dn=5.405 ratio=0.08445 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=5.069 at=3 envX=0.2213 dn=5.069 ratio=0.0792 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=6.312 at=3 envX=1.002 dn=6.299 ratio=0.09842 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.00045: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.184 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.0006: multipole L 2 k1 0.5 k2 4 nst 4, x and y                              3 turns    2.6 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.0006: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=3.198 at=3 envX=0.1423 dn=3.198 ratio=0.04996 cc=1 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=7.908 at=3 envX=0.3543 dn=7.908 ratio=0.1236 cc=1.75 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=6.105 at=1 envX=0.3147 dn=6.105 ratio=0.09539 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.0006: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=3.429 at=1 envX=0.2013 dn=3.429 ratio=0.05358 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=5.715 at=3 envX=1.003 dn=5.7 ratio=0.08906 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.0006: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.0006: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.124 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.001: multipole L 2 k1 0.5 k2 4 nst 4, x and y                               3 turns    2.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=4.594 at=3 envX=0.09852 dn=4.594 ratio=0.07178 cc=2 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=23.79 at=3 envX=0.5041 dn=23.79 ratio=0.3716 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=6.418 at=1 envX=0.1576 dn=6.418 ratio=0.1003 cc=0 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=6.912 at=3 envX=0.1126 dn=6.912 ratio=0.108 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=5.619 at=3 envX=1.004 dn=5.595 ratio=0.08742 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.001: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.372 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.003: multipole L 2 k1 0.5 k2 4 nst 4, x and y                               3 turns    2.6 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.003: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=7.483 at=3 envX=0.05983 dn=7.483 ratio=0.1169 cc=2 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=11.8 at=3 envX=0.0804 dn=11.8 ratio=0.1844 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=6.981 at=1 envX=0.07955 dn=6.981 ratio=0.1091 cc=2 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.003: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=4.577 at=3 envX=0.03098 dn=4.577 ratio=0.07152 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=6.983 at=3 envX=1.014 dn=6.89 ratio=0.1077 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.003: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.003: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.184 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   offset 0.01: multipole L 2 k1 0.5 k2 4 nst 4, x and y                                3 turns    2.6 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 2000 offset 0.01: multipole L 2 k1 0.5 k2 4 nst 4, x and y | x d=13.37 at=3 envX=0.0279 dn=13.37 ratio=0.2089 cc=2 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: multipole L 2 k1 0.5 k2 4 nst 4, x and y | px d=7.887 at=3 envX=0.0195 dn=7.887 ratio=0.1232 cc=3 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: multipole L 2 k1 0.5 k2 4 nst 4, x and y | y d=7.055 at=3 envX=0.01607 dn=7.055 ratio=0.1102 cc=2 envT=NaN bounded=4096/-
+COORD Float64 2000 offset 0.01: multipole L 2 k1 0.5 k2 4 nst 4, x and y | py d=5.955 at=3 envX=0.01449 dn=5.955 ratio=0.09304 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: multipole L 2 k1 0.5 k2 4 nst 4, x and y | z d=10.15 at=3 envX=0.2761 dn=10.15 ratio=0.1586 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 offset 0.01: multipole L 2 k1 0.5 k2 4 nst 4, x and y | pz d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+SUM Float64 2000 offset 0.01: multipole L 2 k1 0.5 k2 4 nst 4, x and y | maxratio=0.209 undeclaredB=none overbound=0 declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# 6.20 min
+# exit 0 end 2026-12-13T02:07:08-05:00; GPU after: 3574346, julia;3574335, julia;3575406, julia;

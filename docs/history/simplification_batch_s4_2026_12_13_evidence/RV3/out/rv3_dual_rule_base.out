@@ -1,0 +1,39 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=. --threads=8 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_dual_rule.jl
+# tree: 04d71c19 (worktree HEAD 04d71c19); start 2026-12-13T02:11:02-05:00; GPU before: 3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3582575, julia;3582574, julia;3583730, julia;
+(1) Float64: the rule's w' and (dual of duals) w'' against the 256-bit derivatives, in eps(Float64)
+  |z| in [0.001, 0.1): w' worst       0.80 eps at (0.04972, 0.03885);  w'' worst       5.84 eps at (0.00315, 0.0002756)
+  |z| in [0.1, 1): w' worst       7.62 eps at (4.864e-17, 0.7943);  w'' worst      17.65 eps at (4.864e-17, 0.7943)
+  |z| in [1, 3): w' worst      29.79 eps at (1.505, 2.408);  w'' worst     271.18 eps at (1.505, 2.408)
+  |z| in [3, 6): w' worst     137.65 eps at (0.9066, 5.724);  w'' worst    4856.37 eps at (0.9066, 5.724)
+  |z| in [6, 10): w' worst     463.02 eps at (4.29, 7.43);  w'' worst   34521.84 eps at (4.29, 7.43)
+  |z| in [10, 20): w' worst    1805.54 eps at (7.375, 14.47);  w'' worst  478578.51 eps at (7.375, 14.47)
+  |z| in [20, 60): w' worst   27940.53 eps at (10.13, 31.18);  w'' worst 30084965.82 eps at (10.13, 31.18)
+  |z| in [60, 200): w' worst  209155.62 eps at (42.64, 47.36);  w'' worst 4896305992.03 eps at (187.3, 19.68)
+  |z| in [200, 1000): w' worst 2449177.89 eps at (285.1, 877.5);  w'' worst 2085086687037.84 eps at (285.1, 877.5)
+  |z| in [1000, 10000): w' worst 255696430.50 eps at (8911, 155.5);  w'' worst 20310688912061740.00 eps at (8911, 155.5)
+(1) Float32: the rule's w' and (dual of duals) w'' against the 256-bit derivatives, in eps(Float32)
+  |z| in [0.001, 0.1): w' worst       0.98 eps at (0.05315, 0.05903);  w'' worst       0.72 eps at (0.02313, 0.02157)
+  |z| in [0.1, 1): w' worst       3.54 eps at (0.0311, 0.8907);  w'' worst       6.58 eps at (0.0311, 0.8907)
+  |z| in [1, 3): w' worst      21.58 eps at (0.1332, 2.541);  w'' worst     186.28 eps at (1.289, 2.53)
+  |z| in [3, 6): w' worst      84.78 eps at (1.491, 5.198);  w'' worst    2702.79 eps at (1.304, 5.647)
+  |z| in [6, 10): w' worst     226.85 eps at (3.174, 9.217);  w'' worst   21837.89 eps at (3.174, 9.217)
+  |z| in [10, 20): w' worst     961.48 eps at (18.96, 3.686);  w'' worst  357398.12 eps at (18.96, 3.686)
+  |z| in [20, 60): w' worst    8618.14 eps at (16.61, 51.13);  w'' worst 24916024.87 eps at (16.61, 51.13)
+  |z| in [60, 200): w' worst   91701.07 eps at (128.4, 137.7);  w'' worst 3251962608.71 eps at (128.4, 137.7)
+  |z| in [200, 1000): w' worst 2588345.21 eps at (254.3, 886.9);  w'' worst 2203564897291.16 eps at (254.3, 886.9)
+  |z| in [1000, 10000): w' worst 151075501.54 eps at (4456, 7718);  w'' worst 12000353818715678.00 eps at (4456, 7718)
+(2) the kick's 2 x 2 Jacobian by ForwardDiff against the 256-bit kick's, eps(T) of each entry's largest |J| (RV2's beam grid)
+  Float64 eta 0.001  Jacobian   82534.78 eps of each entry's largest |J|
+  Float64 eta 0.01   Jacobian    2280.07 eps of each entry's largest |J|
+  Float64 eta 0.05   Jacobian     258.87 eps of each entry's largest |J|
+  Float64 eta 0.2    Jacobian      42.24 eps of each entry's largest |J|
+  Float64 eta 0.8    Jacobian      13.97 eps of each entry's largest |J|
+  Float32 eta 0.001  Jacobian       3.49 eps of each entry's largest |J|
+  Float32 eta 0.01   Jacobian       3.12 eps of each entry's largest |J|
+  Float32 eta 0.05   Jacobian      85.57 eps of each entry's largest |J|
+  Float32 eta 0.2    Jacobian      18.48 eps of each entry's largest |J|
+  Float32 eta 0.8    Jacobian       4.26 eps of each entry's largest |J|
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# exit 0 end 2026-12-13T02:11:37-05:00; GPU after: 3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3582575, julia;3582574, julia;3585026, julia;3585039, julia;3585051, julia;3585064, julia;
