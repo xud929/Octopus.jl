@@ -156,9 +156,19 @@ reproduced.)
   term of the cause's row); the 3 m bend's z at most 75.5 ulps (1.14 of X at a 6.2e-5 pitch; base 1440); pitched and
   rolled bends' x and px unchanged (1 m 0.1 rad: 9.0 to 27.7 of X, 3150 ulps at 1e-3; 3 m 0.3 rad: up to 49.0; Float32
   up to 67.9, 4343 ulps).
+- Addendum (read on F's working tree at 12:45, the cause rewritten, before it was committed): its new `why` says "An
+  offset alone on a curved frame reads at most 19 ulps in Float64 (its axes the identity there), held at 32768: a split
+  on whether the axes turn is the next step". Unit D's 0.5 m bend of 1e-3 rad with an offset alone does not: on
+  `297ae792` it reads px 200.3 to 201.5 ulps of its scale, 2.86 to 2.87 of C_A max(envX, 1), at every offset of the scan
+  (x 1e-7 to 1e-3, y 1e-4, z 1e-3; 2000 particles, `out/read_F297_curvedoffset_Float64_n2000_cpu.excerpt.out`), the
+  same bend aligned 2.97 ulps (0.046; `probes/rv4_read.jl` scan `alignedbends`,
+  `out/read_F297_alignedbends_Float64_n2000_cpu.excerpt.out`), and its axes are not the identity (pitch sine 2.17e-19:
+  `(Ac Aex)' Ad` rounds at the bend angle's scale). The statement is a 400-particle or a subset's reading at best; a
+  split on "the axes turn" by an exact identity test would leave this instance undeclared at 2.87 of X.
 - Direction: F's re-read of this cause on the census rule, both precisions, the best instances included: the guard
   (any offset, or a roll and a pitch only), the coordinate z (75.5 ulps against a bound of 32768) and the Float64 bound
-  (893 to 3150 ulps now against 32768) stated or narrowed; the drift-kick Float32 term kept as the row says.
+  (893 to 3150 ulps now against 32768) stated or narrowed; the drift-kick Float32 term kept as the row says; the
+  offset-alone figure in the `why` read at 2000 particles on unit D's whole scan (201.5 ulps, not 19).
 
 ## Unit H (read through its probes' variants, installed in RV4's process on the base, before it landed)
 

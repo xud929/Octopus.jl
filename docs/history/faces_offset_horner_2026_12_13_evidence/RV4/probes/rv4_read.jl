@@ -87,6 +87,14 @@ function scan(name)
                          ("z_offset 1e-3", (z_offset=1.0e-3,)), ("tilt 0.01", (tilt=0.01,)), ("x_offset 1e-4 madx", (x_offset=1.0e-4, misalign_convention=:madx)))
             push!(out, ("$(ml): $(lab)", f(kw)))
         end
+    elseif name == "alignedbends" # unit D's curved bodies aligned (their own readings, beside `curvedoffset`'s misaligned)
+        for (lab, sp) in (("sbend L 0.5 angle 1e-3", SBendSpec(L=0.5, angle=1.0e-3)),
+                          ("dk sbend L 1 angle 0.1 nst 4", SBendSpec(L=1.0, angle=0.1, nst=4, bend_model=:drift_kick)),
+                          ("sbend L 1 angle 0.1 nst 2", SBendSpec(L=1.0, angle=0.1, nst=2)),
+                          ("sbend L 1.1 angle 0.198 faces 0.1", SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1, nst=4)),
+                          ("sbend L 0.5 angle 1e-3, x_offset 1e-7", SBendSpec(L=0.5, angle=1.0e-3, x_offset=1.0e-7)))
+            push!(out, ("aligned: " * lab, sp))
+        end
     elseif name == "curved"       # bends: P's two, a long weak one
         for (lab, f) in (("sbend L 1 angle 0.1 nst 4, x", p -> SBendSpec(L=1.0, angle=0.1, nst=4, x_pitch=p)),
                          ("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y", p -> SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, y_pitch=p)),

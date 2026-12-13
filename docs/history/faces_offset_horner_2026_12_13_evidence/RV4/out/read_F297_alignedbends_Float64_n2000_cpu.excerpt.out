@@ -1,0 +1,47 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_F297_alignedbends_Float64_n2000_cpu.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/read_F297_alignedbends_Float64_n2000_cpu.out docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/read_F297_alignedbends_Float64_n2000_cpu.excerpt.out ^COORD)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/F_297ae792 --threads=4 rv4_read.jl Float64 2000 cpu alignedbends
+# tree /tmp/claude-octopus-fh/RV4/F_297ae792, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:42:20-05:00
+# GPU co-tenants before: 4111626, julia;4111628, julia;
+# tree 297ae792; Float64: 5 instances, N 2000, arms cpu, scans alignedbends, share 1/1, CUDA inactive, threads 4
+ok   aligned: sbend L 0.5 angle 1e-3                                        3 turns   28.0 s sine NaN q 0 declared: none
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3 | x d=1.853 at=2 envX=NaN ratio=0.02895 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3 | px d=2.969 at=3 envX=NaN ratio=0.04638 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3 | y d=1.566 at=3 envX=NaN ratio=0.02447 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3 | py d=0.9902 at=3 envX=NaN ratio=0.01547 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3 | z d=1.946 at=3 envX=NaN ratio=0.0304 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3 | pz d=0 at=0 envX=NaN ratio=0 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+SUM Float64 2000 aligned: sbend L 0.5 angle 1e-3 | sine=NaN q=0 maxratio=0.046 Bcoords=none maxd=2.969 px maxcc=0 none declared=none
+ok   aligned: dk sbend L 1 angle 0.1 nst 4                                  3 turns    4.6 s sine NaN q 0 declared: none
+COORD Float64 2000 aligned: dk sbend L 1 angle 0.1 nst 4 | x d=10.76 at=2 envX=NaN ratio=0.1681 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: dk sbend L 1 angle 0.1 nst 4 | px d=8.485 at=3 envX=NaN ratio=0.1326 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: dk sbend L 1 angle 0.1 nst 4 | y d=4.857 at=2 envX=NaN ratio=0.07589 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: dk sbend L 1 angle 0.1 nst 4 | py d=1.518 at=3 envX=NaN ratio=0.02372 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: dk sbend L 1 angle 0.1 nst 4 | z d=5.399 at=3 envX=NaN ratio=0.08436 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: dk sbend L 1 angle 0.1 nst 4 | pz d=0 at=0 envX=NaN ratio=0 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+SUM Float64 2000 aligned: dk sbend L 1 angle 0.1 nst 4 | sine=NaN q=0 maxratio=0.168 Bcoords=none maxd=10.76 x maxcc=0 none declared=none
+ok   aligned: sbend L 1 angle 0.1 nst 2                                     3 turns    0.4 s sine NaN q 0 declared: none
+COORD Float64 2000 aligned: sbend L 1 angle 0.1 nst 2 | x d=3.796 at=2 envX=NaN ratio=0.05932 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1 angle 0.1 nst 2 | px d=3.86 at=2 envX=NaN ratio=0.0603 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1 angle 0.1 nst 2 | y d=3.774 at=2 envX=NaN ratio=0.05896 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1 angle 0.1 nst 2 | py d=1.51 at=3 envX=NaN ratio=0.02359 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1 angle 0.1 nst 2 | z d=1.783 at=3 envX=NaN ratio=0.02786 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1 angle 0.1 nst 2 | pz d=0 at=0 envX=NaN ratio=0 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+SUM Float64 2000 aligned: sbend L 1 angle 0.1 nst 2 | sine=NaN q=0 maxratio=0.060 Bcoords=none maxd=3.86 px maxcc=0 none declared=none
+ok   aligned: sbend L 1.1 angle 0.198 faces 0.1                             3 turns    0.7 s sine NaN q 0 declared: none
+COORD Float64 2000 aligned: sbend L 1.1 angle 0.198 faces 0.1 | x d=4.148 at=2 envX=NaN ratio=0.06481 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1.1 angle 0.198 faces 0.1 | px d=4.478 at=2 envX=NaN ratio=0.06997 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1.1 angle 0.198 faces 0.1 | y d=8.194 at=3 envX=NaN ratio=0.128 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1.1 angle 0.198 faces 0.1 | py d=1.969 at=2 envX=NaN ratio=0.03077 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1.1 angle 0.198 faces 0.1 | z d=4.476 at=3 envX=NaN ratio=0.06994 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 1.1 angle 0.198 faces 0.1 | pz d=0 at=0 envX=NaN ratio=0 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+SUM Float64 2000 aligned: sbend L 1.1 angle 0.198 faces 0.1 | sine=NaN q=0 maxratio=0.128 Bcoords=none maxd=8.194 y maxcc=0 none declared=none
+ok   aligned: sbend L 0.5 angle 1e-3, x_offset 1e-7                         3 turns    9.1 s sine 2.168e-19 q 2.776e-17 declared: a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3, x_offset 1e-7 | x d=20.38 at=3 envX=0.6967 ratio=0.3185 cc=0 ccat=0 envT=NaN ccr=0 bounded=32768/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3, x_offset 1e-7 | px d=201.5 at=3 envX=1.096 ratio=2.872 cc=0 ccat=0 envT=NaN ccr=0 bounded=32768/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3, x_offset 1e-7 | y d=4.21 at=3 envX=1.188 ratio=0.05539 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3, x_offset 1e-7 | py d=1.904 at=3 envX=1 ratio=0.02975 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3, x_offset 1e-7 | z d=4.246 at=3 envX=1 ratio=0.06634 cc=0 ccat=0 envT=NaN ccr=0 bounded=32768/-
+COORD Float64 2000 aligned: sbend L 0.5 angle 1e-3, x_offset 1e-7 | pz d=0 at=0 envX=NaN ratio=0 cc=0 ccat=0 envT=NaN ccr=0 bounded=-/-
+SUM Float64 2000 aligned: sbend L 0.5 angle 1e-3, x_offset 1e-7 | sine=2.168e-19 q=2.776e-17 maxratio=2.872 Bcoords=px maxd=201.5 px maxcc=0 none declared=a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+# 0.85 min
+# exit 0 end 2026-12-13T12:43:28-05:00; GPU co-tenants after: 4111626, julia;
