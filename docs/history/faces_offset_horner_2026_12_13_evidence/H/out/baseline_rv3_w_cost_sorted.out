@@ -1,0 +1,15 @@
+# numactl --cpunodebind=0 --membind=0 jl-H --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_w_cost_sorted.jl /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-add9928989612512d/docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes
+# tree: 465e4705; start 2026-12-13T11:38:43-05:00; GPU before:
+# this process 4060778; nvidia-smi compute apps at start:
+CUDA series    elliptic 110 x 12 um, 1 slice, beam as drawn   4.562 ns/particle/slice kick; apps 4060778, julia, 278 MiB
+# sorted: particles per class (|z1| < 1) + 2 (|z2| < 1): [27164, 134174, 133667, 704995]
+CUDA series    elliptic 110 x 12 um, 1 slice, beam sorted     3.031 ns/particle/slice kick; apps 4060778, julia, 278 MiB
+prelude: 4a15e55e's faddeeva_w_upper_reim installed (no series near the origin)
+CUDA weideman  elliptic 110 x 12 um, 1 slice, beam as drawn   3.458 ns/particle/slice kick; apps 4060778, julia, 278 MiB
+# sorted: particles per class (|z1| < 1) + 2 (|z2| < 1): [27164, 134174, 133667, 704995]
+CUDA weideman  elliptic 110 x 12 um, 1 slice, beam sorted     3.423 ns/particle/slice kick; apps 4060778, julia, 278 MiB
+installed: the tree's faddeeva_w_upper_reim (the series at |z| < 1)
+CUDA series    elliptic 110 x 12 um, 1 slice, beam as drawn   4.699 ns/particle/slice kick; apps 4060778, julia, 278 MiB
+# sorted: particles per class (|z1| < 1) + 2 (|z2| < 1): [27164, 134174, 133667, 704995]
+CUDA series    elliptic 110 x 12 um, 1 slice, beam sorted     3.146 ns/particle/slice kick; apps 4060778, julia, 278 MiB
+# exit 0 end 2026-12-13T11:39:17-05:00; GPU after:

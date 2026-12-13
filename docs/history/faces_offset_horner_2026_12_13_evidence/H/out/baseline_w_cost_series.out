@@ -1,0 +1,22 @@
+# numactl --cpunodebind=0 --membind=0 jl-H --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_cost_series.jl
+# tree: 465e4705; start 2026-12-13T11:37:25-05:00; GPU before:
+# this process 4059623; nvidia-smi compute apps at start: ; GPU util 0 %
+CUDA series     elliptic 110 x 12 um, 1 slice      4.409 ns/particle/slice kick (44.090 ms per 10 turns; px hash b86dd9f277995910; GPU util 0 % -> 98 %; apps )
+CUDA series     elliptic 110 x 12 um, 5 slices     4.305 ns/particle/slice kick (215.273 ms per 10 turns; px hash 8045385c4bc037c8; GPU util 0 % -> 99 %; apps 4059623, julia, 278 MiB)
+CUDA series     near round eta 0.001, 1 slice      6.454 ns/particle/slice kick (64.536 ms per 10 turns; px hash bc2d5bf563e516d1; GPU util 99 % -> 0 %; apps 4059623, julia, 342 MiB)
+CUDA series     near round eta 0.01, 1 slice       7.392 ns/particle/slice kick (73.921 ms per 10 turns; px hash 56c39dcc1b286075; GPU util 0 % -> 49 %; apps 4059623, julia, 342 MiB)
+CUDA series     wide 1 mm eta 0.3, 1 slice         2.997 ns/particle/slice kick (29.974 ms per 10 turns; px hash e0d122844b9310fd; GPU util 49 % -> 0 %; apps 4059623, julia, 342 MiB)
+prelude: 4a15e55e's faddeeva_w_upper_reim installed (no series near the origin)
+CUDA weideman   elliptic 110 x 12 um, 1 slice      3.155 ns/particle/slice kick (31.552 ms per 10 turns; px hash a658059c6370c9fd; GPU util 0 % -> 0 %; apps 4059623, julia, 342 MiB)
+CUDA weideman   elliptic 110 x 12 um, 5 slices     3.123 ns/particle/slice kick (156.155 ms per 10 turns; px hash c94d3f4c99d00082; GPU util 0 % -> 97 %; apps 4059623, julia, 342 MiB)
+CUDA weideman   near round eta 0.001, 1 slice      6.325 ns/particle/slice kick (63.247 ms per 10 turns; px hash 9a8af7f5025b969f; GPU util 97 % -> 98 %; apps 4059623, julia, 342 MiB)
+CUDA weideman   near round eta 0.01, 1 slice       6.705 ns/particle/slice kick (67.049 ms per 10 turns; px hash b08a5bd7e8a1498d; GPU util 98 % -> 98 %; apps 4059623, julia, 342 MiB)
+CUDA weideman   wide 1 mm eta 0.3, 1 slice         3.285 ns/particle/slice kick (32.847 ms per 10 turns; px hash d75d0227c8fc1247; GPU util 98 % -> 98 %; apps 4059623, julia, 342 MiB)
+installed: the tree's faddeeva_w_upper_reim (the series at |z| < 1)
+CUDA series     elliptic 110 x 12 um, 1 slice      4.404 ns/particle/slice kick (44.043 ms per 10 turns; px hash b86dd9f277995910; GPU util 98 % -> 0 %; apps 4059623, julia, 342 MiB)
+CUDA series     elliptic 110 x 12 um, 5 slices     4.303 ns/particle/slice kick (215.169 ms per 10 turns; px hash 8045385c4bc037c8; GPU util 0 % -> 98 %; apps 4059623, julia, 342 MiB)
+CUDA series     near round eta 0.001, 1 slice      6.488 ns/particle/slice kick (64.879 ms per 10 turns; px hash bc2d5bf563e516d1; GPU util 98 % -> 96 %; apps 4059623, julia, 342 MiB)
+CUDA series     near round eta 0.01, 1 slice       7.378 ns/particle/slice kick (73.780 ms per 10 turns; px hash 56c39dcc1b286075; GPU util 96 % -> 96 %; apps 4059623, julia, 342 MiB)
+CUDA series     wide 1 mm eta 0.3, 1 slice         2.995 ns/particle/slice kick (29.948 ms per 10 turns; px hash e0d122844b9310fd; GPU util 96 % -> 90 %; apps 4059623, julia, 342 MiB)
+# nvidia-smi compute apps at the end: 4059623, julia, 342 MiB
+# exit 0 end 2026-12-13T11:38:10-05:00; GPU after:

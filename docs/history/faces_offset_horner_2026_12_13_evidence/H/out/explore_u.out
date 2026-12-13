@@ -1,0 +1,18 @@
+# numactl --cpunodebind=0 --membind=0 jl-H --project=. --threads=4 docs/history/faces_offset_horner_2026_12_13_evidence/H/probes/h_explore.jl /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/H/explore tree q2 u
+# tree: 465e4705; start 2026-12-13T11:59:28-05:00; GPU before:
+installed: variant tree
+[tree] (1) host against the tree: bitwise at 400008 of 400008 points
+[tree] (2) the strong beam's kernel: 171 registers; PTX 4483 lines: fma.rn.f64 669, mul.rn.f64 0, mul.f64 766, selp.f64 61, selp.b64 1, selp.b32 16, ld.global 27, ld.const 0, ld.local 0, bra.uni 131, @%p 158, .func 2, call 27
+[tree]     SASS 16301 lines: DFMA 3336, DMUL 1088, DADD 363, SEL  141, FSEL 118, BSSY 377, BSYNC 377, BRA 500, LDG 175, LDC 56, LDL 0, STL 9, WARPSYNC 0
+[tree] (3) px hash after 10 turns: 735cf7d8a58e0aeb
+installed: variant q2
+[q2] (1) host against the tree: bitwise at 400008 of 400008 points
+[q2] (2) the strong beam's kernel: 166 registers; PTX 4330 lines: fma.rn.f64 637, mul.rn.f64 0, mul.f64 750, selp.f64 69, selp.b64 1, selp.b32 16, ld.global 27, ld.const 0, ld.local 0, bra.uni 131, @%p 150, .func 2, call 27
+[q2]     SASS 16857 lines: DFMA 3304, DMUL 1072, DADD 367, SEL  461, FSEL 438, BSSY 377, BSYNC 377, BRA 492, LDG 323, LDC 43, LDL 0, STL 9, WARPSYNC 0
+[q2] (3) px hash after 10 turns: aea3bf0d777f7c80
+installed: variant u
+[u] (1) host against the tree: bitwise at 400008 of 400008 points
+[u] (2) the strong beam's kernel: 185 registers; PTX 5257 lines: fma.rn.f64 1093, mul.rn.f64 0, mul.f64 902, selp.f64 61, selp.b64 1, selp.b32 16, ld.global 11, ld.const 0, ld.local 0, bra.uni 119, @%p 142, .func 2, call 27
+[u]     SASS 16651 lines: DFMA 3304, DMUL 1072, DADD 367, SEL  141, FSEL 118, BSSY 377, BSYNC 377, BRA 496, LDG 11, LDC 39, LDL 0, STL 9, WARPSYNC 0
+[u] (3) px hash after 10 turns: aea3bf0d777f7c80
+# exit 0 end 2026-12-13T12:00:04-05:00; GPU after:

@@ -1,0 +1,282 @@
+# numactl --cpunodebind=0 --membind=0 jl-H --project=. --threads=4 docs/history/faces_offset_horner_2026_12_13_evidence/H/probes/h_cost_gpu_events.jl 5 tree tu uq u q
+# tree: 465e4705; start 2026-12-13T12:07:38-05:00; GPU before:
+# this process 4086243; rounds 5; variants tree, tu, uq, u, q
+# nvidia-smi compute apps at start: ; GPU util, SM clock, temperature: 0 %, 210 MHz, 41
+installed: variant tree
+round 1 tree    elliptic 110 x 12 um, 1 slice          wall   4.453, device   4.296 ns/particle/slice kick (medians of 7: 44.527 / 42.961 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tree    elliptic 110 x 12 um, 5 slices         wall   4.296, device   4.207 ns/particle/slice kick (medians of 7: 214.805 / 210.349 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tree    near round eta 0.001, 1 slice          wall   6.386, device   6.277 ns/particle/slice kick (medians of 7: 63.864 / 62.767 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tree    near round eta 0.01, 1 slice           wall   7.287, device   7.113 ns/particle/slice kick (medians of 7: 72.873 / 71.132 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tree    wide 1 mm eta 0.3, 1 slice             wall   2.998, device   2.891 ns/particle/slice kick (medians of 7: 29.984 / 28.915 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tree    elliptic 1 slice, beam sorted by side  wall   2.942, device   2.835 ns/particle/slice kick (medians of 7: 29.419 / 28.349 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tree    block: GPU before 0 %, 210 MHz, 41, after 98 %, 2685 MHz, 48; apps before ; after 4086243, julia, 374 MiB
+installed: variant tu
+round 1 tu      elliptic 110 x 12 um, 1 slice          wall   4.805, device   4.398 ns/particle/slice kick (medians of 7: 48.045 / 43.979 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tu      elliptic 110 x 12 um, 5 slices         wall   4.406, device   4.300 ns/particle/slice kick (medians of 7: 220.304 / 214.985 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tu      near round eta 0.001, 1 slice          wall   6.435, device   6.316 ns/particle/slice kick (medians of 7: 64.351 / 63.163 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tu      near round eta 0.01, 1 slice           wall   7.316, device   7.171 ns/particle/slice kick (medians of 7: 73.160 / 71.707 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tu      wide 1 mm eta 0.3, 1 slice             wall   3.045, device   2.936 ns/particle/slice kick (medians of 7: 30.450 / 29.356 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tu      elliptic 1 slice, beam sorted by side  wall   3.000, device   2.885 ns/particle/slice kick (medians of 7: 30.002 / 28.846 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 tu      block: GPU before 98 %, 2685 MHz, 45, after 97 %, 2685 MHz, 49; apps before 4086243, julia, 374 MiB; after 4086243, julia, 406 MiB
+installed: variant uq
+round 1 uq      elliptic 110 x 12 um, 1 slice          wall   3.314, device   3.085 ns/particle/slice kick (medians of 7: 33.139 / 30.850 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 uq      elliptic 110 x 12 um, 5 slices         wall   3.116, device   3.080 ns/particle/slice kick (medians of 7: 155.820 / 153.995 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 uq      near round eta 0.001, 1 slice          wall   5.160, device   5.039 ns/particle/slice kick (medians of 7: 51.597 / 50.388 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 uq      near round eta 0.01, 1 slice           wall   5.881, device   5.769 ns/particle/slice kick (medians of 7: 58.812 / 57.694 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 uq      wide 1 mm eta 0.3, 1 slice             wall   3.043, device   2.937 ns/particle/slice kick (medians of 7: 30.431 / 29.365 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 uq      elliptic 1 slice, beam sorted by side  wall   2.959, device   2.846 ns/particle/slice kick (medians of 7: 29.592 / 28.456 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 uq      block: GPU before 0 %, 2685 MHz, 46, after 42 %, 2670 MHz, 50; apps before 4086243, julia, 406 MiB; after 4086243, julia, 534 MiB
+installed: variant u
+round 1 u       elliptic 110 x 12 um, 1 slice          wall   3.550, device   3.099 ns/particle/slice kick (medians of 7: 35.500 / 30.994 ms; px hash c649417178d2f2a1; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 1 u       elliptic 110 x 12 um, 5 slices         wall   3.164, device   3.085 ns/particle/slice kick (medians of 7: 158.186 / 154.258 ms; px hash f8614c9e77da0d94; px 901311, py 764037 of 1000000 bitwise to the tree's)
+round 1 u       near round eta 0.001, 1 slice          wall   5.453, device   5.039 ns/particle/slice kick (medians of 7: 54.530 / 50.394 ms; px hash 0d238a423dabea7e; px 952479, py 959082 of 1000000 bitwise to the tree's)
+round 1 u       near round eta 0.01, 1 slice           wall   6.176, device   5.770 ns/particle/slice kick (medians of 7: 61.756 / 57.699 ms; px hash 196964faa197e949; px 853705, py 864335 of 1000000 bitwise to the tree's)
+round 1 u       wide 1 mm eta 0.3, 1 slice             wall   3.262, device   2.920 ns/particle/slice kick (medians of 7: 32.623 / 29.203 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 u       elliptic 1 slice, beam sorted by side  wall   3.193, device   2.836 ns/particle/slice kick (medians of 7: 31.927 / 28.356 ms; px hash fc1bf8b5876b4b15; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 1 u       block: GPU before 42 %, 2670 MHz, 50, after 99 %, 2670 MHz, 50; apps before 4086243, julia, 534 MiB; after 4086243, julia, 630 MiB
+installed: variant q
+round 1 q       elliptic 110 x 12 um, 1 slice          wall   3.529, device   3.107 ns/particle/slice kick (medians of 7: 35.293 / 31.073 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 q       elliptic 110 x 12 um, 5 slices         wall   3.172, device   3.092 ns/particle/slice kick (medians of 7: 158.582 / 154.579 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 q       near round eta 0.001, 1 slice          wall   6.639, device   6.230 ns/particle/slice kick (medians of 7: 66.395 / 62.298 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 q       near round eta 0.01, 1 slice           wall   6.969, device   6.555 ns/particle/slice kick (medians of 7: 69.694 / 65.551 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 q       wide 1 mm eta 0.3, 1 slice             wall   3.353, device   2.946 ns/particle/slice kick (medians of 7: 33.529 / 29.459 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 q       elliptic 1 slice, beam sorted by side  wall   3.281, device   2.861 ns/particle/slice kick (medians of 7: 32.808 / 28.612 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 1 q       block: GPU before 99 %, 2670 MHz, 50, after 87 %, 2670 MHz, 51; apps before 4086243, julia, 630 MiB; after 4086243, julia, 758 MiB
+installed: variant tu
+round 2 tu      elliptic 110 x 12 um, 1 slice          wall   4.819, device   4.414 ns/particle/slice kick (medians of 7: 48.188 / 44.143 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tu      elliptic 110 x 12 um, 5 slices         wall   4.418, device   4.313 ns/particle/slice kick (medians of 7: 220.915 / 215.649 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tu      near round eta 0.001, 1 slice          wall   6.751, device   6.341 ns/particle/slice kick (medians of 7: 67.514 / 63.407 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tu      near round eta 0.01, 1 slice           wall   7.602, device   7.195 ns/particle/slice kick (medians of 7: 76.024 / 71.953 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tu      wide 1 mm eta 0.3, 1 slice             wall   3.356, device   2.948 ns/particle/slice kick (medians of 7: 33.560 / 29.476 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tu      elliptic 1 slice, beam sorted by side  wall   3.307, device   2.896 ns/particle/slice kick (medians of 7: 33.075 / 28.961 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tu      block: GPU before 87 %, 2670 MHz, 51, after 98 %, 2670 MHz, 51; apps before 4086243, julia, 758 MiB; after 4086243, julia, 886 MiB
+installed: variant uq
+round 2 uq      elliptic 110 x 12 um, 1 slice          wall   3.610, device   3.100 ns/particle/slice kick (medians of 7: 36.102 / 30.996 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 uq      elliptic 110 x 12 um, 5 slices         wall   3.165, device   3.086 ns/particle/slice kick (medians of 7: 158.274 / 154.292 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 uq      near round eta 0.001, 1 slice          wall   5.452, device   5.039 ns/particle/slice kick (medians of 7: 54.520 / 50.393 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 uq      near round eta 0.01, 1 slice           wall   6.176, device   5.770 ns/particle/slice kick (medians of 7: 61.763 / 57.701 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 uq      wide 1 mm eta 0.3, 1 slice             wall   3.348, device   2.937 ns/particle/slice kick (medians of 7: 33.482 / 29.373 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 uq      elliptic 1 slice, beam sorted by side  wall   3.258, device   2.849 ns/particle/slice kick (medians of 7: 32.581 / 28.494 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 uq      block: GPU before 98 %, 2670 MHz, 51, after 99 %, 2670 MHz, 52; apps before 4086243, julia, 886 MiB; after 4086243, julia, 1016 MiB
+installed: variant u
+round 2 u       elliptic 110 x 12 um, 1 slice          wall   3.575, device   3.100 ns/particle/slice kick (medians of 7: 35.751 / 30.999 ms; px hash c649417178d2f2a1; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 2 u       elliptic 110 x 12 um, 5 slices         wall   3.166, device   3.084 ns/particle/slice kick (medians of 7: 158.318 / 154.210 ms; px hash f8614c9e77da0d94; px 901311, py 764037 of 1000000 bitwise to the tree's)
+round 2 u       near round eta 0.001, 1 slice          wall   5.449, device   5.039 ns/particle/slice kick (medians of 7: 54.490 / 50.389 ms; px hash 0d238a423dabea7e; px 952479, py 959082 of 1000000 bitwise to the tree's)
+round 2 u       near round eta 0.01, 1 slice           wall   6.176, device   5.770 ns/particle/slice kick (medians of 7: 61.758 / 57.696 ms; px hash 196964faa197e949; px 853705, py 864335 of 1000000 bitwise to the tree's)
+round 2 u       wide 1 mm eta 0.3, 1 slice             wall   3.326, device   2.920 ns/particle/slice kick (medians of 7: 33.257 / 29.203 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 u       elliptic 1 slice, beam sorted by side  wall   3.249, device   2.835 ns/particle/slice kick (medians of 7: 32.494 / 28.354 ms; px hash fc1bf8b5876b4b15; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 2 u       block: GPU before 99 %, 2670 MHz, 52, after 97 %, 2670 MHz, 52; apps before 4086243, julia, 1016 MiB; after 4086243, julia, 1144 MiB
+installed: variant q
+round 2 q       elliptic 110 x 12 um, 1 slice          wall   3.211, device   3.102 ns/particle/slice kick (medians of 7: 32.114 / 31.021 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 q       elliptic 110 x 12 um, 5 slices         wall   3.167, device   3.092 ns/particle/slice kick (medians of 7: 158.348 / 154.576 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 q       near round eta 0.001, 1 slice          wall   6.406, device   6.230 ns/particle/slice kick (medians of 7: 64.056 / 62.298 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 q       near round eta 0.01, 1 slice           wall   6.822, device   6.556 ns/particle/slice kick (medians of 7: 68.224 / 65.557 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 q       wide 1 mm eta 0.3, 1 slice             wall   3.308, device   2.947 ns/particle/slice kick (medians of 7: 33.077 / 29.467 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 q       elliptic 1 slice, beam sorted by side  wall   3.267, device   2.861 ns/particle/slice kick (medians of 7: 32.673 / 28.612 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 q       block: GPU before 97 %, 2670 MHz, 52, after 97 %, 2670 MHz, 53; apps before 4086243, julia, 1144 MiB; after 4086243, julia, 1208 MiB
+installed: variant tree
+round 2 tree    elliptic 110 x 12 um, 1 slice          wall   4.425, device   4.312 ns/particle/slice kick (medians of 7: 44.248 / 43.118 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tree    elliptic 110 x 12 um, 5 slices         wall   4.322, device   4.220 ns/particle/slice kick (medians of 7: 216.121 / 210.988 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tree    near round eta 0.001, 1 slice          wall   6.565, device   6.300 ns/particle/slice kick (medians of 7: 65.647 / 62.998 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tree    near round eta 0.01, 1 slice           wall   7.442, device   7.138 ns/particle/slice kick (medians of 7: 74.417 / 71.382 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tree    wide 1 mm eta 0.3, 1 slice             wall   3.005, device   2.901 ns/particle/slice kick (medians of 7: 30.050 / 29.011 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tree    elliptic 1 slice, beam sorted by side  wall   2.949, device   2.845 ns/particle/slice kick (medians of 7: 29.486 / 28.449 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 2 tree    block: GPU before 97 %, 2670 MHz, 53, after 47 %, 2670 MHz, 54; apps before 4086243, julia, 1208 MiB; after 4086243, julia, 1304 MiB
+installed: variant uq
+round 3 uq      elliptic 110 x 12 um, 1 slice          wall   3.317, device   3.099 ns/particle/slice kick (medians of 7: 33.171 / 30.994 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 uq      elliptic 110 x 12 um, 5 slices         wall   3.150, device   3.085 ns/particle/slice kick (medians of 7: 157.494 / 154.263 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 uq      near round eta 0.001, 1 slice          wall   5.149, device   5.039 ns/particle/slice kick (medians of 7: 51.487 / 50.390 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 uq      near round eta 0.01, 1 slice           wall   5.913, device   5.770 ns/particle/slice kick (medians of 7: 59.129 / 57.695 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 uq      wide 1 mm eta 0.3, 1 slice             wall   3.041, device   2.937 ns/particle/slice kick (medians of 7: 30.412 / 29.369 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 uq      elliptic 1 slice, beam sorted by side  wall   2.958, device   2.849 ns/particle/slice kick (medians of 7: 29.584 / 28.493 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 uq      block: GPU before 47 %, 2670 MHz, 54, after 97 %, 2670 MHz, 53; apps before 4086243, julia, 1304 MiB; after 4086243, julia, 1432 MiB
+installed: variant u
+round 3 u       elliptic 110 x 12 um, 1 slice          wall   3.312, device   3.099 ns/particle/slice kick (medians of 7: 33.117 / 30.993 ms; px hash c649417178d2f2a1; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 3 u       elliptic 110 x 12 um, 5 slices         wall   3.130, device   3.084 ns/particle/slice kick (medians of 7: 156.482 / 154.220 ms; px hash f8614c9e77da0d94; px 901311, py 764037 of 1000000 bitwise to the tree's)
+round 3 u       near round eta 0.001, 1 slice          wall   5.150, device   5.039 ns/particle/slice kick (medians of 7: 51.500 / 50.389 ms; px hash 0d238a423dabea7e; px 952479, py 959082 of 1000000 bitwise to the tree's)
+round 3 u       near round eta 0.01, 1 slice           wall   5.884, device   5.769 ns/particle/slice kick (medians of 7: 58.845 / 57.693 ms; px hash 196964faa197e949; px 853705, py 864335 of 1000000 bitwise to the tree's)
+round 3 u       wide 1 mm eta 0.3, 1 slice             wall   3.033, device   2.916 ns/particle/slice kick (medians of 7: 30.331 / 29.158 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 u       elliptic 1 slice, beam sorted by side  wall   2.948, device   2.835 ns/particle/slice kick (medians of 7: 29.480 / 28.353 ms; px hash fc1bf8b5876b4b15; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 3 u       block: GPU before 97 %, 2670 MHz, 50, after 97 %, 2670 MHz, 53; apps before 4086243, julia, 1432 MiB; after 4086243, julia, 1496 MiB
+installed: variant q
+round 3 q       elliptic 110 x 12 um, 1 slice          wall   3.216, device   3.107 ns/particle/slice kick (medians of 7: 32.164 / 31.071 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 q       elliptic 110 x 12 um, 5 slices         wall   3.170, device   3.092 ns/particle/slice kick (medians of 7: 158.490 / 154.583 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 q       near round eta 0.001, 1 slice          wall   6.402, device   6.230 ns/particle/slice kick (medians of 7: 64.025 / 62.297 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 q       near round eta 0.01, 1 slice           wall   6.791, device   6.556 ns/particle/slice kick (medians of 7: 67.909 / 65.558 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 q       wide 1 mm eta 0.3, 1 slice             wall   3.050, device   2.946 ns/particle/slice kick (medians of 7: 30.496 / 29.459 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 q       elliptic 1 slice, beam sorted by side  wall   2.966, device   2.861 ns/particle/slice kick (medians of 7: 29.663 / 28.615 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 q       block: GPU before 97 %, 2670 MHz, 53, after 99 %, 2670 MHz, 54; apps before 4086243, julia, 1496 MiB; after 4086243, julia, 1496 MiB
+installed: variant tree
+round 3 tree    elliptic 110 x 12 um, 1 slice          wall   4.433, device   4.311 ns/particle/slice kick (medians of 7: 44.331 / 43.111 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tree    elliptic 110 x 12 um, 5 slices         wall   4.322, device   4.220 ns/particle/slice kick (medians of 7: 216.112 / 210.985 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tree    near round eta 0.001, 1 slice          wall   6.509, device   6.300 ns/particle/slice kick (medians of 7: 65.091 / 62.999 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tree    near round eta 0.01, 1 slice           wall   7.436, device   7.138 ns/particle/slice kick (medians of 7: 74.356 / 71.381 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tree    wide 1 mm eta 0.3, 1 slice             wall   3.008, device   2.901 ns/particle/slice kick (medians of 7: 30.081 / 29.010 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tree    elliptic 1 slice, beam sorted by side  wall   2.951, device   2.845 ns/particle/slice kick (medians of 7: 29.512 / 28.447 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tree    block: GPU before 99 %, 2670 MHz, 54, after 62 %, 2670 MHz, 54; apps before 4086243, julia, 1496 MiB; after 4086243, julia, 1496 MiB
+installed: variant tu
+round 3 tu      elliptic 110 x 12 um, 1 slice          wall   4.523, device   4.414 ns/particle/slice kick (medians of 7: 45.226 / 44.140 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tu      elliptic 110 x 12 um, 5 slices         wall   4.398, device   4.313 ns/particle/slice kick (medians of 7: 219.890 / 215.668 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tu      near round eta 0.001, 1 slice          wall   6.578, device   6.341 ns/particle/slice kick (medians of 7: 65.778 / 63.407 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tu      near round eta 0.01, 1 slice           wall   7.340, device   7.195 ns/particle/slice kick (medians of 7: 73.403 / 71.945 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tu      wide 1 mm eta 0.3, 1 slice             wall   3.050, device   2.947 ns/particle/slice kick (medians of 7: 30.501 / 29.470 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tu      elliptic 1 slice, beam sorted by side  wall   2.999, device   2.895 ns/particle/slice kick (medians of 7: 29.990 / 28.955 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 3 tu      block: GPU before 62 %, 2670 MHz, 52, after 97 %, 2670 MHz, 54; apps before 4086243, julia, 1496 MiB; after 4086243, julia, 1496 MiB
+installed: variant u
+round 4 u       elliptic 110 x 12 um, 1 slice          wall   3.314, device   3.100 ns/particle/slice kick (medians of 7: 33.136 / 30.995 ms; px hash c649417178d2f2a1; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 4 u       elliptic 110 x 12 um, 5 slices         wall   3.162, device   3.084 ns/particle/slice kick (medians of 7: 158.082 / 154.183 ms; px hash f8614c9e77da0d94; px 901311, py 764037 of 1000000 bitwise to the tree's)
+round 4 u       near round eta 0.001, 1 slice          wall   5.163, device   5.047 ns/particle/slice kick (medians of 7: 51.625 / 50.474 ms; px hash 0d238a423dabea7e; px 952479, py 959082 of 1000000 bitwise to the tree's)
+round 4 u       near round eta 0.01, 1 slice           wall   5.928, device   5.781 ns/particle/slice kick (medians of 7: 59.275 / 57.812 ms; px hash 196964faa197e949; px 853705, py 864335 of 1000000 bitwise to the tree's)
+round 4 u       wide 1 mm eta 0.3, 1 slice             wall   3.033, device   2.926 ns/particle/slice kick (medians of 7: 30.335 / 29.258 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 u       elliptic 1 slice, beam sorted by side  wall   2.949, device   2.841 ns/particle/slice kick (medians of 7: 29.491 / 28.409 ms; px hash fc1bf8b5876b4b15; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 4 u       block: GPU before 38 %, 2670 MHz, 52, after 99 %, 2670 MHz, 55; apps before 4086243, julia, 1496 MiB; after 4086243, julia, 1496 MiB
+installed: variant q
+round 4 q       elliptic 110 x 12 um, 1 slice          wall   3.219, device   3.113 ns/particle/slice kick (medians of 7: 32.194 / 31.129 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 q       elliptic 110 x 12 um, 5 slices         wall   3.176, device   3.098 ns/particle/slice kick (medians of 7: 158.781 / 154.900 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 q       near round eta 0.001, 1 slice          wall   6.474, device   6.242 ns/particle/slice kick (medians of 7: 64.738 / 62.420 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 q       near round eta 0.01, 1 slice           wall   6.838, device   6.566 ns/particle/slice kick (medians of 7: 68.375 / 65.663 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 q       wide 1 mm eta 0.3, 1 slice             wall   3.058, device   2.951 ns/particle/slice kick (medians of 7: 30.577 / 29.511 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 q       elliptic 1 slice, beam sorted by side  wall   2.977, device   2.867 ns/particle/slice kick (medians of 7: 29.769 / 28.669 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 q       block: GPU before 99 %, 2670 MHz, 55, after 82 %, 2670 MHz, 55; apps before 4086243, julia, 1496 MiB; after 4086243, julia, 1498 MiB
+installed: variant tree
+round 4 tree    elliptic 110 x 12 um, 1 slice          wall   4.432, device   4.319 ns/particle/slice kick (medians of 7: 44.319 / 43.194 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tree    elliptic 110 x 12 um, 5 slices         wall   4.331, device   4.227 ns/particle/slice kick (medians of 7: 216.538 / 211.348 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tree    near round eta 0.001, 1 slice          wall   6.557, device   6.310 ns/particle/slice kick (medians of 7: 65.566 / 63.102 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tree    near round eta 0.01, 1 slice           wall   7.335, device   7.155 ns/particle/slice kick (medians of 7: 73.353 / 71.547 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tree    wide 1 mm eta 0.3, 1 slice             wall   3.016, device   2.907 ns/particle/slice kick (medians of 7: 30.156 / 29.065 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tree    elliptic 1 slice, beam sorted by side  wall   2.959, device   2.849 ns/particle/slice kick (medians of 7: 29.587 / 28.495 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tree    block: GPU before 82 %, 2670 MHz, 55, after 25 %, 2670 MHz, 54; apps before 4086243, julia, 1498 MiB; after 4086243, julia, 1498 MiB
+installed: variant tu
+round 4 tu      elliptic 110 x 12 um, 1 slice          wall   4.574, device   4.421 ns/particle/slice kick (medians of 7: 45.744 / 44.212 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tu      elliptic 110 x 12 um, 5 slices         wall   4.429, device   4.320 ns/particle/slice kick (medians of 7: 221.434 / 216.014 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tu      near round eta 0.001, 1 slice          wall   6.568, device   6.354 ns/particle/slice kick (medians of 7: 65.678 / 63.539 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tu      near round eta 0.01, 1 slice           wall   7.440, device   7.212 ns/particle/slice kick (medians of 7: 74.397 / 72.122 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tu      wide 1 mm eta 0.3, 1 slice             wall   3.059, device   2.952 ns/particle/slice kick (medians of 7: 30.587 / 29.523 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tu      elliptic 1 slice, beam sorted by side  wall   3.008, device   2.901 ns/particle/slice kick (medians of 7: 30.077 / 29.009 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 tu      block: GPU before 25 %, 2670 MHz, 54, after 97 %, 2670 MHz, 55; apps before 4086243, julia, 1498 MiB; after 4086243, julia, 1498 MiB
+installed: variant uq
+round 4 uq      elliptic 110 x 12 um, 1 slice          wall   3.217, device   3.106 ns/particle/slice kick (medians of 7: 32.169 / 31.057 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 uq      elliptic 110 x 12 um, 5 slices         wall   3.173, device   3.091 ns/particle/slice kick (medians of 7: 158.638 / 154.568 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 uq      near round eta 0.001, 1 slice          wall   5.475, device   5.048 ns/particle/slice kick (medians of 7: 54.747 / 50.478 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 uq      near round eta 0.01, 1 slice           wall   6.191, device   5.781 ns/particle/slice kick (medians of 7: 61.910 / 57.809 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 uq      wide 1 mm eta 0.3, 1 slice             wall   3.321, device   2.944 ns/particle/slice kick (medians of 7: 33.207 / 29.441 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 uq      elliptic 1 slice, beam sorted by side  wall   3.106, device   2.854 ns/particle/slice kick (medians of 7: 31.056 / 28.541 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 4 uq      block: GPU before 63 %, 2670 MHz, 53, after 92 %, 2670 MHz, 55; apps before 4086243, julia, 1498 MiB; after 4086243, julia, 1530 MiB
+installed: variant q
+round 5 q       elliptic 110 x 12 um, 1 slice          wall   3.433, device   3.114 ns/particle/slice kick (medians of 7: 34.325 / 31.135 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 q       elliptic 110 x 12 um, 5 slices         wall   3.181, device   3.098 ns/particle/slice kick (medians of 7: 159.046 / 154.907 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 q       near round eta 0.001, 1 slice          wall   6.658, device   6.242 ns/particle/slice kick (medians of 7: 66.580 / 62.421 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 q       near round eta 0.01, 1 slice           wall   6.985, device   6.567 ns/particle/slice kick (medians of 7: 69.847 / 65.672 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 q       wide 1 mm eta 0.3, 1 slice             wall   3.358, device   2.951 ns/particle/slice kick (medians of 7: 33.577 / 29.514 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 q       elliptic 1 slice, beam sorted by side  wall   3.265, device   2.868 ns/particle/slice kick (medians of 7: 32.647 / 28.677 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 q       block: GPU before 92 %, 2670 MHz, 55, after 88 %, 2670 MHz, 55; apps before 4086243, julia, 1530 MiB; after 4086243, julia, 1626 MiB
+installed: variant tree
+round 5 tree    elliptic 110 x 12 um, 1 slice          wall   4.702, device   4.319 ns/particle/slice kick (medians of 7: 47.020 / 43.191 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tree    elliptic 110 x 12 um, 5 slices         wall   4.325, device   4.227 ns/particle/slice kick (medians of 7: 216.273 / 211.361 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tree    near round eta 0.001, 1 slice          wall   6.641, device   6.312 ns/particle/slice kick (medians of 7: 66.412 / 63.117 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tree    near round eta 0.01, 1 slice           wall   7.542, device   7.156 ns/particle/slice kick (medians of 7: 75.415 / 71.562 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tree    wide 1 mm eta 0.3, 1 slice             wall   3.307, device   2.907 ns/particle/slice kick (medians of 7: 33.073 / 29.072 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tree    elliptic 1 slice, beam sorted by side  wall   3.249, device   2.849 ns/particle/slice kick (medians of 7: 32.486 / 28.491 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tree    block: GPU before 88 %, 2670 MHz, 55, after 88 %, 2670 MHz, 55; apps before 4086243, julia, 1626 MiB; after 4086243, julia, 1722 MiB
+installed: variant tu
+round 5 tu      elliptic 110 x 12 um, 1 slice          wall   4.855, device   4.422 ns/particle/slice kick (medians of 7: 48.547 / 44.216 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tu      elliptic 110 x 12 um, 5 slices         wall   4.429, device   4.321 ns/particle/slice kick (medians of 7: 221.466 / 216.028 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tu      near round eta 0.001, 1 slice          wall   6.767, device   6.353 ns/particle/slice kick (medians of 7: 67.671 / 63.526 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tu      near round eta 0.01, 1 slice           wall   7.619, device   7.214 ns/particle/slice kick (medians of 7: 76.188 / 72.140 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tu      wide 1 mm eta 0.3, 1 slice             wall   3.364, device   2.953 ns/particle/slice kick (medians of 7: 33.640 / 29.533 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tu      elliptic 1 slice, beam sorted by side  wall   3.313, device   2.901 ns/particle/slice kick (medians of 7: 33.128 / 29.013 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 tu      block: GPU before 88 %, 2670 MHz, 55, after 95 %, 2670 MHz, 55; apps before 4086243, julia, 1722 MiB; after 4086243, julia, 1850 MiB
+installed: variant uq
+round 5 uq      elliptic 110 x 12 um, 1 slice          wall   3.630, device   3.105 ns/particle/slice kick (medians of 7: 36.296 / 31.053 ms; px hash 91dc980d916eeb44; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 uq      elliptic 110 x 12 um, 5 slices         wall   3.171, device   3.091 ns/particle/slice kick (medians of 7: 158.551 / 154.575 ms; px hash efffcc119ddcdce2; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 uq      near round eta 0.001, 1 slice          wall   5.464, device   5.048 ns/particle/slice kick (medians of 7: 54.643 / 50.482 ms; px hash ecbb0aaceac96791; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 uq      near round eta 0.01, 1 slice           wall   6.193, device   5.781 ns/particle/slice kick (medians of 7: 61.934 / 57.810 ms; px hash 23d18b3dd640fac8; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 uq      wide 1 mm eta 0.3, 1 slice             wall   3.353, device   2.943 ns/particle/slice kick (medians of 7: 33.534 / 29.434 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 uq      elliptic 1 slice, beam sorted by side  wall   3.273, device   2.856 ns/particle/slice kick (medians of 7: 32.734 / 28.555 ms; px hash 2baafe255035050c; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 uq      block: GPU before 95 %, 2670 MHz, 55, after 99 %, 2670 MHz, 56; apps before 4086243, julia, 1850 MiB; after 4086243, julia, 1946 MiB
+installed: variant u
+round 5 u       elliptic 110 x 12 um, 1 slice          wall   3.520, device   3.106 ns/particle/slice kick (medians of 7: 35.204 / 31.059 ms; px hash c649417178d2f2a1; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 5 u       elliptic 110 x 12 um, 5 slices         wall   3.173, device   3.090 ns/particle/slice kick (medians of 7: 158.643 / 154.508 ms; px hash f8614c9e77da0d94; px 901311, py 764037 of 1000000 bitwise to the tree's)
+round 5 u       near round eta 0.001, 1 slice          wall   5.462, device   5.048 ns/particle/slice kick (medians of 7: 54.618 / 50.480 ms; px hash 0d238a423dabea7e; px 952479, py 959082 of 1000000 bitwise to the tree's)
+round 5 u       near round eta 0.01, 1 slice           wall   6.188, device   5.781 ns/particle/slice kick (medians of 7: 61.878 / 57.811 ms; px hash 196964faa197e949; px 853705, py 864335 of 1000000 bitwise to the tree's)
+round 5 u       wide 1 mm eta 0.3, 1 slice             wall   3.339, device   2.926 ns/particle/slice kick (medians of 7: 33.387 / 29.262 ms; px hash b8ebf8e57fbf04bd; px 1000000, py 1000000 of 1000000 bitwise to the tree's)
+round 5 u       elliptic 1 slice, beam sorted by side  wall   3.258, device   2.842 ns/particle/slice kick (medians of 7: 32.577 / 28.416 ms; px hash fc1bf8b5876b4b15; px 992851, py 984003 of 1000000 bitwise to the tree's)
+round 5 u       block: GPU before 99 %, 2670 MHz, 56, after 55 %, 2670 MHz, 56; apps before 4086243, julia, 1946 MiB; after 4086243, julia, 2074 MiB
+
+SUMMARY, DEVICE (CUDA events around the kernel): ns per particle per slice kick, the median of the 5 round medians [min, max; spread = max - min]; the difference from the tree's median, and whether it exceeds the larger of the two spreads
+elliptic 110 x 12 um, 1 slice
+  tree      4.312 [  4.296,   4.319;  0.023]  rounds 4.296 4.312 4.311 4.319 4.319  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        4.414 [  4.398,   4.422;  0.024]  rounds 4.398 4.414 4.414 4.421 4.422  tree - this  -0.103 (  -2.4%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        3.100 [  3.085,   3.106;  0.021]  rounds 3.085 3.100 3.099 3.106 3.105  tree - this  +1.212 ( +28.1%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         3.100 [  3.099,   3.106;  0.007]  rounds 3.099 3.100 3.099 3.100 3.106  tree - this  +1.212 ( +28.1%) FASTER beyond the spread; px 992851, py 984003 of 1000000 bitwise to the tree's
+  q         3.107 [  3.102,   3.114;  0.011]  rounds 3.107 3.102 3.107 3.113 3.114  tree - this  +1.204 ( +27.9%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+elliptic 110 x 12 um, 5 slices
+  tree      4.220 [  4.207,   4.227;  0.020]  rounds 4.207 4.220 4.220 4.227 4.227  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        4.313 [  4.300,   4.321;  0.021]  rounds 4.300 4.313 4.313 4.320 4.321  tree - this  -0.094 (  -2.2%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        3.086 [  3.080,   3.091;  0.012]  rounds 3.080 3.086 3.085 3.091 3.091  tree - this  +1.134 ( +26.9%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         3.084 [  3.084,   3.090;  0.007]  rounds 3.085 3.084 3.084 3.084 3.090  tree - this  +1.135 ( +26.9%) FASTER beyond the spread; px 901311, py 764037 of 1000000 bitwise to the tree's
+  q         3.092 [  3.092,   3.098;  0.007]  rounds 3.092 3.092 3.092 3.098 3.098  tree - this  +1.128 ( +26.7%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+near round eta 0.001, 1 slice
+  tree      6.300 [  6.277,   6.312;  0.035]  rounds 6.277 6.300 6.300 6.310 6.312  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        6.341 [  6.316,   6.354;  0.038]  rounds 6.316 6.341 6.341 6.354 6.353  tree - this  -0.041 (  -0.6%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        5.039 [  5.039,   5.048;  0.009]  rounds 5.039 5.039 5.039 5.048 5.048  tree - this  +1.261 ( +20.0%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         5.039 [  5.039,   5.048;  0.009]  rounds 5.039 5.039 5.039 5.047 5.048  tree - this  +1.260 ( +20.0%) FASTER beyond the spread; px 952479, py 959082 of 1000000 bitwise to the tree's
+  q         6.230 [  6.230,   6.242;  0.012]  rounds 6.230 6.230 6.230 6.242 6.242  tree - this  +0.070 (  +1.1%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+near round eta 0.01, 1 slice
+  tree      7.138 [  7.113,   7.156;  0.043]  rounds 7.113 7.138 7.138 7.155 7.156  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        7.195 [  7.171,   7.214;  0.043]  rounds 7.171 7.195 7.195 7.212 7.214  tree - this  -0.057 (  -0.8%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        5.770 [  5.769,   5.781;  0.012]  rounds 5.769 5.770 5.770 5.781 5.781  tree - this  +1.368 ( +19.2%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         5.770 [  5.769,   5.781;  0.012]  rounds 5.770 5.770 5.769 5.781 5.781  tree - this  +1.368 ( +19.2%) FASTER beyond the spread; px 853705, py 864335 of 1000000 bitwise to the tree's
+  q         6.556 [  6.555,   6.567;  0.012]  rounds 6.555 6.556 6.556 6.566 6.567  tree - this  +0.582 (  +8.2%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+wide 1 mm eta 0.3, 1 slice
+  tree      2.901 [  2.891,   2.907;  0.016]  rounds 2.891 2.901 2.901 2.907 2.907  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        2.948 [  2.936,   2.953;  0.018]  rounds 2.936 2.948 2.947 2.952 2.953  tree - this  -0.047 (  -1.6%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        2.937 [  2.937,   2.944;  0.008]  rounds 2.937 2.937 2.937 2.944 2.943  tree - this  -0.036 (  -1.3%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         2.920 [  2.916,   2.926;  0.010]  rounds 2.920 2.920 2.916 2.926 2.926  tree - this  -0.019 (  -0.7%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  q         2.947 [  2.946,   2.951;  0.005]  rounds 2.946 2.947 2.946 2.951 2.951  tree - this  -0.046 (  -1.6%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+elliptic 1 slice, beam sorted by side
+  tree      2.845 [  2.835,   2.849;  0.015]  rounds 2.835 2.845 2.845 2.849 2.849  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        2.896 [  2.885,   2.901;  0.017]  rounds 2.885 2.896 2.895 2.901 2.901  tree - this  -0.051 (  -1.8%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        2.849 [  2.846,   2.856;  0.010]  rounds 2.846 2.849 2.849 2.854 2.856  tree - this  -0.004 (  -0.2%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         2.836 [  2.835,   2.842;  0.006]  rounds 2.836 2.835 2.835 2.841 2.842  tree - this  +0.009 (  +0.3%) within the spread; px 992851, py 984003 of 1000000 bitwise to the tree's
+  q         2.861 [  2.861,   2.868;  0.007]  rounds 2.861 2.861 2.861 2.867 2.868  tree - this  -0.017 (  -0.6%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+
+SUMMARY, WALL (track! calls, W's measure): ns per particle per slice kick, the median of the 5 round medians [min, max; spread = max - min]; the difference from the tree's median, and whether it exceeds the larger of the two spreads
+elliptic 110 x 12 um, 1 slice
+  tree      4.433 [  4.425,   4.702;  0.277]  rounds 4.453 4.425 4.433 4.432 4.702  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        4.805 [  4.523,   4.855;  0.332]  rounds 4.805 4.819 4.523 4.574 4.855  tree - this  -0.371 (  -8.4%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        3.317 [  3.217,   3.630;  0.413]  rounds 3.314 3.610 3.317 3.217 3.630  tree - this  +1.116 ( +25.2%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         3.520 [  3.312,   3.575;  0.263]  rounds 3.550 3.575 3.312 3.314 3.520  tree - this  +0.913 ( +20.6%) FASTER beyond the spread; px 992851, py 984003 of 1000000 bitwise to the tree's
+  q         3.219 [  3.211,   3.529;  0.318]  rounds 3.529 3.211 3.216 3.219 3.433  tree - this  +1.214 ( +27.4%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+elliptic 110 x 12 um, 5 slices
+  tree      4.322 [  4.296,   4.331;  0.035]  rounds 4.296 4.322 4.322 4.331 4.325  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        4.418 [  4.398,   4.429;  0.032]  rounds 4.406 4.418 4.398 4.429 4.429  tree - this  -0.096 (  -2.2%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        3.165 [  3.116,   3.173;  0.056]  rounds 3.116 3.165 3.150 3.173 3.171  tree - this  +1.157 ( +26.8%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         3.164 [  3.130,   3.173;  0.043]  rounds 3.164 3.166 3.130 3.162 3.173  tree - this  +1.159 ( +26.8%) FASTER beyond the spread; px 901311, py 764037 of 1000000 bitwise to the tree's
+  q         3.172 [  3.167,   3.181;  0.014]  rounds 3.172 3.167 3.170 3.176 3.181  tree - this  +1.151 ( +26.6%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+near round eta 0.001, 1 slice
+  tree      6.557 [  6.386,   6.641;  0.255]  rounds 6.386 6.565 6.509 6.557 6.641  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        6.578 [  6.435,   6.767;  0.332]  rounds 6.435 6.751 6.578 6.568 6.767  tree - this  -0.021 (  -0.3%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        5.452 [  5.149,   5.475;  0.326]  rounds 5.160 5.452 5.149 5.475 5.464  tree - this  +1.105 ( +16.8%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         5.449 [  5.150,   5.462;  0.312]  rounds 5.453 5.449 5.150 5.163 5.462  tree - this  +1.108 ( +16.9%) FASTER beyond the spread; px 952479, py 959082 of 1000000 bitwise to the tree's
+  q         6.474 [  6.402,   6.658;  0.255]  rounds 6.639 6.406 6.402 6.474 6.658  tree - this  +0.083 (  +1.3%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+near round eta 0.01, 1 slice
+  tree      7.436 [  7.287,   7.542;  0.254]  rounds 7.287 7.442 7.436 7.335 7.542  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        7.440 [  7.316,   7.619;  0.303]  rounds 7.316 7.602 7.340 7.440 7.619  tree - this  -0.004 (  -0.1%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        6.176 [  5.881,   6.193;  0.312]  rounds 5.881 6.176 5.913 6.191 6.193  tree - this  +1.259 ( +16.9%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         6.176 [  5.884,   6.188;  0.303]  rounds 6.176 6.176 5.884 5.928 6.188  tree - this  +1.260 ( +16.9%) FASTER beyond the spread; px 853705, py 864335 of 1000000 bitwise to the tree's
+  q         6.838 [  6.791,   6.985;  0.194]  rounds 6.969 6.822 6.791 6.838 6.985  tree - this  +0.598 (  +8.0%) FASTER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+wide 1 mm eta 0.3, 1 slice
+  tree      3.008 [  2.998,   3.307;  0.309]  rounds 2.998 3.005 3.008 3.016 3.307  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        3.059 [  3.045,   3.364;  0.319]  rounds 3.045 3.356 3.050 3.059 3.364  tree - this  -0.051 (  -1.7%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        3.321 [  3.041,   3.353;  0.312]  rounds 3.043 3.348 3.041 3.321 3.353  tree - this  -0.313 ( -10.4%) SLOWER beyond the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         3.262 [  3.033,   3.339;  0.306]  rounds 3.262 3.326 3.033 3.033 3.339  tree - this  -0.254 (  -8.5%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  q         3.308 [  3.050,   3.358;  0.308]  rounds 3.353 3.308 3.050 3.058 3.358  tree - this  -0.300 ( -10.0%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+elliptic 1 slice, beam sorted by side
+  tree      2.951 [  2.942,   3.249;  0.307]  rounds 2.942 2.949 2.951 2.959 3.249  tree - this  +0.000 (  +0.0%) ; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  tu        3.008 [  2.999,   3.313;  0.314]  rounds 3.000 3.307 2.999 3.008 3.313  tree - this  -0.056 (  -1.9%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  uq        3.106 [  2.958,   3.273;  0.315]  rounds 2.959 3.258 2.958 3.106 3.273  tree - this  -0.154 (  -5.2%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+  u         3.193 [  2.948,   3.258;  0.310]  rounds 3.193 3.249 2.948 2.949 3.258  tree - this  -0.241 (  -8.2%) within the spread; px 992851, py 984003 of 1000000 bitwise to the tree's
+  q         3.265 [  2.966,   3.281;  0.314]  rounds 3.281 3.267 2.966 2.977 3.265  tree - this  -0.313 ( -10.6%) within the spread; px 1000000, py 1000000 of 1000000 bitwise to the tree's
+# nvidia-smi compute apps at the end: 4086243, julia, 2074 MiB; GPU: 55 %, 2670 MHz, 52
+# exit 0 end 2026-12-13T12:12:02-05:00; GPU after:

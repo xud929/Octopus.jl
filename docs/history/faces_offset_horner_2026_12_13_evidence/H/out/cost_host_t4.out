@@ -1,0 +1,159 @@
+# numactl --cpunodebind=0 --membind=0 jl-H --project=. --threads=4 docs/history/faces_offset_horner_2026_12_13_evidence/H/probes/h_cost_host.jl 5 tree q uq qc
+# tree: 465e4705; start 2026-12-13T12:15:46-05:00; GPU before: ; CPU before: node 0 20%, node 1 3958%
+# this process 4093790; threads 4; rounds 5; variants tree, q, uq, qc
+(1) the series grid |z| < 1                    100000 points: 100.0% at |z| < 1,   0.0% in the fraction's region
+(1) Weideman's region, |z| >= 1 in [0, 6]^2    100000 points:   0.0% at |z| < 1,   0.0% in the fraction's region
+(1) where the kick evaluates, [0, 6]^2         100000 points:   2.2% at |z| < 1,   0.0% in the fraction's region
+(1) the elliptic beam's z1 and z2              100000 points:  84.1% at |z| < 1,   0.0% in the fraction's region
+(1) host, one thread, the series grid |z| < 1                    ns per call min / median of 21:  tree 51.20 / 54.96  q 50.92 / 55.87  uq 55.05 / 60.75  qc 50.77 / 56.01
+(1) host, one thread, Weideman's region, |z| >= 1 in [0, 6]^2    ns per call min / median of 21:  tree 63.41 / 70.31  q 63.59 / 70.31  uq 66.94 / 70.76  qc 64.25 / 68.93
+(1) host, one thread, where the kick evaluates, [0, 6]^2         ns per call min / median of 21:  tree 65.24 / 68.68  q 62.50 / 68.57  uq 63.37 / 70.15  qc 64.39 / 68.53
+(1) host, one thread, the elliptic beam's z1 and z2              ns per call min / median of 21:  tree 58.11 / 59.61  q 55.83 / 59.90  uq 57.06 / 65.31  qc 55.84 / 60.11
+installed: variant tree
+(2) round 1 tree    elliptic 110 x 12 um, 1 slice      120.250 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 tree    elliptic 110 x 12 um, 5 slices      61.172 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 tree    near round eta 0.001, 1 slice       77.759 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 tree    near round eta 0.01, 1 slice        90.349 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 tree    wide 1 mm eta 0.3, 1 slice          82.998 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant q
+(2) round 1 q       elliptic 110 x 12 um, 1 slice       86.295 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 q       elliptic 110 x 12 um, 5 slices      63.320 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 q       near round eta 0.001, 1 slice       71.172 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 q       near round eta 0.01, 1 slice        91.198 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 q       wide 1 mm eta 0.3, 1 slice          80.297 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant uq
+(2) round 1 uq      elliptic 110 x 12 um, 1 slice       86.628 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 uq      elliptic 110 x 12 um, 5 slices      63.394 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 uq      near round eta 0.001, 1 slice       75.375 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 uq      near round eta 0.01, 1 slice        88.868 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 uq      wide 1 mm eta 0.3, 1 slice          84.070 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant qc
+(2) round 1 qc      elliptic 110 x 12 um, 1 slice       85.051 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 qc      elliptic 110 x 12 um, 5 slices      60.839 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 qc      near round eta 0.001, 1 slice       72.347 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 qc      near round eta 0.01, 1 slice        88.496 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 1 qc      wide 1 mm eta 0.3, 1 slice          87.150 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant q
+(2) round 2 q       elliptic 110 x 12 um, 1 slice       93.208 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 q       elliptic 110 x 12 um, 5 slices      65.479 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 q       near round eta 0.001, 1 slice       79.599 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 q       near round eta 0.01, 1 slice        96.060 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 q       wide 1 mm eta 0.3, 1 slice          80.078 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant uq
+(2) round 2 uq      elliptic 110 x 12 um, 1 slice       81.414 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 uq      elliptic 110 x 12 um, 5 slices      64.494 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 uq      near round eta 0.001, 1 slice       77.571 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 uq      near round eta 0.01, 1 slice        90.686 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 uq      wide 1 mm eta 0.3, 1 slice          86.380 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant qc
+(2) round 2 qc      elliptic 110 x 12 um, 1 slice       84.286 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 qc      elliptic 110 x 12 um, 5 slices      64.720 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 qc      near round eta 0.001, 1 slice       82.591 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 qc      near round eta 0.01, 1 slice       104.270 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 qc      wide 1 mm eta 0.3, 1 slice          87.017 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant tree
+(2) round 2 tree    elliptic 110 x 12 um, 1 slice       92.807 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 tree    elliptic 110 x 12 um, 5 slices      65.292 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 tree    near round eta 0.001, 1 slice       77.152 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 tree    near round eta 0.01, 1 slice        98.203 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 2 tree    wide 1 mm eta 0.3, 1 slice          91.057 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant uq
+(2) round 3 uq      elliptic 110 x 12 um, 1 slice       90.875 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 uq      elliptic 110 x 12 um, 5 slices      66.096 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 uq      near round eta 0.001, 1 slice       82.756 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 uq      near round eta 0.01, 1 slice        95.929 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 uq      wide 1 mm eta 0.3, 1 slice          87.296 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant qc
+(2) round 3 qc      elliptic 110 x 12 um, 1 slice       86.870 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 qc      elliptic 110 x 12 um, 5 slices      63.189 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 qc      near round eta 0.001, 1 slice       79.479 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 qc      near round eta 0.01, 1 slice        96.408 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 qc      wide 1 mm eta 0.3, 1 slice          83.477 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant tree
+(2) round 3 tree    elliptic 110 x 12 um, 1 slice       91.725 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 tree    elliptic 110 x 12 um, 5 slices      62.929 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 tree    near round eta 0.001, 1 slice       82.176 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 tree    near round eta 0.01, 1 slice        93.129 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 tree    wide 1 mm eta 0.3, 1 slice          90.077 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant q
+(2) round 3 q       elliptic 110 x 12 um, 1 slice       94.771 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 q       elliptic 110 x 12 um, 5 slices      65.803 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 q       near round eta 0.001, 1 slice       73.904 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 q       near round eta 0.01, 1 slice        93.680 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 3 q       wide 1 mm eta 0.3, 1 slice          89.760 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant qc
+(2) round 4 qc      elliptic 110 x 12 um, 1 slice       87.626 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 qc      elliptic 110 x 12 um, 5 slices      60.495 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 qc      near round eta 0.001, 1 slice       74.931 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 qc      near round eta 0.01, 1 slice        87.648 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 qc      wide 1 mm eta 0.3, 1 slice          86.928 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant tree
+(2) round 4 tree    elliptic 110 x 12 um, 1 slice       86.800 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 tree    elliptic 110 x 12 um, 5 slices      62.700 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 tree    near round eta 0.001, 1 slice       76.746 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 tree    near round eta 0.01, 1 slice        89.334 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 tree    wide 1 mm eta 0.3, 1 slice          85.645 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant q
+(2) round 4 q       elliptic 110 x 12 um, 1 slice       88.257 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 q       elliptic 110 x 12 um, 5 slices      65.179 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 q       near round eta 0.001, 1 slice       74.321 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 q       near round eta 0.01, 1 slice        91.598 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 q       wide 1 mm eta 0.3, 1 slice          90.494 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant uq
+(2) round 4 uq      elliptic 110 x 12 um, 1 slice       87.863 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 uq      elliptic 110 x 12 um, 5 slices      66.231 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 uq      near round eta 0.001, 1 slice       76.538 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 uq      near round eta 0.01, 1 slice        94.754 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 4 uq      wide 1 mm eta 0.3, 1 slice          88.225 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant tree
+(2) round 5 tree    elliptic 110 x 12 um, 1 slice       88.359 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 tree    elliptic 110 x 12 um, 5 slices      62.038 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 tree    near round eta 0.001, 1 slice       76.810 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 tree    near round eta 0.01, 1 slice        92.510 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 tree    wide 1 mm eta 0.3, 1 slice          82.967 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant q
+(2) round 5 q       elliptic 110 x 12 um, 1 slice       91.927 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 q       elliptic 110 x 12 um, 5 slices      66.153 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 q       near round eta 0.001, 1 slice       75.546 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 q       near round eta 0.01, 1 slice        94.452 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 q       wide 1 mm eta 0.3, 1 slice          91.235 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant uq
+(2) round 5 uq      elliptic 110 x 12 um, 1 slice       90.728 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 uq      elliptic 110 x 12 um, 5 slices      65.586 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 uq      near round eta 0.001, 1 slice       77.448 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 uq      near round eta 0.01, 1 slice        92.554 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 uq      wide 1 mm eta 0.3, 1 slice          87.671 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+installed: variant qc
+(2) round 5 qc      elliptic 110 x 12 um, 1 slice       84.872 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 qc      elliptic 110 x 12 um, 5 slices      61.222 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 qc      near round eta 0.001, 1 slice       72.367 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 qc      near round eta 0.01, 1 slice        91.860 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+(2) round 5 qc      wide 1 mm eta 0.3, 1 slice          84.596 ns/particle/slice kick (px 200000 of 200000 bitwise to the tree's)
+
+SUMMARY (2): CPU kick at 4 threads, ns per particle per slice kick, the median of the 5 round medians [min, max; spread]; the difference from the tree's
+elliptic 110 x 12 um, 1 slice
+  tree     91.725 [ 86.800, 120.250; 33.451]  tree - this  +0.000 (  +0.0%) ; px 200000 of 200000 bitwise to the tree's
+  q        91.927 [ 86.295,  94.771;  8.476]  tree - this  -0.202 (  -0.2%) within the spread; px 200000 of 200000 bitwise to the tree's
+  uq       87.863 [ 81.414,  90.875;  9.461]  tree - this  +3.862 (  +4.2%) within the spread; px 200000 of 200000 bitwise to the tree's
+  qc       85.051 [ 84.286,  87.626;  3.340]  tree - this  +6.674 (  +7.3%) within the spread; px 200000 of 200000 bitwise to the tree's
+elliptic 110 x 12 um, 5 slices
+  tree     62.700 [ 61.172,  65.292;  4.120]  tree - this  +0.000 (  +0.0%) ; px 200000 of 200000 bitwise to the tree's
+  q        65.479 [ 63.320,  66.153;  2.832]  tree - this  -2.779 (  -4.4%) within the spread; px 200000 of 200000 bitwise to the tree's
+  uq       65.586 [ 63.394,  66.231;  2.837]  tree - this  -2.886 (  -4.6%) within the spread; px 200000 of 200000 bitwise to the tree's
+  qc       61.222 [ 60.495,  64.720;  4.225]  tree - this  +1.478 (  +2.4%) within the spread; px 200000 of 200000 bitwise to the tree's
+near round eta 0.001, 1 slice
+  tree     77.152 [ 76.746,  82.176;  5.431]  tree - this  +0.000 (  +0.0%) ; px 200000 of 200000 bitwise to the tree's
+  q        74.321 [ 71.172,  79.599;  8.426]  tree - this  +2.831 (  +3.7%) within the spread; px 200000 of 200000 bitwise to the tree's
+  uq       77.448 [ 75.375,  82.756;  7.381]  tree - this  -0.296 (  -0.4%) within the spread; px 200000 of 200000 bitwise to the tree's
+  qc       74.931 [ 72.347,  82.591; 10.244]  tree - this  +2.221 (  +2.9%) within the spread; px 200000 of 200000 bitwise to the tree's
+near round eta 0.01, 1 slice
+  tree     92.510 [ 89.334,  98.203;  8.868]  tree - this  +0.000 (  +0.0%) ; px 200000 of 200000 bitwise to the tree's
+  q        93.680 [ 91.198,  96.060;  4.861]  tree - this  -1.170 (  -1.3%) within the spread; px 200000 of 200000 bitwise to the tree's
+  uq       92.554 [ 88.868,  95.929;  7.060]  tree - this  -0.044 (  -0.0%) within the spread; px 200000 of 200000 bitwise to the tree's
+  qc       91.860 [ 87.648, 104.270; 16.622]  tree - this  +0.650 (  +0.7%) within the spread; px 200000 of 200000 bitwise to the tree's
+wide 1 mm eta 0.3, 1 slice
+  tree     85.645 [ 82.967,  91.057;  8.089]  tree - this  +0.000 (  +0.0%) ; px 200000 of 200000 bitwise to the tree's
+  q        89.760 [ 80.078,  91.235; 11.157]  tree - this  -4.115 (  -4.8%) within the spread; px 200000 of 200000 bitwise to the tree's
+  uq       87.296 [ 84.070,  88.225;  4.155]  tree - this  -1.651 (  -1.9%) within the spread; px 200000 of 200000 bitwise to the tree's
+  qc       86.928 [ 83.477,  87.150;  3.674]  tree - this  -1.283 (  -1.5%) within the spread; px 200000 of 200000 bitwise to the tree's
+# exit 0 end 2026-12-13T12:20:20-05:00; GPU after: ; CPU after: node 0 20%, node 1 3646%

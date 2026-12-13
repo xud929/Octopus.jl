@@ -1,0 +1,155 @@
+# numactl --cpunodebind=0 --membind=0 jl-H --project=. --threads=8 docs/history/faces_offset_horner_2026_12_13_evidence/H/probes/h_bitwise.jl q uq qc p u a
+# tree: 465e4705; start 2026-12-13T12:12:38-05:00; GPU before:
+installed: variant tree
+== variant tree
+  G1 inside the switch radius        series                                  29241 points: host  29241 bitwise to the tree's host, device  29241 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        series                                  28961 points: host  28961 bitwise to the tree's host, device  28961 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        Weideman                                29160 points: host  29160 bitwise to the tree's host, device  29160 bitwise to the tree's device; device against host worst 3.442 eps of |w|
+  G3 w_origin's grid                 series                                  21358 points: host  21358 bitwise to the tree's host, device  21358 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G3 w_origin's grid                 Weideman                                 4163 points: host   4163 bitwise to the tree's host, device   4163 bitwise to the tree's device; device against host worst 2.611 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     series                                   2013 points: host   2013 bitwise to the tree's host, device   2013 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     Weideman                                 1781 points: host   1781 bitwise to the tree's host, device   1781 bitwise to the tree's device; device against host worst 3.181 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     continued fraction                       6662 points: host   6662 bitwise to the tree's host, device   6662 bitwise to the tree's device; device against host worst 1.932 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     fraction's shortcut z/(...)               585 points: host    585 bitwise to the tree's host, device    585 bitwise to the tree's device; device against host worst 2.028 eps of |w|
+  G5 the zone 20 <= |z| < 160        continued fraction                      20000 points: host  20000 bitwise to the tree's host, device  20000 bitwise to the tree's device; device against host worst 2.134 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   series                                   3416 points: host   3416 bitwise to the tree's host, device   3416 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   Weideman                                  737 points: host    737 bitwise to the tree's host, device    737 bitwise to the tree's device; device against host worst 2.175 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   continued fraction                       2800 points: host   2800 bitwise to the tree's host, device   2800 bitwise to the tree's device; device against host worst 1.926 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut z/(...)              3386 points: host   3386 bitwise to the tree's host, device   3386 bitwise to the tree's device; device against host worst 2.529 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut 1/(sqrt(pi) z)        702 points: host    702 bitwise to the tree's host, device    702 bitwise to the tree's device; device against host worst 1.152 eps of |w|
+  G7 the reflection below the axis   reflection below the axis               25380 points: host  25380 bitwise to the tree's host, device  25380 bitwise to the tree's device; device against host worst 32.033 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   series                                   8970 points: host   8970 bitwise to the tree's host, device   8970 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   Weideman                                11058 points: host  11058 bitwise to the tree's host, device  11058 bitwise to the tree's device; device against host worst 3.573 eps of |w|
+installed: variant q
+== variant q
+  G1 inside the switch radius        series                                  29241 points: host  29241 bitwise to the tree's host, device  29241 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        series                                  28961 points: host  28961 bitwise to the tree's host, device  28961 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        Weideman                                29160 points: host  29160 bitwise to the tree's host, device  29160 bitwise to the tree's device; device against host worst 3.442 eps of |w|
+  G3 w_origin's grid                 series                                  21358 points: host  21358 bitwise to the tree's host, device  21358 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G3 w_origin's grid                 Weideman                                 4163 points: host   4163 bitwise to the tree's host, device   4163 bitwise to the tree's device; device against host worst 2.611 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     series                                   2013 points: host   2013 bitwise to the tree's host, device   2013 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     Weideman                                 1781 points: host   1781 bitwise to the tree's host, device   1781 bitwise to the tree's device; device against host worst 3.181 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     continued fraction                       6662 points: host   6662 bitwise to the tree's host, device   6662 bitwise to the tree's device; device against host worst 1.932 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     fraction's shortcut z/(...)               585 points: host    585 bitwise to the tree's host, device    585 bitwise to the tree's device; device against host worst 2.028 eps of |w|
+  G5 the zone 20 <= |z| < 160        continued fraction                      20000 points: host  20000 bitwise to the tree's host, device  20000 bitwise to the tree's device; device against host worst 2.134 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   series                                   3416 points: host   3416 bitwise to the tree's host, device   3416 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   Weideman                                  737 points: host    737 bitwise to the tree's host, device    737 bitwise to the tree's device; device against host worst 2.175 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   continued fraction                       2800 points: host   2800 bitwise to the tree's host, device   2800 bitwise to the tree's device; device against host worst 1.926 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut z/(...)              3386 points: host   3386 bitwise to the tree's host, device   3386 bitwise to the tree's device; device against host worst 2.529 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut 1/(sqrt(pi) z)        702 points: host    702 bitwise to the tree's host, device    702 bitwise to the tree's device; device against host worst 1.152 eps of |w|
+  G7 the reflection below the axis   reflection below the axis               25380 points: host  25380 bitwise to the tree's host, device  25380 bitwise to the tree's device; device against host worst 32.033 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   series                                   8970 points: host   8970 bitwise to the tree's host, device   8970 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   Weideman                                11058 points: host  11058 bitwise to the tree's host, device  11058 bitwise to the tree's device; device against host worst 3.573 eps of |w|
+installed: variant uq
+== variant uq
+  G1 inside the switch radius        series                                  29241 points: host  29241 bitwise to the tree's host, device  29241 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        series                                  28961 points: host  28961 bitwise to the tree's host, device  28961 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        Weideman                                29160 points: host  29160 bitwise to the tree's host, device  29160 bitwise to the tree's device; device against host worst 3.442 eps of |w|
+  G3 w_origin's grid                 series                                  21358 points: host  21358 bitwise to the tree's host, device  21358 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G3 w_origin's grid                 Weideman                                 4163 points: host   4163 bitwise to the tree's host, device   4163 bitwise to the tree's device; device against host worst 2.611 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     series                                   2013 points: host   2013 bitwise to the tree's host, device   2013 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     Weideman                                 1781 points: host   1781 bitwise to the tree's host, device   1781 bitwise to the tree's device; device against host worst 3.181 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     continued fraction                       6662 points: host   6662 bitwise to the tree's host, device   6662 bitwise to the tree's device; device against host worst 1.932 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     fraction's shortcut z/(...)               585 points: host    585 bitwise to the tree's host, device    585 bitwise to the tree's device; device against host worst 2.028 eps of |w|
+  G5 the zone 20 <= |z| < 160        continued fraction                      20000 points: host  20000 bitwise to the tree's host, device  20000 bitwise to the tree's device; device against host worst 2.134 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   series                                   3416 points: host   3416 bitwise to the tree's host, device   3416 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   Weideman                                  737 points: host    737 bitwise to the tree's host, device    737 bitwise to the tree's device; device against host worst 2.175 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   continued fraction                       2800 points: host   2800 bitwise to the tree's host, device   2800 bitwise to the tree's device; device against host worst 1.926 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut z/(...)              3386 points: host   3386 bitwise to the tree's host, device   3386 bitwise to the tree's device; device against host worst 2.529 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut 1/(sqrt(pi) z)        702 points: host    702 bitwise to the tree's host, device    702 bitwise to the tree's device; device against host worst 1.152 eps of |w|
+  G7 the reflection below the axis   reflection below the axis               25380 points: host  25380 bitwise to the tree's host, device  25380 bitwise to the tree's device; device against host worst 32.033 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   series                                   8970 points: host   8970 bitwise to the tree's host, device   8970 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   Weideman                                11058 points: host  11058 bitwise to the tree's host, device  11058 bitwise to the tree's device; device against host worst 3.573 eps of |w|
+installed: variant qc
+== variant qc
+  G1 inside the switch radius        series                                  29241 points: host  29241 bitwise to the tree's host, device  29241 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        series                                  28961 points: host  28961 bitwise to the tree's host, device  28961 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        Weideman                                29160 points: host  29160 bitwise to the tree's host, device  29160 bitwise to the tree's device; device against host worst 3.442 eps of |w|
+  G3 w_origin's grid                 series                                  21358 points: host  21358 bitwise to the tree's host, device  21358 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G3 w_origin's grid                 Weideman                                 4163 points: host   4163 bitwise to the tree's host, device   4163 bitwise to the tree's device; device against host worst 2.611 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     series                                   2013 points: host   2013 bitwise to the tree's host, device   2013 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     Weideman                                 1781 points: host   1781 bitwise to the tree's host, device   1781 bitwise to the tree's device; device against host worst 3.181 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     continued fraction                       6662 points: host   6662 bitwise to the tree's host, device   6662 bitwise to the tree's device; device against host worst 1.932 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     fraction's shortcut z/(...)               585 points: host    585 bitwise to the tree's host, device    585 bitwise to the tree's device; device against host worst 2.028 eps of |w|
+  G5 the zone 20 <= |z| < 160        continued fraction                      20000 points: host  20000 bitwise to the tree's host, device  20000 bitwise to the tree's device; device against host worst 2.134 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   series                                   3416 points: host   3416 bitwise to the tree's host, device   3416 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   Weideman                                  737 points: host    737 bitwise to the tree's host, device    737 bitwise to the tree's device; device against host worst 2.175 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   continued fraction                       2800 points: host   2800 bitwise to the tree's host, device   2800 bitwise to the tree's device; device against host worst 1.926 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut z/(...)              3386 points: host   3386 bitwise to the tree's host, device   3386 bitwise to the tree's device; device against host worst 2.529 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut 1/(sqrt(pi) z)        702 points: host    702 bitwise to the tree's host, device    702 bitwise to the tree's device; device against host worst 1.152 eps of |w|
+  G7 the reflection below the axis   reflection below the axis               25380 points: host  25380 bitwise to the tree's host, device  25380 bitwise to the tree's device; device against host worst 32.033 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   series                                   8970 points: host   8970 bitwise to the tree's host, device   8970 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   Weideman                                11058 points: host  11058 bitwise to the tree's host, device  11058 bitwise to the tree's device; device against host worst 3.573 eps of |w|
+installed: variant p
+== variant p
+  G1 inside the switch radius        series                                  29241 points: host  29241 bitwise to the tree's host, device  29241 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        series                                  28961 points: host  28961 bitwise to the tree's host, device  28961 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        Weideman                                29160 points: host  29160 bitwise to the tree's host, device  29160 bitwise to the tree's device; device against host worst 3.442 eps of |w|
+  G3 w_origin's grid                 series                                  21358 points: host  21358 bitwise to the tree's host, device  21358 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G3 w_origin's grid                 Weideman                                 4163 points: host   4163 bitwise to the tree's host, device   4163 bitwise to the tree's device; device against host worst 2.611 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     series                                   2013 points: host   2013 bitwise to the tree's host, device   2013 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     Weideman                                 1781 points: host   1781 bitwise to the tree's host, device   1781 bitwise to the tree's device; device against host worst 3.181 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     continued fraction                       6662 points: host   6662 bitwise to the tree's host, device   6662 bitwise to the tree's device; device against host worst 1.932 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     fraction's shortcut z/(...)               585 points: host    585 bitwise to the tree's host, device    585 bitwise to the tree's device; device against host worst 2.028 eps of |w|
+  G5 the zone 20 <= |z| < 160        continued fraction                      20000 points: host  20000 bitwise to the tree's host, device  20000 bitwise to the tree's device; device against host worst 2.134 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   series                                   3416 points: host   3416 bitwise to the tree's host, device   3416 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   Weideman                                  737 points: host    737 bitwise to the tree's host, device    737 bitwise to the tree's device; device against host worst 2.175 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   continued fraction                       2800 points: host   2800 bitwise to the tree's host, device   2800 bitwise to the tree's device; device against host worst 1.926 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut z/(...)              3386 points: host   3386 bitwise to the tree's host, device   3386 bitwise to the tree's device; device against host worst 2.529 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut 1/(sqrt(pi) z)        702 points: host    702 bitwise to the tree's host, device    702 bitwise to the tree's device; device against host worst 1.152 eps of |w|
+  G7 the reflection below the axis   reflection below the axis               25380 points: host  25380 bitwise to the tree's host, device  25380 bitwise to the tree's device; device against host worst 32.033 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   series                                   8970 points: host   8970 bitwise to the tree's host, device   8970 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   Weideman                                11058 points: host  11058 bitwise to the tree's host, device  11058 bitwise to the tree's device; device against host worst 3.573 eps of |w|
+installed: variant u
+== variant u
+  G1 inside the switch radius        series                                  29241 points: host  29241 bitwise to the tree's host, device  29241 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        series                                  28961 points: host  28961 bitwise to the tree's host, device  28961 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        Weideman                                29160 points: host  29160 bitwise to the tree's host, device  23753 bitwise to the tree's device; device against host worst 3.442 eps of |w|
+    5407 points differ: against the 256-bit w, host 4.209 (tree 4.209), device 5.181 (tree's device 4.489) eps; first at (0.9612616959383189, 0.27563735581699916)
+  G3 w_origin's grid                 series                                  21358 points: host  21358 bitwise to the tree's host, device  21358 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G3 w_origin's grid                 Weideman                                 4163 points: host   4163 bitwise to the tree's host, device   3452 bitwise to the tree's device; device against host worst 2.570 eps of |w|
+    711 points differ: against the 256-bit w, host 2.466 (tree 2.466), device 3.017 (tree's device 2.754) eps; first at (1.012756960237379, 0.32906468387809074)
+  G4 the suite's grid [0.1, 3e4]     series                                   2013 points: host   2013 bitwise to the tree's host, device   2013 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     Weideman                                 1781 points: host   1781 bitwise to the tree's host, device   1476 bitwise to the tree's device; device against host worst 3.181 eps of |w|
+    305 points differ: against the 256-bit w, host 3.219 (tree 3.219), device 3.219 (tree's device 3.183) eps; first at (0.9816810609725681, 0.23568077093074588)
+  G4 the suite's grid [0.1, 3e4]     continued fraction                       6662 points: host   6662 bitwise to the tree's host, device   6662 bitwise to the tree's device; device against host worst 1.932 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     fraction's shortcut z/(...)               585 points: host    585 bitwise to the tree's host, device    585 bitwise to the tree's device; device against host worst 2.028 eps of |w|
+  G5 the zone 20 <= |z| < 160        continued fraction                      20000 points: host  20000 bitwise to the tree's host, device  20000 bitwise to the tree's device; device against host worst 2.134 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   series                                   3416 points: host   3416 bitwise to the tree's host, device   3416 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   Weideman                                  737 points: host    737 bitwise to the tree's host, device    602 bitwise to the tree's device; device against host worst 2.130 eps of |w|
+    135 points differ: against the 256-bit w, host 2.945 (tree 2.945), device 3.425 (tree's device 2.658) eps; first at (1.107377249903884, 0.028997693813485017)
+  G6 block (2c)'s grid [1e-4, 1e9]   continued fraction                       2800 points: host   2800 bitwise to the tree's host, device   2800 bitwise to the tree's device; device against host worst 1.926 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut z/(...)              3386 points: host   3386 bitwise to the tree's host, device   3386 bitwise to the tree's device; device against host worst 2.529 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut 1/(sqrt(pi) z)        702 points: host    702 bitwise to the tree's host, device    702 bitwise to the tree's device; device against host worst 1.152 eps of |w|
+  G7 the reflection below the axis   reflection below the axis               25380 points: host  25380 bitwise to the tree's host, device  25055 bitwise to the tree's device; device against host worst 32.033 eps of |w|
+    325 points differ: against the 256-bit w, host 6.401 (tree 6.401), device 5.486 (tree's device 5.777) eps; first at (1.012756960237379, -0.32906468387809074)
+  G8 |z| = 1 by ulps, signed zeros   series                                   8970 points: host   8970 bitwise to the tree's host, device   8970 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   Weideman                                11058 points: host  11058 bitwise to the tree's host, device   8706 bitwise to the tree's device; device against host worst 3.573 eps of |w|
+    2352 points differ: against the 256-bit w, host 4.792 (tree 4.792), device 4.070 (tree's device 3.579) eps; first at (0.999999691420608, 0.0007855944812318586)
+installed: variant a
+== variant a
+  G1 inside the switch radius        series                                  29241 points: host  29241 bitwise to the tree's host, device  29241 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        series                                  28961 points: host  28961 bitwise to the tree's host, device  28961 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G2 across the switch radius        Weideman                                29160 points: host  29160 bitwise to the tree's host, device  22943 bitwise to the tree's device; device against host worst 4.367 eps of |w|
+    6217 points differ: against the 256-bit w, host 4.512 (tree 4.512), device 4.542 (tree's device 4.045) eps; first at (0.9999619230641713, 0.008726535498373935)
+  G3 w_origin's grid                 series                                  21358 points: host  21358 bitwise to the tree's host, device  21358 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G3 w_origin's grid                 Weideman                                 4163 points: host   4163 bitwise to the tree's host, device   3472 bitwise to the tree's device; device against host worst 3.262 eps of |w|
+    691 points differ: against the 256-bit w, host 3.470 (tree 3.470), device 2.988 (tree's device 3.110) eps; first at (1.0622817023732911, 0.07428197283288923)
+  G4 the suite's grid [0.1, 3e4]     series                                   2013 points: host   2013 bitwise to the tree's host, device   2013 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     Weideman                                 1781 points: host   1781 bitwise to the tree's host, device   1499 bitwise to the tree's device; device against host worst 3.181 eps of |w|
+    282 points differ: against the 256-bit w, host 3.097 (tree 3.097), device 2.317 (tree's device 3.284) eps; first at (1.009575718437571, 0.0)
+  G4 the suite's grid [0.1, 3e4]     continued fraction                       6662 points: host   6662 bitwise to the tree's host, device   6662 bitwise to the tree's device; device against host worst 1.932 eps of |w|
+  G4 the suite's grid [0.1, 3e4]     fraction's shortcut z/(...)               585 points: host    585 bitwise to the tree's host, device    585 bitwise to the tree's device; device against host worst 2.028 eps of |w|
+  G5 the zone 20 <= |z| < 160        continued fraction                      20000 points: host  20000 bitwise to the tree's host, device  20000 bitwise to the tree's device; device against host worst 2.134 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   series                                   3416 points: host   3416 bitwise to the tree's host, device   3416 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   Weideman                                  737 points: host    737 bitwise to the tree's host, device    616 bitwise to the tree's device; device against host worst 3.062 eps of |w|
+    121 points differ: against the 256-bit w, host 3.361 (tree 3.361), device 2.537 (tree's device 3.881) eps; first at (1.107377249903884, 0.028997693813485017)
+  G6 block (2c)'s grid [1e-4, 1e9]   continued fraction                       2800 points: host   2800 bitwise to the tree's host, device   2800 bitwise to the tree's device; device against host worst 1.926 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut z/(...)              3386 points: host   3386 bitwise to the tree's host, device   3386 bitwise to the tree's device; device against host worst 2.529 eps of |w|
+  G6 block (2c)'s grid [1e-4, 1e9]   fraction's shortcut 1/(sqrt(pi) z)        702 points: host    702 bitwise to the tree's host, device    702 bitwise to the tree's device; device against host worst 1.152 eps of |w|
+  G7 the reflection below the axis   reflection below the axis               25380 points: host  25380 bitwise to the tree's host, device  25029 bitwise to the tree's device; device against host worst 32.033 eps of |w|
+    351 points differ: against the 256-bit w, host 5.860 (tree 5.860), device 6.023 (tree's device 5.860) eps; first at (1.0622817023732911, -0.07428197283288923)
+  G8 |z| = 1 by ulps, signed zeros   series                                   8970 points: host   8970 bitwise to the tree's host, device   8970 bitwise to the tree's device; device against host worst 0.000 eps of |w|
+  G8 |z| = 1 by ulps, signed zeros   Weideman                                11058 points: host  11058 bitwise to the tree's host, device   8667 bitwise to the tree's device; device against host worst 4.602 eps of |w|
+    2391 points differ: against the 256-bit w, host 4.792 (tree 4.792), device 3.358 (tree's device 3.912) eps; first at (0.9999750051720802, 0.007070292150840781)
+# exit 0 end 2026-12-13T12:13:20-05:00; GPU after:
