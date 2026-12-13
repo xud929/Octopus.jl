@@ -360,3 +360,20 @@ What it changed against RV4-1 to RV4-5, and what RV4 read on it:
   on 400 particles) equal the base's (`probes/rv4_w_dual.jl`, `out/w_dual_{base,Hvariant_p}.out`); and the probe's base
   copy (`probes/rv4_wbase.jl`) is bitwise the base tree's on the host and on
   the device (`out/w_bitwise_base_control_{host,device}.out`).
+- Both rounding suite files with CUDA hidden (`CUDA_VISIBLE_DEVICES=`, as on CI's runners), on F's trees, each from a
+  detached worktree under `/tmp/claude-octopus-fh/RV4/`, pinned to node 1 (`probes/run_suite.sh`,
+  `out/suite_rounding_nocuda_d16ea61d.excerpt.out`, `out/suite_rounding64_nocuda_e506d49a.excerpt.out`):
+  - `d16ea61d`, `only=rounding_float64,rounding_float32`: `core.jl` ok (26 units, 405 passes, 1 broken: the CUDA
+    coverage status's loud skip), `rounding_float32.jl` ok (7 units, 3654 passes, 4 broken, 17.9 min);
+    `rounding_float64.jl` failed: `MethodError: no method matching _declared_cpu_cuda(::Nothing, ::Type{Float64},
+    ::Symbol)` at line 174 (the sextupole pitched 1e-6 declares nothing since the faces' offset cause went), the file
+    stopping there, 3 of its units done and 9 not run (the accounting's 9 exactly-once violations, 46 units expected);
+    the same error F's `e506d49a` names from its own CUDA-active run, so the CUDA-hidden arm reads it alike.
+  - `e506d49a` (a test-only change of `rounding_float64.jl`; `src/` is `d16ea61d`'s, so the Float32 run above stands for
+    it), `only=rounding_float64`: green, `rounding_float64.jl` ok (13 units, 3861 passes, 3 broken: the CUDA arms' loud
+    skips, every class point "CPU against CUDA NOT RUN: no CUDA arm"), `core.jl` ok (26 units, 405 passes, 1 broken), 39
+    units expected, exactly-once violations 0, 21.0 min wall; the 28 other suite files named NOT RUN. Not a gate.
+  - Neighbours of the fix: every other caller of `_declared_cpu_cuda` and `_declared_exact` under `test/` reads a
+    declaration that still exists on F's tree (the faced bend's translation and curved cause, `rounding_float64.jl`
+    line 43; the strong beam's nearly round cause, `elements_tracking.jl` line 4877; the aligned bend's own, line 571),
+    or guards `nothing` (`common.jl` lines 719 to 728).
