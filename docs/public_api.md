@@ -1962,7 +1962,10 @@ CUDA kernels, `faddeeva_w_upper_reim` (with the reflection
 `w(z) = 2 exp(-z^2) - w(-z)` below the real axis, `faddeeva_w_approx_reim`):
 Weideman's rational form at N = 40 inside Johnson's continued fraction, within
 7 eps of the exact w in Float64 on the grids its docstring names; a `Float32`
-argument takes its own algorithm in Float32 arithmetic with no Float64 operation
+argument takes its own algorithm in Float32 arithmetic, with no Float64 operation
+above the real axis (below it the reflection takes each backend's exp, sin and
+cos: the device's Float32 sin and cos hold two double multiplies, and the device
+differs from the host by up to 2 ulps of |w| there)
 (since 2026-12-12: Weideman's form at N = 22 and the asymptotic series, in
 double-word Float32 where the rounding is made; within 0.5 eps of Float32 above
 the real axis, as the Float64 evaluation rounded that it replaced, at the cost of

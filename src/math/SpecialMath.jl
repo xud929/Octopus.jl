@@ -275,8 +275,13 @@ precision of the arguments, by scalar arithmetic only (CUDA-compilable): for
 `zi >= 0` [`faddeeva_w_upper_reim`](@ref), below the real axis the reflection
 `w(z) = 2 exp(-z^2) - w(-z)`. This is the function [`faddeeva_w`](@ref)
 evaluates for a `Float32` or `Float64` argument. A `Float32` argument is
-evaluated in Float32 arithmetic throughout (`faddeeva_w_upper_reim`'s Float32
-method, within 0.5 eps of Float32 above the real axis). Below the real axis,
+evaluated in Float32 arithmetic (`faddeeva_w_upper_reim`'s Float32 method,
+within 0.5 eps of Float32 above the real axis, with no Float64 operation on
+either backend). Below the real axis the reflection's `exp`, `sin` and `cos` are
+each backend's own: the device's Float32 `sin` and `cos` hold two double
+multiplies in their argument reduction, and the device differs from the host by
+up to 2 ulps of |w| there (the second review pass's lead RV2-13,
+`docs/history/simplification_batch_s3_2026_12_12_evidence/RV2/out/rv2_w32_approx_ir_f6snap.out`). Below the real axis,
 outside the strong beam's domain (its kick takes absolute coordinates), the
 reflection's `exp(-z^2)` carries the rounding of `-z^2` and the difference
 cancels: up to 36 eps of Float32 on 294 points of x in [0, 5], -y in
@@ -429,7 +434,8 @@ end
 
 # ---------------------------------------------------------------------------
 # Float32: its own algorithm in Float32 arithmetic (the rounding simplification batch's third session, unit F6,
-# 2026-12-12; the owner's answer 1 of that session). One method on both backends; no Float64 operation.
+# 2026-12-12; the owner's answer 1 of that session). One method on both backends; no Float64 operation above the real
+# axis (the reflection below it, `faddeeva_w_approx_reim`, takes each backend's exp, sin and cos).
 # ---------------------------------------------------------------------------
 # Weideman's form at N = 22 (its truncation 1.1e-9 relative on |z| <= 9, 0.009 eps of Float32; N = 20 reads 0.05 eps,
 # F6/out/f6_truncation.out) at L = Float32(sqrt(22 / sqrt(2))), a Float32 number the kernel holds exactly, the
@@ -593,7 +599,8 @@ const FADDEEVA_W32_SCALE = ldexp(1.0f0, -70)
 @inline function _faddeeva_w32_asymptotic(x::Float32, y::Float32)
     ch, cl = FADDEEVA_W32_INVSQRTPI
     huge = max(abs(x), y) >= FADDEEVA_W32_HUGE         # `huge`, not `big`: no local shadows Base.big
-    # an infinite argument: w's limit, 0 (as the Float64 path's shortcut gives), not the double words' `Inf - Inf`
+    # an infinite argument: w's limit, 0 (as the Float64 path's shortcut gives, (Inf, Inf) included since unit S of the
+    # batch's fourth session), not the double words' `Inf - Inf`
     huge && (isinf(x) || isinf(y)) && return 0.0f0, 0.0f0
     sc = huge ? FADDEEVA_W32_SCALE : 1.0f0
     xs = x * sc
@@ -701,6 +708,7 @@ end
     xs = zr
     if x + y > T(2.0e4)
         if x + y > T(2.0e8)
+            isinf(x) && isinf(y) && return zero(T), zero(T)   # w's limit, as the Float32 path's (Inf / Inf below: NaN)
             if x > y
                 yax = y / xs
                 denom = ispi / (xs + yax * y)

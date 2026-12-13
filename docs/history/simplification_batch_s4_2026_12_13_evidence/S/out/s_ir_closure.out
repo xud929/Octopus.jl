@@ -1,0 +1,13 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_ir_closure.jl (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+# tree: 0026b0fc plus uncommitted changes; pinned numactl node 1; start 2026-12-13T02:14:10-05:00
+Precompiling packages...
+  42961.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 45 seconds. 156 already precompiled.
+Tuple{Any, Any}[(Octopus.faddeeva_w_upper_reim, Tuple{Float32, Float32})]
+Tuple{Any, Any}[(Octopus.faddeeva_w_upper_reim, Tuple{Float32, Float32}), (Octopus._faddeeva_two_sum, Tuple{Float32, Float32}), (Base.Math.throw_complex_domainerror, Tuple{Symbol, Float64})]
+faddeeva_w_upper_reim Tuple{Float32, Float32} double: false
+_faddeeva_two_sum Tuple{Float32, Float32} double: true
+throw_complex_domainerror Tuple{Symbol, Float64} double: true
+the base check's text: double false
+dump_module: double false
+# end 2026-12-13T02:15:09-05:00

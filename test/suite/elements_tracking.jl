@@ -4627,11 +4627,38 @@ end
         end
         @test O.FADDEEVA_W32_INVSQRTPI === (Float32(c), Float32(c - BigFloat(Float32(c))))
     end
-    # (2) no Float64 operation on the Float32 path (the host's IR; the device's PTX in (4))
+    # (2) no Float64 operation on the Float32 path (the host's IR; the device's PTX in (4)): the function's own IR and the
+    # IR of every method its optimized code invokes, transitively (the second review pass's lead RV2-13 (c): the function's
+    # IR alone sees a helper only while it inlines, and `dump_module=true` prints a non-inlined helper as a `declare`, not
+    # its body; red with a helper planted `@noinline` holding a double operation,
+    # simplification_batch_s4_2026_12_13_evidence/S/out/s_ir_closure.out)
     @testset "no Float64 operation" begin
-        using InteractiveUtils: code_llvm
-        ir = sprint(io -> code_llvm(io, faddeeva_w_upper_reim, (Float32, Float32); debuginfo=:none))
-        @test !occursin("double", ir)
+        using InteractiveUtils: code_llvm, code_typed
+        function invoked(f, types)
+            out = Any[(f, types)]
+            seen = Set{Any}([Tuple{typeof(f),types.parameters...}])
+            i = 1
+            while i <= length(out)
+                g, ts = out[i]
+                i += 1
+                for (ci, _) in code_typed(g, ts; optimize=true), st in ci.code
+                    st isa Expr && st.head === :invoke || continue
+                    mi = st.args[1] isa Core.CodeInstance ? st.args[1].def : st.args[1]
+                    mi isa Core.MethodInstance || continue
+                    sig = mi.specTypes
+                    (sig in seen || !isdefined(sig.parameters[1], :instance)) && continue
+                    push!(seen, sig)
+                    push!(out, (sig.parameters[1].instance, Tuple{sig.parameters[2:end]...}))
+                end
+            end
+            return out
+        end
+        for (g, ts) in invoked(faddeeva_w_upper_reim, Tuple{Float32,Float32})
+            ir = sprint(io -> code_llvm(io, g, ts; debuginfo=:none))
+            @testset let method = (g, ts)
+                @test !occursin("double", ir)
+            end
+        end
     end
     # (3) against the 256-bit w, in eps of Float32: at most 1 (measured 0.50 at worst over U3's point sets, the sweep
     # of [0, 60] x [0, 20] and 126333 near-round arguments, F6/out/f6_accuracy_final.out): the alternative's worst
@@ -4663,9 +4690,17 @@ end
         @test worst <= 1
     end
     @test faddeeva_w(complex(0.5f0, 0.25f0)) === complex(faddeeva_w_upper_reim(0.5f0, 0.25f0)...)
-    # an infinite argument takes w's limit, 0, as the Float64 path does (the double words' `Inf - Inf` gave NaN before
-    # the scaled branch's guard, F6/out/f6_edges_before_guard.out; now F6/out/f6_edges.out)
+    # an infinite argument takes w's limit, 0, in both precisions (the double words' `Inf - Inf` gave NaN before
+    # the scaled branch's guard, F6/out/f6_edges_before_guard.out; now F6/out/f6_edges.out); (Inf, Inf) included, where
+    # the Float64 shortcut formed Inf / Inf, NaN, until unit S of the batch's fourth session (lead RV2-13 (a))
     @test faddeeva_w_upper_reim(Inf32, 1.0f0) === faddeeva_w_upper_reim(0.0f0, Inf32) === (0.0f0, 0.0f0)
+    for p in ((Inf, Inf), (-Inf, Inf), (Inf, 1.0), (0.0, Inf))
+        @testset let argument = p
+            @test faddeeva_w_upper_reim(Float32.(p)...) === (0.0f0, 0.0f0)
+            @test faddeeva_w_upper_reim(p...) === (0.0, 0.0)
+            @test faddeeva_w(complex(p...)) === complex(0.0, 0.0)
+        end
+    end
     @test all(isnan, faddeeva_w_upper_reim(NaN32, 1.0f0))
     # (4) the device rounds every step as the host does: every product feeding an add is an `fma` or the TwoProd's
     # opaque product, so the PTX backend has nothing to contract (with a plain `a * b` it fused a TwoSum's product
