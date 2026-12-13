@@ -4599,6 +4599,65 @@ exist, never a comparison against an empty reading.
 - **The harness refuses a subagent's report file in its worktree too.** Every unit's report but one came back as its
   final message only; the coordinator saved each from the unit's transcript beside its evidence.
 
+## A limit is the formula's only once every approximate function in it reads exact
+
+The third session documented a wide Float64 strong beam reading B at every eta as the Faddeeva difference's cancellation
+near the axis, and unit W of the fourth session first kept it as a documented limit beyond the near-round range. The
+third review pass read the same beams with the 256-bit w correctly rounded in place of the Float64 one: 3.05 to 31.9 of
+the bound fell to 0.49 to 4.14, the witness at eta 0.3 to 0.956. Weideman's form, accurate to 4 to 6 eps everywhere,
+was the cause where |z| < 1, and the difference only amplified it. A Maclaurin series there removed the limit outside
+the near-round range. **How to apply:** before a B is documented as a limit of the formula, read it once with every
+approximate function the formula calls replaced by its exact value (an `@eval` in a probe process); what remains is the
+formula's, what goes is the function's, and a function's fix is usually cheaper than the formula's rewrite.
+
+## A bound taken from the worst instance of a cause applies to its best
+
+Four times in the fourth session a declared bound, correct by the census's rule for the instance that set it, held
+instances of the same cause that read far less, so a defect there passed: the pitched frame's CPU-against-CUDA 16384 at
+any pitch (a planted 4096-ulp device defect at 1e-6 rad passed; the base caught 256), its exact 32768 at any pitch
+(slightly pitched magnets reading 1.6 to 64 ulps held at 32768), the near-round cause widened to x, y and pz at 2048 for
+one wide beam (21 rows reading 1 to 4 ulps there), and the solenoid band's 16384 from a 0.1 m magnet (long solenoids
+reading at most 465). Each was split on the quantity its reading follows: the pitch's quantum, the beam's core radius,
+|ks|. **How to apply:** a new or widened bound is read against the best instances it covers, not only the worst; when
+they differ by more than the rule's factor of four, find the quantity the reading follows and split the cause on it, or
+scale the bound by it.
+
+## A declaration on an element changes how every line holding it is judged
+
+Unit D declared a CPU-against-CUDA bound for the pitched frame from a pitch of 6.1e-5. The reader's member rule, written
+when only the quarter turn declared one, turns G NOT JUDGED on any line holding a member with such a bound, so every
+misaligned lattice with a typical pitch would have lost G on every element; no row of the set is such a line, and the
+suite stayed green. The reviewer's planted defect on a pitched FODO cell found it. A floor (the line's G bounded by the
+larger of its own envelope and the members' declared bounds) kept the base's sensitivity. **How to apply:** a
+declaration that adds a CPU-against-CUDA bound, or any member-level verdict, is checked on a line holding the member, with
+a planted defect, before it lands; a member rule written for a rare cause is re-read when the cause becomes common.
+
+## A survival check on the bare element misses what its placement does
+
+F7's translated strong quadrupole, the third session's witness for a declaration stricter than X, was a dying beam: the
+survival check tracked the bare magnet while the offset pushed the beam into it, so the row was read at 2 turns while
+298 of 400 particles were lost at turn 2, and its "envX about 400" was the blow-up. Read on the magnet as tracked, the
+same instance reads 6.68 ulps at its one turn. **How to apply:** a check that decides which turns or which instances are
+judged runs on the element exactly as the line tracks it (misalignment, tilt and any wrap), and a probe that prints "ok"
+from the violations alone also reads the losses check.
+
+## Small lessons of the rounding simplification batch's fourth session
+
+- **A warp that straddles a branch pays for both sides.** W's Maclaurin series below |z| = 1 made the elliptic Float64
+  GPU kick 40% slower (4.41 against 3.15 ns); the reviewer sorted the particles by side and read 2.94 against 3.21: the
+  series alone is cheaper. Time a device branch on unsorted and sorted inputs before reading its cost as arithmetic.
+- **`Base.tail` of a long tuple compiles to a dynamic call on the device.** A 39-coefficient tuple walked by `Base.tail`
+  failed `@cuda`'s IR check (`argtail`); a loop over the whole tuple from index one compiles.
+- **A reviewer reading a unit's working tree shortens the loop.** Two of the four Majors were sent to their units from a
+  preview of uncommitted work, while the units still held the context to fix them; every Major and Minor was fixed before
+  its unit landed.
+- **A unit that knows both intents resolves the conflict.** D and S edited the same docstring list and witness table;
+  rebasing each onto `main` by itself, after the coordinator's trial cherry-pick named the conflicts, cost the
+  coordinator no hand merge.
+- **A suite run's tree goes outside any checkout.** The reviewer's preview tree under `result/` read the main checkout's
+  HEAD in the driver's recorded-commit check, and a unit landed mid-run: one false red. (The second session's lesson,
+  met again by a reviewer.)
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

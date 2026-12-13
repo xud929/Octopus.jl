@@ -1015,6 +1015,14 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [`simplification_batch_s4_2026_12_13.md`](history/simplification_batch_s4_2026_12_13.md) —
+  the rounding simplification batch's fourth session (2026-12-13): the owner's answers (every recommendation), CI run
+  530; the third session's follow-ups as units W (the Float64 w(z) sized for Float64: Johnson's fraction at nu + 1, a
+  Maclaurin series near the origin; the near-round Float64 factor re-calibrated; the wide strong beam), D (the
+  declarations' findings: survival at the turns read, the translation's bound scaled by envX, the pitched frame's
+  CPU-against-CUDA bound and its line floor, the kicked quarter turn a documented limit), S (the solenoid's band, moved
+  pins reported, the ForwardDiff rule's derivative, the small ones) and P (the pitched frame's bounds where their B
+  begins); the third review pass (4 Major, 7 Minor, every one fixed before landing); the gate, the owner's questions.
 - [`simplification_batch_s3_2026_12_12.md`](history/simplification_batch_s3_2026_12_12.md) —
   the rounding simplification batch's third session (2026-12-12): the owner's answers (a Float32-accurate w(z) in
   Float32 arithmetic, the two wide bounds re-derived, the ring-level check a later analysis, the warning's 0.1 m loss
