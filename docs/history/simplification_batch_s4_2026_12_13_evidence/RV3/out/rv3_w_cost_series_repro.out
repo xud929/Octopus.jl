@@ -1,0 +1,25 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/tmp/claude-octopus-sb4/RV3/tree_W_b265a55d --threads=4 /tmp/claude-octopus-sb4/RV3/tree_W_b265a55d/docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_cost_series.jl
+# tree: W b265a55d exported (src = main de6813f7's), W's own probe (worktree HEAD 3d569a61); start 2026-12-13T05:37:20-05:00; GPU before: 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# this process 3838374; nvidia-smi compute apps at start: 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 302 MiB; GPU util 0 %
+CUDA series     elliptic 110 x 12 um, 1 slice      4.412 ns/particle/slice kick (44.121 ms per 10 turns; px hash b86dd9f277995910; GPU util 0 % -> 98 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 302 MiB)
+CUDA series     elliptic 110 x 12 um, 5 slices     4.286 ns/particle/slice kick (214.309 ms per 10 turns; px hash 8045385c4bc037c8; GPU util 98 % -> 98 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 278 MiB)
+CUDA series     near round eta 0.001, 1 slice      6.391 ns/particle/slice kick (63.908 ms per 10 turns; px hash bc2d5bf563e516d1; GPU util 98 % -> 98 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA series     near round eta 0.01, 1 slice       7.228 ns/particle/slice kick (72.278 ms per 10 turns; px hash 56c39dcc1b286075; GPU util 98 % -> 99 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA series     wide 1 mm eta 0.3, 1 slice         2.998 ns/particle/slice kick (29.981 ms per 10 turns; px hash e0d122844b9310fd; GPU util 99 % -> 99 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+prelude: 4a15e55e's faddeeva_w_upper_reim installed (no series near the origin)
+CUDA weideman   elliptic 110 x 12 um, 1 slice      3.157 ns/particle/slice kick (31.569 ms per 10 turns; px hash a658059c6370c9fd; GPU util 97 % -> 97 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA weideman   elliptic 110 x 12 um, 5 slices     3.130 ns/particle/slice kick (156.519 ms per 10 turns; px hash c94d3f4c99d00082; GPU util 97 % -> 97 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA weideman   near round eta 0.001, 1 slice      6.285 ns/particle/slice kick (62.845 ms per 10 turns; px hash 9a8af7f5025b969f; GPU util 97 % -> 52 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA weideman   near round eta 0.01, 1 slice       6.599 ns/particle/slice kick (65.991 ms per 10 turns; px hash b08a5bd7e8a1498d; GPU util 52 % -> 0 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA weideman   wide 1 mm eta 0.3, 1 slice         3.290 ns/particle/slice kick (32.900 ms per 10 turns; px hash d75d0227c8fc1247; GPU util 0 % -> 97 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+installed: the tree's faddeeva_w_upper_reim (the series at |z| < 1)
+CUDA series     elliptic 110 x 12 um, 1 slice      4.500 ns/particle/slice kick (45.004 ms per 10 turns; px hash b86dd9f277995910; GPU util 97 % -> 0 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA series     elliptic 110 x 12 um, 5 slices     4.318 ns/particle/slice kick (215.910 ms per 10 turns; px hash 8045385c4bc037c8; GPU util 0 % -> 98 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA series     near round eta 0.001, 1 slice      6.416 ns/particle/slice kick (64.162 ms per 10 turns; px hash bc2d5bf563e516d1; GPU util 98 % -> 98 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA series     near round eta 0.01, 1 slice       7.298 ns/particle/slice kick (72.985 ms per 10 turns; px hash 56c39dcc1b286075; GPU util 98 % -> 78 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+CUDA series     wide 1 mm eta 0.3, 1 slice         3.014 ns/particle/slice kick (30.143 ms per 10 turns; px hash e0d122844b9310fd; GPU util 98 % -> 98 %; apps 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB)
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# nvidia-smi compute apps at the end: 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia, 344 MiB; 3838374, julia, 342 MiB
+# exit 0 end 2026-12-13T05:38:06-05:00; GPU after: 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

@@ -33,12 +33,13 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-15 | Minor, resolved before landing | The near-round declaration widened for the wide row's residue (`f6f610cf`) bounds x, y and pz of all 22 declared near-round rows at 2048 where X held them at about 65 (they read 1 to 4 ulps), and px, py at 2048 (at most 117 read): a defect of the near-round kick's x, y, pz up to 2048 ulps passes X on every nearly round beam; unit W split the wide core into a cause of its own (`b265a55d`) | W |
 | RV3-16 | Note, resolved before landing | The new wide row at eta 0.3 reads 0.956 of X's bound, the correctly rounded w's floor: 4 % headroom for the kick's own rounding; the series' "3.15 eps" reads 3.54 at \|z\| 0.98 | W |
 | RV3-17 | Note | The solenoid band's bound moved 1024 -> 16384 (`4ca610d3`) by a 0.1 m magnet at pi; it applies to every solenoid in the band, those of 0.8 m and more reading at most 465 | S |
+| RV3-18 | Note | (on main `de6813f7`) The series' +40 % on the elliptic Float64 GPU kick is warp divergence alone: the same beam sorted by side of \|z\| = 1 costs 2.94 ns against 4.42 as drawn and 3.17 on Weideman's form; one Horner loop with per-lane coefficients would remove it. W's extraction-runner finding is the runner's documented limit | W |
 
 Counts: 0 Critical; 4 Major, all resolved on the units' branches before they landed, on the coordinator's relay
 (RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 6 Minor (RV3-4,
-RV3-10, RV3-13, RV3-14 and RV3-15 resolved; RV3-5 open); 7 Notes (RV3-6, RV3-7, RV3-8, RV3-9, RV3-11 and RV3-16
-resolved; RV3-17 open). The integrated tree's rounding files follow at the end when the coordinator calls the tree
-complete.
+RV3-10, RV3-13, RV3-14 and RV3-15 resolved; RV3-5 open); 8 Notes (RV3-6, RV3-7, RV3-8, RV3-9, RV3-11 and RV3-16
+resolved; RV3-17 and RV3-18 open). The integrated tree's rounding files follow at the end when the coordinator calls the
+tree complete.
 
 ## Unit W (`4a15e55e`, `f6f610cf`, then `b265a55d` on W's branch, read before integration; each commit's source identical to the working tree RV3 previewed or re-read on the commit exported)
 
@@ -201,6 +202,29 @@ complete.
 - Status: resolved on W's branch by `b265a55d`: the row moved to eta 0.5 (undeclared, py 41 ulps against 64 at 400
   particles, `out/rv3_row_coords_W_b265a55d_F64.out`; 0.666 at 2000 on `f6f610cf`), its headroom in its comment; the
   docstring and the testset's comment quote 3.54 at |z| 0.98.
+
+### RV3-18 (Note, W, on main `de6813f7`): the series' +40 % on the GPU is warp divergence alone; the extraction runner's file-level `let`
+
+- (a) Read on the coordinator's relay of W's report ("the series costs +40% on F6's elliptic Float64 GPU kick ... from
+  warp divergence across |z| = 1"). W's probe re-run on main's source (`W/probes/w_cost_series.jl` from the export of
+  `b265a55d`, whose src, test, ext and validation equal `de6813f7`'s; one co-tenant on the GPU, named in the header;
+  `out/rv3_w_cost_series_repro.out`): elliptic 110 x 12 um, 1 slice, 4.41 / 4.50 ns per particle per slice on the
+  series against 3.16 on Weideman's form (+40 to 43 %), 5 slices 4.29 / 4.32 against 3.13; near round +2 to +11 %; the
+  wide beam -9 %; the px hashes W's to the digit. The cause tested (`probes/rv3_w_cost_sorted.jl`,
+  `out/rv3_w_cost_sorted.out`): the same 1e6 particles sorted by which side of |z| = 1 each of the two Faddeeva
+  arguments falls (27164 / 134174 / 133667 / 704995 particles in the four classes) cost 2.94 ns on the series against
+  4.49 / 4.42 as drawn, and 3.21 against 3.17 on Weideman's form: the whole +40 % is divergence, and the series alone is
+  7 % cheaper than Weideman's form on the device. Direction (a proposal beside W's): both forms are one Horner loop of 39
+  to 40 complex steps on one argument (Weideman's Z = (L + iz) / (L - iz), the series' iz); one loop over per-lane
+  coefficients (each lane selecting its table) with the two forms' cheap prologue and epilogue as the only branches would
+  keep the instruction stream uniform; the cost to measure is the coefficient load (constant memory, divergent
+  addresses).
+- (b) W's finding 1 (`test/run_extracted_testsets.jl` does not resolve elements_tracking.jl's file-level `let ... global
+  const TRANSITION_NODES`): the runner's header states it as a limit ("state ... a global a `let` block at file level
+  assigned is absent here"); `needed_units` takes units of kind `:def` whose names the block reaches, and the parser
+  does not give a file-level `let` whose body assigns `global` names those names. Direction: let
+  `test/suite_structure.jl` name a file-level `let` block's `global` assignments as a `:def` unit's names (then the
+  limit's sentence goes), or move the two constants out of the `let`.
 
 ### W: checked and found sound
 
