@@ -170,7 +170,9 @@ end
     # at 1e-6 by G (envT) and at 1e-4 by the bound at its scale, 128; a bound constant in the pitch (16384) let it pass at
     # every pitch (`RV3/probes/rv3_plant_g.jl`); unplanted, both read green
     pitched(p) = O._cross_backend_in_precision(SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=p), Float64)
-    ccbound(p) = O._declared_cpu_cuda(O._declared_class(only(O._rounding_compiled_ops(pitched(p)))), Float64, :px)
+    # (below a pitch sine of 2^-15 nothing is declared since the faces' offset session removed z's cause: read as `nothing`)
+    ccbound(p) = (d = O._declared_class(only(O._rounding_compiled_ops(pitched(p))));
+                  d === nothing ? nothing : O._declared_cpu_cuda(d, Float64, :px))
     @test ccbound(1.0e-6) === nothing && ccbound(5.0e-5) === nothing && ccbound(1.0e-4) == 128
     @test ccbound(1.0e-3) == 2048 && ccbound(5.0e-3) == 8192 && ccbound(0.0099) == 16384
     let base = O._contract_default_initial_rep(400, Float64)
