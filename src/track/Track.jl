@@ -820,6 +820,7 @@ end
 """
     _declared_class(op) -> Union{Nothing,DeclaredClass}
     _declared_class(op, turns) -> Union{Nothing,DeclaredClass}
+    _declared_class(op, turns, tracked) -> Union{Nothing,DeclaredClass}
 
 The declared class of a compiled op (`DeclaredClass`), or `nothing`: one method beside
 each declaring kind's kernel, its guard reading the kernel's own quantity
@@ -829,11 +830,14 @@ each declaring kind's kernel, its guard reading the kernel's own quantity
 read by a guard gated on the op's survival (the lattice magnets', `_lattice_survives_declared`:
 a declared bound never reads over a dying beam, judged over the turns the bound is applied
 at; review lead RV2-10, unit D of the rounding simplification batch's fourth session) and
-passed on by a wrapper to the op it encloses; a kind with no such guard ignores it. The
-one-argument form reads `_DECLARED_SURVIVAL_TURNS`.
+passed on by a wrapper to the op it encloses, with `tracked`, the op as the line tracks it
+(the wrapper itself: a misalignment's frame change kills a beam the bare magnet keeps), whose
+survival the gate reads; a kind with no such guard ignores both. The one-argument form reads
+`_DECLARED_SURVIVAL_TURNS`, the two-argument form tracks the op itself.
 """
 _declared_class(::Any) = nothing
-_declared_class(op, ::Integer) = _declared_class(op)
+_declared_class(op, turns::Integer) = _declared_class(op, turns, op)
+_declared_class(op, ::Integer, tracked) = _declared_class(op)
 
 """
     _DECLARED_SURVIVAL_TURNS

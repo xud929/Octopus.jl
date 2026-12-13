@@ -275,8 +275,11 @@ _is_identity3(Q::NTuple{9,T}) where {T} =
 #   times the octupole's B at 0.45 mm (77.6 ulps), while the 2.5 m quadrupole of k1 2.5 offset 0.45 mm, A by X (0.83,
 #   its envX near 400), reads y 20870 / 5351 ulps, beyond the bound (a finding of unit F7, not a reason to widen it).
 #   Unit D of the batch's fourth session made the bound scale by max(envX, 1) as X does (`exact_scaled`; the owner's
-#   answer 4 of 2026-12-13), its constant re-derived in that form (4096 in both precisions, `D/out/`), and that
-#   quadrupole a row of the set;
+#   answer 4 of 2026-12-13) and re-derived it in that form on the instances whose beam survives as tracked (4096 in
+#   both precisions, `D/out/new2_translation_*`): F7's quadrupole loses its displaced beam at its second turn (the
+#   session's reviewer; 400 -> 102 particles), its envX 400 that blow-up, and its row now reads the one turn it
+#   survives; the scan read B on px of a 2 m quadrupole of k1 2.5 from 0.1 mm (and of a 0.25 m sextupole at 1 cm in
+#   Float32), so the cause names px and py too;
 # - the pitch: any pitch sine above zero, up to the largest the declaration covers, 10 mrad (`_frame_pitch_sine`;
 #   beyond it G and X judge the frame as any instance, and a magnet pitched beyond it reads B: the declarations'
 #   testsets read it by name). Unit F2 moved the lower edge to 0.1 mrad (lead RV-4); the pitched B is not monotonic in
@@ -321,9 +324,13 @@ _frame_pitch_sine(elem::MisalignedElement) =
 # session (the owner's answer 5 of 2026-12-13; small observation (3), unit F2's finding 5): a roll makes the frame move,
 # so the misaligned curved element is always merged with it and bounds the same z by 8192; it never bound a coordinate
 # (the declared bounds' tripwire names a cause that bounds none, `rounding_suite_declared_bounds`).
-_declared_class(elem::MisalignedElement) = _declared_class(elem, _DECLARED_SURVIVAL_TURNS)
-function _declared_class(elem::MisalignedElement, turns::Integer)
-    out = _declared_class(elem.inner, turns)         # the enclosed element's, at the turns judged (its survival gate)
+_declared_class(elem::MisalignedElement) = _declared_class(elem, _DECLARED_SURVIVAL_TURNS, elem)
+function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
+    # a misaligned lattice magnet whose beam, as the line tracks it (`tracked`: this wrap or one enclosing it, the frame
+    # change included), dies within the turns judged declares nothing, the frame's causes included (a declared bound
+    # never reads over a dying beam; RV2-10 and the fourth session's reviewer)
+    _survival_magnet(elem) === nothing || _lattice_survives_declared(tracked, turns) || return nothing
+    out = _declared_class(elem.inner, turns, tracked)   # the enclosed element's, at the turns judged (its survival gate)
     R = typeof(float(real(first(elem.qin))))         # the frame's own precision: each edge compared as R holds it
     pitch = R(_frame_pitch_sine(elem))
     if zero(R) < pitch <= R(_DECLARED_PITCH_MAX)
@@ -345,18 +352,19 @@ function _declared_class(elem::MisalignedElement, turns::Integer)
     offset = R(maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2])))
     if offset > R(_DECLARED_TRANSLATION)
         out = _merge_declared(out, DeclaredClass(
-            "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", (:x, :y),
+            "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", (:x, :px, :y, :py),
             (nothing, nothing), (4096, 4096), 3, ("Moderate cancellations the rounding triage found",),
             "`x - dx`, the element at the displaced scale, `x + dx`: the exit brings the coordinate back to the beam's " *
-            "scale (rounding_policy.md item 5). The bound scales by max(envX, 1) as X's C_A(P) does (unit D of the " *
-            "rounding simplification batch's fourth session, the owner's answer 4 of 2026-12-13): a strong magnet's " *
-            "displaced beam sets its exact map's sensitivity too (a 2.5 m quadrupole of k1 2.5 at 0.45 mm, y 20870 / " *
-            "5351 ulps from exact with envX 395, 52.8 / 13.5 of max(envX, 1), Float64 / Float32, beyond an absolute 4096 " *
-            "while X passes it at 0.83). Its census in that form, 2000 particles, every turn up to 3, both precisions: " *
-            "offsets from the 0.1 mm edge to 1 cm on quadrupoles, sextupoles, octupoles and multipoles of 0.25 to 3 m " *
-            "(k1 to 2.5, k2 to 20, k3 300) and the set's translated rows: at most 597 / 680 (an octupole at 1 cm offsets, " *
-            "y, envX 1.06), the bound the rule's 4096 in both; envX above X_C is category C as under X (a 3 m multipole " *
-            "of k1 2, k2 20 at 1 cm, envX 4.5e5); the edge 0.1 mm restored by unit F7, review lead RV2-9)";
+            "scale, and the momenta the displaced beam's kicks set (rounding_policy.md item 5). The bound scales by " *
+            "max(envX, 1) as X's C_A(P) does (the owner's answer 4 of 2026-12-13). Its census in that form by unit D of " *
+            "the rounding simplification batch's fourth session: 2000 particles, both precisions, every turn up to the " *
+            "turns each instance's beam survives as tracked (its misalignment included), offsets from the 0.1 mm edge to " *
+            "1 cm on quadrupoles, sextupoles, octupoles and multipoles of 0.25 to 3 m (k1 to 2.5, k2 to 20, k3 300) and " *
+            "the set's translated rows: at most 597 / 680 ulps of y's scale (Float64 / Float32, an octupole at 1 cm " *
+            "offsets, envX 1.06), px at most 295 / 334 (a 2 m quadrupole of k1 2.5 at 3 mm, B on px from 0.1 mm, 1.2 to " *
+            "5.2 of C_A max(envX, 1): px and py named since), so 4096 in both; the surviving instances' envX at most 1.57, " *
+            "the 400 of F7's 2.5 m quadrupole at 0.45 mm being its displaced beam's blow-up as it dies at its second " *
+            "turn; envX above X_C is category C as under X; the edge 0.1 mm restored by unit F7, review lead RV2-9)";
             exact_scaled=true))
     end
     inner = elem.inner
@@ -378,6 +386,17 @@ function _declared_class(elem::MisalignedElement, turns::Integer)
     end
     return out
 end
+
+# The survival check (`_lattice_survives`, src/elements/lattice_magnets.jl) of a misaligned magnet: the wrap tracked
+# whole, its frame change included, the enclosed magnet's curvature and precision (the fourth session's reviewer: a
+# translation pushing the beam into a strong magnet kills it where the bare magnet's probes survive).
+_survival_magnet(elem::MisalignedElement) = _survival_magnet(elem.inner)
+function _lattice_survives(elem::MisalignedElement, turns::Integer)
+    m = _survival_magnet(elem)
+    m === nothing && throw(ArgumentError("_lattice_survives: a misaligned $(nameof(typeof(elem.inner))), no lattice magnet"))
+    return _lattice_survives_through(elem, m, turns)
+end
+_lattice_survival_exempt(elem::MisalignedElement) = _lattice_survival_exempt(_survival_magnet(elem))
 
 """
     _wrap_numeric_type(spec, inner) -> Type

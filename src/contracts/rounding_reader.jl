@@ -999,15 +999,25 @@ function _rounding_owned(kind::Symbol, spec)
     throw(ArgumentError("_rounding_owned: a stored kernel of :$(owner); teach the rounding instance set its owner"))
 end
 
-# The lattice magnets an instance's compiled line holds, a wrapper's enclosed one included.
+# The lattice magnets an instance's compiled line holds, each as the line tracks it: a magnet in a placement wrap
+# (`MisalignedElement`, `RefTilted`) is the wrap, its frame change included in the survival check (`_survival_magnet`,
+# `_lattice_survives(::MisalignedElement, turns)`; unit D of the batch's fourth session, its reviewer's finding: the
+# displaced beam of a strong translated magnet dies where the bare magnet's probes survive); a turn-modulated element
+# its nominal base's; a wrapped line's members alone (the wrap's frame change then not included).
 function _rounding_magnets(ops)
     out = Any[]
     for op in ops
         inner = op
+        while inner isa TurnModulated
+            inner = getfield(inner, :inner)
+        end
+        if _survival_magnet(inner) !== nothing
+            push!(out, inner)
+            continue
+        end
         while inner isa Union{MisalignedElement,RefTilted,TurnModulated}
             inner = getfield(inner, :inner)
         end
-        inner isa LatticeMagnet && push!(out, inner)
         inner isa CompositeLine && append!(out, _rounding_magnets(_element_boundary_plan(inner)))
     end
     return out
@@ -1020,7 +1030,8 @@ end
     _rounding_survival_turns(element, stated=3) -> Int
 
 The largest turn count up to `stated` at which every lattice magnet the instance holds
-survives (`_lattice_survives <= _LATTICE_SURVIVAL_THRESHOLD`, through `_ROUNDING_SURVIVAL`),
+survives as the line tracks it (`_rounding_magnets`: a misaligned or design-rolled magnet with
+its frame change; `_lattice_survives <= _LATTICE_SURVIVAL_THRESHOLD`, through `_ROUNDING_SURVIVAL`),
 a field-free curved frame exempt (`_lattice_survival_exempt`): the instance table's turns
 (the owner's answer 5 of 2026-12-11; the census's `U0/out/table_turns_025.out`), each
 pinned (`_ROUNDING_ROW_TURNS`); 0 when a magnet fails at one pass.
@@ -1073,9 +1084,11 @@ const _ROUNDING_ROW_TURNS = Dict{String,Int}(
     "added: strong long magnet dk o2 L2.5 k1 2.5 nst8" => 2,
     "added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8" => 2,
     "added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8" => 2,
-    # unit D of the batch's fourth session: the translated strong quadrupole (F7) and the 48-step body (RV2-10)
-    "quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)" => 2,
+    # unit D of the batch's fourth session: the translated strong quadrupole (F7), its displaced beam dying at its second
+    # turn (survival read through the misalignment), and the 48-step body (RV2-10)
+    "quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)" => 1,
     "exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10)" => 2,
+    "quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)" => 2,
 )
 
 """
@@ -1552,17 +1565,24 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("strong beam near round, eta 0.085 (RV2-9)", near_round(0.085)),
         ("drift-kick body of 2 m, 0.4 rad, k1 0.5, 18 steps under Forest-Ruth (under the Float32 many-steps edge)",
          SBendSpec(L=2.0, angle=0.4, k1=0.5, nst=18, integrator_order=4, bend_model=:drift_kick)),
-        # unit D of the batch's fourth session: (F7's finding 1) a strong translated quadrupole whose exact map is
-        # sensitive (envX near 400 at its second turn), declared by the translation, whose bound now scales by
-        # max(envX, 1) as X's does (y 20870 / 5351 ulps from exact at 2000 particles, beyond an absolute 4096: red on the
-        # base there; 1536 / 1363 at the suite's 400); (RV2-10) an `:exact` body of 48 steps surviving 2 turns, declared
-        # by the many steps at the 2 turns it is read (the declaration's survival gate read 3 turns on the base, where
-        # its x read 79.6 ulps against C_A 64 at 2000 particles, undeclared and red; 0.85 to 0.95 of C_A max(envX, 1)
-        # at the suite's 400)
+        # unit D of the batch's fourth session: (F7's finding 1) a strong translated quadrupole whose displaced beam
+        # dies at its second turn (400 -> 102 particles on the reader's CPU arm, |y| to 0.55 m: the fourth session's
+        # reviewer), which the bare magnet's survival check did not see (0.166 at 2 turns): its turns are read through the
+        # misalignment now (`_rounding_magnets`, `_lattice_survives(::MisalignedElement, turns)`), 1, where the base read
+        # 2 and its CPU arm's losses red; its y 20870 / 5351 ulps from exact at 2000 particles beyond the translation's
+        # 4096 were that blow-up (envX near 400), at its second turn; (RV2-10) an `:exact` body of 48 steps surviving 2
+        # turns, declared by the many steps at the 2 turns it is read (the declaration's survival gate read 3 turns on
+        # the base, where its x read 79.6 ulps against C_A 64 at 2000 particles, undeclared and red; 0.85 to 0.95 of
+        # C_A max(envX, 1) at the suite's 400)
         ("quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)",
          QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3)),
         ("exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10)",
          SBendSpec(L=3.0, angle=0.3, k1=1.0, nst=48, integrator_order=4)),
+        # the translation's B on px (unit D's scan on the instances whose beam survives as tracked): a 2 m quadrupole of
+        # k1 2.5 offset 0.45 mm, alive at its 2 turns, px 2.18 / 2.0 of C_A max(envX, 1) at 400 particles (Float64 /
+        # Float32), undeclared and red on the base, whose translation named x and y only
+        ("quadrupole of 2 m, k1 2.5, order 4, at x and y offsets 0.45 mm (the translation's px)",
+         QuadrupoleSpec(L=2.0, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3)),
         ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
     ]
     for r in rows

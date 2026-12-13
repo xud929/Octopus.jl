@@ -68,8 +68,18 @@ end
 # The declared class (`DeclaredClass`, the rounding reader): the enclosed element's; the design roll is A at every
 # angle measured (the census, unit U0), so it declares nothing of its own. The turns judged pass to the enclosed element
 # (its survival gate, `_declared_class(op, turns)`).
-_declared_class(elem::RefTilted) = _declared_class(elem.inner)
-_declared_class(elem::RefTilted, turns::Integer) = _declared_class(elem.inner, turns)
+_declared_class(elem::RefTilted) = _declared_class(elem, _DECLARED_SURVIVAL_TURNS, elem)
+_declared_class(elem::RefTilted, turns::Integer, tracked) = _declared_class(elem.inner, turns, tracked)
+
+# The survival check (`_lattice_survives`, src/elements/lattice_magnets.jl) of a design-rolled magnet: the wrap
+# tracked whole, the enclosed magnet's curvature and precision.
+_survival_magnet(elem::RefTilted) = _survival_magnet(elem.inner)
+function _lattice_survives(elem::RefTilted, turns::Integer)
+    m = _survival_magnet(elem)
+    m === nothing && throw(ArgumentError("_lattice_survives: a design roll of a $(nameof(typeof(elem.inner))), no lattice magnet"))
+    return _lattice_survives_through(elem, m, turns)
+end
+_lattice_survival_exempt(elem::RefTilted) = _lattice_survival_exempt(_survival_magnet(elem))
 
 """
 Rotate the transverse coordinates and momenta by `-psi`, given `c = cos psi` and

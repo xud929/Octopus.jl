@@ -72,7 +72,7 @@ end
             mis = only(O._rounding_compiled_ops(O._cross_backend_in_precision(SBendSpec(L=3.0, angle=0.3, k1=1.0, nst=48,
                                                                                          integrator_order=4, z_offset=1.0e-3), T)))
             @test mis isa O.MisalignedElement && any(c -> c.regime == d2.regime, O._declared_causes(O._declared_class(mis, 2)))
-            @test !any(c -> c.regime == d2.regime, O._declared_causes(O._declared_class(mis, 3)))
+            @test O._declared_class(mis, 3) === nothing          # dying at 3 as tracked: no cause, the frame's neither
         end
     end
     # a declared exact bound scaled by max(envX, 1) (`exact_scaled`): per coordinate, the larger over the causes naming it
@@ -88,8 +88,7 @@ end
     @test_throws ArgumentError O.DeclaredClass("c", (:x,), (64, nothing), (nothing, nothing), 3, ("C",), "wc"; exact_scaled=true)
     # the translation scales, as X does (a strong magnet's displaced beam sets its exact map's sensitivity); no other
     # cause the set declares does (their envX at most 2.9 on every coordinate they bound, `D/out/base_declset_*`)
-    tr = O._declared_class(only(O._rounding_compiled_ops(QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4,
-                                                                         x_offset=0.45e-3, y_offset=0.45e-3))), 2)
+    tr = O._declared_class(only(O._rounding_compiled_ops(OctupoleSpec(L=0.15, k3=80.0, nst=2, x_offset=1.0e-2, y_offset=1.0e-2))))
     @test tr !== nothing && startswith(tr.regime, "a transverse translation") && tr.exact_scaled
     @test O._declared_exact_limit(tr, Float64, :y, 395.0) == 4096 * 395
     scaled_regimes = Set{String}()
@@ -99,22 +98,32 @@ end
         end
     end
     @test scaled_regimes == Set([tr.regime])
-    # the two findings at the 2000 particles they were read at (CPU arm; their rows of the set read 400, where both are
-    # within the base's rules too): red on the base (`D/out/cand_base_witnesses_Float64_n2000.out`), green here
-    for (label, spec, c, beyond) in (("quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)",
-                                      QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3), :y, 4096),
-                                     ("exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10)",
-                                      SBendSpec(L=3.0, angle=0.3, k1=1.0, nst=48, integrator_order=4), :x, 64))
-        el = O._cross_backend_in_precision(spec, Float64)
+    # (RV2-10) the 48-step body at the 2000 particles it was read at (CPU arm; its row of the set reads 400, within the
+    # base's rule too): x beyond C_A(2) = 64, undeclared and red on the base (`D/out/cand_base_witnesses_Float64_n2000.out`),
+    # declared and green here
+    let el = O._cross_backend_in_precision(rv2, Float64)
         r = Logging.with_logger(Logging.NullLogger()) do
-            O._rounding_read(label, el, Float64; turns=O._rounding_survival_turns(el), arms=:cpu, n=2000)
+            O._rounding_read("RV2-10", el, Float64; turns=O._rounding_survival_turns(el), arms=:cpu, n=2000)
         end
-        worst = maximum(row.d_cpu for row in r.rows if row.c == c)
-        @testset let case = label, worst = worst, violations = r.violations
-            @test r.turns == 2 && r.declared !== nothing
-            @test worst > beyond                  # beyond the base's absolute bound (F7), beyond C_A(2) undeclared (RV2-10)
-            @test isempty(r.violations)
+        worst = maximum(row.d_cpu for row in r.rows if row.c == :x)
+        @testset let case = "RV2-10 at 2000 particles", worst = worst, violations = r.violations
+            @test r.turns == 2 && r.declared !== nothing && worst > 64
+            @test O._rounding_verdict(r).green
         end
+    end
+    # (the fourth session's reviewer, on F7's finding 1) survival is read on the magnet as the line tracks it, its
+    # misalignment included: a strong quadrupole translated 0.45 mm keeps the bare magnet's probes at 2 turns (0.166) and
+    # loses its displaced beam there (400 -> 102 on the reader's CPU arm); its row reads 1 turn (2 on the base, red by the
+    # CPU arm's losses), and its declaration is gated on that survival too (the frame's causes with the magnet's)
+    f7 = O._cross_backend_in_precision(QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3), Float64)
+    mis = only(O._rounding_compiled_ops(f7))
+    @test mis isa O.MisalignedElement && O._survival_magnet(mis) === mis.inner
+    @test O._lattice_survives(mis.inner, 2) <= O._LATTICE_SURVIVAL_THRESHOLD < O._lattice_survives(mis, 2)
+    @test O._lattice_survives(mis, 1) <= O._LATTICE_SURVIVAL_THRESHOLD
+    @test only(O._rounding_magnets(Any[mis])) === mis && O._rounding_survival_turns(f7) == 1
+    @test O._declared_class(mis, 2) === nothing && O._declared_class(mis, 1) !== nothing
+    let r = Logging.with_logger(() -> O._rounding_read("F7", f7, Float64; turns=1, arms=:cpu), Logging.NullLogger())
+        @test r.alive[1] == 400 && O._rounding_verdict(r).green
     end
 end
 @testset "The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7)" begin

@@ -2700,19 +2700,29 @@ particles, the on-axis one and four at the point beam's amplitudes
 and kernel) for `turns` passes: the largest `|px|`, `|py|`, `|h x|`, `|h y|` over the probes
 and the passes, `Inf` when one is lost (a coordinate not finite). Read on the primal. Against
 `_LATTICE_SURVIVAL_THRESHOLD` by every lattice-magnet declaration's guard (a declared bound
-never reads over a dying beam) and by the instance table's tripwire. Microseconds. The
+never reads over a dying beam) and by the instance table's tripwire. Microseconds. A placement
+wrap enclosing a magnet (`MisalignedElement`, `RefTilted`) is tracked whole, its frame change
+included (`_lattice_survives(::MisalignedElement, turns)`): a translation that pushes the beam
+into a strong magnet kills it where the bare magnet's probes survive (the batch's fourth
+session's reviewer, on unit D's work: a 2.5 m quadrupole of k1 2.5 offset 0.45 mm, 400 -> 102
+particles at its second turn, the bare magnet's survival 0.166 there). The
 quantity plan step 9d's FX1 survival edge read (the on-axis particle alone, horizontal: its
 largest |px| and |h x|) could not see the strong long magnets' loss in the defocusing plane
 (the note's section 6.2); this check replaced it.
 """
-function _lattice_survives(op::LatticeMagnet{M,T}, turns::Integer) where {M,T}
+_lattice_survives(op::LatticeMagnet, turns::Integer) = _lattice_survives_through(op, op, turns)
+
+# The survival check's probes through `tracked`, the op as the line tracks it (the magnet itself, or a placement
+# wrap enclosing it: `_lattice_survives(::MisalignedElement, turns)`, `_lattice_survives(::RefTilted, turns)`), the
+# curvature and the probes' precision read off the enclosed magnet `op`.
+function _lattice_survives_through(tracked, op::LatticeMagnet{M,T}, turns::Integer) where {M,T}
     a = _LATTICE_SURVIVAL_AMPLITUDES
     h = Float64(_primal(real(op.h)))
     worst = 0.0
     for (x0, y0) in ((0.0, 0.0), (a.x, 0.0), (-a.x, 0.0), (0.0, a.y), (0.0, -a.y))
         v = (T(x0), zero(T), T(y0), zero(T), zero(T), zero(T))
         for _ in 1:turns
-            v = track_particle(op.method, op, v...)
+            v = tracked(v...)
             p = map(c -> Float64(_primal(real(c))), v)
             all(isfinite, p) || return Inf
             worst = max(worst, abs(p[2]), abs(p[4]), abs(h * p[1]), abs(h * p[3]))
@@ -2730,6 +2740,16 @@ beam, not by `_lattice_survives` (its |h x| grows geometrically while the beam l
 """
 _lattice_survival_exempt(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC}) where {M,T,N,ORDER,F,MC,NC} =
     !iszero(op.h) && iszero(op.b0) && N == 0 && NC == 0 && iszero(op.e1) && iszero(op.e2)
+
+"""
+    _survival_magnet(op) -> Union{LatticeMagnet,Nothing}
+
+The lattice magnet the survival check reads `op` by: `op` itself, the magnet a placement wrap
+(`MisalignedElement`, `RefTilted`) encloses, `nothing` for any other op (a kind with no
+survival check).
+"""
+_survival_magnet(op::LatticeMagnet) = op
+_survival_magnet(::Any) = nothing
 
 """
     _ROUNDING_SURVIVAL
@@ -2752,19 +2772,20 @@ applied at every turn up to them, NOT JUDGED above.
 const _LATTICE_DECLARED_TURNS = 3
 
 """
-    _lattice_survives_declared(op::LatticeMagnet, turns=_DECLARED_SURVIVAL_TURNS) -> Bool
+    _lattice_survives_declared(tracked, turns=_DECLARED_SURVIVAL_TURNS) -> Bool
 
-The gate of every lattice-magnet declaration (`_declared_class(op, turns)`): the magnet
-survives (`_ROUNDING_SURVIVAL`, `_lattice_survives` <= `_LATTICE_SURVIVAL_THRESHOLD`) over the
-turns its bounds are applied at, the caller's `turns` up to the declarations' own
-`_LATTICE_DECLARED_TURNS` (a declared bound never reads over a dying beam; the note's section
-6.3). Until unit D of the rounding simplification batch's fourth session the gate read 3 turns
+The gate of every lattice-magnet declaration (`_declared_class(op, turns, tracked)`): the magnet
+as the line tracks it (`tracked`: the magnet, or the placement wrap enclosing it, its frame
+change included) survives (`_ROUNDING_SURVIVAL`, `_lattice_survives` <=
+`_LATTICE_SURVIVAL_THRESHOLD`) over the turns its bounds are applied at, the caller's `turns` up
+to the declarations' own `_LATTICE_DECLARED_TURNS` (a declared bound never reads over a dying
+beam; the note's section 6.3). Until unit D of the rounding simplification batch's fourth session the gate read 3 turns
 whatever the turns judged, so a magnet the reader judges at the 2 turns it survives could not
 be declared (review lead RV2-10: an `:exact` sbend of 48 steps, x 79.6 ulps against C_A 64 at
 its 2 turns, undeclared and red).
 """
-_lattice_survives_declared(op::LatticeMagnet, turns::Integer=_DECLARED_SURVIVAL_TURNS) =
-    _ROUNDING_SURVIVAL[](op, clamp(turns, 1, _LATTICE_DECLARED_TURNS)) <= _LATTICE_SURVIVAL_THRESHOLD
+_lattice_survives_declared(tracked, turns::Integer=_DECLARED_SURVIVAL_TURNS) =
+    _ROUNDING_SURVIVAL[](tracked, clamp(turns, 1, _LATTICE_DECLARED_TURNS)) <= _LATTICE_SURVIVAL_THRESHOLD
 
 const _MODERATE_CANCELLATIONS_ROW = "Moderate cancellations the rounding triage found"
 
@@ -2773,12 +2794,13 @@ const _MODERATE_CANCELLATIONS_ROW = "Moderate cancellations the rounding triage 
 # `U1a/probes/u1a_census_bounds.py`, `U1a/out/census_bounds.out`: the worst at every turn count up to 3 over N = 400 and
 # 2000, both arms, times four, rounded up to a power of two), re-read on the reader's own tree by the suite's two
 # rounding files. Merged where two apply (`_merge_declared`).
-# The gate reads survival over the turns the caller judges (`_lattice_survives_declared(op, turns)`; RV2-10).
-_declared_class(op::LatticeMagnet) = _declared_class(op, _DECLARED_SURVIVAL_TURNS)
-function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, turns::Integer) where {M,T,N,ORDER,F,MC,NC,C,BEND}
+# The gate reads survival over the turns the caller judges, on the op as the line tracks it
+# (`_lattice_survives_declared(tracked, turns)`; RV2-10).
+_declared_class(op::LatticeMagnet) = _declared_class(op, _DECLARED_SURVIVAL_TURNS, op)
+function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, turns::Integer, tracked) where {M,T,N,ORDER,F,MC,NC,C,BEND}
     curved = !iszero(op.h) || !iszero(op.b0)
     (curved || N > 0 || NC > 0) || return nothing
-    _lattice_survives_declared(op, turns) || return nothing
+    _lattice_survives_declared(tracked, turns) || return nothing
     out = nothing
     R = typeof(float(real(op.L)))                   # the magnet's own precision: each edge compared as R holds it
     turn = curved ? R(abs(real(op.h)) * _max_body_step(op)) : zero(R)
