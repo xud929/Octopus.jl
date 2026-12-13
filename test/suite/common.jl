@@ -383,10 +383,15 @@ end
 @inline (op::RoundingNoRouteKick)(x, px, y, py, z, pz) = (x, px - op.k * x * x * x, y, py, z, pz)
 Octopus._no_exact_route(::RoundingNoRouteKick) = "a test kind of the suite declares none (test/suite/common.jl)"
 
-# The instance set of one precision, built once per process (its compile is most of its 1 to 2 minutes).
-const _ROUNDING_SUITE_INSTANCES = Dict{DataType,Any}()
-rounding_suite_instances(::Type{T}) where {T} =
-    get!(() -> Logging.with_logger(() -> Octopus._rounding_instances(T), Logging.NullLogger()), _ROUNDING_SUITE_INSTANCES, T)
+# The instance set of one precision, built once per process (its compile is most of its 1 to 2 minutes), with its moved
+# pins reported, not thrown (`_rounding_instance_set`; the second review pass's lead RV-11): a row whose survival moved
+# off its pinned turns is red by name in the turns testset (`rounding_suite_turns`) and judged at its pinned turns or
+# the fewer it now survives, the other rows judged as usual. The validation scripts keep the refusal
+# (`_rounding_instances`).
+const _ROUNDING_SUITE_SETS = Dict{DataType,Any}()
+rounding_suite_set(::Type{T}) where {T} =
+    get!(() -> Logging.with_logger(() -> Octopus._rounding_instance_set(T), Logging.NullLogger()), _ROUNDING_SUITE_SETS, T)
+rounding_suite_instances(::Type{T}) where {T} = rounding_suite_set(T).rows
 # Each instance's reading by the set's judgement, (T, label) => the reader's result, kept for the declarations'
 # bounds tripwire in the same process (`rounding_suite_declared_reading`; unit F2 of the batch's third session).
 const _ROUNDING_SUITE_READS = Dict{Tuple{DataType,String},Any}()
@@ -399,6 +404,9 @@ function rounding_suite_judge(::Type{T}) where {T}
                                    "the untouched check on the CUDA arm) is not exercised"
     println("rounding reader, $(T): $(length(instances)) instances, ",
             count(r -> r.arms === :cpu, instances), " on the CPU arm alone, CUDA ", cuda === nothing ? "inactive" : "active")
+    moved = Dict(m.label => m for m in rounding_suite_set(T).moved)
+    isempty(moved) || println("rounding reader, $(T): $(length(moved)) rows OFF THEIR PINNED TURNS (red by name in the ",
+                              "turns testset), each judged at its pinned turns or the fewer it now survives")
     t_all = time()
     for inst in instances
         t0 = time()
@@ -422,6 +430,9 @@ function rounding_suite_judge(::Type{T}) where {T}
         println("  ", rpad(inst.label, 70), " ", T, " ", inst.turns, " turns ", round(time() - t0; digits=1), " s",
                 r.declared === nothing ? "" : " [declared: $(r.declared.regime)]",
                 isempty(r.members) ? "" : " [declared members: $(length(r.members))]")
+        haskey(moved, inst.label) &&
+            println("      MOVED pinned at $(moved[inst.label].pinned) turns, derived $(moved[inst.label].derived): judged at ",
+                    inst.turns, " (red in the turns testset)")
         println("      CHECK ", r.reference_check)   # the reference's verification, its numbers (the nudge, the 512-bit gap)
         foreach(v -> println("      NAMED ", v), r.named)
         foreach(v -> println("      RED ", v), r.violations)
@@ -967,7 +978,8 @@ function rounding_suite_labels(::Type{T}) where {T}
     picked = ["backlog: sbend angle 1.0e-9, L 0.5 (z through dphi / b0)", "added: case L, BBSCL ring at 32 cells (321 elements)",
               "rf bare, zero voltage, thin", "drift-kick body at order 2, just beyond the survival threshold at 3 turns",
               "class point: gaussian_strong_beam", "class point: drift"]
-    sub = Logging.with_logger(() -> O._rounding_instances(T; labels=picked), Logging.NullLogger())
+    build(labels) = Logging.with_logger(() -> O._rounding_instance_set(T; labels=labels).rows, Logging.NullLogger())
+    sub = build(picked)
     whole = [r for r in set if r.label in picked]
     @test length(whole) == length(picked)
     @test [r.label for r in sub] == [r.label for r in whole]
@@ -979,13 +991,13 @@ function rounding_suite_labels(::Type{T}) where {T}
     end
     # every row alone, then a second whole build
     for b in set
-        a = only(Logging.with_logger(() -> O._rounding_instances(T; labels=[b.label]), Logging.NullLogger()))
+        a = only(build([b.label]))
         @testset let row = b.label, T = T, built = "alone"
             @test same(a, b)
             @test key(a) == keys_set[b.label]
         end
     end
-    again = Logging.with_logger(() -> O._rounding_instances(T), Logging.NullLogger())
+    again = build(nothing)
     @test [r.label for r in again] == [r.label for r in set]
     for (a, b) in zip(again, set)
         @testset let row = b.label, T = T, built = "a second whole build"
@@ -1016,13 +1028,25 @@ end
 # one more where the row stops below its stated turns, makes the build red by name (the row, its pinned and its derived
 # turns). The survival check is scoped through `_ROUNDING_SURVIVAL`. Red on df4f7f0 (the turns derived and pinned
 # nowhere: a shortened survival lowered the row's turns and the build stayed green).
+# A moved pin is one red, not the file (the second review pass's lead RV-11): the suite's set reports it
+# (`_rounding_instance_set`), this testset names it red by row, the row stays in the set at its pinned turns or the
+# fewer it now survives and every other row is judged; `_rounding_instances` (the validation scripts') still refuses.
+# Red on 04d71c19 (no reporting form: the refusal made every testset of the file error at its first read of the set).
 function rounding_suite_turns(::Type{T}) where {T}
     O = Octopus
-    set = rounding_suite_instances(T)
+    built = rounding_suite_set(T)
+    set = built.rows
     table = O._ROUNDING_ROW_TURNS
+    moved = Dict(m.label => m for m in built.moved)
     for r in set
-        @testset let row = r.label, T = T
-            @test r.turns == get(table, r.label, 3) >= 1
+        derived = haskey(moved, r.label) ? moved[r.label].derived : r.turns
+        @testset let row = r.label, T = T, pinned = get(table, r.label, 3), derived = derived
+            @test !haskey(moved, r.label) && r.turns == get(table, r.label, 3) >= 1
+        end
+    end
+    for stale in built.stale
+        @testset let T = T, stale = stale
+            @test false
         end
     end
     @test issubset(keys(table), Set(r.label for r in set)) && all(!=(3), values(table))
@@ -1040,6 +1064,24 @@ function rounding_suite_turns(::Type{T}) where {T}
     # a row stopped by its stated turns or by a single pass is pinned there whatever its magnets survive
     @test only(build("the backend-consistency script's composed line", (m, t) -> 0.0)).turns == 2
     @test only(build("accelerating cavity thick", (m, t) -> 0.0)).turns == 1
+    # the suite's reporting form: the moved row named with both turns and kept at min(pinned, derived), a row that did
+    # not move as built, nothing thrown; the refusing form throws on the same build
+    report(labels, survives) = Base.ScopedValues.with(O._ROUNDING_SURVIVAL => survives) do
+        Logging.with_logger(() -> O._rounding_instance_set(T; labels=labels), Logging.NullLogger())
+    end
+    two = [long, "accelerating cavity thick"]
+    for (survives, derived) in ((cut(2), 1), ((m, t) -> 0.0, 3))
+        got = report(two, survives)
+        @testset let derived = derived
+            @test [(m.label, m.pinned, m.derived) for m in got.moved] == [(long, 2, derived)]
+            @test [r.label for r in got.rows] == [r.label for r in set if r.label in two]
+            @test Dict(r.label => r.turns for r in got.rows) == Dict(long => min(2, derived), "accelerating cavity thick" => 1)
+            @test isempty(got.stale)
+            @test_throws "\"$(long)\" pinned at 2 turns, derived $(derived)" Base.ScopedValues.with(
+                () -> Logging.with_logger(() -> O._rounding_instances(T; labels=two), Logging.NullLogger()),
+                O._ROUNDING_SURVIVAL => survives)
+        end
+    end
     return nothing
 end
 

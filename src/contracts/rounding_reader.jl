@@ -1141,29 +1141,48 @@ const _ROUNDING_STREAM_IDS = Dict{String,UInt64}(
 )
 
 """
-    _rounding_turns_problems(rows; whole) -> Vector{String}
+    _rounding_turns_moved(rows) -> Vector{NamedTuple{(:label, :pinned, :derived)}}
 
-Each row of the instance set whose derived turns differ from its pinned turns
-(`_ROUNDING_ROW_TURNS`, 3 for a row the table does not list), in words; and, for a `whole`
-set, each label of the turns or stream-id table the set does not hold (a renamed row leaves
-no stale pin). Empty when every row holds.
+Each row of the instance set whose derived turns (`_rounding_survival_turns`) differ from its
+pinned turns (`_ROUNDING_ROW_TURNS`, 3 for a row the table does not list), with both values,
+in the set's order. Empty when every row holds its pin.
 """
-function _rounding_turns_problems(rows; whole::Bool)
-    out = String[]
+function _rounding_turns_moved(rows)
+    out = NamedTuple{(:label, :pinned, :derived),Tuple{String,Int,Int}}[]
     for r in rows
         pinned = get(_ROUNDING_ROW_TURNS, r.label, 3)
-        r.turns == pinned || push!(out, "$(repr(r.label)) pinned at $(pinned) turns, derived $(r.turns)")
+        r.turns == pinned || push!(out, (label=r.label, pinned=pinned, derived=r.turns))
     end
-    if whole
-        held = Set(r.label for r in rows)
-        for (what, table) in (("_ROUNDING_ROW_TURNS", _ROUNDING_ROW_TURNS), ("_ROUNDING_STREAM_IDS", _ROUNDING_STREAM_IDS))
-            for label in sort!(collect(setdiff(keys(table), held)))
-                push!(out, "$(what) names $(repr(label)), which the set does not hold")
-            end
+    return out
+end
+
+"""
+    _rounding_turns_stale(rows) -> Vector{String}
+
+Each label of the turns table (`_ROUNDING_ROW_TURNS`) or the stream-id table
+(`_ROUNDING_STREAM_IDS`) that the WHOLE set `rows` does not hold, in words (a renamed row
+leaves no stale pin). Empty when every label is held.
+"""
+function _rounding_turns_stale(rows)
+    out = String[]
+    held = Set(r.label for r in rows)
+    for (what, table) in (("_ROUNDING_ROW_TURNS", _ROUNDING_ROW_TURNS), ("_ROUNDING_STREAM_IDS", _ROUNDING_STREAM_IDS))
+        for label in sort!(collect(setdiff(keys(table), held)))
+            push!(out, "$(what) names $(repr(label)), which the set does not hold")
         end
     end
     return out
 end
+
+"""
+    _rounding_turns_problems(set) -> Vector{String}
+
+The moved and stale pins of a built set (`_rounding_instance_set`'s `moved` and `stale`), in
+words: each moved row, its pinned and its derived turns; each stale table label. Empty when
+every row holds.
+"""
+_rounding_turns_problems(set) =
+    vcat(["$(repr(m.label)) pinned at $(m.pinned) turns, derived $(m.derived)" for m in set.moved], set.stale)
 
 """
     _rounding_instances(T; labels=nothing) -> Vector{NamedTuple{(:label, :element, :turns, :arms, :runtime_label, :aperture)}}
@@ -1192,7 +1211,9 @@ up to the row's stated turns (3, or 2 for the backend-consistency script's compo
 beam's, the census's) at which every lattice magnet it holds survives
 (`_rounding_survival_turns`), 1 for a line holding an accelerating cavity, and equal to the
 row's pinned turns (`_ROUNDING_ROW_TURNS`, 3 unless listed; a row whose derived turns moved
-makes the build throw, naming it, its pinned and its derived turns); `arms` `:both` or
+makes the build throw, naming it, its pinned and its derived turns: the validation scripts'
+refusal; the suite builds through `_rounding_instance_set`, which reports the moved rows
+instead, so one moved pin is one red and the other rows are judged); `arms` `:both` or
 `:cpu` (case L: X on the CPU arm alone, its CUDA compile is minutes); `aperture` whether the
 instance holds an aperture (the survivors check exempts the losses an aperture stops, read from
 the task's loss record, not the row).
@@ -1209,6 +1230,30 @@ that draws holds a fixed stream id (`_ROUNDING_STREAM_IDS`), so a row is one ins
 build: alone or in the whole set, the first build of a process or a later one.
 """
 function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,Float64}}
+    set = _rounding_instance_set(T; labels=labels)
+    # every row's turns are its pinned turns (lead RV-14): a moved survival is red by name, never a quieter row
+    problems = _rounding_turns_problems(set)
+    isempty(problems) || error("_rounding_instances: the set in $(T) does not hold its pinned turns (`_ROUNDING_ROW_TURNS`, " *
+                               "3 unless listed; a row's turns derived by the survival check, `_rounding_survival_turns`): " *
+                               join(problems, "; ") * ". A magnet that survives one pass less or more than its row states is a " *
+                               "finding: find what moved its survival before re-pinning the row")
+    return set.rows
+end
+
+"""
+    _rounding_instance_set(T; labels=nothing) -> (rows, moved, stale)
+
+The instance set `_rounding_instances(T; labels)` builds, with its moved pins reported rather
+than refused (the second review pass's lead RV-11: a refusal made every testset of a rounding
+file error at its first read of the set, so one moved pin hid every other row's verdict).
+`moved` (`_rounding_turns_moved`) lists each row whose derived turns differ from its pin, with
+both; such a row stays in `rows` at `min(pinned, derived)` turns (its pinned turns, or the
+fewer it now survives: never a reading over a dying beam). `stale` (`_rounding_turns_stale`,
+the whole set only, empty for a `labels` build) names each pin table label the set does not
+hold. The suite's cache reads this form, its turns testset red by name per moved row and per
+stale label; `_rounding_instances` refuses either.
+"""
+function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float32,Float64}}
     labels isa AbstractString && throw(ArgumentError("_rounding_instances: `labels` is a collection of labels, " *
                                                      "not one label: write labels=[$(repr(labels))]"))
     wanted = labels === nothing ? nothing : Set{String}(String(l) for l in labels)
@@ -1709,13 +1754,13 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         isempty(unknown) || throw(ArgumentError("_rounding_instances: the set in $(T) holds no row labelled " *
                                                 join(repr.(unknown), ", ")))
     end
-    # every row's turns are its pinned turns (lead RV-14): a moved survival is red by name, never a quieter row
-    moved = _rounding_turns_problems(out; whole=wanted === nothing)
-    isempty(moved) || error("_rounding_instances: the set in $(T) does not hold its pinned turns (`_ROUNDING_ROW_TURNS`, " *
-                            "3 unless listed; a row's turns derived by the survival check, `_rounding_survival_turns`): " *
-                            join(moved, "; ") * ". A magnet that survives one pass less or more than its row states is a " *
-                            "finding: find what moved its survival before re-pinning the row")
-    return out
+    moved = _rounding_turns_moved(out)
+    stale = wanted === nothing ? _rounding_turns_stale(out) : String[]
+    for m in moved   # a moved row stays, at its pinned turns or the fewer it now survives
+        i = findfirst(r -> r.label == m.label, out)
+        out[i] = merge(out[i], (turns=min(m.pinned, m.derived),))
+    end
+    return (rows=out, moved=moved, stale=stale)
 end
 
 """
