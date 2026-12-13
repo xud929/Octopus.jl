@@ -21,6 +21,8 @@ names = split(ARGS[4], ",")
 share = length(ARGS) >= 5 ? parse.(Int, split(ARGS[5], "/")) : [1, 1]
 cuda = arms === :both && O._contract_backends_available(CUDABackend)[1] ? O._contract_policy(CUDABackend) : nothing
 P(s) = O._cross_backend_in_precision(s, T)
+# RV3_PRELUDE=<file>: a file included first (an `@eval` of a candidate method, this process only)
+haskey(ENV, "RV3_PRELUDE") && (include(ENV["RV3_PRELUDE"]); println("# prelude: ", ENV["RV3_PRELUDE"]))
 include(joinpath(@__DIR__, "rv3_scans.jl"))
 todo = reduce(vcat, rv3_scan.(names))
 todo = todo[share[1]:share[2]:end]

@@ -1,0 +1,97 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_read.jl Float64 2000 both near_round_w 2/2
+# tree: 3272e129 (worktree HEAD 3272e129); start 2026-12-13T02:34:42-05:00; GPU before: 3582964, julia;3582966, julia;3592773, julia;3594978, julia;3594979, julia;3600261, julia;3600258, julia;3603175, julia;3603176, julia;
+# prelude: /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_w_emul.jl
+# tree 3272e129; Float64: 11 instances, N 2000, arms both, scans near_round_w, share 2/2, CUDA active, threads 4
+ok   near round eta 0.00015 sigma 16.67 um                                                3 turns   62.0 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.00015 sigma 16.67 um | x d=1.739 at=3 envX=1.066 dn=1.63 ratio=0.02547 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.00015 sigma 16.67 um | px d=5.209 at=3 envX=1.254 dn=4.155 ratio=0.06492 cc=2 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.00015 sigma 16.67 um | y d=1.904 at=3 envX=1.066 dn=1.786 ratio=0.02791 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.00015 sigma 16.67 um | py d=4.588 at=3 envX=1.022 dn=4.491 ratio=0.07017 cc=2 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.00015 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.00015 sigma 16.67 um | pz d=2.121 at=3 envX=1.001 dn=2.119 ratio=0.03311 cc=0.01562 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.00015 sigma 16.67 um | maxratio=0.070 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.0002 sigma 16.67 um                                                 3 turns    6.0 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.0002 sigma 16.67 um | x d=1.994 at=2 envX=1.044 dn=1.909 ratio=0.02983 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0002 sigma 16.67 um | px d=4.354 at=3 envX=1.254 dn=3.473 ratio=0.05427 cc=3 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.0002 sigma 16.67 um | y d=1.808 at=3 envX=1.066 dn=1.696 ratio=0.0265 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0002 sigma 16.67 um | py d=6.086 at=3 envX=1.022 dn=5.957 ratio=0.09308 cc=4 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.0002 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0002 sigma 16.67 um | pz d=1.912 at=3 envX=1.001 dn=1.91 ratio=0.02984 cc=0.5 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.0002 sigma 16.67 um | maxratio=0.093 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.00027 sigma 16.67 um                                                3 turns    5.8 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.00027 sigma 16.67 um | x d=1.97 at=2 envX=1.044 dn=1.886 ratio=0.02948 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.00027 sigma 16.67 um | px d=6.948 at=3 envX=1.254 dn=5.543 ratio=0.08661 cc=7 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.00027 sigma 16.67 um | y d=1.975 at=3 envX=1.066 dn=1.853 ratio=0.02895 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.00027 sigma 16.67 um | py d=8.663 at=3 envX=1.022 dn=8.48 ratio=0.1325 cc=8 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.00027 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.00027 sigma 16.67 um | pz d=2.277 at=3 envX=1.001 dn=2.274 ratio=0.03554 cc=1 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.00027 sigma 16.67 um | maxratio=0.133 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.0003 sigma 16.67 um                                                 3 turns    6.3 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.0003 sigma 16.67 um | x d=1.917 at=3 envX=1.066 dn=1.797 ratio=0.02809 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0003 sigma 16.67 um | px d=7.766 at=3 envX=1.253 dn=6.195 ratio=0.0968 cc=3 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.0003 sigma 16.67 um | y d=1.459 at=3 envX=1.066 dn=1.368 ratio=0.02138 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0003 sigma 16.67 um | py d=6.918 at=3 envX=1.022 dn=6.772 ratio=0.1058 cc=7.5 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.0003 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0003 sigma 16.67 um | pz d=2.108 at=3 envX=1.001 dn=2.105 ratio=0.03289 cc=1 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.0003 sigma 16.67 um | maxratio=0.106 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.0005 sigma 16.67 um                                                 3 turns    7.2 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.0005 sigma 16.67 um | x d=1.697 at=3 envX=1.066 dn=1.591 ratio=0.02487 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0005 sigma 16.67 um | px d=8.111 at=3 envX=1.253 dn=6.471 ratio=0.1011 cc=5 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.0005 sigma 16.67 um | y d=1.996 at=3 envX=1.066 dn=1.873 ratio=0.02926 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0005 sigma 16.67 um | py d=7.309 at=3 envX=1.022 dn=7.154 ratio=0.1118 cc=6 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.0005 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.0005 sigma 16.67 um | pz d=2.057 at=3 envX=1.001 dn=2.055 ratio=0.03211 cc=0.5 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.0005 sigma 16.67 um | maxratio=0.112 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.001 sigma 16.67 um                                                  3 turns    8.8 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.001 sigma 16.67 um | x d=1.874 at=3 envX=1.066 dn=1.757 ratio=0.02745 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.001 sigma 16.67 um | px d=6.291 at=3 envX=1.253 dn=5.29 ratio=0.08265 cc=4 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.001 sigma 16.67 um | y d=1.988 at=3 envX=1.066 dn=1.865 ratio=0.02914 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.001 sigma 16.67 um | py d=8.41 at=3 envX=1.022 dn=8.232 ratio=0.1286 cc=7 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.001 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.001 sigma 16.67 um | pz d=2.279 at=3 envX=1.001 dn=2.276 ratio=0.03556 cc=0.5 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.001 sigma 16.67 um | maxratio=0.129 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.005 sigma 16.67 um                                                  3 turns   12.9 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.005 sigma 16.67 um | x d=1.454 at=3 envX=1.066 dn=1.363 ratio=0.0213 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.005 sigma 16.67 um | px d=10.11 at=3 envX=1.249 dn=8.094 ratio=0.1265 cc=6 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.005 sigma 16.67 um | y d=1.363 at=3 envX=1.066 dn=1.279 ratio=0.01998 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.005 sigma 16.67 um | py d=11.07 at=3 envX=1.022 dn=10.82 ratio=0.1691 cc=6 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.005 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.005 sigma 16.67 um | pz d=2.112 at=3 envX=1.001 dn=2.109 ratio=0.03296 cc=0.5 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.005 sigma 16.67 um | maxratio=0.169 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.02 sigma 16.67 um                                                   3 turns   18.4 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.02 sigma 16.67 um | x d=1.547 at=3 envX=1.066 dn=1.451 ratio=0.02266 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.02 sigma 16.67 um | px d=7.906 at=3 envX=1.236 dn=6.906 ratio=0.1079 cc=7 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.02 sigma 16.67 um | y d=1.671 at=3 envX=1.066 dn=1.568 ratio=0.02449 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.02 sigma 16.67 um | py d=11.3 at=3 envX=1.024 dn=11.03 ratio=0.1724 cc=7 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.02 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.02 sigma 16.67 um | pz d=2.227 at=3 envX=1.001 dn=2.224 ratio=0.03476 cc=1 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.02 sigma 16.67 um | maxratio=0.172 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.08 sigma 16.67 um                                                   3 turns   30.5 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.08 sigma 16.67 um | x d=1.922 at=2 envX=1.044 dn=1.841 ratio=0.02876 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.08 sigma 16.67 um | px d=12.09 at=3 envX=1.182 dn=10.23 ratio=0.1598 cc=8 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.08 sigma 16.67 um | y d=1.662 at=2 envX=1.044 dn=1.592 ratio=0.02488 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.08 sigma 16.67 um | py d=11.12 at=3 envX=1.03 dn=10.8 ratio=0.1687 cc=7 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.08 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.08 sigma 16.67 um | pz d=2.057 at=3 envX=1.001 dn=2.055 ratio=0.03211 cc=0.5 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.08 sigma 16.67 um | maxratio=0.169 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.12 sigma 16.67 um                                                   3 turns   34.2 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.12 sigma 16.67 um | x d=1.698 at=3 envX=1.066 dn=1.592 ratio=0.02488 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.12 sigma 16.67 um | px d=18.93 at=3 envX=1.145 dn=16.53 ratio=0.2583 cc=8 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.12 sigma 16.67 um | y d=1.943 at=3 envX=1.066 dn=1.822 ratio=0.02847 cc=2 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.12 sigma 16.67 um | py d=12.91 at=3 envX=1.031 dn=12.52 ratio=0.1957 cc=7.5 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.12 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.12 sigma 16.67 um | pz d=2.097 at=3 envX=1.001 dn=2.095 ratio=0.03274 cc=0.5 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.12 sigma 16.67 um | maxratio=0.258 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   near round eta 0.19 sigma 16.67 um                                                   3 turns   33.9 s declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 near round eta 0.19 sigma 16.67 um | x d=1.467 at=3 envX=1.067 dn=1.375 ratio=0.02149 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.19 sigma 16.67 um | px d=22.16 at=1 envX=1.477 dn=15.43 ratio=0.241 cc=13 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.19 sigma 16.67 um | y d=1.703 at=3 envX=1.067 dn=1.623 ratio=0.02536 cc=1 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.19 sigma 16.67 um | py d=14.18 at=1 envX=1.391 dn=10.41 ratio=0.1626 cc=10 envT=NaN bounded=1024/-
+COORD Float64 2000 near round eta 0.19 sigma 16.67 um | z d=0 at=0 envX=NaN dn=0 ratio=0 cc=0 envT=NaN bounded=-/-
+COORD Float64 2000 near round eta 0.19 sigma 16.67 um | pz d=2.153 at=3 envX=1.001 dn=2.151 ratio=0.0336 cc=0.5 envT=NaN bounded=-/-
+SUM Float64 2000 near round eta 0.19 sigma 16.67 um | maxratio=0.241 undeclaredB=none overbound=0 declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+# 3.89 min
+# exit 0 end 2026-12-13T02:38:47-05:00; GPU after: 3582964, julia;3600261, julia;3600258, julia;3605407, julia;3609405, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609409, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

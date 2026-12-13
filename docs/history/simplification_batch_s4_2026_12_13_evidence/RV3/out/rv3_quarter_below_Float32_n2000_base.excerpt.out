@@ -1,0 +1,122 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_read.jl Float32 2000 both quarter_below
+# tree: a1c1b3b6 (worktree HEAD a1c1b3b6); start 2026-12-13T02:31:42-05:00; GPU before: 3582964, julia;3582966, julia;3592773, julia;3594978, julia;3594979, julia;
+# tree a1c1b3b6; Float32: 39 instances, N 2000, arms both, scans quarter_below, share 1/1, CUDA active, threads 4
+ok   quarter a 1.4 k1 0.01 L 1 nst 2                                                      3 turns   48.9 s declared: none
+COORD Float32 2000 quarter a 1.4 k1 0.01 L 1 nst 2 | px d=12.39 at=3 envX=NaN dn=12.39 ratio=0.1935 cc=6.5 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.4 k1 0.01 L 1 nst 2 | maxratio=0.434 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.4 k1 0.1 L 1 nst 2                                                       3 turns    1.5 s declared: none
+COORD Float32 2000 quarter a 1.4 k1 0.1 L 1 nst 2 | px d=11.57 at=3 envX=NaN dn=11.57 ratio=0.1808 cc=9 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.4 k1 0.1 L 1 nst 2 | maxratio=0.423 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.4 k1 1.0 L 1 nst 2                                                       3 turns    1.5 s declared: none
+COORD Float32 2000 quarter a 1.4 k1 1.0 L 1 nst 2 | px d=14.92 at=3 envX=NaN dn=14.92 ratio=0.2332 cc=7 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.4 k1 1.0 L 1 nst 2 | maxratio=0.531 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.45 k1 0.01 L 1 nst 2                                                     3 turns    1.4 s declared: none
+COORD Float32 2000 quarter a 1.45 k1 0.01 L 1 nst 2 | px d=15.02 at=1 envX=NaN dn=15.02 ratio=0.2347 cc=9 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.45 k1 0.01 L 1 nst 2 | maxratio=0.471 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.45 k1 0.1 L 1 nst 2                                                      3 turns    1.4 s declared: none
+COORD Float32 2000 quarter a 1.45 k1 0.1 L 1 nst 2 | px d=13.31 at=1 envX=NaN dn=13.31 ratio=0.2079 cc=13 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.45 k1 0.1 L 1 nst 2 | maxratio=0.430 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.45 k1 1.0 L 1 nst 2                                                      3 turns    1.4 s declared: none
+COORD Float32 2000 quarter a 1.45 k1 1.0 L 1 nst 2 | px d=13.5 at=1 envX=NaN dn=13.5 ratio=0.2109 cc=12 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.45 k1 1.0 L 1 nst 2 | maxratio=0.615 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.5 k1 0.01 L 1 nst 2                                                      3 turns    1.4 s declared: none
+COORD Float32 2000 quarter a 1.5 k1 0.01 L 1 nst 2 | px d=17.87 at=1 envX=NaN dn=17.87 ratio=0.2792 cc=11 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.5 k1 0.01 L 1 nst 2 | maxratio=0.784 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.5 k1 0.1 L 1 nst 2                                                       3 turns    1.3 s declared: none
+COORD Float32 2000 quarter a 1.5 k1 0.1 L 1 nst 2 | px d=19.24 at=1 envX=NaN dn=19.24 ratio=0.3006 cc=11 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.5 k1 0.1 L 1 nst 2 | maxratio=0.819 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.5 k1 1.0 L 1 nst 2                                                       3 turns    1.3 s declared: none
+COORD Float32 2000 quarter a 1.5 k1 1.0 L 1 nst 2 | px d=22.16 at=1 envX=NaN dn=22.16 ratio=0.3463 cc=12 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.5 k1 1.0 L 1 nst 2 | maxratio=0.808 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.52 k1 0.01 L 1 nst 2                                                     3 turns    1.3 s declared: none
+COORD Float32 2000 quarter a 1.52 k1 0.01 L 1 nst 2 | px d=30.71 at=1 envX=NaN dn=30.71 ratio=0.4799 cc=24 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.52 k1 0.01 L 1 nst 2 | maxratio=0.563 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.52 k1 0.1 L 1 nst 2                                                      3 turns    1.2 s declared: none
+COORD Float32 2000 quarter a 1.52 k1 0.1 L 1 nst 2 | px d=33.76 at=1 envX=NaN dn=33.76 ratio=0.5274 cc=29 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.52 k1 0.1 L 1 nst 2 | maxratio=0.577 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.52 k1 1.0 L 1 nst 2                                                      3 turns    1.6 s declared: none
+COORD Float32 2000 quarter a 1.52 k1 1.0 L 1 nst 2 | px d=38.5 at=1 envX=NaN dn=38.5 ratio=0.6016 cc=28 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.52 k1 1.0 L 1 nst 2 | maxratio=0.602 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.53 k1 0.01 L 1 nst 2                                                     3 turns    1.5 s declared: none
+COORD Float32 2000 quarter a 1.53 k1 0.01 L 1 nst 2 | px d=33.24 at=1 envX=NaN dn=33.24 ratio=0.5194 cc=25 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.53 k1 0.01 L 1 nst 2 | maxratio=0.519 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.53 k1 0.1 L 1 nst 2                                                      3 turns    1.4 s declared: none
+COORD Float32 2000 quarter a 1.53 k1 0.1 L 1 nst 2 | px d=30.5 at=1 envX=NaN dn=30.5 ratio=0.4766 cc=24 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.53 k1 0.1 L 1 nst 2 | maxratio=0.477 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.53 k1 1.0 L 1 nst 2                                                      3 turns    1.3 s declared: none
+COORD Float32 2000 quarter a 1.53 k1 1.0 L 1 nst 2 | px d=38.99 at=1 envX=NaN dn=38.99 ratio=0.6092 cc=22 envT=NaN bounded=-/-
+SUM Float32 2000 quarter a 1.53 k1 1.0 L 1 nst 2 | maxratio=0.609 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.54 k1 0.01 L 1 nst 2                                                     3 turns   11.2 s declared: none
+COORD Float32 2000 quarter a 1.54 k1 0.01 L 1 nst 2 | px d=96.12 at=1 envX=1.988 dn=48.35 ratio=0.7555 cc=59 envT=60 bounded=-/-
+SUM Float32 2000 quarter a 1.54 k1 0.01 L 1 nst 2 | maxratio=0.755 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.54 k1 0.1 L 1 nst 2                                                      3 turns    9.5 s declared: none
+COORD Float32 2000 quarter a 1.54 k1 0.1 L 1 nst 2 | px d=91.47 at=1 envX=1.986 dn=46.07 ratio=0.7198 cc=44 envT=52 bounded=-/-
+SUM Float32 2000 quarter a 1.54 k1 0.1 L 1 nst 2 | maxratio=0.720 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.54 k1 1.0 L 1 nst 2                                                      3 turns   10.9 s declared: none
+COORD Float32 2000 quarter a 1.54 k1 1.0 L 1 nst 2 | px d=89.82 at=1 envX=1.96 dn=45.82 ratio=0.716 cc=41 envT=52 bounded=-/-
+SUM Float32 2000 quarter a 1.54 k1 1.0 L 1 nst 2 | maxratio=0.716 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.545 k1 0.01 L 1 nst 2                                                    3 turns    9.5 s declared: none
+COORD Float32 2000 quarter a 1.545 k1 0.01 L 1 nst 2 | px d=66.07 at=1 envX=1.709 dn=48.45 ratio=0.757 cc=47 envT=56 bounded=-/-
+SUM Float32 2000 quarter a 1.545 k1 0.01 L 1 nst 2 | maxratio=0.757 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.545 k1 0.1 L 1 nst 2                                                     3 turns   10.0 s declared: none
+COORD Float32 2000 quarter a 1.545 k1 0.1 L 1 nst 2 | px d=64.05 at=1 envX=1.707 dn=62.74 ratio=0.9804 cc=58 envT=56 bounded=-/-
+SUM Float32 2000 quarter a 1.545 k1 0.1 L 1 nst 2 | maxratio=0.980 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.545 k1 1.0 L 1 nst 2                                                     3 turns    8.8 s declared: none
+COORD Float32 2000 quarter a 1.545 k1 1.0 L 1 nst 2 | px d=67.25 at=1 envX=1.685 dn=48.92 ratio=0.7644 cc=49 envT=52 bounded=-/-
+SUM Float32 2000 quarter a 1.545 k1 1.0 L 1 nst 2 | maxratio=0.764 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.55 k1 0.01 L 1 nst 2                                                     3 turns    8.9 s declared: none
+COORD Float32 2000 quarter a 1.55 k1 0.01 L 1 nst 2 | px d=64.37 at=1 envX=1.429 dn=48.51 ratio=0.758 cc=48 envT=60 bounded=-/-
+SUM Float32 2000 quarter a 1.55 k1 0.01 L 1 nst 2 | maxratio=0.758 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.55 k1 0.1 L 1 nst 2                                                      3 turns    8.9 s declared: none
+COORD Float32 2000 quarter a 1.55 k1 0.1 L 1 nst 2 | px d=76.12 at=1 envX=1.427 dn=63.09 ratio=0.9857 cc=61 envT=60 bounded=-/-
+SUM Float32 2000 quarter a 1.55 k1 0.1 L 1 nst 2 | maxratio=0.986 undeclaredB=none overbound=0 declared=none
+ok   quarter a 1.55 k1 1.0 L 1 nst 2                                                      3 turns    8.7 s declared: none
+COORD Float32 2000 quarter a 1.55 k1 1.0 L 1 nst 2 | px d=84.71 at=1 envX=1.41 dn=60.09 ratio=0.939 cc=56 envT=80 bounded=-/-
+SUM Float32 2000 quarter a 1.55 k1 1.0 L 1 nst 2 | maxratio=0.939 undeclaredB=none overbound=0 declared=none
+RED  quarter a 1.553 k1 0.01 L 1 nst 2                                                    3 turns    9.6 s declared: none
+COORD Float32 2000 quarter a 1.553 k1 0.01 L 1 nst 2 | px d=109.2 at=1 envX=1.26 dn=86.62 ratio=1.353 cc=64.5 envT=56 bounded=-/-
+SUM Float32 2000 quarter a 1.553 k1 0.01 L 1 nst 2 | maxratio=1.353 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.553 k1 0.1 L 1 nst 2                                                     3 turns    9.0 s declared: none
+COORD Float32 2000 quarter a 1.553 k1 0.1 L 1 nst 2 | px d=100.7 at=3 envX=1.629 dn=67.08 ratio=1.048 cc=48.5 envT=68 bounded=-/-
+SUM Float32 2000 quarter a 1.553 k1 0.1 L 1 nst 2 | maxratio=1.048 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.553 k1 1.0 L 1 nst 2                                                     3 turns    9.3 s declared: none
+COORD Float32 2000 quarter a 1.553 k1 1.0 L 1 nst 2 | px d=115.8 at=3 envX=1.631 dn=76.89 ratio=1.201 cc=52.5 envT=68 bounded=-/-
+SUM Float32 2000 quarter a 1.553 k1 1.0 L 1 nst 2 | maxratio=1.201 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.5555 k1 0.01 L 1 nst 2                                                   3 turns   11.0 s declared: none
+COORD Float32 2000 quarter a 1.5555 k1 0.01 L 1 nst 2 | px d=163.4 at=1 envX=2.238 dn=73.01 ratio=1.141 cc=82 envT=112 bounded=-/-
+SUM Float32 2000 quarter a 1.5555 k1 0.01 L 1 nst 2 | maxratio=1.141 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.5555 k1 0.1 L 1 nst 2                                                    3 turns    9.7 s declared: none
+COORD Float32 2000 quarter a 1.5555 k1 0.1 L 1 nst 2 | px d=152.4 at=1 envX=2.236 dn=68.16 ratio=1.065 cc=97 envT=104 bounded=-/-
+SUM Float32 2000 quarter a 1.5555 k1 0.1 L 1 nst 2 | maxratio=1.065 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.5555 k1 1.0 L 1 nst 2                                                    3 turns   10.3 s declared: none
+COORD Float32 2000 quarter a 1.5555 k1 1.0 L 1 nst 2 | px d=143 at=1 envX=2.21 dn=64.71 ratio=1.011 cc=105 envT=128 bounded=-/-
+SUM Float32 2000 quarter a 1.5555 k1 1.0 L 1 nst 2 | maxratio=1.011 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.558 k1 0.01 L 1 nst 2                                                    3 turns   10.0 s declared: none
+COORD Float32 2000 quarter a 1.558 k1 0.01 L 1 nst 2 | px d=135.5 at=1 envX=1.956 dn=79.05 ratio=1.235 cc=83 envT=128 bounded=-/-
+SUM Float32 2000 quarter a 1.558 k1 0.01 L 1 nst 2 | maxratio=1.235 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.558 k1 0.1 L 1 nst 2                                                     3 turns   11.8 s declared: none
+COORD Float32 2000 quarter a 1.558 k1 0.1 L 1 nst 2 | px d=173.9 at=1 envX=1.954 dn=89.02 ratio=1.391 cc=98 envT=96 bounded=-/-
+SUM Float32 2000 quarter a 1.558 k1 0.1 L 1 nst 2 | maxratio=1.391 undeclaredB=px overbound=0 declared=none
+RED  quarter a 1.558 k1 1.0 L 1 nst 2                                                     3 turns   11.5 s declared: none
+COORD Float32 2000 quarter a 1.558 k1 1.0 L 1 nst 2 | px d=168.8 at=1 envX=1.932 dn=87.33 ratio=1.365 cc=105 envT=120 bounded=-/-
+SUM Float32 2000 quarter a 1.558 k1 1.0 L 1 nst 2 | maxratio=1.365 undeclaredB=px overbound=0 declared=none
+ok   quarter a 1.5 k1 0.1 L 3.0 nst 6                                                     3 turns   18.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 quarter a 1.5 k1 0.1 L 3.0 nst 6 | px d=1.321e+04 at=3 envX=1.166 dn=1.132e+04 ratio=176.9 cc=1.289e+04 envT=NaN bounded=32768/32768
+SUM Float32 2000 quarter a 1.5 k1 0.1 L 3.0 nst 6 | maxratio=176.949 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.5 k1 0.1 L 2.0 nst 2                                                     3 turns    8.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 quarter a 1.5 k1 0.1 L 2.0 nst 2 | px d=6939 at=2 envX=1.472 dn=5988 ratio=93.56 cc=8949 envT=NaN bounded=32768/32768
+SUM Float32 2000 quarter a 1.5 k1 0.1 L 2.0 nst 2 | maxratio=225.685 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.54 k1 0.1 L 3.0 nst 6                                                    3 turns   17.2 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 quarter a 1.54 k1 0.1 L 3.0 nst 6 | px d=1.113e+04 at=3 envX=1.02 dn=1.091e+04 ratio=170.5 cc=1.572e+04 envT=NaN bounded=32768/32768
+SUM Float32 2000 quarter a 1.54 k1 0.1 L 3.0 nst 6 | maxratio=201.452 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.54 k1 0.1 L 2.0 nst 2                                                    3 turns    7.9 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 quarter a 1.54 k1 0.1 L 2.0 nst 2 | px d=5637 at=2 envX=1.394 dn=5505 ratio=86.01 cc=7412 envT=NaN bounded=32768/32768
+SUM Float32 2000 quarter a 1.54 k1 0.1 L 2.0 nst 2 | maxratio=287.201 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.55 k1 0.1 L 3.0 nst 6                                                    3 turns   17.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 quarter a 1.55 k1 0.1 L 3.0 nst 6 | px d=9640 at=3 envX=1.214 dn=7941 ratio=124.1 cc=1.217e+04 envT=NaN bounded=32768/32768
+SUM Float32 2000 quarter a 1.55 k1 0.1 L 3.0 nst 6 | maxratio=213.217 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   quarter a 1.55 k1 0.1 L 2.0 nst 2                                                    3 turns    7.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 quarter a 1.55 k1 0.1 L 2.0 nst 2 | px d=6060 at=3 envX=1.252 dn=4841 ratio=75.63 cc=7902 envT=NaN bounded=32768/32768
+SUM Float32 2000 quarter a 1.55 k1 0.1 L 2.0 nst 2 | maxratio=305.726 undeclaredB=none overbound=0 declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+# 5.57 min
+# exit 0 end 2026-12-13T02:37:27-05:00; GPU after: 3582964, julia;3582966, julia;3600261, julia;3600258, julia;3605407, julia;3605412, julia;

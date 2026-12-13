@@ -79,6 +79,10 @@ function rv3_scan(name)
         for eta in (0.01, 0.05, 0.1, 0.2, 0.5, 0.8), kbb in (1.0e-4, 1.0e-6)
             push!(out, ("wide beam eta $(eta) kbb $(kbb) sigma 1 mm", near_round(eta; s=1.0e-3, kbb=kbb)))
         end
+    elseif name == "near_round_w"  # unit W's item 3: the near-round declaration across eta, the new blend and outer edge, the tails
+        for eta in (1.5e-4, 2.0e-4, 2.7e-4, 3.0e-4, 5.0e-4, 1.0e-3, 5.0e-3, 0.02, 0.08, 0.12, 0.19), s in (100.0e-6, 100.0e-6 / 6)
+            push!(out, ("near round eta $(eta) sigma $(round(s * 1e6; digits=2)) um", near_round(eta; s=s)))
+        end
     elseif name == "near_round"    # the near-round declaration: eta dense, the set's beams and narrow ones
         for eta in (2.0e-4, 3.0e-4, 5.0e-4, 1.0e-3, 2.0e-3, 5.0e-3, 0.01, 0.02, 0.05, 0.08, 0.1, 0.12, 0.15, 0.19, 0.25)
             push!(out, ("near round eta $(eta) sigma 100 um", near_round(eta)))
