@@ -55,12 +55,14 @@ end
 # again; any other value type (a BigFloat reference's dual) keeps the identity, whose cancellation is
 # far below its precision. Outside |z| < 1 the derivative does not read the primal (its continued
 # fraction, its term counts): it is w's derivative, not the approximant's. Measured
-# (`S/out/s_dw_rule_after_*.out` against `_base_*`): in the upper half plane at most 6.7 eps of Float64
-# and 0.49 of Float32 from the 256-bit w' for |z| from 1e-3 to 1e4 (the identity alone 2.5e8 and 1.9e8),
-# 8.6 / 0.50 on the strong beam's arguments (the worst where |z| < 1 keeps the identity); second
-# derivatives at most 12.8 / 6.7 (1.5e12 / 1.6e12); the kick's Jacobian on RV2's grid at or below the
-# base's at every eta (eta 0.001: 8.3e4 -> 1.0e4 eps of Float64, the rest the kick's own); below the
-# real axis the exp's own conditioning, as the primal's.
+# (`S/out/s_dw_rule_after_*.out` against `_base_*`, and the third review pass's wider grid, lead RV3-11,
+# `RV3/out/rv3_dual_rule_S_preview.out`): in the upper half plane at most 8.6 eps of Float64 and 0.50 of
+# Float32 from the 256-bit w' for |z| from 1e-3 to 1e4 (the identity alone 2.6e8 and 1.9e8), the worst on
+# the |z| = 1 seam (8.6 at (0.342, 0.9397), just outside it, where the N = 48 derivative takes over; 7.6 at
+# (0, 0.794), just inside, the identity); second derivatives at most 20.4 eps of Float64 (the same seam
+# point) and 8.8 of Float32 (2.0e16 on the base); the kick's Jacobian on RV2's grid at or below the base's
+# at every eta (eta 0.001: 8.3e4 -> 1.0e4 eps of Float64, the rest the kick's own); below the real axis
+# the exp's own conditioning, as the primal's.
 const _DW_WEIDEMAN = Octopus._faddeeva_weideman_coefficients(48)
 _dw_asymptotic_r2(::Type{Float64}) = 45.0
 _dw_asymptotic_r2(::Type{Float32}) = 25.0f0

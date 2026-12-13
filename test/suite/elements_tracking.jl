@@ -9763,8 +9763,10 @@ end
     # The identity is now kept below |z| = 1 only; above, the derivative of Weideman's form at N = 48 and, from |z|^2 =
     # 45 (Float64) or 25 (Float32), the asymptotic series of w' itself; below the real axis the reflection's derivative.
     # Red on 04d71c19 (S/out/s_dw_rule_base_*.out: 2.5e8 eps of Float64 at |z| 8695, 1.9e8 of Float32; second
-    # derivatives 1.5e12 eps); measured after at most 6.7 / 0.49 eps (8.6 / 0.50 on the strong beam's arguments),
-    # second derivatives 12.8 / 6.7 (S/out/s_dw_rule_after_*.out).
+    # derivatives 1.5e12 eps); measured after at most 8.6 / 0.50 eps, second derivatives 20.4 / 8.8, the Float64 worst
+    # on the |z| = 1 seam where the identity hands over (S/out/s_dw_rule_after_*.out; the third review pass's lead
+    # RV3-11 on a wider grid, its worst points among the ones read here; on these 506 points 7.0 / 0.45 and 14.5 / 6.4,
+    # S/out/s_dw_testgrid.out).
     exact(z) = setprecision(BigFloat, 256) do
         zb = Complex{BigFloat}(BigFloat(real(z)), BigFloat(imag(z)))
         w = faddeeva_w(zb)
@@ -9774,6 +9776,9 @@ end
     pts = [(r * cos(th), r * sin(th)) for r in 10.0 .^ range(-3, 4; length=29) for th in range(0, pi; length=13)]
     append!(pts, [(r * cos(th), -r * sin(th)) for r in (0.3, 1.5, 2.5, 3.5) for th in range(0.1, pi - 0.1; length=7)])
     append!(pts, [(43.45, 48.26), (6.62, 1.0e-12), (6.0, 1.287), (-2.34, 7.201), (0.5, 1.0e-4)])   # the identity's worst points
+    # the |z| = 1 seam (RV3-11's worst points, and a ring just inside and just outside it)
+    append!(pts, [(0.342, 0.9397), (0.0, 0.794), (1.203, 0.3224)])
+    append!(pts, [(r * cos(th), r * sin(th)) for r in (1 - 1.0e-9, 1 + 1.0e-9, 1.0003) for th in range(0, pi; length=31)])
     for T in (Float64, Float32)
         D = ForwardDiff.Dual{Nothing,T,1}
         worst1 = 0.0

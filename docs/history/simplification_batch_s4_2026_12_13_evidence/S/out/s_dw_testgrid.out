@@ -1,0 +1,5 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_dw_testgrid.jl (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+# tree: b452b492 plus uncommitted changes; pinned numactl node 1; start 2026-12-13T03:34:46-05:00
+Float64 points 506 worst dw 6.976271821141079 eps, d2w 14.453051146503261 eps
+Float32 points 506 worst dw 0.4506371097761273 eps, d2w 6.405255187718504 eps
+# end 2026-12-13T03:34:59-05:00
