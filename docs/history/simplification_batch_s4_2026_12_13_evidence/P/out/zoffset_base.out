@@ -1,0 +1,66 @@
+# command: numactl --cpunodebind=0 --membind=0 jl-P --project=/tmp/claude-octopus-sb4/P/tree_base --threads=4 p_zoffset.jl
+# tree /tmp/claude-octopus-sb4/P/tree_base, HEAD 7fa7721f, pinned numactl --cpunodebind=0 --membind=0, Sun Dec 13 06:32:02 AM EST 2026
+# GPU co-tenants before: 3875924, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3882473, julia;3882472, julia;
+# Float64: the default beam's z scale 0.01, one ulp of it 1.735e-18 m
+quadrupole L 3 k1 0.5, x and y Float64 p 1e-08     o_in[3] 0           (256-bit 1.5e-16    , err  -1.5e-16 m)  o_out[3] err  -1.5e-16 m  on-axis z after a pass:     3e-16 m,    172.9 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 1e-07     o_in[3] 1.51e-14    (256-bit 1.5e-14    , err   9.9e-17 m)  o_out[3] err   9.9e-17 m  on-axis z after a pass: -1.98e-16 m,   -114.2 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 1e-06     o_in[3] 1.5e-12     (256-bit 1.5e-12    , err  1.33e-16 m)  o_out[3] err  1.33e-16 m  on-axis z after a pass: -2.67e-16 m,   -153.7 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 5e-06     o_in[3] 3.75e-11    (256-bit 3.75e-11   , err   3.1e-18 m)  o_out[3] err -2.19e-16 m  on-axis z after a pass:  2.16e-16 m,    124.4 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 1e-05     o_in[3] 1.5e-10     (256-bit 1.5e-10    , err  1.24e-17 m)  o_out[3] err  1.24e-17 m  on-axis z after a pass: -2.48e-17 m,    -14.3 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 5e-05     o_in[3] 3.75e-09    (256-bit 3.75e-09   , err -1.31e-16 m)  o_out[3] err -1.31e-16 m  on-axis z after a pass:  2.61e-16 m,    150.7 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 7e-05     o_in[3] 7.35e-09    (256-bit 7.35e-09   , err  -4.6e-17 m)  o_out[3] err -2.68e-16 m  on-axis z after a pass:  3.14e-16 m,    181.0 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 0.0001    o_in[3] 1.5e-08     (256-bit 1.5e-08    , err -4.12e-17 m)  o_out[3] err -4.12e-17 m  on-axis z after a pass:  8.23e-17 m,     47.5 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 0.001     o_in[3] 1.5e-06     (256-bit 1.5e-06    , err -5.69e-17 m)  o_out[3] err -2.79e-16 m  on-axis z after a pass:  3.36e-16 m,    193.6 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float64 p 0.01      o_in[3] 0.00015     (256-bit 0.00015    , err  1.73e-17 m)  o_out[3] err  1.72e-17 m  on-axis z after a pass: -3.45e-17 m,    -19.9 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 1e-08     o_in[3] 0           (256-bit 1e-17      , err    -1e-17 m)  o_out[3] err    -1e-17 m  on-axis z after a pass:     2e-17 m,     11.5 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 1e-07     o_in[3] 9.992e-16   (256-bit 1e-15      , err -7.99e-19 m)  o_out[3] err -7.99e-19 m  on-axis z after a pass:   1.6e-18 m,      0.9 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 1e-06     o_in[3] 1e-13       (256-bit 1e-13      , err  3.34e-18 m)  o_out[3] err  3.11e-17 m  on-axis z after a pass: -3.44e-17 m,    -19.8 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 5e-06     o_in[3] 2.5e-12     (256-bit 2.5e-12    , err  2.07e-19 m)  o_out[3] err  2.07e-19 m  on-axis z after a pass: -4.14e-19 m,     -0.2 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 1e-05     o_in[3] 1e-11       (256-bit 1e-11      , err  8.27e-19 m)  o_out[3] err  8.27e-19 m  on-axis z after a pass: -1.65e-18 m,     -1.0 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 5e-05     o_in[3] 2.5e-10     (256-bit 2.5e-10    , err -7.02e-18 m)  o_out[3] err  2.07e-17 m  on-axis z after a pass: -1.37e-17 m,     -7.9 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 7e-05     o_in[3] 4.9e-10     (256-bit 4.9e-10    , err -1.48e-17 m)  o_out[3] err -1.48e-17 m  on-axis z after a pass:  2.95e-17 m,     17.0 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 0.0001    o_in[3] 1e-09       (256-bit 1e-09      , err  3.07e-19 m)  o_out[3] err -2.74e-17 m  on-axis z after a pass:  2.71e-17 m,     15.6 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 0.001     o_in[3] 1e-07       (256-bit 1e-07      , err  9.54e-18 m)  o_out[3] err  9.54e-18 m  on-axis z after a pass: -1.91e-17 m,    -11.0 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float64 p 0.01      o_in[3] 9.998e-06   (256-bit 9.998e-06  , err  1.36e-17 m)  o_out[3] err  1.36e-17 m  on-axis z after a pass: -2.71e-17 m,    -15.6 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 1e-08     o_in[3] 0           (256-bit 5e-17      , err    -5e-17 m)  o_out[3] err    -5e-17 m  on-axis z after a pass:     1e-16 m,     57.6 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 1e-07     o_in[3] 4.996e-15   (256-bit 5e-15      , err    -4e-18 m)  o_out[3] err -1.15e-16 m  on-axis z after a pass:  1.19e-16 m,     68.6 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 1e-06     o_in[3] 5e-13       (256-bit 5e-13      , err  4.45e-17 m)  o_out[3] err  4.45e-17 m  on-axis z after a pass: -8.89e-17 m,    -51.2 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 5e-06     o_in[3] 1.25e-11    (256-bit 1.25e-11   , err  1.03e-18 m)  o_out[3] err  1.03e-18 m  on-axis z after a pass: -2.07e-18 m,     -1.2 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 1e-05     o_in[3] 5e-11       (256-bit 5e-11      , err  4.14e-18 m)  o_out[3] err  4.14e-18 m  on-axis z after a pass: -8.27e-18 m,     -4.8 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 5e-05     o_in[3] 1.25e-09    (256-bit 1.25e-09   , err -7.34e-18 m)  o_out[3] err  1.04e-16 m  on-axis z after a pass: -9.63e-17 m,    -55.5 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 7e-05     o_in[3] 2.45e-09    (256-bit 2.45e-09   , err -1.83e-17 m)  o_out[3] err -1.83e-17 m  on-axis z after a pass:  3.67e-17 m,     21.1 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 0.0001    o_in[3] 5e-09       (256-bit 5e-09      , err -2.62e-17 m)  o_out[3] err -2.62e-17 m  on-axis z after a pass:  5.24e-17 m,     30.2 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 0.001     o_in[3] 5e-07       (256-bit 5e-07      , err -7.83e-18 m)  o_out[3] err -7.83e-18 m  on-axis z after a pass:  1.57e-17 m,      9.0 ulps of z's scale
+sextupole L 2 k2 6, x Float64      p 0.01      o_in[3] 4.999e-05   (256-bit 4.999e-05  , err  1.23e-17 m)  o_out[3] err  1.22e-17 m  on-axis z after a pass: -2.45e-17 m,    -14.1 ulps of z's scale
+# Float32: the default beam's z scale 0.01, one ulp of it 9.313e-10 m
+quadrupole L 3 k1 0.5, x and y Float32 p 1e-08     o_in[3] 0           (256-bit 1.5e-16    , err  -1.5e-16 m)  o_out[3] err  -1.5e-16 m  on-axis z after a pass:     3e-16 m,      0.0 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 1e-07     o_in[3] 0           (256-bit 1.5e-14    , err  -1.5e-14 m)  o_out[3] err  -1.5e-14 m  on-axis z after a pass:     3e-14 m,      0.0 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 1e-06     o_in[3] 0           (256-bit 1.5e-12    , err  -1.5e-12 m)  o_out[3] err  -1.5e-12 m  on-axis z after a pass:     3e-12 m,      0.0 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 5e-06     o_in[3] 0           (256-bit 3.75e-11   , err -3.75e-11 m)  o_out[3] err -3.75e-11 m  on-axis z after a pass:   7.5e-11 m,      0.1 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 1e-05     o_in[3] 0           (256-bit 1.5e-10    , err  -1.5e-10 m)  o_out[3] err  -1.5e-10 m  on-axis z after a pass:     3e-10 m,      0.3 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 5e-05     o_in[3] 0           (256-bit 3.75e-09   , err -3.75e-09 m)  o_out[3] err -3.75e-09 m  on-axis z after a pass:   7.5e-09 m,      8.1 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 7e-05     o_in[3] 0           (256-bit 7.35e-09   , err -7.35e-09 m)  o_out[3] err -7.35e-09 m  on-axis z after a pass:  1.47e-08 m,     15.8 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 0.0001    o_in[3] 0           (256-bit 1.5e-08    , err  -1.5e-08 m)  o_out[3] err  -1.5e-08 m  on-axis z after a pass:     3e-08 m,     32.2 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 0.001     o_in[3] 1.431e-06   (256-bit 1.5e-06    , err -6.95e-08 m)  o_out[3] err -6.95e-08 m  on-axis z after a pass:  1.39e-07 m,    149.2 ulps of z's scale
+quadrupole L 3 k1 0.5, x and y Float32 p 0.01      o_in[3] 0.00015     (256-bit 0.00015    , err  2.97e-10 m)  o_out[3] err     3e-10 m  on-axis z after a pass: -6.94e-10 m,     -0.7 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 1e-08     o_in[3] 0           (256-bit 1e-17      , err    -1e-17 m)  o_out[3] err    -1e-17 m  on-axis z after a pass:     2e-17 m,      0.0 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 1e-07     o_in[3] 0           (256-bit 1e-15      , err    -1e-15 m)  o_out[3] err    -1e-15 m  on-axis z after a pass:     2e-15 m,      0.0 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 1e-06     o_in[3] 0           (256-bit 1e-13      , err    -1e-13 m)  o_out[3] err    -1e-13 m  on-axis z after a pass:     2e-13 m,      0.0 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 5e-06     o_in[3] 0           (256-bit 2.5e-12    , err  -2.5e-12 m)  o_out[3] err  -2.5e-12 m  on-axis z after a pass:     5e-12 m,      0.0 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 1e-05     o_in[3] 0           (256-bit 1e-11      , err    -1e-11 m)  o_out[3] err    -1e-11 m  on-axis z after a pass:     2e-11 m,      0.0 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 5e-05     o_in[3] 0           (256-bit 2.5e-10    , err  -2.5e-10 m)  o_out[3] err  -2.5e-10 m  on-axis z after a pass:     5e-10 m,      0.5 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 7e-05     o_in[3] 0           (256-bit 4.9e-10    , err  -4.9e-10 m)  o_out[3] err  -4.9e-10 m  on-axis z after a pass:   9.8e-10 m,      1.1 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 0.0001    o_in[3] 0           (256-bit 1e-09      , err    -1e-09 m)  o_out[3] err    -1e-09 m  on-axis z after a pass:     2e-09 m,      2.1 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 0.001     o_in[3] 8.941e-08   (256-bit 1e-07      , err -1.06e-08 m)  o_out[3] err -1.06e-08 m  on-axis z after a pass:  2.12e-08 m,     22.7 ulps of z's scale
+quadrupole L 0.4 k1 0.8, y Float32 p 0.01      o_in[3] 9.999e-06   (256-bit 9.998e-06  , err  7.63e-10 m)  o_out[3] err -1.41e-08 m  on-axis z after a pass:  1.34e-08 m,     14.4 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 1e-08     o_in[3] 0           (256-bit 5e-17      , err    -5e-17 m)  o_out[3] err    -5e-17 m  on-axis z after a pass:     1e-16 m,      0.0 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 1e-07     o_in[3] 0           (256-bit 5e-15      , err    -5e-15 m)  o_out[3] err    -5e-15 m  on-axis z after a pass:     1e-14 m,      0.0 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 1e-06     o_in[3] 0           (256-bit 5e-13      , err    -5e-13 m)  o_out[3] err    -5e-13 m  on-axis z after a pass:     1e-12 m,      0.0 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 5e-06     o_in[3] 0           (256-bit 1.25e-11   , err -1.25e-11 m)  o_out[3] err -1.25e-11 m  on-axis z after a pass:   2.5e-11 m,      0.0 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 1e-05     o_in[3] 0           (256-bit 5e-11      , err    -5e-11 m)  o_out[3] err    -5e-11 m  on-axis z after a pass:     1e-10 m,      0.1 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 5e-05     o_in[3] 0           (256-bit 1.25e-09   , err -1.25e-09 m)  o_out[3] err -1.25e-09 m  on-axis z after a pass:   2.5e-09 m,      2.7 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 7e-05     o_in[3] 0           (256-bit 2.45e-09   , err -2.45e-09 m)  o_out[3] err -2.45e-09 m  on-axis z after a pass:   4.9e-09 m,      5.3 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 0.0001    o_in[3] 0           (256-bit 5e-09      , err    -5e-09 m)  o_out[3] err    -5e-09 m  on-axis z after a pass:     1e-08 m,     10.7 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 0.001     o_in[3] 4.768e-07   (256-bit 5e-07      , err -2.32e-08 m)  o_out[3] err -2.32e-08 m  on-axis z after a pass:  4.63e-08 m,     49.7 ulps of z's scale
+sextupole L 2 k2 6, x Float32      p 0.01      o_in[3] 5.001e-05   (256-bit 4.999e-05  , err  1.87e-08 m)  o_out[3] err  7.83e-08 m  on-axis z after a pass: -9.71e-08 m,   -104.2 ulps of z's scale
+# exit 0; GPU co-tenants after: 3875924, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3882473, julia;3882472, julia;, Sun Dec 13 06:32:23 AM EST 2026

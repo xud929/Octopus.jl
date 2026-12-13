@@ -14,6 +14,10 @@ end
     rounding_suite_declarations(Float32)
 end
 
+@testset "The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)" begin
+    rounding_suite_pitched_frame(Float32)
+end
+
 @testset "The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
     rounding_suite_widening(Float32)
 end

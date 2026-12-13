@@ -1,0 +1,17 @@
+# excerpt of result/simplification_batch_s4_2026_12_13/P/kickfill_Float32_n2000.out: its # lines, RED lines and SUM lines (p_trim.sh)
+# command: numactl --cpunodebind=0 --membind=0 jl-P --project=/tmp/claude-octopus-sb4/P/tree_base --threads=4 p_read.jl Float32 2000 cpu kickfill
+# tree /tmp/claude-octopus-sb4/P/tree_base, HEAD 7fa7721f, pinned numactl --cpunodebind=0 --membind=0, Sun Dec 13 06:37:49 AM EST 2026
+# GPU co-tenants before: 3875924, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3882473, julia;3882472, julia;3884715, julia;
+# tree 7fa7721f; Float32: 9 instances, N 2000, arms cpu, scans kickfill, share 1/1, CUDA inactive, threads 4
+SUM Float32 2000 kicktotal angle 6.0 per pass: L 1.0 nst 31 k1 0.1 o2 | sine=NaN q=0 maxratio=0.664 Bcoords=none maxd=48.17 x maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+SUM Float32 2000 kicktotal angle 8.0 per pass: L 1.0 nst 4 k1 0.1 o2 | sine=NaN q=0 maxratio=0.304 Bcoords=none maxd=19.45 x maxcc=0 none declared=none
+SUM Float32 2000 kicktotal angle 8.0 per pass: L 1.0 nst 11 k1 0.1 o2 | sine=NaN q=0 maxratio=0.287 Bcoords=none maxd=18.35 x maxcc=0 none declared=none
+SUM Float32 2000 kicktotal angle 8.0 per pass: L 1.0 nst 20 k1 0.1 o2 | sine=NaN q=0 maxratio=0.366 Bcoords=none maxd=23.44 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+SUM Float32 2000 kicktotal angle 8.0 per pass: L 1.0 nst 31 k1 0.1 o2 | sine=NaN q=0 maxratio=0.261 Bcoords=none maxd=20.56 x maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+RED  kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2                 3 turns   15.5 s sine NaN q 0 declared: none
+SUM Float32 2000 kicktotal angle 12.424 per pass: L 1.0 nst 4 k1 0.1 o2 | sine=NaN q=0 maxratio=1.024 Bcoords=px maxd=103.1 px maxcc=0 none declared=none
+SUM Float32 2000 kicktotal angle 12.424 per pass: L 1.0 nst 11 k1 0.1 o2 | sine=NaN q=0 maxratio=0.975 Bcoords=none maxd=95.62 px maxcc=0 none declared=none
+SUM Float32 2000 kicktotal angle 12.424 per pass: L 1.0 nst 20 k1 0.1 o2 | sine=NaN q=0 maxratio=1.769 Bcoords=px maxd=173.6 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+SUM Float32 2000 kicktotal angle 12.424 per pass: L 1.0 nst 31 k1 0.1 o2 | sine=NaN q=0 maxratio=1.653 Bcoords=px maxd=150.1 px maxcc=0 none declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+# 8.88 min
+# GPU co-tenants after: 3882473, julia;3882472, julia;, Sun Dec 13 06:46:59 AM EST 2026

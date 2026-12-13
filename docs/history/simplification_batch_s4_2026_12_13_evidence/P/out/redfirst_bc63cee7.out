@@ -1,0 +1,386 @@
+# command: numactl --cpunodebind=0 --membind=0 jl-P --project=/tmp/claude-octopus-sb4/P/tree_red2 --threads=4 /tmp/claude-octopus-sb4/P/tree_red2/test/run_extracted_testsets.jl <titles below>
+#   The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)
+#   The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)
+# tree /tmp/claude-octopus-sb4/P/tree_red2, HEAD bc63cee7, status:  M test/suite/common.jl  M test/suite/rounding_float32.jl  M test/suite/rounding_float64.jl
+# pinned numactl --cpunodebind=0 --membind=0, Sun Dec 13 07:02:27 AM EST 2026; GPU co-tenants: 3894334, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P) (rounding_float64.jl) ===
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 1.0e-8
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:731
+  Expression: O._declared_exact(d, T, :px) === if 3.1e-5 <= p < 0.01
+        32768
+    else
+        nothing
+    end
+   Evaluated: 32768 === nothing
+     Context: T = Float64
+              pitch = 1.0e-8
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 1.0e-6
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:731
+  Expression: O._declared_exact(d, T, :px) === if 3.1e-5 <= p < 0.01
+        32768
+    else
+        nothing
+    end
+   Evaluated: 32768 === nothing
+     Context: T = Float64
+              pitch = 1.0e-6
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 3.0e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:731
+  Expression: O._declared_exact(d, T, :px) === if 3.1e-5 <= p < 0.01
+        32768
+    else
+        nothing
+    end
+   Evaluated: 32768 === nothing
+     Context: T = Float64
+              pitch = 3.0e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 3.1e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 3.1e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 6.0e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 6.0e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 6.2e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 6.2e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 0.0001
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 0.0001
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 0.001
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 0.001
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 0.0099
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 0.0099
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:731
+  Expression: O._declared_exact(d, T, :px) === if 3.1e-5 <= p < 0.01
+        32768
+    else
+        nothing
+    end
+   Evaluated: 4096 === nothing
+     Context: T = Float64
+              pitch = 0.0101
+              regimes = ["a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:759
+  Expression: xread == caught
+   Evaluated: false == true
+     Context: T = Float64
+              pitch = 1.0e-5
+              coordinate = px
+              k = 256
+              violations = ["pitched 1.0e-5, px planted 256 [Float64, 1 turn, 400 particles]: CPU against CUDA px 256.0 ulps of its scale exceeds 32 x max(envT 4.0, 1) = 128.0 (envT: 8 CPU runs, inputs moved one ulp)", "pitched 1.0e-5, px planted 256 [Float64, 2 turns, 400 particles]: CPU against CUDA px 256.0 ulps of its scale exceeds 32 x max(envT 4.0, 1) = 128.0 (envT: 8 CPU runs, inputs moved one ulp)", "pitched 1.0e-5, px planted 256 [Float64, 3 turns, 400 particles]: CPU against CUDA px 256.0 ulps of its scale exceeds 32 x max(envT 3.0, 1) = 96.0 (envT: 8 CPU runs, inputs moved one ulp)"]
+Test Summary:                                                                                                                                                                                                                                                                                                               | Pass  Fail  Total   Time
+The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P) |   26    20     46  45.8s
+RNG of the outermost testset: Xoshiro(0x62228c238a20a92d, 0x827bab85e06341f3, 0xbada232badd2f6b9, 0x18817d44dea34a17, 0x3b62ab71a6e04744)
+!!! block failed: The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P) -- Some tests did not pass: 26 passed, 20 failed, 0 errored, 0 broken.
+=== extracted: The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P) (rounding_float32.jl) ===
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:731
+  Expression: O._declared_exact(d, T, :px) === if 3.1e-5 <= p < 0.01
+        32768
+    else
+        nothing
+    end
+   Evaluated: 32768 === nothing
+     Context: T = Float32
+              pitch = 1.0e-8
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:731
+  Expression: O._declared_exact(d, T, :px) === if 3.1e-5 <= p < 0.01
+        32768
+    else
+        nothing
+    end
+   Evaluated: 32768 === nothing
+     Context: T = Float32
+              pitch = 1.0e-6
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:731
+  Expression: O._declared_exact(d, T, :px) === if 3.1e-5 <= p < 0.01
+        32768
+    else
+        nothing
+    end
+   Evaluated: 32768 === nothing
+     Context: T = Float32
+              pitch = 3.0e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 3.1e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 3.1e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 6.0e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 6.0e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 6.2e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 6.2e-5
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 0.0001
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+  34340.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+Precompiling packages...
+   7695.6 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+rounding_float32.jl[The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)]:2 [inlined]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 0.0001
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 0.001
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 0.001
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:729 =#
+                startswith(r, momenta)
+            end), rs) == (3.1e-5 <= p < 0.01)
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 0.0099
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730
+  Expression: any((r->begin
+                #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:730 =#
+                startswith(r, offset)
+            end), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 0.0099
+              regimes = ["a pitched frame (a misalignment's pitch up to 10 mrad)", "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:731
+  Expression: O._declared_exact(d, T, :px) === if 3.1e-5 <= p < 0.01
+        32768
+    else
+        nothing
+    end
+   Evaluated: 4096 === nothing
+     Context: T = Float32
+              pitch = 0.0101
+              regimes = ["a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:759
+  Expression: xread == caught
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 1.0e-5
+              coordinate = px
+              k = 256
+              violations = ["pitched 1.0e-5, px planted 256 [Float32, 1 turn, 400 particles]: CPU against CUDA px 256.0 ulps of its scale exceeds 32 x max(envT 3.0, 1) = 96.0 (envT: 8 CPU runs, inputs moved one ulp)", "pitched 1.0e-5, px planted 256 [Float32, 2 turns, 400 particles]: CPU against CUDA px 256.0 ulps of its scale exceeds 32 x max(envT 4.0, 1) = 128.0 (envT: 8 CPU runs, inputs moved one ulp)", "pitched 1.0e-5, px planted 256 [Float32, 3 turns, 400 particles]: CPU against CUDA px 256.0 ulps of its scale exceeds 32 x max(envT 3.0, 1) = 96.0 (envT: 8 CPU runs, inputs moved one ulp)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:759
+  Expression: xread == caught
+   Evaluated: false == true
+     Context: T = Float32
+              pitch = 1.0e-5
+              coordinate = z
+              k = 256
+              violations = ["pitched 1.0e-5, z planted 256 [Float32, 1 turn, 400 particles]: CPU against CUDA z 256.0 ulps of its scale exceeds 32 x max(envT 1.0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)", "pitched 1.0e-5, z planted 256 [Float32, 2 turns, 400 particles]: CPU against CUDA z 256.0 ulps of its scale exceeds 32 x max(envT 1.0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)", "pitched 1.0e-5, z planted 256 [Float32, 3 turns, 400 particles]: CPU against CUDA z 256.0 ulps of its scale exceeds 32 x max(envT 1.0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)"]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:768
+  Expression: rb.declared !== nothing && !(any((k->begin
+                    #= /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:768 =#
+                    startswith(k.regime, "a pitched frame")
+                end), O._declared_causes(rb.declared)))
+     Context: T = Float32
+              sine = 7.450580596923828e-9
+              violations = String[]
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P): Test Failed at /tmp/claude-octopus-sb4/P/tree_red2/test/suite/common.jl:769
+  Expression: :py ∉ rb.declared.coordinates && isempty(rb.violations)
+     Context: T = Float32
+              sine = 7.450580596923828e-9
+              violations = String[]
+Test Summary:                                                                                                                                                                                                                                                                                                               | Pass  Fail  Total   Time
+The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P) |   27    20     47  11.1s
+RNG of the outermost testset: Xoshiro(0x62228c238a20a92d, 0x827bab85e06341f3, 0xbada232badd2f6b9, 0x18817d44dea34a17, 0x3b62ab71a6e04744)
+!!! block failed: The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P) -- Some tests did not pass: 27 passed, 20 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 2 ===
+  FAILED: The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)
+  FAILED: The pitched frame in Float32: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)
+# exit 1 Sun Dec 13 07:04:20 AM EST 2026

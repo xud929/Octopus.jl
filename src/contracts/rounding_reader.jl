@@ -1645,6 +1645,13 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
         # both precisions (unit F7's scan, 0.79 in Float32)
         ("quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9)", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=0.7e-4, y_pitch=0.7e-4)),
         ("sextupole of 2 m pitched by 0.05 mrad (RV2-9)", SextupoleSpec(L=2.0, k2=6.0, nst=4, x_pitch=0.5e-4)),
+        # unit P of the batch's fourth session (review lead RV3-20): the pitched frame's two causes on each side of a pitch
+        # sine of 2^-15. Below it a 3 m quadrupole pitched 0.02 mrad in x and y reads z B in Float64 alone (the faces'
+        # offset, z 181 ulps at 2000 particles, F7/out/), its x, px and py X's: the face offset's Float64 witness and the
+        # momenta's outside row; above it the same magnet pitched 1 mrad reads z 593 / 458 ulps (Float64 / Float32, 400
+        # particles, `D/out/base_pitchcc_*`): the face offset's Float32 witness and its Float32 bound's row in the suite
+        ("quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=2.0e-5, y_pitch=2.0e-5)),
+        ("quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=1.0e-3, y_pitch=1.0e-3)),
         ("octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9)", OctupoleSpec(L=0.5, k3=300.0, nst=4, x_offset=0.45e-3, y_offset=0.45e-3)),
         ("drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9)",
          SBendSpec(L=1.0, angle=0.3, k1s=0.025, nst=3, integrator_order=4, bend_model=:drift_kick)),

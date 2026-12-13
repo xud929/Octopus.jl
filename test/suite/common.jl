@@ -475,9 +475,15 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
     "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)" =>
         (inside="added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off",
          outside="drift-kick body"),
-    "a pitched frame (a misalignment's pitch up to 10 mrad)" =>
-        (inside="sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", outside="sext tilt",
+    # the pitched frame's two causes (unit P of the fourth session, review lead RV3-20): the momenta's outside row is
+    # pitched below a pitch sine of 2^-15; the face offset is read from that sine in Float32, so its witness there is
+    # a magnet pitched above it, and below it in Float64, where z alone is declared
+    "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" =>
+        (inside="sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", outside="quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)",
          beyond=("quadrupole y_pitch beyond the 10 mrad edge", "sextupole of 1 m pitched beyond the 10 mrad edge")),
+    "a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)" =>
+        (inside=(Float64="quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)", Float32="quadrupole of 3 m pitched by 1 mrad in x and y (RV3-20)"),
+         outside="sext tilt"),
     "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)" =>
         (inside="octupole at x and y offsets 1 cm (R1-8)", outside="sextupole translated at the 0.0001 m edge"),
     "a misaligned curved element (any offset or roll of a curved frame)" =>
@@ -693,6 +699,75 @@ function rounding_suite_declared_bounds(::Type{T}) where {T}
         @testset let regime = key[1], T = T, bound = key[2], stated_bound = stated[key], rule = rule, worst = q, at = at
             @test stated_bound <= 2 * rule
         end
+    end
+    return nothing
+end
+
+# The pitched frame's two causes in one precision (`_declared_class(::MisalignedElement, ...)`, src/elements/misalignment.jl;
+# review lead RV3-20 of the batch's fourth session, its unit P): the momenta (x, px, py) declared only from a pitch sine
+# of 2^-15, a binade under where their quantum's B begins, their CPU-against-CUDA bound from 2^-14, and the faces'
+# longitudinal offset (z) at any pitch in Float64, from 2^-15 in Float32. Below the threshold X reads x, px and py (and
+# z in Float32): a defect planted on the CUDA arm's px (256 ulps of its scale, the
+# reader's CUDA arm the CPU arm's own series moved) is read by the CUDA arm's X, where the base's exact bound, 32768 at
+# any pitch, let it pass; in Float32 z is X's too. Unit D's finding: a Float32 sector bend offset in x alone reads a
+# pitch sine of 7.45e-9 (the frame's rounding residue), which took the pitched frame's cause and held py at 32768; it
+# is below the threshold, so no pitched cause is in force there, and its reading is green with py by X. Red on the base
+# (7fa7721f): the planted px and z read by G alone, the guards' regimes absent, the bend's py declared.
+function rounding_suite_pitched_frame(::Type{T}) where {T}
+    O = Octopus
+    momenta = "a pitched frame's momenta"
+    offset = "a pitched frame's face offset"
+    op(spec) = only(O._rounding_compiled_ops(O._cross_backend_in_precision(spec, T)))
+    regimes(spec) = (d = O._declared_for(O._declared_class(op(spec)), T); d === nothing ? String[] : [k.regime for k in O._declared_causes(d)])
+    sext(p) = SextupoleSpec(L=0.25, k2=6.0, nst=2, x_pitch=p)
+    # the guards: below a pitch sine of 2^-15 (3.05e-5) no momenta, z in Float64 alone; from it, both, their
+    # CPU-against-CUDA bound from 2^-14 (6.1e-5); beyond 10 mrad none
+    for p in (1.0e-8, 1.0e-6, 3.0e-5, 3.1e-5, 6.0e-5, 6.2e-5, 1.0e-4, 1.0e-3, 0.0099, 0.0101)
+        rs = regimes(sext(p))
+        d = O._declared_class(op(sext(p)))
+        @testset let T = T, pitch = p, regimes = rs
+            @test any(r -> startswith(r, momenta), rs) == (3.1e-5 <= p < 0.01)
+            @test any(r -> startswith(r, offset), rs) == (p < 0.01 && (T === Float64 || p >= 3.1e-5))
+            # (beyond 10 mrad the sextupole's ends move 1.26 mm: px is the translation's, 4096)
+            @test O._declared_exact(d, T, :px) === (3.1e-5 <= p < 0.01 ? 32768 : p < 0.01 ? nothing : 4096)
+            @test (O._declared_cpu_cuda(d, T, :px) !== nothing) == (6.2e-5 <= p < 0.01)
+        end
+    end
+    base = O._contract_default_initial_rep(400, T)
+    function planted(C1, k, i)
+        out = Dict{Int,Any}()
+        for (t, rep) in C1
+            r = O._rounding_host(rep)
+            a = coordinate_arrays(r)[i]
+            q = eps(T(max(O._rounding_maxabs(base)[i], O._rounding_maxabs(rep)[i])))
+            for j in eachindex(a)
+                isfinite(a[j]) && (a[j] += (isodd(j) ? 1 : -1) * k * q)
+            end
+            out[t] = r
+        end
+        return out
+    end
+    # the CUDA arm's X reads a planted px (and in Float32 z) below the threshold; at 1 mrad the momenta's bound holds it
+    quad(p) = O._cross_backend_in_precision(QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=p), T)
+    cases = Any[(1.0e-5, :px, 2, 256, true), (1.0e-5, :px, 2, 0, false), (1.0e-3, :px, 2, 256, false)]
+    T === Float32 && push!(cases, (1.0e-5, :z, 5, 256, true))
+    for (p, c, i, k, caught) in cases
+        r = Logging.with_logger(Logging.NullLogger()) do
+            O._rounding_read("pitched $(p), $(c) planted $(k)", quad(p), T; turns=3, cuda_series=C1 -> planted(C1, k, i))
+        end
+        xread = any(v -> occursin("CUDA $(c) ", v) && occursin("from the 256-bit result", v), r.violations)
+        @testset let T = T, pitch = p, coordinate = c, k = k, violations = r.violations
+            @test xread == caught
+        end
+    end
+    # unit D's finding: the offset-only bend (a pitch sine of 7.45e-9 in Float32, 0 in Float64)
+    bend = O._cross_backend_in_precision(SBendSpec(L=1.0, angle=0.1, nst=4, x_offset=1.0e-4), T)
+    sine = Float64(O._frame_pitch_sine(only(O._rounding_compiled_ops(bend))))
+    rb = Logging.with_logger(() -> O._rounding_read("offset-only bend", bend, T; turns=3, arms=:cpu), Logging.NullLogger())
+    @testset let T = T, sine = sine, violations = rb.violations
+        @test T === Float32 ? 0 < sine < 2.0^-14 : sine == 0
+        @test rb.declared !== nothing && !any(k -> startswith(k.regime, "a pitched frame"), O._declared_causes(rb.declared))
+        @test :py ∉ rb.declared.coordinates && isempty(rb.violations)
     end
     return nothing
 end

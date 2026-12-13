@@ -280,27 +280,40 @@ _is_identity3(Q::NTuple{9,T}) where {T} =
 #   session's reviewer; 400 -> 102 particles), its envX 400 that blow-up, and its row now reads the one turn it
 #   survives; the scan read B on px of a 2 m quadrupole of k1 2.5 from 0.1 mm (and of a 0.25 m sextupole at 1 cm in
 #   Float32), so the cause names px and py too;
-# - the pitch: any pitch sine above zero, up to the largest the declaration covers, 10 mrad (`_frame_pitch_sine`;
+# - the pitch: any pitch sine above zero, up to the largest the declarations cover, 10 mrad (`_frame_pitch_sine`;
 #   beyond it G and X judge the frame as any instance, and a magnet pitched beyond it reads B: the declarations'
 #   testsets read it by name). Unit F2 moved the lower edge to 0.1 mrad (lead RV-4); the pitched B is not monotonic in
 #   the pitch and grows with the magnet's length, so no lower edge leaves it declared: a 3 m quadrupole of k1 0.5 pitched
 #   in x and y reads z 5.3 / 7.1 / 5.8 / 6.0 / 8.3 times C_A max(envX, 1) at pitch 1e-7 / 1e-6 / 5e-6 / 3e-5 / 7e-5 in
-#   Float64 (unit F7's scan; lead RV2-9), so the edge is back at zero. Unit D of the batch's fourth session re-derived
+#   Float64 (unit F7's scan; lead RV2-9), so the edge went back to zero. Unit D of the batch's fourth session re-derived
 #   the bounds on a dense scan (`D/out/`, pitches 1e-5 to 10 mrad in x and y, 0.2 to 3 m magnets): a 0.25 m sextupole
 #   pitched 10 mrad in y reads py 6179 / 7801 ulps from exact (Float64 / Float32; the set's rows had read at most 1454),
-#   so the exact bound is 32768, and the frame now bounds CPU against CUDA too, 16384 from 3348 / 3582 ulps (RV2-12:
-#   G's envT reads 0 or a whole quantum of ulp(sin pitch)), applied times ulp(sin pitch) / ulp(sin 10 mrad) and from a
-#   pitch sine of 2^-14 up (`_DECLARED_PITCH_CC_SCALE_MIN`; the session's reviewer planted a device defect on px that a
-#   bound constant in the pitch let pass at every pitch). The upper edge, 10 mrad, is a documented limit: beyond it
-#   the quantum doubles with each power of two of the pitch (40 to 70 mrad: 1.2e4 / 1.4e4 ulps from exact on a 1 m
-#   octupole, CPU against CUDA 7088 / 8054, `D/out/base_pitchbeyond_*`), so a wider guard needs a wider bound, and a
-#   misalignment pitch beyond 10 mrad (0.57 degrees) is no alignment error; such a magnet is judged by G and X as any
-#   instance, which read its B by name (`_rounding_declaration_beyond_rows`).
+#   so the exact bound is 32768, and the frame bounds CPU against CUDA too, 16384 from 3348 / 3582 ulps (RV2-12: G's
+#   envT reads 0 or a whole quantum of ulp(sin pitch)), applied times ulp(sin pitch) / ulp(sin 10 mrad) and from a pitch
+#   sine of 2^-14 up (`_DECLARED_PITCH_CC_SCALE_MIN`; the session's reviewer planted a device defect on px that a bound
+#   constant in the pitch let pass at every pitch). Unit P of the session split the cause in two, each from where its B
+#   begins (review lead RV3-20: the exact bound at any pitch held x, px and py of every slightly pitched magnet at 32768,
+#   where they read X's own size): the B below 2^-15 is z's alone, the faces' longitudinal offset rounded at compile (an
+#   ulp of L/2 whatever the pitch, in Float64), so z is declared at any pitch in Float64 (from 2^-15 in Float32, where
+#   it reads within X below), and x, px and py from 2^-15 (`_DECLARED_PITCH_EXACT_MIN`, a binade under their first B,
+#   1.08 at 6.1e-5), their CPU-against-CUDA bound from 2^-14 as before (`P/out/`: pitches 1e-8 to 10 mrad, dense from
+#   2^-16 to 2^-13, magnets of 0.2 to 10 m). The upper edge, 10 mrad, is a documented limit: beyond it the quantum
+#   doubles with each power of two of the pitch (40 to 70 mrad: 1.2e4 / 1.4e4 ulps from exact on a 1 m octupole, CPU
+#   against CUDA 7088 / 8054, `D/out/base_pitchbeyond_*`), so a wider guard needs a wider bound, and a misalignment
+#   pitch beyond 10 mrad (0.57 degrees) is no alignment error; such a magnet is judged by G and X as any instance, which
+#   read its B by name (`_rounding_declaration_beyond_rows`).
 const _DECLARED_TRANSLATION = 1.0e-4
 const _DECLARED_PITCH_MAX = 1.0e-2
-# the pitched frame's CPU-against-CUDA bound applies from the binade whose quantum, ulp(sin pitch), is 2^-7 of the
-# 10 mrad edge's (a pitch sine from 2^-14 = 6.1e-5 up): up to 8 ulps of the default beam's py scale there, 3.5 quanta
-# passing G's 32 (unit D of the batch's fourth session; its reviewer's planted defect, `RV3/probes/rv3_plant_g.jl`)
+# the pitched frame's exact bounds (its momenta's, and its face offset's in Float32) apply from the binade whose
+# quantum, ulp(sin pitch), is 2^-8 of the 10 mrad edge's (a pitch sine from 2^-15 = 3.05e-5 up): the momenta's B from
+# exact begins in the binade above it (a 3 m octupole of k3 300 pitched in x and y reads py 1.08 of C_A max(envX, 1) at
+# 6.1e-5 in Float64), and below it every instance of the scan reads x, px and py within X, at most 0.46 (unit P of the
+# batch's fourth session, review lead RV3-20, `P/out/`)
+const _DECLARED_PITCH_EXACT_MIN = 2.0^-8
+# the pitched frame's CPU-against-CUDA bound applies from the binade whose quantum is 2^-7 of the 10 mrad edge's (a
+# pitch sine from 2^-14 = 6.1e-5 up): up to 8 ulps of the default beam's py scale there, 3.5 quanta passing G's 32 (unit
+# D of the batch's fourth session; its reviewer's planted defect, `RV3/probes/rv3_plant_g.jl`); in the binade below it
+# CPU and CUDA differ by at most 25 ulps, G's own rounding there and not the quantum's (unit P, `P/out/`)
 const _DECLARED_PITCH_CC_SCALE_MIN = 2.0^-7
 
 """
@@ -323,9 +336,9 @@ _frame_pitch_sine(elem::MisalignedElement) =
 # markers (unit U5 compiles a misalignment on an element with no field and no length to the identity it is; the
 # owner's answer 4 of 2026-12-11); unit D of its fourth session re-derived the pitched frame's and the misaligned curved
 # element's bounds on dense scans (`D/out/`), each beyond the set's readings by more than the rule's four. A roll alone
-# on a curved frame turns the s axis (`_frame_pitch_sine` 5e-4 at 0.01
-# rad on a 0.1 rad bend) and so reads in the pitched frame and the misaligned curved element at once, both bounding x
-# by 8192 (its reading, 1191 ulps of x's scale in Float64, 757 in Float32): the kernel's own quantity, kept. A Float32
+# on a curved frame turns the s axis (`_frame_pitch_sine` 5e-4 at 0.01 rad on a 0.1 rad bend) and so reads in the
+# pitched frame's causes and the misaligned curved element at once, all bounding x, px or z (its reading, 1191 ulps of
+# x's scale in Float64, 757 in Float32): the kernel's own quantity, kept. A Float32
 # cause of its own for a faced curved body in a rolled frame (z within 1024) was removed by unit D of the batch's fourth
 # session (the owner's answer 5 of 2026-12-13; small observation (3), unit F2's finding 5): a roll makes the frame move,
 # so the misaligned curved element is always merged with it and bounds the same z by 8192; it never bound a coordinate
@@ -340,31 +353,64 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
     R = typeof(float(real(first(elem.qin))))         # the frame's own precision: each edge compared as R holds it
     pitch = R(_frame_pitch_sine(elem))
     if zero(R) < pitch <= R(_DECLARED_PITCH_MAX)
-        # the CPU-against-CUDA bound applies scaled by the quantum, ulp(sin pitch) / ulp(sin 10 mrad) in R, and only from
-        # the binade at which the quantum can pass G's 32 (below it G judges with its envT)
+        # two causes, each from where its B begins (review lead RV3-20 of the batch's fourth session, its unit P): the
+        # faces' longitudinal offset on z at any pitch in Float64 (from a pitch sine of 2^-15 in Float32), and the
+        # momenta's quantum on x, px and py from a pitch sine of 2^-15 (the quantum ulp(sin pitch) 2^-8 of 10 mrad's),
+        # their CPU-against-CUDA bound from 2^-14, scaled by that quantum (below it G judges with its envT; below 2^-15
+        # X reads x, px and py, and z in Float32)
         q = Float64(eps(pitch) / eps(R(_DECLARED_PITCH_MAX)))
-        cc = q >= _DECLARED_PITCH_CC_SCALE_MIN ? 16384 : nothing
+        exact = q >= _DECLARED_PITCH_EXACT_MIN
         out = _merge_declared(out, DeclaredClass(
-            "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (cc, cc), (32768, 32768), 3,
-            ("Moderate cancellations the rounding triage found",),
-            "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5): the " *
-            "momenta come back quantized at ulp(sin pitch), up to 1024 ulps of the beam's own px and py scale at 10 mrad, " *
-            "and the two backends round that term apart by whole quanta, which G's envT (inputs moved one ulp) samples " *
-            "only by chance (review lead RV2-12: envT 0 beside 757 to 2830 ulps in Float64 at 400 particles). Both " *
-            "bounds by the census's rule (unit D of the rounding simplification batch's fourth session; 400 and 2000 " *
-            "particles, both arms, every turn up to 3, pitches 1e-5 to 10 mrad in x and y on quadrupoles, sextupoles, " *
-            "octupoles and multipoles of 0.2 to 3 m): each arm at most 6179 / 7801 ulps from exact, CPU against CUDA " *
-            "3348 / 3582, Float64 / Float32, both on a 0.25 m sextupole pitched 10 mrad in y; any pitch above zero, the " *
-            "B being there from 1e-7 on a 3 m quadrupole and not monotonic in the pitch (unit F7, review lead RV2-9). " *
-            "Beyond 10 mrad (a limit, documented: `_DECLARED_PITCH_MAX`) the quantum doubles at each power of two of " *
-            "the pitch, 1.2e4 / 1.4e4 ulps from exact at 40 to 70 mrad. The CPU-against-CUDA bound applies times " *
-            "ulp(sin pitch) / ulp(sin 10 mrad), as the quantum scales (the census at that scale: at most 3584 in every " *
-            "binade from 1e-4 to 10 mrad), and from a pitch sine of 2^-14 (6.1e-5) up, 128 there; below it the quantum is " *
-            "at most 4 ulps of the beam's px and py and G judges with its envT (the session's reviewer: a device defect " *
-            "planted on px passed a bound constant in the pitch up to 16384 ulps at every pitch); a line holding such a " *
-            "magnet stays judged by G, this bound a floor on the coordinates it names (`cpu_cuda_line_floor`: the " *
-            "reviewer's misaligned FODO cell had read NOT JUDGED whole from 6.1e-5)";
-            cpu_cuda_scale=cc === nothing ? 1.0 : q, cpu_cuda_line_floor=cc !== nothing))
+            "a pitched frame's face offset (z, a misalignment's pitch up to 10 mrad)", (:z,), (nothing, nothing),
+            (8192, exact ? 4096 : nothing), 3, ("Moderate cancellations the rounding triage found",),
+            "the faces' longitudinal offset, L/2 - (L/2) cos(pitch) on a straight magnet pitched about its centre " *
+            "(`_misalign_frames`), is formed at compile as the difference of two numbers near L/2: it carries up to an " *
+            "ulp of L/2 whatever the pitch, while it is L pitch^2 / 4, and the frame change moves every particle's z by " *
+            "it at each face (`_frame_change`), a shift common to the beam each pass (a 3 m quadrupole: up to 2.8e-16 m " *
+            "per face, 194 ulps of the default beam's z scale per pass on an on-axis particle, `P/out/zoffset_*`). In " *
+            "Float32 cos(pitch) rounds to 1 below a pitch of about 3e-4, so the offset is 0, its error L pitch^2 / 4 " *
+            "itself, growing with the pitch: within X below a pitch sine of 2^-15 (at most 0.50 of C_A(P) max(envX, 1) " *
+            "on magnets to 10 m; a 10 m quadrupole reads 1.10 at 6e-5), so the Float32 bound applies from there. Bound " *
+            "by the census's rule (unit P of the rounding simplification batch's fourth session, review lead RV3-20; " *
+            "2000 particles, both arms, every turn up to 3, pitches 1e-8 to 10 mrad, dense around 2^-15 to 2^-14, in x, " *
+            "in y and in both, on quadrupoles, sextupoles, octupoles and multipoles of 0.2 to 3 m; `P/out/`): z at most " *
+            "1191 / 957 ulps of its scale from exact (Float64 / Float32, a 3 m octupole of k3 300 pitched in x and y), so " *
+            "8192 / 4096; B in Float64 at every pitch read from 1e-8 up, not monotonic in it (unit F7, review lead " *
+            "RV2-9); straight magnets of 6 and 10 m read z at most 2317 / 2294, within it (the offset's ulp of L/2 grows " *
+            "with the length: a straight magnet beyond 10 m is past what was measured), and a curved frame's z, 1440 / " *
+            "843 on a 3 m bend, is the misaligned curved element's too. Its CPU-against-CUDA difference is G's: the " *
+            "frames are compiled on the host and both arms shift z alike (at most 22 ulps, 0.69 of 32 max(envT, 1), " *
+            "where the pitched frame's bound had held it at 16384 times the quantum). Beyond 10 mrad: the momenta's " *
+            "documented limit"))
+        if exact
+            cc = q >= _DECLARED_PITCH_CC_SCALE_MIN ? 16384 : nothing
+            out = _merge_declared(out, DeclaredClass(
+                "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)", (:x, :px, :py),
+                (cc, cc), (32768, 32768), 3, ("Moderate cancellations the rounding triage found",),
+                "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5): " *
+                "the momenta come back quantized at ulp(sin pitch), up to 1024 ulps of the beam's own px and py scale at " *
+                "10 mrad, and the two backends round that term apart by whole quanta, which G's envT (inputs moved one " *
+                "ulp) samples only by chance (review lead RV2-12: envT 0 beside 757 to 2830 ulps in Float64 at 400 " *
+                "particles). Both bounds by the census's rule (unit D of the rounding simplification batch's fourth " *
+                "session; 400 and 2000 particles, both arms, every turn up to 3, pitches 1e-5 to 10 mrad in x and y on " *
+                "quadrupoles, sextupoles, octupoles and multipoles of 0.2 to 3 m): each arm at most 6179 / 7801 ulps " *
+                "from exact, CPU against CUDA 3348 / 3582, Float64 / Float32, both on a 0.25 m sextupole pitched 10 mrad " *
+                "in y (unit P's denser scan, magnets to 10 m, reads no more: px 3480 / 4216 on straight magnets, 6629 / " *
+                "5633 on a 3 m bend). Declared from a pitch sine of 2^-15 " *
+                "(3.05e-5) up, a binade under where the quantum's B begins (a 3 m octupole of k3 300 pitched in x and y, " *
+                "py 1.08 of C_A(P) max(envX, 1) at 6.1e-5 in Float64): below it x, px and py read within X, at most " *
+                "0.46 / 0.26 (unit P, review lead RV3-20: the exact bound at any pitch held them at 32768 where " *
+                "they read 1.6 to 64 ulps). Beyond 10 mrad (a limit, documented: `_DECLARED_PITCH_MAX`) the quantum " *
+                "doubles at each power of two of the pitch, 1.2e4 / 1.4e4 ulps from exact at 40 to 70 mrad. The " *
+                "CPU-against-CUDA bound applies times ulp(sin pitch) / ulp(sin 10 mrad), as the quantum scales (the " *
+                "census at that scale: at most 3584 in every binade from 1e-4 to 10 mrad), and from a pitch sine of " *
+                "2^-14 (6.1e-5) up, 128 there; below it the quantum is at most 4 ulps of the beam's px and py and G " *
+                "judges with its envT (at most 25 ulps from 2^-15 to 2^-14, unit P; the session's reviewer: a device " *
+                "defect planted on px passed a bound constant in the pitch up to 16384 ulps at every pitch); a line " *
+                "holding such a magnet stays judged by G, this bound a floor on the coordinates it names " *
+                "(`cpu_cuda_line_floor`: the reviewer's misaligned FODO cell had read NOT JUDGED whole from 6.1e-5)";
+                cpu_cuda_scale=cc === nothing ? 1.0 : q, cpu_cuda_line_floor=cc !== nothing))
+        end
     end
     offset = R(maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2])))
     if offset > R(_DECLARED_TRANSLATION)
@@ -393,7 +439,7 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
         moves = !(_is_identity3(elem.qin) && _is_identity3(elem.qout)) ||
                 any(!iszero, (elem.oin..., elem.oout...))
         moves && (out = _merge_declared(out, DeclaredClass(
-            "a misaligned curved element (any offset or roll of a curved frame)", (:x, :px, :z), (nothing, nothing), (16384, 65536), 3,
+            "a misaligned curved element (any offset or roll of a curved frame)", (:x, :px, :z), (nothing, nothing), (32768, 65536), 3,
             ("A misaligned curved element's frame change rounds beyond the exact bound",),
             "the frame change around a curved body: an offset alone or a roll alone (the B from a roll of 1e-6 rad and an " *
             "offset of 1e-7 m up, gone again at a 0.3 rad roll in Float64, 16 ulps, so the guard stays any motion: RV-4; " *
@@ -403,7 +449,10 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
             "without faces, gradients and steps; 400 and 2000 particles, every turn up to 3): at most 2649 ulps of x's " *
             "scale from exact in Float64 (a 1.1 m bend of 0.198 rad with faces 0.1, offset 1e-7) and 15200 of px's in " *
             "Float32 (a 3 m bend of 0.3 rad, k1 0.2, 8 steps at order 4, offset 1e-5), beyond the 8192 the set's 0.1 rad " *
-            "bends had set (213 / 2041 at a 0.1 mm offset, 1191 at a 0.01 rad roll in Float64)")))
+            "bends had set (213 / 2041 at a 0.1 mm offset, 1191 at a 0.01 rad roll in Float64). A curved frame pitched " *
+            "below a pitch sine of 2^-15, where the pitched frame's momenta are not declared (unit P of the session, " *
+            "review lead RV3-20), is held by this bound alone on x and px: a 3 m bend of 0.3 rad pitched 3e-7 in y " *
+            "reads px 4565 / x 3530 in Float64 (5110 / 4233 in Float32), so 32768 in Float64 (16384 before)")))
     end
     return out
 end

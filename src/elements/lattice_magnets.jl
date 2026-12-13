@@ -2591,11 +2591,15 @@ end
 #   its reading there). A body WITH KICKS (multipole content, so body steps between kicks) is outside the declaration
 #   at every step angle, a documented limit (unit D of the batch's fourth session, unit F2's finding 1, the session's
 #   reviewer's RV3-5) stated by the body's total angle per pass and its step count, not its angle per step: below the
-#   many-steps declaration's edge of 32 steps a kicked body turning more than 3 rad per pass reads B (`D/out/kicktotal_*`,
-#   L 1 m, k1 0.1, order 2, 2 to 31 steps, 2000 particles, both precisions: A up to 4 rad per pass, at most 0.74 of
-#   C_A max(envX, 1); 1.00 at 6 rad with 24 steps in Float32; B at 12.4 rad, 1.11 to 1.22 in Float64 and 1.02 to 2.29
-#   in Float32 with 8 to 24 steps; the reviewer read 1.11 / 1.12 / 1.99 at 11 / 16 / 20 steps, worse with more steps
-#   until the many-steps declaration covers it at 32), more steps no remedy below that edge; from 32 steps the
+#   many-steps declaration's edge (32 steps, 20 in Float32) a kicked body reads A up to 8 rad per pass at 4 to 31 steps
+#   and B beyond, its onset between 8 and 12.4 rad per pass, the scan's last A and its first B (`D/out/kicktotal_*`,
+#   `P/out/kickfill_*` for the Float32 points D's second share did not reach; L 1 m, k1 0.1, order 2, 2 to 31 steps,
+#   2000 particles, both precisions; review lead RV3-19): A at most 0.978 / 0.998 of C_A max(envX, 1) (Float64 /
+#   Float32, both at 6 rad with 24 steps; 0.946 / 0.741 at 3 rad, 0.45 / 0.54 at 4, at most 0.41 / 0.37 at 8 rad); B
+#   at 12.4 rad, 1.11 to 1.99 in Float64 from 8 steps (A at 4, 0.88) and 1.02 to 2.29 in Float32 at 4 and from 16
+#   steps (A at 8 and 11, 0.78 / 0.98), and at 2 steps from 8 rad per pass, 2 rad per body step, past the quarter turn
+#   (81 / 67, the band below); the reviewer read 1.11 / 1.12 / 1.99 at 11 / 16 / 20 steps at 12.4 rad, worse with more
+#   steps until the many-steps declaration covers it at 32), more steps no remedy below that edge; from 32 steps the
 #   many-steps declaration bounds x, px, y and z and py stays X's: py reads A there up to 3 rad per pass (at most 0.24 of
 #   C_A max(envX, 1) on bodies of 1 to 3 m at 20 to 64 steps, both precisions, `D/out/manysteps_*`), while the
 #   reviewer's body of 76.8 rad per pass at 64 steps reads py 78 / 85 ulps (0.60 / 0.86 at 400 particles; red at the
@@ -2829,9 +2833,10 @@ function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, turns::I
             "1.56 edge a plain bend reads A, 5.8 ulps). A body with kicks at 1.56 rad or more per body step is outside " *
             "every declaration, a documented limit (unit D of the batch's fourth session: up to 5.4e5 ulps from exact " *
             "in a band from 1.568 to 1.59 rad per step, 6 % of the scale in Float32, and 6e3 to 3.5e4 up to 3.2 rad; a " *
-            "kicked body below the many-steps edge of 32 steps reads B beyond about 3 rad per pass, by its total angle " *
-            "and its step count (1.02 to 2.29 of C_A max(envX, 1) at 12.4 rad with 8 to 24 steps, A up to 4 rad, the " *
-            "session's reviewer's RV3-5), so more steps are no remedy there)"))
+            "kicked body below the many-steps edge reads A up to 8 rad per pass at 4 to 31 steps, at most 0.98 / 1.00 " *
+            "of C_A max(envX, 1), and B beyond, by its total angle and its step count (1.02 to 2.29 at 12.4 rad with 4 " *
+            "to 24 steps, and at 2 steps from 8 rad; the session's reviewer's RV3-5 and RV3-19), so more steps are no " *
+            "remedy there)"))
     end
     if BEND === :drift_kick && _dk_kick_extra_content(op) > R(_DECLARED_DK_EXTRA_CONTENT)
         out = _merge_declared(out, DeclaredClass(

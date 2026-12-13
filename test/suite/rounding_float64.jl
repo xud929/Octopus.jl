@@ -235,7 +235,9 @@ end
     coupled[1, 4] = coupled[4, 1] = 0.3 * sqrt(coupled[1, 1] * coupled[4, 4])
     both = (Float64, Float32)
     cases = (("a 3 m quadrupole pitched 0.07 mrad in x and y", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=0.7e-4, y_pitch=0.7e-4), "a pitched frame", both),
-             ("a 3 m quadrupole pitched 1e-7 in x and y", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=1.0e-7, y_pitch=1.0e-7), "a pitched frame", both),
+             # below a pitch sine of 2^-15 the B is Float64's z alone (the faces' offset), declared in Float64 alone: in
+             # Float32 it reads A, 0.16 of C_A max(envX, 1) (F7's scan; review lead RV3-20, unit P)
+             ("a 3 m quadrupole pitched 1e-7 in x and y", QuadrupoleSpec(L=3.0, k1=0.5, nst=8, x_pitch=1.0e-7, y_pitch=1.0e-7), "a pitched frame", (Float64,)),
              ("a 2 m sextupole pitched 0.05 mrad", SextupoleSpec(L=2.0, k2=6.0, nst=4, x_pitch=0.5e-4), "a pitched frame", both),
              ("a 0.5 m octupole of k3 300 at 0.45 mm", OctupoleSpec(L=0.5, k3=300.0, nst=4, x_offset=0.45e-3, y_offset=0.45e-3),
               "a transverse translation", both),
@@ -255,6 +257,10 @@ end
     # the edges themselves: the base's, but the Float32 many-steps edge, 20 (the base's 32, F2's 24)
     @test O._DECLARED_TRANSLATION == 1.0e-4 && O._DECLARED_NEAR_ROUND_ETA == 0.2
     @test O._DECLARED_MANY_STEPS == (Float64=32, Float32=20) && O._DECLARED_DK_EXTRA_CONTENT == 0
+end
+
+@testset "The pitched frame in Float64: its momenta declared from a pitch sine of 2^-15, a binade under where their B begins, its faces' offset on z from where z's B begins; below, X reads a planted defect the base's bound at any pitch let pass (review lead RV3-20; the rounding simplification batch's fourth session, unit P)" begin
+    rounding_suite_pitched_frame(Float64)
 end
 
 @testset "The 256-bit reference rounds every stored parameter through T before it widens, in Float64 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b)" begin
