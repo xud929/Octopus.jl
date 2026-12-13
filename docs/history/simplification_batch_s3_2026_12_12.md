@@ -253,3 +253,27 @@ scan points is not an onset" on. The design note's "as landed" line names the se
 - One-thread runs (no unit judged one useful; the scale's 1-versus-4-worker invariance is a testset).
 - RV2-1's fix, the declarations' findings, RV2-2, RV2-10 to RV2-12: rows, not done.
 - The Perlmutter harness (carried).
+
+## 10. Addendum (2026-12-13): CI run 528 red, and its fix
+
+CI run 528 (id 49041548370, `bce06940`, the session's push) came back red on shards 5 and 6 (the owner's download of its
+logs; copies in `result/simplification_batch_s3_2026_12_12/CI528/`): unit F2's new tripwire `rounding_suite_declared_bounds`
+held each cause's CPU-against-CUDA bound to twice the rule from the suite's own CPU-against-CUDA readings, and on CI's
+runners, which have no GPU, there are none: the rule was 0 and the assertion read `32768 <= 0` (the quarter turn, both
+precisions) and `4096 <= 0` (many steps, Float32). Each rounding file stopped at that testset (9 later units of
+`rounding_float64.jl` and 4 of `rounding_float32.jl` unrun, the join's 15 violations); shards 1 to 4 green (57 min 37 s).
+Every run of the session, the units', the coordinator's and the gate's, had CUDA active, so none took that path; the
+matrix's "CI has no GPU, so green CI covers CPU testsets only" has its converse, and a check reading a CUDA quantity needs
+both.
+
+The fix (`7ed58a5e`, `test/suite/common.jl`): without a CUDA arm the CPU-against-CUDA half is named ("NOT JUDGED: CUDA
+inactive, no CPU-against-CUDA reading") and skipped visibly with its reason, as the suite's other CUDA-inactive branches
+are; the exact half is judged either way, and with CUDA active nothing changes. Checked on `7ed58a5e` with CUDA hidden
+(`CUDA_VISIBLE_DEVICES=`, CUDA.functional() false as on CI; `result/simplification_batch_s3_2026_12_12/gates/run_cpu_only.sh`,
+logs `cpu_only_rounding_float*_7ed58a5e.log`): `rounding_float64.jl` ok, 11 units, 3479 passes, 2 broken (the reader's
+CUDA-inactive skip and the quarter turn's NOT JUDGED), 20.3 min; `rounding_float32.jl` ok, 6 units, 3344 passes, 3 broken
+(the reader's skip and the two NOT JUDGED), 16.4 min; `core.jl` ok beside each; every testset unit run exactly once. Then
+the full gate in its parallel form, CUDA active, with `only=core` before it, on the commit carrying this addendum and the
+updated handoff, before the push (logs `only_core_<commit>.log`, `full_gate_<commit>.log` beside the others). The lesson:
+`../experiences.md`, "A check that reads a CUDA quantity needs a run without CUDA before the push". The archive's CI table
+holds run 528.

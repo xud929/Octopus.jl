@@ -1,7 +1,8 @@
 # Handoff
 
 **Status: awaiting approval.** Written 2026-12-12 by the rounding simplification batch's third session
-([record](history/simplification_batch_s3_2026_12_12.md)).
+([record](history/simplification_batch_s3_2026_12_12.md)); sections 1, 2 and 7 updated 2026-12-13 after CI run 528 came
+back red and was fixed (the record's section 10).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## 1. State, and how to verify it
@@ -13,17 +14,24 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 - **The last commits:** `6829867` (the approval, CI run 527) to the commit carrying this file: the minutes `05afd5a`, the
   evidence directory `df4f7f0`, F5 `4be8c1d`, F4 `fbcf4e4` to `8b6807e`, F2 `1782a0b` to `3997243`, F6 `61bf9e7`, F1
   `9ceb52a` to `dc48685`, F3 `1ef3091e` to `287bcf6a`, the reviewer's evidence to `6d266916`, F7 `3d98a2d3` and `43a1561c`,
-  the reports, three ledger passes, the design note's line and the record. Check: `git log --oneline 2d2b1ed..HEAD`.
+  the reports, three ledger passes, the design note's line and the record (`bce06940`, pushed, CI run 528 red); then the
+  fix of CI run 528 `7ed58a5e` and the commit carrying this file (run 528 in the archive, the record's addendum, the
+  lesson). Check: `git log --oneline 2d2b1ed..HEAD`.
 - **Working tree:** clean. Check: `git status --porcelain` prints nothing.
 - **Worktrees:** the main checkout and the owner's paper worktree (`paper-cpc`); every unit's agent worktree and branch
-  retired, the coordinator's detached check and gate worktrees removed. Check: `git worktree list`, `git branch`.
+  retired, the coordinator's detached check, CPU-only and gate worktrees removed. Check: `git worktree list`,
+  `git branch`.
 - **Running jobs:** none of the session's. Check: `pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec|[r]ounding_triage'` and
   `nvidia-smi --query-compute-apps=pid,process_name --format=csv`.
-- **CI:** the run of the pushed `main` is the next session's to read first and record in the ledger archive's CI table
-  (public API: `curl -s https://api.github.com/repos/xud929/Octopus.jl/actions/runs?per_page=3`, the jobs with
-  `.../actions/runs/<id>/jobs`, the join's "Suite minutes per file" notice with `.../check-runs/<job id>/annotations`). It
-  is the first CI run with the third session's reader (the per-coordinate nudge adds about a minute per rounding file),
-  291 instance rows per precision and the Float32 w(z): read the rounding files' minutes against run 527's 12.9 and 12.2.
+- **CI:** run 528 (id 49041548370, `bce06940`) was **red**: unit F2's declared-bounds tripwire held CPU-against-CUDA bounds
+  to a rule of 0 on GPU-less runners and stopped both rounding files (recorded in the ledger archive's CI table; fixed by
+  `7ed58a5e`, both files green with CUDA hidden before the push). The run of the pushed fix is the next session's to read
+  first and record in the archive's CI table (public API: `curl -s
+  https://api.github.com/repos/xud929/Octopus.jl/actions/runs?per_page=3`, the jobs with `.../actions/runs/<id>/jobs`, the
+  join's "Suite minutes per file" notice with `.../check-runs/<job id>/annotations`; a red run's logs need a token: ask the
+  owner for the download, as for run 528). It is the first CI run in which the rounding files run whole on the runner
+  with the third session's reader, 291 instance rows per precision and the Float32 w(z): read their minutes against run
+  527's 12.9 and 12.2.
 - **`/tmp`:** about 3.9 GB of finished sessions' scratch (`/tmp/claude-octopus-plan8`, `-s9d`, `-cleanup`, `-plan6`) left
   in place, not the session's to delete (question 8).
 
@@ -51,7 +59,10 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 - **Checks:** the rounding files and `elements_tracking` whole on the six fix units' integrated tree (`e50a223a`) and on
   F7's tree, every exactly-once accounting clean. **Gate:** the full gate in its parallel form, CUDA active, with
   `only=core` before it, on the commit carrying this file (logs under `result/simplification_batch_s3_2026_12_12/gates/`;
-  the record's section 6). **Owed:** CI's run of the push, read and recorded; the owner's answers below.
+  the record's section 6), green on `bce06940` (905 units, 186,108 passes, 37.6 min). **CI run 528 red** on `bce06940`
+  (the tripwire's CPU-against-CUDA half on GPU-less runners); fixed by `7ed58a5e`, both rounding files green with CUDA
+  hidden, the full gate again on the commit carrying this file before its push (the record's section 10). **Owed:** CI's
+  run of the fix, read and recorded; the owner's answers below.
 
 ## 3. The next task
 
@@ -129,6 +140,8 @@ interview (the record's section 7 and the rows hold the numbers):
   worktree of a commit, never while committing or rebasing in the tree they read.
 - A unit that removes one of two merged causes, or moves a kernel, re-reads the declarations its ops reach.
 - One process per depot compiles at a time: a unit's probe recompiling while a suite's `core.jl` runs turns core red.
+- A check that reads a CUDA quantity needs a run without CUDA before the push (CI run 528): a suite file whose checks
+  changed runs whole with `CUDA_VISIBLE_DEVICES=` beside the CUDA-active gate.
 - `only=` takes a file name without `.jl`; draft documents in scratch and commit between suite runs; the harness refuses
   a subagent's report file (save its final message).
 

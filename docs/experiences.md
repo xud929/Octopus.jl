@@ -4561,6 +4561,17 @@ cannot. **How to apply:** locate the dominant rounding before choosing a precisi
 every product of an error-free transformation as an `fma` with a zero addend; and test host-device agreement bitwise on a
 dense grid.
 
+## A check that reads a CUDA quantity needs a run without CUDA before the push
+
+Unit F2's declared-bounds tripwire held each cause's CPU-against-CUDA bound to twice the rule computed from the suite's
+own CPU-against-CUDA readings. Every run of the session, the units' and the gate's, had CUDA active; CI's runners have
+none, so the readings were absent, the rule 0, and the assertion `32768 <= 0` turned CI run 528 red and stopped both
+rounding files there (13 later testset units unrun). The local gate is green on the CUDA path only, CI on the CPU path
+only: a new testset that reads a CUDA result is covered by neither until both have run. **How to apply:** when a session
+adds or changes a check whose inputs come from the CUDA arm, run its suite file whole with `CUDA_VISIBLE_DEVICES=`
+(CUDA.functional() false, as on CI) before the push, and give the check a named, visible skip where its reading cannot
+exist, never a comparison against an empty reading.
+
 ## Small lessons of the rounding simplification batch's third session
 
 - **A one-sided large step mis-reads a phase-sensitive genuine map.** Unit F1's per-coordinate nudge first stepped one
