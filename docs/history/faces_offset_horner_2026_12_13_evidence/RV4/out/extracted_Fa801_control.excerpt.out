@@ -1,0 +1,9 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/extracted_Fa801_control.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/extracted_Fa801_control.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/extracted_Fa801_control.excerpt.out)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/F_a801bff3 --threads=4 run_extracted_testsets.jl A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+# tree /tmp/claude-octopus-fh/RV4/F_a801bff3, HEAD a801bff3, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:58:59-05:00
+# GPU co-tenants before: 4125293, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+Test Summary:                                                                                                | Pass  Total   Time
+=== extracted run finished; failed blocks: 0 ===
+# exit 0 end 2026-12-13T12:59:37-05:00; GPU co-tenants after: 4125290, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;4125293, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

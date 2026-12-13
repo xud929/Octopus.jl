@@ -1,0 +1,16 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/costhost_tree_uq_r3_uq.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/costhost_tree_uq_r3_uq.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/costhost_tree_uq_r3_uq.excerpt.out ^CPU ^HOSTW ^# )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=16 rv4_w_cost.jl uq nogpu
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:56:07-05:00
+# GPU co-tenants before:
+installed: variant uq
+# arm uq; this process 4125180; threads 16; prelude /tmp/claude-octopus-fh/RV4/hsnap/prelude3_uq.jl
+# apps at start: ; GPU util, SM clock: 0 %, 210 MHz
+CPU  uq         elliptic 110 x 12 um, 1 slice       31.367 ns/particle/slice (min 30.619; px hash 636410db491e7773; 16 threads)
+CPU  uq         elliptic 110 x 12 um, 5 slices      22.486 ns/particle/slice (min 21.739; px hash f181f71bbf2daa0c; 16 threads)
+CPU  uq         near round eta 0.001, 1 slice       24.836 ns/particle/slice (min 24.316; px hash b5ad4af1df2bd50a; 16 threads)
+CPU  uq         near round eta 0.01, 1 slice        29.040 ns/particle/slice (min 27.607; px hash 04e954215378ccd4; 16 threads)
+CPU  uq         wide 1 mm eta 0.3, 1 slice          27.351 ns/particle/slice (min 25.371; px hash e5effe348c60f247; 16 threads)
+HOSTW uq         series |z| < 1                   8705 points  ns per call min 54.96 median 55.25
+HOSTW uq         Weideman 1 <= |z|, x, y < 6    100000 points  ns per call min 63.48 median 63.52
+# apps at the end: ; GPU util, SM clock: 0 %, 210 MHz
+# exit 0 end 2026-12-13T12:56:23-05:00; GPU co-tenants after:

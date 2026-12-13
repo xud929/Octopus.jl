@@ -1,0 +1,15 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/costhost_tree_uq_r3_tree.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/costhost_tree_uq_r3_tree.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/costhost_tree_uq_r3_tree.excerpt.out ^CPU ^HOSTW ^# )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=16 rv4_w_cost.jl tree nogpu
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:55:52-05:00
+# GPU co-tenants before:
+# arm tree; this process 4124806; threads 16; prelude none
+# apps at start: ; GPU util, SM clock: 0 %, 1770 MHz
+CPU  tree       elliptic 110 x 12 um, 1 slice       28.898 ns/particle/slice (min 27.532; px hash 636410db491e7773; 16 threads)
+CPU  tree       elliptic 110 x 12 um, 5 slices      22.081 ns/particle/slice (min 21.906; px hash f181f71bbf2daa0c; 16 threads)
+CPU  tree       near round eta 0.001, 1 slice       29.459 ns/particle/slice (min 29.116; px hash b5ad4af1df2bd50a; 16 threads)
+CPU  tree       near round eta 0.01, 1 slice        33.748 ns/particle/slice (min 33.442; px hash 04e954215378ccd4; 16 threads)
+CPU  tree       wide 1 mm eta 0.3, 1 slice          32.183 ns/particle/slice (min 31.342; px hash e5effe348c60f247; 16 threads)
+HOSTW tree       series |z| < 1                   8705 points  ns per call min 49.50 median 49.89
+HOSTW tree       Weideman 1 <= |z|, x, y < 6    100000 points  ns per call min 62.74 median 62.79
+# apps at the end: ; GPU util, SM clock: 0 %, 210 MHz
+# exit 0 end 2026-12-13T12:56:07-05:00; GPU co-tenants after:
