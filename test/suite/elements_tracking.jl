@@ -1013,13 +1013,17 @@ end
         @test occursin(
             "supports only Float32, Float64 and BigFloat", sprint(showerror, error))
     end
-    # BigFloat, the 256-bit reference's type, takes Float64's factor 64 (the rounding
-    # simplification batch, unit U2): the outer edge (8/3 64 eps)^(1/4) is 2.3e-19 at 256
-    # bits, so the reference takes the exact Faddeeva difference on every instance.
+    # BigFloat, the 256-bit reference's type, takes Float64's factor (the rounding
+    # simplification batch, unit U2; derived from Float64's since unit W of its fourth session,
+    # 2026-12-13, when Float64's went from 64 to 8, re-calibrated on the w(z) whose continued
+    # fraction was sized for Float64): the outer edge (8/3 8 eps)^(1/4) is 1.39e-19 at 256 bits
+    # (2.33e-19 with 64), so the reference takes the exact Faddeeva difference on every instance.
+    # Red on 04d71c19 (the factor 64, the edge 2.33e-19).
     setprecision(BigFloat, 256) do
-        @test Octopus._near_round_conditioning_factor(BigFloat) == 64
+        @test Octopus._near_round_conditioning_factor(Float64) == 8
+        @test Octopus._near_round_conditioning_factor(BigFloat) == Octopus._near_round_conditioning_factor(Float64)
         inner, outer = Octopus._near_round_eta_bounds(zero(BigFloat))
-        @test inner isa BigFloat && 2.2e-19 < outer < 2.4e-19 && inner == outer / 2   # (the note said 1.3e-19: eps(BigFloat) is 2^-255)
+        @test inner isa BigFloat && 1.38e-19 < outer < 1.40e-19 && inner == outer / 2   # eps(BigFloat) is 2^-255
     end
 
     for T in (Float32, Float64)
@@ -4530,6 +4534,39 @@ end
         end
     end
     @test faddeeva_w(0.5) === faddeeva_w(complex(0.5)) && faddeeva_w(0.5f0) === faddeeva_w(complex(0.5f0))
+    # (2b) Johnson's continued fraction at 20 <= |z| < 160, where a nearly round beam's tails and the near-round
+    # switch's elliptic side evaluate w (the third session's second review pass, lead RV2-1): his fitted term count
+    # (nu - 1 levels, sized for about 1e-13) left up to 23.5 eps on RV2's grid and 32.0 on unit W's dense grid of the
+    # zone, one level short at 10 <= |z| < 160; with one level more at most 1.95 eps on the fraction's whole region
+    # (docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/w_cf_terms.out). Red on 04d71c19: 22.64 eps at
+    # (46.3, 44.7), 31.63 at (29.06, 54.65), 30.79 at (31.2, 53.6), 8.03 at (9.8, 32.07), 4.32 at (73.11, 32.55) and
+    # 2.13 at (6.126, 2.352) (W/out/red_test_base.out); 0.94 at worst on these points with the level added.
+    for (x, y) in ((46.3, 44.7), (29.06, 54.65), (31.2, 53.6), (9.8, 32.07), (73.11, 32.55), (6.126, 2.352))
+        ref = setprecision(BigFloat, 256) do
+            faddeeva_w(Complex{BigFloat}(BigFloat(x), BigFloat(y)))
+        end
+        w = faddeeva_w(complex(x, y))
+        @testset let zone_point = (x, y)
+            @test Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= 2 * eps(Float64)
+            @test w === complex(faddeeva_w_upper_reim(x, y)...)
+        end
+    end
+    # (2c) the device evaluates the same Float64 function (the fraction's loop and the Weideman form compile as device
+    # IR): on a grid of both forms and the zone, device against host within 4 eps of |w| (the PTX backend contracts a
+    # multiply feeding an add, so not to the bit: unit W measured 3.18 at worst on this grid, 3659 of its 11041 points
+    # differing, and 2.13 on 20000 points of the zone; each side within 5.0 eps of the 256-bit w, W/out/w_device64.out)
+    if CUDA_TESTS_ACTIVE
+        CU = Octopus.CUDA
+        grid = [(r * cos(t), r * sin(t)) for r in 10.0 .^ range(-1, log10(3.0e4); length=181) for t in range(0, pi / 2; length=61)]
+        dev = Array(faddeeva_w_upper_reim.(CU.CuArray(first.(grid)), CU.CuArray(last.(grid))))
+        host = [faddeeva_w_upper_reim(p...) for p in grid]
+        worst = maximum(i -> abs(complex(dev[i]...) - complex(host[i]...)) / abs(complex(host[i]...)), eachindex(grid)) / eps(Float64)
+        @testset let points = length(grid), device_host_worst_eps = worst
+            @test worst <= 4
+        end
+    else
+        @test_skip "CUDA device not available: the Float64 Faddeeva function's device evaluation against the host is not checked"
+    end
     # (4) the host kick and the device kick, both evaluated on the host on the same arguments (the fixture beam, the
     # elliptic class's 110 x 12 um, both precisions): the same function, so the same numbers to the bit
     for T in (Float64, Float32)

@@ -674,6 +674,58 @@ blend. It restores the exact flat-beam core gradients in Section 3 and avoids
 the several-parts-per-million core-gradient loss observed from raw Faddeeva
 subtraction near the Float64 anisotropy boundary.
 
+### 5.3 The residual between the two representations: a documented limit
+
+The switch balances the series' truncation against the difference's
+cancellation at one radius; it does not make the difference accurate above
+that radius. Measured on 2026-12-13 (unit W of the rounding simplification
+batch's fourth session; `docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/wide_beam_digits.out`,
+`v = 1`, 24 angles per radius, the Float64 kick against the 256-bit
+Bassetti-Erskine kick on the same inputs): the difference's first term
+$|A\,w(z_1)|$ exceeds the kick by about $2/(R\sqrt{\eta})$ (4709 at
+$R=0.004$, $\eta=0.01$; 19.5 at $R=0.12$, $\eta=0.8$), and that factor
+multiplies the Float64 $w$'s own error (up to about 5 eps where the kick
+evaluates it, Weideman's form) and the rounding of $A$, $B$ and the
+arguments. In eps of each component's largest $|K|$ at the radius, the
+Float64 kick reads up to $7.3\times10^3$ ($K_y$, $\eta=0.01$, $R=0.015$),
+$2.5\times10^3$ ($\eta=0.2$, $R=0.0075$) and $10^3$ ($\eta=0.8$, $R=0.004$),
+falling to a few eps only at $R\gtrsim1$ to 2; $K_y$, built from
+$\operatorname{Re}w$ whose $O(1)$ part cancels in the difference, is the worse
+component. A correctly rounded $w$ divides these by 3 to 10 and leaves up to
+600 eps ($\eta=0.01$) and 116 ($\eta=0.8$): the cancellation, not the
+evaluator, sets the floor. In Float64 the radial series takes over only at
+$\rho\lesssim(\varepsilon/\sqrt{\eta})^{1/7}\approx0.006$ to $0.008$; in
+Float32 at $\rho\lesssim0.1$, which is why a Float32 kick reads within its
+rounding on the same beams.
+
+So a Float64 beam whose particles stay in the core of a wide strong beam
+and whose kick sets its momenta's scale reads beyond the rounding reader's
+exact bound $C_A\max(\mathrm{env}_X,1)$ at every roundness, from a largest
+radius $R_{\max}$ of the reader's particles of 0.19 at $\eta=0.8$ and 0.38
+(on $p_z$; 0.76 on $p_x$, $p_y$) at $\eta=0.2$ down, that is
+$R_{\max}\sqrt{\eta}$ below about 0.17 to 0.34, growing as
+$1/(R_{\max}\sqrt{\eta})$ (`W/out/read_wide_Float64_n2000.excerpt.out`, both arms,
+2000 particles, 3 turns):
+the reader's default beam (100 by 80 um) on a strong beam of 1 mm
+($R\le0.13$), kick parameter $10^{-4}$, reads 3.0 to 31.9 times the bound
+from $\eta=0.8$ to $0.01$ on $p_y$ (and $x$, $y$, $p_z$ through the drift and
+the longitudinal kick), 2382 ulps of $p_y$'s scale at $\eta=0.01$ against the
+near-round declaration's 1024; at 0.2 mm from $\eta=0.3$ down. A small kick
+(kick parameter $10^{-8}$, the beam's own momenta setting the scale) reads it
+only near round. The rounding policy carries this as a documented limit, not
+a declaration: the amplification grows without a useful bound as $R$ falls to
+the radial series' switch, and the remedy is a representation without the
+difference near the axis (a fixed-interval quadrature of Section 2's integral
+measured within 3.5 to 8.2 eps of each component's scale from $R=0.003$ to 3
+at 16 to 24 nodes, at the host cost of the Faddeeva difference; a proposal of
+the same session, not implemented). Its witness, a 1 mm strong beam at
+$\eta=0.3$ with kick parameter $10^{-4}$, is read beyond the near-round
+declaration's range and seen red by the reader
+(`_rounding_declaration_beyond_rows`). The near-round declaration of the
+rounding reader (`_declared_class` of the Gaussian strong beam) bounds the same
+amplification, for beams whose particles reach about one sigma, at
+$\eta<0.2$.
+
 ## 6. Historical round-only switch estimate
 
 First ignore the separate radial term by assuming that the elliptical core is
@@ -740,7 +792,7 @@ response is still $O(\eta^3)$ because a covariance derivative lowers the
 potential order by one. Its core coefficient is again $3/8$.
 
 The dense fixed-interval calibration gives
-$C_{\mathrm{BE}}=64$ for Float64 and
+$C_{\mathrm{BE}}=8$ for Float64 (64 until 2026-12-13, see below) and
 $C_{\mathrm{BE}}=8$ for Float32 over the declared field domain. Balance
 
 $$
@@ -785,35 +837,63 @@ conditioning factor rather than stored as decimal thresholds:
 
 | arithmetic | $\eta_0$ | $\eta_1$ | $\delta_{\sigma,0}$ | $\delta_{\sigma,1}$ | estimated response error at $\eta_1$ |
 |---|---:|---:|---:|---:|---:|
-| Float64 | $2.2061\times10^{-4}$ | $4.4121\times10^{-4}$ | $1.1030\times10^{-4}$ | $2.2061\times10^{-4}$ | $3.2209\times10^{-11}$ |
+| Float64 | $1.3117\times10^{-4}$ | $2.6235\times10^{-4}$ | $6.5587\times10^{-5}$ | $1.3117\times10^{-4}$ | $6.7710\times10^{-12}$ |
 | Float32 | $1.9967\times10^{-2}$ | $3.9934\times10^{-2}$ | $9.9845\times10^{-3}$ | $1.9975\times10^{-2}$ | $2.3881\times10^{-5}$ |
 
-The factors 64 and 8 are rounded calibration values. The effective
-conditioning factor is what the dense validation sweep
-(`validation/near_round_gaussian_transition.jl`, Section 10.1) measures at the
-resulting outer boundary: the elliptical side's largest covariance-response
-error there in natural scale, times $\eta_1/\varepsilon_T$, over the script's
-field grid. With the Faddeeva evaluators of 2026-12-12 (one Float64-accurate
-$w(z)$ on both backends since 2026-12-11, and a Float32 $w(z)$ in Float32
-arithmetic since 2026-12-12) it reads $40.53$ for Float64 and $2.945$ for
-Float32. The elliptical side's outer response errors are
-$2.04\times10^{-11}$ and $8.79\times10^{-6}$, and the series side's are
-$4.56\times10^{-11}$ and $3.39\times10^{-5}$. Before those evaluators the
-sweep read $61.937$ and $4.948$ (the remeasurements at the end of Section 10).
+Until 2026-12-13 the Float64 row read $[2.2061, 4.4121]\times10^{-4}$, the
+$\delta_\sigma$ endpoints $1.1030$ and $2.2061\times10^{-4}$ and the estimate
+$3.2209\times10^{-11}$, from the factor 64.
+
+The factors are rounded calibration values: the effective conditioning factor
+the sweep measures, rounded up to a power of two (64 over the 61.937 and 8 over
+the 4.948 the sweep read when the switch was built), so the calibration sits at
+or above the measurement and the switch on the conservative side: it trusts
+the Faddeeva difference no closer to the axis of roundness than its measured
+conditioning allows. The effective conditioning factor is what the dense
+validation sweep (`validation/near_round_gaussian_transition.jl`, Section
+10.1) measures at the resulting outer boundary: the elliptical side's largest
+covariance-response error there in natural scale, times
+$\eta_1/\varepsilon_T$, over the script's field grid. It is measured through
+the arithmetic type's own Faddeeva evaluator, so it calibrates that evaluator
+carried through the difference: a calibration measured through an approximate
+$w(z)$ calibrates the approximation.
+
+Float64 (2026-12-13, unit W of the rounding simplification batch's fourth
+session; `docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/near_round_factor_*.out`).
+The Float64 $w(z)$ evaluates Johnson's continued fraction at $20\le|z|<160$,
+the zone the elliptical side reaches at the outer edge (about 24 to 34 per
+sigma of the particle's radius). With the term count of Johnson's fit the
+fraction was one level short there (up to 23.5 eps from the exact $w$), and the
+sweep's Float64 factor read $40.53$ (2026-12-11) after $61.937$: the
+fraction's truncation carried through the difference, not the difference's
+conditioning (review lead RV2-1 of the batch's third session). With one level
+more (at most 1.95 eps on the fraction's whole region) the sweep reads $3.84$
+at the factor 64's edge, and at the edges of the factors 8, 4 and 2
+($2.62$, $2.21$ and $1.86\times10^{-4}$) $3.32$, $4.64$ and $4.21$: the
+difference's conditioning on an accurate $w$ is about 3.3 to 4.6, and rounded
+up to a power of two, 8. At that edge the elliptical side's outer response
+error is $2.81\times10^{-12}$ and the series side's $9.58\times10^{-12}$; the
+largest response natural-scale error over the sweep is $5.32\times10^{-12}$,
+against $1.21\times10^{-11}$ at the factor 64 on the same $w$ and
+$2.22\times10^{-11}$ before it. The factor 4 balances the two sides more
+closely ($5.69$ against $4.67\times10^{-12}$, the largest response error
+$4.89\times10^{-12}$) but sits below its own measurement, 4.64, so it is not
+the convention's value; the factor 2 reads $4.21$, twice its nominal.
+
+Float32 (unchanged since 2026-12-12). With its own $w(z)$ in Float32 arithmetic
+the sweep reads $2.945$ (the elliptical side's outer response error
+$8.79\times10^{-6}$, the series side's $3.39\times10^{-5}$). In Float32 the
+balance would put the edge at $0.78$ of its place, and halving the factor to 4
+measured worse (Section 10's remeasurement of 2026-12-11), so 8 places the
+switch where it measures best.
+
 The table's last column is the derivation's estimate
 $(3/8)\eta_1^3=C_{\mathrm{BE}}\varepsilon_T/\eta_1$, not a measurement.
-
-Both measured factors sit below their calibration, so the switch is on the
-conservative side. They no longer locate the balance the derivation describes,
-however. In Float32 the balance would put the edge at $0.78$ of its place, and
-halving the factor to 4 measured worse (Section 10's remeasurement of
-2026-12-11), so 8 places the switch where it measures best. In Float64 the
-measured factor is the truncation error of Johnson's continued fraction, which
-the Float64 $w(z)$ evaluates at $20\le|z|<160$, the zone the elliptical side
-reaches at this edge, and not the conditioning of the Faddeeva difference: with
-one more term of the fraction the sweep reads $3.84$ (review lead RV2-1 of the
-rounding simplification batch's third session, an open lead of its own; the
-calibration is not changed here).
+BigFloat, the 256-bit reference's type, takes Float64's factor: its outer edge
+is $1.39\times10^{-19}$ at 256 bits ($2.33\times10^{-19}$ with 64), far below
+the roundness of two Float64 sizes one ulp apart (about $10^{-16}$), so the
+reference is the exact Faddeeva difference on every instance of the rounding
+reader's set whichever of the two it takes.
 
 This calibration must use a dense field grid. An earlier sparse set of
 conventional radii measured factors $9.216$ and $1.291$, but a follow-up sweep
@@ -1008,8 +1088,9 @@ apply the same sequence:
 3. Compute
    $\eta_1=(8C_{\mathrm{BE}}(T)\operatorname{eps}(T)/3)^{1/4}$ and
    $\eta_0=\eta_1/2$.
-   The calibrated factors are $C_{\mathrm{BE}}(\mathrm{Float64})=64$ and
-   $C_{\mathrm{BE}}(\mathrm{Float32})=8$.
+   The calibrated factors are $C_{\mathrm{BE}}(\mathrm{Float64})=8$ (64
+   until 2026-12-13, Section 7) and $C_{\mathrm{BE}}(\mathrm{Float32})=8$;
+   BigFloat, the 256-bit reference's type, takes Float64's.
 4. For $\eta\leq\eta_0$, use the third-order potential expansion.
 5. For $\eta_0<\eta<\eta_1$, blend the series and Bassetti-Erskine potentials
    with the quintic weight and include the $\Delta U\,w_\eta$ covariance chain

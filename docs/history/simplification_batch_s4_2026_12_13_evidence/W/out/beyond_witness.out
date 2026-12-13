@@ -1,0 +1,29 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/beyond_witness.jl
+# tree: 04d71c19 (src/ or ext/ modified in the working tree); start 2026-12-13T02:24:14-05:00; GPU before: 3582964, julia;3582966, julia;3586917, julia;3592773, julia;3594436, julia;3594438, julia;3594668, julia;3594978, julia;3594979, julia;
+Float64 wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range: turns 3 arms both verified true, 12 violations
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 1 turn, 400 particles]: CPU py 577.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.32, 1) = 84.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 1 turn, 400 particles]: CUDA py 496.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.32, 1) = 84.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 2 turns, 400 particles]: CPU y 97.8 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.35, 1) = 86.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 2 turns, 400 particles]: CUDA y 92.4 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.35, 1) = 86.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 2 turns, 400 particles]: CPU py 577.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.32, 1) = 84.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 2 turns, 400 particles]: CUDA py 496.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.32, 1) = 84.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 3 turns, 400 particles]: CPU y 147.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.77, 1) = 113.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 3 turns, 400 particles]: CUDA y 138.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.77, 1) = 113.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 3 turns, 400 particles]: CPU py 432.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.991, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 3 turns, 400 particles]: CUDA py 372.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.991, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 3 turns, 400 particles]: CPU pz 88.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.17, 1) = 75.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range [Float64, 3 turns, 400 particles]: CUDA pz 83.9 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.17, 1) = 75.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+   x ratio 0.211
+   px ratio 0.718
+   y ratio 1.292
+   py ratio 6.814
+   z ratio 0.000
+   pz ratio 1.175
+Float32 wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range: turns 3 arms both verified true, 0 violations
+   x ratio 0.043
+   px ratio 0.062
+   y ratio 0.046
+   py ratio 0.064
+   z ratio 0.000
+   pz ratio 0.032
+# exit 0 end 2026-12-13T02:25:45-05:00; GPU after: 3582964, julia;3582966, julia;3586917, julia;3592773, julia;3594436, julia;3594438, julia;3594978, julia;3594979, julia;

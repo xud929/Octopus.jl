@@ -1,0 +1,123 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 test/run_extracted_testsets.jl The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)
+# tree: 04d71c19; start 2026-12-13T02:02:35-05:00; GPU before: 3574346, julia;3574347, julia;3574335, julia;3574345, julia;3576864, julia;3576863, julia;
+Precompiling packages...
+   8044.9 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) (elements_tracking.jl) ===
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= 2 * eps(Float64)
+   Evaluated: 5.02632610610681e-15 <= 4.440892098500626e-16
+     Context: zone_point = (46.3, 44.7)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:53 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= 2 * eps(Float64)
+   Evaluated: 7.022282674220021e-15 <= 4.440892098500626e-16
+     Context: zone_point = (29.06, 54.65)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:53 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= 2 * eps(Float64)
+   Evaluated: 6.8362109498319755e-15 <= 4.440892098500626e-16
+     Context: zone_point = (31.2, 53.6)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:53 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= 2 * eps(Float64)
+   Evaluated: 1.78298955856722e-15 <= 4.440892098500626e-16
+     Context: zone_point = (9.8, 32.07)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:53 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= 2 * eps(Float64)
+   Evaluated: 9.59918605146509e-16 <= 4.440892098500626e-16
+     Context: zone_point = (73.11, 32.55)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:53 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3): Test Failed at elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54
+  Expression: Float64(abs(Complex{BigFloat}(w) - ref) / abs(ref)) <= 2 * eps(Float64)
+   Evaluated: 4.734820379313624e-16 <= 4.440892098500626e-16
+     Context: zone_point = (6.126, 2.352)
+
+Stacktrace:
+ [1] top-level scope
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:10
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:53 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ elements_tracking.jl[The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)]:54 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                              | Pass  Fail  Total   Time
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  204     6    210  15.4s
+  Weideman's coefficients                                                                                                  |    2            2   0.4s
+RNG of the outermost testset: Xoshiro(0xc2d65cb3fe021b4c, 0xe3e5fbbadb0a688b, 0xc331eaadd1860e6c, 0x7848b59d3c9286b8, 0x887edc964ec14c11)
+!!! block failed: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) -- Some tests did not pass: 204 passed, 6 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3)
+# exit 1 end 2026-12-13T02:03:12-05:00; GPU after: 3574346, julia;3574347, julia;3574335, julia;3574345, julia;3576864, julia;3576863, julia;

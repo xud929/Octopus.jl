@@ -1,0 +1,15 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 --startup-file=no validation/strong_beam_kick_fingerprint.jl
+# tree: 04d71c19 (src/ or ext/ modified in the working tree); start 2026-12-13T02:17:05-05:00; GPU before: 3575406, julia;3580702, julia;3580700, julia;3582964, julia;3582966, julia;3586917, julia;
+TREE /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/
+BR thin hirata angled           fused 0xa088446abbe2fa8d  elementwise 0xa088446abbe2fa8d  lum 3.550937949750742e10  type ThinStrongBeam
+BR thin coupled exact           fused 0x2e121568ec3f5dcc  elementwise 0x2e121568ec3f5dcc  lum 3.530109962453665e10  type ThinStrongBeam
+BR gsb hirata angled            fused 0xf387b564e39ab542  elementwise 0xf387b564e39ab542  lum 4.661739812804355e7  type GaussianStrongBeam
+BR gsb chromatic                fused 0x5b1b9806142f0c15  elementwise 0x5b1b9806142f0c15  lum 4.766110969823559e7  type GaussianStrongBeam
+BR gsb exact                    fused 0x1922d00921f8be6d  elementwise 0x1922d00921f8be6d  lum 3.4131431030004786  type GaussianStrongBeam
+BR gsb exact coupled            fused 0xd84ea17386d13cbc  elementwise 0xd84ea17386d13cbc  lum 2.5319677880537906e6  type GaussianStrongBeam
+BR gsb 6x6 covariance hirata    fused 0xbc8d9ba217f9579b  elementwise 0xbc8d9ba217f9579b  lum 6.055149097243336e7  type GaussianStrongBeam
+BR gsb unsafe paraxial-frozen   fused 0xd1fcb7da2b560de7  elementwise 0xd1fcb7da2b560de7  lum 3.411384211292796e7  type GaussianStrongBeam
+BR gsb unsafe chromatic-frozen  fused 0xf20b910c3efd9c28  elementwise 0xf20b910c3efd9c28  lum 5.396975075876125e7  type GaussianStrongBeam
+BR gsb hirata hvoffset          fused 0xb77242fdcea35111  elementwise 0xb77242fdcea35111  lum 8.940143927775635e8  type GaussianStrongBeam
+BR DONE
+# exit 0 end 2026-12-13T02:18:12-05:00; GPU after: 3575406, julia;3580702, julia;3580700, julia;3582964, julia;3582966, julia;3586917, julia;

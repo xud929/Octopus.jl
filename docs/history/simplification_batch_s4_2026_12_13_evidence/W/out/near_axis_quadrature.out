@@ -1,0 +1,12 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=2 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/near_axis_quadrature.jl
+# tree: 04d71c19 (src/ or ext/ modified in the working tree); start 2026-12-13T02:08:47-05:00; GPU before: 3574346, julia;3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;
+Float64 kick against the 256-bit kick, worst over R in [0.003, 3] of eps of the component's largest |K| at R (v = 1); tree = gaussian_beambeam_kick, GL n = the quadrature with n nodes
+  eta 0.01   tree   8709.11 (R 0.0119)  GL 8   1677.20 (R 3)  GL 12     16.67 (R 3)  GL 16      4.14 (R 3)  GL 24      6.67 (R 3)
+  eta 0.05   tree   5229.61 (R 0.00754)  GL 8   6661.18 (R 3)  GL 12     15.91 (R 3)  GL 16      3.50 (R 3)  GL 24      7.37 (R 3)
+  eta 0.20   tree   2543.23 (R 0.00754)  GL 8 199003.95 (R 3)  GL 12     16.49 (R 3)  GL 16      3.66 (R 3)  GL 24      7.18 (R 3)
+  eta 0.50   tree   1450.59 (R 0.00475)  GL 8 7460976.54 (R 3)  GL 12     23.46 (R 3)  GL 16      4.99 (R 3)  GL 24      8.19 (R 3)
+  eta 0.80   tree    904.49 (R 0.003)  GL 8 5208402306.61 (R 0.003)  GL 12 2905264.23 (R 0.003)  GL 16   1519.25 (R 0.003)  GL 24      6.94 (R 3)
+host cost, ns per call, 1e5 points at R in [0.01, 1] (one thread, median of 9 sweeps)
+  eta 0.05: tree 184.5  GL 8 81.7  GL 12 108.2  GL 16 139.9  GL 24 206.0
+  eta 0.80: tree 179.5  GL 8 73.9  GL 12 112.7  GL 16 147.8  GL 24 214.7
+# exit 0 end 2026-12-13T02:09:00-05:00; GPU after: 3574346, julia;3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;

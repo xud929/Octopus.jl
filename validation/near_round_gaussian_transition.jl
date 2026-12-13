@@ -520,7 +520,7 @@ if abspath(PROGRAM_FILE) == @__FILE__
         nominal = Float64(Octopus._near_round_conditioning_factor(T))
         observed = Float64(result.observed_outer_conditioning_factor)
         # The conditioning factor is the constant the outer crossover is sized
-        # from. Nominal 64.0 / 8.0; measured 61.94 / 4.95. The Float32 gap is a
+        # from. Nominal 64.0 / 8.0 (Float64 8.0 since 2026-12-13, below); measured 61.94 / 4.95. The Float32 gap is a
         # factor 1.6 and is why the bound is stated as a RATIO band rather than
         # an absolute: what matters is that the calibration still describes the
         # function, not that it matches to three digits. Since the rounding
@@ -542,6 +542,18 @@ if abspath(PROGRAM_FILE) == @__FILE__
         # 2.945426005400283, force error 5.479682906508171e-6, CUDA parity
         # 2.6733734907223174e-6; docs/history/simplification_batch_s3_2026_12_12_evidence/
         # F6/out/near_round_gaussian_transition.out).
+        # Since the fourth session's unit W (2026-12-13) the Float64 w(z) takes one
+        # level more of Johnson's continued fraction (it was one level short at
+        # 10 <= |z| < 160, the zone the elliptic side evaluates at the outer edge:
+        # review lead RV2-1). The Float64 factor 40.5 had measured that truncation,
+        # not the difference's conditioning: on the fixed w this script read 3.84
+        # against the nominal 64 (ratio 0.06, red at this floor), and 3.32, 4.64
+        # and 4.21 at the edges of the factors 8, 4 and 2; the nominal is now 8,
+        # the measurement rounded up to a power of two as 64 and 8 were, ratio
+        # 0.41 (docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/
+        # near_round_factor_*.out). The band is unchanged: both ratios sit 1.5 to
+        # 1.6 above its floor, and the ceiling is where the switch would trust the
+        # difference worse than it is sized for.
         0.25 <= observed / nominal <= 2.5 || error(
             "near-round outer conditioning factor drifted from its calibration: " *
             "$(T) observed $(observed) against nominal $(nominal)")
@@ -573,7 +585,7 @@ if abspath(PROGRAM_FILE) == @__FILE__
         # 9.4e-13, outer 9.5e-13 / 6.7e-9; inner force / response derivative
         # gaps 2.0e-13 / 1.3e-11, outer 9.4e-11 / 5.2e-7. The response gaps are
         # the larger because the response is the second-order quantity, whose
-        # relative roundoff carries the conditioning factor (64 nominal) and
+        # relative roundoff carries the conditioning factor (64 nominal then, 8 since 2026-12-13) and
         # whose own gated error above is 1.2e-8 against 4.0e-8. Each bound sits
         # at least 150x above its largest clean gap, where a CPU arm cannot move
         # roundoff, and 1e3 to 1e8 below the injected defect: force value gap

@@ -1,0 +1,46 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 test/run_extracted_testsets.jl The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) Near-round Gaussian transition Near-round precision support and tracking consumers
+# tree: 04d71c19 (src/ or ext/ modified in the working tree); start 2026-12-13T02:18:25-05:00; GPU before: 3575406, julia;3580702, julia;3580700, julia;3582964, julia;3582966, julia;3586917, julia;
+Precompiling packages...
+  37811.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+Precompiling packages...
+   7654.5 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) (elements_tracking.jl) ===
+Test Summary:                                                                                                              | Pass  Total   Time
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  210    210  14.6s
+=== extracted: Near-round Gaussian transition (elements_tracking.jl) ===
+Near-round Gaussian transition: Error During Test at elements_tracking.jl[Near-round Gaussian transition]:1
+  Got exception outside of a @test
+  UndefVarError: `TRANSITION_NODES` not defined in `Main`
+  Suggestion: check for spelling errors or missing imports.
+  Stacktrace:
+   [1] transition_reference(sig1::Float32, sig2::Float32, x::Float32, y::Float32)
+     @ Main ./elements_tracking.jl[def transition_reference]:2
+   [2] top-level scope
+     @ elements_tracking.jl[Near-round Gaussian transition]:2
+   [3] macro expansion
+     @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [4] macro expansion
+     @ elements_tracking.jl[Near-round Gaussian transition]:44 [inlined]
+   [5] eval(m::Module, e::Any)
+     @ Core ./boot.jl:489
+   [6] top-level scope
+     @ /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/test/run_extracted_testsets.jl:125
+   [7] include(mod::Module, _path::String)
+     @ Base ./Base.jl:306
+   [8] exec_options(opts::Base.JLOptions)
+     @ Base ./client.jl:317
+   [9] _start()
+     @ Base ./client.jl:550
+Test Summary:                  | Pass  Error  Total  Time
+Near-round Gaussian transition |    8      1      9  4.2s
+RNG of the outermost testset: Xoshiro(0x39050196925e2f63, 0x485ef9c8938b9933, 0xf3782a85e27324a2, 0xb7d059f189a604a2, 0xda2d39287ccad294)
+!!! block failed: Near-round Gaussian transition -- Some tests did not pass: 8 passed, 0 failed, 1 errored, 0 broken.
+=== extracted: Near-round precision support and tracking consumers (elements_tracking.jl) ===
+Test Summary:                                       | Pass  Total   Time
+Near-round precision support and tracking consumers |   29     29  11.2s
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: Near-round Gaussian transition
+# exit 1 end 2026-12-13T02:19:57-05:00; GPU after: 3575406, julia;3580702, julia;3582964, julia;3582966, julia;3586917, julia;

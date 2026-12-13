@@ -303,8 +303,9 @@ CUDA kernel directly; the kick takes absolute transverse coordinates, so only
 upper-half-plane arguments reach it). Scalar arithmetic, generic in the
 precision of the arguments, branch-light, CUDA-compilable.
 
-Two forms: Johnson's continued fraction (the Faddeeva package's `w`, with the
-number of terms his fit chooses) where `y > 7`, or `x > 6` with `y > 1`, or
+Two forms: Johnson's continued fraction (the Faddeeva package's `w`, with one
+level more than his fit of the number of terms, which is sized for about
+1e-13) where `y > 7`, or `x > 6` with `y > 1`, or
 `x > 8` with `y > 1e-10`, or `x > 28` (`x = |zr|`, `y = zi`); elsewhere
 Weideman's rational form at N = 40 (1994), its polynomial by fused Horner steps
 (`fma`). Johnson hands over at `x > 6` with `y > 0.1`; between `y = 0.1` and 1
@@ -319,9 +320,20 @@ random points of [0, 30] x [0, 8] (SpecialFunctions' `erfcx(-im z)`: 62.6,
 59.4, 145.6 and 47.6), 3.3 on 17615 points along the continued fraction's
 edges, 6.8 on a 120801-point sweep of [0, 60] x [0, 20] and 2.3 on a ring of
 `|z|` from 40 to 1e300 (`docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/`,
-`u3_src_accuracy.out`, `u3_far.out`). Host cost
+`u3_src_accuracy.out`, `u3_far.out`); on the continued fraction's region at
+every angle, at most 1.95 eps on 13926 points of `|z|` in [5, 3e4) (161 radii
+x 91 angles), 1.86 on 19036 random points and 1.81 on 108432 points of a dense
+grid of `|z|` in [10, 400] (`docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/w_cf_terms.out`).
+Until 2026-12-13 the fraction took Johnson's fitted count itself, one level
+short at 10 <= `|z|` < 160 (the zone a nearly round beam's tails and the
+near-round switch's elliptic side reach): up to 23.5 eps there on the first
+grid and 32.0 on the dense one (the third session's second review pass, lead
+RV2-1). The CUDA kernel evaluates this function: device against host within
+3.2 eps (the PTX backend contracts a multiply feeding an add), each within
+5.0 eps of the 256-bit w (`W/out/w_device64.out`). Host cost
 66 ns per call in Float64 where the kick evaluates it (`x, y` in [0, 6]),
-against `erfcx`'s 135 ns; 25 ns in the continued fraction's region.
+against `erfcx`'s 135 ns; 13 to 26 ns in the continued fraction's region (26
+in the zone `20 <= |z| < 160`, 1.7 ns for the level added; `W/out/w_cost_base.out`).
 
 A `Float32` argument takes its own algorithm, in Float32 arithmetic with no
 Float64 operation (the rounding simplification batch's third session, unit F6,
@@ -604,8 +616,17 @@ end
     return _faddeeva_w32_weideman(zr, zi)
 end
 
-# Johnson's continued fraction for w(z), y >= 0, with his fit of the number of terms. Its two
-# shortcuts, w = i z / (sqrt(pi) (z^2 - 1/2)) (relative truncation about 1/(2 |z|^4)) and
+# Johnson's continued fraction for w(z), y >= 0, with one level more than his fit of the number of
+# terms. His fit, nu = floor(3.9 + 11.398 / (0.08254 x + 0.1421 y + 0.2023)) and nu - 1 levels, is
+# sized for about 1e-13 relative: in exact arithmetic it is one level short of a truncation below
+# eps(Float64)/4 at 10 <= |z| < 160 (up to 45% of a dense grid's points there, at every angle) and
+# enough elsewhere, and in Float64 it read up to 23.5 eps on |z| in [5, 3e4) and 32.0 on a dense grid
+# of the zone (second review pass of the rounding simplification batch's third session, lead RV2-1);
+# with nu + 1 at most 1.95 eps on the fraction's whole region (one level more again changes nothing),
+# at 1.7 ns more a host call in the zone (24.5 -> 26.2 ns) and 4% more on a nearly round Float64 CUDA
+# kick whose particles feed the fraction (unit W of the fourth session, 2026-12-13,
+# docs/history/simplification_batch_s4_2026_12_13_evidence/W/out/w_cf_terms.out, w_cost_base.out).
+# Its two shortcuts, w = i z / (sqrt(pi) (z^2 - 1/2)) (relative truncation about 1/(2 |z|^4)) and
 # w = i / (sqrt(pi) z) (about 1/(2 |z|^2)), start at x + y = 2e4 and 2e8, where that truncation is
 # below eps(Float64)/8; Johnson's 4000 and 1e7 left 29 and 23 eps at |z| = 3000 and 1e7 (unit U3,
 # 2026-12-11, docs/history/simplification_batch_s2_2026_12_11_evidence/U3/out/u3_far.out).
@@ -634,7 +655,7 @@ end
     end
 
     c0, c1, c2, c3, c4 = T(3.9), T(11.398), T(0.08254), T(0.1421), T(0.2023)
-    nu = floor(c0 + c1 / (c2 * x + c3 * y + c4))
+    nu = floor(c0 + c1 / (c2 * x + c3 * y + c4)) + one(T)     # Johnson's fit, one level more (above)
     wr = xs
     wi = y
     nu = T(0.5) * (nu - one(T))

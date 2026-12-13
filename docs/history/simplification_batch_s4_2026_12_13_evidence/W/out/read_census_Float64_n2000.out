@@ -1,0 +1,582 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl Float64 2000 both census,tails,f7dense
+# tree: 04d71c19 (src/ or ext/ modified in the working tree); start 2026-12-13T02:12:49-05:00; GPU before: 3575406, julia;3580702, julia;3580700, julia;3582037, julia;3585026, julia;3585039, julia;3585051, julia;3585064, julia;
+# tree 04d71c19 (src/ modified in the working tree); Float64: 159 instances, N 2000, arms both, scans census,tails,f7dense, share 1/1, CUDA active, threads 4
+ok   strong beam round at IP, alpha (F-118)                                           3 turns   71.3 s min eta 0 Rmax 1.275 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | x d=1.733 at=2 ratio=0.02667 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | px d=90.86 at=3 ratio=1.037 cc=62.88 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | y d=1.783 at=2 ratio=0.02746 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | py d=113.6 at=3 ratio=1.351 cc=89.5 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam round at IP, alpha (F-118) | pz d=2.048 at=3 ratio=0.032 cc=1.5 bounded=-/-
+SUM Float64 2000 strong beam round at IP, alpha (F-118) | maxratio=1.351 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam round at IP, beta (F-118)                                            3 turns   14.5 s min eta 0 Rmax 1.275 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam round at IP, beta (F-118) | x d=1.768 at=2 ratio=0.02721 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | px d=22.95 at=3 ratio=0.263 cc=14.75 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | y d=1.87 at=2 ratio=0.02879 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | py d=35.65 at=3 ratio=0.4235 cc=31 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam round at IP, beta (F-118) | pz d=2.201 at=3 ratio=0.03439 cc=3 bounded=-/-
+SUM Float64 2000 strong beam round at IP, beta (F-118) | maxratio=0.423 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam round at IP, x-py (F-118)                                            3 turns   29.1 s min eta 0 Rmax 1.275 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | x d=1.509 at=2 ratio=0.02323 cc=2 bounded=-/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | px d=103.8 at=3 ratio=1.189 cc=190.1 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | y d=1.242 at=2 ratio=0.01912 cc=1 bounded=-/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | py d=88.22 at=3 ratio=1.049 cc=85.75 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam round at IP, x-py (F-118) | pz d=2.257 at=3 ratio=0.03526 cc=1.5 bounded=-/-
+SUM Float64 2000 strong beam round at IP, x-py (F-118) | maxratio=1.189 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.002                                                3 turns   26.7 s min eta 0.002 Rmax 1.273 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.002 | x d=1.938 at=2 ratio=0.02983 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002 | px d=122.4 at=3 ratio=1.403 cc=82.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002 | y d=1.33 at=3 ratio=0.02033 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002 | py d=98.48 at=3 ratio=1.172 cc=82.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002 | pz d=2.45 at=3 ratio=0.03828 cc=0.5 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.002 | maxratio=1.403 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round at the 0.01 eta edge                                      3 turns   26.1 s min eta 0.01 Rmax 1.268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | x d=1.977 at=2 ratio=0.03044 cc=2 bounded=-/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | px d=120.8 at=3 ratio=1.395 cc=86.5 bounded=1024/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | y d=1.815 at=3 ratio=0.02775 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | py d=98.51 at=3 ratio=1.177 cc=117.4 bounded=1024/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round at the 0.01 eta edge | pz d=2.151 at=3 ratio=0.0336 cc=0.007812 bounded=-/-
+SUM Float64 2000 strong beam near round at the 0.01 eta edge | maxratio=1.395 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round beyond the 0.01 eta edge                                  3 turns   25.8 s min eta 0.01 Rmax 1.268 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | x d=1.947 at=2 ratio=0.02997 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | px d=145.6 at=3 ratio=1.682 cc=79.75 bounded=1024/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | y d=1.344 at=3 ratio=0.02055 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | py d=143.1 at=3 ratio=1.71 cc=72.62 bounded=1024/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round beyond the 0.01 eta edge | pz d=2.353 at=3 ratio=0.03676 cc=0.01562 bounded=-/-
+SUM Float64 2000 strong beam near round beyond the 0.01 eta edge | maxratio=1.710 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.001                                                3 turns   21.1 s min eta 0.001 Rmax 1.274 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.001 | x d=1.438 at=3 ratio=0.02196 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001 | px d=102 at=3 ratio=1.169 cc=70.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.001 | y d=1.699 at=3 ratio=0.02598 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001 | py d=101.3 at=3 ratio=1.204 cc=59.31 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.001 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001 | pz d=2.301 at=3 ratio=0.03596 cc=1 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.001 | maxratio=1.204 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 5e-4                                                 3 turns   14.9 s min eta 0.0005 Rmax 1.274 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 5e-4 | x d=1.805 at=2 ratio=0.02779 cc=2 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | px d=103.7 at=3 ratio=1.187 cc=58.25 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | y d=1.556 at=3 ratio=0.02379 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | py d=102.2 at=3 ratio=1.215 cc=52.25 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 5e-4 | pz d=2.329 at=3 ratio=0.03639 cc=0.5 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 5e-4 | maxratio=1.215 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 2e-4 (the series blend)                              3 turns   12.2 s min eta 0.0002 Rmax 1.274 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | x d=1.486 at=3 ratio=0.0227 cc=2 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | px d=48.45 at=3 ratio=0.5547 cc=24 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | y d=1.934 at=3 ratio=0.02957 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | py d=36 at=3 ratio=0.4278 cc=33 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 2e-4 (the series blend) | pz d=2.178 at=3 ratio=0.03403 cc=0.003906 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 2e-4 (the series blend) | maxratio=0.555 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 3e-4 (the elliptic side at the switch)               3 turns   13.3 s min eta 0.0003 Rmax 1.274 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | x d=1.572 at=2 ratio=0.02419 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | px d=94.01 at=3 ratio=1.076 cc=38.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | y d=1.966 at=3 ratio=0.03007 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | py d=89.18 at=3 ratio=1.06 cc=59.75 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | pz d=2.096 at=3 ratio=0.03275 cc=0.007812 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 3e-4 (the elliptic side at the switch) | maxratio=1.076 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) 3 turns    7.6 s min eta 0.001 Rmax 7.643 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | x d=1.874 at=3 ratio=0.02745 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | px d=6.291 at=3 ratio=0.08265 cc=4 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | y d=1.988 at=3 ratio=0.02914 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | py d=8.41 at=3 ratio=0.1286 cc=7 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | pz d=2.279 at=3 ratio=0.03556 cc=0.5 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.001, narrow (the reader's beam to 6 sigma, w's continued fraction zone) | maxratio=0.129 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.002, exact drift                                   3 turns   34.7 s min eta 0.002 Rmax 1.273 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | x d=1.378 at=3 ratio=0.02105 cc=2 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | px d=136.5 at=3 ratio=1.566 cc=59.5 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | y d=1.857 at=3 ratio=0.02839 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | py d=112.9 at=3 ratio=1.343 cc=82.95 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | z d=0.9932 at=3 ratio=0.01552 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, exact drift | pz d=2.373 at=3 ratio=0.03708 cc=0.03125 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.002, exact drift | maxratio=1.566 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.002, chromatic drift                               3 turns   33.7 s min eta 0.002 Rmax 1.273 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.002, chromatic drift | x d=1.728 at=3 ratio=0.0264 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, chromatic drift | px d=119.1 at=3 ratio=1.365 cc=68 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002, chromatic drift | y d=1.696 at=3 ratio=0.02593 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, chromatic drift | py d=95.93 at=3 ratio=1.141 cc=79 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.002, chromatic drift | z d=0.965 at=1 ratio=0.01508 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.002, chromatic drift | pz d=2.185 at=3 ratio=0.03415 cc=0.5 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.002, chromatic drift | maxratio=1.365 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam round at IP, 3 slices (F-118)                                        3 turns   67.2 s min eta 0 Rmax 1.275 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam round at IP, 3 slices (F-118) | x d=4.422 at=3 ratio=0.06756 cc=2 bounded=-/-
+COORD Float64 2000 strong beam round at IP, 3 slices (F-118) | px d=37.1 at=1 ratio=0.5366 cc=32.94 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, 3 slices (F-118) | y d=4.344 at=3 ratio=0.06642 cc=1.75 bounded=-/-
+COORD Float64 2000 strong beam round at IP, 3 slices (F-118) | py d=47.98 at=3 ratio=0.6536 cc=37.88 bounded=1024/-
+COORD Float64 2000 strong beam round at IP, 3 slices (F-118) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam round at IP, 3 slices (F-118) | pz d=2.59 at=3 ratio=0.04047 cc=1 bounded=-/-
+SUM Float64 2000 strong beam round at IP, 3 slices (F-118) | maxratio=0.654 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   strong beam near round, eta 0.085 (RV2-9)                                        3 turns   10.9 s min eta 0.085 Rmax 1.219 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 strong beam near round, eta 0.085 (RV2-9) | x d=1.532 at=2 ratio=0.0236 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.085 (RV2-9) | px d=44.46 at=3 ratio=0.5534 cc=22 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.085 (RV2-9) | y d=1.947 at=2 ratio=0.03 cc=1 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.085 (RV2-9) | py d=90.47 at=3 ratio=1.128 cc=50.81 bounded=1024/-
+COORD Float64 2000 strong beam near round, eta 0.085 (RV2-9) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 strong beam near round, eta 0.085 (RV2-9) | pz d=2.222 at=3 ratio=0.03471 cc=0.5 bounded=-/-
+SUM Float64 2000 strong beam near round, eta 0.085 (RV2-9) | maxratio=1.128 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   added: strong beam near round, eta 0.005                                         3 turns   31.3 s min eta 0.005 Rmax 1.271 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 added: strong beam near round, eta 0.005 | x d=1.459 at=3 ratio=0.02229 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.005 | px d=132 at=3 ratio=1.518 cc=76.75 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.005 | y d=1.942 at=3 ratio=0.02969 cc=2 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.005 | py d=112 at=3 ratio=1.335 cc=87.5 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.005 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.005 | pz d=2.091 at=3 ratio=0.03268 cc=0.0002441 bounded=-/-
+SUM Float64 2000 added: strong beam near round, eta 0.005 | maxratio=1.518 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   added: strong beam near round, eta 0.02                                          3 turns   18.0 s min eta 0.02 Rmax 1.262 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 added: strong beam near round, eta 0.02 | x d=1.596 at=3 ratio=0.02439 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.02 | px d=114 at=3 ratio=1.33 cc=62.25 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.02 | y d=1.907 at=3 ratio=0.02916 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.02 | py d=144.1 at=3 ratio=1.732 cc=69.75 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.02 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.02 | pz d=2.071 at=3 ratio=0.03236 cc=0.125 bounded=-/-
+SUM Float64 2000 added: strong beam near round, eta 0.02 | maxratio=1.732 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   added: strong beam near round, eta 0.05                                          3 turns   13.2 s min eta 0.05 Rmax 1.242 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 added: strong beam near round, eta 0.05 | x d=1.531 at=3 ratio=0.02341 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.05 | px d=79.21 at=3 ratio=0.9516 cc=41.25 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.05 | y d=1.643 at=2 ratio=0.02531 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.05 | py d=95.27 at=3 ratio=1.164 cc=73.69 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.05 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.05 | pz d=2.386 at=3 ratio=0.03728 cc=0.25 bounded=-/-
+SUM Float64 2000 added: strong beam near round, eta 0.05 | maxratio=1.164 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   added: strong beam near round, eta 0.07                                          3 turns   12.0 s min eta 0.07 Rmax 1.229 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 added: strong beam near round, eta 0.07 | x d=1.576 at=3 ratio=0.02411 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.07 | px d=45.37 at=3 ratio=0.5561 cc=20.5 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.07 | y d=1.912 at=3 ratio=0.02925 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.07 | py d=78.99 at=3 ratio=0.9761 cc=43.31 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.07 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.07 | pz d=2.398 at=3 ratio=0.03747 cc=0.125 bounded=-/-
+SUM Float64 2000 added: strong beam near round, eta 0.07 | maxratio=0.976 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   added: strong beam near round, eta 0.1                                           3 turns   10.3 s min eta 0.1 Rmax 1.209 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 added: strong beam near round, eta 0.1 | x d=0.9917 at=3 ratio=0.01518 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.1 | px d=34.43 at=3 ratio=0.4352 cc=18 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.1 | y d=1.077 at=3 ratio=0.01648 cc=2 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.1 | py d=62.21 at=3 ratio=0.782 cc=35.38 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.1 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.1 | pz d=2.079 at=3 ratio=0.03248 cc=0.01562 bounded=-/-
+SUM Float64 2000 added: strong beam near round, eta 0.1 | maxratio=0.782 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   added: strong beam near round, eta 0.2                                           3 turns    8.9 s min eta 0.2 Rmax 1.14 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 added: strong beam near round, eta 0.2 | x d=1.928 at=3 ratio=0.02958 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.2 | px d=22.55 at=3 ratio=0.3181 cc=10 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.2 | y d=1.276 at=2 ratio=0.01968 cc=1 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.2 | py d=63.84 at=2 ratio=0.6383 cc=59.25 bounded=1024/-
+COORD Float64 2000 added: strong beam near round, eta 0.2 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 added: strong beam near round, eta 0.2 | pz d=2.317 at=3 ratio=0.03621 cc=0.0625 bounded=-/-
+SUM Float64 2000 added: strong beam near round, eta 0.2 | maxratio=0.638 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   tails eta 0.001: near round, sigma 100/6 um                                      3 turns    7.0 s min eta 0.001 Rmax 7.643 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 tails eta 0.001: near round, sigma 100/6 um | x d=1.874 at=3 ratio=0.02745 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.001: near round, sigma 100/6 um | px d=6.291 at=3 ratio=0.08265 cc=4 bounded=1024/-
+COORD Float64 2000 tails eta 0.001: near round, sigma 100/6 um | y d=1.988 at=3 ratio=0.02914 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.001: near round, sigma 100/6 um | py d=8.41 at=3 ratio=0.1286 cc=7 bounded=1024/-
+COORD Float64 2000 tails eta 0.001: near round, sigma 100/6 um | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 tails eta 0.001: near round, sigma 100/6 um | pz d=2.279 at=3 ratio=0.03556 cc=0.5 bounded=-/-
+SUM Float64 2000 tails eta 0.001: near round, sigma 100/6 um | maxratio=0.129 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   tails eta 0.002: near round, sigma 100/6 um                                      3 turns    8.5 s min eta 0.002 Rmax 7.64 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 tails eta 0.002: near round, sigma 100/6 um | x d=1.778 at=2 ratio=0.02661 cc=2 bounded=-/-
+COORD Float64 2000 tails eta 0.002: near round, sigma 100/6 um | px d=7.014 at=3 ratio=0.08753 cc=4.5 bounded=1024/-
+COORD Float64 2000 tails eta 0.002: near round, sigma 100/6 um | y d=1.899 at=3 ratio=0.02783 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.002: near round, sigma 100/6 um | py d=6.335 at=3 ratio=0.09687 cc=6 bounded=1024/-
+COORD Float64 2000 tails eta 0.002: near round, sigma 100/6 um | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 tails eta 0.002: near round, sigma 100/6 um | pz d=2.152 at=3 ratio=0.03359 cc=0.5 bounded=-/-
+SUM Float64 2000 tails eta 0.002: near round, sigma 100/6 um | maxratio=0.097 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   tails eta 0.005: near round, sigma 100/6 um                                      3 turns   10.6 s min eta 0.005 Rmax 7.628 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 tails eta 0.005: near round, sigma 100/6 um | x d=1.454 at=3 ratio=0.0213 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.005: near round, sigma 100/6 um | px d=10.11 at=3 ratio=0.1265 cc=6 bounded=1024/-
+COORD Float64 2000 tails eta 0.005: near round, sigma 100/6 um | y d=1.363 at=3 ratio=0.01998 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.005: near round, sigma 100/6 um | py d=11.07 at=3 ratio=0.1691 cc=6 bounded=1024/-
+COORD Float64 2000 tails eta 0.005: near round, sigma 100/6 um | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 tails eta 0.005: near round, sigma 100/6 um | pz d=2.112 at=3 ratio=0.03296 cc=0.5 bounded=-/-
+SUM Float64 2000 tails eta 0.005: near round, sigma 100/6 um | maxratio=0.169 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   tails eta 0.01: near round, sigma 100/6 um                                       3 turns   12.7 s min eta 0.01 Rmax 7.609 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 tails eta 0.01: near round, sigma 100/6 um | x d=1.859 at=3 ratio=0.02723 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.01: near round, sigma 100/6 um | px d=8.271 at=3 ratio=0.1038 cc=7 bounded=1024/-
+COORD Float64 2000 tails eta 0.01: near round, sigma 100/6 um | y d=1.887 at=3 ratio=0.02766 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.01: near round, sigma 100/6 um | py d=9.526 at=3 ratio=0.1455 cc=8 bounded=1024/-
+COORD Float64 2000 tails eta 0.01: near round, sigma 100/6 um | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 tails eta 0.01: near round, sigma 100/6 um | pz d=2.207 at=3 ratio=0.03445 cc=0.5 bounded=-/-
+SUM Float64 2000 tails eta 0.01: near round, sigma 100/6 um | maxratio=0.145 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   tails eta 0.02: near round, sigma 100/6 um                                       3 turns   15.5 s min eta 0.02 Rmax 7.57 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 tails eta 0.02: near round, sigma 100/6 um | x d=1.547 at=3 ratio=0.02266 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.02: near round, sigma 100/6 um | px d=7.906 at=3 ratio=0.1079 cc=7 bounded=1024/-
+COORD Float64 2000 tails eta 0.02: near round, sigma 100/6 um | y d=1.671 at=3 ratio=0.02449 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.02: near round, sigma 100/6 um | py d=11.3 at=3 ratio=0.1724 cc=7 bounded=1024/-
+COORD Float64 2000 tails eta 0.02: near round, sigma 100/6 um | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 tails eta 0.02: near round, sigma 100/6 um | pz d=2.227 at=3 ratio=0.03476 cc=1 bounded=-/-
+SUM Float64 2000 tails eta 0.02: near round, sigma 100/6 um | maxratio=0.172 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   tails eta 0.05: near round, sigma 100/6 um                                       3 turns   21.8 s min eta 0.05 Rmax 7.454 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 tails eta 0.05: near round, sigma 100/6 um | x d=1.846 at=3 ratio=0.02707 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.05: near round, sigma 100/6 um | px d=12.77 at=3 ratio=0.165 cc=8 bounded=1024/-
+COORD Float64 2000 tails eta 0.05: near round, sigma 100/6 um | y d=1.747 at=2 ratio=0.02616 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.05: near round, sigma 100/6 um | py d=9.832 at=3 ratio=0.1495 cc=8.5 bounded=1024/-
+COORD Float64 2000 tails eta 0.05: near round, sigma 100/6 um | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 tails eta 0.05: near round, sigma 100/6 um | pz d=2.183 at=3 ratio=0.03407 cc=0.5 bounded=-/-
+SUM Float64 2000 tails eta 0.05: near round, sigma 100/6 um | maxratio=0.165 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   tails eta 0.1: near round, sigma 100/6 um                                        3 turns   28.5 s min eta 0.1 Rmax 7.255 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 tails eta 0.1: near round, sigma 100/6 um | x d=1.839 at=3 ratio=0.02696 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.1: near round, sigma 100/6 um | px d=14.97 at=3 ratio=0.201 cc=10 bounded=1024/-
+COORD Float64 2000 tails eta 0.1: near round, sigma 100/6 um | y d=1.751 at=3 ratio=0.02566 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.1: near round, sigma 100/6 um | py d=10.17 at=3 ratio=0.1541 cc=8 bounded=1024/-
+COORD Float64 2000 tails eta 0.1: near round, sigma 100/6 um | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 tails eta 0.1: near round, sigma 100/6 um | pz d=2.064 at=3 ratio=0.03222 cc=0.5 bounded=-/-
+SUM Float64 2000 tails eta 0.1: near round, sigma 100/6 um | maxratio=0.201 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   tails eta 0.2: near round, sigma 100/6 um                                        3 turns   33.5 s min eta 0.2 Rmax 6.84 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 tails eta 0.2: near round, sigma 100/6 um | x d=1.757 at=3 ratio=0.02574 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.2: near round, sigma 100/6 um | px d=34.62 at=1 ratio=0.3835 cc=12 bounded=1024/-
+COORD Float64 2000 tails eta 0.2: near round, sigma 100/6 um | y d=1.948 at=2 ratio=0.02913 cc=1 bounded=-/-
+COORD Float64 2000 tails eta 0.2: near round, sigma 100/6 um | py d=14.81 at=2 ratio=0.1684 cc=14 bounded=1024/-
+COORD Float64 2000 tails eta 0.2: near round, sigma 100/6 um | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 tails eta 0.2: near round, sigma 100/6 um | pz d=2.181 at=3 ratio=0.03405 cc=0.5 bounded=-/-
+SUM Float64 2000 tails eta 0.2: near round, sigma 100/6 um | maxratio=0.384 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.08: near round                                                             3 turns   11.3 s min eta 0.08 Rmax 1.222 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.08: near round | x d=1.743 at=3 ratio=0.02667 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round | px d=52.92 at=3 ratio=0.6553 cc=20.12 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round | y d=1.979 at=2 ratio=0.03049 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round | py d=69.29 at=3 ratio=0.8611 cc=57.81 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.08: near round | pz d=2.233 at=3 ratio=0.03489 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.08: near round | maxratio=0.861 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.08: near round, alpha (0.5, 0)                                             3 turns   11.1 s min eta 0.07502 Rmax 1.222 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.08: near round, alpha (0.5, 0) | x d=1.514 at=2 ratio=0.02332 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, alpha (0.5, 0) | px d=49.8 at=3 ratio=0.6148 cc=23 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round, alpha (0.5, 0) | y d=1.048 at=3 ratio=0.01604 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, alpha (0.5, 0) | py d=73.5 at=3 ratio=0.9145 cc=46.12 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round, alpha (0.5, 0) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, alpha (0.5, 0) | pz d=2.377 at=3 ratio=0.03714 cc=0.0004883 bounded=-/-
+SUM Float64 2000 eta 0.08: near round, alpha (0.5, 0) | maxratio=0.915 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.08: near round, x-py 0.3                                                   3 turns   11.8 s min eta 0.08 Rmax 1.222 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | x d=1.439 at=3 ratio=0.02202 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | px d=49.64 at=3 ratio=0.6148 cc=48.5 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | y d=1.852 at=2 ratio=0.02853 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | py d=65.41 at=3 ratio=0.8132 cc=59.5 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, x-py 0.3 | pz d=2.881 at=3 ratio=0.04502 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.08: near round, x-py 0.3 | maxratio=0.813 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.08: near round, 3 slices, alpha (0.5, 0)                                   3 turns   31.0 s min eta 0.07163 Rmax 1.222 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.08: near round, 3 slices, alpha (0.5, 0) | x d=3.877 at=3 ratio=0.05932 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, 3 slices, alpha (0.5, 0) | px d=20.25 at=1 ratio=0.3129 cc=12.5 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round, 3 slices, alpha (0.5, 0) | y d=4.029 at=3 ratio=0.06164 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, 3 slices, alpha (0.5, 0) | py d=28.95 at=3 ratio=0.3733 cc=18.5 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round, 3 slices, alpha (0.5, 0) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, 3 slices, alpha (0.5, 0) | pz d=3.227 at=3 ratio=0.05041 cc=0.0625 bounded=-/-
+SUM Float64 2000 eta 0.08: near round, 3 slices, alpha (0.5, 0) | maxratio=0.373 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.08: near round, chromatic drift                                            3 turns   11.3 s min eta 0.08 Rmax 1.222 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.08: near round, chromatic drift | x d=1.846 at=3 ratio=0.02825 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | px d=39.36 at=3 ratio=0.4874 cc=28.5 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | y d=1.623 at=2 ratio=0.02501 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | py d=77.9 at=3 ratio=0.9681 cc=39.75 bounded=1024/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | z d=0.9764 at=1 ratio=0.01526 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.08: near round, chromatic drift | pz d=2.345 at=3 ratio=0.03664 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.08: near round, chromatic drift | maxratio=0.968 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.085: near round                                                            3 turns   11.6 s min eta 0.085 Rmax 1.219 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.085: near round | x d=1.532 at=2 ratio=0.0236 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.085: near round | px d=44.46 at=3 ratio=0.5534 cc=22 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round | y d=1.947 at=2 ratio=0.03 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.085: near round | py d=90.47 at=3 ratio=1.128 cc=50.81 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.085: near round | pz d=2.222 at=3 ratio=0.03471 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.085: near round | maxratio=1.128 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.085: near round, alpha (0.5, 0)                                            3 turns   11.0 s min eta 0.08002 Rmax 1.219 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.085: near round, alpha (0.5, 0) | x d=1.676 at=3 ratio=0.02565 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, alpha (0.5, 0) | px d=50.51 at=3 ratio=0.6267 cc=22.5 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round, alpha (0.5, 0) | y d=1.24 at=3 ratio=0.01898 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, alpha (0.5, 0) | py d=97.61 at=3 ratio=1.218 cc=66 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round, alpha (0.5, 0) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, alpha (0.5, 0) | pz d=2.35 at=3 ratio=0.03672 cc=1 bounded=-/-
+SUM Float64 2000 eta 0.085: near round, alpha (0.5, 0) | maxratio=1.218 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.085: near round, x-py 0.3                                                  3 turns   11.5 s min eta 0.085 Rmax 1.219 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.085: near round, x-py 0.3 | x d=1.409 at=3 ratio=0.02156 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, x-py 0.3 | px d=44.95 at=3 ratio=0.5596 cc=40.5 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round, x-py 0.3 | y d=1.542 at=3 ratio=0.0236 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, x-py 0.3 | py d=79.22 at=3 ratio=0.9876 cc=66.5 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, x-py 0.3 | pz d=3.115 at=3 ratio=0.04867 cc=0.125 bounded=-/-
+SUM Float64 2000 eta 0.085: near round, x-py 0.3 | maxratio=0.988 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.085: near round, 3 slices, alpha (0.5, 0)                                  3 turns   30.3 s min eta 0.07664 Rmax 1.219 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.085: near round, 3 slices, alpha (0.5, 0) | x d=4.304 at=3 ratio=0.06587 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, 3 slices, alpha (0.5, 0) | px d=16.23 at=1 ratio=0.2519 cc=11.5 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round, 3 slices, alpha (0.5, 0) | y d=4.723 at=3 ratio=0.07226 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, 3 slices, alpha (0.5, 0) | py d=29.7 at=1 ratio=0.464 cc=18.75 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round, 3 slices, alpha (0.5, 0) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, 3 slices, alpha (0.5, 0) | pz d=2.723 at=3 ratio=0.04255 cc=0.0004883 bounded=-/-
+SUM Float64 2000 eta 0.085: near round, 3 slices, alpha (0.5, 0) | maxratio=0.464 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.085: near round, chromatic drift                                           3 turns   12.1 s min eta 0.085 Rmax 1.219 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.085: near round, chromatic drift | x d=1.758 at=3 ratio=0.027 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, chromatic drift | px d=44.51 at=3 ratio=0.5541 cc=18 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round, chromatic drift | y d=1.815 at=3 ratio=0.02777 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, chromatic drift | py d=81.79 at=3 ratio=1.019 cc=38.5 bounded=1024/-
+COORD Float64 2000 eta 0.085: near round, chromatic drift | z d=0.9845 at=3 ratio=0.01538 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.085: near round, chromatic drift | pz d=2.23 at=3 ratio=0.03484 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.085: near round, chromatic drift | maxratio=1.019 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.09: near round                                                             3 turns   11.0 s min eta 0.09 Rmax 1.216 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.09: near round | x d=1.74 at=3 ratio=0.02664 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round | px d=45.39 at=3 ratio=0.5679 cc=21.75 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round | y d=1.435 at=3 ratio=0.02196 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round | py d=78.86 at=3 ratio=0.9857 cc=43.41 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.09: near round | pz d=2.203 at=3 ratio=0.03442 cc=0.5 bounded=-/-
+SUM Float64 2000 eta 0.09: near round | maxratio=0.986 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.09: near round, alpha (0.5, 0)                                             3 turns   12.3 s min eta 0.08503 Rmax 1.216 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.09: near round, alpha (0.5, 0) | x d=1.816 at=3 ratio=0.02779 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, alpha (0.5, 0) | px d=47.41 at=3 ratio=0.5913 cc=20 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round, alpha (0.5, 0) | y d=1.786 at=3 ratio=0.02733 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, alpha (0.5, 0) | py d=69.23 at=3 ratio=0.8663 cc=57 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round, alpha (0.5, 0) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, alpha (0.5, 0) | pz d=2.156 at=3 ratio=0.03368 cc=0.25 bounded=-/-
+SUM Float64 2000 eta 0.09: near round, alpha (0.5, 0) | maxratio=0.866 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.09: near round, x-py 0.3                                                   3 turns   11.4 s min eta 0.09 Rmax 1.216 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | x d=1.918 at=2 ratio=0.02956 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | px d=50.27 at=3 ratio=0.6291 cc=29.5 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | y d=0.9792 at=1 ratio=0.01519 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | py d=72.9 at=3 ratio=0.9114 cc=72 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, x-py 0.3 | pz d=3.305 at=3 ratio=0.05164 cc=0.0002441 bounded=-/-
+SUM Float64 2000 eta 0.09: near round, x-py 0.3 | maxratio=0.911 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.09: near round, 3 slices, alpha (0.5, 0)                                   3 turns   33.7 s min eta 0.08164 Rmax 1.216 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.09: near round, 3 slices, alpha (0.5, 0) | x d=4.057 at=3 ratio=0.06209 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, 3 slices, alpha (0.5, 0) | px d=16.49 at=1 ratio=0.2571 cc=7.75 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round, 3 slices, alpha (0.5, 0) | y d=4.19 at=3 ratio=0.06411 cc=2 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, 3 slices, alpha (0.5, 0) | py d=27.48 at=1 ratio=0.4294 cc=17.75 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round, 3 slices, alpha (0.5, 0) | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, 3 slices, alpha (0.5, 0) | pz d=3.363 at=3 ratio=0.05255 cc=0.0001221 bounded=-/-
+SUM Float64 2000 eta 0.09: near round, 3 slices, alpha (0.5, 0) | maxratio=0.429 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.09: near round, chromatic drift                                            3 turns   11.9 s min eta 0.09 Rmax 1.216 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.09: near round, chromatic drift | x d=1.68 at=3 ratio=0.02572 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | px d=41.7 at=3 ratio=0.5218 cc=19 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | y d=1.695 at=3 ratio=0.02593 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | py d=62.02 at=3 ratio=0.7752 cc=33.5 bounded=1024/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | z d=0.9771 at=3 ratio=0.01527 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.09: near round, chromatic drift | pz d=2.365 at=3 ratio=0.03696 cc=0.25 bounded=-/-
+SUM Float64 2000 eta 0.09: near round, chromatic drift | maxratio=0.775 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+ok   eta 0.095: near round                                                            3 turns   11.2 s min eta 0.095 Rmax 1.212 declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+COORD Float64 2000 eta 0.095: near round | x d=1.697 at=3 ratio=0.02598 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.095: near round | px d=39.9 at=3 ratio=0.5018 cc=24 bounded=1024/-
+COORD Float64 2000 eta 0.095: near round | y d=1.611 at=2 ratio=0.02483 cc=1 bounded=-/-
+COORD Float64 2000 eta 0.095: near round | py d=71.46 at=3 ratio=0.8957 cc=47 bounded=1024/-
+COORD Float64 2000 eta 0.095: near round | z d=0 at=0 ratio=0 cc=0 bounded=-/-
+COORD Float64 2000 eta 0.095: near round | pz d=2.354 at=3 ratio=0.03678 cc=0.0625 bounded=-/-
+SUM Float64 2000 eta 0.095: near round | maxratio=0.896 undeclaredB=none overbound=none declared=a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+
+[3586917] signal 15: Terminated
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl:86
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/scheduler.c:523
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+#wait#398 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+take! at /home/cfsd/dxu/.julia/packages/CUDACore/9QPrM/lib/cudadrv/synchronization.jl:53
+synchronization_worker at /home/cfsd/dxu/.julia/packages/CUDACore/9QPrM/lib/cudadrv/synchronization.jl:119
+julia_synchronization_worker_30552_gfthunk at /home/cfsd/dxu/.julia/compiled/v1.12/CUDACore/mcKyc_nBRIt.so (unknown line)
+jlcapi_synchronization_worker_25448 at /home/cfsd/dxu/.julia/compiled/v1.12/CUDACore/mcKyc_nBRIt.so (unknown line)
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+jl_parallel_gc_threadfun at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:3626
+start_thread at /lib64/libc.so.6 (unknown line)
+__clone3 at /lib64/libc.so.6 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+mpfr_add1 at /workspace/srcdir/mpfr-4.2.2/src/add1.c:237
+mpfr_fma at /workspace/srcdir/mpfr-4.2.2/src/fma.c:208
+mpfr_hypot at /workspace/srcdir/mpfr-4.2.2/src/hypot.c:180
+hypot at ./mpfr.jl:867
+abs at ./complex.jl:286 [inlined]
+#_faddeeva_big_dawson##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:179
+#setprecision#29 at ./mpfr.jl:1211
+setprecision at ./mpfr.jl:1210 [inlined]
+_faddeeva_big_dawson at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:167
+faddeeva_w at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:108
+_elliptic_gaussian_kick_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2020 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2077 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2107 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1592 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1579 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1378
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1322 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1369 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/Track.jl:871 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:128
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fbf1a8558e6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__gmpn_divrem_2 at /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/../lib/julia/libgmp.so.10 (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+unknown function (ip: (nil)) at (unknown file)
+gc_page_data at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.h:332 [inlined]
+jl_gc_small_alloc_inner at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:737 [inlined]
+jl_gc_small_alloc_noinline at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:783 [inlined]
+jl_gc_alloc_ at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/gc-stock.c:797
+jl_alloc_genericmemory_unchecked at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/genericmemory.c:41
+GenericMemory at ./boot.jl:588 [inlined]
+_ at ./mpfr.jl:157 [inlined]
+BigFloat at ./mpfr.jl:153
+* at ./mpfr.jl:578
+#_faddeeva_big_dawson##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:179
+#setprecision#29 at ./mpfr.jl:1211
+setprecision at ./mpfr.jl:1210 [inlined]
+_faddeeva_big_dawson at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:167
+faddeeva_w at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:108
+_elliptic_gaussian_kick_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2020 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2077 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2107 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1592 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1579 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1378
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1322 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1369 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/Track.jl:871 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:128
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fbf1a8558e6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+mpfr_fma at /workspace/srcdir/mpfr-4.2.2/src/fma.c:200
+mpfr_hypot at /workspace/srcdir/mpfr-4.2.2/src/hypot.c:180
+hypot at ./mpfr.jl:867
+abs at ./complex.jl:286 [inlined]
+#_faddeeva_big_dawson##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:179
+#setprecision#29 at ./mpfr.jl:1211
+setprecision at ./mpfr.jl:1210 [inlined]
+_faddeeva_big_dawson at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:167
+faddeeva_w at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/math/SpecialMath.jl:108
+_elliptic_gaussian_kick_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2020 [inlined]
+_gaussian_beambeam_kick_response_principal at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2077 [inlined]
+_gaussian_beambeam_kick_response at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:2107 [inlined]
+_cp_covariance_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1592 [inlined]
+_cp_kick at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1579 [inlined]
+_thin_strong_beam_track at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1378
+track_particle at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1322 [inlined]
+GaussianStrongBeam at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/elements/strong_beam.jl:1369 [inlined]
+AbstractTrackOp at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/Track.jl:871 [inlined]
+macro expansion at ./none (unknown line) [inlined]
+fusedTrack at ./none:0
+#_track_cpu_fused_admitted!##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:128
+#_run_logical_workers##2 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1623
+unknown function (ip: 0x7fbf1a8558e6) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+start_task at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/task.c:1249
+unknown function (ip: (nil)) at (unknown file)
+__futex_abstimed_wait_common at /lib64/libc.so.6 (unknown line)
+pthread_cond_wait at /lib64/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/scheduler.c:523
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+#wait#398 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+_wait at ./task.jl:312
+sync_end at ./task.jl:589
+macro expansion at ./task.jl:663 [inlined]
+#_run_logical_workers##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1622
+with at ./scopedvalues.jl:269
+_run_logical_workers at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1620
+_track_cpu_fused_admitted! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:126 [inlined]
+#_track_admitted!#2102 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:113
+_track_admitted! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:107 [inlined]
+track! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/track/phase6d_track.jl:102 [inlined]
+_execute_fast_tracking_turns! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:2901
+#_execute_tracking_task!#2465 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:2416
+_execute_tracking_task! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:2392 [inlined]
+#2455 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1986 [inlined]
+with at ./scopedvalues.jl:269
+#2453 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1985
+with at ./scopedvalues.jl:269
+unknown function (ip: 0x7fbf1a827a66) at (unknown file)
+_with_shards at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1175
+_with_shard at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:1183 [inlined]
+#2451 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1978 [inlined]
+#_with_resolved_policy##0 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:203 [inlined]
+with at ./scopedvalues.jl:269
+_with_resolved_policy at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/policies/Policies.jl:202
+unknown function (ip: 0x7fbf1a7f7366) at (unknown file)
+#_execute_tracking_window!#2445 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1956
+_execute_tracking_window! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1906 [inlined]
+#_execute_tracking_with_cleanup!#2444 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1885
+_execute_tracking_with_cleanup! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1871 [inlined]
+#execute!#2435 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1802
+execute! at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/tasks/Tasks.jl:1796 [inlined]
+#_rounding_series#3249 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:188
+_rounding_series at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:175 [inlined]
+#3336 at ./none (unknown line) [inlined]
+iterate at ./generator.jl:48 [inlined]
+collect_to! at ./array.jl:848
+collect_to_with_first! at ./array.jl:826 [inlined]
+collect at ./array.jl:800 [inlined]
+#3334 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:590 [inlined]
+#setprecision#29 at ./mpfr.jl:1211
+setprecision at ./mpfr.jl:1210 [inlined]
+#3332 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:589 [inlined]
+with at ./scopedvalues.jl:269
+unknown function (ip: 0x7fbf1a873388) at (unknown file)
+_with_exact_reference at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/Contracts.jl:2613
+envX_series at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:588 [inlined]
+#3353 at ./none (unknown line)
+iterate at ./generator.jl:48 [inlined]
+collect at ./array.jl:790
+unknown function (ip: 0x7fbf1a8719f3) at (unknown file)
+#_rounding_read#3306 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:661
+_rounding_read at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/src/contracts/rounding_reader.jl:524
+unknown function (ip: 0x7fbf1ac58dbd) at (unknown file)
+#9 at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb/docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_read.jl:93
+with_logstate at ./logging/logging.jl:542
+unknown function (ip: 0x7fbf1ac58676) at (unknown file)
+with_logger at ./logging/logging.jl:653
+unknown function (ip: 0x7fbf1ac00172) at (unknown file)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+do_call at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:123
+eval_value at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:243
+eval_body at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:581
+eval_body at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:558
+jl_interpret_toplevel_thunk at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/interpreter.c:898
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1035
+jl_toplevel_eval_flex at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:975
+ijl_toplevel_eval at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1047
+ijl_toplevel_eval_in at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/toplevel.c:1092
+eval at ./boot.jl:489
+include_string at ./loading.jl:2870
+_include at ./loading.jl:2930
+include at ./Base.jl:306
+exec_options at ./client.jl:317
+_start at ./client.jl:550
+jfptr__start_38203.1 at /cfs/ad/dxu/packages/julias/julia-1.12.4/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+true_main at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/jlapi.c:971
+jl_repl_entrypoint at /cache/build/tester-amdci4-14/julialang/julia-release-1-dot-12/src/jlapi.c:1139
+main at julia (unknown line)
+__libc_start_call_main at /lib64/libc.so.6 (unknown line)
+__libc_start_main at /lib64/libc.so.6 (unknown line)
+unknown function (ip: 0x4010b8) at julia
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 22744211880 (Pool: 22744193700; Big: 18180); GC: 2594
+# stopped by unit W at 2026-12-13T02:30:56-05:00 after the census rows (f7dense's readings checked identical to F7's, see the report)

@@ -1,0 +1,47 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/near_round_factor.jl validation/near_round_gaussian_transition.jl
+# tree: 04d71c19 (src/ or ext/ modified in the working tree); start 2026-12-13T02:08:18-05:00; GPU before: 3574346, julia;3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;
+Float64 near-round conditioning factor in this process: 4.0 (W_FACTOR64)
+Near-round Gaussian transition validation
+Float32
+  nominal conditioning factor = 8.0
+  eta interval = [0.019966973, 0.039933946]
+  max force relative error = 5.479682906508171e-6
+  max response relative error = 0.003064171132477767
+  max force natural-scale error = 1.1852304616962992e-6
+  max response natural-scale error = 1.1554600344477974e-5
+  transition-only max force relative error = 5.479682906508171e-6
+  transition-only max response relative error = 0.003064171132477767
+  transition-only max force natural-scale error = 1.1852304616962992e-6
+  transition-only max response natural-scale error = 1.1554600344477974e-5
+  outer series response natural-scale error = 3.385166966331234e-5
+  outer exact response natural-scale error = 8.79257315748203e-6
+  observed outer conditioning factor = 2.945426005400283
+  max core-gradient relative error = 1.1920928955078125e-7
+  inner endpoint continuity = (force_value_gap = 8.67495698942993e-7, response_value_gap = 6.3084864542663445e-6, force_derivative_gap = 8.97194802824267e-5, response_derivative_gap = 0.0013104386829864568, force_value_gap_natural = 7.784341506128894e-7, response_value_gap_natural = 6.9510363278929e-7, force_derivative_gap_natural = 7.952251681189882e-5, response_derivative_gap_natural = 7.800014419343178e-5)
+  outer endpoint continuity = (force_value_gap = 1.672607780487622e-5, response_value_gap = 0.004000387203013913, force_derivative_gap = 0.001547416991643604, response_derivative_gap = 0.6087185648358221, force_value_gap_natural = 2.9310246953155243e-6, response_value_gap_natural = 2.4999876688971766e-5, force_derivative_gap_natural = 0.000271689134449563, response_derivative_gap_natural = 0.004582945512986898)
+Float64
+  nominal conditioning factor = 4.0
+  eta interval = [0.00011030297895627989, 0.00022060595791255979]
+  max force relative error = 6.926687052886506e-12
+  max response relative error = 4.64430741541344e-9
+  max force natural-scale error = 6.924454935086132e-14
+  max response natural-scale error = 4.886345531490753e-12
+  transition-only max force relative error = 4.415432104905514e-14
+  transition-only max response relative error = 4.64430741541344e-9
+  transition-only max force natural-scale error = 7.745633563490256e-15
+  transition-only max response natural-scale error = 4.886345531490753e-12
+  outer series response natural-scale error = 5.69441175341001e-12
+  outer exact response natural-scale error = 4.670585286052611e-12
+  observed outer conditioning factor = 4.640324142934355
+  max core-gradient relative error = 2.220446049250313e-16
+  inner endpoint continuity = (force_value_gap = 1.2383919833040944e-15, response_value_gap = 3.3353143577322333e-13, force_derivative_gap = 2.248676956212787e-13, response_derivative_gap = 2.04759665647055e-11, force_value_gap_natural = 1.1102447084568522e-15, response_value_gap_natural = 1.7342238036525468e-15, force_derivative_gap_natural = 2.000135410643507e-13, response_derivative_gap_natural = 2.324850486898586e-13)
+  outer endpoint continuity = (force_value_gap = 8.177000912684515e-14, response_value_gap = 6.175403896828019e-9, force_derivative_gap = 1.1631494261388921e-11, response_derivative_gap = 1.4631525601939196e-6, force_value_gap_natural = 1.4343678941473168e-14, response_value_gap_natural = 1.2832385898598971e-11, force_derivative_gap_natural = 2.0400919259688554e-12, response_derivative_gap_natural = 1.392088325212254e-9)
+  6D symplectic residual = 2.7542416264347835e-10
+CUDA parity Float32: max relative error = 2.6733734907223174e-6, max natural-scale error = 2.7861983836015732e-6
+CUDA parity Float64: max relative error = 5.708037330735937e-13, max natural-scale error = 5.93102426267796e-13
+Phase 12: the recorded x1.1 evaluator defect, re-fed
+  force relative error, x1.1 over t in [0.30, 0.40] = 0.10000000000000576
+  inner endpoint force value gap, x1.1 over t in [0.01, 0.04] = 0.10000000000001824
+  force relative error under the same edge injection (the sampling's blind spot, reported) = 6.926687052886506e-12
+  outer endpoint force value gap, x1.1 over t in [0.96, 0.99] = 0.10000000000007168
+# exit 0 end 2026-12-13T02:09:48-05:00; GPU after: 3574346, julia;3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;

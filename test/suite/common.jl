@@ -480,7 +480,9 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
     "a patch whose offset turned by its angles exceeds 1 mm" =>
         (inside="backlog: patch angles 0.05 with offsets (_patch_map radicand)", outside="patch beyond the angle edge"),
     "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" =>
-        (inside="strong beam round at IP, alpha (F-118)", outside="strong beam elliptic"),
+        (inside="strong beam round at IP, alpha (F-118)", outside="strong beam elliptic",
+         # a documented limit beyond the range (unit W, 2026-12-13): the wide beam's near-axis amplification, B by X
+         beyond=("wide strong beam (1 mm, eta 0.3, kbb 1e-4): the near-axis amplification beyond the near-round range",)),
 )
 
 # Every regime literal of a `DeclaredClass(...)` call under src/ (the parser: a declaration is reached by its literal).

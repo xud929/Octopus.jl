@@ -1,0 +1,65 @@
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=8 docs/history/simplification_batch_s4_2026_12_13_evidence/W/probes/w_cf_terms.jl
+# tree: 04d71c19; start 2026-12-13T01:59:23-05:00; GPU before:
+# candidates: johnson = ((3.9, 11.398, 0.08254, 0.1421, 0.2023), 0.0); plus1 = ((3.9, 11.398, 0.08254, 0.1421, 0.2023), 1.0); plus2 = ((3.9, 11.398, 0.08254, 0.1421, 0.2023), 2.0)
+(a) RV2's region grid: 13926 points in the fraction's region; the probe's johnson bitwise the src function at 13926 of 13926
+  |z| band            points                johnson                  plus1                  plus2        src
+  [      5,      10)     477    2.77 (  16 > 2)         1.50 (   0 > 2)         1.50 (   0 > 2)            2.77
+  [     10,      20)    1170    2.50 (   8 > 2)         1.95 (   0 > 2)         1.95 (   0 > 2)            2.50
+  [     20,      40)    1177   10.14 ( 238 > 2)         1.50 (   0 > 2)         1.50 (   0 > 2)           10.14
+  [     40,      80)    1092   23.45 ( 209 > 2)         1.27 (   0 > 2)         1.27 (   0 > 2)           23.45
+  [     80,     160)    1183    4.70 ( 157 > 2)         1.45 (   0 > 2)         1.45 (   0 > 2)            4.70
+  [    160,     400)    1547    1.36 (   0 > 2)         1.36 (   0 > 2)         1.36 (   0 > 2)            1.36
+  [    400,    1000)    1547    1.63 (   0 > 2)         1.63 (   0 > 2)         1.63 (   0 > 2)            1.63
+  [   1000,    4000)    2275    1.70 (   0 > 2)         1.70 (   0 > 2)         1.70 (   0 > 2)            1.70
+  [   4000,   20000)    2730    1.76 (   0 > 2)         1.76 (   0 > 2)         1.76 (   0 > 2)            1.76
+  [  20000,   30000)     637    1.72 (   0 > 2)         1.72 (   0 > 2)         1.72 (   0 > 2)            1.72
+  johnson  worst  23.45 eps at (46.3165, 44.7274), |z| 64.39, levels 3
+  plus1    worst   1.95 eps at (2.30155, 16.3764), |z| 16.54, levels 8
+  plus2    worst   1.95 eps at (2.30155, 16.3764), |z| 16.54, levels 9
+(a) random points: 19036 points in the fraction's region; the probe's johnson bitwise the src function at 19036 of 19036
+  |z| band            points                johnson                  plus1                  plus2        src
+  [      5,      10)     704    2.78 (   9 > 2)         1.86 (   0 > 2)         1.86 (   0 > 2)            2.78
+  [     10,      20)    1594    3.35 (  24 > 2)         1.60 (   0 > 2)         1.60 (   0 > 2)            3.35
+  [     20,      40)    1686   15.72 ( 390 > 2)         1.60 (   0 > 2)         1.60 (   0 > 2)           15.72
+  [     40,      80)    1671   28.09 ( 315 > 2)         1.57 (   0 > 2)         1.57 (   0 > 2)           28.09
+  [     80,     160)    1701    4.29 ( 170 > 2)         1.48 (   0 > 2)         1.48 (   0 > 2)            4.29
+  [    160,     400)    2253    1.61 (   0 > 2)         1.61 (   0 > 2)         1.61 (   0 > 2)            1.61
+  [    400,    1000)    2233    1.40 (   0 > 2)         1.40 (   0 > 2)         1.40 (   0 > 2)            1.40
+  [   1000,    4000)    3345    1.46 (   0 > 2)         1.46 (   0 > 2)         1.46 (   0 > 2)            1.46
+  [   4000,   20000)    3849    1.77 (   0 > 2)         1.77 (   0 > 2)         1.77 (   0 > 2)            1.77
+  johnson  worst  28.09 eps at (34.2195, 52.6082), |z| 62.76, levels 3
+  plus1    worst   1.86 eps at (8.30919, 0.31673), |z| 8.315, levels 16
+  plus2    worst   1.86 eps at (8.30919, 0.31673), |z| 8.315, levels 17
+(a) dense zone grid: 108432 points in the fraction's region; the probe's johnson bitwise the src function at 108432 of 108432
+  |z| band            points                johnson                  plus1                  plus2        src
+  [      5,      10)      12    0.78 (   0 > 2)         0.78 (   0 > 2)         0.78 (   0 > 2)            0.78
+  [     10,      20)   20328    3.38 ( 300 > 2)         1.81 (   0 > 2)         1.81 (   0 > 2)            3.38
+  [     20,      40)   20398   16.36 (4302 > 2)         1.75 (   0 > 2)         1.75 (   0 > 2)           16.36
+  [     40,      80)   20272   31.98 (4324 > 2)         1.80 (   0 > 2)         1.80 (   0 > 2)           31.98
+  [     80,     160)   20453    4.65 (2189 > 2)         1.72 (   0 > 2)         1.72 (   0 > 2)            4.65
+  [    160,     400)   26788    1.68 (   0 > 2)         1.68 (   0 > 2)         1.68 (   0 > 2)            1.68
+  [    400,    1000)     181    0.87 (   0 > 2)         0.87 (   0 > 2)         0.87 (   0 > 2)            0.87
+  johnson  worst  31.98 eps at (29.0588, 54.6517), |z| 61.9, levels 3
+  plus1    worst   1.81 eps at (2.43412, 16.287), |z| 16.47, levels 8
+  plus2    worst   1.81 eps at (2.43412, 16.287), |z| 16.47, levels 9
+(b) the fraction's truncation in exact arithmetic: the smallest number of levels n with truncation <= 2^-54, against each candidate's levels (shortfall = n - levels; worst per |z| band; 108432 points of the dense grid)
+  |z| band            points   n range          johnson shortfall            plus1 shortfall            plus2 shortfall
+  [      5,      10)      12    9..10   max  +0,     0 points short max  -1,     0 points short max  -2,     0 points short
+  [     10,      20)   20328    6..10   max  +1,  5804 points short max  +0,     0 points short max  -1,     0 points short
+  [     20,      40)   20398    5..6    max  +1,  8305 points short max  +0,     0 points short max  -1,     0 points short
+  [     40,      80)   20272    4..5    max  +1,  8719 points short max  +0,     0 points short max  -1,     0 points short
+  [     80,     160)   20453    3..4    max  +1,  9062 points short max  +0,     0 points short max  -1,     0 points short
+  [    160,     400)   26788    3..3    max  +0,     0 points short max  -1,     0 points short max  -2,     0 points short
+  [    400,    1000)     181    3..3    max  +0,     0 points short max  -1,     0 points short max  -2,     0 points short
+  johnson's shortfall in the zone 20 <= |z| < 160 by angle (degrees): worst shortfall, points short
+    [   0,   15): 10423 points, worst +1,   632 short
+    [  15,   30): 10140 points, worst +1,  2990 short
+    [  30,   45):  9936 points, worst +1,  5031 short
+    [  45,   60): 10344 points, worst +1,  6269 short
+    [  60,   75):  9802 points, worst +1,  5936 short
+    [  75,   90): 10478 points, worst +1,  5228 short
+(c) host cost, the zone 20 <= |z| < 160, 100000 points, ns per call (median of 9 sweeps):  johnson 27.42  plus1 43.28  plus2 46.83  src 36.20
+(c) host cost, |z| in [6, 2e4], 97366 points, ns per call (median of 9 sweeps):  johnson 43.09  plus1 45.46  plus2 47.82  src 37.67
+(c) host cost, 160 <= |z| < 2e4, 100000 points, ns per call (median of 9 sweeps):  johnson 24.10  plus1 26.87  plus2 30.69  src 20.44
+# 0.4 min
+# exit 0 end 2026-12-13T01:59:56-05:00; GPU after: 3574334, julia;3574341, julia;3574347, julia;3574344, julia;3574343, julia;3574345, julia;
