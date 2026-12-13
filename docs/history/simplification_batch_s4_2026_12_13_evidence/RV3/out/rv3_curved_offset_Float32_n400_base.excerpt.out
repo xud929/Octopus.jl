@@ -1,0 +1,80 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_read.jl Float32 400 both curved_offset
+# tree: 1071c4ea (worktree HEAD 1071c4ea); start 2026-12-13T03:22:53-05:00; GPU before: 3659113, julia;3664258, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 1071c4ea; Float32: 15 instances, N 400, arms both, scans curved_offset, share 1/1, CUDA active, threads 4
+ok   sbend L 3 angle 0.3 k1 0.2 nst 8 o4, aligned                                         3 turns   46.5 s declared: none
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, aligned | x d=8.469 at=2 envX=NaN dn=8.469 ratio=0.1323 cc=6 envT=NaN bounded=-/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, aligned | px d=18.59 at=3 envX=NaN dn=18.59 ratio=0.2904 cc=13 envT=NaN bounded=-/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, aligned | z d=8.01 at=3 envX=NaN dn=8.01 ratio=0.1252 cc=1 envT=NaN bounded=-/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, aligned | maxratio=0.290 undeclaredB=none overbound=0 declared=none
+RED  sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-7                                   3 turns   26.0 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-7 | x d=7566 at=1 envX=1.851 dn=4087 ratio=63.85 cc=5 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-7 | px d=9114 at=3 envX=1.782 dn=5300 ratio=82.81 cc=11 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-7 | z d=660.1 at=3 envX=1.034 dn=638.1 ratio=9.97 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-7 | maxratio=82.809 undeclaredB=none overbound=2 declared=a misaligned curved element (any offset or roll of a curved frame)
+RED  sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5                                   3 turns   11.2 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 | x d=1.246e+04 at=1 envX=1.851 dn=6730 ratio=105.2 cc=8 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 | px d=1.521e+04 at=3 envX=1.782 dn=9607 ratio=150.1 cc=13 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 | z d=980.8 at=3 envX=1.034 dn=948.2 ratio=14.82 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 | maxratio=150.104 undeclaredB=none overbound=6 declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-4                                   3 turns   11.1 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-4 | x d=5241 at=1 envX=0.9255 dn=5241 ratio=81.9 cc=4 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-4 | px d=6369 at=3 envX=0.8911 dn=6369 ratio=99.52 cc=7.5 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-4 | z d=1001 at=3 envX=1.034 dn=967.4 ratio=15.12 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-4 | maxratio=99.523 undeclaredB=none overbound=0 declared=a misaligned curved element (any offset or roll of a curved frame)
+RED  sbend L 3 angle 0.3 k1 0.2 nst 8 o4, tilt 1e-6                                       3 turns   11.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, tilt 1e-6 | x d=8464 at=1 envX=1.851 dn=4572 ratio=71.44 cc=6 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, tilt 1e-6 | px d=1.02e+04 at=3 envX=1.782 dn=5962 ratio=93.16 cc=13 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, tilt 1e-6 | z d=648.1 at=3 envX=1.034 dn=626.5 ratio=9.789 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o4, tilt 1e-6 | maxratio=93.164 undeclaredB=none overbound=4 declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+ok   sbend L 3 angle 0.3 nst 8 o4 (no k1), aligned                                        3 turns    6.4 s declared: none
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), aligned | x d=3.016 at=1 envX=NaN dn=3.016 ratio=0.04713 cc=2 envT=NaN bounded=-/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), aligned | px d=2.662 at=3 envX=NaN dn=2.662 ratio=0.04159 cc=2 envT=NaN bounded=-/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), aligned | z d=1.281 at=3 envX=NaN dn=1.281 ratio=0.02001 cc=1 envT=NaN bounded=-/-
+SUM Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), aligned | maxratio=0.047 undeclaredB=none overbound=0 declared=none
+ok   sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-7                                  3 turns    7.0 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-7 | x d=3251 at=1 envX=1.198 dn=2713 ratio=42.38 cc=2 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-7 | px d=224.2 at=3 envX=1.615 dn=138.8 ratio=2.169 cc=2 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-7 | z d=620.1 at=3 envX=1.083 dn=572.4 ratio=8.944 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-7 | maxratio=42.384 undeclaredB=none overbound=0 declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-5                                  3 turns    0.9 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-5 | x d=5666 at=1 envX=1.198 dn=4727 ratio=73.87 cc=3 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-5 | px d=429.1 at=3 envX=1.615 dn=265.6 ratio=4.151 cc=2 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-5 | z d=897.6 at=3 envX=1.083 dn=828.5 ratio=12.95 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-5 | maxratio=73.866 undeclaredB=none overbound=0 declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-4                                  3 turns    0.9 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-4 | x d=4670 at=1 envX=1.198 dn=3897 ratio=60.89 cc=2 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-4 | px d=342.3 at=3 envX=1.615 dn=211.9 ratio=3.311 cc=2 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-4 | z d=937.9 at=3 envX=1.083 dn=865.7 ratio=13.53 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), x_offset 1e-4 | maxratio=60.886 undeclaredB=none overbound=0 declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   sbend L 3 angle 0.3 nst 8 o4 (no k1), tilt 1e-6                                      3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), tilt 1e-6 | x d=3647 at=1 envX=1.198 dn=3043 ratio=47.54 cc=2 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), tilt 1e-6 | px d=253.4 at=3 envX=1.615 dn=156.9 ratio=2.451 cc=2 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), tilt 1e-6 | z d=601.1 at=3 envX=1.083 dn=554.9 ratio=8.67 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 nst 8 o4 (no k1), tilt 1e-6 | maxratio=47.543 undeclaredB=none overbound=0 declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+ok   sbend L 3 angle 0.3 k1 0.2 nst 8 o2, aligned                                         3 turns   10.8 s declared: none
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, aligned | x d=5.244 at=1 envX=NaN dn=5.244 ratio=0.08193 cc=4 envT=NaN bounded=-/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, aligned | px d=12.32 at=3 envX=NaN dn=12.32 ratio=0.1925 cc=8 envT=NaN bounded=-/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, aligned | z d=5.795 at=3 envX=NaN dn=5.795 ratio=0.09054 cc=0.5 envT=NaN bounded=-/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, aligned | maxratio=0.192 undeclaredB=none overbound=0 declared=none
+RED  sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-7                                   3 turns   14.4 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-7 | x d=7564 at=1 envX=1.848 dn=4094 ratio=63.97 cc=4 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-7 | px d=9130 at=3 envX=1.787 dn=5325 ratio=83.2 cc=7 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-7 | z d=659.6 at=3 envX=1.034 dn=637.7 ratio=9.964 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-7 | maxratio=83.198 undeclaredB=none overbound=2 declared=a misaligned curved element (any offset or roll of a curved frame)
+RED  sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-5                                   3 turns    5.1 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-5 | x d=1.246e+04 at=1 envX=1.848 dn=6743 ratio=105.4 cc=4 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-5 | px d=1.524e+04 at=3 envX=1.787 dn=9645 ratio=150.7 cc=7 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-5 | z d=979.2 at=3 envX=1.034 dn=946.7 ratio=14.79 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-5 | maxratio=150.711 undeclaredB=none overbound=6 declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-4                                   3 turns    5.6 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-4 | x d=5242 at=1 envX=0.9237 dn=5242 ratio=81.9 cc=2 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-4 | px d=6381 at=3 envX=0.8935 dn=6381 ratio=99.7 cc=5 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-4 | z d=999.7 at=3 envX=1.034 dn=966.5 ratio=15.1 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, x_offset 1e-4 | maxratio=99.701 undeclaredB=none overbound=0 declared=a misaligned curved element (any offset or roll of a curved frame)
+RED  sbend L 3 angle 0.3 k1 0.2 nst 8 o2, tilt 1e-6                                       3 turns    5.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, tilt 1e-6 | x d=8464 at=1 envX=1.848 dn=4581 ratio=71.57 cc=4 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, tilt 1e-6 | px d=1.022e+04 at=3 envX=1.787 dn=5985 ratio=93.52 cc=10 envT=NaN bounded=8192/-
+COORD Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, tilt 1e-6 | z d=645.8 at=3 envX=1.034 dn=624.3 ratio=9.755 cc=1 envT=NaN bounded=8192/-
+SUM Float32 400 sbend L 3 angle 0.3 k1 0.2 nst 8 o2, tilt 1e-6 | maxratio=93.518 undeclaredB=none overbound=4 declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+# 2.92 min
+# exit 0 end 2026-12-13T03:25:58-05:00; GPU after: 3664258, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

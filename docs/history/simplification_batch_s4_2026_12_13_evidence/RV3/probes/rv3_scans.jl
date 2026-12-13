@@ -55,6 +55,15 @@ function rv3_scan(name)
         for a in (1.50, 1.54, 1.55), (L, n) in ((3.0, 6), (2.0, 2))
             push!(out, ("quarter a $(a) k1 0.1 L $(L) nst $(n)", SBendSpec(L=L, h=4a * n / L, b0=4a * n / L, k1=0.1, nst=n)))
         end
+    elseif name == "curved_offset"  # unit D's misaligned curved element worst (Float32 px 15200): the same bend aligned, offset, rolled
+        for (lab, f) in (("sbend L 3 angle 0.3 k1 0.2 nst 8 o4", q -> SBendSpec(; L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, q...)),
+                         ("sbend L 3 angle 0.3 nst 8 o4 (no k1)", q -> SBendSpec(; L=3.0, angle=0.3, nst=8, integrator_order=4, q...)),
+                         ("sbend L 3 angle 0.3 k1 0.2 nst 8 o2", q -> SBendSpec(; L=3.0, angle=0.3, k1=0.2, nst=8, q...)))
+            for (ql, q) in (("aligned", (;)), ("x_offset 1e-7", (; x_offset=1.0e-7)), ("x_offset 1e-5", (; x_offset=1.0e-5)),
+                            ("x_offset 1e-4", (; x_offset=1.0e-4)), ("tilt 1e-6", (; tilt=1.0e-6)))
+                push!(out, ("$(lab), $(ql)", f(q)))
+            end
+        end
     elseif name == "pitch_beyond"  # beyond 10 mrad: how the pitched B grows with the pitch, long and strong magnets
         mags = (("sextupole L 1 k2 6 nst 2, x", p -> SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=p)),
                 ("quadrupole L 0.4 k1 0.8 nst 2, y", p -> QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=p)),
