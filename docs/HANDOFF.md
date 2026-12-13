@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-13 by the rounding simplification batch's fourth session
+**Status: approved with changes** (2026-12-13, section 8: the small code batch in place of step (10)). Written 2026-12-13 by the rounding simplification batch's fourth session
 ([record](history/simplification_batch_s4_2026_12_13.md)).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
@@ -128,5 +128,23 @@ record's section 7 and the rows hold the numbers):
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+Approved with changes by the owner on 2026-12-13 at the interview of the session that read this handoff (about 16:25
+UTC). Section 1 verified: as recorded, except CI run 531 (id 49133303639, `02ed0a53`, created 16:19:40 UTC) still in
+progress at the interview, and `/tmp` 9.9 GB free rather than about 8.
+
+1. **The next session:** the small code batch, both items in one session, in place of step (10): (a) the pitched
+   faces' s-offset formed as `(L/2) 2 sin^2(p/2)` (row "Kernel rewrites proposed by the simplification batch's fourth
+   session", item (4)); (b) RV3-18's single Horner loop over per-lane coefficient tables (row "The near-origin series
+   costs the elliptic Float64 GPU kick 40% by warp divergence"). Step (10), the turn-modulation redesign's design note,
+   moves to the next session. Gate: the full gate, parallel, CUDA active.
+2. **The near-origin series' price:** the Horner loop is measured and adopted only on a clear win: faster on the
+   elliptic, near-round and wide beams alike, and w(z)'s accuracy against the 256-bit grid unchanged; otherwise the code
+   stays, the measurement is recorded and the 40% accepted.
+3. **The kernel rewrites:** the pitched faces' offset first (answer 1); the other proposed rewrites after step (10).
+4. **The push:** once the session's full gate is green on its final tree, push without asking again. Agent worktrees,
+   branches and depots under `/tmp` approved; the last session's `/tmp/claude-octopus-sb4/` and depot `sb4-CI` removed
+   after CI run 531 is read (`sb1-CO` kept).
+5. **The Perlmutter harness:** not run; carried.
+
+Setup as the handoff's practice: one unit per item (the faces' offset at high, the Horner loop at xhigh with the GPU's
+priority), one independent reviewer at xhigh before the gate; the coordinator integrates and commits.
