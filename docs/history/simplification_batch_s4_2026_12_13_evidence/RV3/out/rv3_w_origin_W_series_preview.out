@@ -1,0 +1,8 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb --threads=8 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_w_origin.jl
+# tree: W working tree preview 03:39 (the series at |z| < 1, uncommitted) (worktree HEAD f05d8dc0); start 2026-12-13T03:39:22-05:00; GPU before: 3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3676606, julia;
+  |z| in [0.0001, 0.01):  3640 points, |dw|/|w| worst  0.25 eps at (0.001394, 0.008803), mean  0.13; Re part worst  0.25, Im part worst  0.01 eps of |w|
+  |z| in [0.01, 0.1):  3640 points, |dw|/|w| worst  0.35 eps at (0.003498, 0.06674), mean  0.13; Re part worst  0.35, Im part worst  0.11 eps of |w|
+  |z| in [0.1, 0.3):  3640 points, |dw|/|w| worst  0.64 eps at (0.09502, 0.276), mean  0.17; Re part worst  0.64, Im part worst  0.41 eps of |w|
+  |z| in [0.3, 1):  3640 points, |dw|/|w| worst  2.40 eps at (0.3716, 0.8347), mean  0.39; Re part worst  2.24, Im part worst  1.59 eps of |w|
+  |z| in [1, 3):  3640 points, |dw|/|w| worst  4.09 eps at (1.02, 0.1253), mean  0.84; Re part worst  3.08, Im part worst  4.09 eps of |w|
+# exit 0 end 2026-12-13T03:40:47-05:00; GPU after: 3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3676606, julia;

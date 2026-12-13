@@ -1,0 +1,26 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a4dc4889843885fdb --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_wide_rows.jl 0.01 0.05 0.1 0.2 0.3 0.5 0.8
+# tree: W working tree preview 03:40 (the series at |z| < 1, uncommitted) (worktree HEAD f05d8dc0); start 2026-12-13T03:40:54-05:00; GPU before: 3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 4a15e55e
+  tree                   eta 0.01  kbb 0.0001  sigma 1 mm: worst ratio   5.336 (py), worst px/py     398.2 ulps of scale, declared true, violations 6
+  tree                   eta 0.05  kbb 0.0001  sigma 1 mm: worst ratio   1.855 (py), worst px/py     180.9 ulps of scale, declared true, violations 0
+  tree                   eta 0.1   kbb 0.0001  sigma 1 mm: worst ratio   1.294 (py), worst px/py     122.9 ulps of scale, declared true, violations 0
+  tree                   eta 0.2   kbb 0.0001  sigma 1 mm: worst ratio   0.905 (py), worst px/py      81.3 ulps of scale, declared true, violations 0
+  tree                   eta 0.3   kbb 0.0001  sigma 1 mm: worst ratio   0.956 (py), worst px/py      61.2 ulps of scale, declared false, violations 0
+  tree                   eta 0.5   kbb 0.0001  sigma 1 mm: worst ratio   0.666 (py), worst px/py      42.6 ulps of scale, declared false, violations 0
+  tree                   eta 0.8   kbb 0.0001  sigma 1 mm: worst ratio   0.487 (py), worst px/py      31.2 ulps of scale, declared false, violations 0
+  w correctly rounded    eta 0.01  kbb 0.0001  sigma 1 mm: worst ratio   4.141 (py), worst px/py     309.0 ulps of scale, declared true, violations 2
+  w correctly rounded    eta 0.05  kbb 0.0001  sigma 1 mm: worst ratio   1.594 (py), worst px/py     155.4 ulps of scale, declared true, violations 0
+  w correctly rounded    eta 0.1   kbb 0.0001  sigma 1 mm: worst ratio   1.169 (py), worst px/py     111.1 ulps of scale, declared true, violations 0
+  w correctly rounded    eta 0.2   kbb 0.0001  sigma 1 mm: worst ratio   0.810 (py), worst px/py      72.8 ulps of scale, declared true, violations 0
+  w correctly rounded    eta 0.3   kbb 0.0001  sigma 1 mm: worst ratio   0.956 (py), worst px/py      61.2 ulps of scale, declared false, violations 0
+  w correctly rounded    eta 0.5   kbb 0.0001  sigma 1 mm: worst ratio   0.641 (py), worst px/py      41.0 ulps of scale, declared false, violations 0
+  w correctly rounded    eta 0.8   kbb 0.0001  sigma 1 mm: worst ratio   0.487 (py), worst px/py      31.2 ulps of scale, declared false, violations 0
+summary, worst ratio of C_A max(envX, 1) (its coordinate): tree | w correctly rounded
+  eta 0.01  kbb 0.0001    5.336 (py) |   4.141 (py)
+  eta 0.05  kbb 0.0001    1.855 (py) |   1.594 (py)
+  eta 0.1   kbb 0.0001    1.294 (py) |   1.169 (py)
+  eta 0.2   kbb 0.0001    0.905 (py) |   0.810 (py)
+  eta 0.3   kbb 0.0001    0.956 (py) |   0.956 (py)
+  eta 0.5   kbb 0.0001    0.666 (py) |   0.641 (py)
+  eta 0.8   kbb 0.0001    0.487 (py) |   0.487 (py)
+# exit 0 end 2026-12-13T03:42:37-05:00; GPU after: 3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3686352, julia;
