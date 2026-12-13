@@ -1,0 +1,575 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float64 400 both pitchcc
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 04d71c19, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 01:59:07 AM EST 2026
+# GPU co-tenants before:
+# tree 04d71c19; Float64: 70 instances, N 400, arms both, scans pitchcc, share 1/1, CUDA active, threads 4
+ok   pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, x                                     3 turns   37.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, x | x d=8.806 at=3 envX=1.188 ratio=0.1158 dsc=7.413 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, x | px d=4.058 at=3 envX=1.004 ratio=0.06318 dsc=4.043 cc=5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, x | y d=3.726 at=3 envX=1.094 ratio=0.05322 dsc=3.406 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, x | py d=2.003 at=3 envX=1.007 ratio=0.03108 dsc=1.989 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, x | z d=6.062 at=3 envX=1 ratio=0.09471 dsc=6.062 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, x | maxratio=0.116 undeclaredB=none overbound=none maxd=8.806 x maxcc=5 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: sextupole L 0.25 k2 6 nst 2, x                                     3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, x | x d=6.152 at=3 envX=1.188 ratio=0.08091 dsc=5.178 cc=4 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, x | px d=22.5 at=3 envX=1.004 ratio=0.3502 dsc=22.41 cc=13 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, x | y d=4.314 at=3 envX=1.094 ratio=0.06161 dsc=3.943 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, x | py d=1.925 at=3 envX=1.007 ratio=0.02988 dsc=1.912 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, x | z d=16.42 at=3 envX=1 ratio=0.2565 dsc=16.42 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, x | maxratio=0.350 undeclaredB=none overbound=none maxd=22.5 px maxcc=13 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.001: sextupole L 0.25 k2 6 nst 2, x                                      3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, x | x d=38.42 at=3 envX=1.188 ratio=0.5053 dsc=32.34 cc=24 ccat=3 envT=16 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, x | px d=372.7 at=3 envX=1.004 ratio=5.801 dsc=371.3 cc=213 ccat=3 envT=64 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, x | y d=4.329 at=3 envX=1.094 ratio=0.06183 dsc=3.957 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, x | py d=2.309 at=3 envX=1.007 ratio=0.03583 dsc=2.293 cc=0.5 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, x | z d=6.768 at=3 envX=1 ratio=0.1058 dsc=6.768 cc=0.03125 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, x | maxratio=5.801 undeclaredB=none overbound=none maxd=372.7 px maxcc=213 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: sextupole L 0.25 k2 6 nst 2, x                                      3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, x | x d=85.77 at=3 envX=1.188 ratio=1.128 dsc=72.2 cc=52 ccat=3 envT=24 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, x | px d=778.6 at=3 envX=1.004 ratio=12.12 dsc=775.7 cc=347 ccat=3 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, x | y d=4.682 at=3 envX=1.094 ratio=0.06687 dsc=4.28 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, x | py d=1.816 at=3 envX=1.007 ratio=0.02818 dsc=1.803 cc=1 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, x | z d=26.53 at=3 envX=1 ratio=0.4145 dsc=26.53 cc=0.5 ccat=2 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, x | maxratio=12.120 undeclaredB=none overbound=none maxd=778.6 px maxcc=347 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: sextupole L 0.25 k2 6 nst 2, x                                      3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, x | x d=128.1 at=3 envX=1.188 ratio=1.685 dsc=107.8 cc=96 ccat=3 envT=72 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, x | px d=1025 at=3 envX=1.004 ratio=15.96 dsc=1021 cc=870.1 ccat=3 envT=512 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, x | y d=4.055 at=3 envX=1.094 ratio=0.05791 dsc=3.706 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, x | py d=1.624 at=3 envX=1.007 ratio=0.0252 dsc=1.613 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, x | z d=4.342 at=3 envX=1 ratio=0.06784 dsc=4.342 cc=0.5 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, x | maxratio=15.958 undeclaredB=none overbound=none maxd=1025 px maxcc=870.1 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: sextupole L 0.25 k2 6 nst 2, x                                      3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, x | x d=211.7 at=3 envX=1.188 ratio=2.785 dsc=178.2 cc=112 ccat=3 envT=48 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, x | px d=1706 at=3 envX=1.004 ratio=26.56 dsc=1700 cc=889 ccat=3 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, x | y d=5.054 at=3 envX=1.094 ratio=0.07217 dsc=4.619 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, x | py d=2.279 at=3 envX=1.007 ratio=0.03536 dsc=2.263 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, x | z d=10.83 at=3 envX=1 ratio=0.1693 dsc=10.83 cc=1 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, x | maxratio=26.563 undeclaredB=none overbound=none maxd=1706 px maxcc=889 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 0.01: sextupole L 0.25 k2 6 nst 2, x                                       3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED pitch 0.01: sextupole L 0.25 k2 6 nst 2, x [Float64, 1 turn, 400 particles]: CPU against CUDA px 757.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED pitch 0.01: sextupole L 0.25 k2 6 nst 2, x [Float64, 2 turns, 400 particles]: CPU against CUDA px 1250.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, x | x d=275.3 at=3 envX=1.188 ratio=3.622 dsc=231.8 cc=192 ccat=3 envT=64 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, x | px d=2475 at=3 envX=1.004 ratio=38.53 dsc=2466 cc=1424 ccat=3 envT=512 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, x | y d=3.618 at=3 envX=1.094 ratio=0.05167 dsc=3.307 cc=1 ccat=3 envT=3 bounded=4096/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, x | py d=2.404 at=3 envX=1.007 ratio=0.03731 dsc=2.388 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, x | z d=9.878 at=3 envX=1 ratio=0.1543 dsc=9.878 cc=0.5 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, x | maxratio=38.530 undeclaredB=none overbound=none maxd=2475 px maxcc=1424 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, y                                     3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, y | x d=3.153 at=3 envX=1.188 ratio=0.04291 dsc=2.746 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, y | px d=1.676 at=3 envX=1.004 ratio=0.02609 dsc=1.67 cc=0.007812 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, y | y d=8.342 at=3 envX=1.094 ratio=0.1191 dsc=7.625 cc=1 ccat=1 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, y | py d=7.097 at=3 envX=1.007 ratio=0.1101 dsc=7.048 cc=6 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, y | z d=6.496 at=3 envX=1 ratio=0.1015 dsc=6.496 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: sextupole L 0.25 k2 6 nst 2, y | maxratio=0.119 undeclaredB=none overbound=none maxd=8.342 y maxcc=6 py declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: sextupole L 0.25 k2 6 nst 2, y                                     3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, y | x d=4.366 at=3 envX=1.188 ratio=0.05742 dsc=3.675 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, y | px d=2.091 at=3 envX=1.004 ratio=0.03255 dsc=2.083 cc=0.03125 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, y | y d=6.81 at=3 envX=1.094 ratio=0.09726 dsc=6.224 cc=4 ccat=2 envT=NaN bounded=-/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, y | py d=59.41 at=3 envX=1.007 ratio=0.9218 dsc=59 cc=22.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, y | z d=15.02 at=3 envX=1 ratio=0.2346 dsc=15.02 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: sextupole L 0.25 k2 6 nst 2, y | maxratio=0.922 undeclaredB=none overbound=none maxd=59.41 py maxcc=22.5 py declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.001: sextupole L 0.25 k2 6 nst 2, y                                      3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, y | x d=4.411 at=3 envX=1.188 ratio=0.05802 dsc=3.713 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, y | px d=1.727 at=3 envX=1.004 ratio=0.02688 dsc=1.721 cc=0.5 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, y | y d=33.86 at=3 envX=1.094 ratio=0.4835 dsc=30.95 cc=24 ccat=3 envT=14 bounded=4096/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, y | py d=554.3 at=3 envX=1.007 ratio=8.601 dsc=550.4 cc=369 ccat=3 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, y | z d=7.577 at=3 envX=1 ratio=0.1184 dsc=7.577 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: sextupole L 0.25 k2 6 nst 2, y | maxratio=8.601 undeclaredB=none overbound=none maxd=554.3 py maxcc=369 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: sextupole L 0.25 k2 6 nst 2, y                                      3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, y | x d=4.541 at=3 envX=1.188 ratio=0.05973 dsc=3.823 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, y | px d=1.836 at=3 envX=1.004 ratio=0.02858 dsc=1.829 cc=1 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, y | y d=77.54 at=3 envX=1.094 ratio=1.107 dsc=70.87 cc=48 ccat=3 envT=24 bounded=4096/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, y | py d=1261 at=3 envX=1.007 ratio=19.57 dsc=1252 cc=845 ccat=3 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, y | z d=25.71 at=3 envX=1 ratio=0.4018 dsc=25.71 cc=0.003906 ccat=2 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: sextupole L 0.25 k2 6 nst 2, y | maxratio=19.565 undeclaredB=none overbound=none maxd=1261 py maxcc=845 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 0.005: sextupole L 0.25 k2 6 nst 2, y                                      3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED pitch 0.005: sextupole L 0.25 k2 6 nst 2, y [Float64, 3 turns, 400 particles]: CPU against CUDA py 1540.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, y | x d=4.255 at=3 envX=1.188 ratio=0.05597 dsc=3.582 cc=2 ccat=3 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, y | px d=1.957 at=3 envX=1.004 ratio=0.03047 dsc=1.95 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, y | y d=118.8 at=3 envX=1.094 ratio=1.696 dsc=108.6 cc=96 ccat=3 envT=48 bounded=4096/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, y | py d=2017 at=3 envX=1.007 ratio=31.29 dsc=2002 cc=1544 ccat=3 envT=0 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, y | z d=5.869 at=3 envX=1 ratio=0.09171 dsc=5.869 cc=0.5 ccat=2 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: sextupole L 0.25 k2 6 nst 2, y | maxratio=31.289 undeclaredB=none overbound=none maxd=2017 py maxcc=1544 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: sextupole L 0.25 k2 6 nst 2, y                                      3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, y | x d=4.506 at=3 envX=1.188 ratio=0.05928 dsc=3.794 cc=1 ccat=3 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, y | px d=1.861 at=3 envX=1.004 ratio=0.02897 dsc=1.854 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, y | y d=153.9 at=3 envX=1.094 ratio=2.198 dsc=140.6 cc=88 ccat=3 envT=80 bounded=4096/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, y | py d=2730 at=3 envX=1.007 ratio=42.35 dsc=2710 cc=1712 ccat=3 envT=1024 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, y | z d=8.263 at=3 envX=1 ratio=0.1291 dsc=8.263 cc=0.5 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: sextupole L 0.25 k2 6 nst 2, y | maxratio=42.350 undeclaredB=none overbound=none maxd=2730 py maxcc=1712 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 0.01: sextupole L 0.25 k2 6 nst 2, y                                       3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED pitch 0.01: sextupole L 0.25 k2 6 nst 2, y [Float64, 1 turn, 400 particles]: CPU against CUDA py 1530.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED pitch 0.01: sextupole L 0.25 k2 6 nst 2, y [Float64, 2 turns, 400 particles]: CPU against CUDA py 2550.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED pitch 0.01: sextupole L 0.25 k2 6 nst 2, y [Float64, 3 turns, 400 particles]: CPU against CUDA py 2830.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, y | x d=4.286 at=3 envX=1.188 ratio=0.05638 dsc=3.608 cc=1 ccat=3 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, y | px d=2.063 at=3 envX=1.004 ratio=0.03211 dsc=2.055 cc=2 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, y | y d=344.8 at=3 envX=1.094 ratio=4.923 dsc=315.1 cc=192 ccat=3 envT=48 bounded=4096/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, y | py d=4712 at=3 envX=1.007 ratio=73.09 dsc=4678 cc=2833 ccat=3 envT=0 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, y | z d=10.4 at=3 envX=1 ratio=0.1624 dsc=10.4 cc=1 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: sextupole L 0.25 k2 6 nst 2, y | maxratio=73.090 undeclaredB=none overbound=none maxd=4712 py maxcc=2833 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: sextupole L 1 k2 6 nst 2, x                                        3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: sextupole L 1 k2 6 nst 2, x | x d=4.565 at=3 envX=0.8787 ratio=0.07132 dsc=4.565 cc=2.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 1 k2 6 nst 2, x | px d=4.449 at=3 envX=1.021 ratio=0.06808 dsc=4.357 cc=4 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 1 k2 6 nst 2, x | y d=4.234 at=3 envX=1.38 ratio=0.04793 dsc=3.068 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 1 k2 6 nst 2, x | py d=1.859 at=3 envX=1.034 ratio=0.02809 dsc=1.797 cc=0.0625 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 1 k2 6 nst 2, x | z d=11.03 at=3 envX=1 ratio=0.1724 dsc=11.03 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 1 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: sextupole L 1 k2 6 nst 2, x | maxratio=0.172 undeclaredB=none overbound=none maxd=11.03 z maxcc=4 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: sextupole L 1 k2 6 nst 2, x                                        3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 0.0001: sextupole L 1 k2 6 nst 2, x | x d=5.549 at=3 envX=0.8786 ratio=0.08671 dsc=5.549 cc=4 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 1 k2 6 nst 2, x | px d=29.26 at=3 envX=1.021 ratio=0.4477 dsc=28.65 cc=14 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 1 k2 6 nst 2, x | y d=3.684 at=3 envX=1.38 ratio=0.04171 dsc=2.669 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 400 pitch 0.0001: sextupole L 1 k2 6 nst 2, x | py d=1.905 at=3 envX=1.034 ratio=0.02879 dsc=1.842 cc=1 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 1 k2 6 nst 2, x | z d=49.01 at=3 envX=1 ratio=0.7658 dsc=49.01 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 1 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: sextupole L 1 k2 6 nst 2, x | maxratio=0.766 undeclaredB=none overbound=none maxd=49.01 z maxcc=14 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.001: sextupole L 1 k2 6 nst 2, x                                         3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: sextupole L 1 k2 6 nst 2, x | x d=57.46 at=3 envX=0.8781 ratio=0.8977 dsc=57.46 cc=48 ccat=3 envT=24 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 1 k2 6 nst 2, x | px d=261.1 at=3 envX=1.022 ratio=3.99 dsc=255.4 cc=219 ccat=3 envT=64 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 1 k2 6 nst 2, x | y d=5.223 at=3 envX=1.381 ratio=0.05908 dsc=3.781 cc=1 ccat=3 envT=6 bounded=4096/-
+COORD Float64 400 pitch 0.001: sextupole L 1 k2 6 nst 2, x | py d=2.2 at=3 envX=1.033 ratio=0.03327 dsc=2.13 cc=1.5 ccat=3 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 1 k2 6 nst 2, x | z d=19.04 at=3 envX=1 ratio=0.2975 dsc=19.04 cc=0.01562 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 1 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: sextupole L 1 k2 6 nst 2, x | maxratio=3.990 undeclaredB=none overbound=none maxd=261.1 px maxcc=219 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: sextupole L 1 k2 6 nst 2, x                                         3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: sextupole L 1 k2 6 nst 2, x | x d=178.7 at=3 envX=0.877 ratio=2.791 dsc=178.7 cc=96 ccat=3 envT=48 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 1 k2 6 nst 2, x | px d=634.7 at=3 envX=1.025 ratio=9.678 dsc=619.4 cc=379.5 ccat=3 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 1 k2 6 nst 2, x | y d=4.408 at=3 envX=1.384 ratio=0.04978 dsc=3.186 cc=3 ccat=3 envT=5 bounded=4096/-
+COORD Float64 400 pitch 0.003: sextupole L 1 k2 6 nst 2, x | py d=2.843 at=3 envX=1.031 ratio=0.04308 dsc=2.757 cc=2 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 1 k2 6 nst 2, x | z d=90.56 at=3 envX=1 ratio=1.415 dsc=90.56 cc=0.5 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 1 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: sextupole L 1 k2 6 nst 2, x | maxratio=9.678 undeclaredB=none overbound=none maxd=634.7 px maxcc=379.5 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: sextupole L 1 k2 6 nst 2, x                                         3 turns    0.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: sextupole L 1 k2 6 nst 2, x | x d=355 at=3 envX=0.8759 ratio=5.547 dsc=355 cc=192 ccat=3 envT=96 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 1 k2 6 nst 2, x | px d=905.9 at=2 envX=1.016 ratio=13.93 dsc=891.7 cc=630.4 ccat=2 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 1 k2 6 nst 2, x | y d=4.837 at=3 envX=1.386 ratio=0.05454 dsc=3.491 cc=1 ccat=2 envT=4 bounded=4096/-
+COORD Float64 400 pitch 0.005: sextupole L 1 k2 6 nst 2, x | py d=3.089 at=3 envX=1.029 ratio=0.04689 dsc=3.001 cc=3 ccat=3 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 1 k2 6 nst 2, x | z d=7.769 at=3 envX=1 ratio=0.1214 dsc=7.769 cc=2 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 1 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: sextupole L 1 k2 6 nst 2, x | maxratio=13.932 undeclaredB=none overbound=none maxd=905.9 px maxcc=630.4 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: sextupole L 1 k2 6 nst 2, x                                         3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: sextupole L 1 k2 6 nst 2, x | x d=337.1 at=3 envX=0.8749 ratio=5.268 dsc=337.1 cc=192 ccat=3 envT=96 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 1 k2 6 nst 2, x | px d=886.2 at=1 envX=1.008 ratio=13.74 dsc=879.4 cc=436 ccat=1 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 1 k2 6 nst 2, x | y d=4.471 at=3 envX=1.388 ratio=0.05034 dsc=3.222 cc=2 ccat=3 envT=4 bounded=4096/-
+COORD Float64 400 pitch 0.007: sextupole L 1 k2 6 nst 2, x | py d=4.587 at=3 envX=1.028 ratio=0.06972 dsc=4.462 cc=3 ccat=3 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 1 k2 6 nst 2, x | z d=23.29 at=3 envX=1 ratio=0.3638 dsc=23.29 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 1 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: sextupole L 1 k2 6 nst 2, x | maxratio=13.741 undeclaredB=none overbound=none maxd=886.2 px maxcc=436 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.01: sextupole L 1 k2 6 nst 2, x                                          3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.01: sextupole L 1 k2 6 nst 2, x | x d=534.2 at=3 envX=0.8734 ratio=8.346 dsc=534.2 cc=320 ccat=3 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 1 k2 6 nst 2, x | px d=889.6 at=2 envX=0.5101 ratio=13.9 dsc=889.6 cc=639 ccat=2 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 1 k2 6 nst 2, x | y d=4.217 at=3 envX=1.391 ratio=0.04737 dsc=3.032 cc=2 ccat=2 envT=3 bounded=4096/-
+COORD Float64 400 pitch 0.01: sextupole L 1 k2 6 nst 2, x | py d=5.435 at=3 envX=1.026 ratio=0.08274 dsc=5.296 cc=5 ccat=3 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 1 k2 6 nst 2, x | z d=29.65 at=3 envX=1 ratio=0.4632 dsc=29.65 cc=2 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 1 k2 6 nst 2, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: sextupole L 1 k2 6 nst 2, x | maxratio=13.900 undeclaredB=none overbound=none maxd=889.6 px maxcc=639 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: quadrupole L 0.4 k1 0.8 nst 2, y                                   3 turns    9.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.4 k1 0.8 nst 2, y | x d=3.454 at=2 envX=0.937 ratio=0.05396 dsc=3.454 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.4 k1 0.8 nst 2, y | px d=3.317 at=2 envX=1.557 ratio=0.04348 dsc=2.783 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.4 k1 0.8 nst 2, y | y d=5.654 at=2 envX=1.376 ratio=0.06421 dsc=4.11 cc=3 ccat=2 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.4 k1 0.8 nst 2, y | py d=5.86 at=3 envX=1.353 ratio=0.06769 dsc=4.332 cc=3 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.4 k1 0.8 nst 2, y | z d=6.723 at=3 envX=1 ratio=0.105 dsc=6.723 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.4 k1 0.8 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: quadrupole L 0.4 k1 0.8 nst 2, y | maxratio=0.105 undeclaredB=none overbound=none maxd=6.723 z maxcc=3 y declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: quadrupole L 0.4 k1 0.8 nst 2, y                                   3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 0.0001: quadrupole L 0.4 k1 0.8 nst 2, y | x d=2.952 at=2 envX=0.937 ratio=0.04612 dsc=2.952 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.4 k1 0.8 nst 2, y | px d=3.023 at=1 envX=2.196 ratio=0.03359 dsc=2.15 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.4 k1 0.8 nst 2, y | y d=6.215 at=2 envX=1.376 ratio=0.07898 dsc=5.055 cc=6 ccat=2 envT=NaN bounded=-/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.4 k1 0.8 nst 2, y | py d=9.724 at=3 envX=1.353 ratio=0.1123 dsc=7.188 cc=10 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.4 k1 0.8 nst 2, y | z d=50.74 at=3 envX=1 ratio=0.7927 dsc=50.74 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.4 k1 0.8 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: quadrupole L 0.4 k1 0.8 nst 2, y | maxratio=0.793 undeclaredB=none overbound=none maxd=50.74 z maxcc=10 py declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.001: quadrupole L 0.4 k1 0.8 nst 2, y                                    3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: quadrupole L 0.4 k1 0.8 nst 2, y | x d=3.057 at=3 envX=0.7209 ratio=0.04777 dsc=3.057 cc=2 ccat=2 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.4 k1 0.8 nst 2, y | px d=2.507 at=2 envX=1.557 ratio=0.03602 dsc=2.305 cc=2 ccat=1 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.4 k1 0.8 nst 2, y | y d=29.81 at=2 envX=1.376 ratio=0.4563 dsc=29.21 cc=33 ccat=2 envT=20 bounded=4096/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.4 k1 0.8 nst 2, y | py d=80.88 at=3 envX=1.353 ratio=1.063 dsc=68.05 cc=85 ccat=3 envT=40 bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.4 k1 0.8 nst 2, y | z d=36.43 at=3 envX=1 ratio=0.5692 dsc=36.43 cc=0.01562 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.4 k1 0.8 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: quadrupole L 0.4 k1 0.8 nst 2, y | maxratio=1.063 undeclaredB=none overbound=none maxd=80.88 py maxcc=85 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: quadrupole L 0.4 k1 0.8 nst 2, y                                    3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: quadrupole L 0.4 k1 0.8 nst 2, y | x d=3.283 at=2 envX=0.937 ratio=0.0513 dsc=3.283 cc=2 ccat=1 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.4 k1 0.8 nst 2, y | px d=3.195 at=2 envX=1.557 ratio=0.04453 dsc=2.85 cc=2 ccat=1 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.4 k1 0.8 nst 2, y | y d=96.35 at=3 envX=0.9065 ratio=1.505 dsc=96.35 cc=48 ccat=3 envT=28 bounded=4096/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.4 k1 0.8 nst 2, y | py d=264.5 at=3 envX=1.353 ratio=3.784 dsc=242.2 cc=141.2 ccat=3 envT=64 bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.4 k1 0.8 nst 2, y | z d=39.84 at=3 envX=1 ratio=0.6226 dsc=39.84 cc=0.0625 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.4 k1 0.8 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: quadrupole L 0.4 k1 0.8 nst 2, y | maxratio=3.784 undeclaredB=none overbound=none maxd=264.5 py maxcc=141.2 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: quadrupole L 0.4 k1 0.8 nst 2, y                                    3 turns    0.6 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: quadrupole L 0.4 k1 0.8 nst 2, y | x d=2.863 at=3 envX=0.7209 ratio=0.04473 dsc=2.863 cc=2 ccat=2 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.4 k1 0.8 nst 2, y | px d=2.686 at=2 envX=1.557 ratio=0.0338 dsc=2.163 cc=2 ccat=1 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.4 k1 0.8 nst 2, y | y d=128.9 at=3 envX=0.9065 ratio=2.014 dsc=128.9 cc=120 ccat=3 envT=48 bounded=4096/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.4 k1 0.8 nst 2, y | py d=408.4 at=1 envX=0.9164 ratio=6.382 dsc=408.4 cc=320 ccat=1 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.4 k1 0.8 nst 2, y | z d=44.15 at=3 envX=1 ratio=0.6899 dsc=44.15 cc=1 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.4 k1 0.8 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: quadrupole L 0.4 k1 0.8 nst 2, y | maxratio=6.382 undeclaredB=none overbound=none maxd=408.4 py maxcc=320 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: quadrupole L 0.4 k1 0.8 nst 2, y                                    3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: quadrupole L 0.4 k1 0.8 nst 2, y | x d=3.287 at=3 envX=0.7209 ratio=0.05136 dsc=3.287 cc=2 ccat=2 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.4 k1 0.8 nst 2, y | px d=3.19 at=2 envX=1.557 ratio=0.03777 dsc=2.417 cc=2 ccat=1 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.4 k1 0.8 nst 2, y | y d=157.1 at=3 envX=0.9065 ratio=2.455 dsc=157.1 cc=120 ccat=3 envT=80 bounded=4096/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.4 k1 0.8 nst 2, y | py d=385.2 at=1 envX=0.9164 ratio=6.018 dsc=385.2 cc=429 ccat=1 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.4 k1 0.8 nst 2, y | z d=11.38 at=3 envX=1 ratio=0.1778 dsc=11.38 cc=1 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.4 k1 0.8 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: quadrupole L 0.4 k1 0.8 nst 2, y | maxratio=6.018 undeclaredB=none overbound=none maxd=385.2 py maxcc=429 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.01: quadrupole L 0.4 k1 0.8 nst 2, y                                     3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.01: quadrupole L 0.4 k1 0.8 nst 2, y | x d=3.41 at=3 envX=0.7209 ratio=0.05329 dsc=3.41 cc=3 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.4 k1 0.8 nst 2, y | px d=2.568 at=1 envX=2.196 ratio=0.03842 dsc=2.459 cc=2 ccat=2 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.4 k1 0.8 nst 2, y | y d=153.8 at=1 envX=1.116 ratio=2.248 dsc=143.9 cc=96 ccat=2 envT=48 bounded=4096/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.4 k1 0.8 nst 2, y | py d=782.2 at=1 envX=0.9165 ratio=12.22 dsc=782.2 cc=553 ccat=1 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.4 k1 0.8 nst 2, y | z d=13.74 at=3 envX=1 ratio=0.2147 dsc=13.74 cc=2 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.4 k1 0.8 nst 2, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: quadrupole L 0.4 k1 0.8 nst 2, y | maxratio=12.222 undeclaredB=none overbound=none maxd=782.2 py maxcc=553 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: quadrupole L 0.2 k1 0.05 nst 1, x and y                            3 turns    0.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.2 k1 0.05 nst 1, x and y | x d=4.765 at=3 envX=1.141 ratio=0.06527 dsc=4.177 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.2 k1 0.05 nst 1, x and y | px d=3.982 at=3 envX=1.111 ratio=0.05602 dsc=3.586 cc=4 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.2 k1 0.05 nst 1, x and y | y d=3.865 at=3 envX=1.084 ratio=0.0557 dsc=3.565 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.2 k1 0.05 nst 1, x and y | py d=3.779 at=3 envX=0.6248 ratio=0.05905 dsc=3.779 cc=4 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.2 k1 0.05 nst 1, x and y | z d=5.09 at=3 envX=1 ratio=0.07953 dsc=5.09 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 0.2 k1 0.05 nst 1, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: quadrupole L 0.2 k1 0.05 nst 1, x and y | maxratio=0.080 undeclaredB=none overbound=none maxd=5.09 z maxcc=4 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: quadrupole L 0.2 k1 0.05 nst 1, x and y                            3 turns    0.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 0.0001: quadrupole L 0.2 k1 0.05 nst 1, x and y | x d=8.075 at=3 envX=1.141 ratio=0.1106 dsc=7.079 cc=6 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.2 k1 0.05 nst 1, x and y | px d=17.83 at=3 envX=1.111 ratio=0.2509 dsc=16.06 cc=17 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.2 k1 0.05 nst 1, x and y | y d=8.639 at=3 envX=1.084 ratio=0.1245 dsc=7.967 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.2 k1 0.05 nst 1, x and y | py d=21.36 at=3 envX=0.6248 ratio=0.3337 dsc=21.36 cc=11.75 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.2 k1 0.05 nst 1, x and y | z d=12.43 at=3 envX=1 ratio=0.1943 dsc=12.43 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 0.2 k1 0.05 nst 1, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: quadrupole L 0.2 k1 0.05 nst 1, x and y | maxratio=0.334 undeclaredB=none overbound=none maxd=21.36 py maxcc=17 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.001: quadrupole L 0.2 k1 0.05 nst 1, x and y                             3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 0.001: quadrupole L 0.2 k1 0.05 nst 1, x and y | x d=26.31 at=3 envX=1.141 ratio=0.3604 dsc=23.06 cc=25 ccat=3 envT=12 bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.2 k1 0.05 nst 1, x and y | px d=311.3 at=3 envX=1.111 ratio=4.38 dsc=280.3 cc=262 ccat=3 envT=64 bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.2 k1 0.05 nst 1, x and y | y d=22.96 at=3 envX=1.084 ratio=0.3308 dsc=21.17 cc=20 ccat=3 envT=12 bounded=-/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.2 k1 0.05 nst 1, x and y | py d=289.5 at=3 envX=0.6248 ratio=4.524 dsc=289.5 cc=162 ccat=3 envT=64 bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.2 k1 0.05 nst 1, x and y | z d=9.107 at=3 envX=1 ratio=0.1423 dsc=9.107 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 0.2 k1 0.05 nst 1, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: quadrupole L 0.2 k1 0.05 nst 1, x and y | maxratio=4.524 undeclaredB=none overbound=none maxd=311.3 px maxcc=262 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.003: quadrupole L 0.2 k1 0.05 nst 1, x and y                             3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: quadrupole L 0.2 k1 0.05 nst 1, x and y | x d=64.91 at=3 envX=1.141 ratio=0.8892 dsc=56.91 cc=44 ccat=3 envT=20 bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.2 k1 0.05 nst 1, x and y | px d=764.9 at=3 envX=1.111 ratio=10.76 dsc=688.7 cc=567 ccat=3 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.2 k1 0.05 nst 1, x and y | y d=107.4 at=3 envX=1.084 ratio=1.547 dsc=99 cc=44 ccat=3 envT=24 bounded=4096/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.2 k1 0.05 nst 1, x and y | py d=821 at=3 envX=0.6248 ratio=12.83 dsc=821 cc=564 ccat=3 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.2 k1 0.05 nst 1, x and y | z d=44.55 at=3 envX=1 ratio=0.696 dsc=44.55 cc=0.5 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 0.2 k1 0.05 nst 1, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: quadrupole L 0.2 k1 0.05 nst 1, x and y | maxratio=12.829 undeclaredB=none overbound=none maxd=821 py maxcc=567 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: quadrupole L 0.2 k1 0.05 nst 1, x and y                             3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: quadrupole L 0.2 k1 0.05 nst 1, x and y | x d=136 at=3 envX=1.141 ratio=1.863 dsc=119.2 cc=120 ccat=3 envT=40 bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.2 k1 0.05 nst 1, x and y | px d=1500 at=3 envX=1.111 ratio=21.1 dsc=1350 cc=1195 ccat=3 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.2 k1 0.05 nst 1, x and y | y d=101.3 at=3 envX=1.084 ratio=1.46 dsc=93.43 cc=80 ccat=3 envT=48 bounded=4096/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.2 k1 0.05 nst 1, x and y | py d=1193 at=3 envX=0.6248 ratio=18.64 dsc=1193 cc=838.8 ccat=3 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.2 k1 0.05 nst 1, x and y | z d=5.344 at=3 envX=1 ratio=0.0835 dsc=5.344 cc=0.003906 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 0.2 k1 0.05 nst 1, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: quadrupole L 0.2 k1 0.05 nst 1, x and y | maxratio=21.099 undeclaredB=none overbound=none maxd=1500 px maxcc=1195 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: quadrupole L 0.2 k1 0.05 nst 1, x and y                             3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: quadrupole L 0.2 k1 0.05 nst 1, x and y | x d=155.7 at=3 envX=1.141 ratio=2.133 dsc=136.5 cc=80 ccat=3 envT=48 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.2 k1 0.05 nst 1, x and y | px d=1650 at=3 envX=1.111 ratio=23.21 dsc=1485 cc=1397 ccat=3 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.2 k1 0.05 nst 1, x and y | y d=178.4 at=3 envX=1.084 ratio=2.571 dsc=164.5 cc=80 ccat=3 envT=48 bounded=4096/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.2 k1 0.05 nst 1, x and y | py d=1494 at=3 envX=0.6248 ratio=23.35 dsc=1494 cc=893 ccat=3 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.2 k1 0.05 nst 1, x and y | z d=6.902 at=3 envX=1 ratio=0.1079 dsc=6.902 cc=0.5 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 0.2 k1 0.05 nst 1, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: quadrupole L 0.2 k1 0.05 nst 1, x and y | maxratio=23.348 undeclaredB=none overbound=none maxd=1650 px maxcc=1397 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y                              3 turns    0.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y [Float64, 1 turn, 400 particles]: CPU against CUDA py 766.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+COORD Float64 400 pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y | x d=325.8 at=3 envX=1.141 ratio=4.463 dsc=285.6 cc=241 ccat=3 envT=48 bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y | px d=2712 at=3 envX=1.111 ratio=38.16 dsc=2442 cc=2231 ccat=3 envT=1536 bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y | y d=384.9 at=3 envX=1.084 ratio=5.546 dsc=354.9 cc=192 ccat=3 envT=64 bounded=4096/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y | py d=2671 at=3 envX=0.6249 ratio=41.73 dsc=2671 cc=2279 ccat=3 envT=1024 bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y | z d=25.69 at=3 envX=1 ratio=0.4014 dsc=25.69 cc=1 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: quadrupole L 0.2 k1 0.05 nst 1, x and y | maxratio=41.729 undeclaredB=none overbound=none maxd=2712 px maxcc=2279 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y                               3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | x d=9.643 at=3 envX=1.031 ratio=0.1462 dsc=9.355 cc=9 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | px d=4.916 at=2 envX=0.7508 ratio=0.07682 dsc=4.916 cc=3.5 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | y d=8.045 at=3 envX=1.315 ratio=0.09559 dsc=6.118 cc=7 ccat=3 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | py d=4.946 at=3 envX=0.9213 ratio=0.07728 dsc=4.946 cc=3 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | z d=50.91 at=3 envX=1.025 ratio=0.7761 dsc=49.67 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=0.776 undeclaredB=none overbound=none maxd=50.91 z maxcc=9 x declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: quadrupole L 3 k1 0.5 nst 8, x and y                               3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.0001: quadrupole L 3 k1 0.5 nst 8, x and y | x d=11.51 at=3 envX=1.031 ratio=0.1743 dsc=11.16 cc=14 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 3 k1 0.5 nst 8, x and y | px d=5.41 at=3 envX=0.1608 ratio=0.08453 dsc=5.41 cc=5.25 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 3 k1 0.5 nst 8, x and y | y d=7.271 at=3 envX=0.6571 ratio=0.1136 dsc=7.271 cc=6 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.0001: quadrupole L 3 k1 0.5 nst 8, x and y | py d=9.938 at=3 envX=0.9209 ratio=0.1553 dsc=9.938 cc=8 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 3 k1 0.5 nst 8, x and y | z d=151.7 at=3 envX=1.035 ratio=2.29 dsc=146.6 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=2.290 undeclaredB=none overbound=none maxd=151.7 z maxcc=14 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.001: quadrupole L 3 k1 0.5 nst 8, x and y                                3 turns    1.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: quadrupole L 3 k1 0.5 nst 8, x and y | x d=15.3 at=3 envX=0.1322 ratio=0.2391 dsc=15.3 cc=16 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 3 k1 0.5 nst 8, x and y | px d=11.57 at=3 envX=0.04245 ratio=0.1808 dsc=11.57 cc=11.47 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 3 k1 0.5 nst 8, x and y | y d=10.04 at=3 envX=0.1662 ratio=0.1569 dsc=10.04 cc=11 ccat=3 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.001: quadrupole L 3 k1 0.5 nst 8, x and y | py d=14.78 at=3 envX=0.2315 ratio=0.231 dsc=14.78 cc=16 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 3 k1 0.5 nst 8, x and y | z d=593.1 at=3 envX=1.154 ratio=8.032 dsc=514 cc=10 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=8.032 undeclaredB=none overbound=none maxd=593.1 z maxcc=16 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: quadrupole L 3 k1 0.5 nst 8, x and y                                3 turns    1.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: quadrupole L 3 k1 0.5 nst 8, x and y | x d=20 at=3 envX=0.07727 ratio=0.3125 dsc=20 cc=24 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 3 k1 0.5 nst 8, x and y | px d=17.64 at=3 envX=0.03104 ratio=0.2756 dsc=17.64 cc=17 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 3 k1 0.5 nst 8, x and y | y d=16.02 at=3 envX=0.08843 ratio=0.2504 dsc=16.02 cc=13 ccat=3 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.003: quadrupole L 3 k1 0.5 nst 8, x and y | py d=15.01 at=1 envX=0.1064 ratio=0.2345 dsc=15.01 cc=13 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 3 k1 0.5 nst 8, x and y | z d=40.3 at=2 envX=1.006 ratio=0.6259 dsc=40.06 cc=16.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=0.626 undeclaredB=none overbound=none maxd=40.3 z maxcc=24 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: quadrupole L 3 k1 0.5 nst 8, x and y                                3 turns    1.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: quadrupole L 3 k1 0.5 nst 8, x and y | x d=13.68 at=3 envX=0.05207 ratio=0.2137 dsc=13.68 cc=16.25 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 3 k1 0.5 nst 8, x and y | px d=14.78 at=3 envX=0.02775 ratio=0.2309 dsc=14.78 cc=16.88 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 3 k1 0.5 nst 8, x and y | y d=13.71 at=3 envX=0.0503 ratio=0.2142 dsc=13.71 cc=15 ccat=3 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.005: quadrupole L 3 k1 0.5 nst 8, x and y | py d=13.41 at=2 envX=0.05639 ratio=0.2096 dsc=13.41 cc=14 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 3 k1 0.5 nst 8, x and y | z d=110.2 at=2 envX=1.01 ratio=1.705 dsc=109.1 cc=30 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=1.705 undeclaredB=none overbound=none maxd=110.2 z maxcc=30 z declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: quadrupole L 3 k1 0.5 nst 8, x and y                                3 turns    1.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: quadrupole L 3 k1 0.5 nst 8, x and y | x d=36.17 at=3 envX=0.08609 ratio=0.5652 dsc=36.17 cc=24.5 ccat=3 envT=12 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 3 k1 0.5 nst 8, x and y | px d=15.86 at=3 envX=0.02869 ratio=0.2479 dsc=15.86 cc=12.25 ccat=3 envT=6 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 3 k1 0.5 nst 8, x and y | y d=19.46 at=2 envX=0.04088 ratio=0.304 dsc=19.46 cc=12 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.007: quadrupole L 3 k1 0.5 nst 8, x and y | py d=16.11 at=3 envX=0.0327 ratio=0.2518 dsc=16.11 cc=11 ccat=3 envT=5 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 3 k1 0.5 nst 8, x and y | z d=109.3 at=2 envX=1.014 ratio=1.684 dsc=107.8 cc=36 ccat=3 envT=20 bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=1.684 undeclaredB=none overbound=none maxd=109.3 z maxcc=36 z declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y                                 3 turns    0.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y [Float64, 3 turns, 400 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+COORD Float64 400 pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y | x d=0 at=0 envX=NaN ratio=0 dsc=0 cc=14 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y | px d=0 at=0 envX=NaN ratio=0 dsc=0 cc=9 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y | y d=0 at=0 envX=NaN ratio=0 dsc=0 cc=11 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y | py d=0 at=0 envX=NaN ratio=0 dsc=0 cc=13 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y | z d=0 at=0 envX=NaN ratio=0 dsc=0 cc=10.5 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: quadrupole L 3 k1 0.5 nst 8, x and y | maxratio=0.000 undeclaredB=none overbound=none maxd=0 none maxcc=14 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                2 turns    7.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=10.98 at=2 envX=0.2019 ratio=0.1715 dsc=10.98 cc=7 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=8.224 at=2 envX=0.7947 ratio=0.1285 dsc=8.224 cc=7 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=12.22 at=2 envX=1.418 ratio=0.1347 dsc=8.619 cc=12 ccat=2 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=7.259 at=2 envX=1.104 ratio=0.1027 dsc=6.576 cc=10 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=280.4 at=2 envX=2.055 ratio=2.184 dsc=139.8 cc=11 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=2.184 undeclaredB=none overbound=none maxd=280.4 z maxcc=12 y declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                2 turns    1.3 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=10.48 at=2 envX=0.09875 ratio=0.1638 dsc=10.48 cc=10 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=7.859 at=2 envX=0.4045 ratio=0.1228 dsc=7.859 cc=8 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=9.078 at=2 envX=1.418 ratio=0.1001 dsc=6.404 cc=10 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=7.301 at=2 envX=1.104 ratio=0.1033 dsc=6.613 cc=9 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=188.4 at=2 envX=2.055 ratio=1.478 dsc=94.59 cc=6.5 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=1.478 undeclaredB=none overbound=none maxd=188.4 z maxcc=10 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                 2 turns    1.3 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=16.78 at=1 envX=0.1029 ratio=0.2622 dsc=16.78 cc=14 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=10.55 at=2 envX=0.05953 ratio=0.1648 dsc=10.55 cc=10.5 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=11.82 at=2 envX=1.418 ratio=0.1303 dsc=8.337 cc=9 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=7.674 at=2 envX=1.104 ratio=0.1086 dsc=6.951 cc=7 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=291.6 at=2 envX=2.055 ratio=2.253 dsc=144.2 cc=9 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=2.253 undeclaredB=none overbound=none maxd=291.6 z maxcc=14 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                 2 turns    1.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=19.95 at=2 envX=0.009905 ratio=0.3117 dsc=19.95 cc=24 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=8.231 at=2 envX=0.01987 ratio=0.1286 dsc=8.231 cc=8 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=13.08 at=2 envX=1.418 ratio=0.1442 dsc=9.229 cc=12 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=8.12 at=2 envX=1.104 ratio=0.1149 dsc=7.354 cc=9 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=220.9 at=2 envX=2.055 ratio=1.691 dsc=108.2 cc=7 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=1.691 undeclaredB=none overbound=none maxd=220.9 z maxcc=24 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                 2 turns    1.3 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=15.73 at=2 envX=0.006488 ratio=0.2457 dsc=15.73 cc=22 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=6.883 at=2 envX=0.01243 ratio=0.1075 dsc=6.883 cc=7 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=10.83 at=2 envX=1.418 ratio=0.1194 dsc=7.641 cc=10 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=7.848 at=2 envX=1.104 ratio=0.1111 dsc=7.107 cc=7 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=131.3 at=2 envX=2.055 ratio=1.031 dsc=65.97 cc=10 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=1.031 undeclaredB=none overbound=none maxd=131.3 z maxcc=22 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                 2 turns    1.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=14.17 at=1 envX=0.01376 ratio=0.2213 dsc=14.17 cc=12 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=9.799 at=2 envX=0.01493 ratio=0.1531 dsc=9.799 cc=9 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=13.93 at=2 envX=1.418 ratio=0.1535 dsc=9.826 cc=10 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.007: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=9.253 at=2 envX=1.104 ratio=0.1309 dsc=8.379 cc=7 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=167 at=2 envX=1.028 ratio=2.581 dsc=165.2 cc=3.5 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.007: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=2.581 undeclaredB=none overbound=none maxd=167 z maxcc=12 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x                                  2 turns    1.3 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x | x d=14.54 at=2 envX=0.005158 ratio=0.2272 dsc=14.54 cc=18 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x | px d=11.51 at=2 envX=0.01869 ratio=0.1799 dsc=11.51 cc=13 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x | y d=8.276 at=2 envX=1.418 ratio=0.09117 dsc=5.835 cc=10 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x | py d=6.582 at=2 envX=1.105 ratio=0.0931 dsc=5.958 cc=7 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x | z d=89.42 at=1 envX=1.001 ratio=1.396 dsc=89.37 cc=5.5 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: quadrupole L 2.5 k1 2.5 nst 8 o4, x | maxratio=1.396 undeclaredB=none overbound=none maxd=89.42 z maxcc=18 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y                                       3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | x d=5.086 at=2 envX=1.313 ratio=0.06054 dsc=3.875 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | px d=3.589 at=3 envX=1.477 ratio=0.03798 dsc=2.43 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | y d=6.2 at=3 envX=1.206 ratio=0.08635 dsc=5.526 cc=5 ccat=3 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | py d=7.468 at=2 envX=1.328 ratio=0.08786 dsc=5.623 cc=4 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | z d=27.88 at=3 envX=1 ratio=0.4356 dsc=27.88 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: sextupole L 3 k2 20 nst 6, y | maxratio=0.436 undeclaredB=none overbound=none maxd=27.88 z maxcc=5 y declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: sextupole L 3 k2 20 nst 6, y                                       3 turns    0.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.0001: sextupole L 3 k2 20 nst 6, y | x d=4.484 at=2 envX=1.309 ratio=0.06918 dsc=4.428 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 3 k2 20 nst 6, y | px d=4.612 at=3 envX=1.48 ratio=0.04868 dsc=3.115 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 3 k2 20 nst 6, y | y d=17.73 at=3 envX=1.213 ratio=0.2284 dsc=14.62 cc=14 ccat=3 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.0001: sextupole L 3 k2 20 nst 6, y | py d=40.41 at=2 envX=1.315 ratio=0.4801 dsc=30.73 cc=26 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 3 k2 20 nst 6, y | z d=525.7 at=3 envX=1 ratio=8.214 dsc=525.7 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: sextupole L 3 k2 20 nst 6, y | maxratio=8.214 undeclaredB=none overbound=none maxd=525.7 z maxcc=26 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.001: sextupole L 3 k2 20 nst 6, y                                        3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: sextupole L 3 k2 20 nst 6, y | x d=3.372 at=1 envX=0.8997 ratio=0.05268 dsc=3.372 cc=3 ccat=1 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 3 k2 20 nst 6, y | px d=9.313 at=3 envX=0.3333 ratio=0.1455 dsc=9.313 cc=7 ccat=3 envT=5 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 3 k2 20 nst 6, y | y d=261.9 at=3 envX=1.317 ratio=3.108 dsc=198.9 cc=160 ccat=3 envT=104 bounded=4096/-
+COORD Float64 400 pitch 0.001: sextupole L 3 k2 20 nst 6, y | py d=565.3 at=2 envX=1.48 ratio=7.04 dsc=450.6 cc=318 ccat=2 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 3 k2 20 nst 6, y | z d=350 at=3 envX=1 ratio=5.468 dsc=350 cc=0.003906 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.001: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: sextupole L 3 k2 20 nst 6, y | maxratio=7.040 undeclaredB=none overbound=none maxd=565.3 py maxcc=318 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: sextupole L 3 k2 20 nst 6, y                                        3 turns    0.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: sextupole L 3 k2 20 nst 6, y | x d=4.679 at=1 envX=0.4695 ratio=0.07311 dsc=4.679 cc=4 ccat=1 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 3 k2 20 nst 6, y | px d=7.102 at=3 envX=0.04104 ratio=0.111 dsc=7.102 cc=6.5 ccat=3 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 3 k2 20 nst 6, y | y d=361.3 at=2 envX=1.119 ratio=5.512 dsc=352.7 cc=192 ccat=2 envT=160 bounded=4096/-
+COORD Float64 400 pitch 0.003: sextupole L 3 k2 20 nst 6, y | py d=491.2 at=1 envX=0.701 ratio=7.675 dsc=491.2 cc=191.9 ccat=1 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 3 k2 20 nst 6, y | z d=608.5 at=3 envX=1 ratio=9.508 dsc=608.5 cc=0.25 ccat=2 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.003: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: sextupole L 3 k2 20 nst 6, y | maxratio=9.508 undeclaredB=none overbound=none maxd=608.5 z maxcc=192 y declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: sextupole L 3 k2 20 nst 6, y                                        3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: sextupole L 3 k2 20 nst 6, y | x d=6.17 at=1 envX=0.2433 ratio=0.09641 dsc=6.17 cc=4 ccat=1 envT=6 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 3 k2 20 nst 6, y | px d=15.36 at=3 envX=0.06083 ratio=0.24 dsc=15.36 cc=11 ccat=3 envT=5.5 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 3 k2 20 nst 6, y | y d=805.5 at=3 envX=1.395 ratio=9.021 dsc=577.3 cc=544 ccat=3 envT=224 bounded=4096/-
+COORD Float64 400 pitch 0.005: sextupole L 3 k2 20 nst 6, y | py d=207.9 at=1 envX=0.1986 ratio=3.248 dsc=207.9 cc=149.5 ccat=1 envT=64 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 3 k2 20 nst 6, y | z d=406.2 at=3 envX=1 ratio=6.347 dsc=406.2 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.005: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: sextupole L 3 k2 20 nst 6, y | maxratio=9.021 undeclaredB=none overbound=none maxd=805.5 y maxcc=544 y declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: sextupole L 3 k2 20 nst 6, y                                        3 turns    0.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: sextupole L 3 k2 20 nst 6, y | x d=7.357 at=1 envX=0.1253 ratio=0.115 dsc=7.357 cc=4 ccat=1 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 3 k2 20 nst 6, y | px d=28.16 at=3 envX=0.1126 ratio=0.44 dsc=28.16 cc=26.5 ccat=3 envT=12.5 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 3 k2 20 nst 6, y | y d=570.9 at=3 envX=1.127 ratio=7.913 dsc=506.4 cc=480 ccat=3 envT=272 bounded=4096/-
+COORD Float64 400 pitch 0.007: sextupole L 3 k2 20 nst 6, y | py d=111.1 at=1 envX=0.1155 ratio=1.735 dsc=111.1 cc=104 ccat=3 envT=56 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 3 k2 20 nst 6, y | z d=814.2 at=3 envX=1 ratio=12.72 dsc=814.2 cc=2 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.007: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: sextupole L 3 k2 20 nst 6, y | maxratio=12.722 undeclaredB=none overbound=none maxd=814.2 z maxcc=480 y declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.01: sextupole L 3 k2 20 nst 6, y                                         3 turns    0.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.01: sextupole L 3 k2 20 nst 6, y | x d=7.168 at=1 envX=0.06466 ratio=0.112 dsc=7.168 cc=5 ccat=3 envT=4 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 3 k2 20 nst 6, y | px d=75.08 at=3 envX=0.1095 ratio=1.173 dsc=75.08 cc=61.5 ccat=3 envT=29.5 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 3 k2 20 nst 6, y | y d=894.2 at=3 envX=1.141 ratio=12.25 dsc=784 cc=736 ccat=3 envT=480 bounded=4096/-
+COORD Float64 400 pitch 0.01: sextupole L 3 k2 20 nst 6, y | py d=224.9 at=3 envX=0.2965 ratio=3.514 dsc=224.9 cc=189 ccat=3 envT=120 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 3 k2 20 nst 6, y | z d=315.4 at=3 envX=1 ratio=4.928 dsc=315.4 cc=2 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.01: sextupole L 3 k2 20 nst 6, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: sextupole L 3 k2 20 nst 6, y | maxratio=12.251 undeclaredB=none overbound=none maxd=894.2 y maxcc=736 y declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: octupole L 1 k3 300 nst 4, x                                       3 turns    9.2 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: octupole L 1 k3 300 nst 4, x | x d=3.928 at=3 envX=0.8753 ratio=0.06138 dsc=3.928 cc=3 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: octupole L 1 k3 300 nst 4, x | px d=4.02 at=3 envX=1 ratio=0.06281 dsc=4.02 cc=3 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: octupole L 1 k3 300 nst 4, x | y d=6.348 at=3 envX=1.375 ratio=0.07211 dsc=4.615 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: octupole L 1 k3 300 nst 4, x | py d=3.136 at=3 envX=1 ratio=0.049 dsc=3.136 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: octupole L 1 k3 300 nst 4, x | z d=13.13 at=3 envX=1 ratio=0.2051 dsc=13.13 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: octupole L 1 k3 300 nst 4, x | maxratio=0.205 undeclaredB=none overbound=none maxd=13.13 z maxcc=3 x declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: octupole L 1 k3 300 nst 4, x                                       3 turns    0.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 0.0001: octupole L 1 k3 300 nst 4, x | x d=7.53 at=3 envX=0.8753 ratio=0.1177 dsc=7.53 cc=5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: octupole L 1 k3 300 nst 4, x | px d=29.75 at=3 envX=1 ratio=0.4649 dsc=29.75 cc=14 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: octupole L 1 k3 300 nst 4, x | y d=5.408 at=3 envX=1.375 ratio=0.06144 dsc=3.932 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 400 pitch 0.0001: octupole L 1 k3 300 nst 4, x | py d=2.802 at=3 envX=1 ratio=0.04377 dsc=2.801 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: octupole L 1 k3 300 nst 4, x | z d=50.05 at=3 envX=1 ratio=0.7821 dsc=50.05 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: octupole L 1 k3 300 nst 4, x | maxratio=0.782 undeclaredB=none overbound=none maxd=50.05 z maxcc=14 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.001: octupole L 1 k3 300 nst 4, x                                        3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: octupole L 1 k3 300 nst 4, x | x d=59.86 at=3 envX=0.8753 ratio=0.9354 dsc=59.86 cc=52 ccat=3 envT=32 bounded=8192/-
+COORD Float64 400 pitch 0.001: octupole L 1 k3 300 nst 4, x | px d=278.7 at=3 envX=1 ratio=4.354 dsc=278.6 cc=209 ccat=3 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.001: octupole L 1 k3 300 nst 4, x | y d=6.868 at=3 envX=1.375 ratio=0.0845 dsc=5.408 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.001: octupole L 1 k3 300 nst 4, x | py d=2.786 at=3 envX=1.001 ratio=0.04351 dsc=2.785 cc=0.5 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.001: octupole L 1 k3 300 nst 4, x | z d=17.22 at=3 envX=1 ratio=0.269 dsc=17.22 cc=0.5 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.001: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: octupole L 1 k3 300 nst 4, x | maxratio=4.354 undeclaredB=none overbound=none maxd=278.7 px maxcc=209 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: octupole L 1 k3 300 nst 4, x                                        3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: octupole L 1 k3 300 nst 4, x | x d=156.4 at=3 envX=0.875 ratio=2.443 dsc=156.4 cc=104 ccat=3 envT=56 bounded=8192/-
+COORD Float64 400 pitch 0.003: octupole L 1 k3 300 nst 4, x | px d=595.6 at=2 envX=1.001 ratio=9.3 dsc=595.2 cc=350 ccat=3 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.003: octupole L 1 k3 300 nst 4, x | y d=5.717 at=3 envX=1.376 ratio=0.06492 dsc=4.155 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.003: octupole L 1 k3 300 nst 4, x | py d=2.498 at=3 envX=1.003 ratio=0.0389 dsc=2.49 cc=1 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.003: octupole L 1 k3 300 nst 4, x | z d=92.02 at=3 envX=1 ratio=1.438 dsc=92.02 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.003: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: octupole L 1 k3 300 nst 4, x | maxratio=9.300 undeclaredB=none overbound=none maxd=595.6 px maxcc=350 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: octupole L 1 k3 300 nst 4, x                                        3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: octupole L 1 k3 300 nst 4, x | x d=253.7 at=3 envX=0.8745 ratio=3.964 dsc=253.7 cc=208 ccat=3 envT=128 bounded=8192/-
+COORD Float64 400 pitch 0.005: octupole L 1 k3 300 nst 4, x | px d=1381 at=3 envX=1.002 ratio=21.53 dsc=1378 cc=887.8 ccat=3 envT=512 bounded=8192/-
+COORD Float64 400 pitch 0.005: octupole L 1 k3 300 nst 4, x | y d=5.804 at=3 envX=1.377 ratio=0.06587 dsc=4.216 cc=2 ccat=3 envT=5 bounded=4096/-
+COORD Float64 400 pitch 0.005: octupole L 1 k3 300 nst 4, x | py d=2.867 at=3 envX=1.009 ratio=0.04441 dsc=2.842 cc=1 ccat=1 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.005: octupole L 1 k3 300 nst 4, x | z d=9.771 at=3 envX=1 ratio=0.1527 dsc=9.771 cc=1 ccat=2 envT=1 bounded=8192/-
+COORD Float64 400 pitch 0.005: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: octupole L 1 k3 300 nst 4, x | maxratio=21.527 undeclaredB=none overbound=none maxd=1381 px maxcc=887.8 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: octupole L 1 k3 300 nst 4, x                                        3 turns    0.7 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: octupole L 1 k3 300 nst 4, x | x d=462.1 at=3 envX=0.8737 ratio=7.221 dsc=462.1 cc=224 ccat=3 envT=144 bounded=8192/-
+COORD Float64 400 pitch 0.007: octupole L 1 k3 300 nst 4, x | px d=1482 at=3 envX=1.004 ratio=23.05 dsc=1475 cc=878.5 ccat=3 envT=256 bounded=8192/-
+COORD Float64 400 pitch 0.007: octupole L 1 k3 300 nst 4, x | y d=5.742 at=3 envX=1.378 ratio=0.0651 dsc=4.166 cc=0.5 ccat=3 envT=4 bounded=4096/-
+COORD Float64 400 pitch 0.007: octupole L 1 k3 300 nst 4, x | py d=3.126 at=3 envX=1.017 ratio=0.04804 dsc=3.074 cc=1 ccat=1 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.007: octupole L 1 k3 300 nst 4, x | z d=24.39 at=3 envX=1 ratio=0.3811 dsc=24.39 cc=2 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.007: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: octupole L 1 k3 300 nst 4, x | maxratio=23.054 undeclaredB=none overbound=none maxd=1482 px maxcc=878.5 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  pitch 0.01: octupole L 1 k3 300 nst 4, x                                         3 turns    0.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED pitch 0.01: octupole L 1 k3 300 nst 4, x [Float64, 1 turn, 400 particles]: CPU against CUDA px 768.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+COORD Float64 400 pitch 0.01: octupole L 1 k3 300 nst 4, x | x d=659.4 at=3 envX=0.8721 ratio=10.3 dsc=659.4 cc=416 ccat=3 envT=192 bounded=8192/-
+COORD Float64 400 pitch 0.01: octupole L 1 k3 300 nst 4, x | px d=2853 at=3 envX=1.009 ratio=44.19 dsc=2828 cc=1728 ccat=3 envT=512 bounded=8192/-
+COORD Float64 400 pitch 0.01: octupole L 1 k3 300 nst 4, x | y d=6.049 at=3 envX=1.381 ratio=0.06843 dsc=4.379 cc=1.5 ccat=3 envT=6 bounded=4096/-
+COORD Float64 400 pitch 0.01: octupole L 1 k3 300 nst 4, x | py d=2.379 at=2 envX=1.021 ratio=0.03639 dsc=2.329 cc=1 ccat=1 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.01: octupole L 1 k3 300 nst 4, x | z d=30.1 at=3 envX=1 ratio=0.4703 dsc=30.1 cc=2 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 pitch 0.01: octupole L 1 k3 300 nst 4, x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: octupole L 1 k3 300 nst 4, x | maxratio=44.194 undeclaredB=none overbound=none maxd=2853 px maxcc=1728 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y                                 3 turns    4.2 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=3.662 at=3 envX=0.9576 ratio=0.05722 dsc=3.662 cc=2.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=2.928 at=3 envX=1.042 ratio=0.04392 dsc=2.811 cc=1 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=5.43 at=3 envX=1.257 ratio=0.06747 dsc=4.318 cc=4 ccat=1 envT=NaN bounded=-/-
+COORD Float64 400 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=3.863 at=3 envX=0.8754 ratio=0.06036 dsc=3.863 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=21.95 at=3 envX=1 ratio=0.3428 dsc=21.94 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 1.0e-5: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.343 undeclaredB=none overbound=none maxd=21.95 z maxcc=4 y declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y                                 3 turns    0.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float64 400 pitch 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=4.037 at=3 envX=0.9693 ratio=0.06308 dsc=4.037 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=2.872 at=3 envX=1.052 ratio=0.04267 dsc=2.731 cc=2.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=7.032 at=3 envX=1.257 ratio=0.08739 dsc=5.593 cc=7 ccat=3 envT=NaN bounded=-/-
+COORD Float64 400 pitch 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=5.381 at=3 envX=0.8753 ratio=0.08408 dsc=5.381 cc=5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=96.06 at=3 envX=1 ratio=1.5 dsc=96.02 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.0001: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=1.500 undeclaredB=none overbound=none maxd=96.06 z maxcc=7 y declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   pitch 0.001: multipole L 2 k1 0.5 k2 4 nst 4, y                                  3 turns    0.7 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.001: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=26.8 at=3 envX=1.383 ratio=0.3028 dsc=19.38 cc=24.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=17.85 at=3 envX=0.7893 ratio=0.279 dsc=17.85 cc=16 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=14.54 at=3 envX=0.3149 ratio=0.2272 dsc=14.54 cc=13 ccat=3 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.001: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=20.33 at=3 envX=0.438 ratio=0.3176 dsc=20.33 cc=17 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=33.21 at=3 envX=1.001 ratio=0.5183 dsc=33.17 cc=1 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.001: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.001: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.518 undeclaredB=none overbound=none maxd=33.21 z maxcc=24.5 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.003: multipole L 2 k1 0.5 k2 4 nst 4, y                                  3 turns    0.7 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.003: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=46.96 at=3 envX=0.5756 ratio=0.7337 dsc=46.96 cc=41 ccat=3 envT=44 bounded=8192/-
+COORD Float64 400 pitch 0.003: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=30.48 at=3 envX=0.3444 ratio=0.4763 dsc=30.48 cc=27 ccat=3 envT=28 bounded=8192/-
+COORD Float64 400 pitch 0.003: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=18.51 at=2 envX=0.1557 ratio=0.2892 dsc=18.51 cc=19 ccat=3 envT=17 bounded=4096/-
+COORD Float64 400 pitch 0.003: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=26.59 at=1 envX=0.2026 ratio=0.4154 dsc=26.59 cc=25.5 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.003: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=179.9 at=3 envX=1.003 ratio=2.804 dsc=179.4 cc=2 ccat=3 envT=3 bounded=8192/-
+COORD Float64 400 pitch 0.003: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.003: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=2.804 undeclaredB=none overbound=none maxd=179.9 z maxcc=41 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.005: multipole L 2 k1 0.5 k2 4 nst 4, y                                  3 turns    0.7 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.005: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=25.25 at=3 envX=0.2016 ratio=0.3946 dsc=25.25 cc=26 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=31.68 at=3 envX=0.2466 ratio=0.495 dsc=31.68 cc=32 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=15.57 at=3 envX=0.07999 ratio=0.2433 dsc=15.57 cc=14 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 pitch 0.005: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=19.8 at=3 envX=0.1114 ratio=0.3094 dsc=19.8 cc=21.5 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=14.46 at=3 envX=1.004 ratio=0.225 dsc=14.4 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.005: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.005: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.495 undeclaredB=none overbound=none maxd=31.68 px maxcc=32 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.007: multipole L 2 k1 0.5 k2 4 nst 4, y                                  3 turns    0.7 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.007: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=28.67 at=3 envX=0.1298 ratio=0.448 dsc=28.67 cc=24 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.007: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=54.57 at=2 envX=0.64 ratio=0.8527 dsc=54.57 cc=48.5 ccat=2 envT=44 bounded=8192/-
+COORD Float64 400 pitch 0.007: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=21.35 at=2 envX=0.07894 ratio=0.3336 dsc=21.35 cc=18 ccat=2 envT=18 bounded=4096/-
+COORD Float64 400 pitch 0.007: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=24.65 at=1 envX=0.1024 ratio=0.3851 dsc=24.65 cc=25 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.007: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=44.64 at=3 envX=1.006 ratio=0.6932 dsc=44.36 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 400 pitch 0.007: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.007: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=0.853 undeclaredB=none overbound=none maxd=54.57 px maxcc=48.5 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   pitch 0.01: multipole L 2 k1 0.5 k2 4 nst 4, y                                   3 turns    0.7 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 pitch 0.01: multipole L 2 k1 0.5 k2 4 nst 4, y | x d=40.65 at=3 envX=0.08682 ratio=0.6352 dsc=40.65 cc=28 ccat=3 envT=15 bounded=8192/-
+COORD Float64 400 pitch 0.01: multipole L 2 k1 0.5 k2 4 nst 4, y | px d=70.17 at=2 envX=0.3571 ratio=1.096 dsc=70.17 cc=51 ccat=2 envT=30 bounded=8192/-
+COORD Float64 400 pitch 0.01: multipole L 2 k1 0.5 k2 4 nst 4, y | y d=21.68 at=3 envX=0.04109 ratio=0.3388 dsc=21.68 cc=16 ccat=3 envT=7 bounded=4096/-
+COORD Float64 400 pitch 0.01: multipole L 2 k1 0.5 k2 4 nst 4, y | py d=52.57 at=1 envX=0.1032 ratio=0.8214 dsc=52.57 cc=38 ccat=1 envT=24 bounded=8192/-
+COORD Float64 400 pitch 0.01: multipole L 2 k1 0.5 k2 4 nst 4, y | z d=55.31 at=3 envX=1.009 ratio=0.8565 dsc=54.82 cc=6 ccat=3 envT=2.5 bounded=8192/-
+COORD Float64 400 pitch 0.01: multipole L 2 k1 0.5 k2 4 nst 4, y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 pitch 0.01: multipole L 2 k1 0.5 k2 4 nst 4, y | maxratio=1.096 undeclaredB=none overbound=none maxd=70.17 px maxcc=51 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+# 2.13 min
+# GPU co-tenants after: 3574341, julia;3574347, julia;3574343, julia;3574345, julia;3576864, julia;3576863, julia;, Sun Dec 13 02:01:33 AM EST 2026

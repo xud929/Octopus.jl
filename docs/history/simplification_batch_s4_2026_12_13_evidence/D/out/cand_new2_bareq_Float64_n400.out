@@ -1,0 +1,8 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=<tree> --threads=4 d_candidates.jl Float64 cpu bareq
+# tree: unit D's working tree on 60aea5e1 (survival through the wrap) (/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03), pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:53:13 AM EST 2026
+# tree 60aea5e1 (src/ modified) at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03; Float64, 3 candidates, N 400, CUDA inactive
+ok  quadrupole L 2 k1 2.5 nst 8 o4, no offset                              turns 2 survival 0.00148/0.0349/0.882  27.0 s alive t1 400 t2 400 declared: none | X ratio px 0.602, z 0.12
+RED quadrupole L 2 k1 2.5 nst 8 o4, x and y offsets 1e-3                   turns 1 survival 0.02/0.478/Inf   4.9 s alive t1 400 declared: a transverse translation above 0.1 mm (the element rounds at | X ratio px 2.51, y 0.0954
+      RED quadrupole L 2 k1 2.5 nst 8 o4, x and y offsets 1e-3 [Float64, 1 turn, 400 particles]: CPU px 161.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.572, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, o
+ok  quadrupole L 2.5 k1 2.5 nst 8 o4, no offset                            turns 2 survival 0.00324/0.166/Inf   0.3 s alive t1 400 t2 400 declared: none | X ratio z 0.141, y 0.119
+# done Sun Dec 13 02:53:58 AM EST 2026

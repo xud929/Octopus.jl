@@ -1,0 +1,342 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float64 2000 both curvedoffset
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 04d71c19, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:22:29 AM EST 2026
+# GPU co-tenants before: 3575406, julia;3582964, julia;3582966, julia;3586917, julia;
+# tree 04d71c19 (src/ modified in the working tree); Float64: 42 instances, N 2000, arms both, scans curvedoffset, share 1/1, CUDA active, threads 4
+ok   curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2                           3 turns   49.6 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2 | x d=893 at=2 envX=1.537 ratio=9.08 dsc=581.1 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2 | px d=15.71 at=3 envX=1.316 ratio=0.1865 dsc=11.93 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2 | y d=4.183 at=2 envX=1.25 ratio=0.05227 dsc=3.345 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2 | py d=2.188 at=3 envX=1 ratio=0.03417 dsc=2.187 cc=1 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2 | z d=95.32 at=3 envX=1.006 ratio=1.48 dsc=94.75 cc=1 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.1 nst 2 | maxratio=9.080 undeclaredB=none overbound=none maxd=893 x maxcc=2 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2                           3 turns    4.0 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2 | x d=193.4 at=2 envX=1.537 ratio=1.967 dsc=125.9 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2 | px d=4.865 at=3 envX=1.316 ratio=0.05775 dsc=3.696 cc=3 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2 | y d=4.603 at=2 envX=1.25 ratio=0.06296 dsc=4.029 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2 | py d=2.03 at=3 envX=1 ratio=0.0317 dsc=2.029 cc=1 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2 | z d=3.685 at=3 envX=1.006 ratio=0.05723 dsc=3.663 cc=1 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.1 nst 2 | maxratio=1.967 undeclaredB=none overbound=none maxd=193.4 x maxcc=3 px declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2                           3 turns    4.2 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2 | x d=213.5 at=2 envX=1.537 ratio=2.171 dsc=138.9 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2 | px d=5.829 at=2 envX=1.854 ratio=0.06846 dsc=4.382 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2 | y d=4.263 at=2 envX=1.25 ratio=0.05335 dsc=3.414 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2 | py d=2.265 at=3 envX=1 ratio=0.03538 dsc=2.264 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2 | z d=98.75 at=3 envX=1.006 ratio=1.534 dsc=98.17 cc=1 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.1 nst 2 | maxratio=2.171 undeclaredB=none overbound=none maxd=213.5 x maxcc=3 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2                           3 turns    3.9 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2 | x d=4.566 at=2 envX=1.537 ratio=0.04712 dsc=3.016 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2 | px d=3.523 at=2 envX=1.854 ratio=0.03401 dsc=2.177 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2 | y d=7.172 at=2 envX=1.25 ratio=0.08962 dsc=5.736 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2 | py d=1.739 at=3 envX=1 ratio=0.02716 dsc=1.739 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2 | z d=1.94 at=3 envX=1.006 ratio=0.03013 dsc=1.928 cc=0.5 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.1 nst 2 | maxratio=0.090 undeclaredB=none overbound=none maxd=7.172 y maxcc=2 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2                           3 turns    4.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2 | x d=456.1 at=3 envX=1.318 ratio=5.408 dsc=346.1 cc=8 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2 | px d=11.12 at=3 envX=1.316 ratio=0.1321 dsc=8.452 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2 | y d=5.432 at=2 envX=1.25 ratio=0.06788 dsc=4.344 cc=1.5 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2 | py d=1.994 at=3 envX=1 ratio=0.03114 dsc=1.993 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2 | z d=96.56 at=3 envX=1.006 ratio=1.5 dsc=95.99 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.1 nst 2 | maxratio=5.408 undeclaredB=none overbound=none maxd=456.1 x maxcc=8 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x and y offsets 1e-2: sbend L 1 angle 0.1 nst 2                    3 turns    5.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.1 nst 2 | x d=448.1 at=1 envX=0.8223 ratio=7.001 dsc=448.1 cc=64 ccat=1 envT=64 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.1 nst 2 | px d=6.795 at=3 envX=0.6581 ratio=0.1062 dsc=6.795 cc=3 ccat=3 envT=3 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.1 nst 2 | y d=551.3 at=2 envX=1.251 ratio=6.886 dsc=440.7 cc=128 ccat=1 envT=128 bounded=4096/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.1 nst 2 | py d=2.334 at=3 envX=1.02 ratio=0.03576 dsc=2.289 cc=2 ccat=3 envT=3 bounded=-/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.1 nst 2 | z d=97.46 at=3 envX=1.006 ratio=1.514 dsc=96.88 cc=2 ccat=1 envT=2 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.1 nst 2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.1 nst 2 | maxratio=7.001 undeclaredB=none overbound=none maxd=551.3 y maxcc=128 y declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2                           3 turns    3.9 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2 | x d=440.1 at=1 envX=0.8221 ratio=6.876 dsc=440.1 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2 | px d=16.47 at=3 envX=1.316 ratio=0.1955 dsc=12.51 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2 | y d=4.971 at=2 envX=1.25 ratio=0.06211 dsc=3.975 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2 | py d=1.793 at=3 envX=1 ratio=0.028 dsc=1.792 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2 | z d=95.31 at=3 envX=1.006 ratio=1.48 dsc=94.74 cc=1 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.1 nst 2 | maxratio=6.876 undeclaredB=none overbound=none maxd=440.1 x maxcc=2 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4                    3 turns   31.5 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4 | x d=1157 at=1 envX=1.043 ratio=17.33 dsc=1109 cc=3 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4 | px d=749.3 at=3 envX=0.7646 ratio=11.71 dsc=749.3 cc=2.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4 | y d=6.076 at=2 envX=1.26 ratio=0.07595 dsc=4.861 cc=5 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4 | py d=3.092 at=3 envX=0.8541 ratio=0.04832 dsc=3.092 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4 | z d=77.27 at=3 envX=1.023 ratio=1.18 dsc=75.51 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-7: sbend L 1 angle 0.3 k1 0.5 nst 4 | maxratio=17.333 undeclaredB=none overbound=none maxd=1157 x maxcc=5 y declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4                    3 turns   15.8 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4 | x d=96.83 at=2 envX=1.07 ratio=1.45 dsc=92.79 cc=3 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4 | px d=41.59 at=3 envX=0.7647 ratio=0.6498 dsc=41.59 cc=2.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4 | y d=5.826 at=3 envX=1.238 ratio=0.07353 dsc=4.706 cc=5 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4 | py d=3.647 at=3 envX=0.8541 ratio=0.05698 dsc=3.647 cc=3 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4 | z d=108.7 at=3 envX=1.023 ratio=1.66 dsc=106.3 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-5: sbend L 1 angle 0.3 k1 0.5 nst 4 | maxratio=1.660 undeclaredB=none overbound=none maxd=108.7 z maxcc=5 y declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4                    3 turns   16.0 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | x d=480.1 at=1 envX=1.043 ratio=7.193 dsc=460.4 cc=2.5 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | px d=308.6 at=3 envX=0.7648 ratio=4.822 dsc=308.6 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | y d=5.487 at=3 envX=1.238 ratio=0.06925 dsc=4.432 cc=5 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | py d=3.089 at=3 envX=0.8541 ratio=0.04826 dsc=3.089 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | z d=92.67 at=3 envX=1.023 ratio=1.415 dsc=90.56 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | maxratio=7.193 undeclaredB=none overbound=none maxd=480.1 x maxcc=5 y declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4                    3 turns   16.0 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | x d=5.576 at=3 envX=0.9614 ratio=0.08713 dsc=5.576 cc=3 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | px d=4.631 at=1 envX=1.445 ratio=0.06924 dsc=4.432 cc=2.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | y d=5.672 at=2 envX=0.63 ratio=0.08863 dsc=5.672 cc=5 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | py d=4.281 at=3 envX=0.4271 ratio=0.06689 dsc=4.281 cc=3 ccat=1 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | z d=4.974 at=3 envX=1.023 ratio=0.07595 dsc=4.861 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset y_offset 1e-4: sbend L 1 angle 0.3 k1 0.5 nst 4 | maxratio=0.089 undeclaredB=none overbound=none maxd=5.672 y maxcc=5 y declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4                    3 turns   15.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | x d=442.7 at=1 envX=0.521 ratio=6.917 dsc=442.7 cc=6 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | px d=132.8 at=3 envX=0.1914 ratio=2.075 dsc=132.8 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | y d=6.581 at=3 envX=1.238 ratio=0.08305 dsc=5.315 cc=4 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | py d=3.931 at=3 envX=0.8542 ratio=0.06142 dsc=3.931 cc=3 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | z d=27.57 at=3 envX=1.023 ratio=0.421 dsc=26.94 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | maxratio=6.917 undeclaredB=none overbound=none maxd=442.7 x maxcc=6 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x and y offsets 1e-2: sbend L 1 angle 0.3 k1 0.5 nst 4             3 turns   15.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.3 k1 0.5 nst 4 | x d=33.46 at=1 envX=0.0647 ratio=0.5228 dsc=33.46 cc=4 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.3 k1 0.5 nst 4 | px d=9.774 at=3 envX=0.02423 ratio=0.1527 dsc=9.774 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.3 k1 0.5 nst 4 | y d=15.78 at=1 envX=0.04434 ratio=0.2465 dsc=15.78 cc=12 ccat=1 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.3 k1 0.5 nst 4 | py d=6.883 at=3 envX=0.0136 ratio=0.1075 dsc=6.883 cc=6 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.3 k1 0.5 nst 4 | z d=10.27 at=2 envX=1.011 ratio=0.1587 dsc=10.16 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.3 k1 0.5 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x and y offsets 1e-2: sbend L 1 angle 0.3 k1 0.5 nst 4 | maxratio=0.523 undeclaredB=none overbound=none maxd=33.46 x maxcc=12 y declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4                    3 turns   16.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | x d=340 at=1 envX=0.5212 ratio=5.313 dsc=340 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | px d=249.9 at=3 envX=0.3821 ratio=3.905 dsc=249.9 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | y d=5.839 at=2 envX=1.259 ratio=0.07247 dsc=4.638 cc=4 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | py d=3.465 at=3 envX=0.8541 ratio=0.05414 dsc=3.465 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | z d=20.94 at=3 envX=1.023 ratio=0.3197 dsc=20.46 cc=1 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset z_offset 1e-3: sbend L 1 angle 0.3 k1 0.5 nst 4 | maxratio=5.313 undeclaredB=none overbound=none maxd=340 x maxcc=4 y declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4                 3 turns   73.9 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | x d=29.06 at=1 envX=0.9501 ratio=0.454 dsc=29.06 cc=4 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | px d=47.32 at=3 envX=0.9866 ratio=0.7394 dsc=47.32 cc=9 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | y d=9.61 at=3 envX=1.121 ratio=0.1339 dsc=8.569 cc=8 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | py d=7.813 at=3 envX=1.002 ratio=0.1218 dsc=7.796 cc=8 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | z d=391.6 at=3 envX=1.035 ratio=5.91 dsc=378.3 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-7: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | maxratio=5.910 undeclaredB=none overbound=none maxd=391.6 z maxcc=9 px declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4                 3 turns   65.3 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | x d=1014 at=1 envX=0.9501 ratio=15.85 dsc=1014 cc=4 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | px d=1248 at=3 envX=0.9866 ratio=19.5 dsc=1248 cc=13 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | y d=10.28 at=3 envX=1.121 ratio=0.1432 dsc=9.164 cc=10 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | py d=7.144 at=3 envX=1.002 ratio=0.1114 dsc=7.129 cc=8 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | z d=34.75 at=3 envX=1.035 ratio=0.5245 dsc=33.57 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-5: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | maxratio=19.502 undeclaredB=none overbound=none maxd=1248 px maxcc=13 px declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4                 3 turns   66.2 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | x d=368.8 at=1 envX=0.95 ratio=5.762 dsc=368.8 cc=5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | px d=473.1 at=3 envX=0.9865 ratio=7.392 dsc=473.1 cc=9 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | y d=12.65 at=3 envX=1.121 ratio=0.1763 dsc=11.28 cc=8 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | py d=8.626 at=3 envX=1.002 ratio=0.1345 dsc=8.608 cc=7 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | z d=383.4 at=3 envX=1.035 ratio=5.786 dsc=370.3 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | maxratio=7.392 undeclaredB=none overbound=none maxd=473.1 px maxcc=9 px declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4                 3 turns   68.2 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | x d=7.553 at=2 envX=1.058 ratio=0.1115 dsc=7.137 cc=5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | px d=14.75 at=3 envX=0.9866 ratio=0.2304 dsc=14.75 cc=9 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | y d=8.209 at=3 envX=0.5613 ratio=0.1283 dsc=8.209 cc=8 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | py d=7.933 at=3 envX=0.5015 ratio=0.124 dsc=7.933 cc=7 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | z d=393.5 at=3 envX=1.035 ratio=5.939 dsc=380.1 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset y_offset 1e-4: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | maxratio=5.939 undeclaredB=none overbound=none maxd=393.5 z maxcc=9 px declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4                 3 turns   56.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | x d=305.7 at=1 envX=0.2372 ratio=4.776 dsc=305.7 cc=4 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | px d=387 at=3 envX=0.2464 ratio=6.047 dsc=387 cc=7 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | y d=10.05 at=3 envX=1.122 ratio=0.14 dsc=8.96 cc=8 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | py d=8.745 at=3 envX=1.002 ratio=0.1363 dsc=8.725 cc=7 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | z d=39.61 at=3 envX=1.035 ratio=0.5979 dsc=38.27 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | maxratio=6.047 undeclaredB=none overbound=none maxd=387 px maxcc=8 y declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4          3 turns   61.6 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | x d=52.79 at=1 envX=0.02934 ratio=0.8249 dsc=52.79 cc=5.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | px d=73.02 at=3 envX=0.03054 ratio=1.141 dsc=73.02 cc=8.5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | y d=12.33 at=1 envX=0.02061 ratio=0.1926 dsc=12.33 cc=10 ccat=1 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | py d=6.957 at=3 envX=0.008516 ratio=0.1087 dsc=6.957 cc=7.5 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | z d=186.3 at=3 envX=0.5254 ratio=2.911 dsc=186.3 cc=8 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x and y offsets 1e-2: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | maxratio=2.911 undeclaredB=none overbound=none maxd=186.3 z maxcc=10 y declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4                 3 turns   72.4 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | x d=815.3 at=1 envX=0.95 ratio=12.74 dsc=815.3 cc=7 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | px d=824.8 at=2 envX=0.5376 ratio=12.89 dsc=824.8 cc=8 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | y d=9.171 at=3 envX=1.121 ratio=0.1278 dsc=8.18 cc=9 ccat=3 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | py d=8.056 at=3 envX=1.002 ratio=0.1256 dsc=8.038 cc=8 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | z d=32.49 at=3 envX=1.035 ratio=0.4904 dsc=31.39 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset z_offset 1e-3: sbend L 3 angle 0.3 k1 0.2 nst 8 o4 | maxratio=12.888 undeclaredB=none overbound=none maxd=824.8 px maxcc=9 y declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1                   3 turns    5.7 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1 | x d=2649 at=2 envX=1.256 ratio=38.58 dsc=2469 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1 | px d=8.402 at=3 envX=1.256 ratio=0.1046 dsc=6.691 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1 | y d=6.902 at=3 envX=1.217 ratio=0.08859 dsc=5.669 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1 | py d=2.114 at=3 envX=0.82 ratio=0.03303 dsc=2.114 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1 | z d=544.7 at=3 envX=1.019 ratio=8.355 dsc=534.7 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-7: sbend L 1.1 angle 0.198 faces 0.1 | maxratio=38.582 undeclaredB=none overbound=none maxd=2649 x maxcc=3 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1                   3 turns    6.0 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1 | x d=2068 at=2 envX=1.256 ratio=30.13 dsc=1929 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1 | px d=7.683 at=3 envX=1.256 ratio=0.09561 dsc=6.119 cc=3 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1 | y d=6.429 at=3 envX=1.217 ratio=0.08252 dsc=5.281 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1 | py d=2.272 at=3 envX=0.82 ratio=0.03551 dsc=2.272 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1 | z d=552.8 at=3 envX=1.019 ratio=8.478 dsc=542.6 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-5: sbend L 1.1 angle 0.198 faces 0.1 | maxratio=30.133 undeclaredB=none overbound=none maxd=2068 x maxcc=3 px declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1                   3 turns    5.9 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | x d=1124 at=2 envX=1.256 ratio=16.35 dsc=1046 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | px d=7.423 at=2 envX=1.715 ratio=0.07928 dsc=5.074 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | y d=6.333 at=3 envX=1.217 ratio=0.08128 dsc=5.202 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | py d=2.267 at=3 envX=0.82 ratio=0.03542 dsc=2.267 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | z d=180 at=3 envX=1.019 ratio=2.761 dsc=176.7 cc=1 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | maxratio=16.346 undeclaredB=none overbound=none maxd=1124 x maxcc=2 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1                   3 turns    5.7 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | x d=1735 at=2 envX=1.256 ratio=25.28 dsc=1618 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | px d=7.592 at=3 envX=1.256 ratio=0.09447 dsc=6.046 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | y d=10.07 at=2 envX=1.191 ratio=0.1321 dsc=8.451 cc=3 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | py d=3.37 at=3 envX=0.8203 ratio=0.05266 dsc=3.37 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | z d=362.9 at=3 envX=1.019 ratio=5.567 dsc=356.3 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset y_offset 1e-4: sbend L 1.1 angle 0.198 faces 0.1 | maxratio=25.279 undeclaredB=none overbound=none maxd=1735 x maxcc=3 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1                   3 turns    6.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | x d=1825 at=1 envX=1.071 ratio=26.61 dsc=1703 cc=8 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | px d=7.631 at=3 envX=1.256 ratio=0.09496 dsc=6.077 cc=4 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | y d=6.805 at=3 envX=1.217 ratio=0.08735 dsc=5.59 cc=2 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | py d=2.345 at=3 envX=0.82 ratio=0.03664 dsc=2.345 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | z d=364.5 at=3 envX=1.019 ratio=5.592 dsc=357.9 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | maxratio=26.609 undeclaredB=none overbound=none maxd=1825 x maxcc=8 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1            3 turns    6.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1 | x d=1830 at=1 envX=1.072 ratio=26.68 dsc=1707 cc=96 ccat=2 envT=64 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1 | px d=16.14 at=2 envX=1.715 ratio=0.1658 dsc=10.61 cc=8 ccat=1 envT=8 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1 | y d=112.8 at=1 envX=0.28 ratio=1.762 dsc=112.8 cc=32 ccat=1 envT=32 bounded=4096/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1 | py d=4.151 at=2 envX=0.02381 ratio=0.06486 dsc=4.151 cc=3 ccat=1 envT=2 bounded=-/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1 | z d=368.2 at=3 envX=1.019 ratio=5.648 dsc=361.5 cc=4 ccat=3 envT=4 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x and y offsets 1e-2: sbend L 1.1 angle 0.198 faces 0.1 | maxratio=26.676 undeclaredB=none overbound=none maxd=1830 x maxcc=96 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1                   3 turns    5.9 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | x d=1393 at=2 envX=0.6278 ratio=21.76 dsc=1393 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | px d=7.558 at=3 envX=1.256 ratio=0.09405 dsc=6.019 cc=3 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | y d=7.45 at=3 envX=1.217 ratio=0.09562 dsc=6.119 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | py d=2.027 at=3 envX=0.82 ratio=0.03167 dsc=2.027 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | z d=541.9 at=3 envX=1.019 ratio=8.312 dsc=532 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset z_offset 1e-3: sbend L 1.1 angle 0.198 faces 0.1 | maxratio=21.763 undeclaredB=none overbound=none maxd=1393 x maxcc=3 px declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4                        3 turns   12.7 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4 | x d=900 at=2 envX=1.537 ratio=9.15 dsc=585.6 cc=7 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4 | px d=19.61 at=3 envX=1.316 ratio=0.2327 dsc=14.89 cc=5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4 | y d=5.904 at=2 envX=1.25 ratio=0.07377 dsc=4.722 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4 | py d=2.461 at=3 envX=1 ratio=0.03844 dsc=2.46 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4 | z d=97.57 at=3 envX=1.006 ratio=1.515 dsc=96.99 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-7: dk sbend L 1 angle 0.1 nst 4 | maxratio=9.150 undeclaredB=none overbound=none maxd=900 x maxcc=7 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4                        3 turns    5.4 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4 | x d=199.9 at=2 envX=1.537 ratio=2.032 dsc=130 cc=7 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4 | px d=8.78 at=3 envX=1.316 ratio=0.1042 dsc=6.669 cc=5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4 | y d=5.205 at=2 envX=1.25 ratio=0.06505 dsc=4.163 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4 | py d=2.252 at=3 envX=1 ratio=0.03517 dsc=2.251 cc=0.25 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4 | z d=6.36 at=3 envX=1.006 ratio=0.09879 dsc=6.323 cc=1 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-5: dk sbend L 1 angle 0.1 nst 4 | maxratio=2.032 undeclaredB=none overbound=none maxd=199.9 x maxcc=7 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4                        3 turns    5.9 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | x d=224.2 at=2 envX=1.537 ratio=2.279 dsc=145.9 cc=9 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | px d=13.12 at=3 envX=1.316 ratio=0.1557 dsc=9.968 cc=5 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | y d=5.366 at=2 envX=1.25 ratio=0.06705 dsc=4.291 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | py d=2.201 at=3 envX=1 ratio=0.03438 dsc=2.2 cc=1 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | z d=100.3 at=3 envX=1.006 ratio=1.557 dsc=99.67 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | maxratio=2.279 undeclaredB=none overbound=none maxd=224.2 x maxcc=9 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4                        3 turns    5.0 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | x d=12.35 at=3 envX=1.318 ratio=0.1464 dsc=9.372 cc=8 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | px d=9.88 at=3 envX=1.316 ratio=0.1173 dsc=7.505 cc=7 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | y d=10.29 at=2 envX=1.25 ratio=0.1285 dsc=8.226 cc=4 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | py d=1.724 at=3 envX=1 ratio=0.02692 dsc=1.723 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | z d=4.611 at=3 envX=1.006 ratio=0.07163 dsc=4.584 cc=2 ccat=1 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset y_offset 1e-4: dk sbend L 1 angle 0.1 nst 4 | maxratio=0.146 undeclaredB=none overbound=none maxd=12.35 x maxcc=8 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4                        3 turns    5.2 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | x d=647.6 at=2 envX=1.537 ratio=6.584 dsc=421.3 cc=48 ccat=2 envT=24 bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | px d=15.68 at=3 envX=1.316 ratio=0.1861 dsc=11.91 cc=8 ccat=2 envT=6 bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | y d=6.133 at=2 envX=1.25 ratio=0.07664 dsc=4.905 cc=2 ccat=1 envT=3.5 bounded=4096/-
+COORD Float64 2000 curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | py d=2.114 at=3 envX=1 ratio=0.03302 dsc=2.113 cc=0.01562 ccat=3 envT=1 bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | z d=99.15 at=3 envX=1.006 ratio=1.54 dsc=98.56 cc=2 ccat=1 envT=2 bounded=8192/-
+COORD Float64 2000 curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | maxratio=6.584 undeclaredB=none overbound=none maxd=647.6 x maxcc=48 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4                 3 turns    5.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4 | x d=784.3 at=1 envX=0.8224 ratio=12.26 dsc=784.3 cc=448 ccat=1 envT=128 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4 | px d=13.73 at=3 envX=0.6582 ratio=0.2145 dsc=13.73 cc=10 ccat=3 envT=4.5 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4 | y d=842.1 at=2 envX=1.251 ratio=10.52 dsc=673.2 cc=128 ccat=1 envT=128 bounded=4096/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4 | py d=2.242 at=3 envX=1.02 ratio=0.03435 dsc=2.198 cc=2 ccat=3 envT=3 bounded=-/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4 | z d=98.37 at=3 envX=1.006 ratio=1.528 dsc=97.79 cc=5 ccat=3 envT=4 bounded=8192/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x and y offsets 1e-2: dk sbend L 1 angle 0.1 nst 4 | maxratio=12.255 undeclaredB=none overbound=none maxd=842.1 y maxcc=448 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4                        3 turns    5.5 s declared: a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | x d=448 at=2 envX=0.7681 ratio=7.001 dsc=448 cc=8 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | px d=19.56 at=3 envX=1.316 ratio=0.2322 dsc=14.86 cc=6 ccat=3 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | y d=5.432 at=2 envX=1.25 ratio=0.06788 dsc=4.344 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | py d=1.61 at=3 envX=1 ratio=0.02515 dsc=1.61 cc=0.03125 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | z d=97.17 at=3 envX=1.006 ratio=1.509 dsc=96.59 cc=3 ccat=2 envT=NaN bounded=8192/-
+COORD Float64 2000 curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset z_offset 1e-3: dk sbend L 1 angle 0.1 nst 4 | maxratio=7.001 undeclaredB=none overbound=none maxd=448 x maxcc=8 x declared=a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3                              3 turns    3.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3 | x d=25.24 at=3 envX=0.6967 ratio=0.3944 dsc=25.24 cc=2 ccat=2 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3 | px d=201.5 at=3 envX=1.096 ratio=2.872 dsc=183.8 cc=1 ccat=1 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3 | y d=4.21 at=3 envX=1.188 ratio=0.05539 dsc=3.545 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3 | py d=1.904 at=3 envX=1 ratio=0.02975 dsc=1.904 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3 | z d=2.272 at=3 envX=1 ratio=0.0355 dsc=2.272 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-7: sbend L 0.5 angle 1e-3 | maxratio=2.872 undeclaredB=none overbound=none maxd=201.5 px maxcc=2 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3                              3 turns    3.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3 | x d=31.42 at=2 envX=1.258 ratio=0.4731 dsc=30.28 cc=2 ccat=2 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3 | px d=200.3 at=3 envX=1.096 ratio=2.856 dsc=182.8 cc=1 ccat=1 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3 | y d=3.777 at=3 envX=1.188 ratio=0.04968 dsc=3.18 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3 | py d=2.381 at=3 envX=1 ratio=0.0372 dsc=2.381 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3 | z d=3.759 at=3 envX=1 ratio=0.05874 dsc=3.759 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-5: sbend L 0.5 angle 1e-3 | maxratio=2.856 undeclaredB=none overbound=none maxd=200.3 px maxcc=2 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3                              3 turns    4.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3 | x d=20.17 at=3 envX=0.6967 ratio=0.3152 dsc=20.17 cc=4 ccat=2 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3 | px d=200.8 at=3 envX=1.096 ratio=2.862 dsc=183.2 cc=1 ccat=1 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3 | y d=3.19 at=3 envX=1.188 ratio=0.04196 dsc=2.686 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3 | py d=2.425 at=3 envX=1 ratio=0.03789 dsc=2.425 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3 | z d=50.58 at=3 envX=1 ratio=0.7904 dsc=50.58 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-4: sbend L 0.5 angle 1e-3 | maxratio=2.862 undeclaredB=none overbound=none maxd=200.8 px maxcc=4 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3                              3 turns    4.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3 | x d=29.8 at=2 envX=1.258 ratio=0.4499 dsc=28.79 cc=1 ccat=1 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3 | px d=201.1 at=3 envX=1.096 ratio=2.867 dsc=183.5 cc=2 ccat=3 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3 | y d=3.424 at=3 envX=1.188 ratio=0.04504 dsc=2.882 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3 | py d=0.9784 at=1 envX=1 ratio=0.01529 dsc=0.9784 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3 | z d=1.685 at=3 envX=1 ratio=0.02632 dsc=1.685 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset y_offset 1e-4: sbend L 0.5 angle 1e-3 | maxratio=2.867 undeclaredB=none overbound=none maxd=201.1 px maxcc=4 y declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3                              3 turns    4.7 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3 | x d=53.59 at=2 envX=1.258 ratio=0.6654 dsc=42.59 cc=16 ccat=1 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3 | px d=200.5 at=3 envX=1.096 ratio=2.858 dsc=182.9 cc=1 ccat=1 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3 | y d=3.183 at=3 envX=1.188 ratio=0.04187 dsc=2.68 cc=2 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3 | py d=2.37 at=3 envX=1 ratio=0.03704 dsc=2.37 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3 | z d=51 at=3 envX=1 ratio=0.7969 dsc=51 cc=0.003906 ccat=1 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x_offset 1e-3: sbend L 0.5 angle 1e-3 | maxratio=2.858 undeclaredB=none overbound=none maxd=200.5 px maxcc=16 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3                       3 turns    5.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3 | x d=422.3 at=2 envX=1.258 ratio=5.244 dsc=335.6 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3 | px d=200.7 at=3 envX=1.096 ratio=2.862 dsc=183.1 cc=1 ccat=1 envT=2 bounded=32768/16384
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3 | y d=893 at=3 envX=1.188 ratio=11.75 dsc=751.8 cc=128 ccat=1 envT=128 bounded=4096/-
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3 | py d=2.367 at=3 envX=1 ratio=0.03699 dsc=2.367 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3 | z d=50.75 at=3 envX=1 ratio=0.793 dsc=50.75 cc=1 ccat=3 envT=2 bounded=32768/16384
+COORD Float64 2000 curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset x and y offsets 1e-2: sbend L 0.5 angle 1e-3 | maxratio=11.747 undeclaredB=none overbound=none maxd=893 y maxcc=128 y declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3                              3 turns    4.8 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3 | x d=31.16 at=3 envX=0.6967 ratio=0.4868 dsc=31.16 cc=1 ccat=1 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3 | px d=200.7 at=3 envX=1.096 ratio=2.861 dsc=183.1 cc=2 ccat=3 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3 | y d=2.621 at=3 envX=1.188 ratio=0.03448 dsc=2.207 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3 | py d=0.9836 at=2 envX=1 ratio=0.01537 dsc=0.9836 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3 | z d=51.44 at=3 envX=1 ratio=0.8037 dsc=51.44 cc=0 ccat=0 envT=NaN bounded=32768/16384
+COORD Float64 2000 curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 curved offset z_offset 1e-3: sbend L 0.5 angle 1e-3 | maxratio=2.861 undeclaredB=none overbound=none maxd=200.7 px maxcc=3 y declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+# 13.30 min
+# GPU co-tenants after: 3582964, julia;3582966, julia;3592773, julia;3600261, julia;3600258, julia;3603175, julia;3603176, julia;3605407, julia;3605412, julia;, Sun Dec 13 02:36:09 AM EST 2026

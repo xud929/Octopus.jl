@@ -1,0 +1,55 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float32 400 both rows
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 04d71c19, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:09:00 AM EST 2026
+# GPU co-tenants before: 3574346, julia;3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;
+# tree 04d71c19 (src/ modified in the working tree); Float32: 5 instances, N 400, arms both, scans rows, share 1/1, CUDA active, threads 4
+ok   quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)            2 turns   45.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | x d=402.2 at=2 envX=17.24 ratio=0.3645 dsc=23.33 cc=271 ccat=2 envT=433 bounded=4096/-
+COORD Float32 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | px d=109 at=2 envX=4.779 ratio=0.3562 dsc=22.8 cc=72 ccat=2 envT=117 bounded=-/-
+COORD Float32 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | y d=1363 at=2 envX=58.04 ratio=0.3669 dsc=23.48 cc=878.5 ccat=2 envT=1455 bounded=4096/-
+COORD Float32 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | py d=697.3 at=2 envX=29.67 ratio=0.3672 dsc=23.5 cc=449 ccat=2 envT=744 bounded=-/-
+COORD Float32 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | z d=2429 at=2 envX=103.4 ratio=0.3669 dsc=23.48 cc=1566 ccat=2 envT=2594 bounded=-/-
+COORD Float32 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | maxratio=0.367 undeclaredB=none overbound=none maxd=2429 z maxcc=1566 z declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) 2 turns   83.7 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | x d=25.57 at=2 envX=0.7343 ratio=0.3995 dsc=25.57 cc=6.5 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | px d=55.31 at=1 envX=1.702 ratio=0.5872 dsc=37.58 cc=28 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | y d=14.43 at=1 envX=1.417 ratio=0.1953 dsc=12.5 cc=15 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | py d=12.95 at=2 envX=0.8882 ratio=0.2024 dsc=12.95 cc=12 ccat=1 envT=NaN bounded=-/-
+COORD Float32 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | z d=15.13 at=2 envX=1.019 ratio=0.2321 dsc=14.85 cc=2 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | maxratio=0.587 undeclaredB=none overbound=none maxd=55.31 px maxcc=28 px declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   sextupole of 0.25 m pitched by 10 mrad in y                                      3 turns    8.7 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in y | x d=3.708 at=3 envX=1.188 ratio=0.04878 dsc=3.122 cc=1 ccat=1 envT=4 bounded=8192/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in y | px d=1.96 at=3 envX=1.004 ratio=0.03051 dsc=1.953 cc=2 ccat=2 envT=2 bounded=8192/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in y | y d=341 at=3 envX=1.094 ratio=4.87 dsc=311.7 cc=192 ccat=3 envT=96 bounded=4096/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in y | py d=6671 at=3 envX=1.007 ratio=103.5 dsc=6623 cc=3570 ccat=3 envT=3072 bounded=8192/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in y | z d=36.98 at=3 envX=1 ratio=0.5779 dsc=36.98 cc=1 ccat=2 envT=1 bounded=8192/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 sextupole of 0.25 m pitched by 10 mrad in y | maxratio=103.482 undeclaredB=none overbound=none maxd=6671 py maxcc=3570 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   sextupole of 0.25 m pitched by 10 mrad in x                                      3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in x | x d=420.5 at=3 envX=1.188 ratio=5.532 dsc=354 cc=192 ccat=3 envT=176 bounded=8192/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in x | px d=3497 at=3 envX=1.004 ratio=54.43 dsc=3484 cc=1781 ccat=3 envT=1536 bounded=8192/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in x | y d=4.925 at=3 envX=1.094 ratio=0.07033 dsc=4.501 cc=0.5 ccat=3 envT=3 bounded=4096/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in x | py d=2.025 at=3 envX=1.007 ratio=0.03143 dsc=2.012 cc=1 ccat=1 envT=2 bounded=8192/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in x | z d=33.9 at=3 envX=1 ratio=0.5297 dsc=33.9 cc=1 ccat=3 envT=2 bounded=8192/-
+COORD Float32 400 sextupole of 0.25 m pitched by 10 mrad in x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 sextupole of 0.25 m pitched by 10 mrad in x | maxratio=54.433 undeclaredB=none overbound=none maxd=3497 px maxcc=1781 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  stepped body with a gradient at 1.5705 rad per body step (F2)                    3 turns   13.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 1 turn, 400 particles]: CPU against CUDA px 87400.0 ulps of its scale exceeds its declared class's 32768 ("a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", docs/todo.md:
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 1 turn, 400 particles]: CPU px 86600.0 ulps of its scale from the 256-bit result exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 1 turn, 400 particles]: CUDA px 95900.0 ulps of its scale from the 256-bit result exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 2 turns, 400 particles]: CPU against CUDA px 150000.0 ulps of its scale exceeds its declared class's 32768 ("a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", docs/todo.m
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 2 turns, 400 particles]: CPU px 164000.0 ulps of its scale from the 256-bit result exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 2 turns, 400 particles]: CUDA px 157000.0 ulps of its scale from the 256-bit result exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 3 turns, 400 particles]: CPU against CUDA px 168000.0 ulps of its scale exceeds its declared class's 32768 ("a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", docs/todo.m
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 3 turns, 400 particles]: CPU px 229000.0 ulps of its scale from the 256-bit result exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float32, 3 turns, 400 particles]: CUDA px 226000.0 ulps of its scale from the 256-bit result exceeds its declared class's 32768 ("Moderate cancellations the rounding triage found")
+COORD Float32 400 stepped body with a gradient at 1.5705 rad per body step (F2) | x d=8016 at=3 envX=1.003 ratio=124.8 dsc=7989 cc=5497 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 400 stepped body with a gradient at 1.5705 rad per body step (F2) | px d=2.292e+05 at=3 envX=1.157 ratio=3096 dsc=1.982e+05 cc=1.677e+05 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 400 stepped body with a gradient at 1.5705 rad per body step (F2) | y d=1.955 at=3 envX=0.9596 ratio=0.03055 dsc=1.955 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 400 stepped body with a gradient at 1.5705 rad per body step (F2) | py d=100.6 at=3 envX=1.063 ratio=1.48 dsc=94.72 cc=70 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 400 stepped body with a gradient at 1.5705 rad per body step (F2) | z d=70.64 at=3 envX=1.187 ratio=0.9298 dsc=59.51 cc=51.5 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 400 stepped body with a gradient at 1.5705 rad per body step (F2) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 400 stepped body with a gradient at 1.5705 rad per body step (F2) | maxratio=3096.414 undeclaredB=none overbound=px 229200.0 > 32768; px cc 167700.0 > 32768 maxd=2.292e+05 px maxcc=1.677e+05 px declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+# 2.78 min
+# GPU co-tenants after: 3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3582575, julia;3585026, julia;3585039, julia;3585051, julia;3585064, julia;, Sun Dec 13 02:12:06 AM EST 2026

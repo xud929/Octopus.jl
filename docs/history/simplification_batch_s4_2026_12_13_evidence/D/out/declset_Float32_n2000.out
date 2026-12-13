@@ -1,0 +1,498 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float32 2000 both declset
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 04d71c19, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:09:19 AM EST 2026
+# GPU co-tenants before: 3574346, julia;3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3582153, julia;
+# tree 04d71c19 (src/ modified in the working tree); Float32: 55 instances, N 2000, arms both, scans declset, share 1/1, CUDA active, threads 4
+ok   set: sbend quarter turn (F-162)                                                  3 turns   53.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 set: sbend quarter turn (F-162) | x d=5621 at=3 envX=0.6332 ratio=87.83 dsc=5621 cc=6281 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend quarter turn (F-162) | px d=6075 at=3 envX=1.242 ratio=76.42 dsc=4891 cc=4328 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend quarter turn (F-162) | y d=1.154 at=2 envX=1.25 ratio=0.01442 dsc=0.9232 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: sbend quarter turn (F-162) | py d=84.46 at=3 envX=1.031 ratio=1.28 dsc=81.91 cc=60 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend quarter turn (F-162) | z d=152.3 at=3 envX=1.172 ratio=2.03 dsc=129.9 cc=108 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend quarter turn (F-162) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sbend quarter turn (F-162) | maxratio=87.831 undeclaredB=none overbound=none maxd=6075 px maxcc=6281 x declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   set: sbend quarter turn with pole faces                                          3 turns    5.3 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 set: sbend quarter turn with pole faces | x d=6056 at=2 envX=0.6934 ratio=94.62 dsc=6056 cc=6768 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend quarter turn with pole faces | px d=6347 at=3 envX=1.239 ratio=80.05 dsc=5123 cc=4605 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend quarter turn with pole faces | y d=2.82 at=3 envX=0.6404 ratio=0.04406 dsc=2.82 cc=2.375 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: sbend quarter turn with pole faces | py d=15.77 at=3 envX=0.7926 ratio=0.2465 dsc=15.77 cc=8.5 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend quarter turn with pole faces | z d=165.8 at=3 envX=1.175 ratio=2.204 dsc=141.1 cc=123 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend quarter turn with pole faces | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sbend quarter turn with pole faces | maxratio=94.622 undeclaredB=none overbound=none maxd=6347 px maxcc=6768 x declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   set: sbend at the quarter-turn edge                                              3 turns    3.7 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 set: sbend at the quarter-turn edge | x d=5.546 at=1 envX=1.312 ratio=0.0801 dsc=5.126 cc=3 ccat=1 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend at the quarter-turn edge | px d=5.75 at=3 envX=1.195 ratio=0.08011 dsc=5.127 cc=5 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend at the quarter-turn edge | y d=1.199 at=2 envX=1.25 ratio=0.01499 dsc=0.9593 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: sbend at the quarter-turn edge | py d=1.141 at=3 envX=1.019 ratio=0.0175 dsc=1.12 cc=1 ccat=1 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend at the quarter-turn edge | z d=1.594 at=3 envX=1.237 ratio=0.02014 dsc=1.289 cc=2 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend at the quarter-turn edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sbend at the quarter-turn edge | maxratio=0.080 undeclaredB=none overbound=none maxd=5.75 px maxcc=5 px declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   set: sbend at the half-turn edge                                                 3 turns    3.8 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 set: sbend at the half-turn edge | x d=5655 at=3 envX=1.524 ratio=61.51 dsc=3937 cc=5416 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend at the half-turn edge | px d=507.8 at=3 envX=1.213 ratio=6.541 dsc=418.6 cc=259 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend at the half-turn edge | y d=1.216 at=2 envX=1.25 ratio=0.01519 dsc=0.9723 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: sbend at the half-turn edge | py d=1.09 at=3 envX=1.002 ratio=0.01699 dsc=1.087 cc=1 ccat=1 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend at the half-turn edge | z d=1.312 at=3 envX=1.189 ratio=0.01724 dsc=1.104 cc=1 ccat=1 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend at the half-turn edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sbend at the half-turn edge | maxratio=61.515 undeclaredB=none overbound=none maxd=5655 x maxcc=5416 x declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   set: sbend beyond the half-turn edge                                             3 turns    4.2 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+COORD Float32 2000 set: sbend beyond the half-turn edge | x d=5618 at=3 envX=1.524 ratio=61.5 dsc=3936 cc=5450 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend beyond the half-turn edge | px d=507.2 at=3 envX=1.212 ratio=6.536 dsc=418.3 cc=254 ccat=3 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend beyond the half-turn edge | y d=1.217 at=2 envX=1.25 ratio=0.01521 dsc=0.9737 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: sbend beyond the half-turn edge | py d=1.484 at=3 envX=1.002 ratio=0.02312 dsc=1.48 cc=1 ccat=2 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend beyond the half-turn edge | z d=1.369 at=3 envX=1.189 ratio=0.01799 dsc=1.151 cc=1 ccat=1 envT=NaN bounded=32768/32768
+COORD Float32 2000 set: sbend beyond the half-turn edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sbend beyond the half-turn edge | maxratio=61.495 undeclaredB=none overbound=none maxd=5618 x maxcc=5450 x declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+ok   set: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step 3 turns   29.7 s declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | x d=49.81 at=3 envX=0.7312 ratio=0.7783 dsc=49.81 cc=17 ccat=3 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | px d=64.67 at=3 envX=0.6765 ratio=1.01 dsc=64.67 cc=22 ccat=3 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | y d=121.3 at=1 envX=0.9037 ratio=1.896 dsc=121.3 cc=57 ccat=1 envT=55.5 bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | py d=231 at=1 envX=0.9063 ratio=3.61 dsc=231 cc=104 ccat=1 envT=96 bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | z d=6.671 at=3 envX=1.053 ratio=0.099 dsc=6.336 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step | maxratio=3.610 undeclaredB=none overbound=none maxd=231 py maxcc=104 py declared=a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+ok   set: drift-kick body under Forest-Ruth with a sextupole k2 5                     3 turns   25.1 s declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a sextupole k2 5 | x d=15.08 at=3 envX=1.319 ratio=0.1786 dsc=11.43 cc=15 ccat=3 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a sextupole k2 5 | px d=12.13 at=3 envX=1.317 ratio=0.1439 dsc=9.209 cc=12 ccat=3 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a sextupole k2 5 | y d=5.509 at=2 envX=1.252 ratio=0.06874 dsc=4.399 cc=3 ccat=2 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a sextupole k2 5 | py d=4.797 at=2 envX=1.029 ratio=0.07282 dsc=4.661 cc=4 ccat=2 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a sextupole k2 5 | z d=5.782 at=3 envX=1.006 ratio=0.08981 dsc=5.748 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a sextupole k2 5 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: drift-kick body under Forest-Ruth with a sextupole k2 5 | maxratio=0.179 undeclaredB=none overbound=none maxd=15.08 x maxcc=15 x declared=a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+ok   set: solenoid at the 3.14 rad per step edge                                      3 turns    8.2 s declared: a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+COORD Float32 2000 set: solenoid at the 3.14 rad per step edge | x d=13.39 at=3 envX=1.018 ratio=0.2055 dsc=13.15 cc=1 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: solenoid at the 3.14 rad per step edge | px d=91.68 at=3 envX=1.114 ratio=1.286 dsc=82.28 cc=29 ccat=3 envT=NaN bounded=1024/-
+COORD Float32 2000 set: solenoid at the 3.14 rad per step edge | y d=13.04 at=3 envX=1.018 ratio=0.2002 dsc=12.81 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: solenoid at the 3.14 rad per step edge | py d=79.17 at=3 envX=0.6138 ratio=1.237 dsc=79.17 cc=12 ccat=1 envT=NaN bounded=1024/-
+COORD Float32 2000 set: solenoid at the 3.14 rad per step edge | z d=1.5 at=3 envX=1 ratio=0.02344 dsc=1.5 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: solenoid at the 3.14 rad per step edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: solenoid at the 3.14 rad per step edge | maxratio=1.286 undeclaredB=none overbound=none maxd=91.68 px maxcc=29 px declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+ok   set: solenoid beyond the 3.14 rad per step edge                                  3 turns    1.7 s declared: a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+COORD Float32 2000 set: solenoid beyond the 3.14 rad per step edge | x d=12.33 at=3 envX=1.018 ratio=0.1893 dsc=12.11 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: solenoid beyond the 3.14 rad per step edge | px d=91.87 at=3 envX=1.114 ratio=1.288 dsc=82.45 cc=35.12 ccat=3 envT=96 bounded=1024/-
+COORD Float32 2000 set: solenoid beyond the 3.14 rad per step edge | y d=14.27 at=3 envX=1.018 ratio=0.2191 dsc=14.02 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: solenoid beyond the 3.14 rad per step edge | py d=90.98 at=3 envX=0.6137 ratio=1.422 dsc=90.98 cc=12 ccat=1 envT=NaN bounded=1024/-
+COORD Float32 2000 set: solenoid beyond the 3.14 rad per step edge | z d=1.5 at=3 envX=1 ratio=0.02343 dsc=1.5 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: solenoid beyond the 3.14 rad per step edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: solenoid beyond the 3.14 rad per step edge | maxratio=1.422 undeclaredB=none overbound=none maxd=91.87 px maxcc=35.12 px declared=a solenoid turning within 0.1 rad of pi per body step (ks d/2)
+ok   set: radiation damping in maps                                                   3 turns   11.7 s declared: damping only inside dispersion or coupling maps
+COORD Float32 2000 set: radiation damping in maps | x d=7.848 at=3 envX=1.001 ratio=0.1225 dsc=7.84 cc=3 ccat=2 envT=4 bounded=-/-
+COORD Float32 2000 set: radiation damping in maps | px d=49.11 at=1 envX=1.667 ratio=0.4604 dsc=29.46 cc=27.25 ccat=1 envT=32 bounded=-/-
+COORD Float32 2000 set: radiation damping in maps | y d=25.33 at=3 envX=1.062 ratio=0.3728 dsc=23.86 cc=8 ccat=2 envT=10 bounded=-/-
+COORD Float32 2000 set: radiation damping in maps | py d=126.2 at=3 envX=1.434 ratio=1.375 dsc=88 cc=54 ccat=3 envT=64 bounded=1024/-
+COORD Float32 2000 set: radiation damping in maps | z d=4.982 at=3 envX=0.9049 ratio=0.07784 dsc=4.982 cc=1 ccat=1 envT=2 bounded=-/-
+COORD Float32 2000 set: radiation damping in maps | pz d=3.059 at=3 envX=0.9054 ratio=0.0478 dsc=3.059 cc=1.5 ccat=1 envT=2.5 bounded=-/-
+SUM Float32 2000 set: radiation damping in maps | maxratio=1.375 undeclaredB=none overbound=none maxd=126.2 py maxcc=54 py declared=damping only inside dispersion or coupling maps
+ok   set: patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge)               3 turns    8.0 s declared: a patch whose offset turned by its angles exceeds 1 mm
+COORD Float32 2000 set: patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | x d=43.67 at=1 envX=1.062 ratio=0.6425 dsc=41.12 cc=48 ccat=1 envT=16 bounded=1024/-
+COORD Float32 2000 set: patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | px d=2.212 at=2 envX=0.001405 ratio=0.03456 dsc=2.212 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | y d=99.06 at=1 envX=1.058 ratio=1.462 dsc=93.59 cc=120 ccat=1 envT=32 bounded=1024/-
+COORD Float32 2000 set: patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | py d=2.3 at=2 envX=0.0009357 ratio=0.03595 dsc=2.3 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | z d=2.601 at=3 envX=1.002 ratio=0.04056 dsc=2.596 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: patch offset 0.05 m turned by 0.05 rad (beyond the 1 mm edge) | maxratio=1.462 undeclaredB=none overbound=none maxd=99.06 y maxcc=120 y declared=a patch whose offset turned by its angles exceeds 1 mm
+ok   set: quadrupole x_pitch 0.05 mrad                                                3 turns    9.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float32 2000 set: quadrupole x_pitch 0.05 mrad | x d=5.403 at=3 envX=0.7214 ratio=0.08442 dsc=5.403 cc=4 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole x_pitch 0.05 mrad | px d=3.729 at=3 envX=0.9091 ratio=0.05827 dsc=3.729 cc=4 ccat=1 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole x_pitch 0.05 mrad | y d=3.369 at=2 envX=1.376 ratio=0.04396 dsc=2.813 cc=4 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: quadrupole x_pitch 0.05 mrad | py d=3.609 at=3 envX=1.353 ratio=0.04168 dsc=2.668 cc=4 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole x_pitch 0.05 mrad | z d=5.984 at=3 envX=1 ratio=0.0935 dsc=5.984 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole x_pitch 0.05 mrad | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: quadrupole x_pitch 0.05 mrad | maxratio=0.094 undeclaredB=none overbound=none maxd=5.984 z maxcc=4 x declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   set: quadrupole x_pitch 1 mrad                                                   3 turns    2.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: quadrupole x_pitch 1 mrad | x d=57.25 at=3 envX=0.7213 ratio=0.8945 dsc=57.25 cc=44 ccat=3 envT=26 bounded=8192/-
+COORD Float32 2000 set: quadrupole x_pitch 1 mrad | px d=95.49 at=3 envX=0.9091 ratio=1.492 dsc=95.49 cc=56 ccat=3 envT=32 bounded=8192/-
+COORD Float32 2000 set: quadrupole x_pitch 1 mrad | y d=3.702 at=2 envX=1.376 ratio=0.05088 dsc=3.256 cc=3 ccat=2 envT=6 bounded=4096/-
+COORD Float32 2000 set: quadrupole x_pitch 1 mrad | py d=3.408 at=3 envX=1.353 ratio=0.03936 dsc=2.519 cc=3 ccat=3 envT=5 bounded=8192/-
+COORD Float32 2000 set: quadrupole x_pitch 1 mrad | z d=73.2 at=3 envX=1 ratio=1.144 dsc=73.2 cc=0.5 ccat=3 envT=2 bounded=8192/-
+COORD Float32 2000 set: quadrupole x_pitch 1 mrad | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: quadrupole x_pitch 1 mrad | maxratio=1.492 undeclaredB=none overbound=none maxd=95.49 px maxcc=56 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: quadrupole y_pitch at the 1 mrad edge                                       3 turns    2.1 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: quadrupole y_pitch at the 1 mrad edge | x d=3.502 at=3 envX=0.7214 ratio=0.05472 dsc=3.502 cc=4 ccat=3 envT=3.5 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch at the 1 mrad edge | px d=2.633 at=3 envX=0.9091 ratio=0.04114 dsc=2.633 cc=2 ccat=3 envT=3 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch at the 1 mrad edge | y d=42.63 at=3 envX=0.9067 ratio=0.666 dsc=42.63 cc=36 ccat=2 envT=22 bounded=4096/-
+COORD Float32 2000 set: quadrupole y_pitch at the 1 mrad edge | py d=148.1 at=3 envX=1.353 ratio=1.711 dsc=109.5 cc=103 ccat=3 envT=64 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch at the 1 mrad edge | z d=72.97 at=3 envX=1 ratio=1.14 dsc=72.97 cc=1 ccat=3 envT=1 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch at the 1 mrad edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: quadrupole y_pitch at the 1 mrad edge | maxratio=1.711 undeclaredB=none overbound=none maxd=148.1 py maxcc=103 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: quadrupole y_pitch beyond the 1 mrad edge                                   3 turns    2.0 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: quadrupole y_pitch beyond the 1 mrad edge | x d=3.502 at=3 envX=0.7214 ratio=0.05472 dsc=3.502 cc=4 ccat=3 envT=3.5 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch beyond the 1 mrad edge | px d=2.633 at=3 envX=0.9091 ratio=0.04114 dsc=2.633 cc=2 ccat=3 envT=3 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch beyond the 1 mrad edge | y d=37.36 at=3 envX=0.9067 ratio=0.5838 dsc=37.36 cc=34 ccat=3 envT=22 bounded=4096/-
+COORD Float32 2000 set: quadrupole y_pitch beyond the 1 mrad edge | py d=142.3 at=3 envX=1.353 ratio=1.644 dsc=105.2 cc=120 ccat=3 envT=48 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch beyond the 1 mrad edge | z d=72.97 at=3 envX=1 ratio=1.14 dsc=72.97 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch beyond the 1 mrad edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: quadrupole y_pitch beyond the 1 mrad edge | maxratio=1.644 undeclaredB=none overbound=none maxd=142.3 py maxcc=120 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: quadrupole y_pitch at the 10 mrad edge                                      3 turns    1.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: quadrupole y_pitch at the 10 mrad edge | x d=3.69 at=3 envX=0.7214 ratio=0.05765 dsc=3.69 cc=3 ccat=3 envT=3.5 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch at the 10 mrad edge | px d=3.058 at=3 envX=0.9091 ratio=0.04778 dsc=3.058 cc=2 ccat=3 envT=4 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch at the 10 mrad edge | y d=196 at=2 envX=0.6881 ratio=3.063 dsc=196 cc=160 ccat=2 envT=72 bounded=4096/-
+COORD Float32 2000 set: quadrupole y_pitch at the 10 mrad edge | py d=663.2 at=1 envX=0.9165 ratio=10.36 dsc=663.2 cc=636.4 ccat=1 envT=256 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch at the 10 mrad edge | z d=60.44 at=3 envX=1 ratio=0.9443 dsc=60.43 cc=2 ccat=3 envT=2 bounded=8192/-
+COORD Float32 2000 set: quadrupole y_pitch at the 10 mrad edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: quadrupole y_pitch at the 10 mrad edge | maxratio=10.363 undeclaredB=none overbound=none maxd=663.2 py maxcc=636.4 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: sextupole translated beyond the 0.0001 m edge                               3 turns    9.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: sextupole translated beyond the 0.0001 m edge | x d=10.01 at=3 envX=1.188 ratio=0.1317 dsc=8.426 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: sextupole translated beyond the 0.0001 m edge | px d=2.566 at=3 envX=1.006 ratio=0.03987 dsc=2.552 cc=0.0009766 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole translated beyond the 0.0001 m edge | y d=4.342 at=3 envX=1.094 ratio=0.06202 dsc=3.969 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: sextupole translated beyond the 0.0001 m edge | py d=2.329 at=3 envX=1.01 ratio=0.03601 dsc=2.305 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole translated beyond the 0.0001 m edge | z d=0.2499 at=3 envX=1 ratio=0.003904 dsc=0.2499 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole translated beyond the 0.0001 m edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sextupole translated beyond the 0.0001 m edge | maxratio=0.132 undeclaredB=none overbound=none maxd=10.01 x maxcc=0.0009766 px declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: sextupole at x_offset 1 cm (R1-8)                                           3 turns    2.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: sextupole at x_offset 1 cm (R1-8) | x d=302.6 at=1 envX=1.065 ratio=4.441 dsc=284.2 cc=64 ccat=2 envT=64 bounded=4096/-
+COORD Float32 2000 set: sextupole at x_offset 1 cm (R1-8) | px d=4.466 at=2 envX=0.1413 ratio=0.06978 dsc=4.466 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole at x_offset 1 cm (R1-8) | y d=4.034 at=3 envX=1.077 ratio=0.05853 dsc=3.746 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: sextupole at x_offset 1 cm (R1-8) | py d=1.757 at=3 envX=0.6745 ratio=0.02746 dsc=1.757 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole at x_offset 1 cm (R1-8) | z d=1.89 at=3 envX=1 ratio=0.02954 dsc=1.89 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole at x_offset 1 cm (R1-8) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sextupole at x_offset 1 cm (R1-8) | maxratio=4.441 undeclaredB=none overbound=none maxd=302.6 x maxcc=64 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: octupole at x and y offsets 1 cm (R1-8)                                     3 turns   10.1 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: octupole at x and y offsets 1 cm (R1-8) | x d=761.2 at=3 envX=1.113 ratio=10.68 dsc=683.6 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: octupole at x and y offsets 1 cm (R1-8) | px d=3.826 at=2 envX=1.01 ratio=0.05919 dsc=3.788 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: octupole at x and y offsets 1 cm (R1-8) | y d=718.5 at=3 envX=1.057 ratio=10.62 dsc=679.6 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: octupole at x and y offsets 1 cm (R1-8) | py d=6.674 at=3 envX=0.5155 ratio=0.1043 dsc=6.674 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: octupole at x and y offsets 1 cm (R1-8) | z d=0.2775 at=3 envX=1 ratio=0.004335 dsc=0.2775 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: octupole at x and y offsets 1 cm (R1-8) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: octupole at x and y offsets 1 cm (R1-8) | maxratio=10.681 undeclaredB=none overbound=none maxd=761.2 x maxcc=3 py declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: quadrupole with fringes at x and y offsets 1 cm                             3 turns    9.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: quadrupole with fringes at x and y offsets 1 cm | x d=57.77 at=1 envX=0.1299 ratio=0.9027 dsc=57.77 cc=64 ccat=1 envT=32 bounded=4096/-
+COORD Float32 2000 set: quadrupole with fringes at x and y offsets 1 cm | px d=6.437 at=2 envX=0.01223 ratio=0.1006 dsc=6.437 cc=5 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: quadrupole with fringes at x and y offsets 1 cm | y d=63.46 at=1 envX=0.1401 ratio=0.9916 dsc=63.46 cc=64 ccat=1 envT=16 bounded=4096/-
+COORD Float32 2000 set: quadrupole with fringes at x and y offsets 1 cm | py d=7.823 at=3 envX=0.01069 ratio=0.1222 dsc=7.823 cc=10 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: quadrupole with fringes at x and y offsets 1 cm | z d=5.202 at=3 envX=1 ratio=0.08128 dsc=5.202 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: quadrupole with fringes at x and y offsets 1 cm | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: quadrupole with fringes at x and y offsets 1 cm | maxratio=0.992 undeclaredB=none overbound=none maxd=63.46 y maxcc=64 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: multipole at y_offset 1 cm                                                  3 turns    4.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: multipole at y_offset 1 cm | x d=3.943 at=3 envX=0.5163 ratio=0.06162 dsc=3.943 cc=3 ccat=1 envT=3 bounded=4096/-
+COORD Float32 2000 set: multipole at y_offset 1 cm | px d=4.006 at=3 envX=0.1657 ratio=0.06259 dsc=4.006 cc=2.5 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: multipole at y_offset 1 cm | y d=72.79 at=1 envX=0.266 ratio=1.137 dsc=72.79 cc=64 ccat=1 envT=96 bounded=4096/-
+COORD Float32 2000 set: multipole at y_offset 1 cm | py d=3.066 at=3 envX=0.01057 ratio=0.0479 dsc=3.066 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: multipole at y_offset 1 cm | z d=4.033 at=3 envX=1 ratio=0.06302 dsc=4.033 cc=0.125 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: multipole at y_offset 1 cm | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: multipole at y_offset 1 cm | maxratio=1.137 undeclaredB=none overbound=none maxd=72.79 y maxcc=64 y declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: zero-zeta crab dispersion at x_offset 1 cm                                  3 turns    7.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: zero-zeta crab dispersion at x_offset 1 cm | x d=64 at=1 envX=1 ratio=1 dsc=64 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: zero-zeta crab dispersion at x_offset 1 cm | px d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: zero-zeta crab dispersion at x_offset 1 cm | y d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: zero-zeta crab dispersion at x_offset 1 cm | py d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: zero-zeta crab dispersion at x_offset 1 cm | z d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: zero-zeta crab dispersion at x_offset 1 cm | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: zero-zeta crab dispersion at x_offset 1 cm | maxratio=1.000 undeclaredB=none overbound=none maxd=64 x maxcc=0 none declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: elliptic strong beam at x_offset 1 cm                                       3 turns   51.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: elliptic strong beam at x_offset 1 cm | x d=185.1 at=2 envX=1 ratio=2.891 dsc=185 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: elliptic strong beam at x_offset 1 cm | px d=1.916 at=3 envX=1.002 ratio=0.02986 dsc=1.911 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: elliptic strong beam at x_offset 1 cm | y d=0.9862 at=3 envX=1 ratio=0.01541 dsc=0.9862 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: elliptic strong beam at x_offset 1 cm | py d=1.498 at=3 envX=1.005 ratio=0.02329 dsc=1.491 cc=0.1875 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: elliptic strong beam at x_offset 1 cm | z d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: elliptic strong beam at x_offset 1 cm | pz d=0.8952 at=3 envX=1 ratio=0.01399 dsc=0.8952 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: elliptic strong beam at x_offset 1 cm | maxratio=2.891 undeclaredB=none overbound=none maxd=185.1 x maxcc=3 px declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)                    3 turns    2.0 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | x d=739.5 at=3 envX=0.8734 ratio=11.55 dsc=739.5 cc=448 ccat=3 envT=320 bounded=8192/-
+COORD Float32 2000 set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | px d=1172 at=2 envX=0.5101 ratio=18.32 dsc=1172 cc=768 ccat=2 envT=512 bounded=8192/-
+COORD Float32 2000 set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | y d=3.447 at=2 envX=1.26 ratio=0.04274 dsc=2.735 cc=2 ccat=2 envT=5 bounded=4096/-
+COORD Float32 2000 set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | py d=7.695 at=3 envX=1.026 ratio=0.1171 dsc=7.497 cc=7 ccat=3 envT=4 bounded=8192/-
+COORD Float32 2000 set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | z d=127.8 at=3 envX=1 ratio=1.997 dsc=127.8 cc=2 ccat=2 envT=2 bounded=8192/-
+COORD Float32 2000 set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift) | maxratio=18.316 undeclaredB=none overbound=none maxd=1172 px maxcc=768 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: sextupole translated beyond the 0.01 m edge                                 3 turns    2.0 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: sextupole translated beyond the 0.01 m edge | x d=305.2 at=1 envX=1.065 ratio=4.48 dsc=286.7 cc=128 ccat=3 envT=192 bounded=4096/-
+COORD Float32 2000 set: sextupole translated beyond the 0.01 m edge | px d=4.509 at=2 envX=0.1413 ratio=0.07046 dsc=4.509 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole translated beyond the 0.01 m edge | y d=3.989 at=3 envX=1.077 ratio=0.05788 dsc=3.704 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: sextupole translated beyond the 0.01 m edge | py d=1.823 at=3 envX=0.6745 ratio=0.02849 dsc=1.823 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole translated beyond the 0.01 m edge | z d=1.89 at=3 envX=1 ratio=0.02954 dsc=1.89 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole translated beyond the 0.01 m edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sextupole translated beyond the 0.01 m edge | maxratio=4.480 undeclaredB=none overbound=none maxd=305.2 x maxcc=128 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: pitched sextupole inside the 0.0001 m offset edge                           3 turns    1.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float32 2000 set: pitched sextupole inside the 0.0001 m offset edge | x d=16.35 at=3 envX=1.188 ratio=0.215 dsc=13.76 cc=16 ccat=3 envT=12 bounded=8192/-
+COORD Float32 2000 set: pitched sextupole inside the 0.0001 m offset edge | px d=150.3 at=3 envX=1.004 ratio=2.339 dsc=149.7 cc=112 ccat=3 envT=32 bounded=8192/-
+COORD Float32 2000 set: pitched sextupole inside the 0.0001 m offset edge | y d=3.984 at=3 envX=1.094 ratio=0.05689 dsc=3.641 cc=1 ccat=3 envT=4 bounded=-/-
+COORD Float32 2000 set: pitched sextupole inside the 0.0001 m offset edge | py d=2.054 at=3 envX=1.007 ratio=0.03186 dsc=2.039 cc=1 ccat=3 envT=2 bounded=8192/-
+COORD Float32 2000 set: pitched sextupole inside the 0.0001 m offset edge | z d=11.02 at=3 envX=1 ratio=0.1721 dsc=11.02 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float32 2000 set: pitched sextupole inside the 0.0001 m offset edge | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: pitched sextupole inside the 0.0001 m offset edge | maxratio=2.339 undeclaredB=none overbound=none maxd=150.3 px maxcc=112 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   set: pitched sextupole at x_offset 1 cm                                          3 turns    1.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: pitched sextupole at x_offset 1 cm | x d=391.1 at=3 envX=0.6033 ratio=6.111 dsc=391.1 cc=256 ccat=1 envT=256 bounded=8192/-
+COORD Float32 2000 set: pitched sextupole at x_offset 1 cm | px d=43.72 at=1 envX=0.2658 ratio=0.6831 dsc=43.72 cc=40 ccat=1 envT=16 bounded=8192/-
+COORD Float32 2000 set: pitched sextupole at x_offset 1 cm | y d=4.998 at=3 envX=1.077 ratio=0.07252 dsc=4.641 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: pitched sextupole at x_offset 1 cm | py d=1.97 at=3 envX=0.6745 ratio=0.03078 dsc=1.97 cc=1 ccat=3 envT=3 bounded=8192/-
+COORD Float32 2000 set: pitched sextupole at x_offset 1 cm | z d=22.87 at=3 envX=1 ratio=0.3573 dsc=22.87 cc=0.125 ccat=1 envT=2 bounded=8192/-
+COORD Float32 2000 set: pitched sextupole at x_offset 1 cm | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: pitched sextupole at x_offset 1 cm | maxratio=6.111 undeclaredB=none overbound=none maxd=391.1 x maxcc=256 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9)                   3 turns    3.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9) | x d=9.849 at=3 envX=1.033 ratio=0.149 dsc=9.539 cc=15 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9) | px d=7.245 at=3 envX=0.3226 ratio=0.1132 dsc=7.245 cc=10 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9) | y d=6.708 at=3 envX=0.6583 ratio=0.1048 dsc=6.708 cc=5 ccat=3 envT=NaN bounded=4096/-
+COORD Float32 2000 set: quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9) | py d=7.741 at=3 envX=0.9222 ratio=0.1209 dsc=7.741 cc=7 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9) | z d=56.44 at=3 envX=1.036 ratio=0.8512 dsc=54.48 cc=2 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: quadrupole of 3 m pitched by 0.07 mrad in x and y (RV2-9) | maxratio=0.851 undeclaredB=none overbound=none maxd=56.44 z maxcc=15 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: sextupole of 2 m pitched by 0.05 mrad (RV2-9)                               3 turns    3.0 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float32 2000 set: sextupole of 2 m pitched by 0.05 mrad (RV2-9) | x d=8.003 at=3 envX=1.269 ratio=0.09854 dsc=6.307 cc=6 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: sextupole of 2 m pitched by 0.05 mrad (RV2-9) | px d=13.27 at=3 envX=1.065 ratio=0.1946 dsc=12.46 cc=4 ccat=1 envT=NaN bounded=8192/-
+COORD Float32 2000 set: sextupole of 2 m pitched by 0.05 mrad (RV2-9) | y d=4.255 at=3 envX=0.8944 ratio=0.06649 dsc=4.255 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: sextupole of 2 m pitched by 0.05 mrad (RV2-9) | py d=2.58 at=3 envX=0.5654 ratio=0.04031 dsc=2.58 cc=0.5 ccat=1 envT=NaN bounded=8192/-
+COORD Float32 2000 set: sextupole of 2 m pitched by 0.05 mrad (RV2-9) | z d=21.5 at=3 envX=1 ratio=0.3359 dsc=21.5 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float32 2000 set: sextupole of 2 m pitched by 0.05 mrad (RV2-9) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: sextupole of 2 m pitched by 0.05 mrad (RV2-9) | maxratio=0.336 undeclaredB=none overbound=none maxd=21.5 z maxcc=6 x declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   set: octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9)               3 turns    3.3 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9) | x d=58.47 at=2 envX=1.25 ratio=0.7307 dsc=46.77 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9) | px d=3.827 at=3 envX=1.001 ratio=0.05976 dsc=3.825 cc=0.001953 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9) | y d=77.64 at=3 envX=1.188 ratio=1.021 dsc=65.36 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9) | py d=3.338 at=3 envX=1.001 ratio=0.05208 dsc=3.333 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9) | z d=0.4998 at=3 envX=1 ratio=0.007809 dsc=0.4998 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: octupole of 0.5 m, k3 300, at x and y offsets 0.45 mm (RV2-9) | maxratio=1.021 undeclaredB=none overbound=none maxd=77.64 y maxcc=1 py declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9)    3 turns   19.2 s declared: a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9) | x d=9.983 at=3 envX=1.437 ratio=0.1086 dsc=6.948 cc=10 ccat=3 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9) | px d=7.104 at=3 envX=1.684 ratio=0.06597 dsc=4.222 cc=9 ccat=3 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9) | y d=24 at=3 envX=0.8537 ratio=0.375 dsc=24 cc=10 ccat=2 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9) | py d=86.11 at=2 envX=1.056 ratio=1.275 dsc=81.57 cc=32 ccat=2 envT=NaN bounded=1024/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9) | z d=5.66 at=3 envX=1.033 ratio=0.0856 dsc=5.478 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: drift-kick body under Forest-Ruth with a skew gradient k1s 0.025 (RV2-9) | maxratio=1.275 undeclaredB=none overbound=none maxd=86.11 py maxcc=32 py declared=a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)
+ok   set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 3 turns  305.0 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | x d=446.3 at=2 envX=1.55 ratio=4.858 dsc=310.9 cc=227.2 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | px d=825.5 at=2 envX=1.851 ratio=8.04 dsc=514.5 cc=527.5 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | y d=233.2 at=2 envX=1.25 ratio=2.914 dsc=186.5 cc=16 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | py d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | z d=72.27 at=3 envX=1.006 ratio=1.122 dsc=71.84 cc=2 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | maxratio=8.040 undeclaredB=none overbound=none maxd=825.5 px maxcc=527.5 px declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off 3 turns   91.5 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | x d=883.3 at=3 envX=1.338 ratio=10.32 dsc=660.4 cc=323 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | px d=1116 at=2 envX=1.851 ratio=10.38 dsc=664 cc=122 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | y d=233.2 at=2 envX=1.25 ratio=2.914 dsc=186.5 cc=16 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | py d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | z d=49.85 at=2 envX=1.003 ratio=0.7767 dsc=49.71 cc=8 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05, bend_fringe off | maxratio=10.375 undeclaredB=none overbound=none maxd=1116 px maxcc=323 x declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 3 turns  300.9 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | x d=443 at=2 envX=1.543 ratio=4.763 dsc=304.9 cc=226.8 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | px d=703.2 at=2 envX=1.845 ratio=7.989 dsc=511.3 cc=403 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | y d=208.6 at=2 envX=1.239 ratio=2.631 dsc=168.4 cc=7.5 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | py d=3.361 at=1 envX=1.016 ratio=0.05168 dsc=3.308 cc=1 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | z d=67.49 at=2 envX=1.003 ratio=1.052 dsc=67.3 cc=4 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: faces twin exact: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | maxratio=7.989 undeclaredB=none overbound=none maxd=703.2 px maxcc=403 px declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap 3 turns   86.8 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | x d=876.5 at=3 envX=1.325 ratio=10.34 dsc=661.6 cc=331 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | px d=1106 at=2 envX=1.845 ratio=10.3 dsc=659.2 cc=123 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | y d=208.6 at=2 envX=1.239 ratio=2.631 dsc=168.4 cc=7 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | py d=3.361 at=1 envX=1.016 ratio=0.05168 dsc=3.308 cc=1 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | z d=55.8 at=2 envX=1.003 ratio=0.8695 dsc=55.65 cc=6 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: faces twin drift_kick: h 0.1 b0 0.08 kn1 0.02 nst 64 o4, faces 0.05/-0.03 + bend fringe + fint/hgap | maxratio=10.338 undeclaredB=none overbound=none maxd=1106 px maxcc=331 x declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: fingerprint sbend_misaligned                                         3 turns   10.3 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 2000 set: added: fingerprint sbend_misaligned | x d=477.6 at=3 envX=1.318 ratio=5.662 dsc=362.4 cc=4 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: fingerprint sbend_misaligned | px d=8.981 at=3 envX=1.316 ratio=0.1066 dsc=6.822 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: fingerprint sbend_misaligned | y d=5.048 at=1 envX=0.1412 ratio=0.07888 dsc=5.048 cc=4 ccat=1 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: fingerprint sbend_misaligned | py d=3.762 at=3 envX=0.003967 ratio=0.05877 dsc=3.762 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: fingerprint sbend_misaligned | z d=289.2 at=3 envX=1.006 ratio=4.491 dsc=287.5 cc=1 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: fingerprint sbend_misaligned | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: fingerprint sbend_misaligned | maxratio=5.662 undeclaredB=none overbound=none maxd=477.6 x maxcc=4 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only                            3 turns    3.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only | x d=816.8 at=3 envX=1.318 ratio=9.684 dsc=619.8 cc=4 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only | px d=2042 at=2 envX=1.854 ratio=18.06 dsc=1156 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only | y d=3.053 at=2 envX=1.25 ratio=0.03815 dsc=2.442 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only | py d=2.492 at=3 envX=1 ratio=0.03892 dsc=2.491 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only | z d=196.2 at=3 envX=1.006 ratio=3.047 dsc=195 cc=1 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: sbend angle 0.1 nst 2, x_offset 1e-4 only | maxratio=18.060 undeclaredB=none overbound=none maxd=2042 px maxcc=4 x declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a misaligned curved element (any offset or roll of a curved frame)
+ok   set: added: sbend angle 0.1 nst 2, tilt 0.01 only                                3 turns    3.2 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, tilt 0.01 only | x d=567.6 at=3 envX=1.318 ratio=6.729 dsc=430.7 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, tilt 0.01 only | px d=10.75 at=3 envX=1.316 ratio=0.1276 dsc=8.168 cc=3 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, tilt 0.01 only | y d=5.821 at=3 envX=0.02206 ratio=0.09095 dsc=5.821 cc=4 ccat=1 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, tilt 0.01 only | py d=3.862 at=3 envX=0.003967 ratio=0.06035 dsc=3.862 cc=2 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, tilt 0.01 only | z d=288.4 at=3 envX=1.006 ratio=4.479 dsc=286.7 cc=1 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sbend angle 0.1 nst 2, tilt 0.01 only | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: sbend angle 0.1 nst 2, tilt 0.01 only | maxratio=6.729 undeclaredB=none overbound=none maxd=567.6 x maxcc=4 y declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   set: added: dk body h 0.1 K0 h nst 32 o2                                         3 turns   26.7 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o2 | x d=57.41 at=2 envX=1.537 ratio=0.5837 dsc=37.35 cc=12 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o2 | px d=57.06 at=3 envX=1.316 ratio=0.6774 dsc=43.35 cc=13 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o2 | y d=61.98 at=2 envX=1.25 ratio=0.7745 dsc=49.57 cc=4.125 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o2 | py d=0.9837 at=2 envX=1 ratio=0.01537 dsc=0.9835 cc=0.003906 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o2 | z d=48.72 at=3 envX=1.006 ratio=0.7568 dsc=48.43 cc=1 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o2 | maxratio=0.774 undeclaredB=none overbound=none maxd=61.98 y maxcc=13 px declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: dk body h 0.1 K0 h nst 64 o2                                         3 turns   36.6 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o2 | x d=204.5 at=3 envX=1.318 ratio=2.424 dsc=155.1 cc=212 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o2 | px d=51.89 at=2 envX=1.854 ratio=0.535 dsc=34.24 cc=52 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o2 | y d=127 at=2 envX=1.25 ratio=1.586 dsc=101.5 cc=12.5 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o2 | py d=0.9993 at=2 envX=1 ratio=0.01561 dsc=0.9991 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o2 | z d=107.8 at=3 envX=1.006 ratio=1.674 dsc=107.1 cc=4 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o2 | maxratio=2.424 undeclaredB=none overbound=none maxd=204.5 x maxcc=212 x declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: dk body h 0.1 K0 h nst 24 o4                                         3 turns   33.6 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 24 o4 | x d=73.31 at=2 envX=1.537 ratio=0.7454 dsc=47.71 cc=15 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 24 o4 | px d=72.83 at=2 envX=1.854 ratio=0.8216 dsc=52.58 cc=21 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 24 o4 | y d=88.45 at=2 envX=1.25 ratio=1.105 dsc=70.74 cc=10.75 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 24 o4 | py d=0.9934 at=3 envX=1 ratio=0.01551 dsc=0.993 cc=0.25 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 24 o4 | z d=17.46 at=3 envX=1.006 ratio=0.2712 dsc=17.36 cc=1 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 24 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: dk body h 0.1 K0 h nst 24 o4 | maxratio=1.105 undeclaredB=none overbound=none maxd=88.45 y maxcc=21 px declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: dk body h 0.1 K0 h nst 32 o4                                         3 turns   44.4 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o4 | x d=168.7 at=2 envX=1.537 ratio=1.715 dsc=109.8 cc=202 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o4 | px d=42.47 at=3 envX=1.316 ratio=0.5042 dsc=32.27 cc=33 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o4 | y d=111.1 at=2 envX=1.25 ratio=1.388 dsc=88.83 cc=12 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o4 | py d=0.9933 at=3 envX=1 ratio=0.01551 dsc=0.9929 cc=1 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o4 | z d=19.51 at=1 envX=1.001 ratio=0.3046 dsc=19.49 cc=3 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: dk body h 0.1 K0 h nst 32 o4 | maxratio=1.715 undeclaredB=none overbound=none maxd=168.7 x maxcc=202 x declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: dk body h 0.1 K0 h nst 48 o4                                         3 turns   62.4 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 48 o4 | x d=225.4 at=2 envX=1.537 ratio=2.557 dsc=163.7 cc=178 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 48 o4 | px d=107 at=3 envX=1.316 ratio=1.27 dsc=81.27 cc=83 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 48 o4 | y d=174.8 at=2 envX=1.25 ratio=2.184 dsc=139.8 cc=36 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 48 o4 | py d=0.9933 at=3 envX=1 ratio=0.01551 dsc=0.9929 cc=1 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 48 o4 | z d=45.7 at=3 envX=1.006 ratio=0.7098 dsc=45.42 cc=4 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 48 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: dk body h 0.1 K0 h nst 48 o4 | maxratio=2.557 undeclaredB=none overbound=none maxd=225.4 x maxcc=178 x declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: dk body h 0.1 K0 h nst 56 o4                                         3 turns   77.9 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 56 o4 | x d=171.9 at=2 envX=1.537 ratio=1.927 dsc=123.3 cc=242 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 56 o4 | px d=83.68 at=3 envX=1.316 ratio=0.9934 dsc=63.58 cc=89 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 56 o4 | y d=201.4 at=2 envX=1.25 ratio=2.517 dsc=161.1 cc=5 ccat=1 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 56 o4 | py d=0.9933 at=3 envX=1 ratio=0.01551 dsc=0.9929 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 56 o4 | z d=62.69 at=3 envX=1.006 ratio=0.9737 dsc=62.32 cc=3 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 56 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: dk body h 0.1 K0 h nst 56 o4 | maxratio=2.517 undeclaredB=none overbound=none maxd=201.4 y maxcc=242 x declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: dk body h 0.1 K0 h nst 64 o4                                         3 turns   83.1 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o4 | x d=319.7 at=2 envX=1.537 ratio=3.688 dsc=236 cc=331 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o4 | px d=122.7 at=3 envX=1.316 ratio=1.456 dsc=93.19 cc=127 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o4 | y d=228.8 at=2 envX=1.25 ratio=2.859 dsc=183 cc=11 ccat=2 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o4 | py d=0.9933 at=3 envX=1 ratio=0.01551 dsc=0.9929 cc=1 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o4 | z d=73.41 at=3 envX=1.006 ratio=1.14 dsc=72.98 cc=5 ccat=3 envT=NaN bounded=8192/4096
+COORD Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: dk body h 0.1 K0 h nst 64 o4 | maxratio=3.688 undeclaredB=none overbound=none maxd=319.7 x maxcc=331 x declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+ok   set: added: sextupole x_pitch 0.0001                                             3 turns    1.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float32 2000 set: added: sextupole x_pitch 0.0001 | x d=4.585 at=3 envX=1.188 ratio=0.0603 dsc=3.859 cc=4 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0001 | px d=9.389 at=3 envX=1.004 ratio=0.1462 dsc=9.355 cc=4 ccat=1 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0001 | y d=3.783 at=3 envX=1.094 ratio=0.05402 dsc=3.458 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0001 | py d=2.357 at=3 envX=1.007 ratio=0.03656 dsc=2.34 cc=0.0625 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0001 | z d=11.25 at=3 envX=1 ratio=0.1758 dsc=11.25 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0001 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: sextupole x_pitch 0.0001 | maxratio=0.176 undeclaredB=none overbound=none maxd=11.25 z maxcc=4 x declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   set: added: sextupole x_pitch 0.0002                                             3 turns    1.9 s declared: a pitched frame (a misalignment's pitch up to 10 mrad)
+COORD Float32 2000 set: added: sextupole x_pitch 0.0002 | x d=8.367 at=3 envX=1.188 ratio=0.11 dsc=7.043 cc=8 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0002 | px d=42.57 at=3 envX=1.004 ratio=0.6627 dsc=42.41 cc=28 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0002 | y d=4.449 at=3 envX=1.094 ratio=0.06353 dsc=4.066 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0002 | py d=2.647 at=3 envX=1.007 ratio=0.04106 dsc=2.628 cc=1 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0002 | z d=23.07 at=3 envX=1 ratio=0.3604 dsc=23.07 cc=0 ccat=0 envT=NaN bounded=8192/-
+COORD Float32 2000 set: added: sextupole x_pitch 0.0002 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: sextupole x_pitch 0.0002 | maxratio=0.663 undeclaredB=none overbound=none maxd=42.57 px maxcc=28 px declared=a pitched frame (a misalignment's pitch up to 10 mrad)
+ok   set: added: sextupole x_offset 0.0005 (the R1-8 sextupole)                       3 turns    1.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: added: sextupole x_offset 0.0005 (the R1-8 sextupole) | x d=44.69 at=3 envX=1.189 ratio=0.5873 dsc=37.59 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: sextupole x_offset 0.0005 (the R1-8 sextupole) | px d=2.589 at=3 envX=1.014 ratio=0.03992 dsc=2.555 cc=1 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.0005 (the R1-8 sextupole) | y d=4.304 at=3 envX=1.093 ratio=0.06151 dsc=3.937 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: sextupole x_offset 0.0005 (the R1-8 sextupole) | py d=2.427 at=3 envX=1.024 ratio=0.03703 dsc=2.37 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.0005 (the R1-8 sextupole) | z d=0.2547 at=3 envX=1 ratio=0.00398 dsc=0.2547 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.0005 (the R1-8 sextupole) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: sextupole x_offset 0.0005 (the R1-8 sextupole) | maxratio=0.587 undeclaredB=none overbound=none maxd=44.69 x maxcc=1 px declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: added: octupole x and y offsets 0.0005 (the R1-8 octupole)                  3 turns    1.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: added: octupole x and y offsets 0.0005 (the R1-8 octupole) | x d=17.57 at=3 envX=1.113 ratio=0.2467 dsc=15.79 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.0005 (the R1-8 octupole) | px d=2.907 at=3 envX=1 ratio=0.04543 dsc=2.907 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.0005 (the R1-8 octupole) | y d=17.41 at=3 envX=1.056 ratio=0.2575 dsc=16.48 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.0005 (the R1-8 octupole) | py d=2.764 at=3 envX=1 ratio=0.04318 dsc=2.763 cc=1 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.0005 (the R1-8 octupole) | z d=0.1498 at=3 envX=1 ratio=0.00234 dsc=0.1498 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.0005 (the R1-8 octupole) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: octupole x and y offsets 0.0005 (the R1-8 octupole) | maxratio=0.258 undeclaredB=none overbound=none maxd=17.57 x maxcc=1 px declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: added: sextupole x_offset 0.001 (the R1-8 sextupole)                        3 turns    1.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: added: sextupole x_offset 0.001 (the R1-8 sextupole) | x d=78.23 at=3 envX=1.19 ratio=1.027 dsc=65.75 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: sextupole x_offset 0.001 (the R1-8 sextupole) | px d=2.093 at=3 envX=1.023 ratio=0.03196 dsc=2.046 cc=1 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.001 (the R1-8 sextupole) | y d=4.671 at=3 envX=1.092 ratio=0.0668 dsc=4.275 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: sextupole x_offset 0.001 (the R1-8 sextupole) | py d=1.784 at=2 envX=1.028 ratio=0.02712 dsc=1.735 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.001 (the R1-8 sextupole) | z d=0.2697 at=3 envX=1 ratio=0.004213 dsc=0.2697 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.001 (the R1-8 sextupole) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: sextupole x_offset 0.001 (the R1-8 sextupole) | maxratio=1.027 undeclaredB=none overbound=none maxd=78.23 x maxcc=1 px declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: added: octupole x and y offsets 0.001 (the R1-8 octupole)                   3 turns    1.8 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: added: octupole x and y offsets 0.001 (the R1-8 octupole) | x d=47.57 at=3 envX=1.113 ratio=0.6681 dsc=42.76 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.001 (the R1-8 octupole) | px d=2.775 at=3 envX=1 ratio=0.04336 dsc=2.775 cc=0.001953 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.001 (the R1-8 octupole) | y d=44.88 at=3 envX=1.056 ratio=0.6638 dsc=42.48 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.001 (the R1-8 octupole) | py d=2.735 at=3 envX=1 ratio=0.04273 dsc=2.734 cc=1 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.001 (the R1-8 octupole) | z d=0.1499 at=3 envX=1 ratio=0.002342 dsc=0.1499 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.001 (the R1-8 octupole) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: octupole x and y offsets 0.001 (the R1-8 octupole) | maxratio=0.668 undeclaredB=none overbound=none maxd=47.57 x maxcc=1 py declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: added: sextupole x_offset 0.003 (the R1-8 sextupole)                        3 turns    1.7 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: added: sextupole x_offset 0.003 (the R1-8 sextupole) | x d=137.1 at=3 envX=1.193 ratio=1.795 dsc=114.9 cc=32 ccat=2 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: sextupole x_offset 0.003 (the R1-8 sextupole) | px d=3.027 at=3 envX=0.5314 ratio=0.0473 dsc=3.027 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.003 (the R1-8 sextupole) | y d=3.943 at=3 envX=1.089 ratio=0.05658 dsc=3.621 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: sextupole x_offset 0.003 (the R1-8 sextupole) | py d=1.342 at=3 envX=0.5549 ratio=0.02097 dsc=1.342 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.003 (the R1-8 sextupole) | z d=0.477 at=3 envX=1 ratio=0.007452 dsc=0.477 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: sextupole x_offset 0.003 (the R1-8 sextupole) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: sextupole x_offset 0.003 (the R1-8 sextupole) | maxratio=1.795 undeclaredB=none overbound=none maxd=137.1 x maxcc=32 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: added: octupole x and y offsets 0.003 (the R1-8 octupole)                   3 turns    1.9 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float32 2000 set: added: octupole x and y offsets 0.003 (the R1-8 octupole) | x d=178.4 at=3 envX=1.113 ratio=2.505 dsc=160.3 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.003 (the R1-8 octupole) | px d=1.912 at=3 envX=1.001 ratio=0.02983 dsc=1.909 cc=1 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.003 (the R1-8 octupole) | y d=197.9 at=3 envX=1.056 ratio=2.927 dsc=187.3 cc=0 ccat=0 envT=NaN bounded=4096/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.003 (the R1-8 octupole) | py d=1.59 at=2 envX=1.002 ratio=0.02479 dsc=1.587 cc=1 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.003 (the R1-8 octupole) | z d=0.1527 at=3 envX=1 ratio=0.002386 dsc=0.1527 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float32 2000 set: added: octupole x and y offsets 0.003 (the R1-8 octupole) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: added: octupole x and y offsets 0.003 (the R1-8 octupole) | maxratio=2.927 undeclaredB=none overbound=none maxd=197.9 y maxcc=1 px declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   set: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)                   3 turns    6.6 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale); and a misaligned curved element (any offset or roll of a curved frame)
+COORD Float32 2000 set: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | x d=24.28 at=3 envX=0.02085 ratio=0.3794 dsc=24.28 cc=9 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | px d=32.15 at=3 envX=0.02157 ratio=0.5023 dsc=32.15 cc=6 ccat=3 envT=NaN bounded=8192/-
+COORD Float32 2000 set: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | y d=8.773 at=1 envX=0.009675 ratio=0.1371 dsc=8.773 cc=6 ccat=1 envT=NaN bounded=4096/-
+COORD Float32 2000 set: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | py d=3.704 at=3 envX=0.0002104 ratio=0.05787 dsc=3.704 cc=3 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | z d=132.9 at=2 envX=1.003 ratio=2.071 dsc=132.5 cc=3 ccat=2 envT=NaN bounded=8192/-
+COORD Float32 2000 set: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand) | maxratio=2.071 undeclaredB=none overbound=none maxd=132.9 z maxcc=9 x declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale) || a misaligned curved element (any offset or roll of a curved frame)
+ok   set: backlog: patch angles 0.05 with offsets (_patch_map radicand)               3 turns    2.2 s declared: a patch whose offset turned by its angles exceeds 1 mm
+COORD Float32 2000 set: backlog: patch angles 0.05 with offsets (_patch_map radicand) | x d=73.22 at=1 envX=0.5502 ratio=1.144 dsc=73.22 cc=88 ccat=1 envT=32 bounded=1024/-
+COORD Float32 2000 set: backlog: patch angles 0.05 with offsets (_patch_map radicand) | px d=2.212 at=2 envX=0.001405 ratio=0.03456 dsc=2.212 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: backlog: patch angles 0.05 with offsets (_patch_map radicand) | y d=171.1 at=1 envX=0.5395 ratio=2.674 dsc=171.1 cc=187 ccat=1 envT=64 bounded=1024/-
+COORD Float32 2000 set: backlog: patch angles 0.05 with offsets (_patch_map radicand) | py d=2.3 at=2 envX=0.0009357 ratio=0.03595 dsc=2.3 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 set: backlog: patch angles 0.05 with offsets (_patch_map radicand) | z d=3.616 at=3 envX=1.002 ratio=0.05638 dsc=3.609 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 set: backlog: patch angles 0.05 with offsets (_patch_map radicand) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 set: backlog: patch angles 0.05 with offsets (_patch_map radicand) | maxratio=2.674 undeclaredB=none overbound=none maxd=171.1 y maxcc=187 y declared=a patch whose offset turned by its angles exceeds 1 mm
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3582964, pidfile: /tmp/octopus_depots/sb4-D/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  42880.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 45 seconds. 156 already precompiled.
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.0
+│   b0 = 0.0
+│   K0 = 1.0
+│   nst = 1
+│   integrator_order = 2
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/src/elements/lattice_magnets.jl:3080
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.1999999284744263, b0 = 0.0, kick dipole K0 = 1.1999999284744263, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.1999999284744263
+│   b0 = 0.0
+│   K0 = 1.1999999284744263
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/src/elements/lattice_magnets.jl:3080
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000012397766113, b0 = 0.0, kick dipole K0 = 1.2000012397766113, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000012397766113
+│   b0 = 0.0
+│   K0 = 1.2000012397766113
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/src/elements/lattice_magnets.jl:3080
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.30000001192092896, b0 = 0.0, kick dipole K0 = 0.30000001192092896, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 10 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.30000001192092896
+│   b0 = 0.0
+│   K0 = 0.30000001192092896
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 3
+│   twin_pass = 10
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/src/elements/lattice_magnets.jl:3080
+# 24.98 min
+# GPU co-tenants after: 3582964, julia;3600261, julia;3600258, julia;3605407, julia;3605412, julia;3609405, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609409, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;, Sun Dec 13 02:38:11 AM EST 2026

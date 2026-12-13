@@ -1,0 +1,8 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=<tree> --threads=4 d_candidates.jl Float64 cpu witnesses
+# tree: the base 04d71c19, src exported (/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s4_2026_12_13/D/base_tree), pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:20:26 AM EST 2026
+# tree 3055bb5b at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s4_2026_12_13/D/base_tree; Float64, 2 candidates, N 2000, CUDA inactive
+RED quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.00045 (F7)       turns 2 survival 0.00324/0.166/Inf  33.7 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio py 0.825, y 0.825
+      RED quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.00045 (F7) [Float64, 2 turns, 2000 particles]: CPU y 20900.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+RED exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10)                      turns 2 survival 0.000801/0.0161/0.326 258.4 s declared: none | X ratio x 1.24, px 0.911
+      RED exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10) [Float64, 2 turns, 2000 particles]: CPU x 79.6 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.744, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or d
+# done Sun Dec 13 02:25:36 AM EST 2026

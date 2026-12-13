@@ -289,7 +289,9 @@ _is_identity3(Q::NTuple{9,T}) where {T} =
 #   the bounds on a dense scan (`D/out/`, pitches 1e-5 to 10 mrad in x and y, 0.2 to 3 m magnets): a 0.25 m sextupole
 #   pitched 10 mrad in y reads py 6179 / 7801 ulps from exact (Float64 / Float32; the set's rows had read at most 1454),
 #   so the exact bound is 32768, and the frame now bounds CPU against CUDA too, 16384 from 3348 / 3582 ulps (RV2-12:
-#   G's envT reads 0 or a whole quantum of ulp(sin pitch)). The upper edge, 10 mrad, is a documented limit: beyond it
+#   G's envT reads 0 or a whole quantum of ulp(sin pitch)), applied times ulp(sin pitch) / ulp(sin 10 mrad) and from a
+#   pitch sine of 2^-14 up (`_DECLARED_PITCH_CC_SCALE_MIN`; the session's reviewer planted a device defect on px that a
+#   bound constant in the pitch let pass at every pitch). The upper edge, 10 mrad, is a documented limit: beyond it
 #   the quantum doubles with each power of two of the pitch (40 to 70 mrad: 1.2e4 / 1.4e4 ulps from exact on a 1 m
 #   octupole, CPU against CUDA 7088 / 8054, `D/out/base_pitchbeyond_*`), so a wider guard needs a wider bound, and a
 #   misalignment pitch beyond 10 mrad (0.57 degrees) is no alignment error; such a magnet is judged by G and X as any

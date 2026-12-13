@@ -1,0 +1,6 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=<tree> --threads=4 d_candidates.jl Float64 cpu witnesses
+# tree: unit D's working tree on 04d71c19 (/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03), pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:20:26 AM EST 2026
+# tree 04d71c19 (src/ modified) at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03; Float64, 2 candidates, N 2000, CUDA inactive
+ok  quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.00045 (F7)       turns 2 survival 0.00324/0.166/Inf  34.9 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio py 0.825, y 0.825
+ok  exact sbend L 3 angle 0.3 k1 1 nst 48 o4 (RV2-10)                      turns 2 survival 0.000801/0.0161/0.326  44.0 s declared: a curved body with kicks of 32 or more body steps, 20 or mor | X ratio px 1.27, x 1.24
+# done Sun Dec 13 02:22:04 AM EST 2026

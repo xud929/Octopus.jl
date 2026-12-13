@@ -1,0 +1,11 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=<tree> --threads=4 d_candidates.jl Float64 cpu pxrow
+# tree: unit D's working tree on 60aea5e1 (survival through the wrap, translation names px and py) (/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03), pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:58:08 AM EST 2026
+# tree 60aea5e1 (src/ modified) at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03; Float64, 3 candidates, N 400, CUDA inactive
+ok  quadrupole L 2 k1 2.5 nst 8 o4, x and y offsets 0.0003                 turns 2 survival 0.00704/0.166/Inf  27.6 s alive t1 400 t2 400 declared: a transverse translation above 0.1 mm (the element rounds at | X ratio px 1.68, z 0.18
+ok  quadrupole L 2 k1 2.5 nst 8 o4, x and y offsets 0.00045                turns 2 survival 0.00982/0.232/Inf   0.3 s alive t1 400 t2 400 declared: a transverse translation above 0.1 mm (the element rounds at | X ratio px 2.45, py 0.138
+ok  quadrupole L 2 k1 2.5 nst 8 o4, x and y offsets 0.001                  turns 1 survival 0.02/0.478/Inf   0.1 s alive t1 400 declared: a transverse translation above 0.1 mm (the element rounds at | X ratio px 2.51, y 0.0954
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3640865, pidfile: /tmp/octopus_depots/sb4-D/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  33961.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+# done Sun Dec 13 02:59:25 AM EST 2026

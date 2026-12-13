@@ -1,0 +1,23 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=<tree> --threads=4 d_candidates.jl Float32 cpu translation
+# tree: the base 04d71c19, src exported (/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s4_2026_12_13/D/base_tree), pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:16:25 AM EST 2026
+# tree 3055bb5b at /cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s4_2026_12_13/D/base_tree; Float32, 12 candidates, CUDA inactive
+ok  quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.00045            turns 2 survival 0.00324/0.166/Inf  35.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio py 0.367, y 0.367
+RED quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.001              turns 2 survival 0.00324/0.166/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio pz 0.0, y 0.0
+      RED quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.001 [Float32, 2 turns, 400 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+RED quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.002              turns 2 survival 0.00324/0.166/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio pz 0.0, y 0.0
+      RED quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.002 [Float32, 2 turns, 400 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+RED quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.003              turns 2 survival 0.00324/0.166/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio pz 0.0, y 0.0
+      RED quadrupole L 2.5 k1 2.5 nst 8 o4 at x and y offsets 0.003 [Float32, 2 turns, 400 particles]: the 256-bit reference failed its verification: the per-coordinate nudge has no particle the reference keeps: nothing verified
+ok  quadrupole L 3.0 k1 2.5 nst 8 o4 at x and y offsets 0.00045            turns 1 survival 0.00697/0.812/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio x 0.13, y 0.128
+ok  quadrupole L 3.0 k1 2.5 nst 8 o4 at x and y offsets 0.001              turns 1 survival 0.00697/0.812/Inf   0.2 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio y 0.144, py 0.103
+ok  quadrupole L 3.0 k1 2.5 nst 8 o4 at x and y offsets 0.002              turns 1 survival 0.00697/0.812/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio y 0.133, z 0.119
+ok  quadrupole L 3.0 k1 2.5 nst 8 o4 at x and y offsets 0.003              turns 1 survival 0.00697/0.812/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio z 0.112, x 0.108
+ok  quadrupole L 2.5 k1 3.0 nst 8 o4 at x and y offsets 0.00045            turns 1 survival 0.00513/0.384/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio px 0.0958, z 0.0795
+ok  quadrupole L 2.5 k1 3.0 nst 8 o4 at x and y offsets 0.001              turns 1 survival 0.00513/0.384/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio px 0.128, x 0.086
+ok  quadrupole L 2.5 k1 3.0 nst 8 o4 at x and y offsets 0.002              turns 1 survival 0.00513/0.384/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio px 0.103, y 0.0861
+ok  quadrupole L 2.5 k1 3.0 nst 8 o4 at x and y offsets 0.003              turns 1 survival 0.00513/0.384/Inf   0.1 s declared: a transverse translation above 0.1 mm (the element rounds at | X ratio y 0.119, py 0.116
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3589212, pidfile: /tmp/octopus_depots/sb4-D/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  42473.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 45 seconds. 156 already precompiled.
+# done Sun Dec 13 02:18:01 AM EST 2026

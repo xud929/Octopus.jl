@@ -1,0 +1,9 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=<tree> --threads=4 d_candidates.jl Float32 cpu mce
+# tree: unit D's working tree on 04d71c19 (/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03), pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:37:14 AM EST 2026
+# tree 04d71c19 (src/ modified) at /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03; Float32, 2 candidates, N 400, CUDA inactive
+ok  sbend L 1.1 angle 0.198 faces 0.1 nst 4, x_offset 1e-7                 turns 3 survival 1.8e-05/1.8e-05/1.8e-05  32.8 s declared: a misaligned curved element (any offset or roll of a curved  | X ratio x 27.3, z 5.64
+RED sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5                     turns 3 survival 6.37e-05/0.00026/0.001  14.1 s declared: a misaligned curved element (any offset or roll of a curved  | X ratio px 238.0, x 195.0
+      RED sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 [Float32, 1 turn, 400 particles]: CPU x 12500.0 ulps of its scale from the 256-bit result exceeds its declared class's 8192 ("A misaligned curved element's frame change rounds beyond the exact bound")
+      RED sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 [Float32, 2 turns, 400 particles]: CPU px 9610.0 ulps of its scale from the 256-bit result exceeds its declared class's 8192 ("A misaligned curved element's frame change rounds beyond the exact bound")
+      RED sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 [Float32, 3 turns, 400 particles]: CPU px 15200.0 ulps of its scale from the 256-bit result exceeds its declared class's 8192 ("A misaligned curved element's frame change rounds beyond the exact bound")
+# done Sun Dec 13 02:38:19 AM EST 2026

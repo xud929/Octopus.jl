@@ -1,0 +1,60 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float64 400 both rows
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 04d71c19, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 02:09:00 AM EST 2026
+# GPU co-tenants before: 3574346, julia;3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;
+# tree 04d71c19 (src/ modified in the working tree); Float64: 5 instances, N 400, arms both, scans rows, share 1/1, CUDA active, threads 4
+ok   quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)            2 turns   46.5 s declared: a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+COORD Float64 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | x d=458.1 at=2 envX=17.24 ratio=0.4151 dsc=26.57 cc=691.5 ccat=2 envT=100.5 bounded=4096/-
+COORD Float64 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | px d=125.7 at=2 envX=4.78 ratio=0.4109 dsc=26.29 cc=189 ccat=2 envT=7 bounded=-/-
+COORD Float64 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | y d=1536 at=2 envX=58.04 ratio=0.4134 dsc=26.46 cc=2326 ccat=2 envT=284 bounded=4096/-
+COORD Float64 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | py d=784.9 at=2 envX=29.68 ratio=0.4133 dsc=26.45 cc=1189 ccat=2 envT=80 bounded=-/-
+COORD Float64 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | z d=2738 at=2 envX=103.4 ratio=0.4137 dsc=26.48 cc=4144 ccat=2 envT=517.5 bounded=-/-
+COORD Float64 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7) | maxratio=0.415 undeclaredB=none overbound=none maxd=2738 z maxcc=4144 z declared=a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+ok   exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) 2 turns   88.6 s declared: a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+COORD Float64 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | x d=49.67 at=2 envX=0.7343 ratio=0.7761 dsc=49.67 cc=7 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | px d=77.03 at=1 envX=1.702 ratio=0.9671 dsc=61.89 cc=24 ccat=1 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | y d=13.37 at=1 envX=1.417 ratio=0.1555 dsc=9.955 cc=10 ccat=1 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | py d=11.07 at=1 envX=1.411 ratio=0.1348 dsc=8.626 cc=12 ccat=1 envT=NaN bounded=-/-
+COORD Float64 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | z d=14.47 at=2 envX=1.019 ratio=0.2219 dsc=14.2 cc=2 ccat=2 envT=NaN bounded=4096/-
+COORD Float64 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10) | maxratio=0.967 undeclaredB=none overbound=none maxd=77.03 px maxcc=24 px declared=a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)
+RED  sextupole of 0.25 m pitched by 10 mrad in y                                      3 turns    8.4 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED sextupole of 0.25 m pitched by 10 mrad in y [Float64, 1 turn, 400 particles]: CPU against CUDA py 1530.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED sextupole of 0.25 m pitched by 10 mrad in y [Float64, 2 turns, 400 particles]: CPU against CUDA py 2550.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED sextupole of 0.25 m pitched by 10 mrad in y [Float64, 3 turns, 400 particles]: CPU against CUDA py 2830.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in y | x d=4.286 at=3 envX=1.188 ratio=0.05638 dsc=3.608 cc=1 ccat=3 envT=4 bounded=8192/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in y | px d=2.063 at=3 envX=1.004 ratio=0.03211 dsc=2.055 cc=2 ccat=3 envT=2 bounded=8192/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in y | y d=344.8 at=3 envX=1.094 ratio=4.923 dsc=315.1 cc=192 ccat=3 envT=48 bounded=4096/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in y | py d=4712 at=3 envX=1.007 ratio=73.09 dsc=4678 cc=2833 ccat=3 envT=0 bounded=8192/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in y | z d=10.4 at=3 envX=1 ratio=0.1624 dsc=10.4 cc=1 ccat=3 envT=1 bounded=8192/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in y | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 sextupole of 0.25 m pitched by 10 mrad in y | maxratio=73.090 undeclaredB=none overbound=none maxd=4712 py maxcc=2833 py declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  sextupole of 0.25 m pitched by 10 mrad in x                                      3 turns    0.5 s declared: a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+      RED sextupole of 0.25 m pitched by 10 mrad in x [Float64, 1 turn, 400 particles]: CPU against CUDA px 757.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+      RED sextupole of 0.25 m pitched by 10 mrad in x [Float64, 2 turns, 400 particles]: CPU against CUDA px 1250.0 ulps of its scale exceeds 32 x max(envT 0, 1) = 32.0 (envT: 8 CPU runs, inputs moved one ulp)
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in x | x d=275.3 at=3 envX=1.188 ratio=3.622 dsc=231.8 cc=192 ccat=3 envT=64 bounded=8192/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in x | px d=2475 at=3 envX=1.004 ratio=38.53 dsc=2466 cc=1424 ccat=3 envT=512 bounded=8192/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in x | y d=3.618 at=3 envX=1.094 ratio=0.05167 dsc=3.307 cc=1 ccat=3 envT=3 bounded=4096/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in x | py d=2.404 at=3 envX=1.007 ratio=0.03731 dsc=2.388 cc=1 ccat=2 envT=2 bounded=8192/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in x | z d=9.878 at=3 envX=1 ratio=0.1543 dsc=9.878 cc=0.5 ccat=1 envT=1 bounded=8192/-
+COORD Float64 400 sextupole of 0.25 m pitched by 10 mrad in x | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 sextupole of 0.25 m pitched by 10 mrad in x | maxratio=38.530 undeclaredB=none overbound=none maxd=2475 px maxcc=1424 px declared=a pitched frame (a misalignment's pitch up to 10 mrad) || a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)
+RED  stepped body with a gradient at 1.5705 rad per body step (F2)                    3 turns   13.9 s declared: a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 1 turn, 400 particles]: CPU against CUDA px 89500.0 ulps of its scale exceeds its declared class's 32768 ("a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", docs/todo.md:
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 1 turn, 400 particles]: CPU px 90900.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 1 turn, 400 particles]: CUDA px 91500.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 2 turns, 400 particles]: CPU against CUDA px 164000.0 ulps of its scale exceeds its declared class's 32768 ("a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", docs/todo.m
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 2 turns, 400 particles]: CPU px 158000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 2 turns, 400 particles]: CUDA px 159000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 3 turns, 400 particles]: CPU against CUDA px 179000.0 ulps of its scale exceeds its declared class's 32768 ("a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces", docs/todo.m
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 3 turns, 400 particles]: CPU px 187000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+      RED stepped body with a gradient at 1.5705 rad per body step (F2) [Float64, 3 turns, 400 particles]: CUDA px 175000.0 ulps of its scale from the 256-bit result exceeds its declared class's 65536 ("Moderate cancellations the rounding triage found")
+COORD Float64 400 stepped body with a gradient at 1.5705 rad per body step (F2) | x d=8518 at=3 envX=1.003 ratio=132.7 dsc=8490 cc=5290 ccat=3 envT=NaN bounded=65536/32768
+COORD Float64 400 stepped body with a gradient at 1.5705 rad per body step (F2) | px d=1.873e+05 at=3 envX=1.157 ratio=2529 dsc=1.619e+05 cc=1.786e+05 ccat=3 envT=NaN bounded=65536/32768
+COORD Float64 400 stepped body with a gradient at 1.5705 rad per body step (F2) | y d=3.323 at=3 envX=0.9596 ratio=0.05191 dsc=3.323 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float64 400 stepped body with a gradient at 1.5705 rad per body step (F2) | py d=70.59 at=3 envX=1.063 ratio=1.038 dsc=66.43 cc=54 ccat=3 envT=NaN bounded=65536/32768
+COORD Float64 400 stepped body with a gradient at 1.5705 rad per body step (F2) | z d=57.72 at=3 envX=1.187 ratio=0.7597 dsc=48.62 cc=54.5 ccat=3 envT=NaN bounded=65536/32768
+COORD Float64 400 stepped body with a gradient at 1.5705 rad per body step (F2) | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 400 stepped body with a gradient at 1.5705 rad per body step (F2) | maxratio=2529.400 undeclaredB=none overbound=px 187300.0 > 65536; px cc 178600.0 > 32768 maxd=1.873e+05 px maxcc=1.786e+05 px declared=a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces
+# 2.88 min
+# GPU co-tenants after: 3574335, julia;3575406, julia;3580702, julia;3580700, julia;3581497, julia;3581495, julia;3582037, julia;3585026, julia;3585039, julia;3585051, julia;3585064, julia;, Sun Dec 13 02:12:11 AM EST 2026
