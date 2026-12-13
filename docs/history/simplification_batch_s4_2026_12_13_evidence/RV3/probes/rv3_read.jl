@@ -27,7 +27,7 @@ include(joinpath(@__DIR__, "rv3_scans.jl"))
 todo = reduce(vcat, rv3_scan.(names))
 todo = todo[share[1]:share[2]:end]
 tree, dirty = try
-    (readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`),
+    ((try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end),
      isempty(readchomp(`git -C $(pkgdir(Octopus)) status --porcelain src`)) ? "" : " (src/ modified in the working tree)")
 catch
     ("an archive copy at $(pkgdir(Octopus))", "")

@@ -3,7 +3,7 @@
 # Usage: julia --project=. --threads=4 rv3_wide_one.jl <eta> [<eta> ...]
 using Octopus, Logging, Printf
 const O = Octopus
-println("# tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`))
+println("# tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end))
 for a in ARGS
     eta = parse(Float64, a)
     spec = GaussianStrongBeamSpec(; ns=1, thin=O._thin_strong_beam_spec(; kbb=1.0e-4, beta=(1.0, 1.0),

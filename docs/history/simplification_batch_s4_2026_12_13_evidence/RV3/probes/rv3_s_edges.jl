@@ -5,7 +5,7 @@
 # Usage: julia --project=. rv3_s_edges.jl
 using Octopus, Printf
 const O = Octopus
-println("# tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`))
+println("# tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end))
 for T in (Float64, Float32), (x, y) in ((Inf, Inf), (Inf, 1.0), (1.0, Inf), (-Inf, Inf), (Inf, 0.0), (NaN, 1.0), (1.0e300, 1.0e300))
     a = O.faddeeva_w_upper_reim(T(x), T(y))
     b = O.faddeeva_w(complex(T(x), T(y)))

@@ -29,7 +29,7 @@ function planted(C1, c, k, base)
     end
     return out
 end
-println("# ", T, " N ", N, ", tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`))
+println("# ", T, " N ", N, ", tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end))
 base = O._contract_default_initial_rep(N, T)
 for (label, spec) in mags
     el = P(spec)

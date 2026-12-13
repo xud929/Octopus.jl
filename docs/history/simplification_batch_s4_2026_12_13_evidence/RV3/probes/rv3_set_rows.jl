@@ -12,7 +12,7 @@ cuda = O._contract_backends_available(CUDABackend)[1] ? O._contract_policy(CUDAB
 all_labels = [r.label for r in with_logger(() -> O._rounding_instances(T), NullLogger())]
 labels = filter(l -> occursin(rx, l), all_labels)
 rows = with_logger(() -> O._rounding_instances(T; labels=labels), NullLogger())
-println("# ", T, " N ", N, ", tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`), ", CUDA ", cuda === nothing ? "inactive" : "active",
+println("# ", T, " N ", N, ", tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end), ", CUDA ", cuda === nothing ? "inactive" : "active",
         ": ", length(rows), " of ", length(all_labels), " rows match ", repr(ARGS[3])); flush(stdout)
 nred = 0
 for r in rows

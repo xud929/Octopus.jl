@@ -16,27 +16,29 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 
 | id | severity | one line | unit |
 |---|---|---|---|
-| RV3-1 | Major | The wide Float64 strong beam's documented limit, beyond the near-round range, is the Float64 w's own error near the origin: with w correctly rounded the limit's witness (eta 0.3) reads 0.956 of the bound and every eta from 0.2 up A (0.49 to 0.96), against 3.0 to 7.2 on the tree; the note's "the cancellation, not the evaluator, sets the floor" holds pointwise, not for the reader's beam, and the proposed remedy (a near-axis quadrature) misses the cheaper one in W's own file | W |
+| RV3-1 | Major, resolved before landing | The wide Float64 strong beam's documented limit, beyond the near-round range, is the Float64 w's own error near the origin: with w correctly rounded the limit's witness (eta 0.3) reads 0.956 of the bound and every eta from 0.2 up A (0.49 to 0.96), against 3.0 to 7.2 on the tree; the note's "the cancellation, not the evaluator, sets the floor" holds pointwise, not for the reader's beam, and the proposed remedy (a near-axis quadrature) misses the cheaper one in W's own file; unit W gave the Float64 w its Maclaurin series near the origin (`f6f610cf`), the wide beam reads as on a correctly rounded w | W |
 | RV3-2 | Major, resolved before landing | The pitched frame's declared CPU-against-CUDA bound (16384 at any pitch) blinded G to a planted 4096-ulp device defect at a 1e-6 pitch the base caught at 256; unit D scaled the bound by ulp(sin pitch) (`8ce7fa79`) on the relay | D |
 | RV3-3 | Major, resolved before landing | Unit F7's translated quadrupole, the scaled translation's planned witness row, loses 298 of 400 particles at its second turn: the survival check read the bare magnet; unit D tracks the placement wrap (`f3cdddb3`) on the relay | D |
 | RV3-4 | Minor, resolved before landing | A translated strong magnet reads B on px and py, which the translation did not bound (pre-existing); unit D names them (`f3cdddb3`) | D |
 | RV3-5 | Minor | The kicked body's quarter-turn B starts at 1.553 rad per body step, below the documented limit's 1.56 and its remedy "more body steps take it below 1.56" | D |
-| RV3-6 | Note | Two accuracy claims of the Float64 w a wider grid reads past: 2.61 eps on the fraction's own x = 6, y = 1 edge (docstring: 1.95 on the whole region), the device 4.47 ulps of \|w\| from the host at the x + y > 2e8 shortcut (docstring: within 3.2 eps) | W |
-| RV3-7 | Note | The new tails row is declared (bound 1024): it read 23.5 ulps on the base's w and 8.4 on W's, so it cannot see w's zone; the zone's guard is the Faddeeva testset's points | W |
-| RV3-8 | Note | The Float64 factor 8 is measured through W's w: the observed 3.32 falls to 2.50 with w correctly rounded and the sweep's force error from 8.07e-12 to 1.14e-12; 8 sits above both (sound) | W |
-| RV3-9 | Note | A stale NFS copy of W's runner committed as evidence (`W/probes/.nfs000000005f0aa96600013138`) | W |
-| RV3-10 | Minor | With survival read through the wrap, the scaled translation's only witness (F7's quadrupole) is read at its one surviving turn, 6.7 ulps: no instance of the set or of two scans of surviving beams reaches the absolute 4096, so the reader's scaled branch (envX in the declared path, category C, its sentence) never runs, and no reader-level test drives it | D |
+| RV3-6 | Note, resolved before landing | Two accuracy claims of the Float64 w a wider grid reads past: 2.61 eps on the fraction's own x = 6, y = 1 edge (docstring: 1.95 on the whole region), the device 4.47 ulps of \|w\| from the host at the x + y > 2e8 shortcut (docstring: within 3.2 eps) | W |
+| RV3-7 | Note, resolved before landing | The new tails row is declared (bound 1024): it read 23.5 ulps on the base's w and 8.4 on W's, so it cannot see w's zone; the zone's guard is the Faddeeva testset's points | W |
+| RV3-8 | Note, resolved before landing | The Float64 factor 8 is measured through W's w: the observed 3.32 falls to 2.50 with w correctly rounded and the sweep's force error from 8.07e-12 to 1.14e-12; 8 sits above both (sound) | W |
+| RV3-9 | Note, resolved before landing | A stale NFS copy of W's runner committed as evidence (`W/probes/.nfs000000005f0aa96600013138`); removed in `f6f610cf` | W |
+| RV3-10 | Minor, resolved before landing | With survival read through the wrap, the scaled translation's only witness (F7's quadrupole) is read at its one surviving turn, 6.7 ulps: no instance of the set or of two scans of surviving beams reaches the absolute 4096, so the reader's scaled branch (envX in the declared path, category C, its sentence) never runs, and no reader-level test drives it; a synthetic-arm test drives it since `8b0be643` | D |
 | RV3-11 | Note, resolved before landing | The ForwardDiff rule's w' and w'' read 8.6 and 20.4 eps of Float64 on the \|z\| = 1 seam against the comment's 6.7 and 12.8 (the fix itself sound: 2.6e8 -> 8.6); unit S quotes the seam and its test reads it (`1b808792`) | S |
+| RV3-12 | Major, resolved before landing | The pitched frame's scaled CPU-against-CUDA bound (`8ce7fa79`, from a pitch sine of 6.1e-5) makes the reader's member rule name G NOT JUDGED on every line holding a magnet pitched that much: a FODO cell pitched 1e-4 loses G for every element and coordinate (a planted 4096-ulp px defect: RED on the base, unread on D's head); unit D floors the line's G instead (`8b0be643`), the base's sensitivity restored and the real CUDA arm green | D |
 | RV3-13 | Minor | The solenoid declaration narrowed to the plain solenoid (`b452b492`) drops a solenoid with multipoles at nst 1 inside the pi band, which the base declared within its 1024 (px 360 ulps): it now reads X red undeclared (1.01 to 4.7 of C_A max(envX, 1) at 3.05 to 3.2 rad per step, both precisions); the documented limit's "A at nst 1" holds outside the band only, and the B there is the band's own cause, not the 2 nst body maps | S |
 | RV3-14 | Minor | (pre-existing) The plain solenoid's pi band (0.1 rad) stops short of its B: 3.25 and 3.26 rad per step read X red undeclared in Float64 (px 68 to 82 ulps, 1.06 to 1.09 of the bound, L 0.8 and 0.3, 2000 and 8000 particles, base and S's head); S's "the plain solenoid reads A outside the band at every angle" holds on its grid (3.2, then 3.3) | S |
-| RV3-12 | Major | The pitched frame's scaled CPU-against-CUDA bound (`8ce7fa79`, from a pitch sine of 6.1e-5) makes the reader's member rule name G NOT JUDGED on every line holding a magnet pitched that much: a FODO cell pitched 1e-4 loses G for every element and coordinate (a planted 4096-ulp px defect: RED on the base, unread on D's head) | D |
+| RV3-15 | Minor | The near-round declaration widened for the wide row's residue (`f6f610cf`) bounds x, y and pz of all 22 declared near-round rows at 2048 where X held them at about 65 (they read 1 to 4 ulps), and px, py at 2048 (at most 117 read): a defect of the near-round kick's x, y, pz up to 2048 ulps passes X on every nearly round beam | W |
+| RV3-16 | Note | The new wide row at eta 0.3 reads 0.956 of X's bound, the correctly rounded w's floor: 4 % headroom for the kick's own rounding; the series' "3.15 eps" reads 3.54 at \|z\| 0.98 | W |
 
-Counts: 0 Critical, 4 Major (RV3-2 and RV3-3 resolved on unit D's branch before it landed, on the coordinator's relay;
-RV3-1 and RV3-12 open), 5 Minor (RV3-4 resolved the same way; RV3-5, RV3-10, RV3-13 and RV3-14 open), 5 Note (RV3-11
-resolved on S's branch). The integrated tree's rounding files
-follow at the end when the coordinator calls the tree complete.
+Counts: 0 Critical; 4 Major, all resolved on the units' branches before they landed, on the coordinator's relay
+(RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 6 Minor (RV3-4
+and RV3-10 resolved; RV3-5, RV3-13, RV3-14 and RV3-15 open); 6 Notes (RV3-6, RV3-7, RV3-8, RV3-9 and RV3-11 resolved;
+RV3-16 open). The integrated tree's rounding files follow at the end when the coordinator calls the tree complete.
 
-## Unit W (`4a15e55e` on W's branch, read before integration; its source identical to the working tree RV3 previewed)
+## Unit W (`4a15e55e`, then `f6f610cf` on W's branch, read before integration; each commit's source identical to the working tree RV3 previewed or re-read on the commit exported)
 
 ### RV3-1 (Major, W): the wide Float64 strong beam's documented limit is, beyond the near-round range, the Float64 w's own error near the origin
 
@@ -86,6 +88,16 @@ follow at the end when the coordinator calls the tree complete.
   near-round range the B is the Float64 w's error near the origin, carried by 2 / (R sqrt(eta)); with w correctly rounded
   the witness reads 0.96); carry "w accurate to its rounding near the origin" beside the quadrature in the proposal, with
   this table; name in the beyond row's comment that its B moves with w.
+- Status: resolved on W's branch by `f6f610cf` (the Float64 w's Maclaurin series at |z| < 1, the documented limit beyond
+  the near-round range withdrawn, its beyond row removed, the wide beam at eta 0.3 a row of the set). Re-read on the commit
+  exported (`git archive f6f610cf`): the w near the origin 0.25 / 0.35 / 0.64 / 2.40 eps at |z| in [1e-4, 0.01) / [0.01,
+  0.1) / [0.1, 0.3) / [0.3, 1) (Weideman's form 5.75 / 5.75 / 5.22 / 5.64; `out/rv3_w_origin_W_f6f610cf.out`); the
+  device evaluates the series bitwise as the host on all 72400 points at |z| < 1, the kernel's IR without a dynamic call
+  or throw (125 double ops, 106 before; `out/rv3_w_origin_device_W_f6f610cf.out`, `out/rv3_w_grid_W_f6f610cf.out`, the
+  grid of |z| >= 5 unchanged); the wide beam (1 mm, kbb 1e-4, N 2000, CPU arm) now reads as on a correctly rounded w,
+  within 1.0 to 1.43 times its ratio: 7.72 / 5.34 / 1.86 / 1.29 / 0.905 / 0.956 / 0.666 at eta 0.005 / 0.01 / 0.05 /
+  0.1 / 0.2 / 0.3 / 0.5 against 5.41 / 4.14 / 1.59 / 1.17 / 0.810 / 0.956 / 0.641 (`out/rv3_wide_rows_W_f6f610cf.out`).
+  What the series leaves inside the near-round range W declared, with a consequence read in RV3-15.
 
 ### RV3-6 (Note, W): two accuracy claims a wider grid reads past
 
@@ -131,6 +143,52 @@ follow at the end when the coordinator calls the tree complete.
   of W's `run_logged.sh`, an NFS placeholder of a file deleted while open) is in `4a15e55e`. Direction: drop it at
   integration.
 
+### RV3-15 (Minor, W): the near-round declaration widened for one row: x, y and pz of every near-round beam bounded at 2048
+
+- Brief's line: "the near-round declaration's re-derived bound"; the invariant "A fix has a blast radius you did not
+  measure".
+- Code: `src/elements/strong_beam.jl` (`f6f610cf`), `_declared_class(op::GaussianStrongBeam)`: the near-round cause now
+  names `(:x, :px, :y, :py, :pz)` with the exact bound `(2048, nothing)` (`(:px, :py)` and 1024 before), on every strong
+  beam whose `_strong_beam_min_eta` is below 0.2; its comment: "the bound is the census's rule over the set's near-round
+  rows: the wide row's py 398.2 at both N, so 2048 (1024 before; the 100 um rows read at most 116.8 / 138.4 ...)".
+- Claim: the residue the series leaves (the 1 mm beam at eta 0.01: x 162, y 248, pz 147, py 398 ulps of their scale) is
+  one row's; the declaration it widens covers all 22 declared near-round rows of the set (the 100 um beams, the F-118 round-at-IP
+  beams, the drift variants), on which X now applies 2048 instead of C_A(P) max(envX, 1), about 65, on x, y and pz, and
+  2048 instead of 1024 on px and py. What those rows read (`probes/rv3_row_coords.jl Float64 400 "strong beam"`, CPU arm,
+  witness envX; the worst over turns, ulps of the coordinate's scale / X's undeclared bound / the bound applied):
+
+  | rows | x | y | pz | px, py |
+  |---|---|---|---|---|
+  | the 21 other near-round rows: 100 um and 16.7 um beams, the F-118 rows, the drift variants (W's commit) | 0.94 to 4.04 / 65 / 2048 | 0.94 to 4.06 / 65 / 2048 | 1.61 to 2.39 / 64 / 2048 | at most 117 / - / 2048 |
+  | the same rows on the base | 0.95 to 4.04 / 65 / none (X) | 0.93 to 4.06 / 65 / none (X) | 1.61 to 2.39 / 64 / none (X) | at most 146 / - / 1024 |
+  | the wide row at eta 0.01 (W's commit) | 162 / 137 / 2048 | 248 / 128 / 2048 | 147 / 94.3 / 2048 | 398 / 74.6 / 2048 |
+
+  So on 21 of 22 rows x, y and pz read 1 to 4 ulps against a bound 500 to 2000 times their reading, where the base held
+  them at 15 to 70 times; a defect of the near-round kick's x, y or pz (the virtual drift and the longitudinal response it
+  feeds) up to 2048 ulps passes X on every nearly round beam. Mitigated: the round 1 mm rows ("strong beam chromatic",
+  "strong beam exact") and the elliptic rows (eta 0.8, flat) are undeclared and still hold the drift and longitudinal code
+  paths at C_A; the near-round series' own contribution to x, y, pz has no undeclared row. W's commit names the bound's
+  move ("the near-round declared bound 1024 -> 2048 on x, px, y, py, pz"), not what it costs the other 22 rows.
+- Reproduction: `probes/rv3_row_coords.jl Float64 400 "strong beam"` on W's commit exported and on the base, CUDA
+  inactive (`out/rv3_row_coords_W_f6f610cf_F64.out`, `out/rv3_row_coords_base_F64.out`; the same readings on W's working
+  tree at 03:59, before the commit).
+- Direction: two causes rather than one widened: the near-round cause as before (px, py, 1024 by the 100 um rows' 145.6),
+  and the wide beam's core a cause of its own, guarded on the op's own quantity that sets the near-axis amplification (the
+  strong beam's sigma against the reader's beam, or kbb over sigma, the kick's share of the momenta's scale), naming x, px,
+  y, py, pz at 2048; or state the cost in the declaration's why and keep an undeclared near-round row that probes x, y, pz.
+
+### RV3-16 (Note, W): the new wide row at eta 0.3 reads at the correctly rounded floor, 4 % under X; the series' 3.15 eps
+
+- (a) The set row "strong beam wide (1 mm, kbb 1e-4) at eta 0.3, beyond the near-round range" (undeclared, "a guard of w
+  near the origin") reads 0.956 of C_A max(envX, 1) on py at 2000 particles (W: 0.952 at 400), and 0.956 with w correctly
+  rounded (`out/rv3_wide_rows_W_f6f610cf.out`): its margin is the kick's own rounding, not w's. Any 5 % growth of the
+  kick's rounding (another operation order, an FMA contraction) turns it red with w unchanged; a w as bad as Weideman's
+  form read 6.81. A guard with that headroom reads w and the rest of the kick alike. Direction: name the margin in its
+  comment, or guard w with a row whose floor sits lower (eta 0.5 read 0.67 on the series, 4.36 on Weideman's w).
+- (b) The series' docstring "at most 3.15 eps on the upper half plane" (`_faddeeva_w_series_reim`'s comment the same):
+  RV3's grid reads 3.54 eps at (-0.0854, 0.9762), |z| 0.980 (`out/rv3_w_origin_device_W_f6f610cf.out`, 36200 points at
+  |z| in [0.5, 1)); the testset's bound there is 4. Direction: quote 3.6, or the grid the 3.15 holds on.
+
 ### W: checked and found sound
 
 - The term count (RV2-1): one level more (nu + 1), one function on both backends; on RV3's grid (every angle of the upper
@@ -146,8 +204,11 @@ follow at the end when the coordinator calls the tree complete.
   witness "round at IP, alpha (F-118)" reads 1.0306 on the base and on W's tracking (`out/rv3_witness_nearround_*.out`);
   the moved blend row and the eta 3e-4 row (0.293 in the base's blend, 1.076 on the elliptic side) as W states; W's 37
   strong-beam rows of the set judged as the suite judges them on W's source, none red (`out/rv3_set_rows_strongbeam_W_*`).
+- On `f6f610cf`: RV3-6's numbers in the docstring (2.61 eps at the fraction's x = 6 edge, the device 4.47 at the 2e8
+  shortcut), RV3-7's comment (a coverage row; the zone's guard block (2b)), RV3-8's reading in the note's section 7,
+  RV3-9's file removed; read on the commit.
 
-## Unit D (`60aea5e1`, `f3cdddb3`, `8ce7fa79`, `2f3f04b6` on D's branch, read before integration; its worktree equal to the branch head)
+## Unit D (`60aea5e1`, `f3cdddb3`, `8ce7fa79`, `2f3f04b6`, then `8b0be643` on D's branch, read before integration; the worktree equal to the branch head, `8b0be643` read exported)
 
 ### RV3-2 (Major, D; resolved before landing by `8ce7fa79`): a CPU-against-CUDA bound constant in the pitch blinded G at every pitch
 
@@ -219,6 +280,17 @@ follow at the end when the coordinator calls the tree complete.
 - Direction: judge a line holding scaled CPU-CUDA members rather than refusing it (each coordinate bounded by the largest
   member bound in force, as the single element's is, the plain G elsewhere), or take RV2-12's alternative for the pitched
   frame (an envT that sees the quantum) instead of a declaration; and add the line to the planted-defect test.
+- Status: resolved on D's branch by `8b0be643` (`cpu_cuda_line_floor`: a line holding a member whose CPU-against-CUDA
+  causes all floor a line's G stays judged, each coordinate such a cause names within max(32 max(envT, 1), the member's
+  bound as it applies); any other bounding member still NOT JUDGED; D's testset holds the FODO cell planted). Re-read on
+  the commit exported (`git archive 8b0be643`): `probes/rv3_plant_line.jl` reads exactly the base's table in both
+  precisions (G judged at every pitch; smallest k red 256 / 256 / 4096 / none up to 4096 at p 0 / 1e-5 / 1e-4 / 1e-3;
+  `out/rv3_plant_line_D_8b0be643_{Float64,Float32}.out`). On the REAL CUDA arm, unplanted (the planted probes read the
+  CPU arm's own series, zero by construction; `probes/rv3_line_real.jl`, the cell and the cell with 4 m drifts, pitches 0
+  to 5e-3, 400 particles, 3 turns): G judged and green at every pitch in both precisions, on D's head and on the base
+  alike, the CPU-CUDA differences identical on both trees (x / px up to 1380 / 1230 ulps of their scale at 5e-3, 271 /
+  373 at 1e-3, carried by envT; `out/rv3_line_real_{D_8b0be643,base}_{Float64,Float32}.out`; GPU co-tenants in each
+  header).
 
 ### RV3-10 (Minor, D): the translation's scaled bound has no live witness, and the reader's scaled path never runs
 
@@ -238,6 +310,11 @@ follow at the end when the coordinator calls the tree complete.
 - Direction: either a reader-level test that drives a scaled cause past its absolute bound (a test kind, as
   `RoundingNudgeKick` does for the nudge) and the category-C branch, or the absolute bound restored with F7's finding
   closed as the dying beam it was (the owner asked for the scale to be "considered", answer 4).
+- Status: resolved on D's branch by `8b0be643`: a reader-level test drives the scaled branch on a synthetic CUDA arm (F7's
+  quadrupole at its second turn, the survival gate bypassed through `_ROUNDING_SURVIVAL`, y moved 32768 ulps: green with
+  "within its declared class's 4096 x max(envX ..."; 2^24: red with "exceeds its declared class's 4096 x max(envX ...";
+  red first with the scaling disabled, `D/out/scaled_branch_redfirst.out`), and the translation's why closes F7's
+  finding 1 as a dying beam. Read on the commit, not re-run.
 
 ### RV3-5 (Minor, D): the kicked body's quarter-turn B starts at 1.553 rad per body step, below the documented 1.56
 

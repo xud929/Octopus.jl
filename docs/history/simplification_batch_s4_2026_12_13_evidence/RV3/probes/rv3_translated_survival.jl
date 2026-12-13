@@ -10,7 +10,7 @@ using Octopus, Logging, Printf
 const O = Octopus
 T = ARGS[1] == "Float32" ? Float32 : Float64
 P(s) = O._cross_backend_in_precision(s, T)
-println("# ", T, ", tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`))
+println("# ", T, ", tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end))
 for (L, k1, n) in ((2.5, 2.5, 8), (2.0, 2.5, 8), (3.0, 1.5, 8)), d in (1.0e-4, 2.5e-4, 3.5e-4, 4.5e-4, 6.0e-4)
     el = P(QuadrupoleSpec(L=L, k1=k1, nst=n, integrator_order=4, x_offset=d, y_offset=d))
     turns = O._rounding_survival_turns(el)

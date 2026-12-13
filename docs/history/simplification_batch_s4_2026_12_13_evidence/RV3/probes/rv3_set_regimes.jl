@@ -10,7 +10,7 @@ using Octopus, Logging, Printf
 const O = Octopus
 T = ARGS[1] == "Float32" ? Float32 : Float64
 set = with_logger(() -> O._rounding_instances(T), NullLogger())
-println("# ", T, ", tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`), ": ", length(set), " rows")
+println("# ", T, ", tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end), ": ", length(set), " rows")
 two_arg = hasmethod(O._declared_class, Tuple{Any,Integer}) && length(methods(O._declared_class)) > 2
 decl(op, t) = two_arg ? O._declared_class(op, t) : O._declared_class(op)
 unwrap(op) = (x = op; while x isa Union{O.MisalignedElement,O.RefTilted,O.TurnModulated}; x = getfield(x, :inner); end; x)

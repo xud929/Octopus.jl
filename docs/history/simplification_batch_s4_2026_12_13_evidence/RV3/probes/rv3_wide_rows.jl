@@ -34,7 +34,7 @@ function readall(tag)
     end
     out
 end
-println("# tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`))
+println("# tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end))
 a = readall("tree")
 @eval O @inline function faddeeva_w_approx_reim(zr::Float64, zi::Float64)
     w = setprecision(BigFloat, 256) do

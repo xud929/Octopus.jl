@@ -8,7 +8,7 @@ using Octopus, Logging, Printf
 const O = Octopus
 T = ARGS[1] == "Float32" ? Float32 : Float64
 P(s) = O._cross_backend_in_precision(s, T)
-println("# ", T, ", tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`))
+println("# ", T, ", tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end))
 base = O._contract_default_initial_rep(400, T)
 function planted(C1, k)
     out = Dict{Int,Any}()

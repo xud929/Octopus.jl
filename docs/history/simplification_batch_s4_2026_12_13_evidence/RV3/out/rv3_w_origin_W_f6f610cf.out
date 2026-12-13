@@ -1,0 +1,22 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/tmp/claude-octopus-sb4/RV3/tree_W_f6f610cf --threads=8 docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_w_origin.jl
+# tree: W head f6f610cf exported (worktree HEAD bc9d3e46); start 2026-12-13T04:11:49-05:00; GPU before: 3699749, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3699745, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3699748, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3712228, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3712216, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3712224, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+Precompiling packages...
+Info Given Octopus was explicitly requested, output will be shown live
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  35397.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+  1 dependency had output during precompilation:
+┌ Octopus
+│  [Output was shown above]
+└
+┌ Warning: CUDA_Runtime_jll provides CUDA 13.3.0, which is newer than CUDA_Compiler_jll's CUDA 13.0.0.
+│ This is an unsupported combination; call `CUDA.set_runtime_version!` to reconfigure both.
+└ @ CUDA_Runtime_jll ~/.julia/packages/CUDA_Runtime_jll/qDtaU/src/wrappers/x86_64-linux-gnu-cuda+13.3.jl:95
+  |z| in [0.0001, 0.01):  3640 points, |dw|/|w| worst  0.25 eps at (0.001394, 0.008803), mean  0.13; Re part worst  0.25, Im part worst  0.01 eps of |w|
+  |z| in [0.01, 0.1):  3640 points, |dw|/|w| worst  0.35 eps at (0.003498, 0.06674), mean  0.13; Re part worst  0.35, Im part worst  0.11 eps of |w|
+  |z| in [0.1, 0.3):  3640 points, |dw|/|w| worst  0.64 eps at (0.09502, 0.276), mean  0.17; Re part worst  0.64, Im part worst  0.41 eps of |w|
+  |z| in [0.3, 1):  3640 points, |dw|/|w| worst  2.40 eps at (0.3716, 0.8347), mean  0.39; Re part worst  2.24, Im part worst  1.59 eps of |w|
+  |z| in [1, 3):  3640 points, |dw|/|w| worst  4.09 eps at (1.02, 0.1253), mean  0.84; Re part worst  3.08, Im part worst  4.09 eps of |w|
+# exit 0 end 2026-12-13T04:12:34-05:00; GPU after: 3699749, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3699745, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3699748, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3712217, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3712228, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3712216, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3712224, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

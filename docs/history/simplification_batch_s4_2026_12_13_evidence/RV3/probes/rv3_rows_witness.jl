@@ -11,7 +11,7 @@ N = parse(Int, ARGS[2])
 labels = ARGS[3:end]
 cuda = O._contract_backends_available(CUDABackend)[1] ? O._contract_policy(CUDABackend) : nothing
 rows = with_logger(() -> O._rounding_instances(T; labels=labels), NullLogger())
-println("# ", T, " N ", N, ", tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`), ", CUDA ", cuda === nothing ? "inactive" : "active")
+println("# ", T, " N ", N, ", tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end), ", CUDA ", cuda === nothing ? "inactive" : "active")
 for r in rows
     t0 = time()
     rd = with_logger(NullLogger()) do

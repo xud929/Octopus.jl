@@ -8,7 +8,7 @@ using Octopus, Logging, Printf
 const O = Octopus
 T = ARGS[1] == "Float32" ? Float32 : Float64
 P(s) = O._cross_backend_in_precision(s, T)
-println("# ", T, ", tree ", readchomp(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`))
+println("# ", T, ", tree ", (try readchomp(pipeline(`git -C $(pkgdir(Octopus)) rev-parse --short HEAD`; stderr=devnull)) catch; "(an exported tree at " * pkgdir(Octopus) * ")" end))
 members(ops, turns) = try
     O._rounding_declared_members(ops, T; turns=turns)
 catch
