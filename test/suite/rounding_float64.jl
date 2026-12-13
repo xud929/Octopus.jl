@@ -125,6 +125,45 @@ end
     let r = Logging.with_logger(() -> O._rounding_read("F7", f7, Float64; turns=1, arms=:cpu), Logging.NullLogger())
         @test r.alive[1] == 400 && O._rounding_verdict(r).green
     end
+    # (the session's reviewer's RV3-10) the scaled exact bound's branch, which no surviving instance of the set or the
+    # scans reaches (F7's finding 1 was a dying beam: its 20870 ulps the displaced beam's blow-up at the second turn the
+    # bare magnet's survival check kept), read on a synthetic CUDA arm: F7's quadrupole at its second turn, the survival
+    # gate bypassed through its hook, the CUDA arm the CPU arm's series with y moved at that turn. Past the absolute 4096
+    # and within 4096 x max(envX, 1) (envX about 58 there) it is green with the scaled sentence; past that, red with it.
+    # Red with the scaling disabled (`D/out/scaled_branch_redfirst.out`).
+    let base = O._contract_default_initial_rep(400, Float64)
+        function moved(C1, k)
+            out = Dict{Int,Any}()
+            for (t, rep) in C1
+                r = O._rounding_host(rep)
+                if t == 2
+                    a = coordinate_arrays(r)[3]
+                    q = eps(O._rounding_maxabs(rep)[3])
+                    for i in eachindex(a)
+                        isfinite(a[i]) && (a[i] += (isodd(i) ? 1 : -1) * k * q)
+                    end
+                end
+                out[t] = r
+            end
+            return out
+        end
+        readk(k) = Base.ScopedValues.with(O._ROUNDING_SURVIVAL => (m, t) -> 0.0) do
+            Logging.with_logger(Logging.NullLogger()) do
+                O._rounding_read("the scaled branch, y moved $(k) ulps at turn 2", f7, Float64; turns=2, cuda_series=C1 -> moved(C1, k))
+            end
+        end
+        xy(v) = occursin("CUDA y ", v) && occursin("from the 256-bit result", v)
+        r1 = readk(32768)
+        @test r1.declared !== nothing && r1.declared.exact_scaled
+        @testset let case = "y moved 32768 ulps", violations = r1.violations
+            @test !any(xy, r1.violations)
+            @test any(n -> occursin("CUDA y ", n) && occursin("within its declared class's 4096 x max(envX ", n), r1.notes)
+        end
+        r2 = readk(2^24)
+        @testset let case = "y moved 2^24 ulps", violations = r2.violations
+            @test any(v -> xy(v) && occursin("exceeds its declared class's 4096 x max(envX ", v), r2.violations)
+        end
+    end
     # (the session's reviewer, on the pitched frame's CPU-against-CUDA bound) the difference it bounds is a quantum of
     # ulp(sin pitch), so the bound applies times ulp(sin pitch) / ulp(sin 10 mrad) and only from a pitch sine of 2^-14:
     # a device defect planted on px (the reader's CUDA arm the CPU arm's series, px moved 256 ulps of its scale) is caught
@@ -154,6 +193,26 @@ end
             end
             caught = any(v -> occursin("CPU against CUDA px", v), r.violations)
             @testset let pitch = p, k = k, violations = r.violations
+                @test caught == (k > 0)
+            end
+        end
+        # (the session's reviewer, on lines) a line holding a pitched magnet stays judged by G, the pitched frame's
+        # bound a floor on the coordinates it names (`cpu_cuda_line_floor`), where a line holding any member declaring a
+        # CPU-against-CUDA bound was NOT JUDGED whole: a FODO cell of pitched, offset quadrupoles with the same planted px
+        # defect is caught at 1e-4 (4096 ulps of the turn-end scale) and at 1e-3 (8192: a plant of 4096 ulps of the turn-end
+        # scale reads within the floor, 2048, in the cell's element-boundary scale), and its unplanted run reads green;
+        # red on 2f3f04b6, where the cell read "G NOT JUDGED" from a pitch of 6.1e-5 (the reviewer's
+        # `RV3/probes/rv3_plant_line.jl`)
+        fodo(p) = Tuple(O._cross_backend_in_precision(s, Float64) for s in
+                        (QuadrupoleSpec(L=0.5, k1=0.36, nst=2, x_pitch=p, x_offset=2.0e-5), DriftSpec(L=1.0),
+                         QuadrupoleSpec(L=0.5, k1=-0.36, nst=2, x_pitch=p, x_offset=2.0e-5), DriftSpec(L=1.0)))
+        for (p, kp) in ((1.0e-4, 4096), (1.0e-3, 8192)), k in (0, kp)
+            r = Logging.with_logger(Logging.NullLogger()) do
+                O._rounding_read("FODO pitched $(p), planted px $(k)", fodo(p), Float64; turns=3, cuda_series=C1 -> planted(C1, k))
+            end
+            caught = any(v -> occursin("CPU against CUDA px", v), r.violations)
+            @testset let pitch = p, k = k, violations = r.violations, named = r.named
+                @test !isempty(r.members) && !any(n -> occursin("G NOT JUDGED", n), r.named)
                 @test caught == (k > 0)
             end
         end

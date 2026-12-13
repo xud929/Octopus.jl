@@ -1,0 +1,591 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float64 2000 cpu kickonsetlow
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 2f3f04b6, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 03:43:31 AM EST 2026
+# GPU co-tenants before: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# tree 2f3f04b6 (src/ modified in the working tree); Float64: 72 instances, N 2000, arms cpu, scans kickonsetlow, share 1/1, CUDA inactive, threads 4
+ok   kickonset a 0.6: L 1.0 nst 2 k1 0.1 o2                                           3 turns   30.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o2 | x d=4.945 at=2 envX=NaN ratio=0.07727 dsc=4.945 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o2 | px d=6.412 at=3 envX=NaN ratio=0.1002 dsc=6.412 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o2 | y d=3.346 at=3 envX=NaN ratio=0.05228 dsc=3.346 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o2 | py d=3.12 at=3 envX=NaN ratio=0.04875 dsc=3.12 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o2 | z d=3.335 at=3 envX=NaN ratio=0.05212 dsc=3.335 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.100 undeclaredB=none overbound=none maxd=6.412 px maxcc=0 none declared=none
+ok   kickonset a 0.8: L 1.0 nst 2 k1 0.1 o2                                           3 turns    1.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o2 | x d=3.794 at=3 envX=NaN ratio=0.05928 dsc=3.794 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o2 | px d=55.55 at=1 envX=NaN ratio=0.868 dsc=55.55 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o2 | y d=4.698 at=3 envX=NaN ratio=0.07341 dsc=4.698 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o2 | py d=4.221 at=3 envX=NaN ratio=0.06595 dsc=4.221 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o2 | z d=3.797 at=3 envX=NaN ratio=0.05933 dsc=3.797 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.868 undeclaredB=none overbound=none maxd=55.55 px maxcc=0 none declared=none
+ok   kickonset a 1.0: L 1.0 nst 2 k1 0.1 o2                                           3 turns    1.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o2 | x d=5.482 at=3 envX=NaN ratio=0.08565 dsc=5.482 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o2 | px d=11.46 at=3 envX=NaN ratio=0.179 dsc=11.46 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o2 | y d=4.027 at=3 envX=NaN ratio=0.06292 dsc=4.027 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o2 | py d=3.908 at=3 envX=NaN ratio=0.06107 dsc=3.908 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o2 | z d=3.606 at=3 envX=NaN ratio=0.05635 dsc=3.606 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.179 undeclaredB=none overbound=none maxd=11.46 px maxcc=0 none declared=none
+ok   kickonset a 1.1: L 1.0 nst 2 k1 0.1 o2                                           3 turns    1.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o2 | x d=6.574 at=1 envX=NaN ratio=0.1027 dsc=6.574 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o2 | px d=16.23 at=3 envX=NaN ratio=0.2535 dsc=16.23 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o2 | y d=5.196 at=3 envX=NaN ratio=0.08119 dsc=5.196 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o2 | py d=3.384 at=3 envX=NaN ratio=0.05287 dsc=3.384 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o2 | z d=3.38 at=3 envX=NaN ratio=0.05281 dsc=3.38 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.254 undeclaredB=none overbound=none maxd=16.23 px maxcc=0 none declared=none
+ok   kickonset a 1.2: L 1.0 nst 2 k1 0.1 o2                                           3 turns    1.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o2 | x d=12.26 at=1 envX=NaN ratio=0.1916 dsc=12.26 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o2 | px d=14.52 at=2 envX=NaN ratio=0.2268 dsc=14.52 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o2 | y d=4.125 at=3 envX=NaN ratio=0.06445 dsc=4.125 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o2 | py d=2.844 at=3 envX=NaN ratio=0.04444 dsc=2.844 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o2 | z d=3.061 at=3 envX=NaN ratio=0.04782 dsc=3.061 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.227 undeclaredB=none overbound=none maxd=14.52 px maxcc=0 none declared=none
+ok   kickonset a 1.25: L 1.0 nst 2 k1 0.1 o2                                          3 turns    1.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o2 | x d=13.99 at=1 envX=NaN ratio=0.2186 dsc=13.99 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o2 | px d=17.92 at=2 envX=NaN ratio=0.28 dsc=17.92 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o2 | y d=4.611 at=3 envX=NaN ratio=0.07204 dsc=4.611 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o2 | py d=3.739 at=3 envX=NaN ratio=0.05841 dsc=3.739 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o2 | z d=3.668 at=3 envX=NaN ratio=0.05731 dsc=3.668 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.280 undeclaredB=none overbound=none maxd=17.92 px maxcc=0 none declared=none
+ok   kickonset a 1.3: L 1.0 nst 2 k1 0.1 o2                                           3 turns    1.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o2 | x d=13.47 at=1 envX=NaN ratio=0.2105 dsc=13.47 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o2 | px d=16.31 at=3 envX=NaN ratio=0.2548 dsc=16.31 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o2 | y d=3.997 at=3 envX=NaN ratio=0.06246 dsc=3.997 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o2 | py d=2.816 at=3 envX=NaN ratio=0.044 dsc=2.816 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o2 | z d=3.121 at=3 envX=NaN ratio=0.04877 dsc=3.121 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.255 undeclaredB=none overbound=none maxd=16.31 px maxcc=0 none declared=none
+ok   kickonset a 1.35: L 1.0 nst 2 k1 0.1 o2                                          3 turns    1.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o2 | x d=15.03 at=2 envX=NaN ratio=0.2348 dsc=15.03 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o2 | px d=9.048 at=3 envX=NaN ratio=0.1414 dsc=9.048 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o2 | y d=4.96 at=3 envX=NaN ratio=0.0775 dsc=4.96 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o2 | py d=3.411 at=3 envX=NaN ratio=0.05329 dsc=3.411 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o2 | z d=3.872 at=3 envX=NaN ratio=0.0605 dsc=3.872 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.235 undeclaredB=none overbound=none maxd=15.03 x maxcc=0 none declared=none
+ok   kickonset a 0.6: L 1.0 nst 4 k1 0.1 o2                                           3 turns    2.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 4 k1 0.1 o2 | x d=10.69 at=1 envX=NaN ratio=0.167 dsc=10.69 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 4 k1 0.1 o2 | px d=10.82 at=3 envX=NaN ratio=0.169 dsc=10.82 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 4 k1 0.1 o2 | y d=5.062 at=3 envX=NaN ratio=0.07909 dsc=5.062 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 4 k1 0.1 o2 | py d=3.466 at=3 envX=NaN ratio=0.05416 dsc=3.466 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 4 k1 0.1 o2 | z d=4.957 at=3 envX=NaN ratio=0.07746 dsc=4.957 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.169 undeclaredB=none overbound=none maxd=10.82 px maxcc=0 none declared=none
+ok   kickonset a 0.8: L 1.0 nst 4 k1 0.1 o2                                           3 turns    2.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 4 k1 0.1 o2 | x d=14.73 at=3 envX=NaN ratio=0.2302 dsc=14.73 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 4 k1 0.1 o2 | px d=58.08 at=3 envX=NaN ratio=0.9075 dsc=58.08 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 4 k1 0.1 o2 | y d=5.327 at=3 envX=NaN ratio=0.08323 dsc=5.327 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 4 k1 0.1 o2 | py d=4.791 at=3 envX=NaN ratio=0.07485 dsc=4.791 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 4 k1 0.1 o2 | z d=4.631 at=3 envX=NaN ratio=0.07236 dsc=4.631 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.907 undeclaredB=none overbound=none maxd=58.08 px maxcc=0 none declared=none
+ok   kickonset a 1.0: L 1.0 nst 4 k1 0.1 o2                                           3 turns    2.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 4 k1 0.1 o2 | x d=14.25 at=3 envX=NaN ratio=0.2226 dsc=14.25 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 4 k1 0.1 o2 | px d=10.6 at=2 envX=NaN ratio=0.1657 dsc=10.6 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 4 k1 0.1 o2 | y d=4.745 at=3 envX=NaN ratio=0.07413 dsc=4.745 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 4 k1 0.1 o2 | py d=4.188 at=3 envX=NaN ratio=0.06543 dsc=4.188 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 4 k1 0.1 o2 | z d=4.502 at=3 envX=NaN ratio=0.07034 dsc=4.502 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.223 undeclaredB=none overbound=none maxd=14.25 x maxcc=0 none declared=none
+ok   kickonset a 1.1: L 1.0 nst 4 k1 0.1 o2                                           3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 4 k1 0.1 o2 | x d=19.96 at=2 envX=NaN ratio=0.3119 dsc=19.96 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 4 k1 0.1 o2 | px d=23.37 at=3 envX=NaN ratio=0.3652 dsc=23.37 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 4 k1 0.1 o2 | y d=4.319 at=3 envX=NaN ratio=0.06748 dsc=4.319 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 4 k1 0.1 o2 | py d=4.305 at=3 envX=NaN ratio=0.06727 dsc=4.305 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 4 k1 0.1 o2 | z d=6.285 at=3 envX=NaN ratio=0.0982 dsc=6.285 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.365 undeclaredB=none overbound=none maxd=23.37 px maxcc=0 none declared=none
+ok   kickonset a 1.2: L 1.0 nst 4 k1 0.1 o2                                           3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 4 k1 0.1 o2 | x d=6.587 at=2 envX=NaN ratio=0.1029 dsc=6.587 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 4 k1 0.1 o2 | px d=40.92 at=3 envX=NaN ratio=0.6393 dsc=40.92 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 4 k1 0.1 o2 | y d=4.597 at=3 envX=NaN ratio=0.07183 dsc=4.597 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 4 k1 0.1 o2 | py d=4.593 at=3 envX=NaN ratio=0.07176 dsc=4.593 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 4 k1 0.1 o2 | z d=6.579 at=3 envX=NaN ratio=0.1028 dsc=6.579 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.639 undeclaredB=none overbound=none maxd=40.92 px maxcc=0 none declared=none
+ok   kickonset a 1.25: L 1.0 nst 4 k1 0.1 o2                                          3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 4 k1 0.1 o2 | x d=16.05 at=3 envX=NaN ratio=0.2507 dsc=16.05 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 4 k1 0.1 o2 | px d=15.95 at=1 envX=NaN ratio=0.2492 dsc=15.95 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 4 k1 0.1 o2 | y d=5.269 at=3 envX=NaN ratio=0.08233 dsc=5.269 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 4 k1 0.1 o2 | py d=5.533 at=3 envX=NaN ratio=0.08646 dsc=5.533 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 4 k1 0.1 o2 | z d=5.112 at=3 envX=NaN ratio=0.07988 dsc=5.112 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.251 undeclaredB=none overbound=none maxd=16.05 x maxcc=0 none declared=none
+ok   kickonset a 1.3: L 1.0 nst 4 k1 0.1 o2                                           3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 4 k1 0.1 o2 | x d=17.73 at=3 envX=NaN ratio=0.277 dsc=17.73 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 4 k1 0.1 o2 | px d=18.35 at=3 envX=NaN ratio=0.2867 dsc=18.35 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 4 k1 0.1 o2 | y d=4.306 at=3 envX=NaN ratio=0.06729 dsc=4.306 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 4 k1 0.1 o2 | py d=3.998 at=3 envX=NaN ratio=0.06247 dsc=3.998 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 4 k1 0.1 o2 | z d=5.689 at=3 envX=NaN ratio=0.08889 dsc=5.689 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.287 undeclaredB=none overbound=none maxd=18.35 px maxcc=0 none declared=none
+ok   kickonset a 1.35: L 1.0 nst 4 k1 0.1 o2                                          3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 4 k1 0.1 o2 | x d=10.3 at=2 envX=NaN ratio=0.161 dsc=10.3 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 4 k1 0.1 o2 | px d=23.99 at=3 envX=NaN ratio=0.3748 dsc=23.99 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 4 k1 0.1 o2 | y d=5.05 at=3 envX=NaN ratio=0.0789 dsc=5.05 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 4 k1 0.1 o2 | py d=3.67 at=3 envX=NaN ratio=0.05735 dsc=3.67 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 4 k1 0.1 o2 | z d=4.683 at=3 envX=NaN ratio=0.07318 dsc=4.683 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.375 undeclaredB=none overbound=none maxd=23.99 px maxcc=0 none declared=none
+ok   kickonset a 0.6: L 1.0 nst 8 k1 0.1 o2                                           3 turns    3.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 8 k1 0.1 o2 | x d=9.076 at=3 envX=NaN ratio=0.1418 dsc=9.076 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 8 k1 0.1 o2 | px d=36.82 at=3 envX=NaN ratio=0.5753 dsc=36.82 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 8 k1 0.1 o2 | y d=6.446 at=3 envX=NaN ratio=0.1007 dsc=6.446 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 8 k1 0.1 o2 | py d=5.007 at=3 envX=NaN ratio=0.07823 dsc=5.007 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 8 k1 0.1 o2 | z d=7.538 at=3 envX=NaN ratio=0.1178 dsc=7.538 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.575 undeclaredB=none overbound=none maxd=36.82 px maxcc=0 none declared=none
+ok   kickonset a 0.8: L 1.0 nst 8 k1 0.1 o2                                           3 turns    3.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 8 k1 0.1 o2 | x d=23 at=3 envX=NaN ratio=0.3593 dsc=23 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 8 k1 0.1 o2 | px d=58.5 at=1 envX=NaN ratio=0.9141 dsc=58.5 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 8 k1 0.1 o2 | y d=6.262 at=3 envX=NaN ratio=0.09784 dsc=6.262 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 8 k1 0.1 o2 | py d=4.494 at=3 envX=NaN ratio=0.07022 dsc=4.494 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 8 k1 0.1 o2 | z d=8.086 at=3 envX=NaN ratio=0.1263 dsc=8.086 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.914 undeclaredB=none overbound=none maxd=58.5 px maxcc=0 none declared=none
+ok   kickonset a 1.0: L 1.0 nst 8 k1 0.1 o2                                           3 turns    3.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 8 k1 0.1 o2 | x d=15.87 at=3 envX=NaN ratio=0.248 dsc=15.87 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 8 k1 0.1 o2 | px d=36.97 at=3 envX=NaN ratio=0.5777 dsc=36.97 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 8 k1 0.1 o2 | y d=6.084 at=3 envX=NaN ratio=0.09505 dsc=6.084 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 8 k1 0.1 o2 | py d=5.016 at=3 envX=NaN ratio=0.07837 dsc=5.016 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 8 k1 0.1 o2 | z d=6.275 at=3 envX=NaN ratio=0.09805 dsc=6.275 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.578 undeclaredB=none overbound=none maxd=36.97 px maxcc=0 none declared=none
+ok   kickonset a 1.1: L 1.0 nst 8 k1 0.1 o2                                           3 turns    3.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 8 k1 0.1 o2 | x d=30.48 at=3 envX=NaN ratio=0.4762 dsc=30.48 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 8 k1 0.1 o2 | px d=23.07 at=2 envX=NaN ratio=0.3605 dsc=23.07 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 8 k1 0.1 o2 | y d=5.614 at=3 envX=NaN ratio=0.08773 dsc=5.614 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 8 k1 0.1 o2 | py d=6.184 at=3 envX=NaN ratio=0.09662 dsc=6.184 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 8 k1 0.1 o2 | z d=6.847 at=3 envX=NaN ratio=0.107 dsc=6.847 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.476 undeclaredB=none overbound=none maxd=30.48 x maxcc=0 none declared=none
+ok   kickonset a 1.2: L 1.0 nst 8 k1 0.1 o2                                           3 turns    3.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 8 k1 0.1 o2 | x d=29.92 at=3 envX=NaN ratio=0.4675 dsc=29.92 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 8 k1 0.1 o2 | px d=38.92 at=1 envX=NaN ratio=0.6081 dsc=38.92 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 8 k1 0.1 o2 | y d=6.571 at=3 envX=NaN ratio=0.1027 dsc=6.571 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 8 k1 0.1 o2 | py d=7.427 at=3 envX=NaN ratio=0.1161 dsc=7.427 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 8 k1 0.1 o2 | z d=7.384 at=3 envX=NaN ratio=0.1154 dsc=7.384 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.608 undeclaredB=none overbound=none maxd=38.92 px maxcc=0 none declared=none
+ok   kickonset a 1.25: L 1.0 nst 8 k1 0.1 o2                                          3 turns    4.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 8 k1 0.1 o2 | x d=43.51 at=2 envX=NaN ratio=0.6799 dsc=43.51 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 8 k1 0.1 o2 | px d=34.51 at=3 envX=NaN ratio=0.5393 dsc=34.51 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 8 k1 0.1 o2 | y d=6.858 at=3 envX=NaN ratio=0.1072 dsc=6.858 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 8 k1 0.1 o2 | py d=7.062 at=3 envX=NaN ratio=0.1103 dsc=7.062 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 8 k1 0.1 o2 | z d=6.763 at=3 envX=NaN ratio=0.1057 dsc=6.763 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.680 undeclaredB=none overbound=none maxd=43.51 x maxcc=0 none declared=none
+ok   kickonset a 1.3: L 1.0 nst 8 k1 0.1 o2                                           3 turns    3.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 8 k1 0.1 o2 | x d=63.74 at=3 envX=NaN ratio=0.9959 dsc=63.74 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 8 k1 0.1 o2 | px d=28.2 at=2 envX=NaN ratio=0.4407 dsc=28.2 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 8 k1 0.1 o2 | y d=6.535 at=3 envX=NaN ratio=0.1021 dsc=6.535 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 8 k1 0.1 o2 | py d=6.579 at=3 envX=NaN ratio=0.1028 dsc=6.579 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 8 k1 0.1 o2 | z d=8.024 at=3 envX=NaN ratio=0.1254 dsc=8.024 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.996 undeclaredB=none overbound=none maxd=63.74 x maxcc=0 none declared=none
+ok   kickonset a 1.35: L 1.0 nst 8 k1 0.1 o2                                          3 turns    3.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 8 k1 0.1 o2 | x d=28.15 at=3 envX=NaN ratio=0.4399 dsc=28.15 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 8 k1 0.1 o2 | px d=15.99 at=1 envX=NaN ratio=0.2498 dsc=15.99 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 8 k1 0.1 o2 | y d=5.921 at=3 envX=NaN ratio=0.09252 dsc=5.921 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 8 k1 0.1 o2 | py d=5.935 at=3 envX=NaN ratio=0.09273 dsc=5.935 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 8 k1 0.1 o2 | z d=7.241 at=3 envX=NaN ratio=0.1131 dsc=7.241 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.440 undeclaredB=none overbound=none maxd=28.15 x maxcc=0 none declared=none
+ok   kickonset a 0.6: L 1.0 nst 16 k1 0.1 o2                                          3 turns    6.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 16 k1 0.1 o2 | x d=41.01 at=3 envX=NaN ratio=0.6408 dsc=41.01 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 16 k1 0.1 o2 | px d=41.59 at=1 envX=NaN ratio=0.6498 dsc=41.59 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 16 k1 0.1 o2 | y d=7.416 at=3 envX=NaN ratio=0.1159 dsc=7.416 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 16 k1 0.1 o2 | py d=6.345 at=3 envX=NaN ratio=0.09915 dsc=6.345 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 16 k1 0.1 o2 | z d=9.508 at=3 envX=NaN ratio=0.1486 dsc=9.508 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 1.0 nst 16 k1 0.1 o2 | maxratio=0.650 undeclaredB=none overbound=none maxd=41.59 px maxcc=0 none declared=none
+RED  kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2                                          3 turns   54.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2 [Float64, 3 turns, 2000 particles]: CPU x 80.6 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.442, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2 | x d=80.63 at=3 envX=0.4419 ratio=1.26 dsc=80.63 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2 | px d=59.84 at=1 envX=NaN ratio=0.9349 dsc=59.84 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2 | y d=7.68 at=3 envX=0.9611 ratio=0.12 dsc=7.68 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2 | py d=10.54 at=3 envX=1.521 ratio=0.1218 dsc=7.795 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2 | z d=9.404 at=3 envX=1.193 ratio=0.1278 dsc=8.177 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.260 undeclaredB=x overbound=none maxd=80.63 x maxcc=0 none declared=none
+RED  kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2                                          3 turns   52.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2 [Float64, 3 turns, 2000 particles]: CPU x 79.9 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.503, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2 | x d=79.89 at=3 envX=0.5031 ratio=1.248 dsc=79.89 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2 | px d=41.2 at=3 envX=1.232 ratio=0.5799 dsc=37.12 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2 | y d=7.565 at=3 envX=0.9615 ratio=0.1182 dsc=7.565 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2 | py d=14.16 at=3 envX=1.774 ratio=0.1574 dsc=10.07 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2 | z d=9.483 at=3 envX=1.193 ratio=0.1447 dsc=9.262 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.248 undeclaredB=x overbound=none maxd=79.89 x maxcc=0 none declared=none
+RED  kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2                                          3 turns   50.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2 [Float64, 3 turns, 2000 particles]: CPU x 113.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.517, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2 | x d=113.2 at=3 envX=0.5175 ratio=1.769 dsc=113.2 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2 | px d=59.57 at=2 envX=NaN ratio=0.9308 dsc=59.57 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2 | y d=7.103 at=3 envX=0.9617 ratio=0.111 dsc=7.103 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2 | py d=15.28 at=1 envX=NaN ratio=0.2388 dsc=15.28 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2 | z d=10.66 at=3 envX=1.197 ratio=0.1392 dsc=8.911 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.769 undeclaredB=x overbound=none maxd=113.2 x maxcc=0 none declared=none
+RED  kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2                                          3 turns   49.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2 [Float64, 3 turns, 2000 particles]: CPU x 94.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.848, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2 | x d=94.1 at=3 envX=0.8478 ratio=1.47 dsc=94.1 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2 | px d=39.06 at=1 envX=NaN ratio=0.6103 dsc=39.06 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2 | y d=7.629 at=3 envX=0.962 ratio=0.1192 dsc=7.629 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2 | py d=16.57 at=1 envX=NaN ratio=0.259 dsc=16.57 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2 | z d=9.595 at=3 envX=1.193 ratio=0.1318 dsc=8.436 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.470 undeclaredB=x overbound=none maxd=94.1 x maxcc=0 none declared=none
+ok   kickonset a 1.25: L 1.0 nst 16 k1 0.1 o2                                         3 turns    8.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 16 k1 0.1 o2 | x d=52.06 at=2 envX=NaN ratio=0.8134 dsc=52.06 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 16 k1 0.1 o2 | px d=55.97 at=3 envX=NaN ratio=0.8746 dsc=55.97 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 16 k1 0.1 o2 | y d=7.879 at=3 envX=NaN ratio=0.1231 dsc=7.879 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 16 k1 0.1 o2 | py d=47.73 at=3 envX=NaN ratio=0.7458 dsc=47.73 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 16 k1 0.1 o2 | z d=10.13 at=3 envX=NaN ratio=0.1583 dsc=10.13 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 1.0 nst 16 k1 0.1 o2 | maxratio=0.875 undeclaredB=none overbound=none maxd=55.97 px maxcc=0 none declared=none
+RED  kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2                                          3 turns   54.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2 [Float64, 3 turns, 2000 particles]: CPU x 101.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.735, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2 | x d=100.9 at=3 envX=0.735 ratio=1.576 dsc=100.9 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2 | px d=57.56 at=1 envX=NaN ratio=0.8993 dsc=57.56 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2 | y d=7.971 at=3 envX=0.9621 ratio=0.1245 dsc=7.971 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2 | py d=15.45 at=2 envX=NaN ratio=0.2415 dsc=15.45 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2 | z d=10.08 at=3 envX=1.195 ratio=0.1318 dsc=8.438 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.576 undeclaredB=x overbound=none maxd=100.9 x maxcc=0 none declared=none
+ok   kickonset a 1.35: L 1.0 nst 16 k1 0.1 o2                                         3 turns    6.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 16 k1 0.1 o2 | x d=46.64 at=2 envX=NaN ratio=0.7287 dsc=46.64 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 16 k1 0.1 o2 | px d=55.81 at=3 envX=NaN ratio=0.872 dsc=55.81 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 16 k1 0.1 o2 | y d=9.545 at=3 envX=NaN ratio=0.1491 dsc=9.545 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 16 k1 0.1 o2 | py d=22.48 at=3 envX=NaN ratio=0.3513 dsc=22.48 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 16 k1 0.1 o2 | z d=9.047 at=3 envX=NaN ratio=0.1414 dsc=9.047 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 1.0 nst 16 k1 0.1 o2 | maxratio=0.872 undeclaredB=none overbound=none maxd=55.81 px maxcc=0 none declared=none
+ok   kickonset a 0.6: L 3.0 nst 4 k1 0.1 o2                                           3 turns    1.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 3.0 nst 4 k1 0.1 o2 | x d=7.985 at=1 envX=NaN ratio=0.1248 dsc=7.985 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 3.0 nst 4 k1 0.1 o2 | px d=8.221 at=2 envX=NaN ratio=0.1285 dsc=8.221 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 3.0 nst 4 k1 0.1 o2 | y d=4.504 at=2 envX=NaN ratio=0.07038 dsc=4.504 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 3.0 nst 4 k1 0.1 o2 | py d=4.108 at=3 envX=NaN ratio=0.06418 dsc=4.108 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 3.0 nst 4 k1 0.1 o2 | z d=5.223 at=3 envX=NaN ratio=0.08161 dsc=5.223 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 3.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.128 undeclaredB=none overbound=none maxd=8.221 px maxcc=0 none declared=none
+ok   kickonset a 0.8: L 3.0 nst 4 k1 0.1 o2                                           3 turns    2.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.8: L 3.0 nst 4 k1 0.1 o2 | x d=28.09 at=2 envX=NaN ratio=0.4389 dsc=28.09 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 3.0 nst 4 k1 0.1 o2 | px d=27.07 at=3 envX=NaN ratio=0.4229 dsc=27.07 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 3.0 nst 4 k1 0.1 o2 | y d=5.161 at=2 envX=NaN ratio=0.08064 dsc=5.161 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 3.0 nst 4 k1 0.1 o2 | py d=4.248 at=3 envX=NaN ratio=0.06637 dsc=4.248 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 3.0 nst 4 k1 0.1 o2 | z d=4.967 at=3 envX=NaN ratio=0.0776 dsc=4.967 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 3.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.439 undeclaredB=none overbound=none maxd=28.09 x maxcc=0 none declared=none
+ok   kickonset a 1.0: L 3.0 nst 4 k1 0.1 o2                                           3 turns    2.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.0: L 3.0 nst 4 k1 0.1 o2 | x d=23.33 at=3 envX=NaN ratio=0.3646 dsc=23.33 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 3.0 nst 4 k1 0.1 o2 | px d=22.61 at=2 envX=NaN ratio=0.3533 dsc=22.61 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 3.0 nst 4 k1 0.1 o2 | y d=4.923 at=2 envX=NaN ratio=0.07693 dsc=4.923 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 3.0 nst 4 k1 0.1 o2 | py d=4.638 at=3 envX=NaN ratio=0.07247 dsc=4.638 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 3.0 nst 4 k1 0.1 o2 | z d=4.648 at=3 envX=NaN ratio=0.07263 dsc=4.648 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 3.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.365 undeclaredB=none overbound=none maxd=23.33 x maxcc=0 none declared=none
+ok   kickonset a 1.1: L 3.0 nst 4 k1 0.1 o2                                           3 turns    2.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.1: L 3.0 nst 4 k1 0.1 o2 | x d=17.54 at=3 envX=NaN ratio=0.2741 dsc=17.54 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 3.0 nst 4 k1 0.1 o2 | px d=21.35 at=3 envX=NaN ratio=0.3335 dsc=21.35 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 3.0 nst 4 k1 0.1 o2 | y d=4.05 at=2 envX=NaN ratio=0.06328 dsc=4.05 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 3.0 nst 4 k1 0.1 o2 | py d=3.687 at=3 envX=NaN ratio=0.05761 dsc=3.687 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 3.0 nst 4 k1 0.1 o2 | z d=4.771 at=3 envX=NaN ratio=0.07455 dsc=4.771 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 3.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.334 undeclaredB=none overbound=none maxd=21.35 px maxcc=0 none declared=none
+ok   kickonset a 1.2: L 3.0 nst 4 k1 0.1 o2                                           3 turns    2.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.2: L 3.0 nst 4 k1 0.1 o2 | x d=6.601 at=3 envX=NaN ratio=0.1031 dsc=6.601 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 3.0 nst 4 k1 0.1 o2 | px d=50.78 at=1 envX=NaN ratio=0.7935 dsc=50.78 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 3.0 nst 4 k1 0.1 o2 | y d=3.711 at=2 envX=NaN ratio=0.05798 dsc=3.711 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 3.0 nst 4 k1 0.1 o2 | py d=3.22 at=3 envX=NaN ratio=0.05031 dsc=3.22 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 3.0 nst 4 k1 0.1 o2 | z d=4.789 at=3 envX=NaN ratio=0.07482 dsc=4.789 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 3.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.794 undeclaredB=none overbound=none maxd=50.78 px maxcc=0 none declared=none
+ok   kickonset a 1.25: L 3.0 nst 4 k1 0.1 o2                                          3 turns    2.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 3.0 nst 4 k1 0.1 o2 | x d=12.42 at=3 envX=NaN ratio=0.1941 dsc=12.42 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 3.0 nst 4 k1 0.1 o2 | px d=16.55 at=2 envX=NaN ratio=0.2586 dsc=16.55 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 3.0 nst 4 k1 0.1 o2 | y d=3.498 at=2 envX=NaN ratio=0.05465 dsc=3.498 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 3.0 nst 4 k1 0.1 o2 | py d=3.315 at=3 envX=NaN ratio=0.05179 dsc=3.315 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 3.0 nst 4 k1 0.1 o2 | z d=4.282 at=3 envX=NaN ratio=0.06691 dsc=4.282 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 3.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.259 undeclaredB=none overbound=none maxd=16.55 px maxcc=0 none declared=none
+ok   kickonset a 1.3: L 3.0 nst 4 k1 0.1 o2                                           3 turns    2.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.3: L 3.0 nst 4 k1 0.1 o2 | x d=16.03 at=3 envX=NaN ratio=0.2504 dsc=16.03 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 3.0 nst 4 k1 0.1 o2 | px d=27.31 at=3 envX=NaN ratio=0.4267 dsc=27.31 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 3.0 nst 4 k1 0.1 o2 | y d=4.864 at=2 envX=NaN ratio=0.07601 dsc=4.864 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 3.0 nst 4 k1 0.1 o2 | py d=3.523 at=3 envX=NaN ratio=0.05505 dsc=3.523 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 3.0 nst 4 k1 0.1 o2 | z d=4.389 at=3 envX=NaN ratio=0.06857 dsc=4.389 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 3.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.427 undeclaredB=none overbound=none maxd=27.31 px maxcc=0 none declared=none
+ok   kickonset a 1.35: L 3.0 nst 4 k1 0.1 o2                                          3 turns    2.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 3.0 nst 4 k1 0.1 o2 | x d=15.96 at=2 envX=NaN ratio=0.2494 dsc=15.96 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 3.0 nst 4 k1 0.1 o2 | px d=37.38 at=3 envX=NaN ratio=0.584 dsc=37.38 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 3.0 nst 4 k1 0.1 o2 | y d=4.763 at=2 envX=NaN ratio=0.07442 dsc=4.763 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 3.0 nst 4 k1 0.1 o2 | py d=4.098 at=3 envX=NaN ratio=0.06404 dsc=4.098 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 3.0 nst 4 k1 0.1 o2 | z d=4.763 at=3 envX=NaN ratio=0.07442 dsc=4.763 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 3.0 nst 4 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.584 undeclaredB=none overbound=none maxd=37.38 px maxcc=0 none declared=none
+ok   kickonset a 0.6: L 1.0 nst 1 k1 0.1 o2                                           3 turns    0.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 1 k1 0.1 o2 | x d=4.41 at=3 envX=NaN ratio=0.0689 dsc=4.41 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 1 k1 0.1 o2 | px d=4.053 at=3 envX=NaN ratio=0.06334 dsc=4.053 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 1 k1 0.1 o2 | y d=3.589 at=3 envX=NaN ratio=0.05607 dsc=3.589 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 1 k1 0.1 o2 | py d=3.589 at=3 envX=NaN ratio=0.05607 dsc=3.589 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 1 k1 0.1 o2 | z d=3.049 at=3 envX=NaN ratio=0.04764 dsc=3.049 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 1 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.069 undeclaredB=none overbound=none maxd=4.41 x maxcc=0 none declared=none
+ok   kickonset a 0.8: L 1.0 nst 1 k1 0.1 o2                                           3 turns    0.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 1 k1 0.1 o2 | x d=3.815 at=3 envX=NaN ratio=0.05961 dsc=3.815 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 1 k1 0.1 o2 | px d=4.188 at=2 envX=NaN ratio=0.06544 dsc=4.188 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 1 k1 0.1 o2 | y d=3.79 at=3 envX=NaN ratio=0.05922 dsc=3.79 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 1 k1 0.1 o2 | py d=3.327 at=3 envX=NaN ratio=0.05199 dsc=3.327 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 1 k1 0.1 o2 | z d=2.514 at=3 envX=NaN ratio=0.03928 dsc=2.514 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 1 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.065 undeclaredB=none overbound=none maxd=4.188 px maxcc=0 none declared=none
+ok   kickonset a 1.0: L 1.0 nst 1 k1 0.1 o2                                           3 turns    0.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 1 k1 0.1 o2 | x d=5.62 at=3 envX=NaN ratio=0.08781 dsc=5.62 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 1 k1 0.1 o2 | px d=5.598 at=3 envX=NaN ratio=0.08746 dsc=5.598 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 1 k1 0.1 o2 | y d=4.179 at=3 envX=NaN ratio=0.0653 dsc=4.179 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 1 k1 0.1 o2 | py d=3.441 at=3 envX=NaN ratio=0.05376 dsc=3.441 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 1 k1 0.1 o2 | z d=2.505 at=3 envX=NaN ratio=0.03913 dsc=2.505 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 1 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.088 undeclaredB=none overbound=none maxd=5.62 x maxcc=0 none declared=none
+ok   kickonset a 1.1: L 1.0 nst 1 k1 0.1 o2                                           3 turns    0.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 1 k1 0.1 o2 | x d=5.537 at=2 envX=NaN ratio=0.08652 dsc=5.537 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 1 k1 0.1 o2 | px d=7.674 at=3 envX=NaN ratio=0.1199 dsc=7.674 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 1 k1 0.1 o2 | y d=4.132 at=3 envX=NaN ratio=0.06456 dsc=4.132 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 1 k1 0.1 o2 | py d=3.578 at=3 envX=NaN ratio=0.0559 dsc=3.578 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 1 k1 0.1 o2 | z d=2.807 at=3 envX=NaN ratio=0.04386 dsc=2.807 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 1 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.120 undeclaredB=none overbound=none maxd=7.674 px maxcc=0 none declared=none
+ok   kickonset a 1.2: L 1.0 nst 1 k1 0.1 o2                                           3 turns    0.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 1 k1 0.1 o2 | x d=5.509 at=1 envX=NaN ratio=0.08607 dsc=5.509 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 1 k1 0.1 o2 | px d=8.649 at=3 envX=NaN ratio=0.1351 dsc=8.649 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 1 k1 0.1 o2 | y d=3.955 at=3 envX=NaN ratio=0.06179 dsc=3.955 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 1 k1 0.1 o2 | py d=3.65 at=3 envX=NaN ratio=0.05702 dsc=3.65 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 1 k1 0.1 o2 | z d=2.169 at=3 envX=NaN ratio=0.0339 dsc=2.169 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 1 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.135 undeclaredB=none overbound=none maxd=8.649 px maxcc=0 none declared=none
+ok   kickonset a 1.25: L 1.0 nst 1 k1 0.1 o2                                          3 turns    0.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 1 k1 0.1 o2 | x d=5.258 at=3 envX=NaN ratio=0.08215 dsc=5.258 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 1 k1 0.1 o2 | px d=8.031 at=3 envX=NaN ratio=0.1255 dsc=8.031 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 1 k1 0.1 o2 | y d=3.695 at=3 envX=NaN ratio=0.05774 dsc=3.695 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 1 k1 0.1 o2 | py d=4.008 at=3 envX=NaN ratio=0.06262 dsc=4.008 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 1 k1 0.1 o2 | z d=2.543 at=3 envX=NaN ratio=0.03974 dsc=2.543 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 1 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.125 undeclaredB=none overbound=none maxd=8.031 px maxcc=0 none declared=none
+ok   kickonset a 1.3: L 1.0 nst 1 k1 0.1 o2                                           3 turns    0.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 1 k1 0.1 o2 | x d=7.058 at=3 envX=NaN ratio=0.1103 dsc=7.058 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 1 k1 0.1 o2 | px d=7.716 at=3 envX=NaN ratio=0.1206 dsc=7.716 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 1 k1 0.1 o2 | y d=4.298 at=3 envX=NaN ratio=0.06716 dsc=4.298 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 1 k1 0.1 o2 | py d=2.985 at=3 envX=NaN ratio=0.04663 dsc=2.985 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 1 k1 0.1 o2 | z d=2.227 at=3 envX=NaN ratio=0.0348 dsc=2.227 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 1 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.121 undeclaredB=none overbound=none maxd=7.716 px maxcc=0 none declared=none
+ok   kickonset a 1.35: L 1.0 nst 1 k1 0.1 o2                                          3 turns    0.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 1 k1 0.1 o2 | x d=7.183 at=3 envX=NaN ratio=0.1122 dsc=7.183 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 1 k1 0.1 o2 | px d=7.862 at=1 envX=NaN ratio=0.1229 dsc=7.862 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 1 k1 0.1 o2 | y d=3.532 at=3 envX=NaN ratio=0.05519 dsc=3.532 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 1 k1 0.1 o2 | py d=2.9 at=3 envX=NaN ratio=0.04531 dsc=2.9 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 1 k1 0.1 o2 | z d=2.405 at=3 envX=NaN ratio=0.03758 dsc=2.405 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 1 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.123 undeclaredB=none overbound=none maxd=7.862 px maxcc=0 none declared=none
+ok   kickonset a 0.6: L 1.0 nst 2 k1 2.5 o2                                           3 turns    1.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 2.5 o2 | x d=4.449 at=3 envX=NaN ratio=0.06951 dsc=4.449 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 2.5 o2 | px d=13.45 at=1 envX=NaN ratio=0.2102 dsc=13.45 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 2.5 o2 | y d=3.932 at=1 envX=NaN ratio=0.06144 dsc=3.932 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 2.5 o2 | py d=5.713 at=3 envX=NaN ratio=0.08927 dsc=5.713 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 2.5 o2 | z d=3.41 at=3 envX=NaN ratio=0.05329 dsc=3.41 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 2.5 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.210 undeclaredB=none overbound=none maxd=13.45 px maxcc=0 none declared=none
+ok   kickonset a 0.8: L 1.0 nst 2 k1 2.5 o2                                           3 turns    1.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 2.5 o2 | x d=6.234 at=3 envX=NaN ratio=0.0974 dsc=6.234 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 2.5 o2 | px d=14.02 at=1 envX=NaN ratio=0.2191 dsc=14.02 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 2.5 o2 | y d=4.076 at=3 envX=NaN ratio=0.06369 dsc=4.076 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 2.5 o2 | py d=4.892 at=3 envX=NaN ratio=0.07643 dsc=4.892 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 2.5 o2 | z d=4.355 at=3 envX=NaN ratio=0.06805 dsc=4.355 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 2.5 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.219 undeclaredB=none overbound=none maxd=14.02 px maxcc=0 none declared=none
+ok   kickonset a 1.0: L 1.0 nst 2 k1 2.5 o2                                           3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 2.5 o2 | x d=4.957 at=2 envX=NaN ratio=0.07746 dsc=4.957 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 2.5 o2 | px d=14.14 at=3 envX=NaN ratio=0.221 dsc=14.14 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 2.5 o2 | y d=4.018 at=3 envX=NaN ratio=0.06277 dsc=4.018 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 2.5 o2 | py d=5.1 at=3 envX=NaN ratio=0.07969 dsc=5.1 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 2.5 o2 | z d=3.866 at=3 envX=NaN ratio=0.0604 dsc=3.866 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 2.5 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.221 undeclaredB=none overbound=none maxd=14.14 px maxcc=0 none declared=none
+ok   kickonset a 1.1: L 1.0 nst 2 k1 2.5 o2                                           3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 2.5 o2 | x d=13.83 at=1 envX=NaN ratio=0.2161 dsc=13.83 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 2.5 o2 | px d=7.023 at=3 envX=NaN ratio=0.1097 dsc=7.023 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 2.5 o2 | y d=4.141 at=3 envX=NaN ratio=0.06471 dsc=4.141 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 2.5 o2 | py d=5.819 at=3 envX=NaN ratio=0.09092 dsc=5.819 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 2.5 o2 | z d=3.394 at=2 envX=NaN ratio=0.05304 dsc=3.394 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 2.5 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.216 undeclaredB=none overbound=none maxd=13.83 x maxcc=0 none declared=none
+ok   kickonset a 1.2: L 1.0 nst 2 k1 2.5 o2                                           3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 2.5 o2 | x d=10.93 at=1 envX=NaN ratio=0.1707 dsc=10.93 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 2.5 o2 | px d=6.819 at=2 envX=NaN ratio=0.1065 dsc=6.819 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 2.5 o2 | y d=3.905 at=1 envX=NaN ratio=0.06102 dsc=3.905 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 2.5 o2 | py d=4.917 at=3 envX=NaN ratio=0.07683 dsc=4.917 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 2.5 o2 | z d=4.106 at=3 envX=NaN ratio=0.06415 dsc=4.106 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 2.5 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.171 undeclaredB=none overbound=none maxd=10.93 x maxcc=0 none declared=none
+ok   kickonset a 1.25: L 1.0 nst 2 k1 2.5 o2                                          3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 2.5 o2 | x d=17.8 at=1 envX=NaN ratio=0.2781 dsc=17.8 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 2.5 o2 | px d=11.11 at=3 envX=NaN ratio=0.1735 dsc=11.11 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 2.5 o2 | y d=4.452 at=3 envX=NaN ratio=0.06956 dsc=4.452 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 2.5 o2 | py d=4.734 at=3 envX=NaN ratio=0.07398 dsc=4.734 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 2.5 o2 | z d=4.516 at=3 envX=NaN ratio=0.07056 dsc=4.516 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 2.5 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.278 undeclaredB=none overbound=none maxd=17.8 x maxcc=0 none declared=none
+ok   kickonset a 1.3: L 1.0 nst 2 k1 2.5 o2                                           3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 2.5 o2 | x d=21.96 at=2 envX=NaN ratio=0.3431 dsc=21.96 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 2.5 o2 | px d=12.95 at=3 envX=NaN ratio=0.2024 dsc=12.95 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 2.5 o2 | y d=3.518 at=3 envX=NaN ratio=0.05496 dsc=3.518 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 2.5 o2 | py d=5.328 at=3 envX=NaN ratio=0.08324 dsc=5.328 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 2.5 o2 | z d=4.224 at=3 envX=NaN ratio=0.066 dsc=4.224 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 2.5 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.343 undeclaredB=none overbound=none maxd=21.96 x maxcc=0 none declared=none
+ok   kickonset a 1.35: L 1.0 nst 2 k1 2.5 o2                                          3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 2.5 o2 | x d=17.41 at=2 envX=NaN ratio=0.272 dsc=17.41 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 2.5 o2 | px d=13.48 at=3 envX=NaN ratio=0.2106 dsc=13.48 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 2.5 o2 | y d=3.925 at=3 envX=NaN ratio=0.06132 dsc=3.925 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 2.5 o2 | py d=6.039 at=3 envX=NaN ratio=0.09435 dsc=6.039 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 2.5 o2 | z d=3.836 at=3 envX=NaN ratio=0.05993 dsc=3.836 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 2.5 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.272 undeclaredB=none overbound=none maxd=17.41 x maxcc=0 none declared=none
+ok   kickonset a 0.6: L 1.0 nst 2 k1 0.1 o4                                           3 turns   11.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o4 | x d=5.315 at=1 envX=NaN ratio=0.08304 dsc=5.315 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o4 | px d=8.325 at=3 envX=NaN ratio=0.1301 dsc=8.325 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o4 | y d=5.935 at=3 envX=NaN ratio=0.09274 dsc=5.935 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o4 | py d=5.269 at=3 envX=NaN ratio=0.08233 dsc=5.269 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o4 | z d=5.026 at=3 envX=NaN ratio=0.07853 dsc=5.026 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.130 undeclaredB=none overbound=none maxd=8.325 px maxcc=0 none declared=none
+ok   kickonset a 0.8: L 1.0 nst 2 k1 0.1 o4                                           3 turns    2.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o4 | x d=8.344 at=2 envX=NaN ratio=0.1304 dsc=8.344 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o4 | px d=10.88 at=3 envX=NaN ratio=0.1701 dsc=10.88 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o4 | y d=5.559 at=3 envX=NaN ratio=0.08686 dsc=5.559 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o4 | py d=5.386 at=3 envX=NaN ratio=0.08415 dsc=5.386 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o4 | z d=4.954 at=3 envX=NaN ratio=0.07741 dsc=4.954 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.170 undeclaredB=none overbound=none maxd=10.88 px maxcc=0 none declared=none
+ok   kickonset a 1.0: L 1.0 nst 2 k1 0.1 o4                                           3 turns    2.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o4 | x d=8.31 at=3 envX=NaN ratio=0.1298 dsc=8.31 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o4 | px d=48.89 at=1 envX=NaN ratio=0.7639 dsc=48.89 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o4 | y d=4.249 at=3 envX=NaN ratio=0.06639 dsc=4.249 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o4 | py d=5.084 at=3 envX=NaN ratio=0.07944 dsc=5.084 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o4 | z d=5.072 at=3 envX=NaN ratio=0.07925 dsc=5.072 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.764 undeclaredB=none overbound=none maxd=48.89 px maxcc=0 none declared=none
+ok   kickonset a 1.1: L 1.0 nst 2 k1 0.1 o4                                           3 turns    2.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o4 | x d=7.056 at=3 envX=NaN ratio=0.1103 dsc=7.056 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o4 | px d=40.64 at=2 envX=NaN ratio=0.635 dsc=40.64 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o4 | y d=5.334 at=3 envX=NaN ratio=0.08334 dsc=5.334 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o4 | py d=4.588 at=3 envX=NaN ratio=0.07169 dsc=4.588 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o4 | z d=5.666 at=3 envX=NaN ratio=0.08853 dsc=5.666 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.635 undeclaredB=none overbound=none maxd=40.64 px maxcc=0 none declared=none
+ok   kickonset a 1.2: L 1.0 nst 2 k1 0.1 o4                                           3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o4 | x d=5.504 at=3 envX=NaN ratio=0.086 dsc=5.504 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o4 | px d=12.52 at=1 envX=NaN ratio=0.1957 dsc=12.52 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o4 | y d=4.525 at=3 envX=NaN ratio=0.07071 dsc=4.525 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o4 | py d=3.892 at=3 envX=NaN ratio=0.06081 dsc=3.892 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o4 | z d=4.562 at=3 envX=NaN ratio=0.07128 dsc=4.562 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.196 undeclaredB=none overbound=none maxd=12.52 px maxcc=0 none declared=none
+ok   kickonset a 1.25: L 1.0 nst 2 k1 0.1 o4                                          3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o4 | x d=8.099 at=3 envX=NaN ratio=0.1265 dsc=8.099 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o4 | px d=12.43 at=1 envX=NaN ratio=0.1943 dsc=12.43 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o4 | y d=4.765 at=3 envX=NaN ratio=0.07445 dsc=4.765 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o4 | py d=4.238 at=3 envX=NaN ratio=0.06622 dsc=4.238 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o4 | z d=5.051 at=3 envX=NaN ratio=0.07893 dsc=5.051 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.194 undeclaredB=none overbound=none maxd=12.43 px maxcc=0 none declared=none
+ok   kickonset a 1.3: L 1.0 nst 2 k1 0.1 o4                                           3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o4 | x d=14.34 at=3 envX=NaN ratio=0.2241 dsc=14.34 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o4 | px d=13.27 at=2 envX=NaN ratio=0.2073 dsc=13.27 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o4 | y d=5.515 at=3 envX=NaN ratio=0.08618 dsc=5.515 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o4 | py d=4.298 at=3 envX=NaN ratio=0.06716 dsc=4.298 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o4 | z d=4.505 at=3 envX=NaN ratio=0.07039 dsc=4.505 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.224 undeclaredB=none overbound=none maxd=14.34 x maxcc=0 none declared=none
+ok   kickonset a 1.35: L 1.0 nst 2 k1 0.1 o4                                          3 turns    2.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o4 | x d=8.068 at=3 envX=NaN ratio=0.1261 dsc=8.068 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o4 | px d=11.28 at=3 envX=NaN ratio=0.1762 dsc=11.28 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o4 | y d=5.415 at=3 envX=NaN ratio=0.08462 dsc=5.415 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o4 | py d=4.866 at=3 envX=NaN ratio=0.07603 dsc=4.866 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o4 | z d=4.467 at=3 envX=NaN ratio=0.0698 dsc=4.467 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o4 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.176 undeclaredB=none overbound=none maxd=11.28 px maxcc=0 none declared=none
+ok   kickonset a 0.6: L 1.0 nst 2 k2 0.1 o2                                           3 turns    7.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k2 0.1 o2 | x d=5.71 at=3 envX=NaN ratio=0.08922 dsc=5.71 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k2 0.1 o2 | px d=7.003 at=1 envX=NaN ratio=0.1094 dsc=7.003 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k2 0.1 o2 | y d=4.46 at=2 envX=NaN ratio=0.06968 dsc=4.46 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k2 0.1 o2 | py d=3.107 at=3 envX=NaN ratio=0.04854 dsc=3.107 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k2 0.1 o2 | z d=2.872 at=3 envX=NaN ratio=0.04487 dsc=2.872 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.6: L 1.0 nst 2 k2 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.6: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.109 undeclaredB=none overbound=none maxd=7.003 px maxcc=0 none declared=none
+ok   kickonset a 0.8: L 1.0 nst 2 k2 0.1 o2                                           3 turns    9.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k2 0.1 o2 | x d=5.418 at=3 envX=NaN ratio=0.08466 dsc=5.418 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k2 0.1 o2 | px d=90.81 at=2 envX=1.554 ratio=0.9755 dsc=62.43 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k2 0.1 o2 | y d=4.843 at=2 envX=1.25 ratio=0.07347 dsc=4.702 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k2 0.1 o2 | py d=3.243 at=3 envX=NaN ratio=0.05067 dsc=3.243 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k2 0.1 o2 | z d=3.368 at=3 envX=NaN ratio=0.05262 dsc=3.368 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 0.8: L 1.0 nst 2 k2 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 0.8: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.976 undeclaredB=none overbound=none maxd=90.81 px maxcc=0 none declared=none
+ok   kickonset a 1.0: L 1.0 nst 2 k2 0.1 o2                                           3 turns    1.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k2 0.1 o2 | x d=5.539 at=2 envX=NaN ratio=0.08654 dsc=5.539 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k2 0.1 o2 | px d=12.17 at=3 envX=NaN ratio=0.1902 dsc=12.17 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k2 0.1 o2 | y d=4.649 at=2 envX=NaN ratio=0.07265 dsc=4.649 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k2 0.1 o2 | py d=3.551 at=3 envX=NaN ratio=0.05549 dsc=3.551 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k2 0.1 o2 | z d=3.729 at=3 envX=NaN ratio=0.05826 dsc=3.729 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.0: L 1.0 nst 2 k2 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.0: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.190 undeclaredB=none overbound=none maxd=12.17 px maxcc=0 none declared=none
+ok   kickonset a 1.1: L 1.0 nst 2 k2 0.1 o2                                           3 turns    1.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k2 0.1 o2 | x d=6.423 at=1 envX=NaN ratio=0.1004 dsc=6.423 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k2 0.1 o2 | px d=17.6 at=3 envX=NaN ratio=0.2749 dsc=17.6 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k2 0.1 o2 | y d=4.248 at=2 envX=NaN ratio=0.06637 dsc=4.248 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k2 0.1 o2 | py d=3.88 at=3 envX=NaN ratio=0.06063 dsc=3.88 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k2 0.1 o2 | z d=3.46 at=3 envX=NaN ratio=0.05406 dsc=3.46 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.1: L 1.0 nst 2 k2 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.1: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.275 undeclaredB=none overbound=none maxd=17.6 px maxcc=0 none declared=none
+ok   kickonset a 1.2: L 1.0 nst 2 k2 0.1 o2                                           3 turns    1.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k2 0.1 o2 | x d=11.54 at=1 envX=NaN ratio=0.1804 dsc=11.54 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k2 0.1 o2 | px d=10.66 at=2 envX=NaN ratio=0.1666 dsc=10.66 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k2 0.1 o2 | y d=4.106 at=2 envX=NaN ratio=0.06416 dsc=4.106 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k2 0.1 o2 | py d=3.553 at=3 envX=NaN ratio=0.05551 dsc=3.553 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k2 0.1 o2 | z d=3.679 at=3 envX=NaN ratio=0.05748 dsc=3.679 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.2: L 1.0 nst 2 k2 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.2: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.180 undeclaredB=none overbound=none maxd=11.54 x maxcc=0 none declared=none
+ok   kickonset a 1.25: L 1.0 nst 2 k2 0.1 o2                                          3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k2 0.1 o2 | x d=14.54 at=1 envX=NaN ratio=0.2272 dsc=14.54 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k2 0.1 o2 | px d=14.29 at=2 envX=NaN ratio=0.2233 dsc=14.29 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k2 0.1 o2 | y d=4.262 at=2 envX=NaN ratio=0.06659 dsc=4.262 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k2 0.1 o2 | py d=3.501 at=3 envX=NaN ratio=0.05471 dsc=3.501 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k2 0.1 o2 | z d=3.238 at=3 envX=NaN ratio=0.05059 dsc=3.238 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.25: L 1.0 nst 2 k2 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.25: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.227 undeclaredB=none overbound=none maxd=14.54 x maxcc=0 none declared=none
+ok   kickonset a 1.3: L 1.0 nst 2 k2 0.1 o2                                           3 turns    1.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k2 0.1 o2 | x d=15.5 at=1 envX=NaN ratio=0.2422 dsc=15.5 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k2 0.1 o2 | px d=15.85 at=3 envX=NaN ratio=0.2476 dsc=15.85 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k2 0.1 o2 | y d=4.104 at=2 envX=NaN ratio=0.06412 dsc=4.104 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k2 0.1 o2 | py d=3.653 at=3 envX=NaN ratio=0.05708 dsc=3.653 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k2 0.1 o2 | z d=3.961 at=3 envX=NaN ratio=0.0619 dsc=3.961 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.3: L 1.0 nst 2 k2 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.3: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.248 undeclaredB=none overbound=none maxd=15.85 px maxcc=0 none declared=none
+ok   kickonset a 1.35: L 1.0 nst 2 k2 0.1 o2                                          3 turns    1.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k2 0.1 o2 | x d=14.45 at=1 envX=NaN ratio=0.2258 dsc=14.45 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k2 0.1 o2 | px d=8.042 at=3 envX=NaN ratio=0.1257 dsc=8.042 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k2 0.1 o2 | y d=3.971 at=2 envX=NaN ratio=0.06205 dsc=3.971 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k2 0.1 o2 | py d=3.33 at=3 envX=NaN ratio=0.05202 dsc=3.33 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k2 0.1 o2 | z d=3.581 at=3 envX=NaN ratio=0.05595 dsc=3.581 cc=0 ccat=0 envT=NaN bounded=-/-
+COORD Float64 2000 kickonset a 1.35: L 1.0 nst 2 k2 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float64 2000 kickonset a 1.35: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.226 undeclaredB=none overbound=none maxd=14.45 x maxcc=0 none declared=none
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3687896, pidfile: /tmp/octopus_depots/sb4-D/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  35822.5 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+# 7.63 min
+# GPU co-tenants after: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687342, julia;, Sun Dec 13 03:52:04 AM EST 2026

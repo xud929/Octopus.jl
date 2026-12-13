@@ -690,6 +690,14 @@ session, its reviewer's planted device defect, which a bound constant in the pit
 every pitch); the stated bound is the census's at scale 1, read as `cc / scale`. The merge's
 summary scale is 1 (each coordinate's bound read per cause).
 
+`cpu_cuda_line_floor` (keyword, default `false`): a line holding the cause stays judged by G,
+each coordinate the cause names within `max(32 max(envT, 1), the cause's CPU-against-CUDA
+bound as it applies)` (`_rounding_g`), rather than NOT JUDGED as a line holding any other
+member whose declaration bounds CPU against CUDA (the note's section 1, item 5). For a cause
+whose difference is a local quantum the rest of the line does not amplify (the pitched frame;
+unit D of the fourth session, its reviewer's planted device defect on a misaligned FODO cell,
+which a whole line NOT JUDGED let pass at every pitch from 6.1e-5).
+
 One method of `_declared_class(op)` beside each kind's kernel answers it, its guard
 reading the kernel's own quantity; `nothing` (the default) is undeclared. An op has at most
 one declaration: where two causes overlap the method returns their merge
@@ -709,10 +717,11 @@ struct DeclaredClass
     causes::Tuple{Vararg{DeclaredClass}}
     exact_scaled::Bool
     cpu_cuda_scale::Float64
+    cpu_cuda_line_floor::Bool
     function DeclaredClass(regime::AbstractString, coordinates::Tuple{Vararg{Symbol}},
                            cpu_cuda_bound::NTuple{2,Union{Integer,Nothing}}, exact_bound::NTuple{2,Union{Integer,Nothing}},
                            turns::Integer, todo_rows::Tuple{Vararg{AbstractString}}, why::AbstractString;
-                           exact_scaled::Bool=false, cpu_cuda_scale::Real=1.0)
+                           exact_scaled::Bool=false, cpu_cuda_scale::Real=1.0, cpu_cuda_line_floor::Bool=false)
         isempty(strip(regime)) && throw(ArgumentError("DeclaredClass: an empty regime"))
         isempty(strip(why)) && throw(ArgumentError("DeclaredClass: $(repr(regime)) states no why"))
         isempty(coordinates) && throw(ArgumentError("DeclaredClass: $(repr(regime)) bounds no coordinate"))
@@ -735,9 +744,11 @@ struct DeclaredClass
             "DeclaredClass: $(repr(regime)) states a CPU-against-CUDA scale $(cpu_cuda_scale); give a power of two in (0, 1]"))
         sc == 1 || any(!isnothing, cpu_cuda_bound) || throw(ArgumentError(
             "DeclaredClass: $(repr(regime)) scales a CPU-against-CUDA bound it does not state"))
+        cpu_cuda_line_floor && all(isnothing, cpu_cuda_bound) && throw(ArgumentError(
+            "DeclaredClass: $(repr(regime)) floors a line's G with a CPU-against-CUDA bound it does not state"))
         return new(String(regime), coordinates, map(b -> b === nothing ? nothing : Int(b), cpu_cuda_bound),
                    map(b -> b === nothing ? nothing : Int(b), exact_bound), Int(turns), map(String, todo_rows), String(why), (),
-                   exact_scaled, sc)
+                   exact_scaled, sc, cpu_cuda_line_floor)
     end
     # the merge of two or more declarations of one cause each (`_merge_declared`): its fields the summary (the union
     # of the coordinates, the larger bound in each precision, the smaller turns, every row and text, scaled where any
@@ -751,7 +762,9 @@ struct DeclaredClass
                    Tuple(unique!(collect(Symbol, Iterators.flatten(c.coordinates for c in causes)))),
                    (bound(:cpu_cuda_bound, 1), bound(:cpu_cuda_bound, 2)), (bound(:exact_bound, 1), bound(:exact_bound, 2)),
                    minimum(c.turns for c in causes), Tuple(unique!(collect(String, Iterators.flatten(c.todo_rows for c in causes)))),
-                   join((c.why for c in causes), "; and "), causes, any(c -> c.exact_scaled, causes), 1.0)
+                   join((c.why for c in causes), "; and "), causes, any(c -> c.exact_scaled, causes), 1.0,
+                   all(c -> c.cpu_cuda_line_floor || all(isnothing, c.cpu_cuda_bound), causes) &&
+                   any(c -> c.cpu_cuda_line_floor, causes))
     end
 end
 

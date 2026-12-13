@@ -803,7 +803,10 @@ turns the caller judges: the reader passes its read's, judging one turn at a tim
 CPU against CUDA in `T` holds the coordinates it bounds to that bound at or below its `turns`,
 NOT JUDGED above them; a line holding a member whose declaration bounds CPU against CUDA in
 `T` is NOT JUDGED, named with the member and its docs/todo.md rows (the owner's answer 15 of
-2026-12-11). NOT JUDGED also in a precision other than Float64 and Float32 and with no
+2026-12-11), unless each of the member's causes bounding CPU against CUDA floors a line's G
+(`DeclaredClass`'s `cpu_cuda_line_floor`, the pitched frame): then the line is judged, each
+coordinate such a cause names within the larger of G's bound and that cause's bound as it
+applies (unit D of the rounding simplification batch's fourth session). NOT JUDGED also in a precision other than Float64 and Float32 and with no
 particle finite on both arms. A particle lost on one backend only is a violation wherever
 the beam is compared, its ulps judged or not (a loss is no rounding a declaration bounds):
 then `judged` is true, `violations` names the loss and `reason` the NOT JUDGED of the ulps.
@@ -848,7 +851,23 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
     both_finite = count(i -> all(k -> isfinite(coordinate_arrays(cpu_h)[k][i]) && isfinite(coordinate_arrays(cuda_h)[k][i]), 1:6), 1:n)
     both_finite == 0 && return unjudged("no particle is finite on both arms")
     dec = _rounding_declared_of(ops, T, nspecs; turns=declared_turns)
-    blocking = [(op, d) for (op, d) in dec.members if _declared_cpu_cuda(d, T) !== nothing]
+    # a line's declared members: one whose CPU-against-CUDA causes all floor a line's G (`cpu_cuda_line_floor`, the
+    # pitched frame's quantum) leaves the line judged, each coordinate its causes name within the larger of G's bound
+    # and that floor; any other bounding CPU against CUDA in T leaves the line NOT JUDGED (the note's section 1, item 5)
+    blocking = Tuple{Any,DeclaredClass}[]
+    floors = Dict{Symbol,Tuple{Float64,String}}()
+    for (op, d) in dec.members
+        ks = [k for k in _declared_causes(d) if _declared_cpu_cuda(k, T) !== nothing]
+        isempty(ks) && continue
+        if all(k -> k.cpu_cuda_line_floor, ks)
+            for k in ks, c in k.coordinates
+                v = Float64(_declared_cpu_cuda(k, T, c))
+                v > get(floors, c, (0.0, ""))[1] && (floors[c] = (v, k.regime))
+            end
+        else
+            push!(blocking, (op, d))
+        end
+    end
     isempty(blocking) || return unjudged(_rounding_line_member_reason(blocking, T))
     declared = (dec.declared !== nothing && _declared_cpu_cuda(dec.declared, T) !== nothing) ? dec.declared : nothing
     declared !== nothing && turns > declared.turns && return unjudged(_rounding_above_turns_reason(declared))
@@ -864,8 +883,9 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
                                          "docs/todo.md: $(_rounding_rows_words(declared)))")
             continue
         end
-        if q <= _ROUNDING_G
-            push!(cells, "$(c)=$(_rounding_fmt(q))")
+        fl = get(floors, c, nothing)
+        if q <= _ROUNDING_G || (fl !== nothing && q <= fl[1])
+            push!(cells, "$(c)=$(_rounding_fmt(q))" * (fl === nothing ? "" : " (a line member's floor $(_rounding_fmt(fl[1])))"))
             continue
         end
         if envT === nothing
@@ -876,8 +896,13 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
             envT = [maximum(run[j] for run in runs) for j in 1:6]
         end
         e = envT[k]
-        bound = _ROUNDING_G * max(e, 1.0)
+        bound = max(_ROUNDING_G * max(e, 1.0), fl === nothing ? 0.0 : fl[1])
         push!(cells, "$(c)=$(_rounding_fmt(q)) (envT $(_rounding_fmt(e)), bound $(_rounding_fmt(bound)))")
+        if fl !== nothing
+            q <= bound || push!(violations, "$(sentence(c, q)) exceeds max($(_ROUNDING_G) x max(envT $(_rounding_fmt(e)), 1), " *
+                                            "a line member's declared $(_rounding_fmt(fl[1])) (\"$(fl[2])\")) = $(_rounding_fmt(bound))")
+            continue
+        end
         # an envT of 0 beside a difference of many ulps: the members moved this output by nothing, which a coordinate
         # quantized by a larger intermediate (a pitched frame's momenta at ulp(sin pitch)) reads by chance (review
         # lead RV2-12, unit D of the fourth session): named beside the violation
@@ -1245,6 +1270,10 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("skew quad pole faces 0.3, every fringe, soft edge", QuadrupoleSpec(L=0.3, kn=(0.0, 1.2), ks=(0.0, 0.3), e1=0.3, e2=0.3, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
         ("sbend k1 pole faces 0.1, every fringe, soft edge", SBendSpec(L=1.1, angle=0.05, k1=0.2, e1=0.1, e2=0.1, fringe=:all, va=0.03, vs=1.0e-4, nst=2)),
         ("sbend stepped, 0.75 rad per body step (R1-3)", SBendSpec(L=1.0, h=3.0, b0=3.0, k1=0.1, nst=2)),
+        # just inside the kicked bodies' documented edge, 0.6 rad per body step, with 16 steps (B from 0.8 there; unit D
+        # of the batch's fourth session, `_DECLARED_QUARTER_TURN`'s note; 0.44 / 0.65 of C_A max(envX, 1), Float64 /
+        # Float32, at 400 particles)
+        ("sbend stepped with a gradient, 16 steps at 0.6 rad per body step", SBendSpec(L=1.0, h=19.2, b0=19.2, k1=0.1, nst=16)),
         # SAD's hard-edge dipole fringe (plan step 7 (c), `bend_fringe_model = :sad`) on a bend, a faced bend and a
         # straight magnet with a dipole
         ("sbend, SAD fringe", SBendSpec(L=1.1, angle=0.198, bend_fringe_model=:sad)),

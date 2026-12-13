@@ -1,0 +1,87 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03 --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/test/run_extracted_testsets.jl <titles below>
+#   A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D)
+# pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 03:43:31 AM EST 2026
+Precompiling packages...
+  35059.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+Precompiling packages...
+   7759.0 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.0, b0 = 0.0, kick dipole K0 = 1.0, nst = 1, integrator_order = 2): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 1, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.0
+│   b0 = 0.0
+│   K0 = 1.0
+│   nst = 1
+│   integrator_order = 2
+│   lost_pass = 1
+│   twin_pass = 0
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/src/elements/lattice_magnets.jl:3117
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2, b0 = 0.0, kick dipole K0 = 1.2, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2
+│   b0 = 0.0
+│   K0 = 1.2
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/src/elements/lattice_magnets.jl:3117
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 1.2000011999999998, b0 = 0.0, kick dipole K0 = 1.2000011999999998, nst = 2, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 2, where its :exact twin (the kick's dipole in the exact map, b0 + K0) keeps it through pass 100 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 3 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 1.2000011999999998
+│   b0 = 0.0
+│   K0 = 1.2000011999999998
+│   nst = 2
+│   integrator_order = 4
+│   lost_pass = 2
+│   twin_pass = 0
+│   nst_needed = 3
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/src/elements/lattice_magnets.jl:3117
+┌ Warning: ElementSpec{:sbend} (L = 1.0, h = 0.3, b0 = 0.0, kick dipole K0 = 0.3, nst = 1, integrator_order = 4): repeated alone, its drift-kick integration loses a probe particle 0.0001 m off the axis in x and y at pass 3, where its :exact twin (the kick's dipole in the exact map, b0 + K0) loses it at pass 10 (the large-step survival criterion: lost within 30 passes, lost meaning beyond 0.1 m in x or y or not finite under either model, the twin keeping it at least 2 times as long); in a lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the loss. Set nst >= 2 (the smallest step count at which the criterion is silent), or bend_model = :exact.
+│   kind = :sbend
+│   L = 1.0
+│   h = 0.3
+│   b0 = 0.0
+│   K0 = 0.3
+│   nst = 1
+│   integrator_order = 4
+│   lost_pass = 3
+│   twin_pass = 10
+│   nst_needed = 2
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03/src/elements/lattice_magnets.jl:3117
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D) (rounding_float64.jl) ===
+A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D): Test Failed at rounding_float64.jl[A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D)]:163
+  Expression: caught == (k > 0)
+   Evaluated: false == true
+     Context: pitch = 0.001
+              k = 4096
+              violations = String[]
+              named = ["FODO pitched 0.001, planted px 4096 [Float64, 1 turn, 400 particles]: exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member: MisalignedElement in \"a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)\" (docs/todo.md: \"Moderate cancellations the rounding triage found\"); MisalignedElement in \"a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)\" (docs/todo.md: \"Moderate cancellations the rounding triage found\")", "FODO pitched 0.001, planted px 4096 [Float64, 2 turns, 400 particles]: exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member: MisalignedElement in \"a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)\" (docs/todo.md: \"Moderate cancellations the rounding triage found\"); MisalignedElement in \"a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)\" (docs/todo.md: \"Moderate cancellations the rounding triage found\")", "FODO pitched 0.001, planted px 4096 [Float64, 3 turns, 400 particles]: exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member: MisalignedElement in \"a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)\" (docs/todo.md: \"Moderate cancellations the rounding triage found\"); MisalignedElement in \"a pitched frame (a misalignment's pitch up to 10 mrad); and a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)\" (docs/todo.md: \"Moderate cancellations the rounding triage found\")"]
+
+Stacktrace:
+ [1] top-level scope
+   @ rounding_float64.jl[A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D)]:2
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ rounding_float64.jl[A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D)]:161 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1708 [inlined]
+ [5] macro expansion
+   @ rounding_float64.jl[A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D)]:163 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                                                                                                                                                                                                                                                       | Pass  Fail  Total     Time
+A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D) |   57     1     58  3m58.8s
+RNG of the outermost testset: Xoshiro(0xfbba3faae99b437a, 0x3136f8bba04d4bc2, 0xbedf85d4e4831e98, 0xa089108823f4fac9, 0xad7c3abf3cc59b37)
+!!! block failed: A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D) -- Some tests did not pass: 57 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D)
+# exit 1 Sun Dec 13 03:48:28 AM EST 2026

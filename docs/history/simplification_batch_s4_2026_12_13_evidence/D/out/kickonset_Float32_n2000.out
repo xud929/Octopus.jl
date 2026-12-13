@@ -1,0 +1,282 @@
+# d_summarize.py: COORD lines dropped (the full output: result/simplification_batch_s4_2026_12_13/D/kickonset_Float32_n2000.out)
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float32 2000 cpu kickonset
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 2f3f04b6, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 03:33:49 AM EST 2026
+# GPU co-tenants before: 3664258, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3665691, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3676461, julia;3676606, julia;3676605, julia;
+# tree 2f3f04b6; Float32: 108 instances, N 2000, arms cpu, scans kickonset, share 1/1, CUDA inactive, threads 4
+ok   kickonset a 1.4: L 1.0 nst 2 k1 0.1 o2                                           3 turns   31.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.4: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.423 undeclaredB=none overbound=none maxd=27.05 x maxcc=0 none declared=none
+ok   kickonset a 1.45: L 1.0 nst 2 k1 0.1 o2                                          3 turns    1.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.45: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.430 undeclaredB=none overbound=none maxd=27.52 x maxcc=0 none declared=none
+ok   kickonset a 1.48: L 1.0 nst 2 k1 0.1 o2                                          3 turns    1.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.48: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.519 undeclaredB=none overbound=none maxd=33.21 x maxcc=0 none declared=none
+ok   kickonset a 1.5: L 1.0 nst 2 k1 0.1 o2                                           3 turns    1.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.5: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.819 undeclaredB=none overbound=none maxd=52.4 x maxcc=0 none declared=none
+ok   kickonset a 1.52: L 1.0 nst 2 k1 0.1 o2                                          3 turns    1.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.52: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.577 undeclaredB=none overbound=none maxd=36.93 x maxcc=0 none declared=none
+ok   kickonset a 1.53: L 1.0 nst 2 k1 0.1 o2                                          3 turns    1.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.53: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.413 undeclaredB=none overbound=none maxd=26.44 x maxcc=0 none declared=none
+ok   kickonset a 1.54: L 1.0 nst 2 k1 0.1 o2                                          3 turns    9.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.54: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.720 undeclaredB=none overbound=none maxd=91.47 px maxcc=0 none declared=none
+ok   kickonset a 1.545: L 1.0 nst 2 k1 0.1 o2                                         3 turns    1.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.545: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.978 undeclaredB=none overbound=none maxd=62.59 px maxcc=0 none declared=none
+ok   kickonset a 1.55: L 1.0 nst 2 k1 0.1 o2                                          3 turns    8.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.55: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.986 undeclaredB=none overbound=none maxd=71.19 px maxcc=0 none declared=none
+RED  kickonset a 1.553: L 1.0 nst 2 k1 0.1 o2                                         3 turns    7.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.553: L 1.0 nst 2 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 84.4 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.26, 1) = 80.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.553: L 1.0 nst 2 k1 0.1 o2 | maxratio=1.048 undeclaredB=px overbound=none maxd=90.81 px maxcc=0 none declared=none
+ok   kickonset a 1.555: L 1.0 nst 2 k1 0.1 o2                                         3 turns    7.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.555: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.899 undeclaredB=none overbound=none maxd=131.9 px maxcc=0 none declared=none
+RED  kickonset a 1.558: L 1.0 nst 2 k1 0.1 o2                                         3 turns    8.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.558: L 1.0 nst 2 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 174.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.95, 1) = 125.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.558: L 1.0 nst 2 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU px 126.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.7, 1) = 109.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.558: L 1.0 nst 2 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 80.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.21, 1) = 77.6: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.558: L 1.0 nst 2 k1 0.1 o2 | maxratio=1.391 undeclaredB=px overbound=none maxd=173.9 px maxcc=0 none declared=none
+ok   kickonset a 1.4: L 1.0 nst 4 k1 0.1 o2                                           3 turns    1.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.4: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.384 undeclaredB=none overbound=none maxd=24.57 x maxcc=0 none declared=none
+ok   kickonset a 1.45: L 1.0 nst 4 k1 0.1 o2                                          3 turns    1.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.45: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.423 undeclaredB=none overbound=none maxd=27.06 px maxcc=0 none declared=none
+ok   kickonset a 1.48: L 1.0 nst 4 k1 0.1 o2                                          3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.48: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.418 undeclaredB=none overbound=none maxd=26.74 px maxcc=0 none declared=none
+ok   kickonset a 1.5: L 1.0 nst 4 k1 0.1 o2                                           3 turns    1.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.5: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.732 undeclaredB=none overbound=none maxd=46.84 x maxcc=0 none declared=none
+ok   kickonset a 1.52: L 1.0 nst 4 k1 0.1 o2                                          3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.52: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.735 undeclaredB=none overbound=none maxd=47.05 x maxcc=0 none declared=none
+ok   kickonset a 1.53: L 1.0 nst 4 k1 0.1 o2                                          3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.53: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.692 undeclaredB=none overbound=none maxd=44.27 x maxcc=0 none declared=none
+RED  kickonset a 1.54: L 1.0 nst 4 k1 0.1 o2                                          3 turns   14.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.54: L 1.0 nst 4 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 66.7 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.928, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.54: L 1.0 nst 4 k1 0.1 o2 | maxratio=1.043 undeclaredB=x overbound=none maxd=66.74 x maxcc=0 none declared=none
+ok   kickonset a 1.545: L 1.0 nst 4 k1 0.1 o2                                         3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.545: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.636 undeclaredB=none overbound=none maxd=40.7 x maxcc=0 none declared=none
+ok   kickonset a 1.55: L 1.0 nst 4 k1 0.1 o2                                          3 turns    2.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.55: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.637 undeclaredB=none overbound=none maxd=40.78 x maxcc=0 none declared=none
+RED  kickonset a 1.553: L 1.0 nst 4 k1 0.1 o2                                         3 turns   13.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.553: L 1.0 nst 4 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 103.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.57, 1) = 101.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.553: L 1.0 nst 4 k1 0.1 o2 | maxratio=1.024 undeclaredB=px overbound=none maxd=103.1 px maxcc=0 none declared=none
+ok   kickonset a 1.555: L 1.0 nst 4 k1 0.1 o2                                         3 turns   11.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.555: L 1.0 nst 4 k1 0.1 o2 | maxratio=0.926 undeclaredB=none overbound=none maxd=66.93 px maxcc=0 none declared=none
+RED  kickonset a 1.558: L 1.0 nst 4 k1 0.1 o2                                         3 turns   11.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.558: L 1.0 nst 4 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 94.7 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.17, 1) = 74.9: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.558: L 1.0 nst 4 k1 0.1 o2 | maxratio=1.264 undeclaredB=px overbound=none maxd=94.69 px maxcc=0 none declared=none
+ok   kickonset a 1.4: L 1.0 nst 8 k1 0.1 o2                                           3 turns    3.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.4: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.821 undeclaredB=none overbound=none maxd=52.56 px maxcc=0 none declared=none
+ok   kickonset a 1.45: L 1.0 nst 8 k1 0.1 o2                                          3 turns    3.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.45: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.550 undeclaredB=none overbound=none maxd=35.22 x maxcc=0 none declared=none
+ok   kickonset a 1.48: L 1.0 nst 8 k1 0.1 o2                                          3 turns    3.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.48: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.469 undeclaredB=none overbound=none maxd=30.01 x maxcc=0 none declared=none
+ok   kickonset a 1.5: L 1.0 nst 8 k1 0.1 o2                                           3 turns    3.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.5: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.762 undeclaredB=none overbound=none maxd=48.74 px maxcc=0 none declared=none
+ok   kickonset a 1.52: L 1.0 nst 8 k1 0.1 o2                                          3 turns    4.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.52: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.681 undeclaredB=none overbound=none maxd=43.61 px maxcc=0 none declared=none
+ok   kickonset a 1.53: L 1.0 nst 8 k1 0.1 o2                                          3 turns    3.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.53: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.722 undeclaredB=none overbound=none maxd=46.2 px maxcc=0 none declared=none
+RED  kickonset a 1.54: L 1.0 nst 8 k1 0.1 o2                                          3 turns   23.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.54: L 1.0 nst 8 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 69.9 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.712, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.54: L 1.0 nst 8 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 68.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.409, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.54: L 1.0 nst 8 k1 0.1 o2 | maxratio=1.092 undeclaredB=x overbound=none maxd=69.9 x maxcc=0 none declared=none
+ok   kickonset a 1.545: L 1.0 nst 8 k1 0.1 o2                                         3 turns    3.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.545: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.898 undeclaredB=none overbound=none maxd=57.45 x maxcc=0 none declared=none
+ok   kickonset a 1.55: L 1.0 nst 8 k1 0.1 o2                                          3 turns    3.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.55: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.879 undeclaredB=none overbound=none maxd=56.23 x maxcc=0 none declared=none
+RED  kickonset a 1.553: L 1.0 nst 8 k1 0.1 o2                                         3 turns   24.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.553: L 1.0 nst 8 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 69.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.903, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.553: L 1.0 nst 8 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 97.1 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.784, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.553: L 1.0 nst 8 k1 0.1 o2 | maxratio=1.517 undeclaredB=x overbound=none maxd=97.07 x maxcc=0 none declared=none
+RED  kickonset a 1.555: L 1.0 nst 8 k1 0.1 o2                                         3 turns   25.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.555: L 1.0 nst 8 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 68.8 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.83, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.555: L 1.0 nst 8 k1 0.1 o2 | maxratio=1.075 undeclaredB=x overbound=none maxd=68.81 x maxcc=0 none declared=none
+ok   kickonset a 1.558: L 1.0 nst 8 k1 0.1 o2                                         3 turns    3.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.558: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.880 undeclaredB=none overbound=none maxd=56.35 px maxcc=0 none declared=none
+RED  kickonset a 1.4: L 1.0 nst 16 k1 0.1 o2                                          3 turns   46.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.4: L 1.0 nst 16 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 93.8 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.276, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.4: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 155.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.11, 1) = 71.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.4: L 1.0 nst 16 k1 0.1 o2 | maxratio=2.180 undeclaredB=x overbound=none maxd=155.4 x maxcc=0 none declared=none
+RED  kickonset a 1.45: L 1.0 nst 16 k1 0.1 o2                                         3 turns   49.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.45: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 65.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.707, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.45: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.019 undeclaredB=px overbound=none maxd=65.25 px maxcc=0 none declared=none
+RED  kickonset a 1.48: L 1.0 nst 16 k1 0.1 o2                                         3 turns   48.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.48: L 1.0 nst 16 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 94.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.831, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.48: L 1.0 nst 16 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU px 110.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.8, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.48: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 160.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.14, 1) = 72.9: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.48: L 1.0 nst 16 k1 0.1 o2 | maxratio=2.199 undeclaredB=px overbound=none maxd=160.4 px maxcc=0 none declared=none
+RED  kickonset a 1.5: L 1.0 nst 16 k1 0.1 o2                                          3 turns   46.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.5: L 1.0 nst 16 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 90.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.399, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.5: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 158.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.908, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.5: L 1.0 nst 16 k1 0.1 o2 | maxratio=2.467 undeclaredB=x overbound=none maxd=157.9 x maxcc=0 none declared=none
+RED  kickonset a 1.52: L 1.0 nst 16 k1 0.1 o2                                         3 turns   46.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.52: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 68.9 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.878, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.52: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.076 undeclaredB=px overbound=none maxd=68.88 px maxcc=0 none declared=none
+RED  kickonset a 1.53: L 1.0 nst 16 k1 0.1 o2                                         3 turns   46.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.53: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 106.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.02, 1) = 65.4: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.53: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.620 undeclaredB=x overbound=none maxd=105.9 x maxcc=0 none declared=none
+RED  kickonset a 1.54: L 1.0 nst 16 k1 0.1 o2                                         3 turns   47.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.54: L 1.0 nst 16 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU x 65.5 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 0.635, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.54: L 1.0 nst 16 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU px 79.7 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.83, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.54: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 94.3 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.33, 1) = 84.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.54: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 111.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.172, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.54: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU py 93.6 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.4, 1) = 89.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.54: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.735 undeclaredB=x,px,py overbound=none maxd=111 px maxcc=0 none declared=none
+RED  kickonset a 1.545: L 1.0 nst 16 k1 0.1 o2                                        3 turns   46.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.545: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 82.2 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.562, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.545: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.285 undeclaredB=px overbound=none maxd=82.24 px maxcc=0 none declared=none
+RED  kickonset a 1.55: L 1.0 nst 16 k1 0.1 o2                                         3 turns   50.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.55: L 1.0 nst 16 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 64.7 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.377, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.55: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 80.5 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.826, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.55: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.257 undeclaredB=x,px overbound=none maxd=80.47 px maxcc=0 none declared=none
+RED  kickonset a 1.553: L 1.0 nst 16 k1 0.1 o2                                        3 turns   49.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.553: L 1.0 nst 16 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 123.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.527, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.553: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 126.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.344, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.553: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 115.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.899, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.553: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.974 undeclaredB=x,px overbound=none maxd=126.4 x maxcc=0 none declared=none
+RED  kickonset a 1.555: L 1.0 nst 16 k1 0.1 o2                                        3 turns   51.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.555: L 1.0 nst 16 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 76.1 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.621, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.555: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 83.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.231, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.555: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 64.5 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.906, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.555: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.296 undeclaredB=x,px overbound=none maxd=82.96 x maxcc=0 none declared=none
+RED  kickonset a 1.558: L 1.0 nst 16 k1 0.1 o2                                        3 turns   52.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.558: L 1.0 nst 16 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 70.2 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 0.746, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.558: L 1.0 nst 16 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 84.4 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 0.465, 1) = 64.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.558: L 1.0 nst 16 k1 0.1 o2 | maxratio=1.318 undeclaredB=x overbound=none maxd=84.36 x maxcc=0 none declared=none
+ok   kickonset a 1.4: L 3.0 nst 4 k1 0.1 o2                                           3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.4: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.639 undeclaredB=none overbound=none maxd=40.92 x maxcc=0 none declared=none
+ok   kickonset a 1.45: L 3.0 nst 4 k1 0.1 o2                                          3 turns    1.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.45: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.430 undeclaredB=none overbound=none maxd=27.5 px maxcc=0 none declared=none
+ok   kickonset a 1.48: L 3.0 nst 4 k1 0.1 o2                                          3 turns   13.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.48: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.862 undeclaredB=none overbound=none maxd=88.66 x maxcc=0 none declared=none
+ok   kickonset a 1.5: L 3.0 nst 4 k1 0.1 o2                                           3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.5: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.785 undeclaredB=none overbound=none maxd=50.24 x maxcc=0 none declared=none
+ok   kickonset a 1.52: L 3.0 nst 4 k1 0.1 o2                                          3 turns   14.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.52: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.953 undeclaredB=none overbound=none maxd=65.97 x maxcc=0 none declared=none
+RED  kickonset a 1.53: L 3.0 nst 4 k1 0.1 o2                                          3 turns   13.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.53: L 3.0 nst 4 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU x 78.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.19, 1) = 76.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.53: L 3.0 nst 4 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 117.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.42, 1) = 91.1: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.53: L 3.0 nst 4 k1 0.1 o2 | maxratio=1.283 undeclaredB=x overbound=none maxd=116.8 x maxcc=0 none declared=none
+ok   kickonset a 1.54: L 3.0 nst 4 k1 0.1 o2                                          3 turns    1.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.54: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.982 undeclaredB=none overbound=none maxd=62.83 x maxcc=0 none declared=none
+ok   kickonset a 1.545: L 3.0 nst 4 k1 0.1 o2                                         3 turns    2.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.545: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.878 undeclaredB=none overbound=none maxd=56.21 x maxcc=0 none declared=none
+ok   kickonset a 1.55: L 3.0 nst 4 k1 0.1 o2                                          3 turns    1.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.55: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.834 undeclaredB=none overbound=none maxd=53.35 x maxcc=0 none declared=none
+RED  kickonset a 1.553: L 3.0 nst 4 k1 0.1 o2                                         3 turns   15.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.553: L 3.0 nst 4 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU x 88.3 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 1.11, 1) = 70.8: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.553: L 3.0 nst 4 k1 0.1 o2 | maxratio=1.247 undeclaredB=x overbound=none maxd=110.7 px maxcc=0 none declared=none
+ok   kickonset a 1.555: L 3.0 nst 4 k1 0.1 o2                                         3 turns   14.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.555: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.834 undeclaredB=none overbound=none maxd=94.75 px maxcc=0 none declared=none
+ok   kickonset a 1.558: L 3.0 nst 4 k1 0.1 o2                                         3 turns   14.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.558: L 3.0 nst 4 k1 0.1 o2 | maxratio=0.957 undeclaredB=none overbound=none maxd=91.04 px maxcc=0 none declared=none
+ok   kickonset a 1.4: L 1.0 nst 1 k1 0.1 o2                                           3 turns    0.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.4: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.212 undeclaredB=none overbound=none maxd=13.56 px maxcc=0 none declared=none
+ok   kickonset a 1.45: L 1.0 nst 1 k1 0.1 o2                                          3 turns    0.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.45: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.249 undeclaredB=none overbound=none maxd=15.93 px maxcc=0 none declared=none
+ok   kickonset a 1.48: L 1.0 nst 1 k1 0.1 o2                                          3 turns    0.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.48: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.243 undeclaredB=none overbound=none maxd=15.54 px maxcc=0 none declared=none
+ok   kickonset a 1.5: L 1.0 nst 1 k1 0.1 o2                                           3 turns    0.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.5: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.581 undeclaredB=none overbound=none maxd=37.21 px maxcc=0 none declared=none
+ok   kickonset a 1.52: L 1.0 nst 1 k1 0.1 o2                                          3 turns    0.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.52: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.539 undeclaredB=none overbound=none maxd=34.48 px maxcc=0 none declared=none
+ok   kickonset a 1.53: L 1.0 nst 1 k1 0.1 o2                                          3 turns    5.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.53: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.753 undeclaredB=none overbound=none maxd=69.79 px maxcc=0 none declared=none
+ok   kickonset a 1.54: L 1.0 nst 1 k1 0.1 o2                                          3 turns    5.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.54: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.690 undeclaredB=none overbound=none maxd=81.66 px maxcc=0 none declared=none
+ok   kickonset a 1.545: L 1.0 nst 1 k1 0.1 o2                                         3 turns    5.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.545: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.806 undeclaredB=none overbound=none maxd=153.1 px maxcc=0 none declared=none
+ok   kickonset a 1.55: L 1.0 nst 1 k1 0.1 o2                                          3 turns    5.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.55: L 1.0 nst 1 k1 0.1 o2 | maxratio=0.950 undeclaredB=none overbound=none maxd=127.2 px maxcc=0 none declared=none
+RED  kickonset a 1.553: L 1.0 nst 1 k1 0.1 o2                                         3 turns    6.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.553: L 1.0 nst 1 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 173.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.56, 1) = 164.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.553: L 1.0 nst 1 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU px 142.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 2.06, 1) = 132.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.553: L 1.0 nst 1 k1 0.1 o2 | maxratio=1.075 undeclaredB=px overbound=none maxd=172.9 px maxcc=0 none declared=none
+RED  kickonset a 1.555: L 1.0 nst 1 k1 0.1 o2                                         3 turns    6.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.555: L 1.0 nst 1 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 156.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.39, 1) = 153.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.555: L 1.0 nst 1 k1 0.1 o2 | maxratio=1.019 undeclaredB=px overbound=none maxd=155.8 px maxcc=0 none declared=none
+RED  kickonset a 1.558: L 1.0 nst 1 k1 0.1 o2                                         3 turns    6.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.558: L 1.0 nst 1 k1 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 163.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.13, 1) = 136.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.558: L 1.0 nst 1 k1 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU px 236.0 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 3.25, 1) = 208.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.558: L 1.0 nst 1 k1 0.1 o2 [Float32, 3 turns, 2000 particles]: CPU px 169.0 ulps of its scale from the 256-bit result exceeds C_A(3) x max(envX 2.19, 1) = 140.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.558: L 1.0 nst 1 k1 0.1 o2 | maxratio=1.208 undeclaredB=px overbound=none maxd=236.3 px maxcc=0 none declared=none
+ok   kickonset a 1.4: L 1.0 nst 2 k1 2.5 o2                                           3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.4: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.520 undeclaredB=none overbound=none maxd=33.3 x maxcc=0 none declared=none
+ok   kickonset a 1.45: L 1.0 nst 2 k1 2.5 o2                                          3 turns    1.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.45: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.377 undeclaredB=none overbound=none maxd=24.13 x maxcc=0 none declared=none
+ok   kickonset a 1.48: L 1.0 nst 2 k1 2.5 o2                                          3 turns    1.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.48: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.348 undeclaredB=none overbound=none maxd=22.3 x maxcc=0 none declared=none
+ok   kickonset a 1.5: L 1.0 nst 2 k1 2.5 o2                                           3 turns    1.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.5: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.410 undeclaredB=none overbound=none maxd=26.26 x maxcc=0 none declared=none
+ok   kickonset a 1.52: L 1.0 nst 2 k1 2.5 o2                                          3 turns    1.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.52: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.618 undeclaredB=none overbound=none maxd=39.56 px maxcc=0 none declared=none
+ok   kickonset a 1.53: L 1.0 nst 2 k1 2.5 o2                                          3 turns    1.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.53: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.627 undeclaredB=none overbound=none maxd=40.15 px maxcc=0 none declared=none
+ok   kickonset a 1.54: L 1.0 nst 2 k1 2.5 o2                                          3 turns    8.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.54: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.598 undeclaredB=none overbound=none maxd=65.6 px maxcc=0 none declared=none
+ok   kickonset a 1.545: L 1.0 nst 2 k1 2.5 o2                                         3 turns    1.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.545: L 1.0 nst 2 k1 2.5 o2 | maxratio=0.998 undeclaredB=none overbound=none maxd=63.86 px maxcc=0 none declared=none
+RED  kickonset a 1.55: L 1.0 nst 2 k1 2.5 o2                                          3 turns    7.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.55: L 1.0 nst 2 k1 2.5 o2 [Float32, 1 turn, 2000 particles]: CPU px 110.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.38, 1) = 88.3: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.55: L 1.0 nst 2 k1 2.5 o2 | maxratio=1.246 undeclaredB=px overbound=none maxd=110.1 px maxcc=0 none declared=none
+RED  kickonset a 1.553: L 1.0 nst 2 k1 2.5 o2                                         3 turns    8.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.553: L 1.0 nst 2 k1 2.5 o2 [Float32, 1 turn, 2000 particles]: CPU px 192.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.44, 1) = 156.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.553: L 1.0 nst 2 k1 2.5 o2 | maxratio=1.228 undeclaredB=px overbound=none maxd=191.6 px maxcc=0 none declared=none
+RED  kickonset a 1.555: L 1.0 nst 2 k1 2.5 o2                                         3 turns    8.3 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.555: L 1.0 nst 2 k1 2.5 o2 [Float32, 1 turn, 2000 particles]: CPU px 154.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.22, 1) = 142.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.555: L 1.0 nst 2 k1 2.5 o2 | maxratio=1.081 undeclaredB=px overbound=none maxd=153.7 px maxcc=0 none declared=none
+RED  kickonset a 1.558: L 1.0 nst 2 k1 2.5 o2                                         3 turns    7.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.558: L 1.0 nst 2 k1 2.5 o2 [Float32, 1 turn, 2000 particles]: CPU px 142.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.9, 1) = 121.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.558: L 1.0 nst 2 k1 2.5 o2 | maxratio=1.171 undeclaredB=px overbound=none maxd=142.2 px maxcc=0 none declared=none
+ok   kickonset a 1.4: L 1.0 nst 2 k1 0.1 o4                                           3 turns   11.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.4: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.318 undeclaredB=none overbound=none maxd=20.35 x maxcc=0 none declared=none
+ok   kickonset a 1.45: L 1.0 nst 2 k1 0.1 o4                                          3 turns    2.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.45: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.209 undeclaredB=none overbound=none maxd=13.39 px maxcc=0 none declared=none
+ok   kickonset a 1.48: L 1.0 nst 2 k1 0.1 o4                                          3 turns    2.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.48: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.298 undeclaredB=none overbound=none maxd=19.05 px maxcc=0 none declared=none
+ok   kickonset a 1.5: L 1.0 nst 2 k1 0.1 o4                                           3 turns    2.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.5: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.422 undeclaredB=none overbound=none maxd=27.02 px maxcc=0 none declared=none
+ok   kickonset a 1.52: L 1.0 nst 2 k1 0.1 o4                                          3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.52: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.278 undeclaredB=none overbound=none maxd=17.76 px maxcc=0 none declared=none
+ok   kickonset a 1.53: L 1.0 nst 2 k1 0.1 o4                                          3 turns    1.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.53: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.364 undeclaredB=none overbound=none maxd=23.32 px maxcc=0 none declared=none
+ok   kickonset a 1.54: L 1.0 nst 2 k1 0.1 o4                                          3 turns    1.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.54: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.429 undeclaredB=none overbound=none maxd=27.48 px maxcc=0 none declared=none
+ok   kickonset a 1.545: L 1.0 nst 2 k1 0.1 o4                                         3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.545: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.317 undeclaredB=none overbound=none maxd=20.32 px maxcc=0 none declared=none
+ok   kickonset a 1.55: L 1.0 nst 2 k1 0.1 o4                                          3 turns    2.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.55: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.245 undeclaredB=none overbound=none maxd=15.71 px maxcc=0 none declared=none
+ok   kickonset a 1.553: L 1.0 nst 2 k1 0.1 o4                                         3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.553: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.321 undeclaredB=none overbound=none maxd=20.57 px maxcc=0 none declared=none
+ok   kickonset a 1.555: L 1.0 nst 2 k1 0.1 o4                                         3 turns    1.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.555: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.446 undeclaredB=none overbound=none maxd=28.53 px maxcc=0 none declared=none
+ok   kickonset a 1.558: L 1.0 nst 2 k1 0.1 o4                                         3 turns    2.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.558: L 1.0 nst 2 k1 0.1 o4 | maxratio=0.340 undeclaredB=none overbound=none maxd=21.79 px maxcc=0 none declared=none
+ok   kickonset a 1.4: L 1.0 nst 2 k2 0.1 o2                                           3 turns    6.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.4: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.464 undeclaredB=none overbound=none maxd=29.72 x maxcc=0 none declared=none
+ok   kickonset a 1.45: L 1.0 nst 2 k2 0.1 o2                                          3 turns    1.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.45: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.440 undeclaredB=none overbound=none maxd=28.13 x maxcc=0 none declared=none
+ok   kickonset a 1.48: L 1.0 nst 2 k2 0.1 o2                                          3 turns    1.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.48: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.472 undeclaredB=none overbound=none maxd=30.2 x maxcc=0 none declared=none
+ok   kickonset a 1.5: L 1.0 nst 2 k2 0.1 o2                                           3 turns    1.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.5: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.852 undeclaredB=none overbound=none maxd=54.55 x maxcc=0 none declared=none
+ok   kickonset a 1.52: L 1.0 nst 2 k2 0.1 o2                                          3 turns    1.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.52: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.601 undeclaredB=none overbound=none maxd=38.45 x maxcc=0 none declared=none
+ok   kickonset a 1.53: L 1.0 nst 2 k2 0.1 o2                                          3 turns    1.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.53: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.494 undeclaredB=none overbound=none maxd=31.63 px maxcc=0 none declared=none
+ok   kickonset a 1.54: L 1.0 nst 2 k2 0.1 o2                                          3 turns    8.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.54: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.813 undeclaredB=none overbound=none maxd=103.5 px maxcc=0 none declared=none
+ok   kickonset a 1.545: L 1.0 nst 2 k2 0.1 o2                                         3 turns    8.9 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.545: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.780 undeclaredB=none overbound=none maxd=65.48 px maxcc=0 none declared=none
+ok   kickonset a 1.55: L 1.0 nst 2 k2 0.1 o2                                          3 turns    7.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+SUM Float32 2000 kickonset a 1.55: L 1.0 nst 2 k2 0.1 o2 | maxratio=0.801 undeclaredB=none overbound=none maxd=65.01 px maxcc=0 none declared=none
+RED  kickonset a 1.553: L 1.0 nst 2 k2 0.1 o2                                         3 turns    8.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.553: L 1.0 nst 2 k2 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 102.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.26, 1) = 80.7: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+      RED kickonset a 1.553: L 1.0 nst 2 k2 0.1 o2 [Float32, 2 turns, 2000 particles]: CPU px 86.5 ulps of its scale from the 256-bit result exceeds C_A(2) x max(envX 1.13, 1) = 72.5: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.553: L 1.0 nst 2 k2 0.1 o2 | maxratio=1.266 undeclaredB=px overbound=none maxd=102.1 px maxcc=0 none declared=none
+RED  kickonset a 1.555: L 1.0 nst 2 k2 0.1 o2                                         3 turns    7.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.555: L 1.0 nst 2 k2 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 163.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 2.3, 1) = 147.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.555: L 1.0 nst 2 k2 0.1 o2 | maxratio=1.113 undeclaredB=px overbound=none maxd=163.5 px maxcc=0 none declared=none
+RED  kickonset a 1.558: L 1.0 nst 2 k2 0.1 o2                                         3 turns    8.0 s alive t1 2000 t2 2000 t3 2000 declared: none
+      RED kickonset a 1.558: L 1.0 nst 2 k2 0.1 o2 [Float32, 1 turn, 2000 particles]: CPU px 167.0 ulps of its scale from the 256-bit result exceeds C_A(1) x max(envX 1.96, 1) = 125.0: a design signal (category B): rewrite the formula from small quantities, or declare its class with its todo.md row
+SUM Float32 2000 kickonset a 1.558: L 1.0 nst 2 k2 0.1 o2 | maxratio=1.336 undeclaredB=px overbound=none maxd=167.3 px maxcc=0 none declared=none
+Precompiling packages...
+    Octopus Being precompiled by another process (pid: 3679693, pidfile: /tmp/octopus_depots/sb4-D/compiled/v1.12/Octopus/EFkxE_OmnzV.ji.pidfile)
+  35670.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+# 18.74 min
+# GPU co-tenants after: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687342, julia;3692966, julia;, Sun Dec 13 03:53:28 AM EST 2026

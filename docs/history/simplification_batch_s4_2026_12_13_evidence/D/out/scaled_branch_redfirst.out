@@ -1,0 +1,10 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_scaled_redfirst.jl; pinned NUMA node 1
+# tree 2f3f04b6
+scaled as built k 32768: X on CUDA y green
+    NOTE the scaled branch, y moved 32768 ulps at turn 2 [Float64, 2 turns, 400 particles]: CUDA y 33000.0 ulps from exact, within its declared class's 4096 x max(envX 58.0, 1) = 238000.0 ("Moderate cancellations the rounding triage found")
+scaled as built k 16777216: X on CUDA y RED
+    RED the scaled branch, y moved 16777216 ulps at turn 2 [Float64, 2 turns, 400 particles]: CUDA y 1.68e7 ulps of its scale from the 256-bit result exceeds its declared class's 4096 x max(envX 58.0, 1) = 238000.0 ("Moderate cancellations the rounding triage found")
+scaling disabled k 32768: X on CUDA y RED
+    RED the scaled branch, y moved 32768 ulps at turn 2 [Float64, 2 turns, 400 particles]: CUDA y 33000.0 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")
+scaling disabled k 16777216: X on CUDA y RED
+    RED the scaled branch, y moved 16777216 ulps at turn 2 [Float64, 2 turns, 400 particles]: CUDA y 1.68e7 ulps of its scale from the 256-bit result exceeds its declared class's 4096 ("Moderate cancellations the rounding triage found")

@@ -1,0 +1,78 @@
+# command: numactl --cpunodebind=1 --membind=1 jl-D --project=. --threads=4 d_read.jl Float32 2000 both kickedge
+# worktree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a264566ab4ea48d03, HEAD 2f3f04b6, pinned numactl --cpunodebind=1 --membind=1, Sun Dec 13 03:49:25 AM EST 2026
+# GPU co-tenants before: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687338, julia;3687342, julia;3691196, julia;
+# tree 2f3f04b6 (src/ modified in the working tree); Float32: 9 instances, N 2000, arms both, scans kickedge, share 1/1, CUDA active, threads 4
+ok   kickedge a 0.4: L 1.0 nst 2 k1 0.1 o2                                            3 turns   49.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 2 k1 0.1 o2 | x d=4.075 at=1 envX=NaN ratio=0.06367 dsc=4.075 cc=3 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 2 k1 0.1 o2 | px d=6.393 at=3 envX=NaN ratio=0.09988 dsc=6.393 cc=6.5 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 2 k1 0.1 o2 | y d=3.344 at=3 envX=NaN ratio=0.05225 dsc=3.344 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 2 k1 0.1 o2 | py d=2.599 at=3 envX=NaN ratio=0.04061 dsc=2.599 cc=2 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 2 k1 0.1 o2 | z d=3.01 at=3 envX=NaN ratio=0.04703 dsc=3.01 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.4: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.100 undeclaredB=none overbound=none maxd=6.393 px maxcc=6.5 px declared=none
+ok   kickedge a 0.5: L 1.0 nst 2 k1 0.1 o2                                            3 turns    1.8 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 2 k1 0.1 o2 | x d=5.334 at=1 envX=NaN ratio=0.08335 dsc=5.334 cc=6.25 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 2 k1 0.1 o2 | px d=7.124 at=3 envX=NaN ratio=0.1113 dsc=7.124 cc=5.5 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 2 k1 0.1 o2 | y d=2.533 at=3 envX=NaN ratio=0.03958 dsc=2.533 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 2 k1 0.1 o2 | py d=2.42 at=3 envX=NaN ratio=0.03781 dsc=2.42 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 2 k1 0.1 o2 | z d=3.078 at=3 envX=NaN ratio=0.04809 dsc=3.078 cc=2 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.5: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.111 undeclaredB=none overbound=none maxd=7.124 px maxcc=6.25 x declared=none
+ok   kickedge a 0.6: L 1.0 nst 2 k1 0.1 o2                                            3 turns    1.5 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 2 k1 0.1 o2 | x d=7.107 at=3 envX=NaN ratio=0.1111 dsc=7.107 cc=5 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 2 k1 0.1 o2 | px d=6.899 at=1 envX=NaN ratio=0.1078 dsc=6.899 cc=8 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 2 k1 0.1 o2 | y d=2.876 at=3 envX=NaN ratio=0.04493 dsc=2.876 cc=3 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 2 k1 0.1 o2 | py d=3.396 at=3 envX=NaN ratio=0.05306 dsc=3.396 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 2 k1 0.1 o2 | z d=2.986 at=3 envX=NaN ratio=0.04666 dsc=2.986 cc=2 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 2 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.6: L 1.0 nst 2 k1 0.1 o2 | maxratio=0.111 undeclaredB=none overbound=none maxd=7.107 x maxcc=8 px declared=none
+ok   kickedge a 0.4: L 1.0 nst 8 k1 0.1 o2                                            3 turns    4.6 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 8 k1 0.1 o2 | x d=27.24 at=3 envX=NaN ratio=0.4256 dsc=27.24 cc=24 ccat=3 envT=26 bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 8 k1 0.1 o2 | px d=52.81 at=3 envX=NaN ratio=0.8251 dsc=52.81 cc=33 ccat=3 envT=34 bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 8 k1 0.1 o2 | y d=4.55 at=3 envX=NaN ratio=0.0711 dsc=4.55 cc=3 ccat=3 envT=6 bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 8 k1 0.1 o2 | py d=4.127 at=3 envX=NaN ratio=0.06448 dsc=4.127 cc=3 ccat=3 envT=6 bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 8 k1 0.1 o2 | z d=6.788 at=3 envX=NaN ratio=0.1061 dsc=6.788 cc=3 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.4: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.825 undeclaredB=none overbound=none maxd=52.81 px maxcc=33 px declared=none
+ok   kickedge a 0.5: L 1.0 nst 8 k1 0.1 o2                                            3 turns    4.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 8 k1 0.1 o2 | x d=20.41 at=3 envX=NaN ratio=0.3189 dsc=20.41 cc=9.5 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 8 k1 0.1 o2 | px d=14.45 at=2 envX=NaN ratio=0.2258 dsc=14.45 cc=8 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 8 k1 0.1 o2 | y d=4.941 at=3 envX=NaN ratio=0.0772 dsc=4.941 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 8 k1 0.1 o2 | py d=3.946 at=3 envX=NaN ratio=0.06165 dsc=3.946 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 8 k1 0.1 o2 | z d=6.779 at=3 envX=NaN ratio=0.1059 dsc=6.779 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.5: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.319 undeclaredB=none overbound=none maxd=20.41 x maxcc=9.5 x declared=none
+ok   kickedge a 0.6: L 1.0 nst 8 k1 0.1 o2                                            3 turns    4.2 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 8 k1 0.1 o2 | x d=15.4 at=3 envX=NaN ratio=0.2406 dsc=15.4 cc=9 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 8 k1 0.1 o2 | px d=43.59 at=3 envX=NaN ratio=0.681 dsc=43.59 cc=24 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 8 k1 0.1 o2 | y d=5.634 at=3 envX=NaN ratio=0.08803 dsc=5.634 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 8 k1 0.1 o2 | py d=4.503 at=3 envX=NaN ratio=0.07036 dsc=4.503 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 8 k1 0.1 o2 | z d=8.169 at=3 envX=NaN ratio=0.1276 dsc=8.169 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 8 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.6: L 1.0 nst 8 k1 0.1 o2 | maxratio=0.681 undeclaredB=none overbound=none maxd=43.59 px maxcc=24 px declared=none
+ok   kickedge a 0.4: L 1.0 nst 16 k1 0.1 o2                                           3 turns    7.1 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 16 k1 0.1 o2 | x d=40.01 at=3 envX=NaN ratio=0.6251 dsc=40.01 cc=19 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 16 k1 0.1 o2 | px d=51.96 at=1 envX=NaN ratio=0.8119 dsc=51.96 cc=31 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 16 k1 0.1 o2 | y d=6.915 at=3 envX=NaN ratio=0.108 dsc=6.915 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 16 k1 0.1 o2 | py d=6.723 at=3 envX=NaN ratio=0.105 dsc=6.723 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 16 k1 0.1 o2 | z d=11.76 at=3 envX=NaN ratio=0.1837 dsc=11.76 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.4: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.4: L 1.0 nst 16 k1 0.1 o2 | maxratio=0.812 undeclaredB=none overbound=none maxd=51.96 px maxcc=31 px declared=none
+ok   kickedge a 0.5: L 1.0 nst 16 k1 0.1 o2                                           3 turns    7.4 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 16 k1 0.1 o2 | x d=27.24 at=3 envX=NaN ratio=0.4257 dsc=27.24 cc=9 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 16 k1 0.1 o2 | px d=50.84 at=3 envX=NaN ratio=0.7944 dsc=50.84 cc=20 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 16 k1 0.1 o2 | y d=7.165 at=3 envX=NaN ratio=0.112 dsc=7.165 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 16 k1 0.1 o2 | py d=7.555 at=3 envX=NaN ratio=0.118 dsc=7.555 cc=4 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 16 k1 0.1 o2 | z d=8.956 at=3 envX=NaN ratio=0.1399 dsc=8.956 cc=3 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.5: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.5: L 1.0 nst 16 k1 0.1 o2 | maxratio=0.794 undeclaredB=none overbound=none maxd=50.84 px maxcc=20 px declared=none
+ok   kickedge a 0.6: L 1.0 nst 16 k1 0.1 o2                                           3 turns    6.7 s alive t1 2000 t2 2000 t3 2000 declared: none
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 16 k1 0.1 o2 | x d=59.18 at=3 envX=NaN ratio=0.9246 dsc=59.18 cc=18 ccat=2 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 16 k1 0.1 o2 | px d=52.75 at=1 envX=NaN ratio=0.8242 dsc=52.75 cc=24 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 16 k1 0.1 o2 | y d=6.986 at=3 envX=NaN ratio=0.1092 dsc=6.986 cc=3 ccat=1 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 16 k1 0.1 o2 | py d=7.092 at=3 envX=NaN ratio=0.1108 dsc=7.092 cc=3 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 16 k1 0.1 o2 | z d=10.41 at=3 envX=NaN ratio=0.1626 dsc=10.41 cc=5 ccat=3 envT=NaN bounded=-/-
+COORD Float32 2000 kickedge a 0.6: L 1.0 nst 16 k1 0.1 o2 | pz d=0 at=0 envX=NaN ratio=0 dsc=0 cc=0 ccat=0 envT=NaN bounded=-/-
+SUM Float32 2000 kickedge a 0.6: L 1.0 nst 16 k1 0.1 o2 | maxratio=0.925 undeclaredB=none overbound=none maxd=59.18 x maxcc=24 px declared=none
+# 1.58 min
+# GPU co-tenants after: 3684624, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3687342, julia;, Sun Dec 13 03:51:19 AM EST 2026

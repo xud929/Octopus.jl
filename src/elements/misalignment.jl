@@ -361,8 +361,10 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
             "ulp(sin pitch) / ulp(sin 10 mrad), as the quantum scales (the census at that scale: at most 3584 in every " *
             "binade from 1e-4 to 10 mrad), and from a pitch sine of 2^-14 (6.1e-5) up, 128 there; below it the quantum is " *
             "at most 4 ulps of the beam's px and py and G judges with its envT (the session's reviewer: a device defect " *
-            "planted on px passed a bound constant in the pitch up to 16384 ulps at every pitch)";
-            cpu_cuda_scale=cc === nothing ? 1.0 : q))
+            "planted on px passed a bound constant in the pitch up to 16384 ulps at every pitch); a line holding such a " *
+            "magnet stays judged by G, this bound a floor on the coordinates it names (`cpu_cuda_line_floor`: the " *
+            "reviewer's misaligned FODO cell had read NOT JUDGED whole from 6.1e-5)";
+            cpu_cuda_scale=cc === nothing ? 1.0 : q, cpu_cuda_line_floor=cc !== nothing))
     end
     offset = R(maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2])))
     if offset > R(_DECLARED_TRANSLATION)
@@ -377,9 +379,13 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
             "1 cm on quadrupoles, sextupoles, octupoles and multipoles of 0.25 to 3 m (k1 to 2.5, k2 to 20, k3 300) and " *
             "the set's translated rows: at most 597 / 680 ulps of y's scale (Float64 / Float32, an octupole at 1 cm " *
             "offsets, envX 1.06), px at most 295 / 334 (a 2 m quadrupole of k1 2.5 at 3 mm, B on px from 0.1 mm, 1.2 to " *
-            "5.2 of C_A max(envX, 1): px and py named since), so 4096 in both; the surviving instances' envX at most 1.57, " *
-            "the 400 of F7's 2.5 m quadrupole at 0.45 mm being its displaced beam's blow-up as it dies at its second " *
-            "turn; envX above X_C is category C as under X; the edge 0.1 mm restored by unit F7, review lead RV2-9)";
+            "5.2 of C_A max(envX, 1): px and py named since), so 4096 in both; the surviving instances' envX at most 1.57. " *
+            "Unit F7's finding 1 (a 2.5 m quadrupole of k1 2.5 at 0.45 mm, y 20870 / 5351 ulps from exact, envX near 400) " *
+            "was a dying beam: the survival check tracked the bare magnet, and the displaced beam died at its second turn " *
+            "(400 -> 102 particles; the session's reviewer); read at the one turn it survives as tracked it reads y 6.7 " *
+            "ulps. No surviving instance reaches the absolute 4096: the scaled branch is read by a test on a synthetic " *
+            "CUDA arm (rounding_float64.jl, RV3-10). envX above X_C is category C as under X; the edge 0.1 mm restored by " *
+            "unit F7, review lead RV2-9)";
             exact_scaled=true))
     end
     inner = elem.inner

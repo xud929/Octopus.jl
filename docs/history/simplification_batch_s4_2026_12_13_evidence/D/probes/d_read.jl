@@ -99,6 +99,23 @@ function scan(name)
             d = order == 2 ? L / nst / 2 : max(abs(O._FR_D1), abs(O._FR_D2)) * L / nst
             push!(out, ("quarterhigh a $(a): L $(L) nst $(nst) k1 $(k1) o$(order)", SBendSpec(L=L, h=a / d, b0=a / d, k1=k1, nst=nst, integrator_order=order)))
         end
+    elseif name == "kickonset" || name == "kickonsetlow"   # the kicked body's B below the quarter turn (the reviewer's RV3-5: from 1.553), dense
+        cfgs = ((1.0, 2, 0.1, 2, false), (1.0, 4, 0.1, 2, false), (1.0, 8, 0.1, 2, false), (1.0, 16, 0.1, 2, false),
+                (3.0, 4, 0.1, 2, false), (1.0, 1, 0.1, 2, false), (1.0, 2, 2.5, 2, false), (1.0, 2, 0.1, 4, false),
+                (1.0, 2, 0.1, 2, true))
+        angles = name == "kickonset" ? (1.40, 1.45, 1.48, 1.50, 1.52, 1.53, 1.54, 1.545, 1.55, 1.553, 1.555, 1.558) :
+                 (0.6, 0.8, 1.0, 1.1, 1.2, 1.25, 1.3, 1.35)
+        for (L, nst, k, order, sext) in cfgs, a in angles
+            d = order == 2 ? L / nst / 2 : max(abs(O._FR_D1), abs(O._FR_D2)) * L / nst
+            spec = sext ? SBendSpec(L=L, h=a / d, b0=a / d, k2=k, nst=nst, integrator_order=order) :
+                          SBendSpec(L=L, h=a / d, b0=a / d, k1=k, nst=nst, integrator_order=order)
+            push!(out, ("kickonset a $(a): L $(L) nst $(nst) $(sext ? "k2" : "k1") $(k) o$(order)", spec))
+        end
+    elseif name == "kickedge"      # the kicked body's documented edge: step angles 0.4 to 0.6 at 2, 8 and 16 steps
+        for nst in (2, 8, 16), a in (0.4, 0.5, 0.6)
+            d = 1.0 / nst / 2
+            push!(out, ("kickedge a $(a): L 1.0 nst $(nst) k1 0.1 o2", SBendSpec(L=1.0, h=a / d, b0=a / d, k1=0.1, nst=nst)))
+        end
     elseif name == "rows"          # unit D's candidate rows of the set
         push!(out, ("quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)",
                     QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3)))
