@@ -483,9 +483,9 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
     "a misaligned curved element (any offset or roll of a curved frame)" =>
         (inside=(Float64="added: sbend angle 0.1 nst 2, tilt 0.01 only", Float32="added: sbend angle 0.1 nst 2, x_offset 1e-4 only"),
          outside="sbend fringe ref_tilt"),
-    "a solenoid turning within 0.1 rad of pi per body step (ks d/2)" =>
+    "a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)" =>
         (inside=(Float64="solenoid at the 3.14 rad per step edge", Float32="solenoid beyond the 3.14 rad per step edge"),
-         outside="solenoid 3.3 rad per body step (beyond the pi band)",
+         outside="solenoid 3.35 rad per body step (beyond the pi band)",
          beyond=("solenoid with a quadrupole at 3.14 rad per body step (a documented limit, undeclared)",)),
     "damping only inside dispersion or coupling maps" =>
         (inside="radiation damping in maps", outside="radiation exciting in maps"),

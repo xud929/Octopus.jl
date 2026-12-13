@@ -453,30 +453,43 @@ end
 # 1)), B from 3.1 to 3.15 (1.12 to 3.1) and A again from 3.3 (at most 0.51) up to 6.0; the declaration is that band,
 # within 0.1 rad of pi (until then every angle from 3.0 up).
 #
-# The PLAIN solenoid only (no multipole content, `N == 0`): a solenoid with multipoles is a documented limit, outside
-# every declaration (unit S of the batch's fourth session, 2026-12-13; F2's finding 2, F7's finding 3). Its Strang loop
-# applies 2 nst body maps (each with its two edge conversions) per pass, and their roundings add up past X on x, px, y
-# and py at almost any rotation per step: measured densely (`S/probes/s_solenoid_scan.jl`, 2000 particles, both arms,
-# every turn to 3, `S/out/s_solenoid_scan_summary.out`): B at nst 2 from 1.5 to 6.0 rad per step (1.01 to 2.4 of
-# C_A(P) max(envX, 1) outside the band, any kn tried: a quadrupole of 0.02, 0.2 or 1.0, a sextupole of 2), at nst 4
-# from 2.0 rad and at nst 8 from 1.0 rad (up to 6.6 at nst 8 outside the band, 15 inside it, where px reads 1441 and
-# py 2197 ulps against the band's 1024), growing with nst; A at nst 1, and at nst 2 below 1.5 rad per step; G holds. The
-# plain solenoid of 0.8 to 6 m reads A outside the band at every angle (at most 1.00) and within its bound inside it.
-# A bound by the census's rule would grow with nst without limit; the kernel rewrite that would remove most of it
-# (one rotation per Strang step, the edge conversions at the element's ends only) is a proposal for the owner. The
-# instance set holds the plain rows and two multipole rows that read A ("solenoid kn", "solenoid kn, 1.1 rad per body
-# step"); the declaration's beyond row (`_rounding_declaration_beyond_rows`) is F2's magnet at 3.14 rad per body step,
-# read red by X.
-const _DECLARED_SOLENOID_PI_BAND = 0.1
+# Unit S of the batch's fourth session (2026-12-13) re-scanned the band at 0.01 rad, 2.95 to 3.40 rad per step, L 0.1
+# to 6 m, both precisions and arms, 2000 particles, every turn to 3 (the third review pass's leads RV3-13 and RV3-14;
+# `S/probes/s_solenoid_scan.jl` scans `plainedge`, `nst1band`, `nearpi`; `S/out/s_solenoid_band_summary.out`): the plain
+# solenoid reads B from 3.03 (L 0.3, Float64 1.01) to 3.26 rad (L 0.8 and 0.1, 1.07 to 1.31), A at 2.95 to 3.02 (at most
+# 1.00) and 3.27 to 3.40 (at most 1.00); so the band runs from 0.13 rad below pi to 0.16 above it. Inside it px and py
+# reach 3012 ulps of their scale (Float64, L 0.1 at pi, no pole: 2.2e3 to 3.0e3 within 3e-3 of pi; L 0.3 1.7e3 to 2.7e3,
+# L 0.8 600; Float32 3008), beyond the 1024 the band stated from F2's L >= 0.8 rows: the bound by the census's rule,
+# the worst x 4 to a power of 2, is 16384 in both precisions.
+#
+# The cause holds for the plain solenoid (`N == 0`) and for a solenoid with multipole content at nst 1, whose Strang
+# step is one kick between two half rotations: there it reads what the plain one reads (RV3-13: L 0.8, a quadrupole of
+# 0.2, declared and within 1024 on the base, undeclared and red from 3.05 to 3.2 rad when unit S first narrowed the
+# cause to N == 0), x and y A inside the band. At nst >= 2 a solenoid with multipoles is a documented limit, outside
+# every declaration (F2's finding 2, F7's finding 3): its Strang loop applies 2 nst body maps (each with its two edge
+# conversions) per pass, and their roundings add up past X on x, px, y and py at almost any rotation per step: measured
+# densely (`S/out/s_solenoid_scan_summary.out`): B at nst 2 from 1.5 to 6.0 rad per step (1.01 to 2.4 of C_A(P)
+# max(envX, 1) outside the band, any kn tried: a quadrupole of 0.02, 0.2 or 1.0, a sextupole of 2), at nst 4 from 2.0
+# rad and at nst 8 from 1.0 rad (up to 6.6 at nst 8 outside the band, 15 inside it), growing with nst; G holds. A bound
+# by the census's rule would grow with nst without limit; the kernel rewrite that would remove most of it (one rotation
+# per Strang step, the edge conversions at the element's ends only) is a proposal for the owner. Also outside: a
+# solenoid with multipoles at nst 1 just above the band reads Float32 x up to 1.09 and px 1.08 (3.32 and 3.34 rad,
+# L 0.8 and 6, six instances of 736 on 2.95 to 3.40): x is not a coordinate of the cause, and widening the band past
+# them would not bound x, so they read red. The declaration's
+# beyond row (`_rounding_declaration_beyond_rows`) is F2's magnet at nst 2 and 3.14 rad per body step, read red by X.
+const _DECLARED_SOLENOID_PI_BELOW = 0.13
+const _DECLARED_SOLENOID_PI_ABOVE = 0.16
 function _declared_class(op::Solenoid{M,T,N}) where {M,T,N}
-    N == 0 || return nothing
+    (N == 0 || op.nst == 1) || return nothing
     R = typeof(float(real(op.L)))
-    abs(R(_solenoid_step_angle(op)) - R(pi)) <= R(_DECLARED_SOLENOID_PI_BAND) || return nothing
-    return DeclaredClass("a solenoid turning within 0.1 rad of pi per body step (ks d/2)", (:px, :py), (nothing, nothing), (1024, 1024), 3,
+    a = R(_solenoid_step_angle(op))
+    R(pi) - R(_DECLARED_SOLENOID_PI_BELOW) <= a <= R(pi) + R(_DECLARED_SOLENOID_PI_ABOVE) || return nothing
+    return DeclaredClass("a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)",
+                         (:px, :py), (nothing, nothing), (16384, 16384), 3,
                          ("Moderate cancellations the rounding triage found",),
                          "the body's rotation by `sincos(kappa L/2)` near pi per step: O(1) intermediates cancel onto px and py " *
-                         "(226 / 175 ulps of py's scale from exact at 3.14 rad per step, Float64 / Float32, on the rounding " *
-                         "simplification batch's third session's tree)")
+                         "(3012 / 3008 ulps of their scale from exact at pi per step on a 0.1 m solenoid, Float64 / Float32, " *
+                         "2000 particles, unit S of the rounding simplification batch's fourth session)")
 end
 
 """

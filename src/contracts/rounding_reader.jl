@@ -1446,10 +1446,17 @@ function _rounding_instance_set(::Type{T}; labels=nothing) where {T<:Union{Float
         ("solenoid kn, 1.1 rad per body step", SolenoidSpec(L=0.8, ks=11.0, kn=(0.0, 0.2), nst=2)),
         ("solenoid at the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=edge_in(3.14))),
         ("solenoid beyond the 3.14 rad per step edge", SolenoidSpec(L=2.0, ks=3.14 * (1 + 1.0e-6))),
-        # on each side of the solenoid's declared band, within `_DECLARED_SOLENOID_PI_BAND` of pi per step (unit F2 of
-        # the batch's third session, review lead RV-4)
+        # on each side of the solenoid's declared band, from `_DECLARED_SOLENOID_PI_BELOW` below pi per step to
+        # `_DECLARED_SOLENOID_PI_ABOVE` above it (unit F2 of the batch's third session, review lead RV-4; the edges moved
+        # by unit S of the fourth session, leads RV3-13 and RV3-14: a row just inside each edge, the band's largest
+        # readings on 0.1 m magnets, and the magnet with a quadrupole at nst 1 the cause holds again)
         ("solenoid 3.0 rad per body step (under the pi band)", SolenoidSpec(L=2.0, ks=3.0)),
-        ("solenoid 3.3 rad per body step (beyond the pi band)", SolenoidSpec(L=2.0, ks=3.3)),
+        ("solenoid 3.35 rad per body step (beyond the pi band)", SolenoidSpec(L=2.0, ks=3.35)),
+        ("solenoid L 0.3 at 3.02 rad per step (just inside the band's lower edge)", SolenoidSpec(L=0.3, ks=2 * 3.02 / 0.3)),
+        ("solenoid L 0.8 at 3.30 rad per step (just inside the band's upper edge)", SolenoidSpec(L=0.8, ks=2 * 3.30 / 0.8)),
+        ("solenoid L 0.1 at pi per step (the band's largest reading)", SolenoidSpec(L=0.1, ks=2 * 3.1416 / 0.1)),
+        ("solenoid with a quadrupole at nst 1, L 0.1, at pi per body step", SolenoidSpec(L=0.1, ks=2 * 3.1416 / 0.05, kn=(0.0, 0.2), nst=1)),
+        ("solenoid with a quadrupole at nst 1, 3.14 rad per body step (RV3-13)", SolenoidSpec(L=0.8, ks=15.7, kn=(0.0, 0.2), nst=1)),
         # thin kicks and cavities
         ("thin skew+normal quad", ThinQuadrupoleSpec(k1l=0.05, k1sl=0.02)),
         ("rf thick", ThinRFCavitySpec(400.8e6; voltage=12.0e6, e0=275.0e9, mc2=PMASS_EV, phase=0.3, L=0.5)),

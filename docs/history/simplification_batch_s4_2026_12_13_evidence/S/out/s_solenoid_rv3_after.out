@@ -1,0 +1,30 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_solenoid_rv3.jl (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+# tree: 1b808792 plus uncommitted changes; pinned numactl node 1; start 2026-12-13T04:11:35-05:00
+Precompiling packages...
+  35256.8 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+Float64 400  RV3-13: L 0.8, a quadrupole of 0.2, nst 1, 3.14 rad per body step   green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 400  RV3-14: plain L 0.8, 3.25 rad per step                              green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 400  RV3-14: plain L 0.8, 3.26 rad per step                              green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 400  plain L 0.3, 3.03 rad per step (under the old lower edge)           green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 400  plain L 0.1 at pi per step                                          green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 400  a quadrupole at nst 1, L 0.1, at pi per body step                   green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 2000 RV3-13: L 0.8, a quadrupole of 0.2, nst 1, 3.14 rad per body step   green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 2000 RV3-14: plain L 0.8, 3.25 rad per step                              green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 2000 RV3-14: plain L 0.8, 3.26 rad per step                              green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 2000 plain L 0.3, 3.03 rad per step (under the old lower edge)           green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 2000 plain L 0.1 at pi per step                                          green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float64 2000 a quadrupole at nst 1, L 0.1, at pi per body step                   green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 400  RV3-13: L 0.8, a quadrupole of 0.2, nst 1, 3.14 rad per body step   green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 400  RV3-14: plain L 0.8, 3.25 rad per step                              green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 400  RV3-14: plain L 0.8, 3.26 rad per step                              green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 400  plain L 0.3, 3.03 rad per step (under the old lower edge)           green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 400  plain L 0.1 at pi per step                                          green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 400  a quadrupole at nst 1, L 0.1, at pi per body step                   green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 2000 RV3-13: L 0.8, a quadrupole of 0.2, nst 1, 3.14 rad per body step   green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 2000 RV3-14: plain L 0.8, 3.25 rad per step                              green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 2000 RV3-14: plain L 0.8, 3.26 rad per step                              green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 2000 plain L 0.3, 3.03 rad per step (under the old lower edge)           green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 2000 plain L 0.1 at pi per step                                          green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+Float32 2000 a quadrupole at nst 1, L 0.1, at pi per body step                   green declared: a solenoid (plain, or with multipoles at nst 1) turning from 0.13 rad below to 0.16 rad above pi per body step (ks d/2)
+# end 2026-12-13T04:13:02-05:00

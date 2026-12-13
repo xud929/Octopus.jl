@@ -11,7 +11,9 @@
 #       overbound=<declared coordinates whose d exceeds its exact bound> declared=<regimes>
 # plus `ANGLE <a>` in the label. `ratio > 1` is a B on that coordinate. `k/m` runs the k-th of m interleaved shares.
 # Scans: `dense` (the angle grid below x the magnets below), `ends` (L 6 and 0.8, nst 1 to 8 at the band's angles),
-# `plain` (no multipole, L 0.8 to 6).
+# `plain` (no multipole, L 0.8 to 6); after the third review pass (RV3-13, RV3-14): `nst1band` (multipole content at
+# nst 1 from 2.95 to 3.40 rad per step by 0.01, L 0.3 to 6, quadrupoles of 0.02 to 1 and a sextupole), `plainedge` (the
+# plain solenoid over the same angles, L 0.3 to 6), `nearpi` (both, within 3e-3 of pi, L 0.1 to 0.8).
 using Octopus, Logging, Printf
 const O = Octopus
 T = ARGS[1] == "Float32" ? Float32 : Float64
@@ -46,6 +48,31 @@ function scan(name)
     elseif name == "ends"
         for a in (1.0, 2.0, 2.9, 3.14, 3.5), (L, nst) in ((6.0, 1), (6.0, 4), (6.0, 8), (0.8, 1), (0.8, 8), (2.0, 4))
             push!(out, sol(a; L=L, nst=nst, kn=(0.0, 0.2)))
+        end
+    elseif name == "nst1band"     # the third review pass's lead RV3-13: multipole content at nst 1 across the band, 0.01 rad
+        for a in round.(2.95:0.01:3.40; digits=2)
+            for L in (0.3, 0.8, 2.0, 4.0, 6.0)
+                push!(out, sol(a; L=L, nst=1, kn=(0.0, 0.2)))
+            end
+            push!(out, sol(a; L=0.8, nst=1, kn=(0.0, 0.02)))
+            push!(out, sol(a; L=0.8, nst=1, kn=(0.0, 1.0)))
+            push!(out, sol(a; L=0.8, nst=1, kn=(0.0, 0.0, 2.0)))
+        end
+    elseif name == "plainedge"    # lead RV3-14: the plain solenoid across the band's two edges, 0.01 rad
+        for a in round.(2.95:0.01:3.40; digits=2), L in (0.3, 0.8, 2.0, 4.0, 6.0)
+            push!(out, sol(a; L=L))
+        end
+    elseif name == "nearpi"       # the band's bound: the rotation per step within 3e-3 of pi, short magnets (larger ks)
+        for dl in (-3.0e-3, -1.0e-3, -3.0e-4, -1.0e-4, -1.0e-5, 0.0, 1.0e-5, 1.0e-4, 3.0e-4, 1.0e-3, 3.0e-3)
+            a = pi + dl
+            for L in (0.1, 0.3, 0.8)
+                push!(out, sol(a; L=L))
+                push!(out, sol(a; L=L, nst=1, kn=(0.0, 0.2)))
+            end
+        end
+        for a in round.(2.90:0.02:3.40; digits=2)   # and the 0.1 m magnets over the band and its edges
+            push!(out, sol(a; L=0.1))
+            push!(out, sol(a; L=0.1, nst=1, kn=(0.0, 0.2)))
         end
     elseif name == "plain"
         for a in ANGLES, L in (0.8, 6.0)
