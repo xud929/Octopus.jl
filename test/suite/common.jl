@@ -479,7 +479,7 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
     # pitch sine of 2^-15 (the faces' offset cause beside it removed by the faces' offset session, unit F: z within X)
     "a pitched frame's momenta (a misalignment's pitch sine from 2^-15 up to 10 mrad)" =>
         (inside="sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", outside="quadrupole of 3 m pitched by 0.02 mrad in x and y (RV3-20)",
-         beyond=("quadrupole y_pitch beyond the 10 mrad edge", "sextupole of 1 m pitched beyond the 10 mrad edge")),
+         beyond=("quadrupole of 1 cm y_pitch beyond the 10 mrad edge",)),
     "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)" =>
         (inside="octupole at x and y offsets 1 cm (R1-8)", outside="sextupole translated at the 0.0001 m edge"),
     # (renamed by unit F of the faces' offset session: guarded on the frame's axes turning, girders holding a bend too)

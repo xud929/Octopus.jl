@@ -1803,11 +1803,16 @@ The rows beyond a declared class's range that read B by design, in `T`, as
 `_rounding_instances` builds a row (`(label, element, turns, arms, runtime_label,
 aperture)`), each a documented limit no declaration covers and X reads red (category B):
 - a magnet pitched just beyond the pitched frame's upper edge (`_DECLARED_PITCH_MAX`, the
-  frame's pitch sine, read in T; a 1 m sextupole 1164 / 1126 ulps of px's scale from exact, a
-  0.4 m quadrupole 761 / 578 of py's, Float64 / Float32, up to 3 turns, 400 particles: unit
-  F2 of the rounding simplification batch's third session, `F2/out/beyond_*`; the limit kept
-  by unit D of its fourth session, the B growing with the pitch's quantum to 1.2e4 / 1.4e4
-  ulps at 40 to 70 mrad);
+  frame's pitch sine, read in T), short enough that its ends move less than the translation's
+  0.1 mm edge: a 1 cm quadrupole, py 2573 / 3021 ulps of its scale from exact (Float64 /
+  Float32, up to 3 turns, 400 particles; unit F of the faces' offset session, `F/out/`). The
+  0.4 m quadrupole and the 1 m sextupole that were these rows (unit F2 of the rounding
+  simplification batch's third session, `F2/out/beyond_*`) read B on z, the faces' offset,
+  not on their momenta: their ends move 2 and 5 mm, so the translation's bound holds their
+  px and py (761 / 578 and 1164 / 1126 ulps against 4096), and with the faces' offset formed
+  from small quantities they read within their declarations; beyond 10 mrad the momenta's
+  quantum still grows past the translation's bound (a 0.25 m sextupole pitched 50 mrad, py
+  2.55e4 / 2.10e4 ulps against 4096 max(envX, 1): red by its declared class, not undeclared);
 - a body with kicks at a quarter turn per body step, outside the quarter turn's declaration
   (unit F2's finding 1, `SBendSpec(L=1.0, h=6.282, b0=6.282, k1=0.1, nst=2)`, 1.5705 rad per
   step: px 1.87e5 / 2.29e5 ulps from exact, Float64 / Float32, 400 particles; documented by
@@ -1827,8 +1832,7 @@ function _rounding_declaration_beyond_rows(::Type{T}) where {T<:Union{Float32,Fl
     P(s) = _cross_backend_in_precision(s, T)
     beyond = asin(_DECLARED_PITCH_MAX) * (1 + 1.0e-4)    # a pitch sine beyond the edge in either precision
     out = NamedTuple{(:label, :element, :turns, :arms, :runtime_label, :aperture)}[]
-    for (label, spec) in (("quadrupole y_pitch beyond the 10 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=beyond)),
-                          ("sextupole of 1 m pitched beyond the 10 mrad edge", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=beyond)),
+    for (label, spec) in (("quadrupole of 1 cm y_pitch beyond the 10 mrad edge", QuadrupoleSpec(L=0.01, k1=0.8, nst=1, y_pitch=beyond)),
                           ("stepped body with a gradient at a quarter turn per body step (F2)",
                            SBendSpec(L=1.0, h=6.282, b0=6.282, k1=0.1, nst=2)),
                           # the solenoid's declaration bounds the plain solenoid alone (`_declared_class(::Solenoid)`): a

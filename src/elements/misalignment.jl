@@ -468,8 +468,8 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
     # composed floor-plan axes round as a curved body's do, and no cause covered it), whose frame's axes turn: a frame
     # whose axes are the identity is a translation, its offsets formed from small quantities, and reads within X (an
     # offset alone on a 1 m bend of 0.1 rad, 0.06 of C_A max(envX, 1) in Float64; review lead RV4-5)
-    turns = !(_is_identity3(elem.qin) && _is_identity3(elem.qout))
-    if turns && _holds_bend(elem.inner)
+    axes_turn = !(_is_identity3(elem.qin) && _is_identity3(elem.qout))
+    if axes_turn && _holds_bend(elem.inner)
         out = _merge_declared(out, DeclaredClass(
             "a misaligned curved element or beam line holding a bend (its frame's axes turn)", (:x, :px, :z), (nothing, nothing), (32768, 32768), 3,
             ("A misaligned curved element's frame change rounds beyond the exact bound",),
@@ -508,7 +508,13 @@ function _declared_class(elem::MisalignedElement, turns::Integer, tracked)
             "`girders` (`F/out/`: girders of one to three bends and a straight one, both conventions, offsets, rolls of " *
             "0.01 and 0.3 and pitches 1e-7 to 10 mrad, 400 and 2000 particles) reads z at most 70.8 / 51.6 ulps, 1.07 / " *
             "0.78 of C_A max(envX, 1), and x and px as above; pitched from 2^-15 up, px 4077 / 8679 (the same finding as " *
-            "the curved bodies')"))
+            "the curved bodies'). On a misaligned line this cause is a member's declaration, and the reader's member rule " *
+            "turns X off on every coordinate of the line, y, py and pz included, so no X reading consumes the girder's " *
+            "bound (the reader's design; review lead RV4-9). The bound applies at its worst instances' scale to the best " *
+            "it holds: a 3 m bend of 0.3 rad, k1 0.2, 8 steps at order 4, pitched below 2^-15 reads x and px 5.3 to 17.6 " *
+            "ulps in Float32 (0.08 to 0.27 of C_A max(envX, 1), a factor about 1900 inside 32768) and 531 to 2924 in " *
+            "Float64 (a factor 11 to 62), where a 1 m bend of 0.1 rad reads 3074 in Float32: the quantity the reading " *
+            "follows is not the bend angle alone and was not found in this session (review lead RV4-8)"))
     end
     return out
 end
