@@ -32,16 +32,16 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-14 | Minor, resolved before landing | (pre-existing) The plain solenoid's pi band (0.1 rad) stops short of its B: 3.25 and 3.26 rad per step read X red undeclared in Float64 (px 68 to 82 ulps, 1.06 to 1.09 of the bound, L 0.8 and 0.3, 2000 and 8000 particles, base and S's head); S's "the plain solenoid reads A outside the band at every angle" holds on its grid (3.2, then 3.3) | S |
 | RV3-15 | Minor, resolved before landing | The near-round declaration widened for the wide row's residue (`f6f610cf`) bounds x, y and pz of all 22 declared near-round rows at 2048 where X held them at about 65 (they read 1 to 4 ulps), and px, py at 2048 (at most 117 read): a defect of the near-round kick's x, y, pz up to 2048 ulps passes X on every nearly round beam; unit W split the wide core into a cause of its own (`b265a55d`) | W |
 | RV3-16 | Note, resolved before landing | The new wide row at eta 0.3 reads 0.956 of X's bound, the correctly rounded w's floor: 4 % headroom for the kick's own rounding; the series' "3.15 eps" reads 3.54 at \|z\| 0.98 | W |
-| RV3-17 | Note | The solenoid band's bound moved 1024 -> 16384 (`4ca610d3`) by a 0.1 m magnet at pi; it applies to every solenoid in the band, those of 0.8 m and more reading at most 465 | S |
+| RV3-17 | Note, resolved before landing | The solenoid band's bound moved 1024 -> 16384 (`4ca610d3`) by a 0.1 m magnet at pi; it applies to every solenoid in the band, those of 0.8 m and more reading at most 465; unit S split the cause on \|ks\| (`b896a66f`) | S |
 | RV3-18 | Note | (on main `de6813f7`) The series' +40 % on the elliptic Float64 GPU kick is warp divergence alone: the same beam sorted by side of \|z\| = 1 costs 2.94 ns against 4.42 as drawn and 3.17 on Weideman's form; one Horner loop with per-lane coefficients would remove it. W's extraction-runner finding is the runner's documented limit | W |
 | RV3-19 | Note | (on main `7fa7721f`) The kicked body's limit quotes "A up to 4 rad, at most 0.74" (Float32's worst; Float64 reads 0.946 at 3 rad) and "B beyond about 3 rad per pass", while D's scan reads A at 4 to 8 rad from 4 steps and B only at 12.4 rad | D |
 | RV3-20 | Minor | (on main `7fa7721f`) The pitched frame's exact bound (32768, 8192 on the base) is declared at any pitch above zero: below a pitch sine of 2^-14, x, px and py read at most 0.31 of X (Float64; every coordinate 0.45 in Float32), so X stops reading them on every slightly pitched magnet; z needs the bound at any pitch in Float64 (1.6 to 3.3 of X on strong magnets at 1e-6 to 6e-5, not monotonic). Float32 offset-only curved frames take the cause through a spurious pitch sine (7.45e-9) | D |
 
 Counts: 0 Critical; 4 Major, all resolved on the units' branches before they landed, on the coordinator's relay
 (RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 7 Minor (RV3-4,
-RV3-5, RV3-10, RV3-13, RV3-14 and RV3-15 resolved; RV3-20 open); 9 Notes (RV3-6, RV3-7, RV3-8, RV3-9, RV3-11 and RV3-16
-resolved; RV3-17, RV3-18 and RV3-19 open). The integrated tree's rounding files follow at the end when the coordinator
-calls the tree complete.
+RV3-5, RV3-10, RV3-13, RV3-14 and RV3-15 resolved; RV3-20 open, with unit P); 9 Notes (RV3-6, RV3-7, RV3-8, RV3-9,
+RV3-11, RV3-16 and RV3-17 resolved; RV3-18 and RV3-19 open, RV3-19 with unit P). The integrated tree's rounding files
+follow at the end.
 
 ## Unit W (`4a15e55e`, `f6f610cf`, then `b265a55d` on W's branch, read before integration; each commit's source identical to the working tree RV3 previewed or re-read on the commit exported)
 
@@ -538,7 +538,7 @@ calls the tree complete.
   rad (a quadrupole at nst 1, L 0.8): one of the six S names in the cause's comment as staying red (x is not the cause's
   coordinate). RV3-13's magnet and the 3.25 / 3.26 rows read declared and green there (S's `S/out/s_solenoid_rv3_after.out`).
 
-### RV3-17 (Note, S): the band's new bound is set by 0.1 m solenoids and applies to every solenoid in the band
+### RV3-17 (Note, S; resolved before landing by `b896a66f`): the band's new bound is set by 0.1 m solenoids and applies to every solenoid in the band
 
 - Code: `src/elements/solenoid.jl` (`4ca610d3`), the cause's exact bound `(16384, 16384)` on px and py (1024 before),
   "by the census's rule ... 3012 x 4 to a power of 2", from a 0.1 m solenoid at pi per body step.
@@ -550,6 +550,11 @@ calls the tree complete.
   cause for magnets whose worst readings differ by 25 times.
 - Direction: a guard reading the length (or ks, the quantity the reading scales with) that keeps 1024 on the long
   magnets and 16384 on the short ones; or state the cost in the cause's why.
+- Status: resolved on S's branch by `b896a66f` (read on the commit, not re-run): the band's cause split on |ks| (the
+  edge's k y term, which the reading follows rather than L): up to 8.5 per m exact 2048 (worst 404 / 279), 8.5 to 140
+  per m 16384 (3012 / 3008), above 140 per m undeclared with a beyond row (the 0.03 m solenoid at pi); red first by a
+  planted 1000-eps defect on px and py of the plain kernel, green under the single 16384 on `4ca610d3`, red (2650 ulps
+  against 2048) on a 2 m solenoid after.
 
 ### S: checked and found sound
 
