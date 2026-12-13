@@ -1,0 +1,39 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/frames_Fpreview_plant_order.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/frames_Fpreview_plant_order.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/frames_Fpreview_plant_order.excerpt.out quad L 3\.0 pitch xy 0\.001 tilt (0\.3|-1e-3) bmad  quad L 3\.0 pitch xy 0\.001 (bmad|madx) )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b --threads=4 rv4_frames.jl both
+# tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T11:51:43-05:00
+# GPU co-tenants before:
+planted: _misalign_matrix_delta composes MAD-X's order for :bmad too (rv4_plant_delta_order.jl)
+# rv4_frames.jl on /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b at 297ae792; types (Float64, Float32); filter r""
+Float64  quad L 3.0 pitch xy 0.001 bmad                                                                   Q   0.151  oxy 1576260258.590  oz    551.243  ozLp    205.338  oin.z +1.117500e-06 (exact +1.117500e-06) oout.z -1.117500e-06
+Float64  quad L 3.0 pitch xy 0.001 tilt 0.3 bmad                                                          Q   0.319  oxy 1281590201191690.750  oz 402292206540070.375  ozLp 136779322653200.375  oin.z +1.020000e-06 (exact +1.020000e-06) oout.z -9.288865e-07
+Float64  quad L 3.0 pitch xy 0.001 tilt -1e-3 bmad                                                        Q   0.171  oxy 4503596624971.737  oz 4499094530.313  ozLp 2249546515.307  oin.z +1.500000e-06 (exact +1.500000e-06) oout.z -1.499998e-06
+Float64  quad L 3.0 pitch xy 0.001 madx                                                                   Q   0.151  oxy     0.092  oz      0.053  ozLp      0.040  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.234999e-06
+WORST Float64  girder curved                Q   1.069  oxy 2025132344115.196  oz 641282032019.029  ozLp 4888946403232534.000
+WORST Float64  girder straight 3.5 m        Q   1.013  oxy 224739190870.682  oz 11213843.617  ozLp 19623573.505
+WORST Float64  quad                         Q   1.010  oxy 1281591323506232.750  oz 402293141861959.625  ozLp 136779668233066.266
+WORST Float64  quad offsets only bmad       Q   0.000  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float64  quad offsets only madx       Q   0.000  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float64  quad tilt 0.3 only bmad      Q   0.189  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float64  quad tilt 0.3 only madx      Q   0.189  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float64  sbend angle 0.001            Q   1.225  oxy 45145265644004.266  oz        Inf  ozLp 571384737288658880.000
+WORST Float64  sbend angle 0.05             Q   1.225  oxy 45149060233360.281  oz 235903577875070.750  ozLp 28567661579876294656.000
+WORST Float64  sbend angle 0.1              Q   1.395  oxy 45706409958817.695  oz 76195354412132.703  ozLp 57125868688196091904.000
+WORST Float64  sbend angle 0.3              Q   1.200  oxy 47942728709136.367  oz 61705286632342.977  ozLp 171075333226419519488.000
+WORST Float64  thin quad                    Q   0.450  oxy     0.000  oz      0.000  ozLp      0.000
+Float32  quad L 3.0 pitch xy 0.001 bmad                                                                   Q   0.250  oxy     3.026  oz      1.664  ozLp      0.620  oin.z +1.117500e-06 (exact +1.117500e-06) oout.z -1.117500e-06
+Float32  quad L 3.0 pitch xy 0.001 tilt 0.3 bmad                                                          Q   0.209  oxy 2387147.339  oz 749328.101  ozLp 254771.503  oin.z +1.020000e-06 (exact +1.020000e-06) oout.z -9.288865e-07
+Float32  quad L 3.0 pitch xy 0.001 tilt -1e-3 bmad                                                        Q   0.397  oxy  8387.963  oz      5.969  ozLp      2.985  oin.z +1.500000e-06 (exact +1.500000e-06) oout.z -1.499999e-06
+Float32  quad L 3.0 pitch xy 0.001 madx                                                                   Q   0.250  oxy     1.175  oz      0.896  ozLp      0.668  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.234999e-06
+WORST Float32  girder curved                Q   0.818  oxy 692412.075  oz 8628781.346  ozLp 2260664874931193.500
+WORST Float32  girder straight 3.5 m        Q   1.038  oxy   419.393  oz   1662.168  ozLp   2908.794
+WORST Float32  quad                         Q   1.204  oxy 2387150.961  oz 749331.052  ozLp 8388617022893.453
+WORST Float32  quad offsets only bmad       Q   0.000  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float32  quad offsets only madx       Q   0.000  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float32  quad tilt 0.3 only bmad      Q   0.214  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float32  quad tilt 0.3 only madx      Q   0.214  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float32  sbend angle 0.001            Q   1.080  oxy 84088.383  oz        Inf  ozLp 1064284203.639
+WORST Float32  sbend angle 0.05             Q   1.084  oxy 84096.593  oz 439404.174  ozLp 53143178039.062
+WORST Float32  sbend angle 0.1              Q   1.042  oxy 85135.710  oz 141924.675  ozLp 106396730425.278
+WORST Float32  sbend angle 0.3              Q   1.004  oxy 89301.475  oz 114931.340  ozLp 318798343615.007
+WORST Float32  thin quad                    Q   0.156  oxy     0.000  oz      0.000  ozLp      0.000
+# exit 0 end 2026-12-13T11:52:07-05:00; GPU co-tenants after:

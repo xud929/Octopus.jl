@@ -1,0 +1,10 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/extracted_Fpreview_plant_order_ptc.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/extracted_Fpreview_plant_order_ptc.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/extracted_Fpreview_plant_order_ptc.excerpt.out)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b --threads=4 run_extracted_testsets.jl PTC consistency MAD-X current PTC frame-change signs and longitudinal path offsets
+# tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T11:56:08-05:00
+# GPU co-tenants before: 4070517, julia;
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/probes/rv4_plant_delta_order.jl ===
+planted: _misalign_matrix_delta composes MAD-X's order for :bmad too (rv4_plant_delta_order.jl)
+=== extracted: PTC consistency (elements_tracking.jl) ===
+Test Summary:   | Pass  Total   Time
+# exit 1 end 2026-12-13T11:57:03-05:00; GPU co-tenants after: 4070517, julia;

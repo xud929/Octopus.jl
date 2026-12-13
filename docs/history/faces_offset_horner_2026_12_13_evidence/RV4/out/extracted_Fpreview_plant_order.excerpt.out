@@ -1,0 +1,23 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/extracted_Fpreview_plant_order.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/extracted_Fpreview_plant_order.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/extracted_Fpreview_plant_order.excerpt.out)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b --threads=4 run_extracted_testsets.jl A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values Misalignment maps Nested lines have length, reflection keeps state, folded sugar is rejected everywhere
+# tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T11:52:46-05:00
+# GPU co-tenants before: 4070517, julia;
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/probes/rv4_plant_delta_order.jl ===
+planted: _misalign_matrix_delta composes MAD-X's order for :bmad too (rv4_plant_delta_order.jl)
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values: Test Failed at elements_tracking.jl[A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values]:68
+  Expression: maximum((abs(BigFloat(a[k]) - b[k]) for k = 1:3)) <= 8 * eps(T(scale))
+   Evaluated: 2.897450679341264517718137105200424071663446570303770551839732057268506930687608e-10 <= 2.3283064f-10
+     Context: T = Float32
+              conv = bmad
+              instance = bend offset, pitched, rolled
+Test Summary:                                                                                                | Pass  Fail  Total   Time
+!!! block failed: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values -- Some tests did not pass: 4074 passed, 1 failed, 0 errored, 0 broken.
+=== extracted: Misalignment maps (elements_tracking.jl) ===
+Test Summary:     | Pass  Total   Time
+=== extracted: Nested lines have length, reflection keeps state, folded sugar is rejected everywhere (lattice_machine.jl) ===
+Test Summary:                                                                         | Pass  Total  Time
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values
+# exit 1 end 2026-12-13T11:54:06-05:00; GPU co-tenants after: 4070517, julia;

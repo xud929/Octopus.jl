@@ -1,0 +1,86 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/frames_base.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/frames_base.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/frames_base.excerpt.out quad L (3\.0|10\.0|30\.0) pitch xy (1\.0e-6|3\.0e-5|0\.001) (bmad|madx)  offsets only girder straight 3.5 m pitch xy 1.0e-6 sbend L 3.0 angle 0.3 pitch x (1.0e-6|0.001) )
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=4 rv4_frames.jl both
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T11:58:47-05:00
+# GPU co-tenants before: 4070517, julia;
+# rv4_frames.jl on /tmp/claude-octopus-fh/RV4/base at 465e4705; types (Float64, Float32); filter r""
+Float64  quad L 3.0 pitch xy 1.0e-6 bmad                                                                  Q   0.318  oxy     0.578  oz 691349964520.116  ozLp 257527861783.683  oin.z +1.117550e-12 (exact +1.117500e-12) oout.z -1.117672e-12
+Float64  quad L 3.0 pitch xy 1.0e-6 madx                                                                  Q   0.318  oxy     0.279  oz 203504621609.033  ozLp 151610943098.694  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.234899e-12
+Float64  quad L 3.0 pitch xy 3.0e-5 bmad                                                                  Q   0.218  oxy     0.292  oz 671861958.164  ozLp 250268579.363  oin.z +1.005750e-09 (exact +1.005750e-09) oout.z -1.005750e-09
+Float64  quad L 3.0 pitch xy 3.0e-5 madx                                                                  Q   0.218  oxy     0.784  oz 322420914.597  ozLp 240203581.324  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.011500e-09
+Float64  quad L 3.0 pitch xy 0.001 bmad                                                                   Q   0.151  oxy     0.865  oz 901034.212  ozLp 335635.165  oin.z +1.117500e-06 (exact +1.117500e-06) oout.z -1.117500e-06
+Float64  quad L 3.0 pitch xy 0.001 madx                                                                   Q   0.151  oxy     0.092  oz   6181.977  ozLp   4605.572  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.234999e-06
+Float64  quad L 10.0 pitch xy 1.0e-6 bmad                                                                 Q   0.318  oxy     0.323  oz 24533704382.878  ozLp 9138804882.620  oin.z +3.725020e-12 (exact +3.725000e-12) oout.z -3.724980e-12
+Float64  quad L 10.0 pitch xy 1.0e-6 madx                                                                 Q   0.318  oxy     0.322  oz 24533704382.878  ozLp 18277609765.240  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -7.449959e-12
+Float64  quad L 10.0 pitch xy 3.0e-5 bmad                                                                 Q   0.218  oxy     0.150  oz 671861957.978  ozLp 250268579.294  oin.z +3.352500e-09 (exact +3.352500e-09) oout.z -3.352499e-09
+Float64  quad L 10.0 pitch xy 3.0e-5 madx                                                                 Q   0.218  oxy     0.831  oz 521277488.223  ozLp 388351728.645  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -6.705001e-09
+Float64  quad L 10.0 pitch xy 0.001 bmad                                                                  Q   0.151  oxy     1.197  oz 530731.648  ozLp 197697.493  oin.z +3.724999e-06 (exact +3.724999e-06) oout.z -3.724999e-06
+Float64  quad L 10.0 pitch xy 0.001 madx                                                                  Q   0.151  oxy     1.131  oz 530730.388  ozLp 395394.047  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -7.449998e-06
+Float64  quad L 30.0 pitch xy 1.0e-6 bmad                                                                 Q   0.318  oxy     0.185  oz 740417373286.767  ozLp 275805471549.256  oin.z +1.117684e-11 (exact +1.117500e-11) oout.z -1.117316e-11
+Float64  quad L 30.0 pitch xy 1.0e-6 madx                                                                 Q   0.318  oxy     0.450  oz 740417373286.197  ozLp 551610943098.088  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.234633e-11
+Float64  quad L 30.0 pitch xy 3.0e-5 bmad                                                                 Q   0.218  oxy     0.658  oz 918990639.180  ozLp 342324013.022  oin.z +1.005750e-08 (exact +1.005750e-08) oout.z -1.005750e-08
+Float64  quad L 30.0 pitch xy 3.0e-5 madx                                                                 Q   0.218  oxy     0.437  oz 123564339.489  ozLp 92055432.900  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.011500e-08
+Float64  quad L 30.0 pitch xy 0.001 bmad                                                                  Q   0.151  oxy     1.146  oz 901035.577  ozLp 335635.674  oin.z +1.117500e-05 (exact +1.117500e-05) oout.z -1.117500e-05
+Float64  quad L 30.0 pitch xy 0.001 madx                                                                  Q   0.151  oxy     0.222  oz 185151.741  ozLp 137938.015  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.234999e-05
+Float64  quad L 1.0 offsets only bmad                                                                     Q   0.000  oxy     0.000  oz    496.094  ozLp        Inf  oin.z +1.000000e-03 (exact +1.000000e-03) oout.z -1.000000e-03
+Float64  quad L 10.0 offsets only bmad                                                                    Q   0.000  oxy     0.000  oz   5503.906  ozLp        Inf  oin.z +1.000000e-03 (exact +1.000000e-03) oout.z -1.000000e-03
+Float64  quad L 1.0 offsets only madx                                                                     Q   0.000  oxy     0.000  oz    496.094  ozLp        Inf  oin.z +1.000000e-03 (exact +1.000000e-03) oout.z -1.000000e-03
+Float64  quad L 10.0 offsets only madx                                                                    Q   0.000  oxy     0.000  oz   2496.094  ozLp        Inf  oin.z +1.000000e-03 (exact +1.000000e-03) oout.z -1.000000e-03
+Float64  sbend L 3.0 angle 0.3 pitch x 1.0e-6 bmad                                                        Q   1.200  oxy 140361.635  oz 10530466.599  ozLp 394150006357.968  oin.z -1.122885e-07 (exact -1.122885e-07) oout.z +1.122885e-07
+Float64  sbend L 3.0 angle 0.3 pitch x 1.0e-6 madx                                                        Q   1.200  oxy 73829.658  oz 1690972.556  ozLp 251748404324.351  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z +4.466336e-07
+Float64  sbend L 3.0 angle 0.3 pitch x 0.001 bmad                                                         Q   0.465  oxy   235.431  oz   5832.144  ozLp 216843.035  oin.z -1.115420e-04 (exact -1.115420e-04) oout.z +1.115420e-04
+Float64  sbend L 3.0 angle 0.3 pitch x 0.001 madx                                                         Q   0.465  oxy    68.727  oz   2064.937  ozLp 306407.397  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z +4.451574e-04
+Float64  girder straight 3.5 m pitch xy 1.0e-6 bmad                                                       Q   0.400  oxy     0.914  oz 400372631005.741  ozLp 700652104259.813  oin.z +1.750156e-12 (exact +1.750000e-12) oout.z -1.749844e-12
+Float64  girder straight 3.5 m pitch xy 1.0e-6 madx                                                       Q   0.400  oxy     0.914  oz 400372631004.819  ozLp 1401304208516.400  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -3.499689e-12
+WORST Float64  girder curved                Q   1.069  oxy 4358283.767  oz 309074013.472  ozLp 7711889493928918.000
+WORST Float64  girder straight 3.5 m        Q   1.013  oxy     1.332  oz 4503599627370496.000  ozLp 15762598695796736.000
+WORST Float64  quad                         Q   1.010  oxy     3.117  oz 4503599627370498.000  ozLp 413727378043453376.000
+WORST Float64  quad offsets only bmad       Q   0.000  oxy     0.000  oz   5503.906  ozLp        Inf
+WORST Float64  quad offsets only madx       Q   0.000  oxy     0.000  oz   2496.094  ozLp        Inf
+WORST Float64  quad tilt 0.3 only bmad      Q   0.189  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float64  quad tilt 0.3 only madx      Q   0.189  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float64  sbend angle 0.001            Q   1.225  oxy 52770.914  oz 195508351993.662  ozLp 4540991366190655.000
+WORST Float64  sbend angle 0.05             Q   1.225  oxy 6229502.997  oz 10636319645.626  ozLp 6853054136962011.000
+WORST Float64  sbend angle 0.1              Q   1.395  oxy 2882920.896  oz 2850496122.669  ozLp 5085101450328251.000
+WORST Float64  sbend angle 0.3              Q   1.200  oxy 12147520.485  oz 368872056.134  ozLp 7323690882584170.000
+WORST Float64  thin quad                    Q   0.450  oxy     0.000  oz      0.000  ozLp      0.000
+Float32  quad L 3.0 pitch xy 1.0e-6 bmad                                                                  Q   0.000  oxy     0.318  oz 8388609.483  ozLp 3124756.999  oin.z +0.000000e+00 (exact +1.117500e-12) oout.z -2.235000e-12
+Float32  quad L 3.0 pitch xy 1.0e-6 madx                                                                  Q   0.000  oxy     0.318  oz 8388609.483  ozLp 6249513.998  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -4.470000e-12
+Float32  quad L 3.0 pitch xy 3.0e-5 bmad                                                                  Q   0.006  oxy     0.342  oz 8388608.000  ozLp 3124756.515  oin.z +0.000000e+00 (exact +1.005750e-09) oout.z -2.011500e-09
+Float32  quad L 3.0 pitch xy 3.0e-5 madx                                                                  Q   0.006  oxy     0.342  oz 8388607.455  ozLp 6249512.624  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -4.023000e-09
+Float32  quad L 3.0 pitch xy 0.001 bmad                                                                   Q   0.250  oxy     0.524  oz 1229769.840  ozLp 458089.133  oin.z +1.072884e-06 (exact +1.117500e-06) oout.z -1.281325e-06
+Float32  quad L 3.0 pitch xy 0.001 madx                                                                   Q   0.250  oxy     0.524  oz 334915.934  ozLp 249512.299  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.324232e-06
+Float32  quad L 10.0 pitch xy 1.0e-6 bmad                                                                 Q   0.000  oxy     0.191  oz 8388608.000  ozLp 3124756.447  oin.z +0.000000e+00 (exact +3.725000e-12) oout.z -7.450000e-12
+Float32  quad L 10.0 pitch xy 1.0e-6 madx                                                                 Q   0.000  oxy     0.191  oz 8388607.855  ozLp 6249512.785  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -1.490000e-11
+Float32  quad L 10.0 pitch xy 3.0e-5 bmad                                                                 Q   0.006  oxy     0.202  oz 8388608.000  ozLp 3124756.515  oin.z +0.000000e+00 (exact +3.352500e-09) oout.z -6.704999e-09
+Float32  quad L 10.0 pitch xy 3.0e-5 madx                                                                 Q   0.006  oxy     0.200  oz 8388606.715  ozLp 6249512.072  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -1.341000e-08
+Float32  quad L 10.0 pitch xy 0.001 bmad                                                                  Q   0.250  oxy     0.812  oz 201997.689  ozLp  75244.117  oin.z +3.814697e-06 (exact +3.724999e-06) oout.z -3.635302e-06
+Float32  quad L 10.0 pitch xy 0.001 madx                                                                  Q   0.250  oxy     1.305  oz 201996.751  ozLp 150487.536  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -7.270603e-06
+Float32  quad L 30.0 pitch xy 1.0e-6 bmad                                                                 Q   0.000  oxy     0.191  oz 8388608.506  ozLp 3124756.635  oin.z +0.000000e+00 (exact +1.117500e-11) oout.z -2.235000e-11
+Float32  quad L 30.0 pitch xy 1.0e-6 madx                                                                 Q   0.000  oxy     0.191  oz 8388608.506  ozLp 6249513.270  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -4.470000e-11
+Float32  quad L 30.0 pitch xy 3.0e-5 bmad                                                                 Q   0.006  oxy     0.274  oz 8388608.196  ozLp 3124756.588  oin.z +0.000000e+00 (exact +1.005750e-08) oout.z -2.011500e-08
+Float32  quad L 30.0 pitch xy 3.0e-5 madx                                                                 Q   0.006  oxy     0.272  oz 8388608.196  ozLp 6249513.176  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -4.023000e-08
+Float32  quad L 30.0 pitch xy 0.001 bmad                                                                  Q   0.250  oxy     0.421  oz 513886.118  ozLp 191422.524  oin.z +1.049042e-05 (exact +1.117500e-05) oout.z -1.090590e-05
+Float32  quad L 30.0 pitch xy 0.001 madx                                                                  Q   0.250  oxy     0.432  oz 513886.032  ozLp 382844.984  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -2.371916e-05
+Float32  quad L 1.0 offsets only bmad                                                                     Q   0.000  oxy     0.000  oz    608.398  ozLp        Inf  oin.z +9.999871e-04 (exact +1.000000e-03) oout.z -9.999275e-04
+Float32  quad L 10.0 offsets only bmad                                                                    Q   0.000  oxy     0.000  oz   4608.398  ozLp        Inf  oin.z +9.999275e-04 (exact +1.000000e-03) oout.z -9.994507e-04
+Float32  quad L 1.0 offsets only madx                                                                     Q   0.000  oxy     0.000  oz    391.602  ozLp        Inf  oin.z +1.000000e-03 (exact +1.000000e-03) oout.z -1.000047e-03
+Float32  quad L 10.0 offsets only madx                                                                    Q   0.000  oxy     0.000  oz   3391.601  ozLp        Inf  oin.z +1.000000e-03 (exact +1.000000e-03) oout.z -1.000404e-03
+Float32  sbend L 3.0 angle 0.3 pitch x 1.0e-6 bmad                                                        Q   0.389  oxy 393479.413  oz 9522794.323  ozLp 356433352028.220  oin.z -1.192093e-07 (exact -1.122885e-07) oout.z -1.518202e-08
+Float32  sbend L 3.0 angle 0.3 pitch x 1.0e-6 madx                                                        Q   0.139  oxy 12395.251  oz 568430.178  ozLp 84626679568.687  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z +4.163688e-07
+Float32  sbend L 3.0 angle 0.3 pitch x 0.001 bmad                                                         Q   0.357  oxy   503.441  oz  11339.101  ozLp 421595.358  oin.z -1.115799e-04 (exact -1.115420e-04) oout.z +1.113912e-04
+Float32  sbend L 3.0 angle 0.3 pitch x 0.001 madx                                                         Q   0.694  oxy    73.919  oz    438.808  ozLp  65112.839  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z +4.451807e-04
+Float32  girder straight 3.5 m pitch xy 1.0e-6 bmad                                                       Q   0.000  oxy     0.136  oz 8388608.018  ozLp 14680064.031  oin.z +0.000000e+00 (exact +1.750000e-12) oout.z -3.500000e-12
+Float32  girder straight 3.5 m pitch xy 1.0e-6 madx                                                       Q   0.000  oxy     0.136  oz 8388608.018  ozLp 29360128.062  oin.z +0.000000e+00 (exact +0.000000e+00) oout.z -7.000000e-12
+WORST Float32  girder curved                Q   0.818  oxy 6755885.022  oz 10671130.423  ozLp 2569200562552098.500
+WORST Float32  girder straight 3.5 m        Q   1.038  oxy     1.976  oz 8390270.174  ozLp 29360129.963
+WORST Float32  quad                         Q   1.204  oxy     2.340  oz 75497473.201  ozLp 101408133935917440.000
+WORST Float32  quad offsets only bmad       Q   0.000  oxy     0.000  oz   4608.398  ozLp        Inf
+WORST Float32  quad offsets only madx       Q   0.000  oxy     0.000  oz   3391.601  ozLp        Inf
+WORST Float32  quad tilt 0.3 only bmad      Q   0.214  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float32  quad tilt 0.3 only madx      Q   0.214  oxy     0.000  oz      0.000  ozLp      0.000
+WORST Float32  sbend angle 0.001            Q   1.080  oxy 87830.079  oz 35335950.618  ozLp 576422427878.744
+WORST Float32  sbend angle 0.05             Q   1.084  oxy 6397563.735  oz 12816270113.462  ozLp 8666502074401586.000
+WORST Float32  sbend angle 0.1              Q   1.042  oxy 5933372.791  oz 4022385289.478  ozLp 7648511279056447.000
+WORST Float32  sbend angle 0.3              Q   1.004  oxy 63126516.469  oz 1578363750.808  ozLp 5907774245960816.000
+WORST Float32  thin quad                    Q   0.156  oxy     0.000  oz      0.000  ozLp      0.000
+# exit 0 end 2026-12-13T11:59:15-05:00; GPU co-tenants after: 4070517, julia;

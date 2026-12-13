@@ -1,0 +1,43 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/w_bitwise_base_control_device.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/w_bitwise_base_control_device.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/w_bitwise_base_control_device.out)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=4 rv4_w_bitwise.jl
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T11:44:45-05:00
+# GPU co-tenants before:
+# rv4_w_bitwise.jl on /tmp/claude-octopus-fh/RV4/base at 465e4705; device CUDA active; apps
+HOST   polar upper      points   333500  bitwise equal   333500  differ      0 (of which NaN payload only 0)
+DEVICE polar upper      device tree vs device base: differ      0 | tree device vs host: differ  24641 (worst 2.862 eps of |w|) | base device vs host: differ  24641
+HOST   polar approx     points   333500  bitwise equal   333500  differ      0 (of which NaN payload only 0)
+DEVICE polar approx     device tree vs device base: differ      0 | tree device vs host: differ  24641 (worst 2.862 eps of |w|) | base device vs host: differ  24641
+HOST   polar below      points   333040  bitwise equal   333040  differ      0 (of which NaN payload only 0)
+DEVICE polar below      device tree vs device base: differ      0 | tree device vs host: differ  22875 (worst 5.734 eps of |w|) | base device vs host: differ  22875
+HOST   ring upper       points   103675  bitwise equal   103675  differ      0 (of which NaN payload only 0)
+DEVICE ring upper       device tree vs device base: differ      0 | tree device vs host: differ  35848 (worst 3.853 eps of |w|) | base device vs host: differ  35848
+HOST   ring approx      points   103675  bitwise equal   103675  differ      0 (of which NaN payload only 0)
+DEVICE ring approx      device tree vs device base: differ      0 | tree device vs host: differ  35848 (worst 3.853 eps of |w|) | base device vs host: differ  35848
+HOST   ring below       points   103532  bitwise equal   103532  differ      0 (of which NaN payload only 0)
+DEVICE ring below       device tree vs device base: differ      0 | tree device vs host: differ  42759 (worst 3.805 eps of |w|) | base device vs host: differ  42759
+HOST   edges upper      points     3276  bitwise equal     3276  differ      0 (of which NaN payload only 0)
+DEVICE edges upper      device tree vs device base: differ      0 | tree device vs host: differ    980 (worst 1.736 eps of |w|) | base device vs host: differ    980
+HOST   edges approx     points     3276  bitwise equal     3276  differ      0 (of which NaN payload only 0)
+DEVICE edges approx     device tree vs device base: differ      0 | tree device vs host: differ    980 (worst 1.736 eps of |w|) | base device vs host: differ    980
+HOST   edges below      points     3222  bitwise equal     3222  differ      0 (of which NaN payload only 0)
+DEVICE edges below      device tree vs device base: differ      0 | tree device vs host: differ    878 (worst 1.597 eps of |w|) | base device vs host: differ    878
+HOST   special upper    points      644  bitwise equal      644  differ      0 (of which NaN payload only 0)
+DEVICE special upper    device tree vs device base: differ      0 | tree device vs host: differ     97 (worst 1.650 eps of |w|) | base device vs host: differ     97
+HOST   special approx   points      625  bitwise equal      625  differ      0 (of which NaN payload only 0)
+DEVICE special approx   device tree vs device base: differ      0 | tree device vs host: differ    117 (worst 1.650 eps of |w|) | base device vs host: differ    117
+HOST   special below    points      432  bitwise equal      432  differ      0 (of which NaN payload only 0)
+DEVICE special below    device tree vs device base: differ      0 | tree device vs host: differ     68 (worst 1.429 eps of |w|) | base device vs host: differ     68
+HOST   random upper     points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+DEVICE random upper     device tree vs device base: differ      0 | tree device vs host: differ 464710 (worst 3.364 eps of |w|) | base device vs host: differ 464710
+HOST   random approx    points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+DEVICE random approx    device tree vs device base: differ      0 | tree device vs host: differ 464710 (worst 3.364 eps of |w|) | base device vs host: differ 464710
+HOST   random below     points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+DEVICE random below     device tree vs device base: differ      0 | tree device vs host: differ 383915 (worst 35.687 eps of |w|) | base device vs host: differ 383915
+HOST   beam upper       points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+DEVICE beam upper       device tree vs device base: differ      0 | tree device vs host: differ 114328 (worst 4.148 eps of |w|) | base device vs host: differ 114328
+HOST   beam approx      points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+DEVICE beam approx      device tree vs device base: differ      0 | tree device vs host: differ 114328 (worst 4.148 eps of |w|) | base device vs host: differ 114328
+HOST   beam below       points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+DEVICE beam below       device tree vs device base: differ      0 | tree device vs host: differ 109091 (worst 3.998 eps of |w|) | base device vs host: differ 109091
+# host points differing from the base, all grids: 0; apps at the end: 4063743, julia, 260 MiB; 4063827, julia, 226 MiB
+# exit 0 end 2026-12-13T11:45:03-05:00; GPU co-tenants after: 4063827, julia;

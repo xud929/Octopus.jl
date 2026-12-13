@@ -1,0 +1,22 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/extracted_Fpreview_plant_cross.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/extracted_Fpreview_plant_cross.out /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/extracted_Fpreview_plant_cross.excerpt.out)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b --threads=4 run_extracted_testsets.jl A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values Misalignment maps Nested lines have length, reflection keeps state, folded sugar is rejected everywhere PTC consistency
+# tree /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaab01931cbbe187b, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T11:54:19-05:00
+# GPU co-tenants before: 4070517, julia;
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-aaebbb49b836f7790/docs/history/faces_offset_horner_2026_12_13_evidence/RV4/probes/rv4_plant_delta_cross.jl ===
+planted: _m3d drops the cross term A B (rv4_plant_delta_cross.jl)
+=== extracted: A pitched frame's faces' offsets are formed from small quantities, within a few ulps of their 256-bit values (elements_tracking.jl) ===
+Test Summary:                                                                                                | Pass  Total   Time
+=== extracted: Misalignment maps (elements_tracking.jl) ===
+Test Summary:     | Pass  Total   Time
+=== extracted: Nested lines have length, reflection keeps state, folded sugar is rejected everywhere (lattice_machine.jl) ===
+Test Summary:                                                                         | Pass  Total  Time
+=== extracted: PTC consistency (elements_tracking.jl) ===
+PTC consistency: Test Failed at elements_tracking.jl[PTC consistency]:13
+  Expression: result.status === :passed
+   Evaluated: failed === passed
+Test Summary:   | Pass  Fail  Total   Time
+!!! block failed: PTC consistency -- Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+=== extracted run finished; failed blocks: 1 ===
+  FAILED: PTC consistency
+# exit 1 end 2026-12-13T11:55:50-05:00; GPU co-tenants after: 4070517, julia;
