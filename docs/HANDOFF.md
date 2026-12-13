@@ -1,9 +1,9 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-12 by the rounding simplification batch's third session
-([record](history/simplification_batch_s3_2026_12_12.md)); sections 1, 2 and 7 updated 2026-12-13 after CI run 528 came
-back red and was fixed (the record's section 10), and again after CI run 529 and the gate's derived worker count (section
-11).
+**Status: approved** (2026-12-13, as recommended; section 8). Written 2026-12-12 by the rounding simplification batch's
+third session ([record](history/simplification_batch_s3_2026_12_12.md)); sections 1, 2 and 7 updated 2026-12-13 after CI
+run 528 came back red and was fixed (the record's section 10), and again after CI run 529 and the gate's derived worker
+count (section 11).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## 1. State, and how to verify it
@@ -151,5 +151,29 @@ interview (the record's section 7 and the rows hold the numbers):
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+**Approved, 2026-12-13, every answer as recommended** (the owner's answers at the interview of the simplification
+batch's fourth session, one interview, after section 1 was verified: `main` level with `origin/main` at `1295e006` after
+a fetch, the tree clean, the main checkout and `paper-cpc` the only worktrees, no job running, the GPU idle). Two
+differences from section 1: CI run 530 (id 49074904800, `1295e006`) was still running at the interview (started 06:05
+UTC; read when it finished, below); and `/tmp` held 5.4 GB of finished sessions' scratch in sixteen `claude-octopus-*`
+entries, not the 3.9 GB of the four named, with 4.7 GB free.
+
+1. **The next session:** (A), the simplification batch's follow-ups: units W, D and S, then one reviewer over W and D;
+   plan step (10) the session after.
+2. **RV2-1:** Johnson's term count sized for Float64 and the near-round Float64 factor re-calibrated on the fixed w in
+   the same change (unit W).
+3. **The Float32 w(z)'s prices:** accepted: the slower Float32 CPU kick for one function on both backends, the lower half
+   plane's 36 eps kept documented.
+4. **The declarations' findings:** unit D measures each, then the session decides: a declaration by the census's rule
+   (the translation case's bound scaled by max(envX, 1), as X is) or a documented limit; a kernel rewrite is only
+   proposed, carried as a row to the next interview.
+5. **The Float32 face cause** that never binds: removed (unit S).
+6. **RV2-2, RV2-10, RV2-11:** all three fixed: the derivative's asymptotic form for large |z|, the declarations gated on
+   survival at the turns a row is read, a row off its pin named red while the rest are judged.
+7. **The push:** once the session's gate is green, push without asking again. A red gate is recorded and not pushed.
+8. **The old scratch in `/tmp`:** remove all of them (5.4 GB; sixteen entries, one an empty file); removed at the session's start, `/tmp` 10 GB free after.
+9. **The Perlmutter harness:** not yet run; carried.
+
+Setup as section 4 recommends: W at xhigh, D and S at high, the reviewer at xhigh, each unit in an agent worktree and a
+depot of its own, integrated as they finish; the coordinator reads the rounding files whole on the integrated tree before
+the gate, the full gate CUDA active on the session's final tree.
