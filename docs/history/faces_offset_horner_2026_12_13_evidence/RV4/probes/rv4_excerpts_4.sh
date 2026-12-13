@@ -11,3 +11,9 @@ for f in suite_rounding_nocuda_d16ea61d suite_rounding64_nocuda_e506d49a; do
   $X $R/$f.out $E/out/$f.excerpt.out 'PARALLEL GATE' '^  [a-z_0-9]+\.jl ' '^  file ' 'testset units' 'failed in' \
      'MethodError' 'not run' 'order \(slowest' 'ERROR' 'exactly-once' '\| +[0-9]+ +([0-9]+ +)*[0-9.]+(s| m)' 'worker log'
 done
+# the curved frames pitched from 2^-15 to the 10 mrad edge (scan `curvedabove`, 400 particles, CPU arm), F's e506d49a and
+# the base (review lead RV4-10)
+for f in read_base_curvedabove_Float64_n400_cpu read_base_curvedabove_Float32_n400_cpu read_Fe506_curvedabove_Float64_n400_cpu \
+         read_Fe506_curvedabove_Float32_n400_cpu; do
+  $X $R/$f.out $E/out/$f.excerpt.out
+done

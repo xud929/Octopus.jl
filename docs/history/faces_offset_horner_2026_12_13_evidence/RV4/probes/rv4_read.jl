@@ -119,6 +119,15 @@ function scan(name)
             p in PSPARSE
             push!(out, ("pitch $(p): $(lab)", f(p)))
         end
+    elseif name == "curvedabove"  # curved frames pitched from 2^-15 to the 10 mrad edge on the dense grid (unit F's own
+                                  # finding in the curved cause's `why`: 11850 / 10460 ulps at 400 particles under 32768)
+        for (lab, f) in (("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, y", p -> SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, y_pitch=p)),
+                         ("sbend L 1 angle 0.1 nst 4, x", p -> SBendSpec(L=1.0, angle=0.1, nst=4, x_pitch=p)),
+                         ("girder curved 3 m (bends 0.05, 0.1), xy", p -> BeamLine("G", SBendSpec(L=1.0, angle=0.05, nst=4), DriftSpec(L=0.5),
+                                                                                  SBendSpec(L=1.5, angle=0.1, nst=4); x_pitch=p, y_pitch=p))),
+            p in (filter(>(3.05e-5), collect(PDENSE))..., 1.2e-4, 7.0e-3, edge_in(1.0e-2))
+            push!(out, ("pitch $(p): $(lab)", f(p)))
+        end
     elseif name == "setpitched"   # the set's misaligned single-op rows, read here (their label, as the set builds them)
         for r in with_logger(() -> O._rounding_instances(T), NullLogger())
             ops = O._rounding_compiled_ops(r.element)

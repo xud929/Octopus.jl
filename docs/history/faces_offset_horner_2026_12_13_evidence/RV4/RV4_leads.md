@@ -25,8 +25,9 @@ process only. No file outside this directory changed.
 | RV4-7 | Note, resolved on F's branch (`d16ea61d`: `axes_turn`) | (F's `a801bff3`) `_declared_class(::MisalignedElement, turns, tracked)` rebinds its argument `turns` (the survival turns judged) to a Bool, `turns = !(_is_identity3(elem.qin) && _is_identity3(elem.qout))`, after its last use: correct today, a later `turns` below it reads the Bool | F |
 | RV4-8 | Minor, resolved on F's branch (`d16ea61d`: the factor stated in the `why`, the quantity not found) | (F's `a801bff3`) The curved cause's Float32 bound, 65536 -> 32768 from its worst instances (3074 on a 1 m bend, 4913 on a girder), now holds a 3 m bend of 0.3 rad pitched below a pitch sine of 2^-15 that reads 5.3 to 17.6 ulps of x and px (0.08 to 0.27 of X; P's 5110 / 4233 on the base, the offsets' share F's form removed): a factor of about 1900, where a declared bound replaces X's; F's `why` names the worst instances only | F |
 | RV4-9 | Note, resolved on F's branch (`d16ea61d`: stated in the `why`) | (F's `a801bff3`, the answer to RV4-4) A misaligned beam line holding a bend is one op of several element specs, so its curved cause is a line member and the member rule turns X off on every coordinate of the girder (its verdict "ok, declared: members 1" at every offset and pitch, both precisions), not only on x, px and z at 32768: the new set row's own comment says so; on the base X judged Float32 curved girders (RED) | F |
+| RV4-10 | Minor | (F's `d16ea61d` / `e506d49a`; the worst instance of the narrowed Float32 bound) On a curved frame pitched from 2^-15 up the curved cause and the pitched frame's momenta merge, and px takes the larger bound: 65536 on the base in Float32, 32768 on F's tree. There px reads up to 10460 ulps (Float32, 400 particles; 11850 in Float64), 3.1 / 2.8 times inside where the census rule asks four (65536). F's `why` states the shortfall, but in Float32 the narrowing creates it; in Float64 it is the base's (13250). The momenta's `why` still gives its 3 m bend as 6629 / 5633 ulps. RV4's denser grid (22 pitches) reproduces F's worst to the ulp and finds none higher, but readings jump from 36 to 7022 ulps between neighbouring pitches | F |
 
-Counts so far: 0 Critical, 1 Major, 4 Minor, 4 Notes. (The review continues; this table is updated as leads are
+Counts so far: 0 Critical, 1 Major, 5 Minor, 4 Notes. (The review continues; this table is updated as leads are
 reproduced.)
 
 ## Unit F (read on its agent worktree, wip commit `297ae792`, before it landed)
@@ -300,6 +301,39 @@ What it changed against RV4-1 to RV4-5, and what RV4 read on it:
 - Direction (owner or a later session): a misaligned line whose wrap is its only declared op could be read as a declared
   instance (its bounds replacing X's on x, px and z, X kept on the rest); until then the `why` could say that the cause
   silences X on a girder.
+
+### RV4-10 (Minor, F, `d16ea61d` / `e506d49a`): the narrowed Float32 bound is also the merged px bound of a curved frame pitched from 2^-15 up, 3.1 times its worst reading where the census rule asks four
+
+- Brief's line (item 1): "declarations vs the census rule on dense scans"; the coordinator: "the narrowed Float32 bound
+  65536 -> 32768 against its best and worst instances" (RV4-8 is the best; this is the worst).
+- Code: `src/elements/misalignment.jl`, `_declared_class(::MisalignedElement, turns, tracked)`: the curved cause
+  `(:x, :px, :z)`, exact (32768, 32768), Float32 65536 on the base; the pitched frame's momenta `(:x, :px, :py)`, exact
+  (32768, 32768), from a pitch sine of 2^-15. `src/track/Track.jl`, `_declared_per_coordinate`: a merged declaration
+  bounds a coordinate by the larger of the causes naming it. On a curved frame pitched from 2^-15 up both causes merge,
+  so px's bound is max(32768, the curved cause's): 65536 on the base in Float32, 32768 on F's tree.
+- Claim: F's narrowing takes its census from the instances where the curved cause alone holds x and px (pitched below
+  2^-15 or not pitched: 3074 / 4913 ulps, so 32768). But the cause also sets the merged bound above 2^-15. There the
+  worst reading is 10460 ulps in Float32 at 400 particles. The rule gives 41840, rounded up to 65536, which is the base's
+  bound. F's `why` states the shortfall ("a factor 2.8 / 3.1 inside it where the rule asks four ... a finding of unit F")
+  but keeps 32768. In Float64 the merged 32768 already fell short on the base (13250, so the rule gives 65536). The
+  momenta cause's `why`, which bounds the same px, still says "Both bounds by the census's rule ... unit P's denser
+  scan ... reads no more: px 3480 / 4216 on straight magnets, 6629 / 5633 on a 3 m bend". It names no particle count.
+  At 400 particles that 3 m bend reads 13250 / 11250 on the base and 11850 / 10460 on F's tree.
+- Reproduction: `probes/rv4_read.jl` scan `curvedabove`. It covers the 3 m bend of 0.3 rad (k1 0.2, 8 steps at order 4)
+  pitched in y, the 1 m bend of 0.1 rad pitched in x, and the 3 m girder of two bends pitched in x and y. Each runs at 22
+  pitches from 3.06e-5 through the 2^-15 and 2^-14 binades to the 10 mrad edge, with 400 particles, every turn up to 3,
+  on the CPU arm (`out/read_{base,Fe506}_curvedabove_{Float64,Float32}_n400_cpu.excerpt.out`).
+  - On F's `e506d49a` the worst px is 11850 ulps (Float64, pitch 1.2e-4) and 10460 (Float32, 2e-3), which are 185.1 /
+    163.5 of C_A max(envX, 1) against the bound 32768. These are F's figures to the ulp; the denser grid finds none
+    higher.
+  - On the base the worst is 13250 (Float64, 2e-3) and 11250 (Float32, 10 mrad).
+  - No verdict is RED on either tree (264 instances).
+  - The readings jump with the pitch. On F's tree in Float64 they read 36 ulps at 4.5e-5, 7022 at 5e-5, 82.7 at 7e-5 and
+    11850 at 1.2e-4. A grid of 22 pitches does not find the worst, which is the gap the rule's factor four covers.
+- Direction: keep 65536 in Float32 where the causes merge (the curved cause's old bound, or both causes at 65536 by
+  the rule on the 3 m bend; in Float64 the same), or have the owner accept the 2.8 / 3.1 margin and record it where
+  the rule's exceptions live. State in the momenta cause's `why` the particle count its 3 m bend figure reads at, or
+  replace it with the 400-particle readings.
 
 ## Checked and found sound (so far)
 
