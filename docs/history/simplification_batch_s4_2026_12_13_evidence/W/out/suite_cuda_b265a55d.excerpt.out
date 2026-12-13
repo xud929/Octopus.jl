@@ -1,0 +1,73 @@
+# excerpt of result/simplification_batch_s4_2026_12_13/W/suite_cuda_b265a55d.log (646749 bytes): its header, the driver's banner and worker lines, the Faddeeva, near-round and strong-beam-cause testsets' summaries, the declarations' strong-beam lines, the summary and accounting
+# numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float64,rounding_float32,elements_tracking,strong_strong,cuda,strong_beam_scales,analysis_twiss,lattice_machine,beam_core,turn_modulation,contracts_metadata,artifact_observers,emittance_interface,beam_reference,reference_preparation"], julia_args=["--threads=4"])'
+# tree: b265a55d (status: 0 changed paths under src, ext, test); start 2026-12-13T04:41:47-05:00; GPU before: 3727411, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE: 16 suite files, at most 9 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(128 threads ÷ (2 × 4 per worker) = 16, 503.1 GiB ÷ 6 GiB = 83, ⌈209.2 min ÷ the slowest file's 25.8⌉ = 9), 1) = 9; parallel=<N> sets it, parallel=off runs the sequential form
+PARALLEL GATE [0.0 min]: started rounding_float64.jl (pid 3757052)
+PARALLEL GATE [0.0 min]: started strong_strong.jl (pid 3757061)
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 3757062)
+PARALLEL GATE [0.0 min]: started rounding_float32.jl (pid 3757063)
+PARALLEL GATE [0.0 min]: started contracts_metadata.jl (pid 3757065)
+PARALLEL GATE [0.0 min]: started lattice_machine.jl (pid 3757067)
+PARALLEL GATE [0.0 min]: started artifact_observers.jl (pid 3757071)
+PARALLEL GATE [0.0 min]: started turn_modulation.jl (pid 3757073)
+PARALLEL GATE [0.0 min]: started cuda.jl (pid 3757075)
+PARALLEL GATE [13.8 min]: cuda.jl ended: ok (exit 0) after 13.8 min
+PARALLEL GATE [13.9 min]: started beam_core.jl (pid 3784223)
+PARALLEL GATE [13.9 min]: turn_modulation.jl ended: ok (exit 0) after 13.9 min
+PARALLEL GATE [14.0 min]: started reference_preparation.jl (pid 3784627)
+PARALLEL GATE [14.9 min]: artifact_observers.jl ended: ok (exit 0) after 14.9 min
+PARALLEL GATE [15.0 min]: started analysis_twiss.jl (pid 3788742)
+PARALLEL GATE [21.1 min]: lattice_machine.jl ended: ok (exit 0) after 21.1 min
+PARALLEL GATE [21.2 min]: started core.jl (pid 3800430)
+PARALLEL GATE [22.0 min]: analysis_twiss.jl ended: ok (exit 0) after 7.0 min
+PARALLEL GATE [22.0 min]: contracts_metadata.jl ended: ok (exit 0) after 22.0 min
+PARALLEL GATE [22.1 min]: started emittance_interface.jl (pid 3802434)
+PARALLEL GATE [22.1 min]: started beam_reference.jl (pid 3802435)
+PARALLEL GATE [22.7 min]: reference_preparation.jl ended: ok (exit 0) after 8.7 min
+PARALLEL GATE [22.8 min]: started strong_beam_scales.jl (pid 3803373)
+PARALLEL GATE [24.1 min]: beam_core.jl ended: ok (exit 0) after 10.3 min
+PARALLEL GATE [24.5 min]: beam_reference.jl ended: ok (exit 0) after 2.4 min
+PARALLEL GATE [24.7 min]: strong_beam_scales.jl ended: ok (exit 0) after 1.9 min
+PARALLEL GATE [24.9 min]: rounding_float32.jl ended: ok (exit 0) after 24.9 min
+PARALLEL GATE [26.5 min]: strong_strong.jl ended: ok (exit 0) after 26.5 min
+PARALLEL GATE [27.0 min]: core.jl ended: ok (exit 0) after 5.8 min
+PARALLEL GATE [27.3 min]: emittance_interface.jl ended: ok (exit 0) after 5.2 min
+PARALLEL GATE [27.3 min]: rounding_float64.jl ended: ok (exit 0) after 27.3 min
+PARALLEL GATE [27.9 min]: elements_tracking.jl ended: ok (exit 0) after 27.9 min
+Near-round Gaussian transition |  133    133  5.5s
+Near-round precision support and tracking consumers |   29     29  10.8s
+The strong beam's 256-bit route: the PSD check as a Cholesky, the BigFloat Faddeeva function, the near-round factor (the rounding simplification batch, unit U2) |   46     46  4.4s
+The 256-bit Faddeeva function against Taylor's series at 1024 bits, every form and every switch (the rounding simplification batch, unit U2) |   42     42  0.5s
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  228    228  6.8s
+The Float32 Faddeeva function in Float32 arithmetic: Float32-accurate, no Float64 operation, the device rounding as the host (the rounding simplification batch, unit F6) |   11     11  16.8s
+The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W) |   15     15  22.9s
+CUDA near-round Gaussian transition matches CPU |  100    100  8.4s
+  declared in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64": witness strong beam round at IP, alpha (F-118) at 1.03 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.31); outside strong beam elliptic
+  declared in Float64: "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64": witness strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core at 5.34 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.17); outside strong beam near round, eta 0.002
+  declared bound in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" exact 1024 against the rule's 512 from 116.8 ulps (added: strong beam near round, eta 0.005 px, 400 particles)
+  declared bound in Float64: "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64" exact 2048 against the rule's 2048 from 398.2 ulps (strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core py, 400 particles)
+=== PARALLEL GATE SUMMARY: 16 workers, at most 9 at a time, wall 27.9 min ===
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   52     52  0.5s
+=== ONLY rounding_float64,rounding_float32,elements_tracking,strong_strong,cuda,strong_beam_scales,analysis_twiss,lattice_machine,beam_core,turn_modulation,contracts_metadata,artifact_observers,emittance_interface,beam_reference,reference_preparation: 14 suite files NOT RUN ===
+# exit 0 end 2026-12-13T05:11:07-05:00; GPU after: 3789854, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3793692, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3793696, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE SUMMARY: 16 workers, at most 9 at a time, wall 27.9 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.8 min    26     0     0      406       0        0       0
+  analysis_twiss.jl           ok          7.0 min   121     0     0   110992       0        0       0
+  lattice_machine.jl          ok         21.1 min    84     0     0     4568       0        0       1
+  elements_tracking.jl        ok         27.9 min   135     0     0     8089       0        0       0
+  beam_core.jl                ok         10.3 min    49     0     0     2963       0        0       0
+  strong_strong.jl            ok         26.5 min   134     0     0    34482       0        0       0
+  cuda.jl                     ok         13.8 min    25     0     0      925       0        0       0
+  turn_modulation.jl          ok         13.9 min    16     0     0     2130       0        0       0
+  contracts_metadata.jl       ok         22.0 min    21     0     0     1318       0        0       0
+  artifact_observers.jl       ok         14.9 min    45     0     0     4063       0        0       0
+  strong_beam_scales.jl       ok          1.9 min     9     0     0       63       0        0       0
+  emittance_interface.jl      ok          5.2 min    17     0     0      347       0        0       0
+  beam_reference.jl           ok          2.4 min    19     0     0      573       0        0       0
+  reference_preparation.jl    ok          8.7 min    28     0     0     1147       0        0       0
+  rounding_float64.jl         ok         27.3 min    11     0     0     3531       0        0       0
+  rounding_float32.jl         ok         24.9 min     6     0     0     3391       0        0       0
+  testset units expected: 746; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)

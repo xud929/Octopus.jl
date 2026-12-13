@@ -1,0 +1,31 @@
+# excerpt of result/simplification_batch_s4_2026_12_13/W/suite_nocuda_b265a55d.log (295945 bytes): its header, the driver's banner and worker lines, the changed testsets' summaries (the device check a visible skip), the declarations' strong-beam lines, the summary and accounting
+# env CUDA_VISIBLE_DEVICES= numactl --cpunodebind=0 --membind=0 jl-W --project=. --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=elements_tracking,rounding_float64"], julia_args=["--threads=4"])'
+# tree: b265a55d (status: 0 changed paths under src, ext, test); start 2026-12-13T05:11:22-05:00; GPU before: 3789854, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3793692, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3793696, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE: 3 suite files, at most 3 workers at a time, lane=full ===
+  workers at a time: the default for this machine and these files, max(min(128 threads ÷ (2 × 4 per worker) = 16, 503.1 GiB ÷ 6 GiB = 83, ⌈45.6 min ÷ the slowest file's 22.6⌉ = 3), 1) = 3; parallel=<N> sets it, parallel=off runs the sequential form
+  order (slowest first, measured cpu minutes): elements_tracking.jl 22.6, rounding_float64.jl 19.2, core.jl 3.8
+PARALLEL GATE [0.0 min]: started elements_tracking.jl (pid 3812969)
+PARALLEL GATE [0.0 min]: started rounding_float64.jl (pid 3812972)
+PARALLEL GATE [0.0 min]: started core.jl (pid 3812973)
+PARALLEL GATE [5.3 min]: core.jl ended: ok (exit 0) after 5.3 min
+PARALLEL GATE [20.9 min]: rounding_float64.jl ended: ok (exit 0) after 20.9 min
+PARALLEL GATE [21.7 min]: elements_tracking.jl ended: ok (exit 0) after 21.7 min
+Near-round Gaussian transition |  133    133  5.2s
+Near-round precision support and tracking consumers |   29     29  10.0s
+The Faddeeva function both backends evaluate: one algorithm, Float64-accurate (the rounding simplification batch, unit U3) |  227       1    228  5.2s
+The strong beam's declared causes: the near-round difference on px and py, the wide core on x, px, y, py and pz (the rounding simplification batch's fourth session, unit W) |   15     15  20.1s
+  declared in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64": witness strong beam round at IP, alpha (F-118) at 1.03 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.31); outside strong beam elliptic
+  declared in Float64: "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64": witness strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core at 5.34 of C_A(P) max(envX, 1) (CPU py, 3 turns, envX 1.17); outside strong beam near round, eta 0.002
+  declared bound in Float64: "a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64" exact 1024 against the rule's 512 from 116.8 ulps (added: strong beam near round, eta 0.005 px, 400 particles)
+  declared bound in Float64: "a strong beam nearly round whose rounding reader's particles stay inside its sigma (eta below 0.2), Float64" exact 2048 against the rule's 2048 from 398.2 ulps (strong beam wide (1 mm, kbb 1e-4) near round at eta 0.01, the reader's beam in its core py, 400 particles)
+=== PARALLEL GATE SUMMARY: 3 workers, at most 3 at a time, wall 21.7 min ===
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   13     13  0.5s
+=== ONLY elements_tracking,rounding_float64: 27 suite files NOT RUN ===
+# exit 0 end 2026-12-13T05:33:48-05:00; GPU after: 3824119, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+=== PARALLEL GATE SUMMARY: 3 workers, at most 3 at a time, wall 21.7 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.3 min    26     0     0      405       0        0       1
+  elements_tracking.jl        ok         21.7 min   135     0     0     7665       0        0      31
+  rounding_float64.jl         ok         20.9 min    11     0     0     3530       0        0       2
+  testset units expected: 172; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
