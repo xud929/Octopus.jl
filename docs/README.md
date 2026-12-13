@@ -206,6 +206,20 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   a spec-level rule, `SpectralNoise`, with the interface of `WhiteNoise`
   and `PinkNoise`, resolved into a `TurnTable` when the line compiles
   through the function, which stays for offline tables.
+- [`turn_values.md`](design/turn_values.md) — the turn-modulation redesign,
+  plan step (10) (proposed 2026-12-13, reviewed before the handoff, nothing
+  implemented; record `history/turn_modulation_redesign_note_2026_12_13.md`):
+  one mechanism for turn-dependent values -- a turn-source leaf in the knob
+  expression language composed syntactically, program knobs, sources pure
+  functions of the turn, one realiser per kind shared with its compile and
+  binds (a refreshed element bitwise a compile at the turn's values), the
+  reference a turn value read at the element's position through a task-level
+  reference program (7a in stage 1, 7b in stage 4), the strong beams refreshed
+  in place, `turn_value_buffer`, the record of realised values (superseding
+  `turn_modulation_record.md` D3), explicit stream ids and a cell-level
+  sharing check, names in every label; every carried item placed, the
+  migration, the preservation baseline recorded first (stage 0), stages 0 to
+  7, eleven questions for the owner.
 
 ## Development guides (`guides/`)
 
@@ -973,6 +987,7 @@ exists fails the suite, so these cannot rot silently.
 <!-- indexed-wholesale: history/simplification_batch_s3_2026_12_12_evidence -->
 <!-- indexed-wholesale: history/simplification_batch_s4_2026_12_13_evidence -->
 <!-- indexed-wholesale: history/faces_offset_horner_2026_12_13_evidence -->
+<!-- indexed-wholesale: history/turn_modulation_redesign_note_2026_12_13_evidence -->
 
 Dated records of implemented work — optimization campaigns, benchmark decisions,
 and audits. The source code is the authority; these preserve the rationale.
@@ -1016,6 +1031,12 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [`turn_modulation_redesign_note_2026_12_13.md`](history/turn_modulation_redesign_note_2026_12_13.md) —
+  the turn-value note's session (2026-12-13): the owner's answers (step (10) with the handoff's setup, the Horner
+  verdict kept, RV4-9 to a later batch), CI run 532; three read-only surveys, the cost probes, the note
+  `design/turn_values.md` proposed, the review (1 Critical: the ramp's program cannot live on the numeric beam; 12
+  Major), every lead folded in before the handoff; the crab-noise baseline found unrecorded (stage 0 records it); a
+  defect found (`update_line` allocates on every line over 128 entries); the gate, the owner's questions.
 - [`faces_offset_horner_2026_12_13.md`](history/faces_offset_horner_2026_12_13.md) —
   the faces' offset session (2026-12-13): the owner's answers (a small code batch of the fourth session's owner items
   in plan step (10)'s place), CI run 531; unit F (a misaligned frame's faces' offsets formed from small quantities,

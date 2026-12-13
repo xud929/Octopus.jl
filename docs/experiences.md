@@ -4699,6 +4699,38 @@ probe process carried a host-side state of about 3 ms per call that came and wen
   curved bound 65536 -> 32768 left a pitched curved frame's px, where two causes merge, 3.1 times inside the bound
   instead of the rule's four (lead RV4-10); the merged coordinate is read as its own instance set.
 
+## A "recorded" baseline is a file someone can open
+
+The faces' offset session's handoff named the crab-noise example and validation as the turn-value redesign's bitwise
+preservation baseline and said "the crab-noise baseline's digests are recorded". The turn-value note's survey (the
+session of 2026-12-13, record [`history/turn_modulation_redesign_note_2026_12_13.md`](history/turn_modulation_redesign_note_2026_12_13.md))
+looked for them: `validation/crab_cavity_noise_response.jl` computes its FNV digests at run time and compares within
+the run, the example's suite lane runs the script with no digest check, and the only committed bitwise digests of
+modulated runs were the API migration preservation instrument's white-noise fixtures. A redesign started on the
+handoff's word would have had nothing to compare its pink, table and spectral runs against once the old code was
+gone. **How to apply:** before a plan names a baseline, open the committed file of its numbers and the harness that
+regenerates them; a check computed and compared inside one run is a property test, not a baseline. If the file does
+not exist, recording it on the tree before the change is the plan's first stage.
+
+## Small lessons of the turn-value note's session
+
+- **A probe's closure over a non-const global measures boxing.** The note's cost probe first timed closures reading
+  untyped globals: 64 to 112 B per call and up to 8 times the time (the RF cavity's typed rebuild 46.3 ns against 5.5)
+  where the typed calls allocate nothing. Time inside a function, or over `const` bindings, before quoting a cost or an
+  allocation.
+- **A `.jl` file under `docs/` changes the session's gate class.** A design session whose evidence holds a script is no
+  longer "markdown only" (`AGENTS.md`'s matrix: the full gate); this session kept its probe's source and output inside
+  a markdown evidence file, so the tree it pushed stayed markdown-only and the owner's approval of a fast-lane push
+  held.
+- **A constructor that accepts a spelling may not keep it.** The note's draft put the ramp's program on the beam because
+  `Beam(...; reference = ReferenceParticle(; E0 = @knob_expr(...)))` is accepted; the beam resolves the knob at
+  construction and stores a number (`_numeric_reference`), so the program would have been lost (the review's
+  Critical lead, RV5-1). A design that moves where a value lives reads what the object stores, not what its
+  constructor takes.
+- **A design's example code runs against the language's refusals.** The draft's `phi0 + WhiteNoise(...)` would have hit
+  the deliberate refusal of eager arithmetic on knob expressions (audit U14-7, pinned): an example in a design note is
+  checked against the refusals of the layer it extends, or marked as proposed syntax with the question it raises.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.
