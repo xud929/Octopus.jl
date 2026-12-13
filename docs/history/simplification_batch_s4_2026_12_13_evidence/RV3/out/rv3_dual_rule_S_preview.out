@@ -1,0 +1,36 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5 --threads=8 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_dual_rule.jl
+# tree: S working tree preview 02:57 (worktree HEAD 5187b42e); start 2026-12-13T02:57:07-05:00; GPU before: 3609400, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609405, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609406, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609407, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3630494, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3638553, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+(1) Float64: the rule's w' and (dual of duals) w'' against the 256-bit derivatives, in eps(Float64)
+  |z| in [0.001, 0.1): w' worst       0.80 eps at (0.04972, 0.03885);  w'' worst       5.84 eps at (0.00315, 0.0002756)
+  |z| in [0.1, 1): w' worst       7.62 eps at (4.864e-17, 0.7943);  w'' worst      17.65 eps at (4.864e-17, 0.7943)
+  |z| in [1, 3): w' worst       8.60 eps at (0.342, 0.9397);  w'' worst      20.43 eps at (0.342, 0.9397)
+  |z| in [3, 6): w' worst       4.71 eps at (3, 0.05236);  w'' worst       7.37 eps at (3.106, 0)
+  |z| in [6, 10): w' worst       4.29 eps at (6.213, 3.587);  w'' worst      10.42 eps at (6.813, 0.2379)
+  |z| in [10, 20): w' worst       3.50 eps at (11.64, 5.184);  w'' worst       4.61 eps at (12.65, 1.553)
+  |z| in [20, 60): w' worst       3.15 eps at (26.26, 1.836);  w'' worst       3.69 eps at (17.32, 10)
+  |z| in [60, 200): w' worst       2.38 eps at (61.83, 15.42);  w'' worst       3.39 eps at (94.23, 23.5)
+  |z| in [200, 1000): w' worst       2.27 eps at (296.8, 36.45);  w'' worst       3.22 eps at (250.7, 44.21)
+  |z| in [1000, 10000): w' worst       1.85 eps at (2416, 1452);  w'' worst       3.05 eps at (4903, 3971)
+(1) Float32: the rule's w' and (dual of duals) w'' against the 256-bit derivatives, in eps(Float32)
+  |z| in [0.001, 0.1): w' worst       0.48 eps at (0.02506, 0.0434);  w'' worst       0.72 eps at (0.02313, 0.02157)
+  |z| in [0.1, 1): w' worst       0.48 eps at (0.1343, 0.04365);  w'' worst       2.13 eps at (0.074, 0.7041)
+  |z| in [1, 3): w' worst       0.48 eps at (1.609, 1.257);  w'' worst       8.82 eps at (1.203, 0.3224)
+  |z| in [3, 6): w' worst       0.47 eps at (3.25, 2.727);  w'' worst       8.44 eps at (4.392, 0.07666)
+  |z| in [6, 10): w' worst       0.48 eps at (5.703, 6.116);  w'' worst       4.13 eps at (6.837, 4.44)
+  |z| in [10, 20): w' worst       0.49 eps at (7.282e-16, 11.89);  w'' worst       3.46 eps at (12, 2.769)
+  |z| in [20, 60): w' worst       0.47 eps at (17.53, 15.78);  w'' worst       3.44 eps at (13.17, 49.15)
+  |z| in [60, 200): w' worst       0.49 eps at (67.58, 3.542);  w'' worst       3.24 eps at (83.3, 133.3)
+  |z| in [200, 1000): w' worst       0.48 eps at (380.5, 13.29);  w'' worst       3.17 eps at (173.7, 452.5)
+  |z| in [1000, 10000): w' worst       0.45 eps at (1550, 5406);  w'' worst       3.27 eps at (1386, 3266)
+(2) the kick's 2 x 2 Jacobian by ForwardDiff against the 256-bit kick's, eps(T) of each entry's largest |J| (RV2's beam grid)
+  Float64 eta 0.001  Jacobian   10300.19 eps of each entry's largest |J|
+  Float64 eta 0.01   Jacobian     860.64 eps of each entry's largest |J|
+  Float64 eta 0.05   Jacobian     249.35 eps of each entry's largest |J|
+  Float64 eta 0.2    Jacobian      42.24 eps of each entry's largest |J|
+  Float64 eta 0.8    Jacobian       9.08 eps of each entry's largest |J|
+  Float32 eta 0.001  Jacobian       3.49 eps of each entry's largest |J|
+  Float32 eta 0.01   Jacobian       3.12 eps of each entry's largest |J|
+  Float32 eta 0.05   Jacobian      60.54 eps of each entry's largest |J|
+  Float32 eta 0.2    Jacobian      12.72 eps of each entry's largest |J|
+  Float32 eta 0.8    Jacobian       3.83 eps of each entry's largest |J|
+# exit 0 end 2026-12-13T02:58:20-05:00; GPU after: 3609400, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609405, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609406, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609407, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3630494, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
