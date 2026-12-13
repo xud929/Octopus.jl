@@ -1,0 +1,14 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_rows_witness.jl Float64 400 strong beam round at IP, alpha (F-118) strong beam near round, eta 3e-4 (the series blend) strong beam near round, eta 0.085 (RV2-9)
+# tree: 1b82f987 (worktree HEAD 1b82f987); start 2026-12-13T02:55:00-05:00; GPU before: 3609400, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609405, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609406, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609407, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3630494, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+# prelude: /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_w_emul.jl
+# Float64 N 400, tree 1b82f987, CUDA active
+ok  strong beam round at IP, alpha (F-118)                                                     3 turns 54.1 s
+    declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+    witness 1.0306 (CPU py, 3 turns, envX 1.31, 86.38 ulps)
+ok  strong beam near round, eta 3e-4 (the series blend)                                        3 turns 3.9 s
+    declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+    witness 1.0760 (CUDA px, 3 turns, envX 1.37, 94.01 ulps)
+ok  strong beam near round, eta 0.085 (RV2-9)                                                  3 turns 2.3 s
+    declared: a strong beam nearly round where the kernel evaluates (its roundness eta below 0.2), Float64
+    witness 1.0392 (CPU py, 3 turns, envX 1.25, 83.08 ulps)
+# exit 0 end 2026-12-13T02:56:34-05:00; GPU after: 3609400, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609405, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609406, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3609407, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3630494, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3636630, julia;
