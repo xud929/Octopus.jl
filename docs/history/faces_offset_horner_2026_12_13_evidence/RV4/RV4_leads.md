@@ -411,3 +411,13 @@ What it changed against RV4-1 to RV4-5, and what RV4 read on it:
     declaration that still exists on F's tree (the faced bend's translation and curved cause, `rounding_float64.jl`
     line 43; the strong beam's nearly round cause, `elements_tracking.jl` line 4877; the aligned bend's own, line 571),
     or guards `nothing` (`common.jl` lines 719 to 728).
+- F's `src/` against the base (the diff `465e4705..e506d49a` over `src`, `ext`, `validation`, `profiling`, `examples`):
+  four files, `misalignment.jl`, `rounding_reader.jl` (the set's comments and three rows, the beyond row's 1 cm
+  quadrupole), `beam_line.jl` and `ref_tilt.jl` (one `_holds_bend` method each). `_misalign_matrix_delta` and
+  `_misalign_frames` have one caller, the misalignment's `compile_runtime` on the host (`misalignment.jl:715`, `:729`).
+  No kernel reaches them, so no device IR changed, and every backend tracks with the same compiled frame tuples.
+  `_holds_bend` reaches every runtime op whose frame turns by curvature: the lattice magnet with `h != 0` (sbend,
+  rbend, both bend models), through a misalignment, a design roll and nested lines. A patch's design rotation is not a
+  bend, and it reads within X (above). The member rule (`_rounding_declared_of`) and the verdicts are unchanged. Main's
+  `af65c5b6` changes nothing under `src/`, `ext/`, `test/` or `validation/` against the base, so unit H's evidence
+  leaves the code as it was.
