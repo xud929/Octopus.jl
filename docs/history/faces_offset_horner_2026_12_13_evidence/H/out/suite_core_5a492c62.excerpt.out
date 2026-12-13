@@ -1,0 +1,58 @@
+# numactl --cpunodebind=0 --membind=0 jl-H --project=/tmp/claude-octopus-fh/H/wt --threads=4 -e Pkg.test(only=core); tree 5a492c62 (detached worktree under /tmp); start 2026-12-13T12:22:13-05:00; GPU before:
+# excerpt of result/faces_offset_horner_2026_12_13/H/suite_core_5a492c62.log (358 lines): its head, the driver's plan, and its tail from the parallel gate's summary
+     Testing Octopus
+      Status `/tmp/claude-octopus-fh/H/tmp/jl_CIwBBk/Project.toml`
+⌃ [79e6a3ab] Adapt v4.7.0
+⌃ [052768ef] CUDA v6.3.1
+  [7a1cc6ca] FFTW v1.10.0
+  [f6369f11] ForwardDiff v1.5.0
+⌃ [f67ccb44] HDF5 v0.17.3
+⌃ [033835bb] JLD2 v0.6.6
+  [da04e1cc] MPI v0.20.29
+  [5da4648a] NVTX v1.0.3
+  [badbaa64] Octopus v0.1.0 `/tmp/claude-octopus-fh/H/wt`
+[...]
+=== PARALLEL GATE SUMMARY: 1 workers, at most 1 at a time, wall 5.1 min ===
+  file                        verdict        wall  done  skip  fail     pass  failed  errored  broken
+  core.jl                     ok          5.1 min    26     0     0      406       0        0       0
+  testset units expected: 26; exactly-once violations: 0
+  every worker ok: run directory removed (the logs are above)
+Test Summary:                                                                                                         | Pass  Total  Time
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |    7      7  0.5s
+Test Summary:                                                 | Pass  Total  Time
+The run left every package image this process mapped in place |    2      2  0.2s
+
+=== ONLY core: 29 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: mpi.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+  not run: rounding_float64.jl
+  not run: rounding_float32.jl
+An only= run is a development checkpoint, not a finish line: the full-suite
+gate at CI settings is still owed before any push (owner decision 2026-09-04).
+     Testing Octopus tests passed
+# exit 0 end 2026-12-13T12:28:45-05:00
