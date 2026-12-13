@@ -1,0 +1,20 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_fmt.jl (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+# tree: eab57450 plus uncommitted changes; pinned numactl node 1; start 2026-12-13T02:39:31-05:00
+Precompiling packages...
+  34445.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+1.3e-73                    => 1.3e-73
+1.2999999999999999e-73     => 1.3e-73
+1.1e-73                    => 1.1e-73
+1024.0                     => 1020.0
+68.8123                    => 68.8
+0.00456                    => 0.0046
+1.07f0                     => 1.07
+2.5e7                      => 2.5e7
+64                         => 64
+NaN                        => nan
+-Inf                       => inf
+0.0                        => 0
+-0.0123                    => -0.0123
+CHECK the 256-bit reference: float leaves BigFloat; each input coordinate nudged alone by 2^-180 and by +-2^-40 on 16 particles: 233 of 240 responses above the floor, |log2(ratio) - 140| at most 5.5e-11 (tolerance 9.5e-7; input py, output x), 0 silent; the 512-bit run within 5.9e-78 of scale
+# end 2026-12-13T02:40:45-05:00

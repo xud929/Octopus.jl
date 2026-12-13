@@ -441,7 +441,7 @@ function rounding_suite_judge(::Type{T}) where {T}
         if r.declared !== nothing
             k = T === Float64 ? 1 : 2
             println("      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: ",
-                    join(("t$(t) ($(round(v.d; sigdigits=4)), $(round(v.cc; sigdigits=4)))" for (t, v) in sort!(collect(r.declared_worst); by=first)), ", "),
+                    join(("t$(t) ($(O._rounding_sig(v.d, 4)), $(O._rounding_sig(v.cc, 4)))" for (t, v) in sort!(collect(r.declared_worst); by=first)), ", "),
                     "; bounds exact $(r.declared.exact_bound[k])$(r.declared.exact_scaled ? " (x max(envX, 1) where a cause scales)" : ""), ",
                     "CPU-CUDA $(r.declared.cpu_cuda_bound[k])",
                     join(" ($(first(c.regime, 24)): x $(c.cpu_cuda_scale))" for c in Octopus._declared_causes(r.declared) if c.cpu_cuda_scale != 1))

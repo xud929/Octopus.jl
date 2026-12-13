@@ -462,8 +462,13 @@ function _rounding_exact_inner(element, ::Type{T}, base, turns, runtime_label, r
     return (big_el=built.el, ref=ref, verified=true, problem=nothing, check=check.sentence)
 end
 
+# The reader's numbers in words: 2 significant digits below 0.01, 3 above. Printed through the correctly rounded decimal
+# (`Base.Ryu.writeexp`, Printf's own digit generator, then the shortest form of that decimal's nearest Float64), not
+# `string(round(v; sigdigits))`, whose scaled rounding can land one ulp off the decimal and print every digit of it
+# ("1.2999999999999999e-73" for 1.3e-73, the third session's small observation (7); unit S of the fourth session).
 _rounding_fmt(v) = v isa Integer ? string(v) : isnan(v) ? "nan" : isinf(v) ? "inf" : v == 0 ? "0" :
-    abs(v) < 0.01 ? string(round(v; sigdigits=2)) : abs(v) < 1e6 ? string(round(v; sigdigits=3)) : string(round(v; sigdigits=3))
+    _rounding_sig(v, abs(v) < 0.01 ? 2 : 3)
+_rounding_sig(v, digits::Integer) = string(parse(Float64, Base.Ryu.writeexp(Float64(v), digits - 1)))
 
 """
     _rounding_read(label, element, T; turns, arms=:both, n=_CROSS_BACKEND_SUITE_PARTICLES,

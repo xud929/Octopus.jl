@@ -283,6 +283,13 @@ end
     # precisions, docs/history/simplification_batch_s3_2026_12_12_evidence/F1/): the steps, the floor above the 256-bit
     # rounding of the output's scale, the tolerance on |log2(ratio) - 140|, the particles
     @test (O._NUDGE_STEPS, O._NUDGE_FLOOR, O._NUDGE_TOLERANCE, O._NUDGE_PARTICLES) == ((-180, -40), 32, 2.0^-20, 16)
+    # the reader's numbers print with their significant digits alone (the third session's small observation (7):
+    # `string(round(1.3e-73; sigdigits=2))` printed 1.2999999999999999e-73); red on 04d71c19
+    @test O._rounding_fmt(1.3e-73) == "1.3e-73" && O._rounding_fmt(1.2999999999999999e-73) == "1.3e-73"
+    @test O._rounding_fmt(1.1e-73) == "1.1e-73" && O._rounding_fmt(1024.0) == "1020.0" && O._rounding_fmt(68.8123) == "68.8"
+    @test O._rounding_fmt(0.00456) == "0.0046" && O._rounding_fmt(1.07f0) == "1.07" && O._rounding_fmt(2.5e7) == "2.5e7"
+    @test (O._rounding_fmt(64), O._rounding_fmt(NaN), O._rounding_fmt(-Inf), O._rounding_fmt(0.0)) == ("64", "nan", "inf", "0")
+    @test O._rounding_fmt(-0.0123) == "-0.0123"
     # the metric: the difference formed in BigFloat, ulps in the precision passed, a zero scale
     a = Phase6DRep([1.0f0], [0.0f0], [0.0f0], [0.0f0], [0.0f0], [0.0f0])
     r = Phase6DRep(BigFloat[nextfloat(1.0f0)], BigFloat[0], BigFloat[0], BigFloat[0], BigFloat[0], BigFloat[0])
