@@ -20,7 +20,7 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-2 | Major, resolved before landing | The pitched frame's declared CPU-against-CUDA bound (16384 at any pitch) blinded G to a planted 4096-ulp device defect at a 1e-6 pitch the base caught at 256; unit D scaled the bound by ulp(sin pitch) (`8ce7fa79`) on the relay | D |
 | RV3-3 | Major, resolved before landing | Unit F7's translated quadrupole, the scaled translation's planned witness row, loses 298 of 400 particles at its second turn: the survival check read the bare magnet; unit D tracks the placement wrap (`f3cdddb3`) on the relay | D |
 | RV3-4 | Minor, resolved before landing | A translated strong magnet reads B on px and py, which the translation did not bound (pre-existing); unit D names them (`f3cdddb3`) | D |
-| RV3-5 | Minor | The kicked body's quarter-turn B starts at 1.553 rad per body step, below the documented limit's 1.56 and its remedy "more body steps take it below 1.56"; on `8b0be643` the edge is 0.6 rad per step, and D's own 12.4-rad magnet re-stepped reads B undeclared at 0.565 / 0.388 / 0.311 rad per step (11 to 20 steps, up to 1.99): the B follows the total angle and the step count, and more steps worsen it below the many-steps edge (32) | D |
+| RV3-5 | Minor, resolved before landing | The kicked body's quarter-turn B starts at 1.553 rad per body step, below the documented limit's 1.56 and its remedy "more body steps take it below 1.56"; on `8b0be643` the edge is 0.6 rad per step, and D's own 12.4-rad magnet re-stepped reads B undeclared at 0.565 / 0.388 / 0.311 rad per step (11 to 20 steps, up to 1.99): the B follows the total angle and the step count, and more steps worsen it below the many-steps edge (32); unit D states the limit by total angle and step count (`49e84d64`) | D |
 | RV3-6 | Note, resolved before landing | Two accuracy claims of the Float64 w a wider grid reads past: 2.61 eps on the fraction's own x = 6, y = 1 edge (docstring: 1.95 on the whole region), the device 4.47 ulps of \|w\| from the host at the x + y > 2e8 shortcut (docstring: within 3.2 eps) | W |
 | RV3-7 | Note, resolved before landing | The new tails row is declared (bound 1024): it read 23.5 ulps on the base's w and 8.4 on W's, so it cannot see w's zone; the zone's guard is the Faddeeva testset's points | W |
 | RV3-8 | Note, resolved before landing | The Float64 factor 8 is measured through W's w: the observed 3.32 falls to 2.50 with w correctly rounded and the sweep's force error from 8.07e-12 to 1.14e-12; 8 sits above both (sound) | W |
@@ -34,12 +34,14 @@ the header naming it), each re-read on the unit's commit. No file outside this d
 | RV3-16 | Note, resolved before landing | The new wide row at eta 0.3 reads 0.956 of X's bound, the correctly rounded w's floor: 4 % headroom for the kick's own rounding; the series' "3.15 eps" reads 3.54 at \|z\| 0.98 | W |
 | RV3-17 | Note | The solenoid band's bound moved 1024 -> 16384 (`4ca610d3`) by a 0.1 m magnet at pi; it applies to every solenoid in the band, those of 0.8 m and more reading at most 465 | S |
 | RV3-18 | Note | (on main `de6813f7`) The series' +40 % on the elliptic Float64 GPU kick is warp divergence alone: the same beam sorted by side of \|z\| = 1 costs 2.94 ns against 4.42 as drawn and 3.17 on Weideman's form; one Horner loop with per-lane coefficients would remove it. W's extraction-runner finding is the runner's documented limit | W |
+| RV3-19 | Note | (on main `7fa7721f`) The kicked body's limit quotes "A up to 4 rad, at most 0.74" (Float32's worst; Float64 reads 0.946 at 3 rad) and "B beyond about 3 rad per pass", while D's scan reads A at 4 to 8 rad from 4 steps and B only at 12.4 rad | D |
+| RV3-20 | Minor | (on main `7fa7721f`) The pitched frame's exact bound (32768, 8192 on the base) is declared at any pitch above zero: magnets pitched 1e-6 to 1e-4 read 1.6 to 64 ulps on x, px, py, z (A by X), so X stops reading those coordinates on every slightly pitched magnet; the B starts near 1e-3. Float32 offset-only curved frames take the cause through a spurious pitch sine (7.45e-9) | D |
 
 Counts: 0 Critical; 4 Major, all resolved on the units' branches before they landed, on the coordinator's relay
-(RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 6 Minor (RV3-4,
-RV3-10, RV3-13, RV3-14 and RV3-15 resolved; RV3-5 open); 8 Notes (RV3-6, RV3-7, RV3-8, RV3-9, RV3-11 and RV3-16
-resolved; RV3-17 and RV3-18 open). The integrated tree's rounding files follow at the end when the coordinator calls the
-tree complete.
+(RV3-1 by W's `f6f610cf`, RV3-2 and RV3-3 by D's `8ce7fa79` and `f3cdddb3`, RV3-12 by D's `8b0be643`); 7 Minor (RV3-4,
+RV3-5, RV3-10, RV3-13, RV3-14 and RV3-15 resolved; RV3-20 open); 9 Notes (RV3-6, RV3-7, RV3-8, RV3-9, RV3-11 and RV3-16
+resolved; RV3-17, RV3-18 and RV3-19 open). The integrated tree's rounding files follow at the end when the coordinator
+calls the tree complete.
 
 ## Unit W (`4a15e55e`, `f6f610cf`, then `b265a55d` on W's branch, read before integration; each commit's source identical to the working tree RV3 previewed or re-read on the commit exported)
 
@@ -389,6 +391,51 @@ tree complete.
   read `out/rv3_kicked_point_D_8b0be643_F64_h12_n8000.out`). Still open: state the
   limit by the body's total angle per pass and its step count (a multi-radian kicked body below the many-steps edge),
   and drop "more body steps" as its remedy below 32 steps.
+- Status: resolved on D's branch before landing (`49e84d64`, `2d619513`; on main since `7fa7721f`): the limit stated by
+  the body's total angle per pass and its step count, "more steps" dropped as its remedy, the set's row moved to 3 rad per
+  pass in 8 steps; py past the many-steps edge measured (A, at most 0.24, on bodies to 3 rad per pass) and the 76.8-rad
+  body named beyond the limit. Read on the commits; the numbers the text quotes are RV3-19's.
+
+### RV3-19 (Note, D, on main `7fa7721f`): the kicked body's limit quotes one precision's worst, and B where its scan read A
+
+- Code: `src/elements/lattice_magnets.jl` (`49e84d64`), the quarter turn's guard note: "below the many-steps
+  declaration's edge of 32 steps a kicked body turning more than 3 rad per pass reads B (... A up to 4 rad per pass, at
+  most 0.74 of C_A max(envX, 1); 1.00 at 6 rad with 24 steps in Float32; B at 12.4 rad ...)"; the cause's why: "reads B
+  beyond about 3 rad per pass ... A up to 4 rad".
+- Claim, from D's own scan (`D/out/kicktotal_*_n2000_*.out`, the SUM lines; the same as RV3's `kicked_point` reads): the
+  worst per total angle over 2 to 31 steps is, Float64 / Float32, 0.64 / 0.45 at 0.5 rad, 0.24 / 0.27 at 1, 0.60 / 0.60
+  at 2, **0.946 / 0.741 at 3** (24 / 4 steps), 0.45 / 0.54 at 4, **0.978 / 0.998 at 6** (24 steps), 0.41 / 0.32 at 8 with
+  4 to 31 steps (81 / 67 at 2 steps, the quarter-turn band, 2 rad per body step), and B only at 12.4 rad (1.11 to 1.99 from
+  8 steps / 1.02 to 2.29 from 16). So "at most 0.74 up to 4 rad" is the Float32 worst (Float64 reads 0.946 at 3 rad, 5 %
+  under X), and "more than 3 rad per pass reads B" names 4 to 8 rad, which read A at 4 to 31 steps. Conservative as a
+  limit (nothing is declared), but the onset it states is not the one measured, and the set's row at 3 rad in 8 steps
+  sits next to a 0.946.
+- Direction: quote both precisions ("A up to 8 rad per pass at 4 to 31 steps, at most 0.98 / 1.00; B at 12.4 rad from 8
+  steps and at 2 steps in the quarter-turn band") or state the limit as the scanned range's edge (between 8 and 12.4 rad).
+
+### RV3-20 (Minor, D, on main `7fa7721f`): the pitched frame's exact bound, 32768 at any pitch above zero, holds magnets pitched 1e-6 to 1e-4 that read X's own size
+
+- Brief's line: the coordinator's relay of D's report ("the bounds that widened by the rule deserve your eye: pitched exact
+  8192 -> 32768"); the invariant "A fix has a blast radius you did not measure".
+- Code: `src/elements/misalignment.jl`, `_declared_class(::MisalignedElement, turns, tracked)`: the pitched frame's cause
+  `(:x, :px, :py, :z)`, exact `(32768, 32768)` for any pitch sine above zero, while its CPU-against-CUDA bound is scaled
+  by the quantum ulp(sin pitch) and declared only from a pitch sine of 2^-14 (RV3-2's resolution).
+- Claim (`probes/rv3_pitch_exact.jl` on main exported, N 400, CPU arm, both precisions;
+  `out/rv3_pitch_exact_main7fa7_{Float64,Float32}.out`): a 0.4 m quadrupole and a 0.25 m sextupole pitched 1e-6, 1e-5
+  and 1e-4 read 1.6 to 64 ulps of their scale on x, px, py and z (the largest z 63.7 at 1e-6, Float64; py 59.4 at 1e-4
+  on the sextupole), A by X's own bound (about 64 to 88): the declaration they fall under is not needed there, and it
+  holds those four coordinates at 32768, 500 times their reading (8192 on the base, the same shape). The exact B the cause
+  exists for starts near 1e-3 (the sextupole's py 554 / 614 at 1e-3, 4.6e3 / 4.9e3 at 10 mrad; the quadrupole's px
+  1.4e3 / 1.2e3 at 10 mrad). So on every magnet pitched below about 1e-4 (the alignment errors a lattice carries) X no
+  longer reads x, px, py or z: a kernel defect there of up to 32768 ulps passes, where the scaled CPU-against-CUDA bound
+  keeps G's sensitivity. D's reason for a constant exact bound ("the exact B is not monotonic" in the pitch, RV2-9) is
+  about the B's shape above 1e-3, not about the pitches where there is none.
+- Also read (D's finding "in Float32 the pitched frame is declared on offset-only curved frames because of a spurious pitch
+  sine"): a 1 m sector bend of 0.1 rad with only an x offset of 1e-5 or 1e-4 has pitch sine 7.45e-9 in Float32 (0 in
+  Float64, 0 for the 3 m bend) and so takes the pitched cause, its py held at 32768 where it reads 1.7 to 2.4.
+- Direction: declare the exact bound where the exact B begins (a pitch sine from about 1e-4, measured), or scale it by
+  the quantum as the CPU-against-CUDA bound is; and form the frame's pitch sine so that an offset-only frame reads 0 in
+  Float32.
 
 ### D: checked and found sound
 
