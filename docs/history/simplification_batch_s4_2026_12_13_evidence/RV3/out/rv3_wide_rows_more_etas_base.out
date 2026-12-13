@@ -1,0 +1,17 @@
+# JULIA_LOAD_PATH=@:/tmp/claude-octopus-sb4/RV3/fdenv:@stdlib numactl --cpunodebind=1 --membind=1 jl-RV3 --project=. --threads=4 /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-a3d7fbf5a56463f12/docs/history/simplification_batch_s4_2026_12_13_evidence/RV3/probes/rv3_wide_rows.jl 0.01 0.15 0.2 0.25
+# tree: 26915b8c (worktree HEAD 26915b8c); start 2026-12-13T03:19:23-05:00; GPU before: 3659009, julia;3659113, julia;
+# tree 26915b8c
+  tree                   eta 0.01  kbb 0.0001  sigma 1 mm: worst ratio  31.916 (py), worst px/py    2381.5 ulps of scale, declared true, violations 12
+  tree                   eta 0.15  kbb 0.0001  sigma 1 mm: worst ratio   8.678 (py), worst px/py     802.2 ulps of scale, declared true, violations 5
+  tree                   eta 0.2   kbb 0.0001  sigma 1 mm: worst ratio   7.049 (py), worst px/py     633.7 ulps of scale, declared true, violations 5
+  tree                   eta 0.25  kbb 0.0001  sigma 1 mm: worst ratio   7.184 (py), worst px/py     627.4 ulps of scale, declared false, violations 7
+  w correctly rounded    eta 0.01  kbb 0.0001  sigma 1 mm: worst ratio   4.141 (py), worst px/py     309.0 ulps of scale, declared true, violations 2
+  w correctly rounded    eta 0.15  kbb 0.0001  sigma 1 mm: worst ratio   1.078 (py), worst px/py      99.7 ulps of scale, declared true, violations 0
+  w correctly rounded    eta 0.2   kbb 0.0001  sigma 1 mm: worst ratio   0.810 (py), worst px/py      72.8 ulps of scale, declared true, violations 0
+  w correctly rounded    eta 0.25  kbb 0.0001  sigma 1 mm: worst ratio   0.791 (py), worst px/py      67.8 ulps of scale, declared false, violations 0
+summary, worst ratio of C_A max(envX, 1) (its coordinate): tree | w correctly rounded
+  eta 0.01  kbb 0.0001   31.916 (py) |   4.141 (py)
+  eta 0.15  kbb 0.0001    8.678 (py) |   1.078 (py)
+  eta 0.2   kbb 0.0001    7.049 (py) |   0.810 (py)
+  eta 0.25  kbb 0.0001    7.184 (py) |   0.791 (py)
+# exit 0 end 2026-12-13T03:20:57-05:00; GPU after: 3659113, julia;3664258, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;

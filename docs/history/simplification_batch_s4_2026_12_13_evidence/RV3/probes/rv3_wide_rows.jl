@@ -5,13 +5,14 @@
 # 256-bit reference never calls the Float64 function). Per beam: the worst ratio d / (C_A(P) max(envX, 1)) over turns
 # and coordinates, its coordinate, and the worst px / py in ulps of scale. What the documented limit's B is made of: the
 # difference's amplification of w's own error (W's words), and how much of it a correctly rounded w removes.
-# Usage: julia --project=. --threads=4 rv3_wide_rows.jl
+# Usage: julia --project=. --threads=4 rv3_wide_rows.jl [eta ...]
 using Octopus, Printf, Logging
 const O = Octopus
 wide(eta; s=1.0e-3, kbb=1.0e-4) = GaussianStrongBeamSpec(; ns=1, thin=O._thin_strong_beam_spec(; kbb=kbb, beta=(1.0, 1.0),
                                                        sigma=(s * sqrt((1 + eta) / (1 - eta)), s)))
-rows = [(eta, kbb) for eta in (0.05, 0.1, 0.3, 0.5, 0.8) for kbb in (1.0e-4,)]
-push!(rows, (0.3, 1.0e-6))
+# ARGS: etas to read at kbb 1e-4 (default 0.05, 0.1, 0.3, 0.5, 0.8 and 0.3 at kbb 1e-6)
+rows = isempty(ARGS) ? vcat([(eta, 1.0e-4) for eta in (0.05, 0.1, 0.3, 0.5, 0.8)], [(0.3, 1.0e-6)]) :
+       [(parse(Float64, a), 1.0e-4) for a in ARGS]
 function readall(tag)
     out = Dict{Any,Any}()
     for (eta, kbb) in rows
