@@ -533,3 +533,27 @@ half, skipped loudly) of 1165 in each precision, the declared classes 80 + 1 / 7
 RUN 291 in each, 5 other (the task-managed class point's two unjudged turns, a declared CPU-against-CUDA bound unread
 without CUDA, RV-7 (c)'s category C, the 28 suite files not run). The reference the integrated tree's run is compared
 with (`probes/suite_compare.py`).
+
+### A preview of the integration: RV3's own merge of the three units' sources, without CUDA
+
+Before the coordinator's integration, RV3 applied the three units' source diffs against the base (`git diff 04d71c19
+<head> -- src test ext validation` of W's `b265a55d`, D's `8b0be643`, S's `4ca610d3`, in that order) to a copy of the
+base export; two of S's hunks did not apply over D's (S's beyond row in `_rounding_declaration_beyond_rows` and its
+witness-table entry for the widened band, with S's `_rounding_sig` line in `rounding_suite_judge`) and were merged by
+hand, S's text over D's context. Not the coordinator's tree: an early reading of what the three units' changes do
+together. Both rounding files, `CUDA_VISIBLE_DEVICES=` (`out/suite_rounding_float64_previewWDS_nocuda_excerpt.out`,
+`out/suite_rounding_float32_previewWDS_nocuda_excerpt.out`, held to the base's by `probes/suite_compare.py`):
+
+- Float64: both workers ok (3741 passes, 0 failed, 0 errored, 3 broken: the CUDA half's visible skips), 38 units, 0
+  exactly-once violations, 21.7 min; every base row present, one new (D's survival-hook testset, 58 / 58), the set's
+  judge 1228 + 1 of 1229 (1164 + 1 on the base), the declared classes 93 + 2 of 95, the turn pins 325 (299). The
+  accounting testset failed 2 of 10 on its settings check only: the parent recorded `commit` de6813f7 and the workers
+  3055bb5b, because the export sat under `result/` inside the main checkout, `pw_commit` (`git -C <dir> rev-parse HEAD`)
+  read the enclosing checkout's HEAD, and unit W landed on main during the run. An artifact of where RV3 put the tree (the
+  driver caught a real change of the recorded fact); it says one thing about the driver: a tree inside another checkout
+  records that checkout's commit. The integrated tree's run is exported outside any checkout.
+- Float32: green ("Testing Octopus tests passed"), 32 units, 0 exactly-once violations, 17.5 min; every base row present;
+  the set's judge 1228 + 1 of 1229, the declared classes 81 + 3 of 84, the turn pins 325.
+- NAMED: CPU against CUDA NOT RUN 307 per precision (291 on the base: the set grew by 32 rows per precision); the other
+  named lines the base's plus the declared CPU-against-CUDA bounds without a CUDA reading (the many-steps, the quarter turn
+  and the pitched frame in Float32; the quarter turn and the pitched frame in Float64).

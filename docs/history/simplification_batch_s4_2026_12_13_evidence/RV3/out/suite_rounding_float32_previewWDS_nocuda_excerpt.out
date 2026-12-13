@@ -1,0 +1,82 @@
+# CUDA_VISIBLE_DEVICES= numactl --cpunodebind=1 --membind=1 jl-RV3 --project=/cfs/ad/dxu/Library/Julia/Octopus/result/simplification_batch_s4_2026_12_13/RV3/tree_preview_WDS --threads=4 -e 'using Pkg; Pkg.test(test_args=["only=rounding_float32"], julia_args=["--threads=4"])'
+# tree: previewWDS: RV3's own merge of W b265a55d, D 8b0be643 and S 4ca610d3 source diffs onto 04d71c19 (two hunks by hand), not the coordinator's; NUMA node 1; start 2026-12-13T05:57:29-05:00
+# GPU before: 3843585, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3852779, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3852776, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;
+SUMMARY Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  3.9s
+=== PARALLEL GATE: 2 suite files, at most 2 workers at a time, lane=full ===
+PARALLEL GATE [0.0 min]: started rounding_float32.jl (pid 3858855)
+PARALLEL GATE [0.0 min]: started core.jl (pid 3858860)
+PARALLEL GATE [4.9 min]: core.jl ended: ok (exit 0) after 4.9 min
+PARALLEL GATE [10.0 min]: running rounding_float32.jl for 10.0 min, in "The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a)"
+PARALLEL GATE [17.4 min]: rounding_float32.jl ended: ok (exit 0) after 17.4 min
+SUMMARY CUDA coverage status |    2       1      3  0.9s
+│ Every CUDA-gated testset was skipped, including all CPU/CUDA parity
+│ checks; each reports itself as Broken/skipped in the summary below.
+SUMMARY Architecture integrity |   49     49  2m38.6s
+SUMMARY every public configuration schema is exported |   21     21  0.1s
+SUMMARY No method grows a Core.Box outside the argued allowlist |    5      5  2.3s
+SUMMARY Every export is documented |    1      1  1.7s
+SUMMARY Observer schema keys must name public fields |    4      4  3.2s
+SUMMARY The module precompiles without overwriting its own methods |    5      5  37.3s
+SUMMARY Metadata queries and the validator check declarations, not themselves |   27     27  5.1s
+SUMMARY The U12-8 probe leaves the drift's class form as it found it |    2      2  0.1s
+SUMMARY register_element_meta! refuses a second kind's claim on a friendly type before anything changes (owner decision 10) |    5      5  0.2s
+SUMMARY A refused friendly-type claim leaves the drift's class form and the registry as it found them |    4      4  0.1s
+SUMMARY The element registry's save and restore cover every container a registration writes |   10     10  5.4s
+SUMMARY Every allocation pin reads the least of several measurements, or is exempt by name with its reason |    9      9  1.2s
+SUMMARY No watchdog sends a launched process SIGTERM: a Timer callback that kills uses SIGKILL (CI run 522) |   11     11  2.9s
+SUMMARY No scope waits bare on a process it killed: a stop goes through Octopus._kill_and_wait, or is exempt by name with its reason (plan step 9b, review lead R2-4) |   12     12  3.4s
+SUMMARY The bounded wait stops a launched process that ignores SIGTERM, with its descendants in sessions of their own |   20     20  13.1s
+SUMMARY No docstring is detached by comment lines |   11     11  0.2s
+SUMMARY No tracked source or document holds a control character other than newline and tab |    3      3  0.9s
+SUMMARY The removed rounding machinery stays removed: no removed symbol and no old metric key under src, test, validation, profiling, examples or ext |    8      8  1.4s
+SUMMARY The documented configuration-status vocabulary is the real one |    9      9  2.0s
+SUMMARY Every exported API name appears in the registry snapshot |   17     17  0.6s
+SUMMARY Every registry type describes itself |   12     12  1.3s
+SUMMARY The parallel gate's driver reports a failing, a crashed, a hung and a missing worker, and every testset not run exactly once |   60     60  24.7s
+SUMMARY The parallel gate's stage 2: the bracket restores the RNG after every unit in both includes, the minutes order the workers and split the shards, and the shard join names every violation |   93     93  11.6s
+SUMMARY The suite's bracket, live (1 of 2): this unit moves the global RNG and the task's seed and leaves them moved |    2      2  0.0s
+SUMMARY The suite's bracket, live (2 of 2): the next unit starts from the state the last one found |    3      3  0.0s
+SUMMARY The run left every package image this process mapped in place |    2      2  0.1s
+SUMMARY The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1228       1   1229  15m37.9s
+SUMMARY The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |   81       3     84  33.6s
+SUMMARY The 256-bit reference rounds every stored parameter through T before it widens, in Float32 (the owner's question 11; the rounding simplification batch, unit U2; moved here by unit U1b) |   24     24  16.4s
+SUMMARY Every Float32 instance has a 256-bit route or declares why (_no_exact_route, both ways; the rounding simplification batch, unit U2; moved here by unit U1b) |  616    616  5.4s
+SUMMARY The Float32 instance set is one set in every build: every row alone, a few named together and a second whole build equal to it, the drawing rows' stream ids fixed, an unknown label refused by name (the rounding simplification batch, unit U1b; every row and the stream ids, unit F4 of the third session) | 1258   1258  33.9s
+SUMMARY The Float32 instance set's turns are pinned: each row's derived turns equal its stated ones, a magnet surviving one pass less or more red by name (the rounding simplification batch's third session, unit F4) |  325    325  4.4s
+SUMMARY The run left every package image this process mapped in place |    2      2  0.3s
+=== PARALLEL GATE SUMMARY: 2 workers, at most 2 at a time, wall 17.5 min ===
+  testset units expected: 32; exactly-once violations: 0
+SUMMARY Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.3s
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   10     10  0.3s
+SUMMARY The run left every package image this process mapped in place |    2      2  0.1s
+  not run: analysis_twiss.jl
+  not run: lattice_machine.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: turn_modulation.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: strong_beam_scales.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: ptc_elements.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: large_lattice_execution.jl
+  not run: element_constructors.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: beam_reference.jl
+  not run: task_selection.jl
+  not run: reference_preparation.jl
+  not run: mpi.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+  not run: rounding_float64.jl
+     Testing Octopus tests passed
+# exit 0; GPU after: 3852776, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;3864323, /cfs/ad/dxu/packages/julias/julia-1.12.4/bin/julia;; end 2026-12-13T06:15:38-05:00
+NAMED counts: CPU against CUDA NOT RUN 307, other NOT JUDGED / NOT RUN 6
