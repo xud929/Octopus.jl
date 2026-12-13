@@ -2587,9 +2587,19 @@ end
 # - the frame's rotation per body step, `|h| d` (`d` the longest body step, `_max_body_step`), from which a curved body
 #   is declared (`_lattice_bend` takes its cancellation-free form per particle while `|h d| < pi/2` and its `den`, `D`
 #   stay positive, and leaves it near a quarter turn; the 2026-10-18 audit's F-162). The edge stays at 1.56: a plain
-#   bend reads A up to 1.570 and B from 1.5705, but a stepped body with a kick (k1 0.1, nst 2, 6.24 rad per pass) reads
-#   B at 1.56 already, so the onset moves with the parameters (the guard's inside row at the edge reads A: the bound
-#   is 11,000 times its reading there);
+#   bend reads A up to 1.570 and B from 1.5705 (the guard's inside row at the edge reads A: the bound is 11,000 times
+#   its reading there). A body WITH KICKS (multipole content, so body steps between kicks) turning 1.56 rad or more per
+#   body step is outside the declaration, a documented limit (unit D of the batch's fourth session, unit F2's finding 1;
+#   `D/out/base_quarter_*`, `D/out/quarter2_*`, 400 particles, both arms, every turn up to 3): it reads B from 1.56
+#   (1.0 to 7 of C_A max(envX, 1) up to the band), then, where the kicked particles leave the cancellation-free form,
+#   a band of 4.4e4 to 5.4e5 ulps from exact and CPU against CUDA up to about 1.59 (order 2; its lower edge 1.568 at
+#   nst 8, 1.5694 at nst 4, 1.5700 at nst 2, above 1.57 at nst 1 or a 2 m step, so no guard on the step angle alone
+#   holds it), and 6e3 to 3.5e4 from 1.6 to the half turn and beyond (3.2 rad per step); at order 4 2.3e3 to 1.1e4 from
+#   1.5699. A bound by the census's rule would be 2^21 / 2^22 ulps (Float64 / Float32), half the scale in Float32: no
+#   rounding bound. The remedy is the user's: more body
+#   steps bring the step below 1.56. The instance unit F2 found is a row beyond the range
+#   (`_rounding_declaration_beyond_rows`), undeclared, its B read by name; a kernel that keeps the cancellation-free
+#   form per particle across the quarter turn is a proposal (unit D's report);
 # - the drift-kick body's kick content beyond the dipole and a normal gradient (`_dk_kick_extra_content`: a skew
 #   gradient and any skew content, a sextupole and above), above zero at either integrator order: the kick's design
 #   terms in y and py stay in the departure, the design being planar (plan step 9d's second review pass, lead R2-1).
@@ -2721,7 +2731,40 @@ beam, not by `_lattice_survives` (its |h x| grows geometrically while the beam l
 _lattice_survival_exempt(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC}) where {M,T,N,ORDER,F,MC,NC} =
     !iszero(op.h) && iszero(op.b0) && N == 0 && NC == 0 && iszero(op.e1) && iszero(op.e2)
 
-_lattice_survives_declared(op::LatticeMagnet) = _lattice_survives(op, 3) <= _LATTICE_SURVIVAL_THRESHOLD
+"""
+    _ROUNDING_SURVIVAL
+
+The survival check every reader of a magnet's survival goes through, `_lattice_survives` (one
+route, review lead RV2-10): the instance set's turns (`_rounding_survival_turns`) and the
+lattice magnets' declaration gate (`_lattice_survives_declared`). A test scopes another one
+(`Base.ScopedValues.with`) to show that a magnet surviving one pass less, or one more, moves
+its row off its pinned turns (`_ROUNDING_ROW_TURNS`) and the set's build red by name (the
+first review pass's lead RV-14), or its declaration with it.
+"""
+const _ROUNDING_SURVIVAL = Base.ScopedValues.ScopedValue{Function}(_lattice_survives)
+
+"""
+    _LATTICE_DECLARED_TURNS
+
+The turns every lattice-magnet declaration states (`DeclaredClass`'s `turns`): its bounds are
+applied at every turn up to them, NOT JUDGED above.
+"""
+const _LATTICE_DECLARED_TURNS = 3
+
+"""
+    _lattice_survives_declared(op::LatticeMagnet, turns=_DECLARED_SURVIVAL_TURNS) -> Bool
+
+The gate of every lattice-magnet declaration (`_declared_class(op, turns)`): the magnet
+survives (`_ROUNDING_SURVIVAL`, `_lattice_survives` <= `_LATTICE_SURVIVAL_THRESHOLD`) over the
+turns its bounds are applied at, the caller's `turns` up to the declarations' own
+`_LATTICE_DECLARED_TURNS` (a declared bound never reads over a dying beam; the note's section
+6.3). Until unit D of the rounding simplification batch's fourth session the gate read 3 turns
+whatever the turns judged, so a magnet the reader judges at the 2 turns it survives could not
+be declared (review lead RV2-10: an `:exact` sbend of 48 steps, x 79.6 ulps against C_A 64 at
+its 2 turns, undeclared and red).
+"""
+_lattice_survives_declared(op::LatticeMagnet, turns::Integer=_DECLARED_SURVIVAL_TURNS) =
+    _ROUNDING_SURVIVAL[](op, clamp(turns, 1, _LATTICE_DECLARED_TURNS)) <= _LATTICE_SURVIVAL_THRESHOLD
 
 const _MODERATE_CANCELLATIONS_ROW = "Moderate cancellations the rounding triage found"
 
@@ -2730,27 +2773,34 @@ const _MODERATE_CANCELLATIONS_ROW = "Moderate cancellations the rounding triage 
 # `U1a/probes/u1a_census_bounds.py`, `U1a/out/census_bounds.out`: the worst at every turn count up to 3 over N = 400 and
 # 2000, both arms, times four, rounded up to a power of two), re-read on the reader's own tree by the suite's two
 # rounding files. Merged where two apply (`_merge_declared`).
-function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M,T,N,ORDER,F,MC,NC,C,BEND}
+# The gate reads survival over the turns the caller judges (`_lattice_survives_declared(op, turns)`; RV2-10).
+_declared_class(op::LatticeMagnet) = _declared_class(op, _DECLARED_SURVIVAL_TURNS)
+function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}, turns::Integer) where {M,T,N,ORDER,F,MC,NC,C,BEND}
     curved = !iszero(op.h) || !iszero(op.b0)
     (curved || N > 0 || NC > 0) || return nothing
-    _lattice_survives_declared(op) || return nothing
+    _lattice_survives_declared(op, turns) || return nothing
     out = nothing
     R = typeof(float(real(op.L)))                   # the magnet's own precision: each edge compared as R holds it
     turn = curved ? R(abs(real(op.h)) * _max_body_step(op)) : zero(R)
-    if curved && turn >= R(_DECLARED_QUARTER_TURN)
+    # a body with kicks (multipole content: body steps between kicks) is outside it, a documented limit
+    # (`_DECLARED_QUARTER_TURN`'s note)
+    if curved && N == 0 && NC == 0 && turn >= R(_DECLARED_QUARTER_TURN)
         out = _merge_declared(out, DeclaredClass(
-            "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces",
-            (:x, :px, :py, :z), (32768, 32768), (65536, 32768), 3, (_MODERATE_CANCELLATIONS_ROW,),
+            "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces",
+            (:x, :px, :py, :z), (32768, 32768), (65536, 32768), _LATTICE_DECLARED_TURNS, (_MODERATE_CANCELLATIONS_ROW,),
             "`_lattice_bend` leaves its cancellation-free form near a quarter turn per step and turns the frame by O(1) " *
             "angles through each backend's sin and cos, so O(1) intermediates cancel onto x, px and z (2026-10-18 audit " *
             "F-162; re-read on the rounding simplification batch's third session's tree, 400 and 2000 particles: each " *
             "arm at most 8946 / 6347 ulps from exact, CPU against CUDA 7306 / 6768, Float64 / Float32; at the guard's " *
-            "1.56 edge a plain bend reads A, 5.8 ulps, a stepped body with a kick B)"))
+            "1.56 edge a plain bend reads A, 5.8 ulps). A body with kicks at 1.56 rad or more per body step is outside " *
+            "every declaration, a documented limit (unit D of the batch's fourth session: up to 5.4e5 ulps from exact " *
+            "in a band from 1.568 to 1.59 rad per step, 6 % of the scale in Float32, and 6e3 to 3.5e4 up to 3.2 rad; more body " *
+            "steps take it below 1.56)"))
     end
     if BEND === :drift_kick && _dk_kick_extra_content(op) > R(_DECLARED_DK_EXTRA_CONTENT)
         out = _merge_declared(out, DeclaredClass(
             "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)",
-            (:x, :px, :y, :py), (nothing, nothing), (2048, 1024), 3, ("The drift-kick body with skew content reads beyond the exact bound",),
+            (:x, :px, :y, :py), (nothing, nothing), (2048, 1024), _LATTICE_DECLARED_TURNS, ("The drift-kick body with skew content reads beyond the exact bound",),
             "the departure carries the kick's design terms in every plane they act in, a skew gradient's in y and py " *
             "(on the rounding simplification batch's third session's tree: 263.8 / 231 ulps of py's scale from exact, " *
             "Float64 / Float32, at k1s 1 under Forest-Ruth; the Float32 bound re-derived by the census's rule from 2048, " *
@@ -2762,7 +2812,7 @@ function _declared_class(op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C,BEND}) where {M
     if !iszero(op.h) && (N > 0 || NC > 0) && op.nst >= (R === Float32 ? _DECLARED_MANY_STEPS.Float32 : _DECLARED_MANY_STEPS.Float64)
         out = _merge_declared(out, DeclaredClass(
             "a curved body with kicks of 32 or more body steps, 20 or more in Float32 (a drift-kick or `:exact` body)",
-            (:x, :px, :y, :z), (nothing, 4096), (4096, 8192), 3,
+            (:x, :px, :y, :z), (nothing, 4096), (4096, 8192), _LATTICE_DECLARED_TURNS,
             ("A drift-kick or `:exact` body of many steps moves away from exact with its step count",),
             "each body step rounds the frame's map and its kick at the departed stations, and the distance from exact " *
             "grows about linearly with the step count, steeper in Float32 (on the rounding simplification batch's " *

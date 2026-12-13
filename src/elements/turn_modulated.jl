@@ -1533,8 +1533,9 @@ _required_beam_eltype(w::TurnModulated) = _required_beam_eltype(w.base)
 _line_key(w::TurnModulated) = (TurnModulated, _line_key(w.base), _line_key(w.rule), _line_key(w.dependence))
 
 # The declared class (`DeclaredClass`, the rounding reader): the nominal element's, read on `base` (the guards read the
-# nominal parameters; the realised `inner` moves every turn).
+# nominal parameters; the realised `inner` moves every turn), at the turns judged where given (its survival gate).
 _declared_class(w::TurnModulated) = _declared_class(w.base)
+_declared_class(w::TurnModulated, turns::Integer) = _declared_class(w.base, turns)
 
 # The forwards MisalignedElement defines, plus the context-aware call whose
 # absence on that wrapper once dropped the context of a wrapped stochastic

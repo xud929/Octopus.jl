@@ -673,6 +673,16 @@ titles of the open `docs/todo.md` rows that carry the rewrite (a declaration can
 its row: the suite's tripwire); `regime` the guard's words and `why` the cancellation or
 the algorithm, both printed in the reader's messages.
 
+`exact_scaled` (keyword, default `false`): the exact bound scales by `max(envX, 1)` on the
+coordinate it bounds, as X's `C_A(P)` does, envX the eight members tracked in 256 bits (run
+by the reader only where a reading exceeds the bound itself, and a coordinate whose envX
+exceeds `_ROUNDING_X_C` is category C as under X); its census is the worst of
+`d / max(envX, 1)`. For a cause whose rounding is set by a large intermediate that also sets
+the exact map's own sensitivity (the transverse translation: a strong magnet's displaced
+beam; unit D of the rounding simplification batch's fourth session, the owner's answer 4 of
+2026-12-13), where an absolute bound would be stricter than the undeclared rule. The
+CPU-against-CUDA bound stays absolute.
+
 One method of `_declared_class(op)` beside each kind's kernel answers it, its guard
 reading the kernel's own quantity; `nothing` (the default) is undeclared. An op has at most
 one declaration: where two causes overlap the method returns their merge
@@ -690,9 +700,11 @@ struct DeclaredClass
     todo_rows::Tuple{Vararg{String}}
     why::String
     causes::Tuple{Vararg{DeclaredClass}}
+    exact_scaled::Bool
     function DeclaredClass(regime::AbstractString, coordinates::Tuple{Vararg{Symbol}},
                            cpu_cuda_bound::NTuple{2,Union{Integer,Nothing}}, exact_bound::NTuple{2,Union{Integer,Nothing}},
-                           turns::Integer, todo_rows::Tuple{Vararg{AbstractString}}, why::AbstractString)
+                           turns::Integer, todo_rows::Tuple{Vararg{AbstractString}}, why::AbstractString;
+                           exact_scaled::Bool=false)
         isempty(strip(regime)) && throw(ArgumentError("DeclaredClass: an empty regime"))
         isempty(strip(why)) && throw(ArgumentError("DeclaredClass: $(repr(regime)) states no why"))
         isempty(coordinates) && throw(ArgumentError("DeclaredClass: $(repr(regime)) bounds no coordinate"))
@@ -708,11 +720,15 @@ struct DeclaredClass
             "DeclaredClass: $(repr(regime)) bounds nothing in either precision"))
         turns >= 1 || throw(ArgumentError("DeclaredClass: $(repr(regime)) states $(turns) turns"))
         isempty(todo_rows) && throw(ArgumentError("DeclaredClass: $(repr(regime)) names no docs/todo.md row"))
+        exact_scaled && all(isnothing, exact_bound) && throw(ArgumentError(
+            "DeclaredClass: $(repr(regime)) scales an exact bound it does not state"))
         return new(String(regime), coordinates, map(b -> b === nothing ? nothing : Int(b), cpu_cuda_bound),
-                   map(b -> b === nothing ? nothing : Int(b), exact_bound), Int(turns), map(String, todo_rows), String(why), ())
+                   map(b -> b === nothing ? nothing : Int(b), exact_bound), Int(turns), map(String, todo_rows), String(why), (),
+                   exact_scaled)
     end
     # the merge of two or more declarations of one cause each (`_merge_declared`): its fields the summary (the union
-    # of the coordinates, the larger bound in each precision, the smaller turns, every row and text), its causes kept
+    # of the coordinates, the larger bound in each precision, the smaller turns, every row and text, scaled where any
+    # cause is: a summary only, each coordinate's limit read per cause, `_declared_exact_limit`), its causes kept
     function DeclaredClass(causes::Tuple{Vararg{DeclaredClass}})
         length(causes) >= 2 && all(c -> isempty(c.causes), causes) && allunique(c.regime for c in causes) ||
             throw(ArgumentError("DeclaredClass: a merge of $(length(causes)) declarations; give two or more distinct declarations of one cause each"))
@@ -722,7 +738,7 @@ struct DeclaredClass
                    Tuple(unique!(collect(Symbol, Iterators.flatten(c.coordinates for c in causes)))),
                    (bound(:cpu_cuda_bound, 1), bound(:cpu_cuda_bound, 2)), (bound(:exact_bound, 1), bound(:exact_bound, 2)),
                    minimum(c.turns for c in causes), Tuple(unique!(collect(String, Iterators.flatten(c.todo_rows for c in causes)))),
-                   join((c.why for c in causes), "; and "), causes)
+                   join((c.why for c in causes), "; and "), causes, any(c -> c.exact_scaled, causes))
     end
 end
 
@@ -761,6 +777,32 @@ _declared_cpu_cuda(d::DeclaredClass, ::Type{T}, c::Symbol) where {T} = _declared
 _declared_exact(d::DeclaredClass, ::Type{T}, c::Symbol) where {T} = _declared_per_coordinate(_declared_exact, d, T, c)
 
 """
+    _declared_exact_scaled(d, T, c) -> Bool
+    _declared_exact_limit(d, T, c, envX) -> Union{Float64,Nothing}
+
+Whether a cause bounding coordinate `c`'s distance from exact in `T` scales its bound by
+`max(envX, 1)` (`DeclaredClass`'s `exact_scaled`), and the limit the declaration puts on that
+distance given the coordinate's envX: the larger, over the causes naming `c` with an exact
+bound in `T`, of the bound, times `max(envX, 1)` where the cause scales (`nothing` where no
+cause bounds `c` in `T`). The reader (`_rounding_read`) and the suite's declared bounds'
+tripwire read a declared exact bound through it; `envX = 1` gives the absolute bound
+`_declared_exact(d, T, c)`.
+"""
+_declared_exact_scaled(d::DeclaredClass, ::Type{T}, c::Symbol) where {T} =
+    any(k -> c in k.coordinates && k.exact_scaled && _declared_exact(k, T) !== nothing, _declared_causes(d))
+function _declared_exact_limit(d::DeclaredClass, ::Type{T}, c::Symbol, envX::Real) where {T}
+    out = nothing
+    for k in _declared_causes(d)
+        c in k.coordinates || continue
+        b = _declared_exact(k, T)
+        b === nothing && continue
+        v = k.exact_scaled ? b * max(Float64(envX), 1.0) : Float64(b)
+        out = out === nothing ? v : max(out, v)
+    end
+    return out
+end
+
+"""
     _declared_for(d, T) -> Union{Nothing,DeclaredClass}
 
 A declaration as an instance in precision `T` reads it: the causes that bound something in
@@ -777,12 +819,29 @@ end
 
 """
     _declared_class(op) -> Union{Nothing,DeclaredClass}
+    _declared_class(op, turns) -> Union{Nothing,DeclaredClass}
 
 The declared class of a compiled op (`DeclaredClass`), or `nothing`: one method beside
 each declaring kind's kernel, its guard reading the kernel's own quantity
 (`docs/design/rounding_simplification.md`, section 4.1). No method: undeclared.
+
+`turns`, the turns the caller judges the op at (the rounding reader: the read's turns), is
+read by a guard gated on the op's survival (the lattice magnets', `_lattice_survives_declared`:
+a declared bound never reads over a dying beam, judged over the turns the bound is applied
+at; review lead RV2-10, unit D of the rounding simplification batch's fourth session) and
+passed on by a wrapper to the op it encloses; a kind with no such guard ignores it. The
+one-argument form reads `_DECLARED_SURVIVAL_TURNS`.
 """
 _declared_class(::Any) = nothing
+_declared_class(op, ::Integer) = _declared_class(op)
+
+"""
+    _DECLARED_SURVIVAL_TURNS
+
+The turns a declaration's survival gate reads where the caller names none (the one-argument
+`_declared_class(op)`): 3, the declarations' own turns and the instance set's stated turns.
+"""
+const _DECLARED_SURVIVAL_TURNS = 3
 
 """
     _merge_declared(a, b) -> Union{Nothing,DeclaredClass}

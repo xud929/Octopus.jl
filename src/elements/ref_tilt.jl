@@ -66,8 +66,10 @@ function _required_beam_eltype(elem::RefTilted{E,T}) where {E,T}
 end
 
 # The declared class (`DeclaredClass`, the rounding reader): the enclosed element's; the design roll is A at every
-# angle measured (the census, unit U0), so it declares nothing of its own.
+# angle measured (the census, unit U0), so it declares nothing of its own. The turns judged pass to the enclosed element
+# (its survival gate, `_declared_class(op, turns)`).
 _declared_class(elem::RefTilted) = _declared_class(elem.inner)
+_declared_class(elem::RefTilted, turns::Integer) = _declared_class(elem.inner, turns)
 
 """
 Rotate the transverse coordinates and momenta by `-psi`, given `c = cos psi` and

@@ -273,15 +273,24 @@ _is_identity3(Q::NTuple{9,T}) where {T} =
 #   0.02 to 0.1 mm on octupoles of 0.5 and 1 m at k3 300, sextupoles of 2 and 3 m at k2 20, a 2.5 m quadrupole of k1
 #   2.5 and a 2 m multipole) reads A, at most 0.24 of C_A max(envX, 1); above it the declaration's bound, 4096, is 53
 #   times the octupole's B at 0.45 mm (77.6 ulps), while the 2.5 m quadrupole of k1 2.5 offset 0.45 mm, A by X (0.83,
-#   its envX near 400), reads y 20870 / 5351 ulps, beyond the bound (a finding of unit F7, not a reason to widen it);
+#   its envX near 400), reads y 20870 / 5351 ulps, beyond the bound (a finding of unit F7, not a reason to widen it).
+#   Unit D of the batch's fourth session made the bound scale by max(envX, 1) as X does (`exact_scaled`; the owner's
+#   answer 4 of 2026-12-13), its constant re-derived in that form (4096 in both precisions, `D/out/`), and that
+#   quadrupole a row of the set;
 # - the pitch: any pitch sine above zero, up to the largest the declaration covers, 10 mrad (`_frame_pitch_sine`;
 #   beyond it G and X judge the frame as any instance, and a magnet pitched beyond it reads B: the declarations'
 #   testsets read it by name). Unit F2 moved the lower edge to 0.1 mrad (lead RV-4); the pitched B is not monotonic in
 #   the pitch and grows with the magnet's length, so no lower edge leaves it declared: a 3 m quadrupole of k1 0.5 pitched
 #   in x and y reads z 5.3 / 7.1 / 5.8 / 6.0 / 8.3 times C_A max(envX, 1) at pitch 1e-7 / 1e-6 / 5e-6 / 3e-5 / 7e-5 in
-#   Float64 (unit F7's scan; lead RV2-9), so the edge is back at zero, where the declaration's bound, 8192, is 13 times
-#   the largest reading below 0.1 mrad (a 3 m sextupole of k2 20 at 5e-5, 621 ulps) and 5.6 times a 1 m sextupole's at
-#   10 mrad (1454 ulps).
+#   Float64 (unit F7's scan; lead RV2-9), so the edge is back at zero. Unit D of the batch's fourth session re-derived
+#   the bounds on a dense scan (`D/out/`, pitches 1e-5 to 10 mrad in x and y, 0.2 to 3 m magnets): a 0.25 m sextupole
+#   pitched 10 mrad in y reads py 6179 / 7801 ulps from exact (Float64 / Float32; the set's rows had read at most 1454),
+#   so the exact bound is 32768, and the frame now bounds CPU against CUDA too, 16384 from 3348 / 3582 ulps (RV2-12:
+#   G's envT reads 0 or a whole quantum of ulp(sin pitch)). The upper edge, 10 mrad, is a documented limit: beyond it
+#   the quantum doubles with each power of two of the pitch (40 to 70 mrad: 1.2e4 / 1.4e4 ulps from exact on a 1 m
+#   octupole, CPU against CUDA 7088 / 8054, `D/out/base_pitchbeyond_*`), so a wider guard needs a wider bound, and a
+#   misalignment pitch beyond 10 mrad (0.57 degrees) is no alignment error; such a magnet is judged by G and X as any
+#   instance, which read its B by name (`_rounding_declaration_beyond_rows`).
 const _DECLARED_TRANSLATION = 1.0e-4
 const _DECLARED_PITCH_MAX = 1.0e-2
 
@@ -303,23 +312,35 @@ _frame_pitch_sine(elem::MisalignedElement) =
 # causes that name it). Bounds by the census's rule, re-read on the rounding simplification batch's third session's
 # tree by its unit F2 (400 and 2000 particles, both arms, every turn up to 3; `F2/out/`), without the misaligned
 # markers (unit U5 compiles a misalignment on an element with no field and no length to the identity it is; the
-# owner's answer 4 of 2026-12-11). A roll alone on a curved frame turns the s axis (`_frame_pitch_sine` 5e-4 at 0.01
+# owner's answer 4 of 2026-12-11); unit D of its fourth session re-derived the pitched frame's and the misaligned curved
+# element's bounds on dense scans (`D/out/`), each beyond the set's readings by more than the rule's four. A roll alone
+# on a curved frame turns the s axis (`_frame_pitch_sine` 5e-4 at 0.01
 # rad on a 0.1 rad bend) and so reads in the pitched frame and the misaligned curved element at once, both bounding x
-# by 8192 (its reading, 1191 ulps of x's scale in Float64, 757 in Float32): the kernel's own quantity, kept (small
-# observation (3)).
-function _declared_class(elem::MisalignedElement)
-    out = _declared_class(elem.inner)
+# by 8192 (its reading, 1191 ulps of x's scale in Float64, 757 in Float32): the kernel's own quantity, kept. A Float32
+# cause of its own for a faced curved body in a rolled frame (z within 1024) was removed by unit D of the batch's fourth
+# session (the owner's answer 5 of 2026-12-13; small observation (3), unit F2's finding 5): a roll makes the frame move,
+# so the misaligned curved element is always merged with it and bounds the same z by 8192; it never bound a coordinate
+# (the declared bounds' tripwire names a cause that bounds none, `rounding_suite_declared_bounds`).
+_declared_class(elem::MisalignedElement) = _declared_class(elem, _DECLARED_SURVIVAL_TURNS)
+function _declared_class(elem::MisalignedElement, turns::Integer)
+    out = _declared_class(elem.inner, turns)         # the enclosed element's, at the turns judged (its survival gate)
     R = typeof(float(real(first(elem.qin))))         # the frame's own precision: each edge compared as R holds it
     pitch = R(_frame_pitch_sine(elem))
     if zero(R) < pitch <= R(_DECLARED_PITCH_MAX)
         out = _merge_declared(out, DeclaredClass(
-            "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (nothing, nothing), (8192, 8192), 3,
+            "a pitched frame (a misalignment's pitch up to 10 mrad)", (:x, :px, :py, :z), (16384, 16384), (32768, 32768), 3,
             ("Moderate cancellations the rounding triage found",),
-            "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5; on " *
-            "the rounding simplification batch's third session's tree a 1 m sextupole pitched by 10 mrad 1454 / 1172 " *
-            "ulps of px's scale from exact, Float64 / Float32; any pitch above zero, the B being there from 1e-7 on a 3 m " *
-            "quadrupole, 5.3 times C_A max(envX, 1), and not monotonic in the pitch: unit F7, review lead RV2-9; the bound " *
-            "13 times the largest reading below 0.1 mrad, 621 ulps)"))
+            "the exit face's O(sin pitch) momentum term cancels the entry's back out (rounding_policy.md item 5): the " *
+            "momenta come back quantized at ulp(sin pitch), up to 1024 ulps of the beam's own px and py scale at 10 mrad, " *
+            "and the two backends round that term apart by whole quanta, which G's envT (inputs moved one ulp) samples " *
+            "only by chance (review lead RV2-12: envT 0 beside 757 to 2830 ulps in Float64 at 400 particles). Both " *
+            "bounds by the census's rule (unit D of the rounding simplification batch's fourth session; 400 and 2000 " *
+            "particles, both arms, every turn up to 3, pitches 1e-5 to 10 mrad in x and y on quadrupoles, sextupoles, " *
+            "octupoles and multipoles of 0.2 to 3 m): each arm at most 6179 / 7801 ulps from exact, CPU against CUDA " *
+            "3348 / 3582, Float64 / Float32, both on a 0.25 m sextupole pitched 10 mrad in y; any pitch above zero, the " *
+            "B being there from 1e-7 on a 3 m quadrupole and not monotonic in the pitch (unit F7, review lead RV2-9). " *
+            "Beyond 10 mrad (a limit, documented: `_DECLARED_PITCH_MAX`) the quantum doubles at each power of two of " *
+            "the pitch, 1.2e4 / 1.4e4 ulps from exact at 40 to 70 mrad"))
     end
     offset = R(maximum(abs(real(v)) for v in (elem.oin[1], elem.oin[2], elem.oout[1], elem.oout[2])))
     if offset > R(_DECLARED_TRANSLATION)
@@ -327,29 +348,33 @@ function _declared_class(elem::MisalignedElement)
             "a transverse translation above 0.1 mm (the element rounds at the displaced beam's scale)", (:x, :y),
             (nothing, nothing), (4096, 4096), 3, ("Moderate cancellations the rounding triage found",),
             "`x - dx`, the element at the displaced scale, `x + dx`: the exit brings the coordinate back to the beam's " *
-            "scale (rounding_policy.md item 5; on the rounding simplification batch's third session's tree an octupole " *
-            "at 1 cm offsets 639 / 761 ulps from exact, Float64 / Float32; the edge 0.1 mm restored by unit F7, review lead " *
-            "RV2-9: a 0.5 m octupole of k3 300 at 0.45 mm reads B in Float32, 1.02 of C_A max(envX, 1), 77.6 ulps, the " *
-            "bound 53 times that)"))
+            "scale (rounding_policy.md item 5). The bound scales by max(envX, 1) as X's C_A(P) does (unit D of the " *
+            "rounding simplification batch's fourth session, the owner's answer 4 of 2026-12-13): a strong magnet's " *
+            "displaced beam sets its exact map's sensitivity too (a 2.5 m quadrupole of k1 2.5 at 0.45 mm, y 20870 / " *
+            "5351 ulps from exact with envX 395, 52.8 / 13.5 of max(envX, 1), Float64 / Float32, beyond an absolute 4096 " *
+            "while X passes it at 0.83). Its census in that form, 2000 particles, every turn up to 3, both precisions: " *
+            "offsets from the 0.1 mm edge to 1 cm on quadrupoles, sextupoles, octupoles and multipoles of 0.25 to 3 m " *
+            "(k1 to 2.5, k2 to 20, k3 300) and the set's translated rows: at most 597 / 680 (an octupole at 1 cm offsets, " *
+            "y, envX 1.06), the bound the rule's 4096 in both; envX above X_C is category C as under X (a 3 m multipole " *
+            "of k1 2, k2 20 at 1 cm, envX 4.5e5); the edge 0.1 mm restored by unit F7, review lead RV2-9)";
+            exact_scaled=true))
     end
     inner = elem.inner
     if inner isa LatticeMagnet && !iszero(inner.h)
         moves = !(_is_identity3(elem.qin) && _is_identity3(elem.qout)) ||
                 any(!iszero, (elem.oin..., elem.oout...))
         moves && (out = _merge_declared(out, DeclaredClass(
-            "a misaligned curved element (any offset or roll of a curved frame)", (:x, :px, :z), (nothing, nothing), (8192, 8192), 3,
+            "a misaligned curved element (any offset or roll of a curved frame)", (:x, :px, :z), (nothing, nothing), (16384, 65536), 3,
             ("A misaligned curved element's frame change rounds beyond the exact bound",),
-            "the frame change around a curved body: an offset alone or a roll alone (on the rounding simplification " *
-            "batch's third session's tree a 0.1 rad bend with a 0.1 mm offset 213 / 2041 ulps from exact, Float64 / " *
-            "Float32, one with a 0.01 rad roll 1191 of x's in Float64; the B from a roll of 1e-6 rad and an offset of " *
-            "1e-7 m up, gone again at a 0.3 rad roll in Float64, 16 ulps, so the guard stays any motion: RV-4)")))
-        roll = !iszero(elem.qin[2]) || !iszero(elem.qin[4]) || !iszero(elem.qout[2]) || !iszero(elem.qout[4])
-        faces = !iszero(inner.e1) || !iszero(inner.e2)
-        (roll && faces) && (out = _merge_declared(out, DeclaredClass(
-            "a faced curved body in a rolled frame, Float32", (:z,), (nothing, nothing), (nothing, 1024), 3,
-            ("Moderate cancellations the rounding triage found",),
-            "the faces' `_rot_xz` radicand on a rolled frame (132.9 ulps of z's scale from exact in Float32, 4.3 in " *
-            "Float64, on the rounding simplification batch's third session's tree)")))
+            "the frame change around a curved body: an offset alone or a roll alone (the B from a roll of 1e-6 rad and an " *
+            "offset of 1e-7 m up, gone again at a 0.3 rad roll in Float64, 16 ulps, so the guard stays any motion: RV-4; " *
+            "it bounds the faces' `_rot_xz` radicand on a rolled faced bend too, 132.9 ulps of z's scale from exact in " *
+            "Float32). Bounds by the census's rule on unit D's dense scan of the rounding simplification batch's fourth " *
+            "session (offsets of 1e-7 to 1 cm in x, y and z on curved bodies of 0.5 to 3 m, 1e-3 to 0.3 rad, with and " *
+            "without faces, gradients and steps; 400 and 2000 particles, every turn up to 3): at most 2649 ulps of x's " *
+            "scale from exact in Float64 (a 1.1 m bend of 0.198 rad with faces 0.1, offset 1e-7) and 15200 of px's in " *
+            "Float32 (a 3 m bend of 0.3 rad, k1 0.2, 8 steps at order 4, offset 1e-5), beyond the 8192 the set's 0.1 rad " *
+            "bends had set (213 / 2041 at a 0.1 mm offset, 1191 at a 0.01 rad roll in Float64)")))
     end
     return out
 end

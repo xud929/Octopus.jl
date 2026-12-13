@@ -431,7 +431,8 @@ function rounding_suite_judge(::Type{T}) where {T}
             k = T === Float64 ? 1 : 2
             println("      DECLARED worst (from exact, CPU-CUDA) in ulps of the element-boundary scale: ",
                     join(("t$(t) ($(round(v.d; sigdigits=4)), $(round(v.cc; sigdigits=4)))" for (t, v) in sort!(collect(r.declared_worst); by=first)), ", "),
-                    "; bounds exact $(r.declared.exact_bound[k]), CPU-CUDA $(r.declared.cpu_cuda_bound[k])")
+                    "; bounds exact $(r.declared.exact_bound[k])$(r.declared.exact_scaled ? " (x max(envX, 1) where a cause scales)" : ""), ",
+                    "CPU-CUDA $(r.declared.cpu_cuda_bound[k])")
         end
         foreach(x -> println("      RED ", x), (x for x in v.reasons if !(x in r.violations)))   # the rule's own reasons
         @testset let instance = inst.label, T = T, reasons = v.reasons
@@ -453,8 +454,9 @@ end
 # its own, read off the cause the inside row declares (`_declared_in` in each T; review lead RV-11 of the batch's
 # first review pass, unit F2 of its third session).
 const ROUNDING_DECLARATION_WITNESSES = Dict(
-    "a curved body turning 1.56 rad or more per body step (a quarter or half turn), with or without pole faces" =>
-        (inside="sbend quarter turn with pole faces", outside="sbend just under the quarter-turn edge"),
+    "a curved body without kicks turning 1.56 rad or more per pass (a quarter or half turn), with or without pole faces" =>
+        (inside="sbend quarter turn with pole faces", outside="sbend just under the quarter-turn edge",
+         beyond=("stepped body with a gradient at a quarter turn per body step (F2)",)),
     "a drift-kick body whose kick carries more than the dipole and a normal gradient (a skew gradient, a sextupole)" =>
         (inside="drift-kick body under Forest-Ruth with a skew gradient k1s 1, 0.1 rad per step",
          outside="drift-kick body under Forest-Ruth, k1 1.0, nst 3 (R1-2)"),
@@ -469,9 +471,6 @@ const ROUNDING_DECLARATION_WITNESSES = Dict(
     "a misaligned curved element (any offset or roll of a curved frame)" =>
         (inside=(Float64="added: sbend angle 0.1 nst 2, tilt 0.01 only", Float32="added: sbend angle 0.1 nst 2, x_offset 1e-4 only"),
          outside="sbend fringe ref_tilt"),
-    "a faced curved body in a rolled frame, Float32" =>
-        (inside="backlog: sbend faces 0.1 with tilt 0.3 (_rot_xz radicand)",
-         outside="backlog: quad face 0.1 with tilt 0.3 (_rot_xz radicand)"),
     "a solenoid turning within 0.1 rad of pi per body step (ks d/2)" =>
         (inside=(Float64="solenoid at the 3.14 rad per step edge", Float32="solenoid beyond the 3.14 rad per step edge"),
          outside="solenoid 3.3 rad per body step (beyond the pi band)"),
@@ -498,13 +497,14 @@ function rounding_declared_regimes()
     return sort!(unique!(out))
 end
 
-# Every cause the ops of an instance declare, in any precision (`_declared_causes` of each op's `_declared_class`, a
-# wrapped line's members included, as `_rounding_declared_members` walks them, without its precision filter).
-function rounding_declared_causes(element)
+# Every cause the ops of an instance declare, in any precision (`_declared_causes` of each op's `_declared_class` at the
+# turns the row is read, a wrapped line's members included, as `_rounding_declared_members` walks them, without its
+# precision filter).
+function rounding_declared_causes(element, turns::Integer=Octopus._DECLARED_SURVIVAL_TURNS)
     O = Octopus
     out = O.DeclaredClass[]
     function walk(op)
-        d = O._declared_class(op)
+        d = O._declared_class(op, turns)
         d === nothing || append!(out, O._declared_causes(d))
         inner = op isa Union{O.MisalignedElement,O.RefTilted,O.TurnModulated} ? getfield(op, :inner) : nothing
         inner isa O.CompositeLine && foreach(walk, O._element_boundary_plan(inner))
@@ -538,14 +538,14 @@ function rounding_suite_declarations(::Type{T}) where {T}
     open_rows === nothing && println("  declared in $(T): docs/todo.md is absent at $(O._todo_path()): every declaration's ",
                                      "docs/todo.md rows are NOT CHECKED (an installation without its docs)")
     cuda = CUDA_TESTS_ACTIVE ? O._contract_policy(CUDABackend) : nothing
-    declared_of(r) = join((d.regime for (_, d) in O._rounding_declared_members(O._rounding_compiled_ops(r.element), T)), " || ")
+    declared_of(r) = join((d.regime for (_, d) in O._rounding_declared_members(O._rounding_compiled_ops(r.element), T; turns=max(r.turns, 1))), " || ")
     for regime in sort!(collect(keys(ROUNDING_DECLARATION_WITNESSES)))
         w = ROUNDING_DECLARATION_WITNESSES[regime]
         inside = by_label[w.inside isa AbstractString ? w.inside : getfield(w.inside, Symbol(T))]
         outside = by_label[w.outside]
         # the precisions a declaration is read in are its own (RV-11): the cause of this regime that the inside row's
         # ops declare, bounding something in T (`_declared_in`); no hand-copied list
-        causes = rounding_declared_causes(inside.element)
+        causes = rounding_declared_causes(inside.element, max(inside.turns, 1))
         cause = findfirst(c -> c.regime == regime, causes)
         @testset let regime = regime, witness_label = inside.label
             @test cause !== nothing                       # the inside row reaches the declaration in some precision
@@ -607,32 +607,54 @@ end
 
 # The declared bounds' tripwire (the note's section 4.1; review lead RV-3 of the batch's first review pass): every
 # cause's stated bound in T, each arm from the 256-bit result and CPU against CUDA, is the census's rule on this tree
-# within a factor 2: the rule's bound from the suite's own reading (the worst, over the set's instances the cause
-# bounds, of either arm at every turn up to the row's on each coordinate it is the bounding cause of, times four,
-# rounded up to a power of two; the census reads 2000 particles beside the suite's 400, so the stated bound may be one
-# power of two above the suite's rule, no more). A bound left wider (U1a's near-round 8192 after unit U3 moved its
-# kernel: 8 times the rule) hides a regression up to it, and reads red here by name.
+# within a factor 2: the rule's bound from the suite's own reading (the worst, over the set's instances the cause is
+# declared on, of either arm at every turn up to the row's on each coordinate it names, times four, rounded up to a
+# power of two; the census reads 2000 particles beside the suite's 400, so the stated bound may be one power of two
+# above the suite's rule, no more). A bound left wider (U1a's near-round 8192 after unit U3 moved its kernel: 8 times
+# the rule) hides a regression up to it, and reads red here by name. Every cause naming a coordinate is held to its
+# readings, as the census reads a cause over the instances inside its guard (unit D of the batch's fourth session:
+# until then only the bounding cause, the merge's larger bound, was, so raising one of two merged causes, the pitched
+# frame over the misaligned curved element on a rolled curved frame, left the other held to the readings of the
+# instances it alone is declared on); a cause bounding no coordinate anywhere is red by name below.
 function rounding_suite_declared_bounds(::Type{T}) where {T}
     O = Octopus
     pow2up(x) = x <= 0 ? 0 : 2^ceil(Int, log2(x))
     worst = Dict{Tuple{String,Symbol},Tuple{Float64,String}}()     # (regime, :exact or :cpu_cuda) => (ulps, where)
     stated = Dict{Tuple{String,Symbol},Int}()
+    seen = Set{String}()                                            # every cause a declared instance of the set reads in T
+    bounding = Set{String}()                                        # every cause that is the bounding cause of some coordinate
     for inst in rounding_suite_instances(T)
-        isempty(O._rounding_declared_members(O._rounding_compiled_ops(inst.element), T)) && continue
+        isempty(O._rounding_declared_members(O._rounding_compiled_ops(inst.element), T; turns=max(inst.turns, 1))) && continue
         r = rounding_suite_declared_reading(T, inst)
         r.declared === nothing && continue           # a line holding a declared member: its member's bound is not read
+        foreach(k -> push!(seen, k.regime), O._declared_causes(r.declared))
         for (kind, bound) in ((:exact, O._declared_exact), (:cpu_cuda, O._declared_cpu_cuda)), c in r.declared.coordinates
             b = bound(r.declared, T, c)
             b === nothing && continue
-            q = maximum((kind === :exact ? max(isnan(row.d_cpu) ? 0.0 : row.d_cpu, isnan(row.d_cuda) ? 0.0 : row.d_cuda) :
-                                           (isnan(row.cc) ? 0.0 : row.cc) for row in r.rows if row.c == c); init=0.0)
-            # the bounding cause of c: the cause naming c whose bound is the merge's
+            # a reading per turn: either arm from exact, or CPU against CUDA; an exact bound that scales by max(envX, 1)
+            # (`exact_scaled`, unit D of the fourth session) is read in its own form, d / max(envX, 1), d itself where
+            # the reader ran no envX (the reading within the absolute bound: an upper bound of the scaled one)
+            raw(row) = kind === :exact ? max(isnan(row.d_cpu) ? 0.0 : row.d_cpu, isnan(row.d_cuda) ? 0.0 : row.d_cuda) :
+                                         (isnan(row.cc) ? 0.0 : row.cc)
+            # every cause naming c with a bound in T is held to the reading; the bounding cause of c (the cause naming c
+            # whose bound is the merge's) is noted for the check below
             for k in O._declared_causes(r.declared)
-                (c in k.coordinates && bound(k, T) == b) || continue
-                stated[(k.regime, kind)] = b
-                q > get(worst, (k.regime, kind), (-1.0, ""))[1] && (worst[(k.regime, kind)] = (q, "$(inst.label) $(c)"))
+                (c in k.coordinates && bound(k, T) !== nothing) || continue
+                bound(k, T) == b && push!(bounding, k.regime)
+                scaled = kind === :exact && k.exact_scaled
+                q = maximum((scaled && !isnan(row.envX) ? raw(row) / max(row.envX, 1.0) : raw(row) for row in r.rows if row.c == c); init=0.0)
+                stated[(k.regime, kind)] = bound(k, T)
+                q > get(worst, (k.regime, kind), (-1.0, ""))[1] && (worst[(k.regime, kind)] = (q, "$(inst.label) $(c)$(scaled ? ", over max(envX, 1)" : "")"))
             end
         end
+    end
+    # a cause that bounds no coordinate on any instance of the set that reads it in T (another cause names each of its
+    # coordinates with a bound at least as wide wherever it is declared): it changes no verdict and its bound is held to
+    # no reading; red by name (the Float32 face cause of the misaligned curved element, removed by unit D of the batch's
+    # fourth session, small observation (3))
+    println("  declared causes in $(T): $(length(seen)) read on the set's declared instances, $(length(bounding)) bounding a coordinate")
+    @testset let T = T, causes_bounding_nothing = sort!(collect(setdiff(seen, bounding)))
+        @test isempty(causes_bounding_nothing)
     end
     for key in sort!(collect(keys(stated)))
         q, at = get(worst, key, (0.0, "none"))

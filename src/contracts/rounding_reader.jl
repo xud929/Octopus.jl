@@ -109,38 +109,40 @@ expanded, a wrapper kept whole): the element-boundary plan of its physics line
 _rounding_compiled_ops(el) = el isa AbstractTrackOp ? Any[el] :
     _element_boundary_plan(_physics_line(_runtime_entries(TrackingTask(el isa Tuple ? el : (el,)))))
 
-# The ops a declared member may sit in: the top-level ops and, inside a wrapper of a line, its members.
-function _rounding_declared_members(ops, ::Type{T}) where {T}
+# The ops a declared member may sit in: the top-level ops and, inside a wrapper of a line, its members; each op's
+# declaration at the `turns` the caller judges (a survival gate reads them, `_declared_class(op, turns)`; RV2-10).
+function _rounding_declared_members(ops, ::Type{T}; turns::Integer=_DECLARED_SURVIVAL_TURNS) where {T}
     found = Tuple{Any,DeclaredClass}[]
     for op in ops
-        _rounding_declared_walk!(found, op, T)
+        _rounding_declared_walk!(found, op, T, turns)
     end
     return found
 end
-function _rounding_declared_walk!(found, op, ::Type{T}) where {T}
-    d = _declared_for(_declared_class(op), T)   # the causes that bound something in T (review lead RV-13)
+function _rounding_declared_walk!(found, op, ::Type{T}, turns::Integer=_DECLARED_SURVIVAL_TURNS) where {T}
+    d = _declared_for(_declared_class(op, turns), T)   # the causes that bound something in T (review lead RV-13)
     d !== nothing && push!(found, (op, d))
     inner = op isa Union{MisalignedElement,RefTilted,TurnModulated} ? getfield(op, :inner) : nothing
     if inner isa CompositeLine
         for m in _element_boundary_plan(inner)
-            _rounding_declared_walk!(found, m, T)
+            _rounding_declared_walk!(found, m, T, turns)
         end
     end
     return found
 end
 
 """
-    _rounding_declared_of(ops, T, nspecs=length(ops)) -> NamedTuple{(:declared, :members)}
+    _rounding_declared_of(ops, T, nspecs=length(ops); turns=_DECLARED_SURVIVAL_TURNS) -> NamedTuple{(:declared, :members)}
 
 THE member rule (the note's section 1, items 3 and 5), read by G (`_rounding_g`) and X
-(`_rounding_read`) alike: the ops' declarations in `T` (`_rounding_declared_members`); an
-instance of one element spec (`nspecs`) compiled to one op that is the only declared op
-found is a declared instance (`declared`, its two bounds replacing G's and X's on its
-coordinates); otherwise every declared op found is a member of a line (`members`): X not
-judged, G NOT JUDGED where a member bounds CPU against CUDA in `T`.
+(`_rounding_read`) alike: the ops' declarations in `T` at the `turns` judged
+(`_rounding_declared_members`; a lattice magnet's declaration is gated on its survival over
+them, review lead RV2-10); an instance of one element spec (`nspecs`) compiled to one op
+that is the only declared op found is a declared instance (`declared`, its two bounds
+replacing G's and X's on its coordinates); otherwise every declared op found is a member of
+a line (`members`): X not judged, G NOT JUDGED where a member bounds CPU against CUDA in `T`.
 """
-function _rounding_declared_of(ops, ::Type{T}, nspecs::Integer=length(ops)) where {T}
-    found = _rounding_declared_members(ops, T)
+function _rounding_declared_of(ops, ::Type{T}, nspecs::Integer=length(ops); turns::Integer=_DECLARED_SURVIVAL_TURNS) where {T}
+    found = _rounding_declared_members(ops, T; turns=turns)
     single = nspecs == 1 && length(ops) == 1 && length(found) == 1 && found[1][1] === ops[1]
     return single ? (declared=found[1][2], members=Tuple{Any,DeclaredClass}[]) : (declared=nothing, members=found)
 end
@@ -489,8 +491,11 @@ snapshot of the same run, not a second run). Judged at every snapshot:
 4. the untouched check where X runs: a coordinate the reference returns bitwise equal to its
    widened input on every particle it keeps must come back bitwise from each arm;
 5. a declared instance and a line's declared members (`_rounding_declared_of`, the one
-   member rule, G's and X's): a declared instance's two bounds on the coordinates it bounds at
-   every turn up to its `turns` (G, X and the untouched check on the rest); above them X and
+   member rule, G's and X's, at the read's `turns`, a lattice magnet's declaration gated on its
+   survival over them): a declared instance's two bounds on the coordinates it bounds at
+   every turn up to its `turns` (G, X and the untouched check on the rest; an exact bound that
+   scales, `DeclaredClass`'s `exact_scaled`, read as the bound x max(envX, 1), envX run where a
+   reading exceeds the bound itself, a coordinate above `_ROUNDING_X_C` category C); above them X and
    the untouched check NOT JUDGED, named, and G NOT JUDGED where the declaration bounds CPU
    against CUDA in `T`; a line holding a declared member: X and the untouched check not
    judged, named with the member's regime and rows, G NOT JUDGED where the member bounds CPU
@@ -547,7 +552,8 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
     end
     P1 = _rounding_spec_count(element)
     ops = _rounding_compiled_ops(element)
-    dec = _rounding_declared_of(ops, T, P1)          # the member rule, G's (`_rounding_g`) and X's alike
+    # the member rule, G's (`_rounding_g`) and X's alike, at the read's turns (a survival gate reads them: RV2-10)
+    dec = _rounding_declared_of(ops, T, P1; turns=turns)
     declared = dec.declared
     line_members = dec.members
     member_words = _rounding_member_words(line_members)
@@ -622,7 +628,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
         # G: the one implementation (`_rounding_g`, the review lead RV-17), at this turn, in this reader's scale, its
         # members this reader's own series (tracked lazily, once for every turn)
         g = g1 === nothing ? nothing : _rounding_g(ops, base, c1, g1, nothing; turns=t, label=label, scale=S, nspecs=P1,
-                                                   member_run=m -> envT_series()[m][t])
+                                                   member_run=m -> envT_series()[m][t], declared_turns=turns)
         cc = g === nothing ? nothing : g.cc
         envT = g === nothing ? nothing : g.envT
         if g !== nothing
@@ -639,27 +645,39 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
                 join(("$(c): $(l) lost, $(g) kept" for (c, l, g) in lost), "; ") * ")")
         end
         # X and the untouched check
-        envX = nothing
+        envX_ref = Ref{Any}(nothing)     # this turn's envX per coordinate, run once where first needed (a Ref: no boxed capture)
         if r !== nothing && verified && above
             push!(named, "$(tag(t)): exact check NOT JUDGED (and the untouched check NOT RUN): " * _rounding_above_turns_reason(declared))
         elseif r !== nothing && verified && !isempty(line_members)
             push!(named, "$(tag(t)): exact check NOT JUDGED (and the untouched check NOT RUN): the line holds a declared member: $(member_words)")
         elseif r !== nothing && verified
             needX(c) = any(getfield(d, c).ulps > CA for (_, d) in arms_d)
+            envX_at() = (envX_ref[] === nothing && (envX_ref[] = [maximum(getfield(_rounding_distance(m[t], r, S, T), cx).ulps for m in envX_series()) for cx in _COORDINATE_NAMES]); envX_ref[])
             for c in _COORDINATE_NAMES
                 db = c in bounded ? _declared_exact(declared, T, c) : nothing
                 if db !== nothing
-                    for (arm, d) in arms_d
-                        q = getfield(d, c).ulps
-                        if q <= db
-                            push!(notes, "$(tag(t)): $(arm) $(c) $(_rounding_fmt(q)) ulps from exact, within its declared class's $(db) (\"$(join(declared.todo_rows, "\", \""))\")")
-                        else
-                            push!(violations, "$(tag(t)): $(arm) $(c) $(_rounding_fmt(q)) ulps of its scale from the 256-bit result exceeds its declared class's $(db) (\"$(join(declared.todo_rows, "\", \""))\")")
+                    # a bound scaled by max(envX, 1) (`exact_scaled`, as X's C_A(P)): envX run only where a reading
+                    # exceeds the bound itself, category C above X_C as under X (unit D of the fourth session)
+                    rows_words = "\"$(join(declared.todo_rows, "\", \""))\""
+                    scaled = _declared_exact_scaled(declared, T, c)
+                    e = (scaled && any(getfield(d, c).ulps > db for (_, d) in arms_d)) ? envX_at()[findfirst(==(c), _COORDINATE_NAMES)] : 1.0
+                    if scaled && e > _ROUNDING_X_C
+                        push!(named, "$(tag(t)): $(c)'s exact map is sensitive (envX $(_rounding_fmt(e)) > X_C = $(_ROUNDING_X_C)): category C, " *
+                                     "judged by its observables, NOT JUDGED in ulps (its declared class's bound scales with envX, $(rows_words))")
+                    else
+                        lim = _declared_exact_limit(declared, T, c, e)
+                        words = e == 1.0 && lim == db ? "$(db)" : "$(db) x max(envX $(_rounding_fmt(e)), 1) = $(_rounding_fmt(lim))"
+                        for (arm, d) in arms_d
+                            q = getfield(d, c).ulps
+                            if q <= lim
+                                push!(notes, "$(tag(t)): $(arm) $(c) $(_rounding_fmt(q)) ulps from exact, within its declared class's $(words) ($(rows_words))")
+                            else
+                                push!(violations, "$(tag(t)): $(arm) $(c) $(_rounding_fmt(q)) ulps of its scale from the 256-bit result exceeds its declared class's $(words) ($(rows_words))")
+                            end
                         end
                     end
                     if witness
-                        envX === nothing && (envX = [maximum(getfield(_rounding_distance(m[t], r, S, T), cx).ulps for m in envX_series()) for cx in _COORDINATE_NAMES])
-                        e = envX[findfirst(==(c), _COORDINATE_NAMES)]
+                        e = envX_at()[findfirst(==(c), _COORDINATE_NAMES)]
                         for (arm, d) in arms_d
                             ratio = getfield(d, c).ulps / (CA * max(e, 1.0))
                             ratio > witness_reading.ratio && (witness_reading = (ratio=ratio, coordinate=c, turn=t, arm=arm, envX=e, ulps=getfield(d, c).ulps))
@@ -668,8 +686,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
                     continue
                 end
                 needX(c) || continue
-                envX === nothing && (envX = [maximum(getfield(_rounding_distance(m[t], r, S, T), cx).ulps for m in envX_series()) for cx in _COORDINATE_NAMES])
-                e = envX[findfirst(==(c), _COORDINATE_NAMES)]
+                e = envX_at()[findfirst(==(c), _COORDINATE_NAMES)]
                 if e > _ROUNDING_X_C
                     push!(named, "$(tag(t)): $(c)'s exact map is sensitive (envX $(_rounding_fmt(e)) > X_C = $(_ROUNDING_X_C)): category C, judged by its observables, NOT JUDGED in ulps")
                     continue
@@ -714,7 +731,7 @@ function _rounding_read(label::AbstractString, element, ::Type{T}; turns::Intege
             push!(rows, (t=t, c=c, scale=S[k], P=P, C_A=CA,
                          d_cpu=dc === nothing ? NaN : getfield(dc, c).ulps, d_cuda=dg === nothing ? NaN : getfield(dg, c).ulps,
                          cc=cc === nothing ? NaN : getfield(cc, c).ulps,
-                         envT=envT === nothing ? NaN : envT[k], envX=envX === nothing ? NaN : envX[k]))
+                         envT=envT === nothing ? NaN : envT[k], envX=envX_ref[] === nothing ? NaN : envX_ref[][k]))
         end
     end
     # a read with no particle the CPU arm keeps at any turn it reads judged nothing: never a pass (the review lead RV-9)
@@ -763,7 +780,7 @@ end
 
 """
     _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns, label="the line", scale=nothing,
-                member_run=nothing, nspecs=length(ops))
+                member_run=nothing, nspecs=length(ops), declared_turns=turns)
         -> NamedTuple{(:judged, :violations, :diagnostic, :note, :summary, :reason, :cc, :envT)}
 
 G, the generic rule (docs/design/rounding_simplification.md, section 1, item 2; the policy's
@@ -781,7 +798,8 @@ judged turn), else `track_member(rep)`, which tracks a host rep on the CPU exact
 arm was tracked, its RNG state set inside, and returns it.
 
 Declared classes (`DeclaredClass`, `_declared_class`; the rule `_rounding_declared_of`, given
-the `nspecs` element specs the ops stand for): a declared instance whose declaration bounds
+the `nspecs` element specs the ops stand for, the ops' declarations at `declared_turns`, the
+turns the caller judges: the reader passes its read's, judging one turn at a time): a declared instance whose declaration bounds
 CPU against CUDA in `T` holds the coordinates it bounds to that bound at or below its `turns`,
 NOT JUDGED above them; a line holding a member whose declaration bounds CPU against CUDA in
 `T` is NOT JUDGED, named with the member and its docs/todo.md rows (the owner's answer 15 of
@@ -801,7 +819,7 @@ with its element-boundary scale and its member series), test/suite/cuda.jl's rea
 validation/tracking_backend_consistency.jl's runtime rows call it.
 """
 function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer, label::AbstractString="the line",
-                     scale=nothing, member_run=nothing, nspecs::Integer=length(ops))
+                     scale=nothing, member_run=nothing, nspecs::Integer=length(ops), declared_turns::Integer=turns)
     cpu_h = _rounding_host(cpu_rep)
     cuda_h = _rounding_host(cuda_rep)
     T = eltype(coordinate_arrays(cpu_h)[1])
@@ -829,7 +847,7 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
     end
     both_finite = count(i -> all(k -> isfinite(coordinate_arrays(cpu_h)[k][i]) && isfinite(coordinate_arrays(cuda_h)[k][i]), 1:6), 1:n)
     both_finite == 0 && return unjudged("no particle is finite on both arms")
-    dec = _rounding_declared_of(ops, T, nspecs)
+    dec = _rounding_declared_of(ops, T, nspecs; turns=declared_turns)
     blocking = [(op, d) for (op, d) in dec.members if _declared_cpu_cuda(d, T) !== nothing]
     isempty(blocking) || return unjudged(_rounding_line_member_reason(blocking, T))
     declared = (dec.declared !== nothing && _declared_cpu_cuda(dec.declared, T) !== nothing) ? dec.declared : nothing
@@ -860,8 +878,13 @@ function _rounding_g(ops, base, cpu_rep, cuda_rep, track_member; turns::Integer,
         e = envT[k]
         bound = _ROUNDING_G * max(e, 1.0)
         push!(cells, "$(c)=$(_rounding_fmt(q)) (envT $(_rounding_fmt(e)), bound $(_rounding_fmt(bound)))")
+        # an envT of 0 beside a difference of many ulps: the members moved this output by nothing, which a coordinate
+        # quantized by a larger intermediate (a pitched frame's momenta at ulp(sin pitch)) reads by chance (review
+        # lead RV2-12, unit D of the fourth session): named beside the violation
         q <= bound || push!(violations, "$(sentence(c, q)) exceeds $(_ROUNDING_G) x max(envT $(_rounding_fmt(e)), 1) = " *
-                                        "$(_rounding_fmt(bound)) (envT: $(_ROUNDING_MEMBERS) CPU runs, inputs moved one ulp)")
+                                        "$(_rounding_fmt(bound)) (envT: $(_ROUNDING_MEMBERS) CPU runs, inputs moved one ulp)" *
+                                        (e == 0 ? "; envT 0 beside $(_rounding_fmt(q)) ulps: no member moved $(c), so a difference " *
+                                                  "quantized by a larger intermediate may have gone unsampled (RV2-12)" : ""))
     end
     summary = join(cells, " ") * " [$(T), $(turns) turn(s), scale: " *
               (scale === nothing ? "the larger of the input's and the last turn's" : "the element-boundary scale") * "; " *
@@ -990,15 +1013,8 @@ function _rounding_magnets(ops)
     return out
 end
 
-"""
-    _ROUNDING_SURVIVAL
-
-The survival check the instance set's turns are derived with (`_rounding_survival_turns`):
-`_lattice_survives`. A test scopes another one (`Base.ScopedValues.with`) to show that a
-magnet surviving one pass less, or one more, moves its row off its pinned turns
-(`_ROUNDING_ROW_TURNS`) and the set's build red by name (the first review pass's lead RV-14).
-"""
-const _ROUNDING_SURVIVAL = Base.ScopedValues.ScopedValue{Function}(_lattice_survives)
+# `_ROUNDING_SURVIVAL`, the survival check the set's turns and the lattice magnets' declaration gate read alike (one
+# route, review lead RV2-10), is defined beside `_lattice_survives` (src/elements/lattice_magnets.jl).
 
 """
     _rounding_survival_turns(element, stated=3) -> Int
@@ -1057,6 +1073,9 @@ const _ROUNDING_ROW_TURNS = Dict{String,Int}(
     "added: strong long magnet dk o2 L2.5 k1 2.5 nst8" => 2,
     "added: strong long magnet exact twin o4 L2.5 a0.2 k1 2.5 nst8" => 2,
     "added: strong long magnet straight quadrupole o4 L2.5 k1 2.5 nst8" => 2,
+    # unit D of the batch's fourth session: the translated strong quadrupole (F7) and the 48-step body (RV2-10)
+    "quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)" => 2,
+    "exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10)" => 2,
 )
 
 """
@@ -1510,6 +1529,10 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("elliptic strong beam at x_offset 1 cm", GaussianStrongBeamSpec(; ns=1, x_offset=edge_in(1.0e-2),
             thin=_thin_strong_beam_spec(; kbb=1.0e-8, klum=1.0, beta=(0.82, 0.075), alpha=(0.01, -0.02), sigma=(110.0e-6, 12.0e-6)))),
         ("sextupole of 1 m pitched by 10 mrad (a 5 mm pivot shift)", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=edge_in(_DECLARED_PITCH_MAX))),
+        # the pitched frame's worst reading at its upper edge (unit D of the batch's fourth session, `D/out/`): a short
+        # sextupole pitched in y, py quantized at ulp(sin pitch), 1024 ulps of py's scale, CPU against CUDA 2830 ulps
+        # with envT 0 in Float64 (red under G alone on the base: review lead RV2-12), py 4712 / 6671 ulps from exact
+        ("sextupole of 0.25 m pitched by 10 mrad in y (RV2-12)", SextupoleSpec(L=0.25, k2=6.0, nst=2, y_pitch=edge_in(_DECLARED_PITCH_MAX))),
         ("sextupole translated beyond the 0.01 m edge", SextupoleSpec(L=0.25, k2=6.0, nst=2, x_offset=1.0e-2 * (1 + 1.0e-6))),
         # a PITCHED frame carrying an offset (the coordinator's follow-up of fix unit FXE): a 0.5 mrad pitch on a
         # 0.25 m sextupole (6.25e-5 m at its ends), and the same magnet pitched by 1 mrad at 1 cm
@@ -1529,6 +1552,17 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
         ("strong beam near round, eta 0.085 (RV2-9)", near_round(0.085)),
         ("drift-kick body of 2 m, 0.4 rad, k1 0.5, 18 steps under Forest-Ruth (under the Float32 many-steps edge)",
          SBendSpec(L=2.0, angle=0.4, k1=0.5, nst=18, integrator_order=4, bend_model=:drift_kick)),
+        # unit D of the batch's fourth session: (F7's finding 1) a strong translated quadrupole whose exact map is
+        # sensitive (envX near 400 at its second turn), declared by the translation, whose bound now scales by
+        # max(envX, 1) as X's does (y 20870 / 5351 ulps from exact at 2000 particles, beyond an absolute 4096: red on the
+        # base there; 1536 / 1363 at the suite's 400); (RV2-10) an `:exact` body of 48 steps surviving 2 turns, declared
+        # by the many steps at the 2 turns it is read (the declaration's survival gate read 3 turns on the base, where
+        # its x read 79.6 ulps against C_A 64 at 2000 particles, undeclared and red; 0.85 to 0.95 of C_A max(envX, 1)
+        # at the suite's 400)
+        ("quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)",
+         QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3)),
+        ("exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10)",
+         SBendSpec(L=3.0, angle=0.3, k1=1.0, nst=48, integrator_order=4)),
         ("aperture killing", ApertureSpec(shape=:ellipse, x_limit=7.0e-5, y_limit=5.6e-5)),
     ]
     for r in rows
@@ -1572,6 +1606,11 @@ function _rounding_instances(::Type{T}; labels=nothing) where {T<:Union{Float32,
     A("fingerprint sbend_misaligned", SBendSpec(L=1.0, angle=0.1, nst=2, x_offset=1.0e-4, tilt=0.01))
     A("sbend angle 0.1 nst 2, x_offset 1e-4 only", SBendSpec(L=1.0, angle=0.1, nst=2, x_offset=1.0e-4))
     A("sbend angle 0.1 nst 2, tilt 0.01 only", SBendSpec(L=1.0, angle=0.1, nst=2, tilt=0.01))
+    # the misaligned curved element's worst readings on unit D's dense scan of the batch's fourth session (`D/out/`): an
+    # offset of 1e-7 on a faced bend (x 2643 ulps from exact in Float64) and of 1e-5 on a long bend with a gradient (px
+    # 15200 in Float32, beyond the base's 8192: red there)
+    A("sbend L 1.1 angle 0.198 faces 0.1 nst 4, x_offset 1e-7 only", SBendSpec(L=1.1, angle=0.198, e1=0.1, e2=0.1, nst=4, x_offset=1.0e-7))
+    A("sbend L 3 angle 0.3 k1 0.2 nst 8 o4, x_offset 1e-5 only", SBendSpec(L=3.0, angle=0.3, k1=0.2, nst=8, integrator_order=4, x_offset=1.0e-5))
     # bodies of many steps (the owner's answer 3), and on each side of the declaration's edges at order 4 (32 steps in
     # Float64, 20 in Float32; units F2 and F7 of the batch's third session, review leads RV-4 and RV2-9: nst 56 the step
     # count RV2 read B at, 1.80 of C_A max(envX, 1), between F2's scan points 48 and 64)
@@ -1635,22 +1674,30 @@ end
 
 The rows beyond a declared class's range that read B by design, in `T`, as
 `_rounding_instances` builds a row (`(label, element, turns, arms, runtime_label,
-aperture)`): a magnet pitched just beyond the pitched frame's upper edge
-(`_DECLARED_PITCH_MAX`, the frame's pitch sine, read in T), which no declaration covers and
-X reads red (category B; a 1 m sextupole 1164 / 1126 ulps of px's scale from exact, a 0.4 m
-quadrupole 761 / 578 of py's, Float64 / Float32, up to 3 turns, 400 particles: unit F2 of
-the rounding simplification batch's third session, `F2/out/beyond_*`). Not rows of the set, whose
-every row reads green: the declarations' testsets read each by name, its declaration absent
-and X naming its B, so the range's upper edge is where X takes over, seen to fire (review
-lead RV-8: the pitched frame's upper outside row; the B beyond 10 mrad is carried by the
-declaration's row, "Moderate cancellations the rounding triage found").
+aperture)`), each a documented limit no declaration covers and X reads red (category B):
+- a magnet pitched just beyond the pitched frame's upper edge (`_DECLARED_PITCH_MAX`, the
+  frame's pitch sine, read in T; a 1 m sextupole 1164 / 1126 ulps of px's scale from exact, a
+  0.4 m quadrupole 761 / 578 of py's, Float64 / Float32, up to 3 turns, 400 particles: unit
+  F2 of the rounding simplification batch's third session, `F2/out/beyond_*`; the limit kept
+  by unit D of its fourth session, the B growing with the pitch's quantum to 1.2e4 / 1.4e4
+  ulps at 40 to 70 mrad);
+- a body with kicks at a quarter turn per body step, outside the quarter turn's declaration
+  (unit F2's finding 1, `SBendSpec(L=1.0, h=6.282, b0=6.282, k1=0.1, nst=2)`, 1.5705 rad per
+  step: px 1.87e5 / 2.29e5 ulps from exact, Float64 / Float32, 400 particles; documented by
+  unit D of the fourth session, `_DECLARED_QUARTER_TURN`'s note).
+Not rows of the set, whose every row reads green: the declarations' testsets read each by
+name, its declaration absent and X naming its B, so the range's edge is where X takes over,
+seen to fire (review lead RV-8; the B beyond each range is carried by the declaration's row,
+"Moderate cancellations the rounding triage found").
 """
 function _rounding_declaration_beyond_rows(::Type{T}) where {T<:Union{Float32,Float64}}
     P(s) = _cross_backend_in_precision(s, T)
     beyond = asin(_DECLARED_PITCH_MAX) * (1 + 1.0e-4)    # a pitch sine beyond the edge in either precision
     out = NamedTuple{(:label, :element, :turns, :arms, :runtime_label, :aperture)}[]
     for (label, spec) in (("quadrupole y_pitch beyond the 10 mrad edge", QuadrupoleSpec(L=0.4, k1=0.8, nst=2, y_pitch=beyond)),
-                          ("sextupole of 1 m pitched beyond the 10 mrad edge", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=beyond)))
+                          ("sextupole of 1 m pitched beyond the 10 mrad edge", SextupoleSpec(L=1.0, k2=6.0, nst=2, x_pitch=beyond)),
+                          ("stepped body with a gradient at a quarter turn per body step (F2)",
+                           SBendSpec(L=1.0, h=6.282, b0=6.282, k1=0.1, nst=2)))
         _rounding_add!(out, label, P(spec))
     end
     return out

@@ -49,6 +49,74 @@ end
     fine = (ratio=2.0, coordinate=:x, turn=1, arm="CPU", envX=1.0, ulps=128.0)
     @test isempty(O._rounding_declaration_problems(da, fine; open_rows=nothing))
 end
+@testset "A lattice magnet's declaration is gated on its survival over the turns it is read, through the one survival hook; a declared exact bound may scale by max(envX, 1) as X does (review lead RV2-10, the owner's answer 4; the rounding simplification batch's fourth session, unit D)" begin
+    O = Octopus
+    # (RV2-10) an `:exact` body of 48 steps that survives 2 turns: declared (many steps) at the 2 turns it is read, not at
+    # 3, where its beam dies; the one-argument form reads the declarations' 3 turns; a wrapper passes the turns on
+    rv2 = SBendSpec(L=3.0, angle=0.3, k1=1.0, nst=48, integrator_order=4)
+    for T in (Float64, Float32)
+        op = compile_runtime(O._cross_backend_in_precision(rv2, T))
+        @testset let T = T, survival = [O._lattice_survives(op, t) for t in 1:3]
+            @test survival[2] <= O._LATTICE_SURVIVAL_THRESHOLD < survival[3]
+            @test O._rounding_survival_turns(O._cross_backend_in_precision(rv2, T)) == 2
+            d2 = O._declared_class(op, 2)
+            @test d2 !== nothing && startswith(d2.regime, "a curved body with kicks of 32 or more body steps")
+            @test O._declared_class(op, 3) === nothing && O._declared_class(op) === nothing
+            @test O._declared_class(op, 7) === nothing                # the gate reads up to the declarations' 3 turns
+            @test O._declared_class(op, 1).regime == d2.regime
+            # through the hook the set's turns read (`_ROUNDING_SURVIVAL`): a magnet dying at its first pass declares nothing
+            @test Base.ScopedValues.with(() -> O._declared_class(op, 1), O._ROUNDING_SURVIVAL => (m, t) -> Inf) === nothing
+            # the reader's member rule at the read's turns, and a misaligned wrapper's inner declaration with it
+            @test O._rounding_declared_of(Any[op], T, 1; turns=2).declared.regime == d2.regime
+            @test O._rounding_declared_of(Any[op], T, 1; turns=3).declared === nothing
+            mis = only(O._rounding_compiled_ops(O._cross_backend_in_precision(SBendSpec(L=3.0, angle=0.3, k1=1.0, nst=48,
+                                                                                         integrator_order=4, z_offset=1.0e-3), T)))
+            @test mis isa O.MisalignedElement && any(c -> c.regime == d2.regime, O._declared_causes(O._declared_class(mis, 2)))
+            @test !any(c -> c.regime == d2.regime, O._declared_causes(O._declared_class(mis, 3)))
+        end
+    end
+    # a declared exact bound scaled by max(envX, 1) (`exact_scaled`): per coordinate, the larger over the causes naming it
+    a = O.DeclaredClass("a", (:x, :y), (nothing, nothing), (64, 128), 3, ("A",), "wa"; exact_scaled=true)
+    b = O.DeclaredClass("b", (:x, :px), (nothing, nothing), (1024, nothing), 3, ("B",), "wb")
+    m = O._merge_declared(a, b)
+    @test a.exact_scaled && !b.exact_scaled && m.exact_scaled
+    @test O._declared_exact_scaled(m, Float64, :y) && O._declared_exact_scaled(m, Float64, :x) && !O._declared_exact_scaled(m, Float64, :px)
+    @test O._declared_exact_limit(m, Float64, :y, 400.0) == 64 * 400 && O._declared_exact_limit(m, Float64, :y, 0.5) == 64
+    @test O._declared_exact_limit(m, Float64, :x, 4.0) == 1024 && O._declared_exact_limit(m, Float64, :x, 100.0) == 6400
+    @test O._declared_exact_limit(m, Float32, :x, 100.0) == 12800 && O._declared_exact_limit(m, Float64, :z, 3.0) === nothing
+    @test O._declared_exact_limit(m, Float64, :px, 1.0e6) == 1024
+    @test_throws ArgumentError O.DeclaredClass("c", (:x,), (64, nothing), (nothing, nothing), 3, ("C",), "wc"; exact_scaled=true)
+    # the translation scales, as X does (a strong magnet's displaced beam sets its exact map's sensitivity); no other
+    # cause the set declares does (their envX at most 2.9 on every coordinate they bound, `D/out/base_declset_*`)
+    tr = O._declared_class(only(O._rounding_compiled_ops(QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4,
+                                                                         x_offset=0.45e-3, y_offset=0.45e-3))), 2)
+    @test tr !== nothing && startswith(tr.regime, "a transverse translation") && tr.exact_scaled
+    @test O._declared_exact_limit(tr, Float64, :y, 395.0) == 4096 * 395
+    scaled_regimes = Set{String}()
+    for r in rounding_suite_instances(Float64)      # the set the judge built in this process
+        for (_, d) in O._rounding_declared_members(O._rounding_compiled_ops(r.element), Float64; turns=max(r.turns, 1)), k in O._declared_causes(d)
+            k.exact_scaled && push!(scaled_regimes, k.regime)
+        end
+    end
+    @test scaled_regimes == Set([tr.regime])
+    # the two findings at the 2000 particles they were read at (CPU arm; their rows of the set read 400, where both are
+    # within the base's rules too): red on the base (`D/out/cand_base_witnesses_Float64_n2000.out`), green here
+    for (label, spec, c, beyond) in (("quadrupole of 2.5 m, k1 2.5, order 4, at x and y offsets 0.45 mm (F7)",
+                                      QuadrupoleSpec(L=2.5, k1=2.5, nst=8, integrator_order=4, x_offset=0.45e-3, y_offset=0.45e-3), :y, 4096),
+                                     ("exact sbend of 3 m, 0.3 rad, k1 1, 48 steps, order 4, surviving 2 turns (RV2-10)",
+                                      SBendSpec(L=3.0, angle=0.3, k1=1.0, nst=48, integrator_order=4), :x, 64))
+        el = O._cross_backend_in_precision(spec, Float64)
+        r = Logging.with_logger(Logging.NullLogger()) do
+            O._rounding_read(label, el, Float64; turns=O._rounding_survival_turns(el), arms=:cpu, n=2000)
+        end
+        worst = maximum(row.d_cpu for row in r.rows if row.c == c)
+        @testset let case = label, worst = worst, violations = r.violations
+            @test r.turns == 2 && r.declared !== nothing
+            @test worst > beyond                  # beyond the base's absolute bound (F7), beyond C_A(2) undeclared (RV2-10)
+            @test isempty(r.violations)
+        end
+    end
+end
 @testset "The declared guards reach the B's the second review pass read just outside the edges unit F2 had narrowed them to, in each precision the B is declared in (review lead RV2-9; the rounding simplification batch's third session, unit F7)" begin
     # Each instance read B (beyond C_A(P) max(envX, 1)) undeclared on F2's guards and is declared on the guards unit F7
     # restored (the base's edges, each B not monotonic in the guard's quantity; F7/out/): the pitched frame at any pitch
