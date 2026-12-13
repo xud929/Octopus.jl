@@ -1793,7 +1793,10 @@ aperture)`), each a documented limit no declaration covers and X reads red (cate
   unit D of the fourth session, `_DECLARED_QUARTER_TURN`'s note);
 - a solenoid with multipole content beyond nst 1 inside the solenoid declaration's pi band
   (F2's magnet at 3.14 rad per body step), a documented limit: its Strang loop's roundings
-  grow with nst (unit S of the fourth session, `_declared_class(::Solenoid)`'s note).
+  grow with nst (unit S of the fourth session, `_declared_class(::Solenoid)`'s note);
+- a plain solenoid at pi per step stronger than the band's declared |ks| <= 140 per m (0.03 m,
+  |ks| 209: 4103 ulps of px's scale, Float64, 2000 particles), a documented limit (the same
+  note; the third review pass's lead RV3-17).
 Not rows of the set, whose every row reads green: the declarations' testsets read each by
 name, its declaration absent and X naming its B, so the range's edge is where X takes over,
 seen to fire (review lead RV-8; the B beyond each range is carried by the declaration's row,
