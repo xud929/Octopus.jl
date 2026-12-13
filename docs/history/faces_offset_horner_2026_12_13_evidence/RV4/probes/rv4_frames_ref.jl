@@ -1,0 +1,40 @@
+# rv4_frames_ref.jl (reviewer RV4, 2026-12-13): 465e4705's frame composition (`_misalign_matrix`, `_survey_frame`,
+# `_misalign_frames`, `_misalign_frames_from`), copied from rv4_frames.jl, for probes that need the reference alone
+# (rv4_frames_dual.jl).
+m3(A, B) = ntuple(k -> begin i, j = divrem(k - 1, 3); A[3i+1] * B[j+1] + A[3i+2] * B[j+4] + A[3i+3] * B[j+7] end, 9)
+m3t(A, B) = ntuple(k -> begin i, j = divrem(k - 1, 3); A[i+1] * B[j+1] + A[i+4] * B[j+4] + A[i+7] * B[j+7] end, 9)
+m3v(A, v) = (A[1] * v[1] + A[2] * v[2] + A[3] * v[3], A[4] * v[1] + A[5] * v[2] + A[6] * v[3], A[7] * v[1] + A[8] * v[2] + A[9] * v[3])
+m3tv(A, v) = (A[1] * v[1] + A[4] * v[2] + A[7] * v[3], A[2] * v[1] + A[5] * v[2] + A[8] * v[3], A[3] * v[1] + A[6] * v[2] + A[9] * v[3])
+function refW(θ, φ, ψ, madx)
+    sθ, cθ = sin(θ), cos(θ); sφ, cφ = sin(φ), cos(φ); sψ, cψ = sin(ψ), cos(ψ)
+    z = one(θ); n = zero(θ)
+    Ry = (cθ, n, sθ, n, z, n, -sθ, n, cθ)
+    Rx = (z, n, n, n, cφ, sφ, n, -sφ, cφ)
+    Rz = (cψ, -sψ, n, sψ, cψ, n, n, n, z)
+    return madx ? m3(m3(Rz, Rx), Ry) : m3(m3(Ry, Rx), Rz)
+end
+function refsurvey(h, s)
+    n = zero(h)
+    iszero(h) && return (one(h), n, n, n, one(h), n, n, n, one(h)), (n, n, s)
+    c, sn = cos(h * s), sin(h * s)
+    return (c, n, -sn, n, one(h), n, sn, n, c), (-(1 - c) / h, n, sn / h)
+end
+function refframes(W, d, h, L, sref)
+    Ac, C = refsurvey(h, sref)
+    Ob = C .+ m3v(Ac, d); Ab = m3(Ac, W)
+    Aen, Xen = refsurvey(h, -sref); Aex, Xex = refsurvey(h, L - sref)
+    Q_in = m3(Ab, Aen); o_in = Ob .+ m3v(Ab, Xen)
+    Q_ex = m3(Ab, Aex); o_ex = Ob .+ m3v(Ab, Xex)
+    Ad, Xd = refsurvey(h, L)
+    return Q_in, o_in, m3t(Q_ex, Ad), m3tv(Q_ex, Xd .- o_ex)
+end
+function refframes_from(W, d, Aref, Xref, Aend, Xend)
+    z = zero(first(W))
+    Ob = Xref .+ m3v(Aref, d); Ab = m3(Aref, W)
+    I9 = (one(z), z, z, z, one(z), z, z, z, one(z))
+    Aen = m3t(Aref, I9); Xen = m3tv(Aref, (z, z, z) .- Xref)
+    Aex = m3t(Aref, Aend); Xex = m3tv(Aref, Xend .- Xref)
+    Q_in = m3(Ab, Aen); o_in = Ob .+ m3v(Ab, Xen)
+    Q_ex = m3(Ab, Aex); o_ex = Ob .+ m3v(Ab, Xex)
+    return Q_in, o_in, m3t(Q_ex, Aend), m3tv(Q_ex, Xend .- o_ex)
+end

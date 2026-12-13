@@ -249,6 +249,10 @@ reproduced.)
   the smallest headroom found), none RED; P's z readings were 1191 / 957 ulps on 3 m magnets and 2317 on 10 m, and the
   base's 3.5 m girder read z 9.6 to 11.5 of X in Float64. The 20 m girder of the scan loses particles at its third turn
   from a 2.9e-5 pitch on both trees (its 8 m drifts: a dying beam, not judged).
+- A dual-seeded misalignment through F's delta (`probes/rv4_frames_dual.jl`, `out/frames_dual_{F297,base}.out`): the
+  ForwardDiff derivatives of the six faces' offsets with respect to x_pitch (at 0 and 1e-4), y_pitch, tilt and z_offset,
+  both conventions, against a central difference of the base's composition in 256 bits: within 2.2e-16 relative on
+  `297ae792` as on the base, except one MAD-X y-pitch component at 1.18e-11 on both trees (the same on the base).
 - H's candidate variants `p` and `b` (H's `probes/h_variants.jl`, snapshot of 11:50) and `q` and `uq` (snapshot of
   12:25), each installed by `Core.eval` in the probe's process on the base: the Float64 w bitwise the base's on the host
   on every grid of `probes/rv4_w_bitwise.jl`

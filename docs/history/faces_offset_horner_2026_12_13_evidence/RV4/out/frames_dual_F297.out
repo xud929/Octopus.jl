@@ -1,0 +1,16 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/frames_dual_F297.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/frames_dual_F297.out docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/frames_dual_F297.out d/d|rv4_frames_dual)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/F_297ae792 --threads=4 rv4_frames_dual.jl
+# tree /tmp/claude-octopus-fh/RV4/F_297ae792, HEAD 297ae792, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:53:24-05:00
+# GPU co-tenants before:
+# rv4_frames_dual.jl on /tmp/claude-octopus-fh/RV4/F_297ae792 at 297ae792
+bmad  d/dx_pitch  at 0      : worst relative error of the six offsets' derivatives 5.960e-17 (eps 2.2e-16); dz derivatives 0.000000e+00, 0.000000e+00
+bmad  d/dx_pitch  at 0.0001 : worst relative error of the six offsets' derivatives 2.116e-16 (eps 2.2e-16); dz derivatives 1.500000e-04, -1.500000e-04
+bmad  d/dy_pitch  at 0.001  : worst relative error of the six offsets' derivatives 1.004e-16 (eps 2.2e-16); dz derivatives 1.500000e-03, -1.500000e-03
+bmad  d/dtilt     at 0.02   : worst relative error of the six offsets' derivatives 1.168e-16 (eps 2.2e-16); dz derivatives 0.000000e+00, 0.000000e+00
+bmad  d/dz_offset at 0.001  : worst relative error of the six offsets' derivatives 1.246e-16 (eps 2.2e-16); dz derivatives 1.000000e+00, -1.000000e+00
+madx  d/dx_pitch  at 0      : worst relative error of the six offsets' derivatives 5.488e-17 (eps 2.2e-16); dz derivatives 0.000000e+00, -1.694066e-21
+madx  d/dx_pitch  at 0.0001 : worst relative error of the six offsets' derivatives 2.116e-16 (eps 2.2e-16); dz derivatives 0.000000e+00, -3.000000e-04
+madx  d/dy_pitch  at 0.001  : worst relative error of the six offsets' derivatives 1.181e-11 (eps 2.2e-16); dz derivatives 0.000000e+00, -2.999999e-03
+madx  d/dtilt     at 0.02   : worst relative error of the six offsets' derivatives 0.000e+00 (eps 2.2e-16); dz derivatives 0.000000e+00, 0.000000e+00
+madx  d/dz_offset at 0.001  : worst relative error of the six offsets' derivatives 1.664e-16 (eps 2.2e-16); dz derivatives 1.000000e+00, -1.000000e+00
+# exit 0 end 2026-12-13T12:53:35-05:00; GPU co-tenants after:
