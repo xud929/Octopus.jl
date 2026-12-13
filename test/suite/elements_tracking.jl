@@ -6442,22 +6442,70 @@ end
     # exact (Sterbenz; the operands' exponents), and every order-4 kernel and design reads it. Red on 7931719:
     # the helper does not exist and seven sites in src/ convert the constants themselves.
     O = Octopus
-    # One place: every conversion of a Forest-Ruth constant to a working type in src/ is the helper's own two.
-    src = pkgdir(Octopus, "src")
-    conversions = String[]
-    for (dir, _, files) in walkdir(src), f in files
-        endswith(f, ".jl") || continue
-        for (i, line) in enumerate(eachline(joinpath(dir, f)))
-            # a conversion to a type (`T(_FR_D1)`, `Float32(_FR_K2)`) on a code line; prose (a comment, a backticked
-            # docstring span) and the Float64 regime quantities (`abs(_FR_D1)`) are not conversions
-            code = !startswith(strip(line), "#") && !occursin('`', line)
-            code && occursin(r"(?<![\w.])[A-Z]\w*\(_FR_[DK][12]\)", line) &&
-                push!(conversions, "$(relpath(joinpath(dir, f), src)):$(i): $(strip(line))")
+    # One place: every code occurrence of a Forest-Ruth constant in src/ is the constants' own definitions, the helper's
+    # two conversions or a Float64 regime or guard quantity (the allow-list below), read off the parsed code (every
+    # file through `Meta.parseall`: comments and docstrings are not code, a symbol is found whatever surrounds it), each
+    # occurrence named by its file, its top-level definition and its innermost enclosing expression. The second review
+    # pass's lead RV2-4: the line pattern this replaces (`(?<![\w.])[A-Z]\w*\(_FR_[DK][12]\)` on code lines without a
+    # backtick) saw one spelling of a conversion and missed `convert(T, _FR_D2)`, `oftype(hstep, _FR_D2)`, `_FR_D2 *
+    # hstep`, `eltype(x)(_FR_D2)`, `T(_FR_A * _FR_D1)`, `T(1 - 2 * _FR_K1)` and any code line carrying a backticked
+    # comment (`RV2/out/rv2_fr_tripwire.out`); each is caught below (red on 04d71c19's predicate,
+    # simplification_batch_s4_2026_12_13_evidence/S/out/s_fr_tripwire.out). An entry of the allow-list no longer in
+    # src/ is red too (a stale entry).
+    function fr_occurrences(text::AbstractString, file::AbstractString)
+        out = Tuple{String,String,String}[]
+        name(x) = x isa Symbol ? String(x) :
+                  x isa Expr && x.head in (:call, :where, :(::), :curly) ? name(x.args[1]) : string(x)
+        function owner(st)
+            while st isa Expr && st.head === :macrocall    # a docstring's `@doc`, `@inline`, ...: the definition
+                st = st.args[end]
+            end
+            st isa Expr || return "toplevel"
+            st.head === :const && return owner(st.args[1])
+            st.head in (:function, :(=)) && return name(st.args[1])
+            return "toplevel $(st.head)"
         end
+        function walk(x, own, parent)
+            if x isa Symbol && occursin(r"^_FR_[ADK][12]?$", String(x))
+                push!(out, (file, own, string(parent)))
+            elseif x isa Expr
+                foreach(a -> walk(a, own, x), x.args)
+            end
+        end
+        foreach(st -> walk(st, owner(st), st), Meta.parseall(text; filename=file).args)
+        return out
     end
-    @testset let conversions = conversions
-        @test length(conversions) == 2 && all(c -> startswith(c, "elements/lattice_magnets.jl:"), conversions)
-        @test Set(last(split(c, ": "; limit=2)) for c in conversions) == Set(["d1 = T(_FR_D1)", "k1 = T(_FR_K1)"])
+    found = Tuple{String,String,String}[]
+    src = pkgdir(Octopus, "src")
+    for (dir, _, files) in walkdir(src), f in files
+        endswith(f, ".jl") && append!(found, fr_occurrences(read(joinpath(dir, f), String), relpath(joinpath(dir, f), src)))
+    end
+    LM = joinpath("elements", "lattice_magnets.jl")
+    definitions = ("_FR_A", "_FR_D1", "_FR_D2", "_FR_K1", "_FR_K2")
+    allowed = Set([
+        (LM, "_forest_ruth_coefficients", "T(_FR_D1)"), (LM, "_forest_ruth_coefficients", "T(_FR_K1)"),   # the helper
+        # Float64 regime and guard quantities: the longest body step a curved frame's rotation is read with, the
+        # quarter-turn refusal's step scale, the instance set's row beyond the dipole-alone edge
+        (LM, "_max_body_step", "abs(_FR_D1)"), (LM, "_max_body_step", "abs(_FR_D2)"),
+        (LM, "_lattice_magnet", "if order == 2\n    0.5\nelse\n    _FR_D1\nend"),
+        (joinpath("contracts", "rounding_reader.jl"), "_rounding_instance_set", "abs(_FR_D1)"),
+        (joinpath("contracts", "rounding_reader.jl"), "_rounding_instance_set", "abs(_FR_D2)")])
+    allowed_at(o) = (o[1] == LM && o[2] in definitions) || o in allowed
+    @testset let outside = [o for o in found if !allowed_at(o)]
+        @test isempty(outside)
+    end
+    @testset let stale = setdiff(allowed, Set(found))
+        @test isempty(stale)
+    end
+    @test count(o -> o[1] == LM && o[2] in definitions, found) >= length(definitions)
+    # the predicate fires on every spelling RV2 tried, a backticked comment on the line included
+    for line in ("d2 = T(_FR_D2) * hstep", "d2 = convert(T, _FR_D2) * hstep", "d2 = oftype(hstep, _FR_D2) * hstep",
+                 "d2 = _FR_D2 * hstep", "d2 = eltype(x)(_FR_D2) * hstep", "d2 = T(_FR_A * _FR_D1) * hstep",
+                 "k2 = T(1 - 2 * _FR_K1) * hstep", "d2 = T(_FR_D2) * hstep   # see `_forest_ruth_coefficients`")
+        hits = fr_occurrences("function _a_kernel(hstep::T, x) where {T}\n    $(line)\nend\n", LM)
+        @testset let spelling = line
+            @test !isempty(hits) && !any(allowed_at, hits)
+        end
     end
     @test isdefined(O, :_forest_ruth_coefficients)
     if isdefined(O, :_forest_ruth_coefficients)    # (on the base it is not: the rest would only error)

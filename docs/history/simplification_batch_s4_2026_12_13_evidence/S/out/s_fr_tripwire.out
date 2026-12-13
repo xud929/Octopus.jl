@@ -1,0 +1,31 @@
+# numactl --cpunodebind=1 --membind=1 jl-S --project=. --startup-file=no docs/history/simplification_batch_s4_2026_12_13_evidence/S/probes/s_fr_tripwire.jl /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/src (in /cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5)
+# tree: 2c7f997c plus uncommitted changes; pinned numactl node 1; start 2026-12-13T02:30:34-05:00
+synthetic lines inside a kernel function: the base's pattern / the parsed scan (occurrences outside the allow-list)
+  caught  caught (1)  d2 = T(_FR_D2) * hstep
+  MISSED  caught (1)  d2 = convert(T, _FR_D2) * hstep
+  MISSED  caught (1)  d2 = oftype(hstep, _FR_D2) * hstep
+  MISSED  caught (1)  d2 = _FR_D2 * hstep
+  MISSED  caught (1)  d2 = eltype(x)(_FR_D2) * hstep
+  MISSED  caught (2)  d2 = T(_FR_A * _FR_D1) * hstep
+  MISSED  caught (1)  k2 = T(1 - 2 * _FR_K1) * hstep
+  MISSED  caught (1)  d2 = T(_FR_D2) * hstep   # see `_forest_ruth_coefficients`
+src/ (/cfs/ad/dxu/Library/Julia/Octopus/.claude/worktrees/agent-af2f1b9e03eea7ec5/src): every occurrence the parsed scan finds
+  ("contracts/rounding_reader.jl", "_rounding_instance_set", "abs(_FR_D1)")
+  ("contracts/rounding_reader.jl", "_rounding_instance_set", "abs(_FR_D2)")
+  ("elements/lattice_magnets.jl", "_FR_A", "_FR_A = 1 - cbrt(2.0)")
+  ("elements/lattice_magnets.jl", "_FR_D1", "_FR_D1 = 0.5 / (1 + _FR_A)")
+  ("elements/lattice_magnets.jl", "_FR_D1", "1 + _FR_A")
+  ("elements/lattice_magnets.jl", "_FR_D2", "_FR_D2 = _FR_A * _FR_D1")
+  ("elements/lattice_magnets.jl", "_FR_D2", "_FR_A * _FR_D1")
+  ("elements/lattice_magnets.jl", "_FR_D2", "_FR_A * _FR_D1")
+  ("elements/lattice_magnets.jl", "_FR_K1", "_FR_K1 = 1 / (1 + _FR_A)")
+  ("elements/lattice_magnets.jl", "_FR_K1", "1 + _FR_A")
+  ("elements/lattice_magnets.jl", "_FR_K2", "_FR_K2 = (_FR_A - 1) * _FR_K1")
+  ("elements/lattice_magnets.jl", "_FR_K2", "_FR_A - 1")
+  ("elements/lattice_magnets.jl", "_FR_K2", "(_FR_A - 1) * _FR_K1")
+  ("elements/lattice_magnets.jl", "_forest_ruth_coefficients", "T(_FR_D1)")
+  ("elements/lattice_magnets.jl", "_forest_ruth_coefficients", "T(_FR_K1)")
+  ("elements/lattice_magnets.jl", "_max_body_step", "abs(_FR_D1)")
+  ("elements/lattice_magnets.jl", "_max_body_step", "abs(_FR_D2)")
+  ("elements/lattice_magnets.jl", "_lattice_magnet", "if order == 2\n    0.5\nelse\n    _FR_D1\nend")
+# end 2026-12-13T02:30:37-05:00
