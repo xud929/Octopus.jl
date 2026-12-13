@@ -1,0 +1,26 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/w_bitwise_Hvariant_q_host.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/w_bitwise_Hvariant_q_host.out docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/w_bitwise_Hvariant_q_host.out patch at|DUAL|KICK|rv4_w_dual)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=4 rv4_w_bitwise.jl nodevice
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:11:08-05:00
+# GPU co-tenants before: 4086243, julia;
+installed: variant q
+# rv4_w_bitwise.jl on /tmp/claude-octopus-fh/RV4/base at 465e4705; device inactive; apps 4086243, julia, 1562 MiB
+HOST   polar upper      points   333500  bitwise equal   333500  differ      0 (of which NaN payload only 0)
+HOST   polar approx     points   333500  bitwise equal   333500  differ      0 (of which NaN payload only 0)
+HOST   polar below      points   333040  bitwise equal   333040  differ      0 (of which NaN payload only 0)
+HOST   ring upper       points   103675  bitwise equal   103675  differ      0 (of which NaN payload only 0)
+HOST   ring approx      points   103675  bitwise equal   103675  differ      0 (of which NaN payload only 0)
+HOST   ring below       points   103532  bitwise equal   103532  differ      0 (of which NaN payload only 0)
+HOST   edges upper      points     3276  bitwise equal     3276  differ      0 (of which NaN payload only 0)
+HOST   edges approx     points     3276  bitwise equal     3276  differ      0 (of which NaN payload only 0)
+HOST   edges below      points     3222  bitwise equal     3222  differ      0 (of which NaN payload only 0)
+HOST   special upper    points      644  bitwise equal      644  differ      0 (of which NaN payload only 0)
+HOST   special approx   points      625  bitwise equal      625  differ      0 (of which NaN payload only 0)
+HOST   special below    points      432  bitwise equal      432  differ      0 (of which NaN payload only 0)
+HOST   random upper     points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+HOST   random approx    points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+HOST   random below     points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+HOST   beam upper       points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+HOST   beam approx      points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+HOST   beam below       points  1000000  bitwise equal  1000000  differ      0 (of which NaN payload only 0)
+# host points differing from the base, all grids: 0; apps at the end: 4086243, julia, 1658 MiB
+# exit 0 end 2026-12-13T12:11:27-05:00; GPU co-tenants after: 4086243, julia;

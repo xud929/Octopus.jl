@@ -1,0 +1,9 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/w_devpoint_base.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/w_devpoint_base.out docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/w_devpoint_base.out patch at|DUAL|KICK|rv4_w_dual)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=4 rv4_w_devpoint.jl
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:13:34-05:00
+# GPU co-tenants before:
+patch at (1.19732, 0.0264068), |z| 1.198: device vs host at most 4.150 eps of |w| at (1.1978228744000001, 0.026431886460000002) (host 1.606, device 2.706 eps from the 256-bit w there); on 810 sampled points the device at most 4.146, the host 4.215
+patch at (0.993068, 0.117537), |z| 1: device vs host at most 3.448 eps of |w| at (0.99406106799999983, 0.11745942558) (host 2.438, device 1.195 eps from the 256-bit w there); on 810 sampled points the device at most 3.866, the host 3.866
+patch at (0.0995563, 1.33969), |z| 1.343: device vs host at most 2.865 eps of |w| at (0.099647891796000004, 1.3403866388000001) (host 1.771, device 1.094 eps from the 256-bit w there); on 810 sampled points the device at most 2.641, the host 2.727
+patch at (-1.81624, 0.087779), |z| 1.818: device vs host at most 3.969 eps of |w| at (-1.8173660688000002, 0.087816744969999985) (host 2.538, device 3.538 eps from the 256-bit w there); on 810 sampled points the device at most 3.645, the host 3.409
+# exit 0 end 2026-12-13T12:13:52-05:00; GPU co-tenants after:

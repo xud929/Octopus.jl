@@ -1,0 +1,12 @@
+# excerpt of /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/w_dual_Hvariant_p.out (python3 -I rv4_excerpt.py /cfs/ad/dxu/Library/Julia/Octopus/result/faces_offset_horner_2026_12_13/RV4/w_dual_Hvariant_p.out docs/history/faces_offset_horner_2026_12_13_evidence/RV4/out/w_dual_Hvariant_p.out patch at|DUAL|KICK|rv4_w_dual)
+# command: numactl --cpunodebind=1 --membind=1 jl-RV4 --project=/tmp/claude-octopus-fh/RV4/base --threads=4 rv4_w_dual.jl
+# tree /tmp/claude-octopus-fh/RV4/base, HEAD 465e4705, pinned numactl --cpunodebind=1 --membind=1, start 2026-12-13T12:07:23-05:00
+# GPU co-tenants before: 4085531, julia;
+installed: variant p
+# rv4_w_dual.jl on /tmp/claude-octopus-fh/RV4/base at 465e4705; prelude /tmp/claude-octopus-fh/RV4/hsnap/prelude_p.jl; the extension loaded: true
+DUAL series |z| < 1, upper     2222 points  first derivatives digest 29a1204110f33f59  second ac50fc3d01b41c6c
+DUAL 1 <= |z| < 6.5, upper     1479 points  first derivatives digest a860cad8c1576ece  second 6fa52c16cb5a2e48
+DUAL |z| >= 6.5, upper          739 points  first derivatives digest 6fcd67d7f9756047  second 3b0f290e96687cc7
+DUAL below the axis            2718 points  first derivatives digest 8d58b5ab9af2c4b2  second 215e75c434a4dd07
+KICK elliptic 110 x 12 um, 400 particles: Jacobian digest 420cb8c6c1346dcb
+# exit 0 end 2026-12-13T12:07:39-05:00; GPU co-tenants after:

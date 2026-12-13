@@ -18,8 +18,8 @@ process only. No file outside this directory changed.
 |---|---|---|---|
 | RV4-1 | Minor | The red-first test's 256-bit reference is the tree's own frames compiled in BigFloat, which run the new `_misalign_matrix_delta`: a defect in the delta that both arms share passes it. Planted: the `:bmad` delta composed in MAD-X's order (the faces moved sideways by 0.44 mm on a 3 m quadrupole pitched 1 mrad and rolled 0.3) passes 4074 of its 4075 assertions (the one failure Float32 rounding noise, 2.90e-10 against 2.33e-10), "Misalignment maps", the curved-girder identity and "PTC consistency"; the cross term dropped passes all 4075 and is caught by "PTC consistency" alone. An independent 512-bit reference reads both at 1e9 to 1e15 ulps | F |
 | RV4-2 | Minor | (pre-existing, fixed by F's form, not pinned) A straight magnet with a z offset alone reads B on z undeclared on the base: z formed as (L/2 + dz) - L/2, an ulp of L/2 on dz; up to 31.9 / 55.3 of C_A max(envX, 1) (Float32 / Float64; 23.4 on a 10 m quadrupole at z_offset 1e-3, 6.0 on 3 m); on F's tree every one of the 150 instances per precision of the same scan reads z within X (at most 0.56). F's test pins no z offset | F |
-
-Counts so far: 0 Critical, 0 Major, 2 Minor, 0 Notes. (The review continues; this table is updated as leads are
+| RV4-3 | Note | (pre-existing, H's file; not caused by any variant) On the elliptic kick's own Faddeeva arguments the device's Float64 w reads up to 4.15 eps of \|w\| from the host's (at z = (1.198, 0.0264), Weideman's form), above the docstring's "within 2.6 eps of \|w\|" (W's grid) and the 4 eps bound of the suite's block (2c), which holds on its own grid; each arm is within 4.2 eps of the 256-bit w there, inside the docstring's "within 5.0 eps" | H |
+Counts so far: 0 Critical, 0 Major, 2 Minor, 1 Note. (The review continues; this table is updated as leads are
 reproduced.)
 
 ## Unit F (read on its agent worktree, wip commit `297ae792`, before it landed)
@@ -94,6 +94,29 @@ reproduced.)
   alone on a long straight magnet (10 m, both conventions, both precisions), its faces' z exactly the offset (the base
   reads 5504 ulps of it) or its reader row within X (the base 23.4).
 
+## Unit H (read through its probes' variants, installed in RV4's process on the base, before it landed)
+
+### RV4-3 (Note, H's file; pre-existing on the base, unchanged by every variant read): the device's distance from the host on the kick's own arguments
+
+- Brief's line (brief_RV4, item 2): "the bitwise-equality claim on a grid H did not use ... host and device".
+- Code: `src/math/SpecialMath.jl`, `faddeeva_w_upper_reim`'s docstring ("the device against the host within 2.6 eps of
+  `|w|` on a grid of `|z|` from 1e-4 to 1e9 ... and 4.47 at the fraction's `x + y > 2e8` shortcut on a wider one (RV3-6),
+  each within 5.0 eps of the 256-bit w"); `test/suite/elements_tracking.jl`, block (2c) of "The Faddeeva function both
+  backends evaluate", `worst <= 4` on a 181 x 61 polar grid.
+- Claim: on the arguments the elliptic Float64 kick hands w (F6's 110 x 12 um beam, 1e6 particles, both arguments,
+  `probes/rv4_w_bitwise.jl`, grid "beam") the device reads 4.148 eps of `|w|` from the host at z = (1.19732, 0.0264068)
+  (Weideman's form, the PTX backend's contractions); the ring at `|z|` = 1 3.853, the polar grid 2.862, 1e6 random points
+  of [-8, 8] x [0, 8] 3.364; below the axis (the reflection, outside the kick's domain) 35.7. Each arm is within 4.2 eps
+  of the 256-bit w on the worst point's neighbourhood (`probes/rv4_w_devpoint.jl`, `out/w_devpoint_base.out`: device
+  2.71, host 1.61 at the point; on 810 sampled points of a 1e-3 patch the device 4.15 and the host 4.22 at most), so the
+  docstring's "within 5.0 eps of the 256-bit w" holds and the 2.6 is its grid's; block (2c)'s bound of 4 holds on its
+  own grid and would not on this one. Every variant of H read on the device (`uq`, below) is bitwise the base's device
+  result here, so nothing moves.
+- Reproduction: `out/w_bitwise_base_control_device.out` (the base, its own function and RV4's copy of it, device
+  against host per grid), `out/w_devpoint_base.out`.
+- Direction: none required; if H's change touches the docstring, the device-host figure on the kick's own arguments
+  (4.15) is the one a reader of the kick needs.
+
 ## Checked and found sound (so far)
 
 - F's frames (`297ae792`), `probes/rv4_frames.jl` against the independent 512-bit reference, 1826 cases per precision
@@ -114,13 +137,18 @@ reproduced.)
     it (6.6e-30 / 3.5e-20 m, far below any beam's scale);
     curved girders still read 1e6 to 1e9 ulps transversely and on z against this reference, which takes the girder's
     design frames as rounded to T (their non-orthogonality is part of its problem and not of F's form): not judged here.
-- H's candidate variants `p` and `b` (H's `probes/h_variants.jl`, snapshot of 11:50, installed by `Core.eval` in the
-  probe's process on the base): the Float64 w bitwise the base's on the host on every grid of `probes/rv4_w_bitwise.jl`
+- H's candidate variants `p` and `b` (H's `probes/h_variants.jl`, snapshot of 11:50) and `q` and `uq` (snapshot of
+  12:25), each installed by `Core.eval` in the probe's process on the base: the Float64 w bitwise the base's on the host
+  on every grid of `probes/rv4_w_bitwise.jl`
   (`out/w_bitwise_Hvariant_{p,b}_host.out`: 333500 polar points, every angle x |z| 1e-8 to 40; 103675 within 64 ulps and
   1e-15 to 1e-3 of |z| = 1; 3276 on both sides of each zone edge, both signs of x; 644 special arguments, signed zeros,
   subnormals, Inf and NaN; 1e6 random; 1e6 of the elliptic kick's own two arguments; each also through the reflection
   below the axis), signed zeros and NaN payloads as bits. The probe's discrimination checked: H's `a_lead` (a leading
   zero) differs on 15 points (30 comparisons: each point in the upper and the reflection grids), each the sign of a zero
   imaginary part at x = -0 (`out/w_bitwise_Hvariant_a_lead_host.out`),
-  as H's own comment predicts; and its base copy (`probes/rv4_wbase.jl`) is bitwise the base tree's on the host and on
+  as H's own comment predicts; on the device `uq` is bitwise the base's device result on every grid
+  (`out/w_bitwise_Hvariant_uq_device.out`; the series' region device against host bitwise above the axis, 0 of 1.2e6
+  points differing), and `p`'s ForwardDiff digests (first and second derivatives of w on 7158 points, the kick's Jacobian
+  on 400 particles) equal the base's (`probes/rv4_w_dual.jl`, `out/w_dual_{base,Hvariant_p}.out`); and the probe's base
+  copy (`probes/rv4_wbase.jl`) is bitwise the base tree's on the host and on
   the device (`out/w_bitwise_base_control_{host,device}.out`).
