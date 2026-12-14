@@ -2,7 +2,7 @@
 
 **Status: awaiting approval.** Written 2026-12-13 by the turn-value note's session
 ([record](history/turn_modulation_redesign_note_2026_12_13.md)), revised the same evening after the owner's direction
-(the record's section 10).
+(the record's sections 10 and 11).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 
 ## 1. State, and how to verify it
@@ -14,14 +14,16 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
 - **The last commits:** `0c76ccd6` (the approval, CI run 532, the owner's answers in the ledger), `a9de231b` (the note,
   its record and evidence, the ledger, the lessons, the first version of this file; fast lane green: 30 suite files, 912
   testset units each exactly once, CUDA active, 26.8 min), then the commit carrying this file (the note revised on the
-  owner's direction, the record's addendum, CI run 533, the ledger). Check: `git log --oneline 3d68b15f..HEAD`.
+  owner's direction, the record's addendum, CI run 533, the ledger; fast lane green, 27.0 min, pushed as `776a6b95`, CI
+  run 534 id 49195737385), then the commit carrying this file (the host-only rebuild decided by the owner, its cost
+  measured by probes R and T, the note's D4 and D10 revised). Check: `git log --oneline 3d68b15f..HEAD`.
 - **Working tree:** clean. Check: `git status --porcelain` prints nothing.
 - **Worktrees:** the main checkout and the owner's paper worktree (`paper-cpc`); the fast lane's detached worktree under
   `/tmp/claude-octopus-tv/` removed after each lane. Check: `git worktree list`, `git branch`.
 - **Running jobs:** none of the session's. Check: `pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec'` and
   `nvidia-smi --query-compute-apps=pid,process_name --format=csv`.
-- **CI:** run 533 (id 49180506518, `a9de231b`) green in 56 min 46 s, recorded in the archive's CI table. The run of this
-  file's push is the next session's to read first and record (public API: `curl -s
+- **CI:** run 533 (id 49180506518, `a9de231b`) green in 56 min 46 s, recorded in the archive's CI table. Runs 534 (id
+  49195737385, `776a6b95`) and the run of this file's push are the next session's to read first and record (public API: `curl -s
   'https://api.github.com/repos/xud929/Octopus.jl/actions/runs?per_page=3'`, the jobs with `.../actions/runs/<id>/jobs`,
   the join's "Suite minutes per file" notice with `.../check-runs/<job id>/annotations`; a red run's logs need a token:
   ask the owner for the download). Markdown only: runs 532 and 533 on the same code differed by 20 to 40% per file in
@@ -40,7 +42,15 @@ Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
   refused; propagation through the element's own construction replayed with the turn's values, fast paths optional and
   bitwise equal; validation per turn ahead of tracking; the reference program a task option (7a stage 1, 7b stage 5);
   the GPU fed realised elements, the host cost measured against a criterion in stage 1; the record of realised fields;
-  `turn_value_buffer`; explicit stream ids; stages 0 to 8; eleven questions (its section 11).
+  `turn_value_buffer`; explicit stream ids; stages 0 to 8; eleven questions (its section 11). **Then the owner
+  decided that elements are rebuilt on the host once per turn, never in the GPU kernel**, and asked for the rebuild's
+  cost: probe R (per element: a typed rebuild 1.2 ns for a cavity, 0.26 us for a `Linear6D`, 0.2 ns for a strong beam's
+  in-place `kbb`; the constructor and compile replayed 28 us to 194 us) and probe T (real turns on CUDA at 10^6 and CPU
+  at 10^4, modulated against plain); the note's D4 now makes a typed realiser per kind the runtime route (the replay
+  its oracle) and D10 the host-only rule with the measured costs. The extreme case, CUDA Float32 at 10^6 with 50
+  modulated cavities, is 4.7% slower per turn, the rebuild 15.6 us of the 224: the rest is the launch converting the
+  line into kernel arguments on the host (probe A: 104 us plain, 206 us with wrappers), so the note keeps each segment's
+  line device-ready (D10) and a new `docs/todo.md` row records the plain lines' conversion tax.
 - **Found:** the crab-noise baseline's digests were never committed (stage 0 records them first); every line over 128
   entries allocates 65 to 151 kB per turn in `update_line`, wrapped or not, and the fast loop's docstring says it skips
   it (a new `docs/todo.md` row, placed in the redesign's stage 1; an earlier fix is the owner's call); the
@@ -83,8 +93,8 @@ marked, the gate green, the push on the owner's word; then stage 1's handoff.
 - **Machine:** this host (the RTX 4500 Ada); about 5 to 7 hours with the full gate. If the answers move much of the
   note, the session may stop after the amendments and stage 0's harness, the gate and the push carried to a next
   session (question 12).
-- **Next after it:** stage 1 (the core, every element field, 7a, the measurement), a multi-unit campaign of its own; its
-  handoff written at this session's end.
+- **Next after it:** stage 1 (the core, a typed realiser per kind, 7a, the measurement; host-side only), a multi-unit
+  campaign of its own, possibly split 1a/1b by its size; its handoff written at this session's end.
 
 ## 5. Reading list, in order
 
@@ -111,8 +121,10 @@ at once.
 **Questions 1 to 11, the note's section 11:** (1) composition: syntactic through `@knob_expr` and `@knob`, U14-7's
 refusal of eager arithmetic kept, or operators on turn values; (2) precision: a working type, Float64 for tracking and
 BigFloat for the 256-bit reference, Float32 modulated values and the RF voltage route's strength noise re-pinned; (3)
-the buffer's default `:auto` at 64 MiB, or `0`; (4) the performance criterion: the host refresh under 5% of a CUDA turn
-at 10^6 particles, else a fast path, then overlap with the kernel, then a device table; (5) the structural boundary:
+the buffer's default `:auto` at 64 MiB, or `0`; (4) the performance criterion (the host refresh under 1% of a CUDA turn
+at 10^6 particles for elements with a realiser, else the dominant realiser made cheaper, then the next turn's
+realisation overlapped with the kernel) and a kind without a typed realiser (refused by name, or the replay with a
+warning); (5) the structural boundary:
 integer counts, symbols, flags, the method and names refused as turn values; (6) the record keeping the spec-level
 realised fields and the turn values; (7) the new reader refusing an old `/turn_modulation` group by name; (8) explicit
 `rng_id` on every noise source and random generator; (9) the owner items the note answers by design ((a) the hook

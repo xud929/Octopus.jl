@@ -1,8 +1,8 @@
 # Turn-dependent values: one mechanism for programs, ramps and noise
 
 > **Status: proposed 2026-12-13, reviewed before the handoff (lead set RV5),
-> revised the same evening on the owner's direction (section 0.1), nothing
-> implemented.** Plan step (10) of the owner's plan of record
+> revised the same evening on the owner's direction (section 0.1) and again
+> on the per-turn rebuild's measured cost (D4, D10), nothing implemented.** Plan step (10) of the owner's plan of record
 > ([decisions of 2026-12-04/05](../history/owner_decisions_2026_12_05.md),
 > decisions 7, 8, 9a, 11 (3), 12, 15, 18 (its ids) and 20; `docs/todo.md`, the
 > row "The turn-modulation redesign: one turn-dependent-value mechanism"). This
@@ -46,18 +46,23 @@ field** of every element spec accepts one, directly or inside an expression,
 and a knob may hold one. A turn value given to a constructor **propagates
 like a knob** to everything the constructor derives from it (optics into a
 linear map's matrix, beta and sigma into a strong beam's covariance and
-slices), exactly: the element's own construction and compile are re-run on
-the host with the turn's values, so a refreshed element is bit for bit the
-element built from those numbers. The compile wraps such an element once
+slices), exactly: each element kind's **typed realiser**, the numeric part of
+its own compile split out as an allocation-free function, rebuilds the
+element from the turn's values, so a refreshed element is bit for bit the
+element built from those numbers (the full construction, replayed, is the
+test that checks it). The compile wraps such an element once
 (`TurnModulated`); each turn the task's **turn-value plan** evaluates every
 turn value once, checks the realised values before the turn is tracked, and
-rebuilds the wrapped elements; the GPU receives the realised elements as
-kernel arguments, as it does today. The reference energy is a turn value
+rebuilds the wrapped elements **on the host, once per turn, never in the GPU
+kernel**; the GPU receives the realised elements as kernel arguments, as it
+does today. The reference energy is a turn value
 declared once on the task, which gives 7a (the strong beam's scale follows
 the live energy) and, later, 7b (the reference changes at each accelerating
 cavity). The record keeps every realised field and every turn value, labelled
-by element name. The host cost of the refresh is measured against the turn's
-tracking cost before the design is called done (D10).
+by element name. A typed realiser costs nanoseconds to a fraction of a
+microsecond per element and the construction replayed tens to hundreds of
+microseconds (D4); the host cost of the refresh is measured against the
+turn's tracking cost before the design is called done (D10).
 
 ### 0.1 The owner's direction (2026-12-13, after the first handoff was written)
 
@@ -72,12 +77,16 @@ follows; the questions it leaves open are section 11's.
    not only sizes, orbit and tune, every field. A turn value given to a
    constructor (a linear map from optics) propagates downstream like a knob.
 3. **The GPU receives realised elements (option (a)) for now; the
-   performance is measured.** A table of values on the device, read by the
-   kernel per turn, comes back only if a fused multi-turn kernel is built.
+   performance is measured.** (Item 6 made it the rule: no table of values on
+   the device, no realisation in the kernel.)
 4. **Generators run in order only for now.** A restart from a saved state is
    a later stage.
 5. **Correlated turn values** were raised by the owner; this note answers
    with values of several outputs (D13).
+6. **Elements are rebuilt on the host, never in the GPU kernel** (after the
+   per-turn rebuild's cost was discussed): realising an element per particle
+   inside the kernel would be redundant. The rebuild's cost is measured for
+   extreme performance (D4, D10, the record's probes R and T).
 
 What changes for a user, in one example (proposed spellings: `TurnValue`,
 `OrnsteinUhlenbeck`, `reference_program` and `lane` are this note's names,
@@ -385,52 +394,60 @@ element the contextless `track!` tracks (the RF-cavity lesson,
 `turn_modulation.md` section 2, kept) and the one `compile_runtime` returns
 as `inner` before any turn.
 
-**D4. Propagation: the element's own construction, replayed with the turn's
-values.** A turn value given to a friendly constructor reaches everything the
-constructor derives from it: `Linear6DSpec(optics; dmu)` forms its matrix
-from the optics and the advance, `GaussianStrongBeamSpec` its covariance and
-slices from `beta`, `alpha`, `sigma` and `sigz`, a bend its curvature from
-`angle / L`. Two routes reach the derived values, and the design uses both:
+**D4. Propagation: one typed realiser per kind, run on the host once per
+turn; the replayed construction is its oracle.** A turn value given to a
+friendly constructor reaches everything the constructor derives from it:
+`Linear6DSpec(optics; dmu)` forms its matrix from the optics and the
+advance, `GaussianStrongBeamSpec` its covariance and slices from `beta`,
+`alpha`, `sigma` and `sigz`, a bend its curvature from `angle / L`. Each
+element kind provides a **typed realiser**: the numeric part of its own
+construction and compile, split out as a pure, allocation-free function from
+the kind's field values (the turn's, the static ones, the reference at its
+position, the values its binds added) to its runtime element, or, for the
+mutable strong beams, a function that writes the derived fields in place.
+`compile_runtime` calls the same function, so a realised element is the
+element a compile at those numbers builds, by construction. The prepared
+route's `_prepare_nominal` is the first (5.5 ns per call).
 
-1. **The generic route, exact for every field: replay.** A spec built with a
-   turn value records its construction: the constructor and its inputs, the
-   turn values among them, and the placement overrides applied after it
-   (`with_overrides`, the lattice's override layer). Each turn the plan
-   substitutes the turn's values into the inputs, re-runs the constructor,
-   `compile_runtime` and the task's binds for that element on the host, and
-   hands the result to the wrapper. The realised element is then bit for bit
-   the element a user would build from those numbers, because it is built by
-   the same code, validations and refusals included. No tree limits what can
-   propagate: an eigen-decomposition, a branch (an RBend's zero-angle
-   guard), a positive-definiteness check all run as they do at construction.
-   Cost: the construction plus the compile per modulated element per turn,
-   about 11 to 18 us for the cavities measured (probe M1; the constructors
-   of optics-derived kinds are to be measured), host-side, allocating.
-2. **Fast paths, where a measurement asks for one.** (a) *Symbolic folds*: a
-   constructor that already folds knob expressions into trees (the crab
-   strengths, the bend's `angle / L`) folds a turn value the same way; the
-   tree is lowered to a typed tape (D9) and the element rebuilt from the
-   folded fields by its runtime constructor. (b) *Typed realisers*: a kind's
-   runtime constructor split into a typed, allocation-free
-   `_realise(::Val{kind}, method, inputs)` (the prepared route's
-   `_prepare_nominal` is one: 5.5 ns). A fast path must equal the generic
-   route bit for bit (T1 compares them on every case), so it is an
-   optimisation, never a different meaning.
+**The replay is the oracle, not the runtime.** Re-running the friendly
+constructor, `compile_runtime` and the binds with the turn's numbers gives
+the element a user would build from them, validations and refusals
+included; it is the test every typed realiser must match bit for bit (T1),
+and the fallback for a kind whose realiser does not exist yet, refused by
+name rather than run silently slow (question 4 asks whether to admit it with
+a warning instead). Measured per call (probe R, one thread, the record's
+evidence):
 
-The generic route is what makes "every field" true at once; the fast paths
-are added kind by kind where stage 1's measurement (D10) shows the replay's
-cost matters, the RF cavity's prepared route kept as one from the start (so
-no ramp of today gets slower). The knob refusals made for cost (the
-`LinearOptics` entries, the strong beams' sizes and covariance) do not apply
-to turn values, which never fold into those trees on the generic route.
-Whether they are lifted for static knobs too is outside this note.
+| Kind | Typed realiser (or today's typed build) | The replay (constructor and compile) |
+|---|---|---|
+| RF cavity | 5.5 ns at a live reference (`_prepare_nominal`); 1.2 ns from its fields | 27.9 us, 9,568 B |
+| Crab cavity, 1 and 3 harmonics | 1.2 ns from its fields (today's `update` with its draws: 105.6 and 306.0 ns) | 28.0 and 31.4 us, 8.6 and 10.5 kB |
+| `Linear6D` (a tune modulation) | 261.8 ns, nearly all its symplectic check; the matrix from the optics is `_linear6d_matrix_from_optics`, 173.0 us and 113 kB, to be rewritten allocation-free | 194.1 us, 127 kB |
+| Gaussian strong beam, 1, 7 and 31 slices | 0.2 ns to write `kbb` or the centroid in place; the slices at a new size to be written in place | 53.4, 69.8 and 134.3 us, 21 to 44 kB |
 
-*Rejected:* (a) per-kind declarations of the turn-variable parameters with a
-hand-written realiser each (the first draft: two kinds' worth of fields, and
-every new field new code; the owner: "every field"); (b) symbolic
-propagation alone, like knobs (limited to what the whitelist's trees express,
-and the refused `LinearOptics` and covariance folds are exactly where it
-fails).
+The replay costs ten thousand to a hundred thousand times the typed
+realiser; a line with fifty modulated elements on it would spend 1.5 to 10 ms
+of host time per turn, more than a GPU turn. So the realisers are the
+mechanism, written kind by kind with a tripwire that fails when a registered
+kind with a numeric field has none, and two derivations are rewritten for it:
+the `Linear6D` matrix from optics (today an allocating matrix computation) and
+the Gaussian strong beam's slices at a new size (today rebuilt from the spec).
+A derivation in a realiser keeps the compile's checks that are cheap (a
+finite value, `gamma0 >= 1`, a positive-definite 2 x 2 or 4 x 4 block) and
+runs the costly ones (`Linear6D`'s symplectic check, 0.26 us) per turn too
+unless stage 1's measurement shows they matter, in which case they run once
+per buffer fill over the filled rows (D6). Symbolic folds (a constructor that
+already folds knob expressions into trees, the crab strengths, the bend's
+`angle / L`) are one way a realiser computes a derived field, lowered to a
+typed tape (D9); they are not a separate route.
+
+*Rejected:* (a) the replay as the runtime route (the first revision of this
+note: measured above, too slow by four to five orders of magnitude); (b) per-kind declarations of
+which fields may vary (the first draft; "every field" holds because every
+kind has a realiser for all its numeric fields); (c) realising inside the GPU
+kernel, per particle (redundant work, device-compilable derivations only, no
+loud check before the turn, CPU and GPU rounding of the derivation apart: the
+owner's decision, D10).
 
 **D5. Where the wrapper sits, and the mutable strong beams.** Which fields
 are dynamic decides what is rebuilt:
@@ -440,8 +457,10 @@ are dynamic decides what is rebuilt:
   it and are bound once.
 - **Placement fields** (`x_offset`, `y_offset`, `z_offset`, `tilt`, the
   pitches, `ref_tilt`: a vibrating quadrupole, a strong beam's offset): the
-  wrapper encloses the frame wraps, and the replay rebuilds the whole entry,
-  frames included.
+  wrapper encloses the frame wraps, and the realiser rebuilds the whole
+  entry, frames included (the misalignment's frames are formed from small
+  quantities at compile, `src/elements/misalignment.jl`: the realiser reuses
+  that arithmetic; its cost is stage 4's measurement).
 - **Fields that feed the line's survey** (a length, a bend's angle or
   curvature): a turn that changes one re-runs the line's survey bind and
   every bind that reads it (a harmon cavity's `k`, the cavities' `ds_turn`,
@@ -452,20 +471,18 @@ are dynamic decides what is rebuilt:
   varies: no wrapper (a wrapped strong beam is refused under `:isolated`
   luminosity with an artifact, and a wrapper whose `base` and `inner` are one
   mutable object loses its nominal). The plan holds a handle to the live
-  object; the replay builds the turn's element and its fields (`kbb`, the
-  centroid, the covariance, the slices' vectors) are copied into the live
-  object in place, so the device workspace keyed by identity survives and
+  object; its realiser writes the turn's fields (`kbb`, the centroid, the
+  covariance, the slices' vectors) into the live object in place, so the device workspace keyed by identity survives and
   the device view copies the new values at the next adapt. The plan keeps
   the nominal fields and writes them back when a window ends, normally or by
   an error, so the contextless path outside a run tracks the base. The
   luminous fused segment of `TrackingTask` captures the same objects, so it
   sees the written values by identity (stage 1 pins it).
 
-**D6. Validation per turn, ahead of tracking.** Because the replay runs the
-constructor and the compile, every check they make runs on each turn's
-values: a covariance that is no longer positive-definite, a `gamma0` below 1,
+**D6. Validation per turn, ahead of tracking.** The realisers keep the
+compile's checks (D4), so they run on each turn's values: a covariance that is no longer positive-definite, a `gamma0` below 1,
 a non-finite strength. The plan fills its rows (one, or `K` with the buffer)
-and replays before the turn tracks, so a refusal names the field, the element,
+and realises before the turn tracks, so a refusal names the field, the element,
 the turn value and the turn, and no particle has been tracked with an invalid
 element. A warning a constructor prints is printed once per window with the
 first turn that raised it, not once per turn.
@@ -522,15 +539,15 @@ working type `W`: `Float64` for every tracked line, Float32 lines included,
 and `BigFloat` for the rounding reader's 256-bit reference (so
 `_widen_through` and `_DRAW_SHADOW` keep widening the sources, and the
 reader's modulated rows keep reading the modulated value's rounding). The
-replay hands the value to the constructor as a number, which converts it to
-the element's `T` as it converts any number. Consequences:
+realiser receives the value as a number and converts it to the element's
+`T` as the compile converts any number. Consequences:
 
 1. **Float64 lines reproduce today bit for bit** when the expression is
    spelled in today's order (`phi0 + d`, `S * (1 + d)`, `d = sigma *
    normal`; section 6), **except an RF cavity's strength noise on the voltage
    or physical-input route**: today it scales the derived strength,
-   `T(rf_strength(V)) * (1 + d)`; under the replay the noisy voltage passes
-   through the construction, `rf_strength(V (1 + d))`, the same relative
+   `T(rf_strength(V)) * (1 + d)`; under the realiser the noisy voltage passes
+   through the compile's arithmetic, `rf_strength(V (1 + d))`, the same relative
    voltage error at another rounding (the review's probe: 26,712 of 100,000
    turns differ). No baseline fixture holds such a cavity; the suite's RF
    strength-noise pins are re-recorded with the measured distance, and the
@@ -567,7 +584,7 @@ their own (D15). The global seed is read when the plan is built (where the
 compile reads it today); the seed-drift warning stays at each `execute!`.
 
 Per turn the plan fills one **row**: every turn value's outputs, then every
-dynamic expression's value; the replays and fast paths read their columns.
+dynamic expression's value; the realisers read their columns.
 The row is the one evaluation the elements and the recorder share (D11).
 Under a reference program the boundary map at the end of turn `n` needs
 `P0(n + 1)`: the plan evaluates the program for turn `n + 1` on its own at that
@@ -589,34 +606,71 @@ refused by name; a line with no plan reads it as inert and the receipt says
 so), and an effectiveness test: `K` in `{0, 1, 7, :auto}` bitwise, AND the
 consumer's own count (the fills, `ceil(turns / K)`, and the buffer's rows in
 the receipt), which an inert option would not produce. The buffer fills rows,
-not elements: the replay runs each turn (D10 measures whether it should run
-ahead too).
+not elements: the realisers run each turn (D10 measures whether they should
+run ahead too).
 
-**D10. The GPU sees realised elements; the cost is measured before the
-design is called done.** Option (a) of the owner's direction 3: the host
-rebuilds each wrapped element every turn and the launch carries it as a
-kernel argument, as it carries the line today; nothing new reaches the
-device, and the strong beams' device views are rebuilt at each adapt as
-today. A table of values on the device, read by the kernel at its turn (option
-(b)), is deferred to the day a fused multi-turn kernel exists (the row
-"Borrow from BBSCL: fuse the weak-strong turn into one launch ...").
+**D10. Elements are rebuilt on the host once per turn, never in the GPU
+kernel; the cost is measured before the design is called done.** The
+owner's decisions 3 and 6 (section 0.1): the host realises each modulated
+element once per turn and the launch carries it as a kernel argument, as it
+carries the line today; nothing new reaches the device, and the strong beams'
+device views are rebuilt at each adapt as today. A derivation inside the
+kernel, per particle, is not done: it repeats the same arithmetic for every
+particle, allows only device-compilable derivations, cannot refuse a bad
+value before the turn, and would round the derivation on the device unlike
+the host's. A table of values on the device is not planned either.
 
-**The measurement is part of stage 1's definition of done.** The host's
-per-turn work (the row fill, the replays or fast paths, the strong beams'
-writes, the tuple rebuild) against the turn's tracking time, on: CPU at four
-threads with 10^4 particles and CUDA with 10^6; lines of 40, 130 and 300
-entries; 1, 10 and 50 modulated elements; the generic route and each fast
-path; Float64 and Float32. Recorded as the fraction of the turn time, with
-the timings' clock stated. The criterion this note proposes (question 4): the
-refresh stays under 5% of the turn at the production sizes (the CUDA 10^6
-arm). Where it does not, in order: a fast path for the kind that dominates;
-the replay of turn `n + 1` run while turn `n`'s kernel executes (the launch is
-asynchronous; a second set of realised elements, the plan one turn ahead,
-which the buffer already provides); option (b), with its own design note.
-Today's numbers for scale: a generic replay is 11 to 18 us per cavity
-(probe M1), a turn of tracking 3.4 ms for 10^4 particles on 40 elements on
-four CPU threads (`turn_modulation.md` section 7); the GPU's turn at 10^6 is
-to be measured at stage 1.
+**What a turn costs today, measured end to end** (probe T, the record's
+evidence: a one-turn `Linear6D` and `ncrab` pairs of a thin crab cavity and a
+short drift, every cavity modulated by white phase and strength noise against
+the same line unmodulated; the per-turn wall time from `turn_timings`;
+CUDA at 10^6 particles and CPU at four threads with 10^4):
+
+| Backend, precision, particles | Line entries | Modulated | Plain turn | Modulated turn | Host `update_line` (modulated) |
+|---|---|---|---|---|---|
+| CUDA, Float64, 10^6 | 3 / 21 / 101 | 1 / 10 / 50 | 636 / 4,850 / 23,131 us | 637 / 4,862 / 23,060 us | 0.4 / 4.9 / 21.1 us |
+| CUDA, Float64, 10^6 | 129 | 64 | 29,581 us | 29,753 us (+0.6%) | 125 us, 63,680 B |
+| CUDA, Float32, 10^6 | 3 / 21 / 101 | 1 / 10 / 50 | 96.5 / 410.6 / 4,720 us | 95.9 / 415.7 / 4,943 us | 0.2 / 1.7 / 15.6 us |
+| CUDA, Float32, 10^6 | 129 | 64 | 6,348 us | 6,546 us (+3.1%) | 44.6 us, 43,824 B |
+| CPU, Float64, 10^4, four threads | 3 / 21 / 101 | 1 / 10 / 50 | 584 / 1,788 / 7,903 us | 575 / 1,761 / 8,008 us | 0.5 / 5.5 / 22.4 us |
+| CPU, Float64, 10^4, four threads | 129 | 64 | 46,933 us | 61,906 us (+32%) | 52.2 us, 63,680 B |
+
+Three findings. (1) **The element rebuild itself is small**: at most 21 us per
+turn for 50 modulated cavities, 0.09% of a Float64 CUDA turn and 0.3% of the
+Float32 one. (2) **The extreme case, Float32 on CUDA, pays 4.7% at 50
+modulated cavities (+224 us), and the rebuild is not where it goes**: probe A
+measured the launch's conversion of the line into kernel arguments
+(`CUDA.cudaconvert` of the tuple, which every launch runs on the host) at
+**104.4 us for the plain 101-entry line and 205.8 us with 50 wrappers**, the
+converted tuple 5,344 B and one segment in both. So the wrappers double a host
+conversion that already costs a plain line 2.2% of its Float32 turn, with no
+modulation at all. (3) **Past 128 entries the CPU host plan of
+`large_lattice_execution.md`** (per-element dispatch, by design "not a claimed
+throughput optimum") costs 36 ns per particle-entry against 7.8 below it, and
+a modulated line 32% more again, its whole tuple rebuilt through a temporary
+vector every turn (defect 9 (a)).
+
+What follows for the design: the plan keeps each segment's line **in its
+device-ready form** (the converted, `isbits` tuple), and a realiser writes the
+converted form of its element into it, so a launch passes a tuple that needs
+no conversion and the wrappers never reach the launch; on the long CPU path
+the plan refreshes the modulated entries of the host plan in place rather than
+rebuilding the tuple. Both are stage-1 items, measured by T17. The plain
+lines' conversion tax is independent of turn values and is a ledger row of its
+own.
+
+**The measurement is part of stage 1's definition of done**, on the
+realisers it lands: the host's per-turn work (the row fill, the realisers,
+the strong beams' writes, the tuple rebuild) against the turn's tracking
+time, on CUDA at 10^6 particles and CPU at four threads with 10^4; lines of
+40, 130 and 300 entries; 1, 10 and 50 modulated elements; Float64 and
+Float32; recorded as the fraction of the turn, with the timings' clock
+stated. The criterion this note proposes (question 4): the refresh stays
+under 1% of the turn at the production sizes (the CUDA 10^6 arm) for elements
+with a realiser. Where it does not, in order: the realiser of the kind that
+dominates made cheaper; the realisation of turn `n + 1` run on the host while
+turn `n`'s kernel executes (the launch is asynchronous, and the buffer already
+holds the next row).
 
 **D11. The record keeps realised values.** Supersedes
 `turn_modulation_record.md` D3 (offsets recorded, realised values derived),
@@ -628,7 +682,7 @@ construction received it, a number or one column per element of a container)
 and `values` (turns by turn-value outputs), written from the plan's rows,
 chunk by chunk. "What the tracking used" has two readings, and the note
 proposes the spec-level one (question 6): the realised FIELD values (a
-voltage, a phase, a sigma, an offset), from which the replay rebuilds the
+voltage, a phase, a sigma, an offset), from which the realiser rebuilds the
 kernel's fields (`strength`, `k`, a matrix, a covariance, `kbb`) bit for bit,
 which T7 checks; the runtime fields themselves would tie the artifact's
 format to a runtime representation `AGENTS.md` says may change, and some are
@@ -763,7 +817,8 @@ fields and writes them per turn with the formula the task applies at compile.
   value stores the spec at the nominal values and, beside it, the
   constructor and its inputs; `with_overrides` and the lattice's override
   layer append to it; the flexible form `ElementSpec{kind}(; field = v)`
-  needs no constructor (the replay substitutes into the stored fields).
+  needs no constructor (the realiser reads the stored fields). The record is
+  what the oracle (D4) replays.
 - **The field boundary** (D3), derived from `ParamMeta.type`.
 
 ### 4.2 Compile and plan
@@ -777,7 +832,8 @@ handle. The task's compile binds the line (survey, apertures, chain; the
 rebinds rebuild each wrapper's base and keep its record), then builds the
 plan: turn values checked for sharing and deduplicated, expressions lowered to
 tapes, generators initialised, column ranges assigned in line order, handles
-taken, fast paths chosen where a kind has one, reference positions resolved
+taken, each wrapped entry's realiser chosen (a kind without one refused by
+name, question 4), reference positions resolved
 after the survey. The plan is cached with the compiled line and keyed as the
 line is.
 
@@ -792,8 +848,8 @@ the whole whitelist. The probe's prototype (seven ops: 16.7 ns, 0 B) equals
 
 1. At the start (where `update_line` runs today, after the task-level
    actions): the plan's row for `n`, filled now or read from the buffer
-   (refilled in order when exhausted, never past the window); the replays or
-   fast paths for every wrapped entry and handle, their validations (D6); the
+   (refilled in order when exhausted, never past the window); the realisers
+   for every wrapped entry and handle, on the host, their validations (D6); the
    rebuilt entries stored in the segments' typed cells.
 2. Tracking as today; the recorder appends the row (or a chunk at a refill).
 3. Under a reference program, after the last segment and before the
@@ -810,7 +866,7 @@ The device sees `inner` and the strong beams' device views, as today; the
 plan and its buffer live on the host (D10). The receipt `:turn_values`
 replaces `:turn_modulation`, `:reference_ramp` and
 `:reference_ramp_recompiles`: the plan's values, fields, routes (generic or
-fast path per element), the buffer's resolved `K`, fills and bytes, the
+the realiser per element), the buffer's resolved `K`, fills and bytes, the
 reference program's provenance, and the measured host time per turn.
 
 ## 5. The carried items, one by one
@@ -840,7 +896,7 @@ reference program's provenance, and the measured host time per turn.
 | F-69 with U31-4, `_track_cuda_elementwise!` outside the wrapper-walk tripwire | the reshaped wrapper's walks derived from one source with it included | 1 |
 | F-70, F-71, the spectral docstring's key, a warning before a refusal | D15 | 8 |
 | The reference ramp's follow-ups (2) MPI, (3) strong-strong, the nominal series | D16, D11 | 6, 7, 2 |
-| The prepared ramp route for the PTC finite-length cavities | D4: the generic route covers them (no recompile of the line), a fast path if the measurement asks | 1 |
+| The prepared ramp route for the PTC finite-length cavities | D4: their typed realiser refreshes them per turn with no recompile of the line | 1 |
 | The quiet-machine benchmark of the per-turn rebuild (U1-4) | D10's measurement | 1 |
 | Defect 9 (a), lines over 128 entries allocate per turn | D16 | 1 |
 | Defect 9 (b), the fast loop's docstring | D16 | 1 |
@@ -926,15 +982,34 @@ noise is within about a factor 1.3 on these sizes):
 | `update_line`, 130 entries, 65 wrapped crab cavities | 21.1 us | 63,680 B |
 
 The strong beam's kick scale (a few multiplies) was hoisted out of the
-probe's timing loop and is not quoted. What it says for the design: a fast
-path costs of order 100 ns per dynamic field, four and a half orders of
-magnitude below a turn of tracking (3.4 ms); the generic replay costs of order
-10 us per modulated element plus its construction (to be measured for the
-optics-derived kinds and the strong beams, whose slices are rebuilt), so 50
-modulated elements on the generic route would cost of order 1 ms per turn,
-comparable with a GPU turn: that is why D10's measurement and criterion are
-part of stage 1, and why the fast paths exist. A line with no dynamic field
-stops paying today's `update_line`.
+probe's timing loop and is not quoted.
+
+**The per-turn rebuild of one element, by route** (probe R, one thread, the
+same host): D4's table. A typed rebuild costs 1.2 ns for a thin RF or crab
+cavity, 5.5 ns for the RF cavity at a live reference, 0.26 us for a `Linear6D`
+(its symplectic check), 0.2 ns for a strong beam's in-place `kbb` or centroid;
+the replay through the constructor and the compile costs 28 to 31 us for the
+cavities, 194 us for a `Linear6D` from optics (its matrix derivation alone
+173 us and 113 kB) and 53 to 134 us for a Gaussian strong beam at a new size
+(1 to 31 slices).
+
+**What a real turn pays today** (probe T): D10's table.
+
+**Where a GPU turn's host time goes** (probe A, Float32, the 101-entry line):
+the launch's argument conversion, `CUDA.cudaconvert` of the line, 104.4 us
+plain and 205.8 us with 50 wrappers, against 15.6 us for the rebuild of the 50
+modulated elements; D10's device-ready line removes both the doubling and the
+plain cost.
+
+What it says for the design: with typed realisers the host's per-turn work is
+of order nanoseconds per modulated element plus the row's evaluation (about 50
+ns per noise draw and expression, probe M2), so even a line of fifty modulated
+elements costs a few microseconds of host time per turn; the replay would cost
+1.5 to 10 ms, which is why it is the oracle and not the runtime. Two
+derivations need rewriting before their kinds can be modulated at that speed:
+`Linear6D`'s matrix from optics and the Gaussian strong beam's slices at a new
+size. A line with no dynamic field stops paying today's `update_line` (13 us
+per turn on 120 plain drifts, 65 to 151 kB past 128 entries).
 
 ## 8. Verification plan
 
@@ -948,11 +1023,12 @@ CUDA active, at four threads, with both rounding files run with CUDA hidden
 beside it when a stage touches what they read. Tests, each shown to fail
 without its feature:
 
-- **T1, the replay contract.** For every registered kind and every numeric
+- **T1, the realiser contract.** For every registered kind and every numeric
   field (the set derived from metadata, a tripwire on its coverage), the
   realised element at turn `n` equals the element built by the constructor
   from the turn's numbers plus the task's binds, bitwise, on both
-  precisions; every fast path equals the generic route bitwise; the strong
+  precisions (the replay is the oracle); every typed realiser equals it
+  bitwise; the strong
   beams' live fields likewise.
 - **T2, preservation.** The stage-0 digests, Float64 bitwise after every
   stage (the `weak_derived` arm excepted); Float32 and the RF voltage route
@@ -983,8 +1059,8 @@ without its feature:
   tracks the base element; after a completed and after an interrupted window
   the strong beams hold their nominal fields.
 - **T10, allocation and refresh.** A line with no plan calls no refresh;
-  the refresh of the fast paths allocates nothing on lines of 40, 130 and 300
-  entries (the generic route allocates, measured, D10).
+  the refresh through the realisers allocates nothing on lines of 40, 130 and
+  300 entries.
 - **T11, CUDA.** The kernel's element type is the bare element; GPU against
   CPU at the existing tolerance; device IR for every branch.
 - **T12, 7b.** The theory note's targets, Xsuite as the external reference.
@@ -999,8 +1075,10 @@ without its feature:
 - **T16, correlation.** `CorrelatedNoise`'s sample covariance against
   `Sigma`, the multi-channel spectral source's coherence against `S(f)`,
   `delay(v, k)` equal to `v` at `n - k`, within stated bounds.
-- **T17, performance.** D10's grid measured and recorded with its clock; the
-  criterion met or the remedy named.
+- **T17, performance.** D10's grid measured and recorded with its clock, the
+  launch's argument conversion among the measured parts (probe A's 104 us
+  plain and 206 us modulated on 101 entries are the baseline it must remove);
+  the criterion met or the remedy named.
 
 ## 9. Staging
 
@@ -1014,14 +1092,20 @@ reviewer, the full gate CUDA active, and a targeted neighbour audit at its end
    harness, committed. No `src/` change. A validation harness: the full gate.
 1. **The core, every element field, 7a, the measurement.** `TurnValue` (table,
    function, program, `TURN`), composition, program knobs, `turn_value`; the
-   field boundary from metadata; the construction record and the generic
-   replay for every registered kind's own fields; validation per turn; the
-   plan with `K = 0`; the reshaped wrapper; no refresh without a plan, the
-   non-boxing long-line representation; the strong beams' handles; the
-   RF cavity's prepared route kept as a fast path; `reference_program`,
-   `ReferenceRamp` refused, the flat model; 7a (T4); the wrapper walks derived
-   with F-69 included; the docstring; **D10's measurement and criterion
-   (T17)**, with the fast paths it asks for.
+   field boundary from metadata; the construction record and the replay as
+   the oracle; **a typed realiser for every registered kind's own numeric
+   fields**, the `Linear6D` matrix from optics and the Gaussian strong beam's
+   slices rewritten allocation-free for it, the RF cavity's `_prepare_nominal`
+   kept; validation per turn; the plan with `K = 0`; the reshaped wrapper; no
+   refresh without a plan, the non-boxing long-line representation; the strong
+   beams' handles; `reference_program`, `ReferenceRamp` refused, the flat
+   model; 7a (T4); the wrapper walks derived with F-69 included; the
+   docstring; the segments' lines kept device-ready, a realiser writing the
+   converted form of its element (D10), and the long CPU path refreshed in
+   place; **D10's measurement and criterion (T17)**, host-side only. Its
+   size (a realiser per kind) may split it into 1a (the core with the
+   cavities, the strong beams and `Linear6D`) and 1b (the remaining kinds),
+   decided at its handoff.
 2. **Noise, correlation and the record.** The noise sources with lanes and
    explicit ids, `CorrelatedNoise`, values of several outputs, `delay`; the
    crab and RF keywords migrated and refused; the record of realised values
@@ -1048,8 +1132,9 @@ reviewer, the full gate CUDA active, and a targeted neighbour audit at its end
    neighbour audit.
 
 Later, outside these stages: a generator's restart from a saved state (D2);
-option (b) on the device (D10); lifting the cost-based knob refusals for
-static knobs (D4).
+lifting the cost-based knob refusals for static knobs (D4). Not planned:
+realising elements inside the GPU kernel, or a table of values on the device
+(D10, the owner's decision).
 
 ## 10. What this note does not decide
 
@@ -1077,10 +1162,13 @@ The owner's direction of section 0.1 is binding; these remain.
    (recommended); or evaluation in the element's type, Float32 kept bitwise?
 3. **The buffer's default (D9).** `:auto` with a 64 MiB budget (recommended),
    or `0`?
-4. **The performance criterion (D10).** The host refresh under 5% of a turn
-   at the production sizes (CUDA, 10^6 particles), else a fast path, then the
-   overlap with the kernel, then option (b) (recommended); or another
-   threshold?
+4. **The performance criterion and the missing realiser (D4, D10).** The host
+   refresh under 1% of a turn at the production sizes (CUDA, 10^6 particles)
+   for elements with a realiser, else the dominant realiser made cheaper, then
+   the realisation of the next turn overlapped with the kernel (recommended),
+   or another threshold? And a kind without a typed realiser yet: refused by
+   name (recommended), or admitted through the replay with a warning stating
+   its measured per-turn cost?
 5. **The structural boundary (D3).** Integer counts, symbols, flags, the
    method and names refused as turn values because they set compiled types
    or structure (recommended); or should some of them (an integer like `nst`

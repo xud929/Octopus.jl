@@ -269,3 +269,32 @@ heavy for 4 to 6 hours (stage 0 records today's behaviour, so its unit runs besi
 interview's fourteen questions need four dialogs (the owner may read the note's section 11 first); "the strong-strong
 fixture" was vague (the testset "Turn modulation: the strong-strong window and receipt"); and the gate's result was
 written down nowhere committed (it is in this addendum).
+
+## 11. Addendum (2026-12-14, the same session): host-only rebuilds, and what they cost
+
+The owner asked whether the varying elements need rebuilding at all, or whether a redefined tracking method could
+fuse them like normal elements; after the trade-offs (an in-kernel derivation repeats the same arithmetic per
+particle, admits only device-compilable derivations, refuses nothing before the turn, and rounds on the device unlike
+the host) the owner decided: **turn-modulated elements are rebuilt on the host once per turn, never in the GPU kernel**,
+and asked for the rebuild's cost to be measured for extreme performance. The note's D4 now makes a typed realiser per
+kind the runtime route (the replayed construction its oracle and test), D10 the host-only rule with the measurements,
+section 0.1 item 6 the decision. Probes, in the evidence's `probe_costs.md`:
+
+- **R, one element's rebuild by route** (one thread): a typed rebuild 1.2 ns for a thin RF or crab cavity, 5.5 ns for
+  the RF cavity at a live reference, 0.26 us for a `Linear6D` (its symplectic check), 0.2 ns for a strong beam's
+  in-place `kbb`; the constructor and compile replayed 27.9 to 31.4 us for the cavities, 194 us for a `Linear6D` from
+  optics (its matrix derivation alone 173 us and 113 kB) and 53 to 134 us for a Gaussian strong beam at a new size.
+  Its first run read 0.0 ns for the typed builds because the unused result was dropped; the second stores it.
+- **T, real turns, modulated against plain** (a `Linear6D` and up to 64 crab-cavity and drift pairs): CUDA Float64 at
+  10^6 within noise up to 50 modulated cavities, +0.6% at 64 on 129 entries; **CUDA Float32 at 10^6 +1.2% at 10 and
+  +4.7% (+224 us) at 50 modulated cavities on 101 entries**, the rebuild itself 15.6 us of it; CPU at 10^4 within
+  1.3% below 128 entries, and past them the host plan's per-entry cost 4.7 times higher and a modulated line 32% more.
+- **A, where the Float32 overhead goes**: the launch's `CUDA.cudaconvert` of the 101-entry line, 104.4 us plain and
+  205.8 us with 50 wrappers (the converted tuple 5,344 B, one segment, in both). The wrappers double a host conversion
+  every launch pays already; the note's D10 keeps each segment's line device-ready, realisers writing the converted
+  form of their element, so a launch converts nothing; a ledger row records the plain lines' conversion tax, which is
+  independent of turn values.
+
+The fast lane on `776a6b95` (the revision before this one) was green in 27.0 min (30 files, 912 units, CUDA active)
+and it was pushed; its CI run 534 (id 49195737385) is the next session's to record. This addendum's commit carries its own
+lane, named in its message.

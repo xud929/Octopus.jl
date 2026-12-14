@@ -14,7 +14,9 @@ untracked `result/turn_values_2026_12_13/`.
   its order, the execution policies and the effectiveness pattern, the strong-strong loop, the run artifact, the tests
   and baselines, MPI.
 - [`probe_costs.md`](probe_costs.md) — the cost probes M1, M2, M4 (the source and its two outputs, the second the one
-  the note quotes) and L (long lines with no wrapper, after the review).
+  the note quotes) and L (long lines with no wrapper, after the review); then, after the owner's decision that elements
+  are rebuilt on the host, R (one element's rebuild by kind and route), T (real turns, CUDA Float64 and Float32 at 10^6,
+  CPU at 10^4, modulated against plain) and A (the launch's argument conversion, where the Float32 overhead goes).
 - [`review/RV5_report.md`](review/RV5_report.md) — the independent review of the draft (xhigh): 20 leads, 1 Critical,
   12 Major, 6 Minor, 1 Note, every one folded into the note before the handoff (the record's section 3).
 - [`review/probe_rv5.md`](review/probe_rv5.md) — the reviewer's probe (the RF voltage route, the crab cavity's

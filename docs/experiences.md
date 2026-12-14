@@ -4737,6 +4737,11 @@ not exist, recording it on the tree before the change is the plan's first stage.
 - **A per-kind list of what may vary is a hand-copied list.** The note's first draft declared turn-variable parameters
   kind by kind; the owner's "every field" showed the set was already in the metadata (`ParamMeta.type`), and the
   revision derives it with a tripwire, as the invariant on hand-copied knowledge asks.
+- **A host cost you did not suspect can sit beside the one you measure.** Asked to measure the per-turn rebuild of
+  turn-modulated elements, the end-to-end probe found a Float32 CUDA turn 4.7% slower with 50 of them, of which the
+  rebuild was 15.6 us of 224; the rest was the launch converting the line into kernel arguments on the host, 104 us
+  for the plain line and twice that with wrappers (probe A). Time the whole turn modulated against plain first, then
+  attribute the difference part by part, before optimising the part you were asked about.
 
 ## Standing decisions, deliberately not being done
 

@@ -216,8 +216,10 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   refused), propagating through the element's own construction replayed with
   the turn's values (fast paths optional, bitwise equal), validated per turn
   ahead of tracking; the reference program a task option (7a in stage 1, 7b
-  in stage 5); the GPU fed realised elements, the host cost measured against
-  a criterion in stage 1; `turn_value_buffer`, the record of realised fields
+  in stage 5); the GPU fed realised elements rebuilt on the host by a typed
+  realiser per kind, never in the kernel, the segments' lines kept
+  device-ready (the measured launch conversion), the host cost measured
+  against a criterion in stage 1; `turn_value_buffer`, the record of realised fields
   (superseding `turn_modulation_record.md` D3), explicit stream ids and a
   cell-level sharing check, names in every label; every carried item placed,
   the migration, the preservation baseline recorded first (stage 0), stages 0
@@ -1040,7 +1042,9 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   Major), every lead folded in before the handoff; the crab-noise baseline found unrecorded (stage 0 records it); a
   defect found (`update_line` allocates on every line over 128 entries); the gate, the owner's questions; an addendum:
   the owner's direction the same evening (one turn value from a function, a table or a generator; every field; the GPU
-  fed realised elements with the cost measured; correlated outputs) and the note revised on it.
+  fed realised elements with the cost measured; correlated outputs) and the note revised on it; a second addendum: the
+  host-only rebuild decided, its cost measured end to end (probes R, T, A: the launch's argument conversion, not the
+  rebuild, is the Float32 GPU overhead).
 - [`faces_offset_horner_2026_12_13.md`](history/faces_offset_horner_2026_12_13.md) —
   the faces' offset session (2026-12-13): the owner's answers (a small code batch of the fourth session's owner items
   in plan step (10)'s place), CI run 531; unit F (a misaligned frame's faces' offsets formed from small quantities,
