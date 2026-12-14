@@ -4730,6 +4730,13 @@ not exist, recording it on the tree before the change is the plan's first stage.
 - **A design's example code runs against the language's refusals.** The draft's `phi0 + WhiteNoise(...)` would have hit
   the deliberate refusal of eager arithmetic on knob expressions (audit U14-7, pinned): an example in a design note is
   checked against the refusals of the layer it extends, or marked as proposed syntax with the question it raises.
+- **CI's per-file minutes move 20 to 40% between runs of the same code.** Runs 532 and 533 (2026-12-13) tracked the
+  same `.jl` tree (the second commit was markdown only): `mpi.jl` 63.2 and 43.3 min, `elements_tracking.jl` 26.0 and
+  18.4, `rounding_float64.jl` 20.6 and 25.3. A per-file change inside that spread says nothing about a commit; compare
+  local timings on a pinned node, or several CI runs.
+- **A per-kind list of what may vary is a hand-copied list.** The note's first draft declared turn-variable parameters
+  kind by kind; the owner's "every field" showed the set was already in the metadata (`ParamMeta.type`), and the
+  revision derives it with a tripwire, as the invariant on hand-copied knowledge asks.
 
 ## Standing decisions, deliberately not being done
 

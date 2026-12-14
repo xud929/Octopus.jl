@@ -207,19 +207,21 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   and `PinkNoise`, resolved into a `TurnTable` when the line compiles
   through the function, which stays for offline tables.
 - [`turn_values.md`](design/turn_values.md) — the turn-modulation redesign,
-  plan step (10) (proposed 2026-12-13, reviewed before the handoff, nothing
-  implemented; record `history/turn_modulation_redesign_note_2026_12_13.md`):
-  one mechanism for turn-dependent values -- a turn-source leaf in the knob
-  expression language composed syntactically, program knobs, sources pure
-  functions of the turn, one realiser per kind shared with its compile and
-  binds (a refreshed element bitwise a compile at the turn's values), the
-  reference a turn value read at the element's position through a task-level
-  reference program (7a in stage 1, 7b in stage 4), the strong beams refreshed
-  in place, `turn_value_buffer`, the record of realised values (superseding
-  `turn_modulation_record.md` D3), explicit stream ids and a cell-level
-  sharing check, names in every label; every carried item placed, the
-  migration, the preservation baseline recorded first (stage 0), stages 0 to
-  7, eleven questions for the owner.
+  plan step (10) (proposed 2026-12-13, reviewed before the handoff, revised
+  the same evening on the owner's direction, nothing implemented; record
+  `history/turn_modulation_redesign_note_2026_12_13.md`): one turn value
+  built from a table, a pure function or a generator run in order (the noise
+  sources and the ramp program as library values, several correlated outputs
+  allowed), accepted by every numeric field of every element spec (structure
+  refused), propagating through the element's own construction replayed with
+  the turn's values (fast paths optional, bitwise equal), validated per turn
+  ahead of tracking; the reference program a task option (7a in stage 1, 7b
+  in stage 5); the GPU fed realised elements, the host cost measured against
+  a criterion in stage 1; `turn_value_buffer`, the record of realised fields
+  (superseding `turn_modulation_record.md` D3), explicit stream ids and a
+  cell-level sharing check, names in every label; every carried item placed,
+  the migration, the preservation baseline recorded first (stage 0), stages 0
+  to 8, eleven questions for the owner.
 
 ## Development guides (`guides/`)
 
@@ -1036,7 +1038,9 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   verdict kept, RV4-9 to a later batch), CI run 532; three read-only surveys, the cost probes, the note
   `design/turn_values.md` proposed, the review (1 Critical: the ramp's program cannot live on the numeric beam; 12
   Major), every lead folded in before the handoff; the crab-noise baseline found unrecorded (stage 0 records it); a
-  defect found (`update_line` allocates on every line over 128 entries); the gate, the owner's questions.
+  defect found (`update_line` allocates on every line over 128 entries); the gate, the owner's questions; an addendum:
+  the owner's direction the same evening (one turn value from a function, a table or a generator; every field; the GPU
+  fed realised elements with the cost measured; correlated outputs) and the note revised on it.
 - [`faces_offset_horner_2026_12_13.md`](history/faces_offset_horner_2026_12_13.md) —
   the faces' offset session (2026-12-13): the owner's answers (a small code batch of the fourth session's owner items
   in plan step (10)'s place), CI run 531; unit F (a misaligned frame's faces' offsets formed from small quantities,

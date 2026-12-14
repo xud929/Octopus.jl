@@ -3962,3 +3962,10 @@ offset session's handoff; the minutes per file from the join's "Suite minutes pe
 | run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
 |---|---|---|---|---|---|---|---|
 | 532 | 49167567579 | `3d68b15f` | the faces' offset session (units F and H, the fourth review pass), its record, the re-recorded fingerprint rows, the ledger and the handoff of step 10 | 2026-12-13T21:40:56Z | 2026-12-13T22:49:24Z | 68 min 28 s | success: six shards (41 min 17 s to 68 min 7 s) and the accounting job; `rounding_float64.jl` 20.6 min and `rounding_float32.jl` 16.8 against run 531's 25.0 and 14.0 (the session added four set rows and replaced two beyond rows); `mpi.jl` 63.2 against 46.2 (the longest job's file; the session touched nothing MPI reads, so the runner's), `elements_tracking.jl` 26.0, `lattice_machine.jl` 24.2, `examples_validation.jl` 16.3, `contracts_metadata.jl` 12.3, `turn_modulation.jl` 12.3 |
+
+The CI run since the last table (read from the public Actions API on 2026-12-14, in the session that pushed it; the
+minutes per file from the join's "Suite minutes per file" notice, a check-run annotation):
+
+| run | id | commit | what | started (UTC) | completed (UTC) | wall | conclusion |
+|---|---|---|---|---|---|---|---|
+| 533 | 49180506518 | `a9de231b` | the turn-value note's session (the approval, CI run 532 recorded, the note `design/turn_values.md` proposed and reviewed, its record, the ledger and the next handoff); markdown only | 2026-12-13T23:44:02Z | 2026-12-14T00:40:48Z | 56 min 46 s | success: six shards (31 min 14 s to 56 min 21 s) and the accounting job; with no `.jl` file changed since run 532 the minutes measure the runner alone: `rounding_float64.jl` 25.3 against 20.6, `rounding_float32.jl` 15.9 against 16.8, `mpi.jl` 43.3 against 63.2, `elements_tracking.jl` 18.4 against 26.0, `lattice_machine.jl` 25.2 against 24.2 |

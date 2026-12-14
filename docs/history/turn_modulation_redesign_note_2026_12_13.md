@@ -224,3 +224,48 @@ answers by design ((a), (d) (1) to (3), (e)); (11) the staging. Carried: the Per
 - The surveys read the tree at `3d68b15f`; their anchors drift with later commits.
 - 7b's physics (the reference after each accelerating cavity, a ring closing turn to turn) is scoped, not derived: its
   theory note is stage 4's.
+
+## 10. Addendum (2026-12-13, later the same evening): the owner's direction and the note revised
+
+After the handoff above was committed and pushed (`a9de231b`, the fast lane green on it: 30 suite files, 912 testset
+units each exactly once, CUDA active, 26.8 min, 25 heavyweight sections skipped by the lane; CI run 533, id
+49180506518, green), the owner read the design in discussion and set its direction; the note was revised on it the
+same session (its section 0.1 records the direction, section 11 the questions that remain).
+
+- **One unified interface**: a single-input object (the turn) built from a function, a table or a generator with state
+  ("like `yield` in Python"), accepted by element spec fields, turned by the compile into a `TurnModulated` element
+  whose values are initialised and handed to the GPU. The first draft had rejected functions (code, not data) and state
+  (D2); the revision admits both: a function named, pure and not snapshot-able (the record of realised values keeps a
+  run reproducible from its artifact), a generator in Julia's iteration protocol rather than a `Channel`.
+- **Every field can be a turn value**, "strong-beam size is not special", propagating downstream like a knob through
+  the constructors (a linear map from optics). The first draft declared turn-variable parameters kind by kind (the
+  cavities, then the crab cavity) and left magnets and the strong beams' sizes out. The revision derives the accepting
+  fields from `ParamMeta.type` (every numeric field and container of numbers; structure refused: integer counts,
+  symbols, flags, the method, names, since changing them would recompile code), and makes the generic per-turn rebuild
+  a replay of the element's own construction and compile with the turn's values, exact for every derivation; the
+  per-kind typed realisers and the symbolic folds become fast paths, bitwise equal to the replay. Placement fields put
+  the wrapper outside the frame wraps; fields feeding the survey wait for stage 4's measurement; checks run per turn
+  ahead of tracking.
+- **The GPU receives realised elements (option (a)) for now, and the performance is measured**: a stage-1 measurement
+  of the host refresh against the turn's tracking time over a grid, with a proposed criterion (under 5% of a CUDA turn
+  at 10^6 particles) and the remedies in order (a fast path, the replay overlapped with the kernel, a device table).
+- **Generators run in order only for now**; a restart from a saved state is later (the `state` group kept reserved,
+  the row "Stateful turn-modulation rules ..." open).
+- **Correlated values** (raised by the owner): values with several outputs evaluated once per turn (`CorrelatedNoise`
+  over a covariance, a multi-channel spectral source over a cross-spectral density, tables of several columns,
+  generators with vector state, one output per element for ground motion) and `delay(v, k)`.
+
+The staging grew from 0 to 7 to 0 to 8 (generators and the buffer one stage, placement and survey-feeding fields
+another). The questions are eleven again, reshaped: composition, precision, the buffer's default, the performance
+criterion, the structural boundary, what the record keeps, old artifacts, stream ids, the owner items answered by
+design, functions' rules, the staging.
+
+Six weaknesses of the handoff above, found when the owner asked whether it was well written, are corrected in the
+revised handoff: stage 0 asked for the crab-noise example in Float32, which it has no option for (Float64 only; the
+Float32 baseline comes from the API migration preservation instrument's `precision = both`); it asked to compare the
+two preservation instruments with their records of 2026-12-03, which ten later commits to the sources they read make
+differ for legitimate reasons (today's re-run is the baseline, a difference explained, not judged); the session was
+heavy for 4 to 6 hours (stage 0 records today's behaviour, so its unit runs beside the note's amendments); the
+interview's fourteen questions need four dialogs (the owner may read the note's section 11 first); "the strong-strong
+fixture" was vague (the testset "Turn modulation: the strong-strong window and receipt"); and the gate's result was
+written down nowhere committed (it is in this addendum).

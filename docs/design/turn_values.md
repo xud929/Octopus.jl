@@ -1,13 +1,14 @@
 # Turn-dependent values: one mechanism for programs, ramps and noise
 
 > **Status: proposed 2026-12-13, reviewed before the handoff (lead set RV5),
-> nothing implemented.** Plan step (10) of the owner's plan of record
+> revised the same evening on the owner's direction (section 0.1), nothing
+> implemented.** Plan step (10) of the owner's plan of record
 > ([decisions of 2026-12-04/05](../history/owner_decisions_2026_12_05.md),
 > decisions 7, 8, 9a, 11 (3), 12, 15, 18 (its ids) and 20; `docs/todo.md`, the
 > row "The turn-modulation redesign: one turn-dependent-value mechanism"). This
-> note proposes the design and its staging; its questions for the owner are in
-> section 11 and the next handoff asks them. Record of the session that wrote
-> it, with the surveys, the probes and the review:
+> note proposes the design and its staging; its open questions for the owner
+> are in section 11 and the next handoff asks them. Record of the session that
+> wrote it, with the surveys, the probes, the review and the owner's direction:
 > [`../history/turn_modulation_redesign_note_2026_12_13.md`](../history/turn_modulation_redesign_note_2026_12_13.md).
 > Parent notes, which this one supersedes where it says so:
 > [`turn_modulation.md`](turn_modulation.md) (the wrapper, the rules, the pure
@@ -30,48 +31,77 @@ they do not compose: per-kind noise keywords on two cavity kinds
 wrapper), knobs (resolved at compile, a move reaching a task at its next
 `execute!`), and the reference ramp (a line action assigning a knob every
 turn, served by a whole-line recompile or, for ring cavities alone, by the
-prepared route). The owner's decision 8 asks for one: **any value parameter
-is a number, a knob expression, a turn rule, or an expression mixing them;
-knobs may carry programs; one wrapper per element refreshes its numbers each
-turn, never recompiling code; the GPU sees only realised elements; a
+prepared route). The owner's decision 8 asks for one: any value parameter is
+a number, a knob expression, a turn rule, or an expression mixing them; knobs
+may carry programs; one wrapper per element refreshes its numbers each turn,
+never recompiling code; the GPU sees only realised elements; a
 `turn_value_buffer` on the execution policy computes K turns ahead; the
-record keeps the realised values.**
+record keeps the realised values.
 
-The design in one paragraph. The knob expression language gains one leaf, a
-**turn source** (a table, a program, a noise generator, the turn number
-itself), composed syntactically as every knob expression is, and a knob may
-be defined by an expression that reaches one (a **program knob**). At
-compile, every parameter's expression is split into its static part
-(resolved as today) and its dynamic part (one that reaches a turn source). An
-element with a dynamic parameter is wrapped once; the wrapper holds the
-element's typed **realiser inputs**, and each turn the task's **turn-value
-plan** evaluates every source once, evaluates every dynamic parameter by a
-typed program lowered from its expression, and rebuilds the element through
-its kind's **realiser**, the same function its compile and its bind steps
-use, so a refreshed element is bit for bit the element a compile at that
-turn's values would build. The reference energy is a turn value like any
-other, declared once on the task as a **reference program** and supplied to
-each element at its position, which gives 7a (the strong beam's scale
-follows the live energy) at once and 7b (the reference changes at each
-accelerating cavity) as a later stage. The record keeps every dynamic
-parameter's realised value and every source's value, labelled by element
-name.
+**The design in one paragraph.** One object, the **turn value**, maps the
+absolute turn to one value or to several correlated values. It is built from
+a table, a function, or a generator with state (run in order), and the noise
+sources and the ramp program are ready-made turn values. **Every numeric
+field** of every element spec accepts one, directly or inside an expression,
+and a knob may hold one. A turn value given to a constructor **propagates
+like a knob** to everything the constructor derives from it (optics into a
+linear map's matrix, beta and sigma into a strong beam's covariance and
+slices), exactly: the element's own construction and compile are re-run on
+the host with the turn's values, so a refreshed element is bit for bit the
+element built from those numbers. The compile wraps such an element once
+(`TurnModulated`); each turn the task's **turn-value plan** evaluates every
+turn value once, checks the realised values before the turn is tracked, and
+rebuilds the wrapped elements; the GPU receives the realised elements as
+kernel arguments, as it does today. The reference energy is a turn value
+declared once on the task, which gives 7a (the strong beam's scale follows
+the live energy) and, later, 7b (the reference changes at each accelerating
+cavity). The record keeps every realised field and every turn value, labelled
+by element name. The host cost of the refresh is measured against the turn's
+tracking cost before the design is called done (D10).
 
-What changes for a user, in one example (section 6 has the full migration;
-the composition syntax is question 1):
+### 0.1 The owner's direction (2026-12-13, after the first handoff was written)
+
+In discussion the same evening the owner set the direction this revision
+follows; the questions it leaves open are section 11's.
+
+1. **One unified interface.** A single-input object (the turn) built from a
+   function, a table, or a generator with state ("like `yield` in Python"),
+   accepted by element spec fields, turned by the compile into a
+   `TurnModulated` element whose values are initialised and handed to the GPU.
+2. **Every field can be a turn value.** "Strong-beam size is not special":
+   not only sizes, orbit and tune, every field. A turn value given to a
+   constructor (a linear map from optics) propagates downstream like a knob.
+3. **The GPU receives realised elements (option (a)) for now; the
+   performance is measured.** A table of values on the device, read by the
+   kernel per turn, comes back only if a fused multi-turn kernel is built.
+4. **Generators run in order only for now.** A restart from a saved state is
+   a later stage.
+5. **Correlated turn values** were raised by the owner; this note answers
+   with values of several outputs (D13).
+
+What changes for a user, in one example (proposed spellings: `TurnValue`,
+`OrnsteinUhlenbeck`, `reference_program` and `lane` are this note's names,
+the keyword shapes illustrative; section 6 has the full migration; the
+composition syntax is question 1):
 
 ```julia
 # today
 tccb = ThinCrabCavitySpec{1}(f; strengthX=(Sx,), strengthY=(Sy,), phase=(0.0,),
            phase_noise=(WhiteNoise(1e-3; rng_id=11),), strength_noise=(WhiteNoise(1e-4; rng_id=21),))
-line = (..., ReferenceRamp(E0_values; reference=ref_on_knob))      # a line action, placed last
+line = (..., ReferenceRamp(E0_values; reference=ref_on_knob))     # a line action, placed last
 
 # proposed
-@knob tccb_d = WhiteNoise(1e-4; rng_id=21, lane=2)                  # one named source, read by both planes
+@knob tccb_d = WhiteNoise(1e-4; rng_id=21, lane=2)                 # one named noise, read by both planes
 tccb = ThinCrabCavitySpec{1}(f; strengthX=(@knob_expr($Sx * (1 + tccb_d)),),
            strengthY=(@knob_expr($Sy * (1 + tccb_d)),),
            phase=(@knob_expr(0.0 + $(WhiteNoise(1e-3; rng_id=11, lane=1))),))
-@knob hsr.E0 = TurnProgram(E0_values)                               # the ramp's program is a program knob
+qtune = TurnValue(t -> 2pi * 1e-3 * sin(2pi * 0.002 * t); name="qtune", nominal=0.0)  # a function of the turn
+oneturn = Linear6DSpec(o_ip, o_ip; dmu=(@knob_expr($mux + qtune), muy, mus))      # a tune modulated through the advance
+drift = TurnValue(OrnsteinUhlenbeck(tau=2.0e4, sigma=1e-6; rng_id=41); name="ip_orbit", nominal=0.0)  # a generator, in order
+@knob sizenoise = WhiteNoise(1e-3; rng_id=51)
+gsb = GaussianStrongBeamSpec(; charge, npart, beta, alpha, sigma=(@knob_expr($sx * (1 + sizenoise)), sy),
+           center=(drift, 0.0, 0.0), thin, ns)                                       # size and orbit noise
+@knob hsr.E0 = TurnProgram(E0_values)                              # the ramp's program
 task = TrackingTask(lattice; reference_program=ReferenceParticle(; mc2=PMASS_EV, charge=1, E0=@knob_expr(hsr.E0)))
 ```
 
@@ -112,12 +142,18 @@ field, `_prepare_nominal`, `src/elements/rf_cavity.jl`).
    the reference constant within a turn and steps it at the boundary; the
    owner judged it incorrect: the reference energy changes at each
    accelerating cavity and downstream elements see it within the turn.
-3. *One field, one hand-written path.* Only the thin crab and RF cavities
-   can vary; each kind writes its own `_turn_modulation_wrap`,
-   `_realize_draws`, `_slot_rules`, `_slot_nominals` and `_turn_rule_values`,
-   and rebuilds its runtime element positionally. A rule cannot be a knob
-   expression, a knob cannot carry a rule, and a rule cannot sit in any other
-   parameter.
+3. *Two fields of two kinds.* Only the thin crab and RF cavities' phases and
+   strengths can vary; each kind writes its own `_turn_modulation_wrap`,
+   `_realize_draws`, `_slot_rules`, `_slot_nominals` and `_turn_rule_values`
+   and rebuilds its element positionally. A strong beam's size or orbit, a
+   tune, a magnet's strength or offset cannot vary at all, except through a
+   hand-written action that writes a runtime field every turn
+   (`validation/tracking_task_turn_update.jl` moves a strong beam's centroid
+   this way). Several fields cannot even take a knob: the strong beams'
+   `beta`, `alpha`, `sigma`, coupling and covariance and every entry of a
+   `LinearOptics` point are refused as knob expressions, because folding them
+   into trees cost up to 80 times the numeric build (`../knob_control.md`,
+   the friendly constructors).
 4. *The record.* The series stores offsets, not realised values
    (`turn_modulation_record.md`, D3), with the nominals of the window's first
    compile, so on the prepared route a ramped noisy cavity's realised value is
@@ -132,12 +168,15 @@ field, `_prepare_nominal`, `src/elements/rf_cavity.jl`).
    so provenance depends on construction order and, under MPI, rank identity
    relies on identical construction order (the row "`rng_id = 0` makes
    turn-modulation provenance depend on construction order", F-71).
-7. *The carried items.* The turn-modulation owner items (a) to (g), the
+7. *No correlation and no state.* Every rule is one scalar per slot; two
+   rules are independent unless they share a slot; nothing carries state, so
+   a random walk or a filtered drift needs a precomputed table.
+8. *The carried items.* The turn-modulation owner items (a) to (g), the
    stateful-rule checkpoint (reserved, never written), the spectral DC bin
    (decision 20), the default-beam swap's recompile (9a), audit F-61, F-67,
    F-68, F-69 with U31-4, F-70, F-71 (decision 18), the PTC cavities' ramp
    route. Section 5 places each.
-8. *Two defects found while surveying* (this session's explorers, confirmed
+9. *Two defects found while surveying* (this session's explorers, confirmed
    by reading and by probes). (a) **Every line of more than 128 entries
    allocates in `update_line` every turn, wrapped or not**: past
    `_HOST_FUSION_LIMIT` it takes `_update_line_host`, a `Vector{Any}` and a
@@ -169,10 +208,12 @@ the wrapper at launch, so the kernel sees the bare element and the kernel
 cache, keyed on the converted tuple's type, is unchanged by modulation. The
 task's post-compile binds rebuild wrapped elements from their bound `base`
 (`_survey_rebind`, which sets a harmon cavity's `k = 2 pi h beta0 / C` and its
-`ds_turn`, both `NaN` before; `_aperture_rebind`; `_chain_rebind`). **Kept**:
-the pure, type-preserving refresh; the innermost wrap; the drop to `inner` at
-the device boundary; the one evaluation shared by the element and the
-recorder (`turn_modulation_record.md`, D5).
+`ds_turn`, both `NaN` before; `_aperture_rebind`; `_chain_rebind`).
+`compile_runtime` wraps the turn modulation innermost, then the misalignment,
+then the design roll (`src/knowledge/Knowledge.jl`). **Kept**: the pure,
+type-preserving refresh; the drop to `inner` at the device boundary; the one
+evaluation shared by the element and the recorder
+(`turn_modulation_record.md`, D5).
 
 **The counter RNG keys.** A rule's draw is `octopus_normal(seed, method,
 turn, rng_id, 0, 1024 + slot, T)` (`_RULE_COMPONENT_BASE = 1024`); pink
@@ -181,7 +222,7 @@ and the rule returns `T(sigma) * acc / sqrt(T(K))` with `acc` summed over `k =
 0 .. K - 1`; crab phase harmonic `i` is slot `i`, its strength slot `N + i`;
 the RF cavity's phase slot 1 and strength slot 2; a spectral table puts its
 slot in the turn field and the bin in the particle field. **Kept bit for
-bit** (D10): the crab-noise example and validation are the preservation
+bit** (D12): the crab-noise example and validation are the preservation
 baseline (owner decision 8). The review's probe confirmed the crab cavity's
 Float64 realisation equals the proposed spellings on 10,000 of 10,000 turns.
 
@@ -189,8 +230,8 @@ Float64 realisation equals the proposed spellings on 10,000 of 10,000 turns.
 ring cavity's nominal at the live reference with "the calls, operands and
 order `_rf_normalized` applies to the stored inputs at compile", and forms a
 harmon cavity's `k` as `_survey_rebind` does, so it is bit for bit the
-recompile route's cavity. This is the design's central idea already working
-for one kind: **a per-turn rebuild through the compile's and the bind's own
+recompile route's cavity. This is the design's central idea working for one
+kind: **a per-turn rebuild through the compile's and the bind's own
 arithmetic**. Measured: **5.5 ns and 0 B per call**, against **11.2 us and
 3,088 B** for the cavity's whole `compile_runtime` (probe M1).
 
@@ -198,10 +239,10 @@ arithmetic**. Measured: **5.5 ns and 0 B per call**, against **11.2 us and
 are mutable host objects whose device views are built at each adapt, with a
 workspace in a `WeakKeyDict` keyed by the element's identity
 (`src/track/strong_beam_track.jl`); the kernels read `thin.kbb` at tracking
-time. A per-turn rebuild would allocate a workspace per turn. A strong beam
-behind a wrapper is refused by a run with an artifact under the default
-`luminosity_tracking = :isolated` ("strong-beam element(s) hidden behind a
-wrapper", `src/tasks/Tasks.jl`). Both facts decide D5: no wrapper for them.
+time. A strong beam behind a wrapper is refused by a run with an artifact
+under the default `luminosity_tracking = :isolated` ("strong-beam element(s)
+hidden behind a wrapper", `src/tasks/Tasks.jl`). Both facts decide D5: a
+strong beam's realised fields are written into the live object, no wrapper.
 
 **Knob evaluation is not a per-turn tool, and knob arithmetic is
 syntactic.** `knob_value` takes the registry lock and builds an `Any[]` per
@@ -215,6 +256,12 @@ expression objects (`2 * e`) is refused on purpose, with a directed message
 constructors, not an operator. `KnobConst` holds a Float64 and `_knob_node`
 refuses a dual.
 
+**Parameter metadata carries a type.** Every registered parameter's
+`ParamMeta` declares its `type` (`src/knowledge/Knowledge.jl`; the crab
+cavity's `N` is `Integer`, its strengths tuples of reals), and
+`validate_element_metadata()` checks it: D3 derives which fields accept a
+turn value from it, with no list.
+
 **What the record holds.** `/turn_modulation/<slot>/<k>/<label>` provenance
 (kind, rng_id, digest, name, length, sigma, octaves, the `nominal_*`
 attributes) and, under `record_turn_modulation = true`, a `series` of
@@ -226,7 +273,7 @@ through the batched writer (`src/tasks/RunArtifact.jl`).
 BigFloat (`TurnTable{BigFloat}` exists for it) with `_DRAW_SHADOW`, and the
 reader has "rf modulated" and "crab modulated" rows; the draw preflight
 `_counter_draw_type(::TurnModulated, B)` (the owner's answer 4 of
-2026-12-09) reads the wrapper's rules. D7 keeps all of it working.
+2026-12-09) reads the wrapper's rules. D8 keeps all of it working.
 
 **Where it runs.** Both turn loops of `TrackingTask` (the fast loop, which
 calls `update_line`, and the general loop, whose segments call
@@ -244,606 +291,593 @@ and rank 0 writes.
 Each names the alternative it rejects. Where a decision supersedes an
 earlier recorded one, it says so.
 
-**D1. One value language: the knob expression gains one leaf, the turn
-source, composed syntactically.** A parameter's value is an expression tree
-whose leaves are numbers (`KnobConst`), knob references (`KnobRef`) and
-**turn sources** (`TurnSource`, a new node type wrapping a source object);
-the whitelisted operators are unchanged. A knob may be defined by such an
-expression, a **program knob** (`@knob hsr.E0 = TurnProgram(values)`), so a
-shared quantity (the ramp's energy, a companion phase, one noise driving
-several cavities) is written once and read by name. Composition stays
-syntactic, as `../knob_control.md` asks and audit U14-7 pinned: `@knob_expr`
-and `@knob` accept a source constructor call by name (the names derived from
-the source catalogue, never listed) and `$`-interpolation of a source object
-or a number, evaluated when the expression is built; eager arithmetic on
-expression objects stays refused. The language stays closed and data: a
-source is a plain struct with a documented evaluation, printable,
-serialisable, comparable, its dependencies static. A "pure function of the
-turn" (decision 8) is an expression of the leaf `TURN` over the whitelist,
-not arbitrary code.
+**D1. One object, the turn value.** `TurnValue` maps the absolute turn `n`
+to one value or to a fixed number of values (its **outputs**, D13). Its
+constructors:
+
+| Built from | Spelling | Addressable at any turn |
+|---|---|---|
+| a table | `TurnValue(values; name)` (`values` a vector, or a matrix of turns by outputs) | yes; a run past its end refused before the window |
+| a function | `TurnValue(f; name)`, `f(n)` returning a number or a tuple | yes |
+| a generator with state | `TurnValue(g; name)`, `g` implementing Julia's iteration protocol, each `iterate` the next turn's value(s) | no: in order (D2) |
+| the library | `TurnProgram(values; start_turn, hold=:ends)` (the ramp's program), `WhiteNoise`, `PinkNoise`, `SpectralNoise`, `CorrelatedNoise`, a multi-channel spectral source (D13), `OrnsteinUhlenbeck` and a random walk (generators), `TURN` (the turn number) | as their kind |
+
+The library sources are turn values like any other; their keys and
+nominals are in D12. A **function** must be pure: its value at `n` depends on
+`n` and on what it closed over at construction, never on a global state
+that moves, and any randomness in it comes from the counter RNG with explicit
+keys; a `name` is required (it labels the record and the provenance); it
+cannot be written to a TOML snapshot (the precedent: `SpectralNoise`, which
+holds a function, is refused there today); the compile cache compares it by
+identity. The record keeps every realised value (D11), so a run with a
+function is reproducible from its artifact even though the function is not.
+A **generator** is the "`yield`" the owner asked for, in Julia's own form: an
+iterator (`iterate(g)`, `iterate(g, state)`), type-stable, with no task switch
+per value (a `Channel` producer would switch tasks on every value and could
+not be saved); its state is a value the task holds (D2).
+
+**Composition.** A turn value composes with numbers, knobs and other turn
+values in an expression, like a knob, and a knob may be defined by one (a
+**program knob**: `@knob hsr.E0 = TurnProgram(values)`), so a shared quantity
+is written once and read by name. Composition is syntactic, as
+`../knob_control.md` asks and audit U14-7 pinned: `@knob_expr` and `@knob`
+accept a library constructor call by name (the names derived from the
+catalogue, never listed) and `$`-interpolation of a turn value or a number;
+eager arithmetic on expression objects stays refused (question 1 asks
+whether arithmetic operators on turn values should build trees instead).
+In the expression language a turn value is a new leaf node, `TurnSource`;
+the whitelisted operators are unchanged.
 
 Supersedes `turn_modulation.md` D2 ("turn dependence is never expressed as a
-knob expression of the turn": the turn-dependent leaves never reach a
-per-turn knob evaluation, so D2's cost argument holds, but the expression now
-carries them) and D7's assignment of the offset semantics to the table rule
-(the expression around a source states `phi + d` or `S (1 + d)`; the source
-is a value).
+knob expression of the turn": the leaves never reach a per-turn knob
+evaluation, so D2's cost argument holds, but the expression now carries
+them) and D7's assignment of the offset semantics to the table rule (the
+expression around a value states `phi + d` or `S (1 + d)`; the value is a
+value). *Rejected:* (a) per-kind noise keywords beside knobs (today); (b)
+moving the knob epoch check into the turn loop with a recompile per turn (the
+recompile route's 55 us to 4.7 ms per step); (c) functions refused outright
+as code rather than data (the first draft's choice; the record of realised
+values makes them reproducible, and the owner asked for them).
 
-*Rejected:* (a) per-kind noise keywords beside knobs (today: each new field
-is new code, and nothing composes); (b) a closure `f(turn)` as a leaf (code,
-not data: not serialisable, not comparable for the compile cache, not
-checkable at definition time, not recordable); (c) moving the knob epoch
-check into the turn loop with a recompile per turn, the "clean extension"
-`../knob_control.md` section 5 names (a whole-line compile per turn: the
-recompile route's 55 us to 4.7 ms per step, and the evaluator's 306 ns per
-five-node expression); (d) arithmetic operators on sources building trees
-(convenient, but it reverses U14-7 for one leaf type and splits the language
-into two composition rules: question 1).
+**D2. State: values without state are addressable at any turn; generators run
+in order.** A table, a function, a program, the noise sources and `TURN` are
+pure functions of the turn: a window may start anywhere (`start_turn`), the
+buffer may compute ahead, every MPI rank computes the same value. A generator
+carries state: the task's plan owns it, advances it one turn per row and
+keeps it across `execute!` calls; a window that does not start at the turn
+after the last one (a `start_turn` reposition, a new task on the same plan)
+is refused by name ("a generator runs in order; restarting it from a saved
+state is not supported yet"), and so is a second consumer advancing the same
+generator object from another task. Its randomness, if any, comes from the
+counter RNG keyed on the turn and its own `rng_id` (`OrnsteinUhlenbeck(...;
+rng_id)`), so every MPI rank runs the same sequence. A restart from a saved
+state is a later stage (the owner's direction 4): the artifact's reserved
+`/turn_modulation/<slot>/state` group (`turn_modulation_record.md`, D10) keeps
+its reservation, renamed with the record (D11), and the row "Stateful
+turn-modulation rules ..." stays open for it.
 
-**D2. The sources, and what a source is.** A source is a **pure function of
-`(seed, rng method, absolute turn)`** and its own fields; nothing carries
-state from one turn to the next. The catalogue:
+**D3. Every numeric field accepts a turn value; structure does not.** A
+field accepts a turn value when its declared `ParamMeta` type is a real
+number or a container of real numbers (a tuple, a named tuple, a vector or a
+matrix of reals), at any position inside it; the set is derived from the
+metadata, never listed, and a tripwire fails when a numeric field of a
+registered kind cannot take one. Refused by name: fields that set the
+element's compiled type or structure, because changing them per turn would
+recompile code (decision 8: "never recompiling code"): integer counts (a
+crab cavity's harmonic count `N`, `nst`, a strong beam's slice count `ns`,
+the integrator order, a cavity's `harmon`), symbols and enumerations
+(`slice_method`, `misalign_convention`, `virtual_drift`), flags, the tracking
+method, names. Each refusal names the field and why.
 
-| Source | Value at absolute turn `n` | Nominal (D3) |
-|---|---|---|
-| `TurnTable(values; name, nominal=0)` | `values[n + 1]`; the window check refuses a run past its end | `nominal` |
-| `TurnProgram(values; start_turn=0, hold=:ends)` | `values[n - start_turn + 1]`, the first and last values held beyond the ends (the ramp's convention, `_ramp_index`) | `values[1]` |
-| `WhiteNoise(sigma; rng_id, lane)` | `sigma * octopus_normal(seed, method, n, rng_id, 0, 1024 + lane, W)` | `0` |
-| `PinkNoise(sigma; rng_id, lane, octaves=16)` | `sigma * acc / sqrt(K)`, `acc` the sum over `k = 0 .. K - 1` of the normal at turn `n >> k`, component `1024 + lane + 64 (k + 1)` (today's order) | `0` |
-| `SpectralNoise(sigma, band, spectrum; rng_id, lane, turns, amplitudes)` | resolved by the plan into a table (D12) | `0` |
-| `TURN` | the absolute turn `n` as a number, so a pure function of the turn is an expression (`A * sin(2pi * Q * TURN)`) | `0` |
+A field holding a turn value is **dynamic**; a field holding numbers and
+static knobs is static and lives as today (resolved at compile, a knob move
+recompiling the line at the next `execute!`). A line with a reference program
+(D7) keeps the per-turn knob epoch check today's ramp loop runs, so a static
+knob moved by a user hook inside the window recompiles within it, as the
+prepared route does today (the R6-1 pin); a line without one sees such a move
+at the next `execute!`. No behaviour the suite pins moves.
 
-`W` is the plan's working type (D7). `TurnTable`'s values are offsets or
-absolute values as the expression around it makes them, and its `nominal`
-says which (the value the contextless element takes, D3); `TurnProgram`
-exists beside it because a program is an absolute schedule with a held end
-and a start turn, the ramp's semantics, where a table refuses to run past its
-end. Each source's keywords land with metadata and invalid and inactive
-behaviour: `lane` an integer from 1 below the component band other consumers
-draw from (the range stated in the metadata, a lane outside it refused by
-name), not a keyword of a table or a program; `hold` only `:ends` until
-another is asked for; `nominal` finite.
+Each turn value has a **nominal value** (a table's `nominal` keyword, default
+`0`; a program's first value; a noise source's `0`; a function's or a
+generator's `nominal` keyword, required, since nothing else defines it). The
+**base element** is the one built with every turn value at its nominal: the
+element the contextless `track!` tracks (the RF-cavity lesson,
+`turn_modulation.md` section 2, kept) and the one `compile_runtime` returns
+as `inner` before any turn.
 
-*Rejected:* stateful sources (an IIR filter, a counter; `turn_modulation.md`
-D6 admitted them and nothing shipped one). A stateful source makes a value
-depend on the path: the buffer (D8) would have to checkpoint state at the
-consumed turn, not the computed one; a restart at `start_turn` would need the
-state; MPI identity would need the same history on every rank. A
-finite-impulse-response filter on keyed draws gives any spectrum statelessly
-(`turn_modulation.md`, 5.4) and a table gives any sequence. The reserved
-`/turn_modulation/<slot>/state` group (`turn_modulation_record.md`, D10) is
-withdrawn and the row "Stateful turn-modulation rules ..." closes (question
-2). A value that depends on the beam (feedback) is not a turn value: it is an
-observer-driven action, out of scope.
+**D4. Propagation: the element's own construction, replayed with the turn's
+values.** A turn value given to a friendly constructor reaches everything the
+constructor derives from it: `Linear6DSpec(optics; dmu)` forms its matrix
+from the optics and the advance, `GaussianStrongBeamSpec` its covariance and
+slices from `beta`, `alpha`, `sigma` and `sigz`, a bend its curvature from
+`angle / L`. Two routes reach the derived values, and the design uses both:
 
-**D3. The split at compile, and the nominal element.** `compile_runtime`
-resolves every static part as today (one `:knob_resolution` receipt). A
-parameter whose expression reaches a source is **dynamic**. A dynamic value
-on a parameter its kind does not declare turn-variable (D4) is refused by
-name at compile, naming the parameter and the kinds that declare it
-(question 5). Each source has a **nominal value** (table above); the **base
-element** is the realisation with every source at its nominal, the element
-the contextless `track!` tracks (the RF-cavity lesson, `turn_modulation.md`
-section 2, kept) and the one `compile_runtime` returns as `inner` before any
-turn. For noise the base is today's nominal cavity exactly; for a program it
-is the element at the program's first value. The realiser's inputs are the
-stored inputs in the precision they were given (`_stored_reference_input`),
-so the base equals today's compile for a Float32-given voltage too.
+1. **The generic route, exact for every field: replay.** A spec built with a
+   turn value records its construction: the constructor and its inputs, the
+   turn values among them, and the placement overrides applied after it
+   (`with_overrides`, the lattice's override layer). Each turn the plan
+   substitutes the turn's values into the inputs, re-runs the constructor,
+   `compile_runtime` and the task's binds for that element on the host, and
+   hands the result to the wrapper. The realised element is then bit for bit
+   the element a user would build from those numbers, because it is built by
+   the same code, validations and refusals included. No tree limits what can
+   propagate: an eigen-decomposition, a branch (an RBend's zero-angle
+   guard), a positive-definiteness check all run as they do at construction.
+   Cost: the construction plus the compile per modulated element per turn,
+   about 11 to 18 us for the cavities measured (probe M1; the constructors
+   of optics-derived kinds are to be measured), host-side, allocating.
+2. **Fast paths, where a measurement asks for one.** (a) *Symbolic folds*: a
+   constructor that already folds knob expressions into trees (the crab
+   strengths, the bend's `angle / L`) folds a turn value the same way; the
+   tree is lowered to a typed tape (D9) and the element rebuilt from the
+   folded fields by its runtime constructor. (b) *Typed realisers*: a kind's
+   runtime constructor split into a typed, allocation-free
+   `_realise(::Val{kind}, method, inputs)` (the prepared route's
+   `_prepare_nominal` is one: 5.5 ns). A fast path must equal the generic
+   route bit for bit (T1 compares them on every case), so it is an
+   optimisation, never a different meaning.
 
-**Static knobs keep today's life.** A static knob resolves at compile and a
-move recompiles the line at the next `execute!`. A line with a reference
-program (D13) keeps the per-turn epoch check today's ramp loop runs (one
-`Ref` read per turn), so a static knob moved by a user hook inside the
-window recompiles within it, as the prepared route does today (the R6-1
-pin); a line without one sees such a move at the next `execute!`, as today.
-No behaviour the suite pins moves.
+The generic route is what makes "every field" true at once; the fast paths
+are added kind by kind where stage 1's measurement (D10) shows the replay's
+cost matters, the RF cavity's prepared route kept as one from the start (so
+no ramp of today gets slower). The knob refusals made for cost (the
+`LinearOptics` entries, the strong beams' sizes and covariance) do not apply
+to turn values, which never fold into those trees on the generic route.
+Whether they are lifted for static knobs too is outside this note.
 
-**D4. One realiser per kind, shared with its compile and its binds.** A kind
-that declares a turn-variable parameter splits its runtime constructor into
-`_realiser_inputs(spec, method) -> inputs`, which reads the resolved spec
-once into a typed `NamedTuple` of the kind's physical inputs (the reference
-among them where the compile reads one, D5), and `_realise(::Val{kind},
-method, inputs) -> element`, typed and allocation-free. `compile_runtime`
-becomes `_realise(_realiser_inputs(spec))`; the per-turn refresh is
-`_realise(merge(inputs, values))` with the dynamic fields replaced.
+*Rejected:* (a) per-kind declarations of the turn-variable parameters with a
+hand-written realiser each (the first draft: two kinds' worth of fields, and
+every new field new code; the owner: "every field"); (b) symbolic
+propagation alone, like knobs (limited to what the whitelist's trees express,
+and the refused `LinearOptics` and covariance folds are exactly where it
+fails).
 
-The inputs include what the task's binds add after compile: a harmon
-cavity's circumference (its `k = 2 pi h beta0 / C` re-formed from the live
-`beta0` as `_survey_rebind` forms it, as the prepared route does today) and
-the survey's `ds_turn`, carried verbatim. The rebind walks (`_survey_rebind`,
-`_aperture_rebind`, `_chain_rebind`) rebuild the wrapper's inputs with its
-`base`, so the realiser reproduces every bind; a kind whose bind cannot be
-expressed so declares no turn-variable parameter. **The refreshed element is
-bit for bit the element a compile plus the task's binds at that turn's values
-builds** (the contract T1 pins, against compile plus binds, not
-`compile_runtime` alone).
+**D5. Where the wrapper sits, and the mutable strong beams.** Which fields
+are dynamic decides what is rebuilt:
 
-The declaration is metadata: `ParamMeta(...; turn_variable = true)`, shown
-by both `element_help` forms, checked by `validate_element_metadata()` (every
-turn-variable parameter's kind has a realiser), and the set derived, not
-listed, by a tripwire. The prepared route's `_prepare_nominal` becomes the RF
-cavity's realiser: the generalisation it anticipated. Stage 1 declares the
-thin RF cavity (phase, voltage or strength, the reference) and the PTC
-finite-length cavities on their voltage route (whose ramp takes today's
-recompile route at 117 against 76 ms per turn: the row "The prepared ramp
-route for the PTC finite-length cavities" closes with it); stage 2 the crab
-cavity (phase, both strengths).
+- **The element's own fields** (a strength, a phase, a voltage, optics): the
+  wrapper sits innermost, as today; the misalignment and roll wraps enclose
+  it and are bound once.
+- **Placement fields** (`x_offset`, `y_offset`, `z_offset`, `tilt`, the
+  pitches, `ref_tilt`: a vibrating quadrupole, a strong beam's offset): the
+  wrapper encloses the frame wraps, and the replay rebuilds the whole entry,
+  frames included.
+- **Fields that feed the line's survey** (a length, a bend's angle or
+  curvature): a turn that changes one re-runs the line's survey bind and
+  every bind that reads it (a harmon cavity's `k`, the cavities' `ds_turn`,
+  the circumference) before the turn is tracked; the cost is the line's, not
+  the element's, and stage 4 measures it before it is admitted (until then
+  such a value is refused by name, the one deferred class).
+- **The strong beams** (`ThinStrongBeam`, `GaussianStrongBeam`), whatever field
+  varies: no wrapper (a wrapped strong beam is refused under `:isolated`
+  luminosity with an artifact, and a wrapper whose `base` and `inner` are one
+  mutable object loses its nominal). The plan holds a handle to the live
+  object; the replay builds the turn's element and its fields (`kbb`, the
+  centroid, the covariance, the slices' vectors) are copied into the live
+  object in place, so the device workspace keyed by identity survives and
+  the device view copies the new values at the next adapt. The plan keeps
+  the nominal fields and writes them back when a window ends, normally or by
+  an error, so the contextless path outside a run tracks the base. The
+  luminous fused segment of `TrackingTask` captures the same objects, so it
+  sees the written values by identity (stage 1 pins it).
 
-*Rejected:* (a) the whole `compile_runtime` per turn per element (11.2 us and
-3,088 B for the RF cavity, 17.7 us and 5,056 B for a one-harmonic crab cavity,
-probe M1: 2,000 times the typed rebuild, and it allocates); (b) per-kind
-patches of individual fields (today: positional reconstructors, and the risk
-that a patch's arithmetic drifts from the compile's, which is exactly what
-the prepared route's "the compile's own arithmetic" rule prevents).
+**D6. Validation per turn, ahead of tracking.** Because the replay runs the
+constructor and the compile, every check they make runs on each turn's
+values: a covariance that is no longer positive-definite, a `gamma0` below 1,
+a non-finite strength. The plan fills its rows (one, or `K` with the buffer)
+and replays before the turn tracks, so a refusal names the field, the element,
+the turn value and the turn, and no particle has been tracked with an invalid
+element. A warning a constructor prints is printed once per window with the
+first turn that raised it, not once per turn.
 
-**D5. The reference is a turn value, read at the element's position; the
-strong beams are refreshed in place, without a wrapper.** A kind whose
-compile reads the reference (a physical-input cavity, a PTC cavity, the
-strong beam's derived scales) takes it as an input. The plan supplies, per
-turn and per such consumer, **the reference at the consumer's position**:
-under the flat model (stage 1) the reference program's value for the turn,
-the same everywhere; under the per-cavity model (stage 4, 7b) the entry
-reference plus the energy gains of the accelerating cavities upstream of the
-element in that turn.
-
-7a in stage 1, both cases of it. (i) *Static*: with no reference program, the
-strong beam's factors read the executing beam's CURRENT reference energy
-(today's `E0_current`, carried only for the receipt) and the compile key
-includes it, so a window after one that moved the beam's reference compiles
-the kick at the live energy. (ii) *Under a reference program*: the plan holds
-a direct handle to each strong beam whose scale reads the reference (no
-wrapper: a wrapped strong beam is refused under `:isolated` luminosity with an
-artifact, and a wrapper with `base === inner` mutated in place would lose the
-nominal) and writes `thin.kbb` per turn with `_strong_beam_kick_scale` at the
-live energy, the arithmetic `_derived_strong_beam_scales` applies after its
-checks (those run once at compile). `klum` reads no energy and does not
-move. The plan keeps the nominal scalars and writes them back when a window
-ends, normally or by an error, so the contextless path outside a run tracks
-the base (D3). The device view copies `kbb` at every adapt already; the
-luminous fused segment of `TrackingTask`, which captures its beams at plan
-build ("exact while no strong beam is turn-modulated"), captures the same
-objects, so it sees the written values by identity: stage 1 pins it. Owner
-decision 7: "reading the reference at the strong beam's own position".
-
-What does not follow: the strong beam's sizes, which are its own parameters
-(and today refused as knob expressions: `beta`, `alpha`, `sigma`, the
-coupling and the covariance); a ramping strong beam's adiabatic damping is a
-later declaration, not this note's.
-
-**D6. One wrapper, its type free of the sources; lines without dynamic
-values skip the refresh.** The wrapper keeps its name and role:
-`TurnModulated{E,I}` with `base::E`, `inner::E`, `inputs::I` (the realiser's
-static inputs, `isbits` for every kind this note declares) and `columns` (its
-range in the plan's row). The sources leave the wrapper for the plan, so the
-wrapper's type no longer grows with the mix of rule types (today
-`TurnModulated{E, CrabCavityNoise{Tuple{...}}, D}` is one host specialisation
-per mix), and the wrapper is `isbits` whenever the element is. The hook is
-renamed and made internal, `_refresh(w, row)` and `_refresh_line`; the
-exported `update`, `update_line` and `realize` go (`update` collides with
-`CUDA.update`, owner item (a), whose row says the rename is the owner's call:
-question 10); `Octopus.update` stays as an unexported stub that refuses by
-name with the replacement (the standing rule).
-
-A line with no dynamic parameter has no plan and **is not refreshed at all**:
-today every line pays `update_line` every turn (13.0 us on 120 plain drifts,
-0 B; 65 to 151 kB on 129 to 300 entries, defect 8 (a)). A line with one walks
-only its wrapped entries, positions known at plan build. Lines past 128
-entries need a representation that does not box: the stage-1 unit specifies
-it (for example the realised elements in typed cells the long-line host map
-reads, so nothing is stored back through the `Ref{Any}`) and measures it
-before T10 claims zero bytes. The wrapper's added `inputs` grow the host tuple
-and the CPU per-worker copy (the row "Quiet-machine benchmark of the per-turn
-rebuild ..." measured +960 B per worker per turn for 20 wrappers on 40
-entries): stage 1 measures it beside the old wrapper. *Rejected:* a new
-wrapper type beside the old (two mechanisms for a stage, then a rename);
-mutating a realised element in place for the immutable kinds (kills `isbits`
-for the fused tuple, `turn_modulation.md` D3).
-
-**D7. Arithmetic: sources and tapes in a working type `W`, Float64 for
-tracking; the realiser converts.** The plan evaluates sources and lowered
-expressions in its working type `W`: `Float64` for every tracked line,
-Float32 lines included, and `BigFloat` for the rounding reader's 256-bit
-reference (so `_widen_through` and `_DRAW_SHADOW` keep widening the sources,
-and the reader's "rf modulated" and "crab modulated" rows keep reading the
-modulated value's rounding rather than a rounded value widened after). The
-realiser converts the result to the element's `T` exactly as the compile
-converts a resolved number. One contract (D4) covers every precision.
-Consequences:
-
-1. **Float64 lines reproduce today bit for bit** when the expression is
-   spelled in today's order (`phi0 + d`, `S * (1 + d)`, `d = sigma * normal`;
-   section 6 gives the spellings), **except an RF cavity's strength noise on
-   the voltage or physical-input route**: today it scales the derived
-   strength, `T(rf_strength(V)) * (1 + d)` (on the prepared route at the
-   turn's energy too); under D4 the noisy voltage passes through the
-   compile's arithmetic, `rf_strength(V (1 + d))`, the same relative voltage
-   error at another rounding. The review's probe: **26,712 of 100,000 turns
-   differ**. No baseline fixture holds such a cavity; the suite's RF
-   strength-noise pins are re-recorded with the measured distance (stage 2),
-   and the strength route's `strength = S * (1 + r)` is the one bitwise
-   spelling.
-2. **Float32 lines move**: today a rule draws in `T` (`octopus_normal(...,
-   T)`) and adds in `T`; under D7 the draw and the sum are Float64 and
-   rounded once, so a Float32 cavity's realised phase and strength differ by
-   about an ulp of Float32 and the draws by more (a different normal from the
-   same Philox word); pins that read Float32 modulated values bitwise are
-   re-recorded after the blast-radius search (question 3).
-3. **Audit F-67 disappears**: a complex-typed cavity receives `T(value)`, a
-   constant with zero imaginary part, and nothing reaches
-   `octopus_normal(..., ComplexF64)`. **Derivatives** (owner item (b)): a
-   dual static parameter outside every dynamic expression passes, the
-   dynamic field arriving as a constant with zero partials; a dual knob
-   INSIDE a dynamic expression (`Sx_knob * (1 + d)`) is refused by name at
-   plan build, since `KnobConst` holds a Float64 and the tape would drop the
-   partials silently; a test pins both.
-4. A table's entries are stored in `W`'s storage type, Float64 (a Float32
-   vector widens exactly; its digest, taken over the stored values, changes);
-   `BigFloat` tables stay for the reference. The refusal of a Float32 table on
-   a Float64 cavity (owner item (d), third default) has nothing left to
-   protect: the value is rounded to `T` as every number is (question 10).
-5. The draw preflight `_counter_draw_type` reads the plan's sources instead
-   of the wrapper's rules; the reader's rows and the preflight are in stage
-   2's blast radius.
-
-*Rejected:* evaluation in the element's `T` (keeps Float32 bitwise, but a
-Float32 line's modulated value is then not a compile at that value, since the
-compile evaluates a knob expression in Float64; F-67 would need its own
-refusal).
-
-**D8. The turn-value plan, lowered expressions, and the buffer.** Each
-compiled line (each beam's line in a strong-strong task) with a dynamic
-value gets one `TurnValuePlan`, built at compile and cached with the line:
-its sources, one **tape** per dynamic parameter (the expression lowered to a
-fixed list of typed ops over a `W` register file, leaves pointing into the
-sources' columns), the wrappers' column ranges, the strong beams' handles,
-and the reference program with its positions (D5). Sources are deduplicated
-by key **after** the sharing check (D10) has run on them, so an accidental
-duplicate warns and an intended one is a named knob read twice. Spectral
-tables are cached apart from the plan, keyed by the source (D12), so a static
-knob recompile rebuilds the plan and keeps the tables. The global seed is
-read when the plan is built (where the compile reads it today); the
-seed-drift warning stays at each `execute!`.
-
-Per turn the plan fills one **row**: the sources' values, then every dynamic
-parameter's value; the wrappers read their columns. The row is the one
-evaluation the element and the recorder share (D9). Under a reference program
-the boundary map at the end of turn `n` needs `P0(n + 1)`: the plan evaluates
-the reference program for turn `n + 1` on its own at that point, one turn
-ahead of the rows (a pure function, nothing stored beyond the window).
-
-`turn_value_buffer`, an option of every execution policy (CPU threads,
-multi-process, CUDA; one meaning): `0` evaluates each row when its turn
-starts; an integer `K >= 1` evaluates `K` rows ahead into a `K`-row matrix,
-refilled in chunks, never past the window's last turn (so a window boundary
-is a buffer boundary and a restart at any `start_turn` reads the same
-values); `:auto` chooses `K = clamp(budget / row_bytes, 1, window turns)`
-with a budget of 64 MiB per process, declared in the option's metadata and
-recorded in the receipt. Decision 8 lists the three values without naming a
-default; this note proposes `:auto` (question 4). **Results are bitwise
-identical for every `K`** by D2 (each entry a pure function of the turn) and
-by the tape evaluating each row on its own, never across rows. The option
-lands as every public option does: its runtime consumer (the plan),
-structured metadata, invalid and inactive behaviour (a negative or
-non-integer `K` refused by name; a line with no plan reads it as inert and
-the receipt says so), and an effectiveness test at the consumer boundary: `K`
-in `{0, 1, 7, :auto}` bitwise (the `_segments_effectiveness` template) AND
-the consumer's own count, the number of fills `ceil(turns / K)` and the
-buffer's row count in the receipt, which an inert option would not produce.
-
-What the buffer buys, measured: one source plus one five-node expression is
-**49 ns per turn** row by row and **59 ns per turn** in a chunk of 1,024
-(probe M2), against a turn of tracking of **3.4 ms** for 10,000 particles on a
-40-element line (`turn_modulation.md`, section 7). For the sources this
-note ships, the buffer cannot move a run's time measurably; it pays where a
-row is expensive (the deferred stateless band rule, `spectral_turn_table.md`
-D10: K cosines per turn; a program interpolated on a fine grid) and it lets
-the recorder write a chunk per refill instead of a row per turn.
-
-**D9. The record keeps realised values.** Supersedes
-`turn_modulation_record.md` D3 (offsets recorded, realised values derived),
-as decision 8 asks: the record keeps what the tracking used. Under
-`record_turn_values = true` (the option renamed with the mechanism, off by
-default, the old keyword refused by name), each execution slot's group
-`/turn_values/<slot>` holds two datasets, `parameters` (turns by dynamic
-parameters: each realised value as the realiser received it) and `sources`
-(turns by sources: each source's value), written from the plan's rows, chunk
-by chunk. "What the tracking used" has two readings, and the note proposes
-the spec-level one (question 9): the realised PARAMETER values (a voltage, a
-phase, an energy), from which the realiser rebuilds the kernel's fields
-(`strength`, `k`, `beta0`, a strong beam's `kbb`) bit for bit, which T7
-checks; the runtime fields themselves would tie the artifact's format to a
-runtime representation `AGENTS.md` says may change. Column labels are
-`<element name>.<parameter>[i]` and the source's label; the group's
-attributes carry each source's provenance (kind, rng_id, lane, sigma,
-octaves, digest, band, amplitudes, name, nominal) and each element's (name,
-line index, beam, kind). The provenance is written whether or not the series
-is, as today. Three items close with it: the per-turn nominal series of a
-ramped cavity (ruling 42: the energy is a recorded parameter of the reference
-program, the program included); owner item (g) and audit F-61 (the group's
-header, with its counts and labels, is written before the first row, so a
-crash leaves a group with zero rows and never reads as an unmodulated
-continuation; a reader names a torn or foreign group in its refusal). An
-artifact written before the redesign holds `/turn_modulation`; the new
-reader refuses that group by name with the last commit that reads it
-(question 8).
-
-**D10. Keys, stream ids and the sharing check.** A noise source keeps
-today's cells: `(seed, method, turn, rng_id, particle 0, component 1024 +
-lane)` and the pink stride. `lane` is the source's own field (default 1), so
-a source migrated from today's slot `s` takes `lane = s` and draws the same
-numbers: the crab-noise baseline is preserved bitwise (section 6). **Stream
-ids are explicit**: a noise source without an `rng_id`, or with `0`, is
-refused by name at construction (`SpectralNoise` included, which takes a
-counter id today), as `spectral_turn_table` refuses it today; the provenance
-of a run then never depends on construction order, and every MPI rank builds
-the same plan from the same script by construction (the row "`rng_id = 0`
-..." closes; the example's hand numbering becomes the rule; question 7).
-
-**Sharing is named; coincidence warns.** Intended sharing is one named knob
-read in several places (`@knob tccb_d = WhiteNoise(...)` read by both
-strength planes). The sharing check runs on the line's sources before
-deduplication and compares the **cells** they draw from, not their ids: two
-inline sources whose cells coincide draw identical values, and the warning
-says so and names both sites (today's warning, kept for the accident); two
-sources on one id in disjoint cells are independent and pass silently (audit
-F-68: today a white rule and a spectral table on one id warn "identical
-values ... fully correlated noise" while sharing no cell, measured
-correlation 0.054). The check includes the other consumers' documented
-cells (a radiation element's, a noisy BPM's; the layout comment above
-`_RULE_COMPONENT_BASE`). The pink layout's 64-slot refusal (owner item (e),
-U7-1) is replaced by the same check: with explicit ids and lanes, a
-collision is a coincidence of cells the check names, not a limit on the
-harmonic count (question 10). *Rejected:* a default id derived from the
-source's address (element name and parameter path, hashed): it works only on
-named lines, moves when an element is renamed, and a source used in two
-places has two addresses; the counter (today).
-
-**D11. Names.** Every provenance entry, receipt entry and column label
-carries the element's placement name and its line index; an element of a
-bare tuple line has no name and is labelled `#<index>` (the row "receipt and
-provenance name an element by its type only" and F-62 close). The example's
-workaround (the cavity's name in each table's `name`) goes.
-
-**D12. Spectral sources live in a cache of their own.** A `SpectralNoise` is
-resolved by the plan's build, not by `compile_runtime`: synthesised once per
-key (`seed`, `rng_id`, `lane`, `turns`, the spectrum, the band, the
-amplitudes) into a cache kept apart from the plan, so a static knob
-recompile or a beam swap under an unchanged seed keeps the table, and the
-seed-drift warning stays. Decision 20 lands with it as decided: the band may
-start at 0; a spectrum finite at zero gets its DC bin (a real bin, Gaussian
-under `:rayleigh`, a random sign of fixed size under `:fixed`, counted once
-in the normalisation); a spectrum infinite at zero (`:pink`, a custom `1/f`)
-skips it, documented and recorded in the table's provenance; a band with a
-positive lower edge is unchanged bit for bit. Audit F-70 (the docstring keys
-the Rayleigh moduli on `0`, the code on the slot, now the lane) and F-71 (the
-fewer-than-32-bins warning printed before the `rng_id = 0` refusal: every
-refusal precedes every warning) are fixed in the same stage. The
-default-beam swap (9a): with the tables cached apart, a swap's remaining
-recompile is the loss record's binding on a line with an aperture; the stage
-measures that compile against a per-turn cost and closes the row by the
-measurement, as the row asks.
-
-**D13. The reference program is a task option; the beam stays numeric.**
+**D7. The reference program: a task option, the beam numeric; 7a and 7b.**
 Today the ramp's knob-given reference is the cavities' design reference and
 the executing `Beam` is numeric: a `Beam` built on a knob-given reference
-resolves it at construction (`_numeric_reference`), and `_transition_reference!`
-refuses a knob-given one. The redesign keeps the beam numeric (API migration
-stage 4) and puts the program on the task: `TrackingTask(lattice;
-reference_program = ReferenceParticle(; mc2, charge, E0 = @knob_expr(hsr.E0)))`,
-a knob-given reference whose energy is a program knob (in a strong-strong
-task one per beam, `reference_programs = (ref1, ref2)`). The option lands
-with its consumer (the plan and the boundary map), metadata, invalid and
-inactive behaviour (a numeric reference or one over a static knob refused by
-name: "a reference program reads a program knob") and an effectiveness test.
-Companions are program knobs (`@knob hsr.phi_s =
-TurnProgram(synchronous_phase_program(...))`), read by the parameters that
-need them; nothing declares them.
+resolves it at construction (`_numeric_reference`), and
+`_transition_reference!` refuses a knob-given one. The redesign keeps the
+beam numeric (API migration stage 4) and puts the program on the task:
+`TrackingTask(lattice; reference_program = ReferenceParticle(; mc2, charge,
+E0 = @knob_expr(hsr.E0)))`, a knob-given reference whose energy is a program
+knob (in a strong-strong task one per beam, `reference_programs = (ref1,
+ref2)`). The option lands with its consumer (the plan and the boundary map),
+metadata, invalid and inactive behaviour (a numeric reference or one over a
+static knob refused by name) and an effectiveness test. Companions are
+program knobs (`@knob hsr.phi_s = TurnProgram(synchronous_phase_program(...))`)
+read by the fields that need them.
 
-The boundary map of `../theory/reference_ramp.md` section 2 runs where it runs
-today: **after turn `n`'s last segment, before the luminosity rows and the
-task observers**, rescaling the momenta by `P0(n) / P0(n + 1)` from the plan's
-one-turn-ahead reference (D8); the beam's current reference moves at each
-window's end as today (ruling 38), and the ramp preservation instrument's
-continued windows read the same coordinates. The run checks (the design
-reference against the program, the beam's entrance reference, the knob
-against its program) and the beam-against-cavity check (closed 2026-12-08 by
-plan step 8, `92d10a8`, `62c5aa2`, `0cc2c44`; the owner's decision 11 (3) had
-carried it here) are kept, reading the program's value for the window's first
-turn. `ReferenceRamp`, its option schema, its receipts (`:reference_ramp`,
-`:reference_ramp_recompiles`) and its TOML codec go, each refused by name with
-this replacement (an old snapshot holding a ramp is refused on read with the
-replacement spelled out). Both routes go: every consumer of a program knob is
-a turn-variable parameter refreshed per turn, and a program knob read by a
-parameter no kind declares is refused at compile (D3; today such a consumer,
-a magnet whose normalised strength reads the energy knob or a strong beam's
-explicit `kbb` over it, takes the recompile route: question 5). Under the
-per-cavity model (stage 4) the boundary map moves into the accelerating
-cavities, which re-reference the coordinates where the energy changes, and
-the refusal of a ramp beside an accelerating cavity is lifted by the theory
-note that stage writes. *Rejected:* a `Beam` holding a knob-given reference
-(it reverses stage 4's numeric record and every reader of `beam.reference`);
-keeping `ReferenceRamp` as the spelling (decision 8 makes the program a
-knob program and the standing rule removes the replaced spelling; question
-6).
+A field whose construction reads the reference (a physical-input cavity, a
+PTC cavity, the strong beam's derived scales) is dynamic under a reference
+program, and the plan supplies **the reference at the element's position**:
+under the flat model (stage 1) the program's value for the turn, everywhere;
+under the per-cavity model (stage 5, 7b) the entry reference plus the energy
+gains of the accelerating cavities upstream of the element in that turn.
+**7a**, both cases, in stage 1: (i) static, no program: the strong beam's
+factors read the executing beam's CURRENT reference energy (today's
+`E0_current`, carried only for the receipt) and the compile key includes it;
+(ii) under a program: the strong beam's `kbb` realised each turn at the live
+energy at its own position (owner decision 7), written in place (D5).
 
-**D14. Where it runs.** Both `TrackingTask` loops and `StrongStrongTask`,
-under every policy. The fast loop refreshes only lines with a plan and its
-docstring is corrected. Under MPI every rank builds the same plan (explicit
-ids, D10; a spectral table synthesised from its key) and evaluates the same
-rows; rank 0 writes. The reference program, no longer a line action, is
-outside `_reject_unsharded_tracking_features`; it runs under several ranks
-once a two-rank against one-rank parity test pins it (decision 12; the
-boundary map is per particle on each rank's shard already). In a
-strong-strong task each beam's reference follows its own program, and the
-solvers' kick scales (`kbb1`, `kbb2`), which are task data rather than line
-elements, are refreshed the way D5 refreshes a strong beam: the plan holds a
-handle to the solver's scale fields and writes them per turn with the
-formula the task applies at compile, from both live energies; the stage
-first reads where the strong-strong task stores them (`_beam_scalars` in
-`src/tasks/strongstrong/slicing.jl` and the interface).
+The boundary map of `../theory/reference_ramp.md` section 2 runs where it
+runs today: **after turn `n`'s last segment, before the luminosity rows and
+the task observers**, rescaling the momenta by `P0(n) / P0(n + 1)` from the
+program's value one turn ahead (D9); the beam's current reference moves at
+each window's end as today (ruling 38). The run checks (the design reference
+against the program, the beam's entrance reference, the knob against its
+program) and the beam-against-cavity check (closed 2026-12-08 by plan step 8,
+`92d10a8`, `62c5aa2`, `0cc2c44`; the owner's decision 11 (3) had carried it
+here) are kept, reading the program's value for the window's first turn.
+`ReferenceRamp`, its option schema, its receipts and its TOML codec go, each
+refused by name with this replacement. Both of today's routes go: every
+reader of a program knob is a dynamic field. Under the per-cavity model the
+boundary map moves into the accelerating cavities, which re-reference the
+coordinates where the energy changes, and the refusal of a ramp beside an
+accelerating cavity is lifted by the theory note that stage writes.
+*Rejected:* a `Beam` holding a knob-given reference (reverses stage 4's
+numeric record and every reader of `beam.reference`); keeping `ReferenceRamp`
+as the spelling (decision 8 and the standing rule).
+
+**D8. Arithmetic: a working type `W`, Float64 for tracking; the construction
+converts.** The plan evaluates turn values and lowered expressions in its
+working type `W`: `Float64` for every tracked line, Float32 lines included,
+and `BigFloat` for the rounding reader's 256-bit reference (so
+`_widen_through` and `_DRAW_SHADOW` keep widening the sources, and the
+reader's modulated rows keep reading the modulated value's rounding). The
+replay hands the value to the constructor as a number, which converts it to
+the element's `T` as it converts any number. Consequences:
+
+1. **Float64 lines reproduce today bit for bit** when the expression is
+   spelled in today's order (`phi0 + d`, `S * (1 + d)`, `d = sigma *
+   normal`; section 6), **except an RF cavity's strength noise on the voltage
+   or physical-input route**: today it scales the derived strength,
+   `T(rf_strength(V)) * (1 + d)`; under the replay the noisy voltage passes
+   through the construction, `rf_strength(V (1 + d))`, the same relative
+   voltage error at another rounding (the review's probe: 26,712 of 100,000
+   turns differ). No baseline fixture holds such a cavity; the suite's RF
+   strength-noise pins are re-recorded with the measured distance, and the
+   strength route's `strength = S * (1 + r)` is the bitwise spelling.
+2. **Float32 lines move**: today a rule draws in `T` and adds in `T`; under
+   `W` the draw and the sum are Float64 and rounded once, so a Float32
+   cavity's realised phase and strength differ by about an ulp of Float32 and
+   the draws by more; pins that read Float32 modulated values bitwise are
+   re-recorded after the blast-radius search (question 2).
+3. **Audit F-67 disappears** (a complex-typed cavity receives a constant with
+   zero imaginary part). **Derivatives** (owner item (b)): a dual static
+   field passes, a dynamic field arriving as a constant with zero partials; a
+   dual knob inside a dynamic expression is refused by name, since the tape
+   would drop its partials silently.
+4. A table's values are stored in Float64 (a Float32 vector widens exactly;
+   its digest, over the stored values, changes); `BigFloat` tables stay for
+   the reference. The refusal of a Float32 table on a Float64 cavity (owner
+   item (d), third default) has nothing left to protect.
+5. The draw preflight `_counter_draw_type` reads the plan's turn values
+   instead of the wrapper's rules.
+
+*Rejected:* evaluation in the element's `T` (keeps Float32 bitwise, but a
+Float32 line's modulated value is then not a construction at that value).
+
+**D9. The turn-value plan and the buffer.** Each compiled line (each beam's
+line in a strong-strong task) with a dynamic field gets one `TurnValuePlan`,
+built at compile and cached with the line: its turn values (deduplicated by
+key after the sharing check, D12), one lowered **tape** per dynamic
+expression (a fixed list of typed ops over a `W` register file, leaves
+pointing into the turn values' columns), the generators' states, the wrapped
+entries and their construction records, the strong beams' handles, and the
+reference program with its positions (D7). Spectral tables live in a cache of
+their own (D15). The global seed is read when the plan is built (where the
+compile reads it today); the seed-drift warning stays at each `execute!`.
+
+Per turn the plan fills one **row**: every turn value's outputs, then every
+dynamic expression's value; the replays and fast paths read their columns.
+The row is the one evaluation the elements and the recorder share (D11).
+Under a reference program the boundary map at the end of turn `n` needs
+`P0(n + 1)`: the plan evaluates the program for turn `n + 1` on its own at that
+point, one turn ahead of the rows (a pure function; a program may not be a
+generator).
+
+`turn_value_buffer`, an option of every execution policy (CPU threads,
+multi-process, CUDA; one meaning): `0` fills each row when its turn starts;
+an integer `K >= 1` fills `K` rows ahead, in turn order (so a generator
+advances in order), never past the window's last turn; `:auto` chooses `K =
+clamp(budget / row_bytes, 1, window turns)` with a budget of 64 MiB per
+process, declared in the option's metadata and recorded in the receipt.
+Decision 8 lists the three values without naming a default; this note
+proposes `:auto` (question 3). **Results are bitwise identical for every
+`K`**: each row is computed on its own, in turn order, from the same values.
+The option lands as every public option does: its consumer (the plan),
+metadata, invalid and inactive behaviour (a negative or non-integer `K`
+refused by name; a line with no plan reads it as inert and the receipt says
+so), and an effectiveness test: `K` in `{0, 1, 7, :auto}` bitwise, AND the
+consumer's own count (the fills, `ceil(turns / K)`, and the buffer's rows in
+the receipt), which an inert option would not produce. The buffer fills rows,
+not elements: the replay runs each turn (D10 measures whether it should run
+ahead too).
+
+**D10. The GPU sees realised elements; the cost is measured before the
+design is called done.** Option (a) of the owner's direction 3: the host
+rebuilds each wrapped element every turn and the launch carries it as a
+kernel argument, as it carries the line today; nothing new reaches the
+device, and the strong beams' device views are rebuilt at each adapt as
+today. A table of values on the device, read by the kernel at its turn (option
+(b)), is deferred to the day a fused multi-turn kernel exists (the row
+"Borrow from BBSCL: fuse the weak-strong turn into one launch ...").
+
+**The measurement is part of stage 1's definition of done.** The host's
+per-turn work (the row fill, the replays or fast paths, the strong beams'
+writes, the tuple rebuild) against the turn's tracking time, on: CPU at four
+threads with 10^4 particles and CUDA with 10^6; lines of 40, 130 and 300
+entries; 1, 10 and 50 modulated elements; the generic route and each fast
+path; Float64 and Float32. Recorded as the fraction of the turn time, with
+the timings' clock stated. The criterion this note proposes (question 4): the
+refresh stays under 5% of the turn at the production sizes (the CUDA 10^6
+arm). Where it does not, in order: a fast path for the kind that dominates;
+the replay of turn `n + 1` run while turn `n`'s kernel executes (the launch is
+asynchronous; a second set of realised elements, the plan one turn ahead,
+which the buffer already provides); option (b), with its own design note.
+Today's numbers for scale: a generic replay is 11 to 18 us per cavity
+(probe M1), a turn of tracking 3.4 ms for 10^4 particles on 40 elements on
+four CPU threads (`turn_modulation.md` section 7); the GPU's turn at 10^6 is
+to be measured at stage 1.
+
+**D11. The record keeps realised values.** Supersedes
+`turn_modulation_record.md` D3 (offsets recorded, realised values derived),
+as decision 8 asks: the record keeps what the tracking used. Under
+`record_turn_values = true` (renamed with the mechanism, off by default, the
+old keyword refused by name), each execution slot's group `/turn_values/<slot>`
+holds `fields` (turns by dynamic fields: each realised field value as the
+construction received it, a number or one column per element of a container)
+and `values` (turns by turn-value outputs), written from the plan's rows,
+chunk by chunk. "What the tracking used" has two readings, and the note
+proposes the spec-level one (question 6): the realised FIELD values (a
+voltage, a phase, a sigma, an offset), from which the replay rebuilds the
+kernel's fields (`strength`, `k`, a matrix, a covariance, `kbb`) bit for bit,
+which T7 checks; the runtime fields themselves would tie the artifact's
+format to a runtime representation `AGENTS.md` says may change, and some are
+large (a strong beam's slices). Column labels are `<element name>.<field>[i]`
+and the turn value's name and output; the group's attributes carry each turn
+value's provenance (kind, name, rng_id, lanes, sigma, octaves, digest, band,
+amplitudes, nominal; a function's and a generator's name and the fact that
+they are not snapshot-able) and each element's (name, line index, beam,
+kind). The provenance is written whether or not the series is. The reserved
+`state` group (D2) moves under `/turn_values/<slot>`. Closed with it: the
+per-turn nominal series of a ramped cavity (ruling 42); owner item (g) and
+audit F-61 (the group's header, with its counts and labels, is written
+before the first row, so a crash leaves a group with zero rows and never
+reads as an unmodulated continuation; a reader names a torn or foreign group
+in its refusal). An artifact written before the redesign holds
+`/turn_modulation`; the new reader refuses that group by name with the last
+commit that reads it (question 7).
+
+**D12. Keys, stream ids and the sharing check.** A noise source keeps
+today's cells: `(seed, method, turn, rng_id, particle 0, component 1024 +
+lane)` and the pink stride. `lane` is the source's own field (default 1, an
+integer below the component band other consumers draw from, its range in the
+metadata, a lane outside it refused by name), so a source migrated from
+today's slot `s` takes `lane = s` and draws the same numbers: the crab-noise
+baseline is preserved bitwise (section 6). **Stream ids are explicit**: a
+noise source or a random generator without an `rng_id`, or with `0`, is
+refused by name at construction (`SpectralNoise` included, which takes a
+counter id today), as `spectral_turn_table` refuses it today; provenance then
+never depends on construction order, and every MPI rank builds the same plan
+from the same script (the row "`rng_id = 0` ..." closes; question 8).
+
+**Sharing is named; coincidence warns.** Intended sharing is one named knob
+(or one turn value object) read in several places. The sharing check runs
+on the line's turn values before deduplication and compares the **cells**
+they draw from, not their ids: two sources whose cells coincide draw
+identical values, and the warning says so and names both sites; two sources
+on one id in disjoint cells are independent and pass silently (audit F-68:
+today a white rule and a spectral table on one id warn "identical values ...
+fully correlated noise" while sharing no cell, measured correlation 0.054).
+The check includes the other consumers' documented cells (a radiation
+element's, a noisy BPM's). The pink layout's 64-slot refusal (owner item (e),
+U7-1) is replaced by the same check. *Rejected:* a default id derived from
+the source's address (works only on named lines, moves on a rename, a source
+used in two places has two addresses); the counter (today).
+
+**D13. Correlated values: several outputs from one evaluation.** A turn value
+may have `N` outputs, evaluated together once per turn into `N` columns of
+the row; an expression reads one with `v[i]` (or `v.x` for named outputs),
+and a one-output value is the `N = 1` case, so the interface stays one. Three
+kinds of correlation:
+
+1. **Instantaneous, between a few channels**: expressions over independent
+   sources (`x = sx n1`, `y = sy (rho n1 + sqrt(1 - rho^2) n2)`), exact by
+   construction since each source is evaluated once per turn and shared.
+2. **Joint processes**: `CorrelatedNoise(Sigma; rng_id, lanes)` (independent
+   normals on distinct lanes times the Cholesky factor of `Sigma`, stated in
+   its provenance); a multi-channel spectral source over a cross-spectral
+   density matrix `S(f)` (factorised per bin, synthesised jointly, so the
+   coherence may depend on frequency: two crab cavities common at low
+   frequency, independent at high); a table of several columns (measured
+   orbits); a generator whose state is a vector (a two-dimensional random
+   walk with correlated steps, a multivariate Ornstein-Uhlenbeck drift).
+3. **Across many elements**: a value of one output per element (ground motion
+   moving a girder's quadrupoles from a spatial spectrum), and `delay(v, k)`,
+   the value `k` turns earlier (free for a value without state; a generator
+   keeps a history of `k` rows).
+
+Verification: a joint source's sample covariance against `Sigma` and its
+measured coherence against `S(f)`, within stated statistical bounds.
+
+**D14. Names.** Every provenance entry, receipt entry and column label
+carries the element's placement name and its line index; an element of a
+bare tuple line has no name and is labelled `#<index>` (the row "receipt and
+provenance name an element by its type only" and F-62 close).
+
+**D15. Spectral sources live in a cache of their own.** A `SpectralNoise` (or
+its multi-channel form) is synthesised by the plan's build, not by
+`compile_runtime`, once per key (`seed`, `rng_id`, `lane`, `turns`, the
+spectrum, the band, the amplitudes), into a cache kept apart from the plan, so
+a static knob recompile or a beam swap under an unchanged seed keeps the
+table. Decision 20 lands with it as decided: the band may start at 0; a
+spectrum finite at zero gets its DC bin (a real bin, Gaussian under
+`:rayleigh`, a random sign of fixed size under `:fixed`, counted once in the
+normalisation); a spectrum infinite at zero (`:pink`, a custom `1/f`) skips it,
+documented and recorded in the table's provenance; a band with a positive
+lower edge is unchanged bit for bit. Audit F-70 (the docstring's key) and F-71
+(a warning before a refusal: every refusal now precedes every warning) are
+fixed in the same stage. The default-beam swap (9a): with the tables cached
+apart, a swap's remaining recompile is the loss record's binding on a line
+with an aperture; the stage measures it and closes the row by the
+measurement.
+
+**D16. Where it runs.** Both `TrackingTask` loops and `StrongStrongTask`,
+under every policy. A line with no dynamic field has no plan and is not
+refreshed at all (today every line pays `update_line` every turn: 13.0 us on
+120 plain drifts, 65 to 151 kB on 129 to 300 entries); a line with one
+refreshes only its wrapped entries, with a long-line representation that
+does not box (the stage-1 unit specifies it and measures it before T10
+claims zero bytes); the fast loop's docstring is corrected. Under MPI every
+rank builds the same plan and fills the same rows (explicit ids, pure
+functions, generators keyed on the counter RNG); a function or generator
+that is not deterministic would break this silently, so under several ranks
+the plan compares a digest of each fill across ranks (one small collective
+per fill) and refuses a mismatch by name; rank 0 writes. The reference
+program, no longer a line action, is outside
+`_reject_unsharded_tracking_features`, once a two-rank against one-rank
+parity test pins it (decision 12). In a strong-strong task each beam's
+reference follows its own program, and the solvers' kick scales (`kbb1`,
+`kbb2`), which are task data rather than line elements, are refreshed the way
+D5 refreshes a strong beam: the plan holds a handle to the solver's scale
+fields and writes them per turn with the formula the task applies at compile.
 
 ## 4. Architecture
 
 ### 4.1 Spec layer
 
-- **The node.** `TurnSource{S} <: AbstractKnobExpression` wraps a source
-  object `S <: AbstractTurnSource` (the root renamed from `AbstractTurnRule`,
-  the catalogue derived as today, `_turn_rule_names`). It prints as the
-  source's constructor call with its keywords (a table prints its name,
-  length and digest, not its values; the TOML snapshot carries the values as
-  the hooks do today, `src/lattice/toml_hooks.jl`); `knob_dependencies`
-  reports it as a turn dependency; `knob_derivative` treats it as a constant
-  (its derivative with respect to a knob is zero).
-- **Composition** (D1). `@knob_expr` and `@knob` recognise a source
-  constructor call by its name and evaluate it when the expression is built;
-  `$x` interpolates a source object or a number. Eager arithmetic stays
-  refused. `TURN` is a constant source object.
-- **Program knobs.** `@knob path = <expression reaching a source>` declares a
-  dependent knob whose value is turn-dependent. Every reader of a knob's value
-  meets it: `knob_value`, a `KnobNamespace` property read, `knob_report`,
-  `write_machine` print or store the program (the source's constructor call),
-  never a number, and `knob_value` refuses by name ("a program knob has a
-  value per turn; read `turn_value(path, turn; seed, method)`").
-  `turn_value(expr, turn; seed, method)` evaluates any expression at a turn
-  for inspection and tests.
-- **Declarations.** `ParamMeta(...; turn_variable = true)` on the parameters
-  each stage declares (section 9). The cavities' `phase_noise` and
-  `strength_noise` parameters are removed and refused by name.
+- **`TurnValue`** and its constructors (D1), the library sources, `TURN`;
+  `AbstractTurnSource` (the root renamed from `AbstractTurnRule`, the catalogue
+  derived as today). In expressions a turn value is the leaf `TurnSource{S}
+  <: AbstractKnobExpression`; it prints as its constructor call (a table its
+  name, size and digest; a function or a generator its name);
+  `knob_dependencies` reports it as a turn dependency; `knob_derivative`
+  treats it as a constant.
+- **Composition** (D1): `@knob_expr` and `@knob` recognise a library
+  constructor call by name and `$`-interpolate a turn value or a number.
+- **Program knobs**: every reader of a knob's value meets them: `knob_value`
+  refuses by name ("a program knob has a value per turn; read
+  `turn_value(path, turn; seed, method)`"), and a `KnobNamespace` read,
+  `knob_report` and `write_machine` print or store the program, never a
+  number.
+- **The construction record** (D4): a friendly constructor given any turn
+  value stores the spec at the nominal values and, beside it, the
+  constructor and its inputs; `with_overrides` and the lattice's override
+  layer append to it; the flexible form `ElementSpec{kind}(; field = v)`
+  needs no constructor (the replay substitutes into the stored fields).
+- **The field boundary** (D3), derived from `ParamMeta.type`.
 
-### 4.2 Compile layer
+### 4.2 Compile and plan
 
-`compile_runtime(spec, method)`:
+`compile_runtime(spec, method)` resolves the static parts as today and builds
+the base element (every turn value at its nominal). With a dynamic field it
+returns `TurnModulated(base, base, record, columns = empty)` (innermost, or
+outside the frame wraps for a placement field, D5), the construction record
+beside it for the plan; a strong beam is returned bare and marked for a
+handle. The task's compile binds the line (survey, apertures, chain; the
+rebinds rebuild each wrapper's base and keep its record), then builds the
+plan: turn values checked for sharing and deduplicated, expressions lowered to
+tapes, generators initialised, column ranges assigned in line order, handles
+taken, fast paths chosen where a kind has one, reference positions resolved
+after the survey. The plan is cached with the compiled line and keyed as the
+line is.
 
-1. `resolve_knobs(spec)` resolves the static parts; a dynamic parameter keeps
-   its tree, with its static subtrees folded to constants.
-2. A dynamic parameter not declared turn-variable: refused (D3).
-3. `inputs = _realiser_inputs(resolved_at_nominal, method)`; `base =
-   _realise(kind, method, inputs)`.
-4. With at least one dynamic parameter: `TurnModulated(base, base, inputs,
-   columns = empty)` and the element's dynamic trees beside it for the plan
-   (the compile cache stores both); the misalignment and roll wraps enclose it
-   as today.
+**Lowering.** A tree becomes a list of ops over a register file (load a
+constant, load a column, the whitelisted operators, in the tree's evaluation
+order), so the tape's Float64 result is bitwise the value `knob_value` would
+compute with the turn values replaced by their values; stage 1 asserts it over
+the whole whitelist. The probe's prototype (seven ops: 16.7 ns, 0 B) equals
+`knob_value` bitwise on its one expression; a prototype, not the lowering.
 
-The task's compile binds the line (survey, apertures, chain; the rebinds
-rebuild each wrapper's `inputs` with its `base`), then builds the plan:
-sources checked for sharing and deduplicated, trees lowered to tapes, column
-ranges assigned in line order, strong-beam handles taken, the reference
-positions resolved after the survey binds the line (7b needs the line order
-and the accelerating cavities' places). The plan is cached with the compiled
-line and keyed as the line is; the spectral tables in their own cache (D12).
+### 4.3 One turn
 
-**Lowering.** A tree becomes a list of ops over a register file: load a
-constant, load a source's column, the whitelisted unary and binary
-operators, in the tree's evaluation order, so the tape's result in Float64
-is bitwise the value `knob_value` would compute with the sources replaced by
-their values (both evaluate the same operations on the same Float64 operands
-in the same order; stage 1 asserts it over the whole whitelist). The probe's
-prototype (seven ops: 16.7 ns, 0 B) equals `knob_value` bitwise on its one
-expression; that is a prototype, not the lowering of the whitelist.
+1. At the start (where `update_line` runs today, after the task-level
+   actions): the plan's row for `n`, filled now or read from the buffer
+   (refilled in order when exhausted, never past the window); the replays or
+   fast paths for every wrapped entry and handle, their validations (D6); the
+   rebuilt entries stored in the segments' typed cells.
+2. Tracking as today; the recorder appends the row (or a chunk at a refill).
+3. Under a reference program, after the last segment and before the
+   luminosity rows and the task observers: the boundary map from `P0(n + 1)`
+   (D7), and the per-turn knob epoch check (D3).
 
-### 4.3 Task layer: one turn
+Before the first turn, the plan's window check: every table and program
+against `first_turn + turns`, every generator against the turn it stopped
+at. At the window's end the strong beams' nominal fields are written back.
 
-In both loops, turn `n`:
+### 4.4 Device and record
 
-1. At the start, where `update_line` runs today (after the task-level
-   actions): the plan's row for `n`, computed now or read from the buffer
-   (refilled when exhausted, never past the window).
-2. `_refresh_line` over the wrapped entries: `inner = _realise(kind, method,
-   merge(inputs, row[columns]))`; the strong beams' `kbb` written through
-   their handles.
-3. Tracking as today; the recorder appends the row (or a chunk at the
-   buffer's refill).
-4. Under a reference program, after the last segment and before the
-   luminosity rows and the task observers (where the ramp runs today): the
-   boundary map from `P0(n + 1)` (D13), and the per-turn epoch check (D3).
-
-The window check (`_check_turn_window`) becomes the plan's: every table
-checked against `first_turn + turns` before the first turn, with the table's
-name and the element's. At the window's end the strong beams' nominal
-scalars are written back (D5).
-
-### 4.4 Device
-
-Unchanged: the device sees `inner` (the adapt method stays) and the strong
-beams' device views as today; the plan and its buffer live on the host;
-nothing crosses but the realised elements. The converted tuple, which the
-kernel parameter limit reads, is unchanged; the host tuple grows by
-`inputs` (D6).
-
-### 4.5 Record
-
-Section 3, D9. The receipt `:turn_values` replaces `:turn_modulation`,
-`:reference_ramp` and `:reference_ramp_recompiles` (one receipt: the plan's
-sources, parameters, the buffer's resolved `K`, fills and bytes, the
-reference program's provenance), recorded by the plan's build and its fills.
+The device sees `inner` and the strong beams' device views, as today; the
+plan and its buffer live on the host (D10). The receipt `:turn_values`
+replaces `:turn_modulation`, `:reference_ramp` and
+`:reference_ramp_recompiles`: the plan's values, fields, routes (generic or
+fast path per element), the buffer's resolved `K`, fills and bytes, the
+reference program's provenance, and the measured host time per turn.
 
 ## 5. The carried items, one by one
 
 | Item | Where it lands | Stage |
 |---|---|---|
-| 7a, the strong beam's scale follows the live energy | D5: the static case re-keyed on the current energy; under a program `kbb` written per turn | 1 |
-| 7b, the per-cavity energy model | D5, D13: a theory note, CPU and CUDA, an external validation (Xsuite's reference-energy change at a cavity) | 4 |
-| 8, one mechanism; the record keeps realised values | D1 to D9 | 1 to 3 |
-| 9a, the default-beam swap's recompile | D12: tables cached apart; the swap's compile measured, the row closed by the measurement | 7 |
-| 11 (3), the beam-against-cavity reference check | closed 2026-12-08 (plan step 8); kept, reading the program's value (D13) | 1 |
-| 12, ramps under MPI and in strong-strong tasks | D14 | 5, 6 |
-| 15 (a), `update` collides with `CUDA.update` | D6: the hook internal, `update` refused by name (question 10) | 1 |
-| 15 (b), tables and parameter derivatives | D7 (3): duals outside dynamic expressions pass, inside refused by name | 2 |
+| 7a, the strong beam's scale follows the live energy | D7: the static case re-keyed on the current energy; under a program `kbb` written per turn | 1 |
+| 7b, the per-cavity energy model | D7: a theory note, CPU and CUDA, an external validation (Xsuite's reference-energy change at a cavity) | 5 |
+| 8, one mechanism; the record keeps realised values | D1 to D11 | 1 to 4 |
+| 9a, the default-beam swap's recompile | D15 | 8 |
+| 11 (3), the beam-against-cavity reference check | closed 2026-12-08 (plan step 8); kept (D7) | 1 |
+| 12, ramps under MPI and in strong-strong tasks | D16 | 6, 7 |
+| 15 (a), `update` collides with `CUDA.update` | the hook internal, `update` refused by name (question 9) | 1 |
+| 15 (b), tables and parameter derivatives | D8 (3) | 2 |
 | 15 (c), a bare `phase_noise = nothing` refused | moot: the keyword is removed | 2 |
-| 15 (d), the three defaults of `turn_modulation.md` section 10 | (1) a source beside a knob: the expression mixes them by design; (2) one strength rule moves both planes: one named source read by both planes (section 6); (3) the Float32-table refusal: removed by D7 (question 10) | 2 |
-| 15 (e), the pink layout (ii) | D10: kept bitwise; the 64-slot refusal replaced by the cell check (question 10) | 2 |
+| 15 (d), the three defaults of `turn_modulation.md` section 10 | (1) a value beside a knob: expressions mix them; (2) one strength value moving both planes: one named value read by both; (3) the Float32-table refusal: removed by D8 (question 9) | 2 |
+| 15 (e), the pink layout (ii) | D12: kept bitwise; the 64-slot refusal replaced by the cell check (question 9) | 2 |
 | 15 (f), adaptor-agnostic `adapt_structure` | documented as intended: any adaptor sees the realised element | 1 |
-| 15 (g), the record's crash and torn-group ambiguity | D9 | 2 |
-| The stateful-rule checkpoint | D2: state not admitted; the reserved group withdrawn (question 2) | 2 |
-| Element names in provenance (F-62) | D11 | 2 |
-| `rng_id = 0` provenance (F-71) | D10 | 2 |
-| 20, the spectral DC bin | D12, as decided | 7 |
-| F-61, a stray group breaks the reader without naming it | D9 | 2 |
-| F-67, a live rule on a complex cavity dies at the first update | D7 (3) | 2 |
-| F-68, the shared-`rng_id` warning over-claims | D10 | 2 |
+| 15 (g), the record's crash and torn-group ambiguity | D11 | 2 |
+| The stateful-rule checkpoint | D2: generators in order now, the `state` group kept reserved, restart later; the row stays open | 3, later |
+| Element names in provenance (F-62) | D14 | 2 |
+| `rng_id = 0` provenance (F-71) | D12 | 2 |
+| 20, the spectral DC bin | D15, as decided | 8 |
+| F-61, a stray group breaks the reader without naming it | D11 | 2 |
+| F-67, a live rule on a complex cavity dies at the first update | D8 (3) | 2 |
+| F-68, the shared-`rng_id` warning over-claims | D12 | 2 |
 | F-69 with U31-4, `_track_cuda_elementwise!` outside the wrapper-walk tripwire | the reshaped wrapper's walks derived from one source with it included | 1 |
-| F-70, the spectral docstring's key | D12 | 7 |
-| F-71, a warning before a refusal | D12 | 7 |
-| The reference ramp's follow-ups (2) MPI, (3) strong-strong, the nominal series | D14, D9 | 5, 6, 2 |
-| The prepared ramp route for the PTC finite-length cavities | D4: their realisers in stage 1 | 1 |
-| The quiet-machine benchmark of the per-turn rebuild (U1-4) | D6: measured with the reshaped wrapper | 1 |
-| Defect 8 (a), lines over 128 entries allocate per turn | D6: no refresh without a plan; a non-boxing long-line representation | 1 |
-| Defect 8 (b), the fast loop's docstring | D14 | 1 |
+| F-70, F-71, the spectral docstring's key, a warning before a refusal | D15 | 8 |
+| The reference ramp's follow-ups (2) MPI, (3) strong-strong, the nominal series | D16, D11 | 6, 7, 2 |
+| The prepared ramp route for the PTC finite-length cavities | D4: the generic route covers them (no recompile of the line), a fast path if the measurement asks | 1 |
+| The quiet-machine benchmark of the per-turn rebuild (U1-4) | D10's measurement | 1 |
+| Defect 9 (a), lines over 128 entries allocate per turn | D16 | 1 |
+| Defect 9 (b), the fast loop's docstring | D16 | 1 |
 
 ## 6. Migration and the preservation baseline
 
 **The standing rule** (owner, 2026-12-04/05): a replaced spelling is removed
-in the batch that replaces it, refused by name with its replacement. Refused,
-each with the replacement spelled out in the message:
+in the batch that replaces it, refused by name with its replacement:
 
 | Removed | Replacement |
 |---|---|
 | `phase_noise = (r1, ..., rN)` on `ThinCrabCavitySpec` | `phase = (@knob_expr(phi_1 + $r1), ...)`, each `r` with `lane = i` |
-| `strength_noise = (r1, ..., rN)` | a named source per harmonic, `@knob d_i = WhiteNoise(...; lane = N + i)`, read by both planes: `strengthX = (@knob_expr($Sx_i * (1 + d_i)), ...)`, `strengthY` likewise |
-| `phase_noise = r`, `strength_noise = r` on `ThinRFCavitySpec` | `phase = @knob_expr(phi + $r)` (`lane = 1`); on the strength route `strength = @knob_expr(S * (1 + $r))`, on the voltage and physical-input routes `voltage = @knob_expr(V * (1 + $r))` (`lane = 2`; not bitwise, D7 (1)) |
-| `WhiteNoise(sigma)`, `PinkNoise(sigma)`, `SpectralNoise(...)` without `rng_id` | an explicit `rng_id` (D10) |
+| `strength_noise = (r1, ..., rN)` | a named value per harmonic, `@knob d_i = WhiteNoise(...; lane = N + i)`, read by both planes: `strengthX = (@knob_expr($Sx_i * (1 + d_i)), ...)`, `strengthY` likewise |
+| `phase_noise = r`, `strength_noise = r` on `ThinRFCavitySpec` | `phase = @knob_expr(phi + $r)` (`lane = 1`); on the strength route `strength = @knob_expr(S * (1 + $r))`, on the voltage and physical-input routes `voltage = @knob_expr(V * (1 + $r))` (`lane = 2`; not bitwise, D8 (1)) |
+| `WhiteNoise(sigma)`, `PinkNoise(sigma)`, `SpectralNoise(...)` without `rng_id` | an explicit `rng_id` (D12) |
+| `TurnTable(offsets; name)` | `TurnValue(values; name)` (an offset table is a value the expression adds) |
 | `spectral_turn_table(...; slot)`, `slot=` in the canonical spectral name | `lane`, `lane=` |
-| `ReferenceRamp(program; reference, start_turn, name, companions)`, its `action_option_schema`, a ramp in a TOML snapshot | the `reference_program` task option over a program knob, companions as program knobs (D13) |
-| `TurnModulated(base, rule)` | a dynamic parameter on the spec (D1) |
+| `ReferenceRamp(program; reference, start_turn, name, companions)`, its `action_option_schema`, a ramp in a TOML snapshot | the `reference_program` task option over a program knob, companions as program knobs (D7) |
+| `TurnModulated(base, rule)` | a turn value in a spec field (D1) |
 | `update`, `update_line`, `realize` (exported) | none: the task refreshes; `Octopus.update` refuses by name |
 | `record_turn_modulation` | `record_turn_values` |
 | `turn_modulation_provenance`, the `:turn_modulation` product and receipt, `:reference_ramp`, `:reference_ramp_recompiles` | `turn_value_provenance`, `:turn_values` |
 
-Data that changes without a spelling: a Float32 `TurnTable`'s digest (its
-values stored as Float64, D7 (4)); a program knob's printed and stored form
-in `knob_report`, namespace reads and `write_machine` (D1, 4.1); an artifact's
-`/turn_modulation` group, refused by the new reader (D9).
+Data that changes without a spelling: a Float32 table's digest (stored as
+Float64, D8 (4)); a program knob's printed and stored form in `knob_report`,
+namespace reads and `write_machine` (4.1); an artifact's `/turn_modulation`
+group, refused by the new reader (D11).
 
-The spellings in the first three rows reproduce today's arithmetic in
-Float64 on every phase and on every strength given as a strength: today's
-phase is `base.phase[i] + dphi[i]` and today's strength
-`base.strengthX[i] * (one(T) + d[i])` (`_realize_draws`,
-`src/elements/crab_cavity.jl`; `base.strength * (one(T) + dstrength)` for the
-RF cavity), with `d = T(sigma) * octopus_normal(..., T)` (`_turn_offset`); the
-replacements evaluate the same operations in the same order on the same
-Float64 operands, and the realiser's `T(...)` is the identity on a Float64
-cavity (the review's probe: 0 of 10,000 crab turns differ). The RF voltage
-route is the exception D7 (1) names.
+The first three rows reproduce today's arithmetic in Float64 on every phase
+and on every strength given as a strength: today's phase is `base.phase[i] +
+dphi[i]` and today's strength `base.strengthX[i] * (one(T) + d[i])`
+(`_realize_draws`, `src/elements/crab_cavity.jl`; `base.strength * (one(T) +
+dstrength)` for the RF cavity), with `d = T(sigma) * octopus_normal(..., T)`
+(`_turn_offset`); the replacements evaluate the same operations in the same
+order on the same Float64 operands, and the constructor's conversion is the
+identity on a Float64 cavity (the review's probe: 0 of 10,000 crab turns
+differ). The RF voltage route is the exception D8 (1) names.
 
 **The baseline is recorded first.** The handoff of 2026-12-13 said the
 crab-noise baseline's digests are recorded; this session's survey found that
@@ -851,19 +885,25 @@ they are not, as such: `validation/crab_cavity_noise_response.jl` computes its
 FNV digests at run time and compares within the run, the example's suite
 lane runs the script with no digest check, and the only committed bitwise
 digests of modulated runs are the API migration preservation instrument's
-white-noise crab and RF fixtures (`validation/api_migration_preservation.jl`,
-its stage records' evidence) and the ramp preservation instrument's
-(`validation/api_migration_ramp_preservation.jl`). **Stage 0** therefore
-records, on the tree before any change and committed with its harness: the
-crab-noise example's tracked coordinates and series digests for its four
-rule kinds (white, pink, table, spectral), CPU and CUDA, Float64 and
-Float32; an RF cavity on the voltage route with strength noise (so D7 (1)'s
-distance is measured, not assumed); the two preservation instruments; the
-strong-strong turn-modulation fixture of the suite. After each stage the
-Float64 digests are equal bit for bit, except the ramp preservation
-instrument's `weak_derived` arm, which 7a changes by design (its header says
-so) and T4 measures; the Float32 digests move by D7 and are re-recorded with
-their measured distance from the old ones (question 3).
+white-noise crab and RF fixtures (`validation/api_migration_preservation.jl`)
+and the ramp preservation instrument's
+(`validation/api_migration_ramp_preservation.jl`). **Stage 0** records, on the
+tree before any change and committed with its harness, today's digests of:
+the crab-noise example's tracked coordinates and series for its four rule
+kinds (white, pink, table, spectral) on CPU and CUDA (the example has no
+precision option: Float64 only); the API migration preservation instrument in
+both its precisions (`precision = both`: the Float32 baseline); an RF cavity
+on the voltage route with strength noise (so D8 (1)'s distance is measured);
+the ramp preservation instrument; the suite's testset "Turn modulation: the
+strong-strong window and receipt" (`test/suite/turn_modulation.jl`). The two
+preservation instruments are re-run on today's tree, not compared with their
+records of 2026-12-03: ten commits since plan step 8 changed the crab, RF,
+radiation, linear-map and RNG sources they read, so a difference from those
+records is expected and is explained in stage 0's record, not judged. After
+each stage the Float64 digests are equal bit for bit, except the ramp
+instrument's `weak_derived` arm, which 7a changes by design (T4 measures it);
+the Float32 digests and the RF voltage route move by D8 and are re-recorded
+with their measured distance.
 
 ## 7. Cost
 
@@ -886,189 +926,187 @@ noise is within about a factor 1.3 on these sizes):
 | `update_line`, 130 entries, 65 wrapped crab cavities | 21.1 us | 63,680 B |
 
 The strong beam's kick scale (a few multiplies) was hoisted out of the
-probe's timing loop by the compiler and is not quoted. So a turn's host work
-under the design is of order 100 ns per dynamic parameter (a draw, a tape, a
-realiser), about four and a half orders of magnitude below a turn of
-tracking of a real beam (3.4 ms), with no allocation; and a line with no
-dynamic value stops paying today's `update_line` (13 us per turn on 120
-drifts, 65 to 151 kB past 128 entries). Estimated, to measure at the stages:
-the strong beams' in-place writes; the plan's build at compile (one pass over
-the line's dynamic trees); the record's chunked write; the host tuple's
-growth with `inputs`.
+probe's timing loop and is not quoted. What it says for the design: a fast
+path costs of order 100 ns per dynamic field, four and a half orders of
+magnitude below a turn of tracking (3.4 ms); the generic replay costs of order
+10 us per modulated element plus its construction (to be measured for the
+optics-derived kinds and the strong beams, whose slices are rebuilt), so 50
+modulated elements on the generic route would cost of order 1 ms per turn,
+comparable with a GPU turn: that is why D10's measurement and criterion are
+part of stage 1, and why the fast paths exist. A line with no dynamic field
+stops paying today's `update_line`.
 
 ## 8. Verification plan
 
-Routing (`AGENTS.md`): the element-spec row (new metadata, help), the
+Routing (`AGENTS.md`): the element-spec row (the field boundary, help), the
 public-configuration row (`turn_value_buffer`, `record_turn_values`,
-`reference_program`, the sources' keywords), the contract row (the
+`reference_program`, the turn values' keywords), the contract row (the
 effectiveness and preservation tests), the symbol-removal row (`update`,
-`realize`, `ReferenceRamp`, the keywords: a repo-wide `src/` grep), the CUDA
-row and the concurrency row. Each stage's gate: the full gate, CUDA active,
-at four threads, with both rounding files run with CUDA hidden beside it
-when a stage touches what they read. Tests the stages owe, each shown to fail
+`realize`, `ReferenceRamp`, `TurnTable`, the keywords: a repo-wide `src/`
+grep), the CUDA row and the concurrency row. Each stage's gate: the full gate,
+CUDA active, at four threads, with both rounding files run with CUDA hidden
+beside it when a stage touches what they read. Tests, each shown to fail
 without its feature:
 
-- **T1, the realiser contract.** For every declared turn-variable parameter
-  (the set derived from metadata), the refreshed element at turn `n` equals
-  `compile_runtime` plus the task's binds of the spec with each source
-  replaced by its value at `n`, bitwise, on both precisions; the strong
-  beams' `kbb` likewise. A tripwire fails when a declared parameter has no
-  case.
+- **T1, the replay contract.** For every registered kind and every numeric
+  field (the set derived from metadata, a tripwire on its coverage), the
+  realised element at turn `n` equals the element built by the constructor
+  from the turn's numbers plus the task's binds, bitwise, on both
+  precisions; every fast path equals the generic route bitwise; the strong
+  beams' live fields likewise.
 - **T2, preservation.** The stage-0 digests, Float64 bitwise after every
-  stage (the `weak_derived` arm excepted, T4); Float32 and the RF voltage
-  route re-recorded once with the distance stated.
+  stage (the `weak_derived` arm excepted); Float32 and the RF voltage route
+  re-recorded once with the distance stated.
 - **T3, the buffer.** `K` in `{0, 1, 7, :auto}` bitwise in coordinates,
   realised values and the record, across a window boundary and a restart at
-  `start_turn`; the consumer's fill count `ceil(turns / K)` and row count in
-  the receipt; a negative `K` refused by name; a line with no plan reads the
-  option as inert.
+  `start_turn` (without generators); the fill count and rows in the receipt; a
+  negative `K` refused; a line with no plan reads the option as inert.
 - **T4, 7a.** Under a program, `kbb(n) * E0(n)` constant to the rounding of
-  the formula over the ramp; in the static case a window after a moved
-  reference compiles at the current energy; a reference case (a weak-strong
-  ring with a linear ramp, the ramp instrument's `weak_derived` arm)
-  measured against the construction-energy scale it replaces, the difference
-  stated.
+  the formula; in the static case a window after a moved reference compiles
+  at the current energy; a reference case (the ramp instrument's
+  `weak_derived` arm) measured against the construction-energy scale.
 - **T5, MPI.** Two ranks against one rank, bitwise, on a ramped line with
-  noise; the refusal of line actions still standing for user actions.
+  noise, a function and a generator; an impure function caught by the fill
+  digest and refused.
 - **T6, strong-strong.** Both beams ramped; the solvers' scales written per
-  turn; against a reference run that recompiles every turn, bitwise.
-- **T7, the record.** The one-particle probe of `turn_modulation_record.md`
-  extended: each turn's recorded parameters, through the realiser, rebuild
-  the tracked element's fields bitwise; names and line indices in every
-  label; a torn and a foreign group refused by name; the header present at
-  zero rows.
-- **T8, refusals and options.** Every removed spelling by name with its
-  replacement; a dynamic value on an undeclared parameter; a noise source
-  without `rng_id`; a dual knob inside a dynamic expression; a lane out of
-  range; `hold` other than `:ends`; a numeric `reference_program`; the cell
-  check's warning only on coinciding cells (F-68's case passes silently, a
-  true collision warns, a named knob read twice does not warn).
+  turn; against a run that recompiles every turn, bitwise.
+- **T7, the record.** Each turn's recorded fields, replayed, rebuild the
+  tracked elements bitwise; names and line indices in every label; a torn and
+  a foreign group refused by name; the header present at zero rows.
+- **T8, refusals and options.** Every removed spelling; a turn value on a
+  structural field; a noise source or random generator without `rng_id`; a
+  dual knob inside a dynamic expression; a lane out of range; a function
+  without a name or without a nominal; a generator restarted at another turn
+  or advanced by two tasks; a numeric `reference_program`; a survey-feeding
+  field before stage 4; the cell check's warning only on coinciding cells.
 - **T9, the nominal path.** The contextless `track!` through a wrapped line
-  tracks the base element, bitwise the unwrapped nominal line; after a
-  completed and after an interrupted window the strong beams hold their
-  nominal `kbb`.
-- **T10, allocation.** Zero bytes per turn for the refresh on lines of 40,
-  130 and 300 entries, homogeneous and mixed, both loops; a line with no plan
-  calls no refresh at all.
+  tracks the base element; after a completed and after an interrupted window
+  the strong beams hold their nominal fields.
+- **T10, allocation and refresh.** A line with no plan calls no refresh;
+  the refresh of the fast paths allocates nothing on lines of 40, 130 and 300
+  entries (the generic route allocates, measured, D10).
 - **T11, CUDA.** The kernel's element type is the bare element; GPU against
-  CPU at the existing tolerance; every branch reachable from a kernel
-  compiles as device IR (the realisers run on the host, the realised
-  elements' kernels unchanged).
-- **T12, 7b.** The theory note's validation targets, Xsuite's
-  reference-energy change at a cavity as the external reference (stage 4).
-- **T13, spectral.** Decision 20's three cases; a positive lower edge
-  bitwise unchanged; a swap under an unchanged seed keeps the table's digest.
+  CPU at the existing tolerance; device IR for every branch.
+- **T12, 7b.** The theory note's targets, Xsuite as the external reference.
+- **T13, spectral.** Decision 20's three cases; a positive lower edge bitwise
+  unchanged; a swap under an unchanged seed keeps the table.
 - **T14, the reference.** The rounding reader's modulated rows read through
-  the BigFloat working type; the draw preflight reads the plan's sources.
+  the BigFloat working type; the draw preflight reads the plan's values.
+- **T15, validation per turn.** A turn value driving a covariance through
+  non-positive-definite at turn `n` is refused before turn `n` tracks, naming
+  the field, the element and `n`; a constructor's warning printed once per
+  window.
+- **T16, correlation.** `CorrelatedNoise`'s sample covariance against
+  `Sigma`, the multi-channel spectral source's coherence against `S(f)`,
+  `delay(v, k)` equal to `v` at `n - k`, within stated bounds.
+- **T17, performance.** D10's grid measured and recorded with its clock; the
+  criterion met or the remedy named.
 
 ## 9. Staging
 
-The plan of record estimates three to four weeks after the note. Each stage
-is a campaign with its own handoff, units in worktrees, one reviewer, the
-full gate CUDA active, and a targeted neighbour audit at its end (the
-Definition of Done), wider at the ends of stages 3 and 7.
+The plan of record estimated three to four weeks after the note; "every
+field" and the generators make it longer, and the stages below are sized to
+be one campaign each. Each has its own handoff, units in worktrees, one
+reviewer, the full gate CUDA active, and a targeted neighbour audit at its end
+(the Definition of Done), wider at the ends of stages 4 and 8.
 
 0. **Baseline.** Section 6's digests recorded on the base tree with their
    harness, committed. No `src/` change. A validation harness: the full gate.
-1. **The core and 7a.** The node, `TurnProgram`, `TURN`, program knobs, the
-   composition (question 1), `turn_value`; `ParamMeta` `turn_variable`;
-   realisers for the thin RF cavity (phase, voltage or strength, the
-   reference) and the PTC finite-length cavities; the strong beams' handles
-   (D5) and 7a's static re-key; the plan with `K = 0`; the reshaped wrapper,
-   no refresh without a plan, a non-boxing long-line representation (defect
-   8 (a)); the `reference_program` option, `ReferenceRamp` refused; the flat
-   model; T4; the wrapper walks derived with F-69 included; defect 8 (b). The
-   ramp preservation instrument bitwise on its prepared-route cases, the
-   `weak_derived` arm measured by T4; its recompile-route cases per question
-   5.
-2. **Noise in the language and the record.** The noise sources with lanes
-   and explicit ids, the crab cavity's realiser (phase, both strengths), the
-   old keywords refused, the record of realised values (D9), names (D11), the
-   cell check (D10), the working type for the reference (T14), F-61, F-67,
-   F-68, items (b) to (g); T2 against stage 0.
-3. **The buffer.** `turn_value_buffer` on the three policies, `:auto`, the
-   recorder writing chunks; T3; the wider neighbour audit of stages 1 to 3.
-4. **7b.** A theory note (the reference after each accelerating cavity, the
+1. **The core, every element field, 7a, the measurement.** `TurnValue` (table,
+   function, program, `TURN`), composition, program knobs, `turn_value`; the
+   field boundary from metadata; the construction record and the generic
+   replay for every registered kind's own fields; validation per turn; the
+   plan with `K = 0`; the reshaped wrapper; no refresh without a plan, the
+   non-boxing long-line representation; the strong beams' handles; the
+   RF cavity's prepared route kept as a fast path; `reference_program`,
+   `ReferenceRamp` refused, the flat model; 7a (T4); the wrapper walks derived
+   with F-69 included; the docstring; **D10's measurement and criterion
+   (T17)**, with the fast paths it asks for.
+2. **Noise, correlation and the record.** The noise sources with lanes and
+   explicit ids, `CorrelatedNoise`, values of several outputs, `delay`; the
+   crab and RF keywords migrated and refused; the record of realised values
+   (D11), names (D14), the cell check (D12), the working type for the
+   reference (T14); F-61, F-67, F-68, items (b) to (g); T2 against stage 0.
+3. **Generators and the buffer.** Generators in order (D2): state owned by the
+   plan, in-order windows enforced, `OrnsteinUhlenbeck` and the random walk;
+   `turn_value_buffer` on the three policies, `:auto`, the recorder writing
+   chunks; T3.
+4. **Placement and survey-feeding fields.** The wrapper outside the frame
+   wraps; the survey rebind per turn, measured, then admitted (or kept
+   refused by the owner's call on the measurement); the wider neighbour audit
+   of stages 1 to 4.
+5. **7b.** A theory note (the reference after each accelerating cavity, the
    coordinates re-referenced there, the ring closing turn to turn), the
-   accelerating cavity's realiser on a ring, the per-position reference in
-   the plan, the boundary map moved, CPU and CUDA, the Xsuite comparison.
-5. **Ramps under MPI.** The parity test first, then the reference program
-   outside the refusal.
-6. **Ramps in strong-strong tasks.** The solvers' scales through handles, both
+   per-position reference, the boundary map moved, CPU and CUDA, the Xsuite
+   comparison.
+6. **Ramps under MPI.** The parity test first, the fill digest across ranks,
+   then the reference program outside the refusal.
+7. **Ramps in strong-strong tasks.** The solvers' scales through handles, both
    beams' programs, T6.
-7. **Spectral sources in their cache.** D12, decision 20, 9a measured and
-   closed, F-70, F-71; the closing wider neighbour audit.
+8. **Spectral sources in their cache.** D15, decision 20, the multi-channel
+   spectral source, 9a measured and closed, F-70, F-71; the closing wider
+   neighbour audit.
+
+Later, outside these stages: a generator's restart from a saved state (D2);
+option (b) on the device (D10); lifting the cost-based knob refusals for
+static knobs (D4).
 
 ## 10. What this note does not decide
 
-- The strong beam's own sizes under a ramp (D5): not turn-variable here.
-- Magnets as turn-variable parameters (a quadrupole's `k1` following a
-  program): the realiser split admits them; no stage declares them until a
-  study needs them, and the exact bends' designs at compile (2.5 to 15 times a
-  plain compile at a new value, plan step 9d) make their per-turn cost a
-  measurement first.
-- Feedback (values depending on the beam): not a turn value (D2).
+- Feedback (a value depending on the beam): not a turn value (D2).
 - The stateless band rule (`spectral_turn_table.md` D10): still deferred; the
   buffer is where it would plug in.
+- The static knobs' cost-based refusals (D4): untouched here.
 - The rounding batch's open rows and the proposed kernel rewrites: after this
   step, by the owner's answer 3 of 2026-12-13 (the faces' offset session's
   interview).
 
 ## 11. Questions for the owner
 
-1. **The language and its composition (D1).** One new leaf in the knob
-   expression language, with program knobs and "a pure function of the turn"
-   read as a whitelist expression of `TURN`, composed syntactically through
-   `@knob_expr` and `@knob` (source calls by name, `$`-interpolation; the
-   eager-arithmetic refusal of U14-7 kept) (recommended); or arithmetic
-   operators on sources building trees (reverses U14-7 for sources, its pin
-   and the effectiveness contract's expression arm re-pinned); or a separate
-   value type beside knobs?
-2. **State (D2).** Sources are pure functions of the turn; stateful rules
-   are not admitted and the reserved `state` group is withdrawn
-   (recommended), or keep the reservation for a later stateful rule?
-3. **Precision (D7).** A working type `W`, Float64 for every tracked line and
-   BigFloat for the 256-bit reference, with one contract (the realised element
-   is a compile at the realised value): Float64 lines bitwise preserved except
-   the RF voltage route's strength noise, Float32 modulated values moved by
-   about an ulp and their pins re-recorded, F-67 gone (recommended); or
-   evaluation in the element's type, Float32 kept bitwise?
-4. **The buffer's default (D8).** `:auto` with a 64 MiB budget (recommended),
-   knowing the measured per-turn evaluation (about 50 ns per source and
-   expression) cannot move a run's time and the buffer's benefit for the
-   shipped sources is the recorder's chunked writes; or `0`?
-5. **A program knob read by an undeclared parameter (D3, D13).** Refused at
-   compile by name, the kind gaining a realiser when a study needs it (the
-   cavities, the PTC ones included, are declared in stage 1, so no cavity
-   ramp regresses; a magnet or an explicit `kbb` over the energy knob, which
-   recompiles the line per step today, would be refused) (recommended); or
-   keep today's whole-line recompile per step for such a consumer as a slow
-   fallback?
-6. **Where the reference program lives (D13).** A task option holding a
-   knob-given reference over a program knob, the beam numeric as since API
-   migration stage 4, the boundary map applied by the task where the ramp
-   applies it today, `ReferenceRamp` refused (recommended); or a `Beam` that
-   keeps a knob-given reference (reverses stage 4's numeric record)?
-7. **Stream ids (D10).** Explicit `rng_id` on every noise source, `0` and
-   absent refused (recommended); or an id derived from the source's address;
-   or today's counter?
-8. **Old artifacts (D9).** The new reader refuses a `/turn_modulation` group
+The owner's direction of section 0.1 is binding; these remain.
+
+1. **Composition (D1).** Syntactic, through `@knob_expr` and `@knob` (library
+   calls by name, `$`-interpolation; U14-7's refusal of eager arithmetic kept)
+   (recommended); or arithmetic operators on turn values building trees
+   (`phi0 + WhiteNoise(...)` written directly; reverses U14-7 for turn values,
+   its pin and the effectiveness contract's expression arm re-pinned)?
+2. **Precision (D8).** A working type `W`, Float64 for every tracked line and
+   BigFloat for the 256-bit reference, the construction converting: Float64
+   lines bitwise preserved except the RF voltage route's strength noise,
+   Float32 modulated values moved by about an ulp and re-pinned, F-67 gone
+   (recommended); or evaluation in the element's type, Float32 kept bitwise?
+3. **The buffer's default (D9).** `:auto` with a 64 MiB budget (recommended),
+   or `0`?
+4. **The performance criterion (D10).** The host refresh under 5% of a turn
+   at the production sizes (CUDA, 10^6 particles), else a fast path, then the
+   overlap with the kernel, then option (b) (recommended); or another
+   threshold?
+5. **The structural boundary (D3).** Integer counts, symbols, flags, the
+   method and names refused as turn values because they set compiled types
+   or structure (recommended); or should some of them (an integer like `nst`
+   that does not change a type) be admitted through a per-turn recompile
+   anyway?
+6. **What the record keeps (D11).** The realised spec-level fields and the
+   turn values, the kernel's fields rebuilt from them bitwise (recommended);
+   or the runtime fields the kernel read?
+7. **Old artifacts (D11).** The new reader refuses a `/turn_modulation` group
    by name with the last commit that reads it (recommended), or keeps reading
    the old layout?
-9. **What the record keeps (D9).** The realised spec-level parameters and
-   the sources, the kernel's fields rebuilt from them bitwise and checked
-   (recommended, the spec and runtime layers kept apart); or the runtime
-   fields the kernel read (`strength`, `k`, `beta0`, `kbb`)?
-10. **The owner items the note answers by design** (each "the owner's call"
-    or "to confirm or reverse" in its row): (a) the hook made internal and
-    `update` refused, rather than renamed; (d) (1) a source beside a knob
-    allowed, (2) one strength source moving both planes, as a named knob read
-    by both, (3) the Float32-table refusal removed; (e) the pink layout kept
-    bitwise, its 64-slot limit replaced by the cell check. Confirm, or which
-    to reverse?
-11. **The staging (section 9)**, with stage 0 (the baseline recorded first,
-    its full gate) and 7b's external reference (Xsuite's reference-energy
-    change at a cavity, Bmad not being installed).
+8. **Stream ids (D12).** Explicit `rng_id` on every noise source and random
+   generator, `0` and absent refused (recommended); or an id derived from the
+   address; or today's counter?
+9. **The owner items the note answers by design** (each "the owner's call" or
+   "to confirm or reverse" in its row): (a) the hook made internal and
+   `update` refused rather than renamed; (d) (1) a value beside a knob, (2)
+   one strength value moving both planes as a named value, (3) the
+   Float32-table refusal removed; (e) the pink layout kept bitwise, its 64-slot
+   limit replaced by the cell check. Confirm, or which to reverse?
+10. **Functions (D1).** A function turn value requires a `name` and a
+    `nominal`, must be pure (checked across MPI ranks by the fill digest),
+    and is not snapshot-able (recommended); or a stricter rule (functions only
+    of `TURN` written as expressions)?
+11. **The staging (section 9)**, with stage 0 first (its full gate), stage 1
+    holding the measurement, and Xsuite as 7b's external reference.
 
 ## 12. References
 
@@ -1086,7 +1124,7 @@ Definition of Done), wider at the ends of stages 3 and 7.
 4. `../history/comprehensive_audit_2026_10_18.md` (F-61, F-62, F-67 to F-71,
    F-211 for U31-4); the 2026-08-05 audit's U14-7 (the eager-arithmetic
    refusal).
-5. The probes, their outputs, the three surveys and the review: the record's
-   evidence directory.
+5. The probes, their outputs, the three surveys, the review and the owner's
+   direction: the record's evidence directory and its section 10.
 6. Xsuite's reference-energy change at a cavity (the external reference for
-   7b; to be read at stage 4).
+   7b; to be read at stage 5).
