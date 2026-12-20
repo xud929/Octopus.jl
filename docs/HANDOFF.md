@@ -1,6 +1,6 @@
 # Handoff
 
-**Status: awaiting approval.** Written 2026-12-13 by the turn-value note's session
+**Status: approved with changes, 2026-12-20.** Written 2026-12-13 by the turn-value note's session
 ([record](history/turn_modulation_redesign_note_2026_12_13.md)), revised the same evening after the owner's direction
 (the record's sections 10 and 11).
 Rules: [`guides/session_handoff.md`](guides/session_handoff.md).
@@ -151,5 +151,35 @@ external reference. The note gives each a recommendation and its consequence.
 
 ## 8. Approval
 
-*(For the owner's answer, recorded by the next session: approved, or approved with changes, and the answers to
-section 6.)*
+Approved in the attended session on 2026-12-20 after verification of ce34c831
+and successful CPU CI runs 534 and 535. The owner answered the design questions
+individually.
+
+1. C. Use deferred arithmetic across knob references and turn values. Keep
+   the macros, numeric namespace reads and explicit evaluation.
+2. Float64 working values for both tracking precisions, BigFloat for the
+   256-bit reference. Measure the Float32 and RF voltage changes.
+3. B. Default to zero lookahead. Offer explicit K and automatic buffering.
+4. Target host refresh below 1% of a production CUDA turn and measure total
+   overhead separately. Refuse missing typed realisers at compile by name.
+5. A. Modulate physical parameters. Numerical and structural controls stay fixed.
+6. A. Record physical inputs and source outputs, with time series off by
+   default, provenance always and bitwise reconstruction checks.
+7. A. Version the new group. Refuse legacy modulation reads with a pointer
+   to the last compatible commit. Keep unrelated compatible products readable.
+8. Require explicit positive stream ids for stochastic sources. Share one
+   source intentionally and warn about accidental overlap.
+9. Make updates internal, mix knobs and sources, express cross-plane sharing
+   explicitly, accept both table precisions and record their original precision.
+   Preserve pink keys and replace the slot cap with overlap checks.
+10. Accept named pure Julia functions with nominal values and MPI consistency
+    checks. Refuse snapshots containing them and direct users to tables.
+11. Stages 0–8 approved including the 1a/1b split and Xsuite in stage 5.
+12. A. Amend the design and complete stage 0 in parallel. No src/ changes.
+13. Isolated worktrees and independent review as appropriate, commit the
+    evidence and push main automatically after the applicable final-tree
+    gate passes. Resolve in-scope failures first. Carry other decisions.
+    The owner authorized this workflow for subsequent approved handoffs and
+    explicitly requested “start the handoff” as authorization of the documented
+    next plan, without repeating the interview.
+14. The owner has not run the Perlmutter heartbeat harness yet. Carry it.

@@ -4743,6 +4743,17 @@ not exist, recording it on the tree before the change is the plan's first stage.
   for the plain line and twice that with wrappers (probe A). Time the whole turn modulated against plain first, then
   attribute the difference part by part, before optimising the part you were asked about.
 
+## A knob declaration returns a live reference (2026-12-20)
+
+The first arithmetic example in the [turn-value review](history/turn_value_decisions_2026_12_20.md)
+assumed a declaration bound a Julia variable. The macro returns a `KnobRef`
+(`src/knobs/Knobs.jl`, `@knob`). Capture that result with
+`V0 = @knob rf.voltage = 1.0e6`. A namespace read such as `rf.voltage`
+gets a number for a static knob, so using that number in a deferred
+expression would freeze the voltage. Test the distinction by moving the
+knob after building the expression. Arithmetic on live references is
+planned for stage 1a.
+
 ## Standing decisions, deliberately not being done
 
 Closed with reasons; reopen only if the stated condition changes.

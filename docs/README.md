@@ -206,24 +206,14 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   a spec-level rule, `SpectralNoise`, with the interface of `WhiteNoise`
   and `PinkNoise`, resolved into a `TurnTable` when the line compiles
   through the function, which stays for offline tables.
-- [`turn_values.md`](design/turn_values.md) — the turn-modulation redesign,
-  plan step (10) (proposed 2026-12-13, reviewed before the handoff, revised
-  the same evening on the owner's direction, nothing implemented; record
-  `history/turn_modulation_redesign_note_2026_12_13.md`): one turn value
-  built from a table, a pure function or a generator run in order (the noise
-  sources and the ramp program as library values, several correlated outputs
-  allowed), accepted by every numeric field of every element spec (structure
-  refused), propagating through the element's own construction replayed with
-  the turn's values (fast paths optional, bitwise equal), validated per turn
-  ahead of tracking; the reference program a task option (7a in stage 1, 7b
-  in stage 5); the GPU fed realised elements rebuilt on the host by a typed
-  realiser per kind, never in the kernel, the segments' lines kept
-  device-ready (the measured launch conversion), the host cost measured
-  against a criterion in stage 1; `turn_value_buffer`, the record of realised fields
-  (superseding `turn_modulation_record.md` D3), explicit stream ids and a
-  cell-level sharing check, names in every label; every carried item placed,
-  the migration, the preservation baseline recorded first (stage 0), stages 0
-  to 8, eleven questions for the owner.
+- [`turn_values.md`](design/turn_values.md) — approved design for plan step
+  (10), 2026-12-20. Section 11 records the owner's decisions. Knob references
+  and turn values compose through deferred arithmetic. Physical fields can
+  vary, while numerical settings stay fixed. Each kind rebuilds its fields
+  once per turn on the host. The note covers the reference program, shared
+  sources, precision, recording, migration and checks for stages 0 through 8.
+  Stage 1a introduces the core and stage 1b completes element coverage.
+  These are planned APIs.
 
 ## Development guides (`guides/`)
 
@@ -1035,6 +1025,9 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [`turn_value_decisions_2026_12_20.md`](history/turn_value_decisions_2026_12_20.md) —
+  design approval, stage boundaries, authorization for subsequent handoffs
+  and the CPU CI results for runs 534 and 535.
 - [`turn_modulation_redesign_note_2026_12_13.md`](history/turn_modulation_redesign_note_2026_12_13.md) —
   the turn-value note's session (2026-12-13): the owner's answers (step (10) with the handoff's setup, the Horner
   verdict kept, RV4-9 to a later batch), CI run 532; three read-only surveys, the cost probes, the note
