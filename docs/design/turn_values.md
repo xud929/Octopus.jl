@@ -1,7 +1,8 @@
 # Turn-dependent values: one mechanism for programs, ramps and noise
 
 > **Design approved 2026-12-20.** Section 11 records the owner's answers.
-> Stage 0 measures the existing code. The new APIs and tests below are planned.
+> [Stage 0](../history/turn_values_stage0_2026_12_20.md) records the existing
+> runtime. The new APIs and tests below are planned.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after
 > the owner's direction and the cost measurements in D4 and D10.
 > This addresses plan step (10) of the [decisions of 2026-12-04/05](../history/owner_decisions_2026_12_05.md),
@@ -35,7 +36,7 @@ a number, a knob expression, a turn rule, or an expression mixing them; knobs
 may carry programs; one wrapper per element refreshes its numbers each turn,
 never recompiling code; the GPU sees only realised elements; an optional
 `turn_value_buffer` on the execution policy computes K turns ahead; the
-record keeps the realised values.
+record always keeps provenance and can save the time series.
 
 **The design in one paragraph.** One object, the **turn value**, maps the
 absolute turn to one value or to several correlated values. It is built from
@@ -57,8 +58,8 @@ kernel**; the GPU receives the realised elements as kernel arguments, as it
 does today. The reference energy is a turn value
 declared once on the task, which gives 7a (the strong beam's scale follows
 the live energy) and, later, 7b (the reference changes at each accelerating
-cavity). The record keeps every realised field and every turn value, labelled
-by element name. A typed realiser costs nanoseconds to a fraction of a
+cavity). The record always keeps provenance. When requested, it also
+keeps the dynamic physical inputs and source outputs for every turn. A typed realiser costs nanoseconds to a fraction of a
 microsecond per element and the construction replayed tens to hundreds of
 microseconds (D4); the host cost of the refresh is measured against the
 turn's tracking cost before the design is called done (D10).
@@ -105,7 +106,7 @@ tccb = ThinCrabCavitySpec{1}(f; strengthX=(Sx * (1 + d),),
 amplitude = @knob ring.amplitude = 1e-3
 qtune = 2pi * amplitude * sin(2pi * 0.002 * TURN)
 oneturn = Linear6DSpec(o_ip, o_ip; dmu=(mux + qtune, muy, mus))
-drift = TurnValue(OrnsteinUhlenbeck(tau=2.0e4, sigma=1e-6; rng_id=41); name="ip_orbit", nominal=0.0)
+drift = TurnValue(OrnsteinUhlenbeck(; tau=2.0e4, sigma=1e-6, rng_id=41); name="ip_orbit", nominal=0.0)
 sizenoise = WhiteNoise(1e-3; rng_id=51)
 gsb = GaussianStrongBeamSpec(; charge, npart, beta, alpha, sigma=(sx * (1 + sizenoise), sy),
            center=(drift, 0.0, 0.0), thin, ns)
@@ -685,9 +686,9 @@ own.
 realisers it lands: the host's per-turn work (the row fill, the realisers,
 the strong beams' writes, the tuple rebuild) against the turn's tracking
 time, on CUDA at 10^6 particles and CPU at four threads with 10^4; lines of
-40, 130 and 300 entries; 1, 10 and 50 modulated elements; Float64 and
-Float32; recorded as the fraction of the turn, with the timings' clock
-stated. Target **less than 1%** for the host refresh on the production
+40, 130 and 300 entries with 1, 10 and 50 modulated elements where they
+fit (omit 50 on the 40-entry line). Measure both Float64 and Float32 and
+report the fraction of the turn and the clock used. Target **less than 1%** for the host refresh on the production
 CUDA runs at one million particles. Also report the end-to-end change
 against an equivalent plain line, including conversion of launch arguments,
 transfers and synchronisation. Time both paths under the same conditions.
@@ -961,31 +962,22 @@ order on the same Float64 operands, and the constructor's conversion is the
 identity on a Float64 cavity (the review's probe: 0 of 10,000 crab turns
 differ). The RF voltage route is the exception D8 (1) names.
 
-**The baseline is recorded first.** The handoff of 2026-12-13 said the
-crab-noise baseline's digests are recorded; this session's survey found that
-they are not, as such: `validation/crab_cavity_noise_response.jl` computes its
-FNV digests at run time and compares within the run, the example's suite
-lane runs the script with no digest check, and the only committed bitwise
-digests of modulated runs are the API migration preservation instrument's
-white-noise crab and RF fixtures (`validation/api_migration_preservation.jl`)
-and the ramp preservation instrument's
-(`validation/api_migration_ramp_preservation.jl`). **Stage 0** records, on the
-tree before any change and committed with its harness, today's digests of:
-the crab-noise example's tracked coordinates and series for its four rule
-kinds (white, pink, table, spectral) on CPU and CUDA (the example has no
-precision option: Float64 only); the API migration preservation instrument in
-both its precisions (`precision = both`: the Float32 baseline); an RF cavity
-on the voltage route with strength noise (so D8 (1)'s distance is measured);
-the ramp preservation instrument; the suite's testset "Turn modulation: the
-strong-strong window and receipt" (`test/suite/turn_modulation.jl`). The two
-preservation instruments are re-run on today's tree, not compared with their
-records of 2026-12-03: ten commits since plan step 8 changed the crab, RF,
-radiation, linear-map and RNG sources they read, so a difference from those
-records is expected and is explained in stage 0's record, not judged. After
-each stage the Float64 digests are equal bit for bit, except the ramp
-instrument's `weak_derived` arm, which 7a changes by design (T4 measures it);
-the Float32 digests and the RF voltage route move by D8 and are re-recorded
-with their measured distance.
+**Stage 0 (2026-12-20).** The original crab example and validation
+computed digests at run time. The [preservation record](../history/turn_values_stage0_2026_12_20.md)
+and [reference table](../../validation/reference/turn_values_stage0/exact.tsv)
+now pin the pre-change behaviour. The capture covers all four crab rules on
+CPU and CUDA in Float64, the API and ramp instruments in both precisions,
+the RF voltage route with strength noise and the suite's strong-strong
+window and receipt. Compare like backends, precisions and Julia launch flags.
+
+After each stage, require bitwise equality of repeatable Float64 entries
+apart from the ramp's `weak_derived` arm under 7a (T4) and the RF voltage
+change (D8). Report distances before updating any affected references,
+including Float32. Preserve and check the exact initial conditions and
+modulation series even for CUDA solver records whose reductions varied
+on the unchanged tree. For their endpoints and observables, compare
+against the measured controls with `api_migration_compare.py` and investigate
+any failure. A variable endpoint never counts as a bitwise match.
 
 ## 7. Cost
 
@@ -1055,9 +1047,9 @@ without its feature:
   from the turn's numbers plus the task's binds, bitwise, on both
   precisions (the replay is the oracle); every typed realiser equals it
   bitwise; the same holds for the strong beams' live fields.
-- **T2, preservation.** The stage-0 digests, Float64 bitwise after every
-  stage (the `weak_derived` arm excepted); Float32 and the RF voltage route
-  re-recorded once with the distance stated.
+- **T2, preservation.** Apply section 6 after every stage. Keep repeatable
+  Float64 digests bitwise, measure the changes allowed by D8 and T4, and
+  judge variable CUDA results against their own controls.
 - **T3, the buffer.** `K` in `{0, 1, 7, :auto}` bitwise in coordinates,
   realised values and the record, across a window boundary and a restart at
   `start_turn` (without generators); the fill count and rows in the receipt; a

@@ -68,6 +68,7 @@ whole arm:
 |---|---|---|
 | `api_migration_preservation.jl` | `backend=cuda precision=64 n=129 turns=2 repeats=2 case=ws_derived mode=numerics` (the header's `args`) | 90.2 s (2026-12-01, the extracted run of this testset on the committed instrument after the stage-0 corrections batch, 24 scripts 4 at a time; the run before the batch gave 90.0 s with the same `args`) |
 | `api_migration_ramp_preservation.jl` | `backend=cuda precision=both turns=3 n=17` (the header's `args`) | 202.9 s (the same 2026-12-01 run; 202.0 s before the batch) |
+| `turn_value_fixtures.jl` | `backend=cuda case=rf out=@TMP@` (both precisions) | 115 s on 2026-12-20, standalone with gate flags including precompilation on the shared host |
 | `beam_optics_interface_consistency.jl` | require the GPU leg | 23.3 s |
 | `eic_emittance_benchmark.jl` | 2 turns, 2000 per beam, CUDA | 89.6 s |
 | `gpu_line_segments_split.jl` | the FODO cell only, 2 turns (`OCTOPUS_SPLIT_LINES=fodo OCTOPUS_SPLIT_TURNS=2`); verdict `SPLIT-CLASS VERDICT within` (every arm within the declared split class; a reduced run leaves the bound alone) | 146 s (plan step 8, 2026-12-08, unit SG: package preloaded, `--check-bounds=yes`, both precisions; the FODO cell splits bitwise) |
@@ -487,6 +488,33 @@ evidence keeps the drivers by hash,
 `docs/history/audit_api_migration_stage0_2026_12_01_evidence/drivers/`), not with
 these copies, whose `emit` spelling a tree before API migration stage 3 does not
 read for the radiation element.
+
+## Turn-value preservation
+
+The [stage 0 record](../docs/history/turn_values_stage0_2026_12_20.md) identifies
+the runtime revision, Julia flags and GPU. From the project root use Python
+3.11 or later, Julia with the project instantiated and a working CUDA device.
+Choose a fresh output path.
+
+```bash
+python3 validation/turn_value_preservation.py run result/tv-new
+python3 validation/turn_value_preservation.py check result/tv-new
+```
+
+`run` executes the two API migration instruments and
+`turn_value_fixtures.jl` in fresh Julia processes twice per backend.
+`collect` rebuilds the summary from existing runs. `check` also compares
+repeatable entries with [exact.tsv](reference/turn_values_stage0/exact.tsv).
+Use matching Julia flags for bitwise comparisons. The gate runs the RF
+fixture with bounds checking enabled and checks its internal assertions.
+Its coordinate hashes can differ from the standalone run.
+
+The [API table](reference/turn_values_stage0/api.tsv) includes both endpoint
+hashes and repeat distances even for variable CUDA reductions. Inspect those
+records separately with `api_migration_compare.py` and the original archive
+before judging a migration. The [manifest](reference/turn_values_stage0/SHA256SUMS)
+authenticates the captured files, including paths and timings that change
+on a fresh run. The collector never updates the committed references.
 
 ## Reference Ramp
 

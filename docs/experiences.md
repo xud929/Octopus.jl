@@ -4835,3 +4835,14 @@ Closed with reasons; reopen only if the stated condition changes.
   the owner's research, not Octopus development: it gets no `todo.md` row, and the ledger
   tracks only the tooling it needs. Same footing as the 2026-10-18 ruling on the
   beam-beam-mediated vertical response ratio above.
+
+## Match Julia flags when comparing particle digests (2026-12-20)
+
+The [turn-value baseline](history/turn_values_stage0_2026_12_20.md)
+repeated on CUDA with the same flags. Between `--check-bounds=auto` and
+`yes`, the initial RF beam already differed in 33 of 129 horizontal positions
+in Float32 and 25 in Float64. Each run retained its own transverse input
+coordinates exactly. The noise and realised strengths agreed. Compare initial
+state first and keep the gate's internal checks separate from the standalone
+reference. A requested backend also belongs to a specific consumer. A CUDA
+tracking run can legitimately record a host collective.

@@ -1025,6 +1025,13 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [`turn_values_stage0_2026_12_20.md`](history/turn_values_stage0_2026_12_20.md) —
+  CPU and CUDA preservation baseline for the approved turn-value changes,
+  repeat measurements, Julia flags and instructions for comparing a later tree.
+- [`audit_turn_values_stage0_2026_12_20.md`](history/audit_turn_values_stage0_2026_12_20.md) —
+  targeted review of the preservation harness, corrections, independent data
+  checks and the [reviewer's report](history/audit_turn_values_stage0_2026_12_20_unit_reports/U1_report.md).
+<!-- indexed-wholesale: history/turn_values_stage0_2026_12_20_evidence -->
 - [`turn_value_decisions_2026_12_20.md`](history/turn_value_decisions_2026_12_20.md) —
   design approval, stage boundaries, authorization for subsequent handoffs
   and the CPU CI results for runs 534 and 535.
