@@ -1169,6 +1169,40 @@ function _particle_tune_effectiveness(backend; spec_transform=identity,
         join(errors, "; "); metrics=metrics)
 end
 
+# A zero-length drift isolates the normalization convention. A task that
+# merely recorded the option would leave all three momenta unchanged.
+function _reference_program_effectiveness()
+    path = gensym(:reference_program)
+    energies = [2.5e9, 2.6e9]
+    try
+        e = _knob_define!(path, TurnProgram(energies; name="boundary"))
+        ref = ReferenceParticle(:proton; E0=e)
+        make() = Phase6DRep([0.01], [0.02], [-0.03], [0.04], [0.05], [0.06])
+        line = (DriftSpec(L=0.0),)
+        cpu = CPUThreadsExecutionPolicy(threads=1)
+        active = TrackingTask(line; policy=cpu, reference_program=ref, loss_report=false)
+        fixed = TrackingTask(line; policy=cpu, loss_report=false)
+        a, b = make(), make()
+        moved = with_execution_audit() do
+            execute!(active, a)
+        end
+        plain = with_execution_audit() do
+            execute!(fixed, b)
+        end
+        p(E) = sqrt((E-PMASS_EV)*(E+PMASS_EV))
+        ratio = p(first(energies))/p(last(energies))
+        expected = (0.01, 0.02*ratio, -0.03, 0.04*ratio, 0.05, fma(ratio,0.06,ratio-1))
+        receipt = tracking_task_option_schema().reference_program.consumer
+        records = filter(r->r.consumer === receipt, execution_receipts(moved))
+        return length(records) == 1 && only(records).values.fills == 1 &&
+               only(records).values.reference_program.E0_last == last(energies) &&
+               !any(r->r.consumer === receipt,execution_receipts(plain)) &&
+               a[1] == expected && b[1] == make()[1] && a[1] != b[1]
+    finally
+        _forget_knob!(path)
+    end
+end
+
 function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     _reject_unknown_validate_kwargs(contract, kwargs)
     metrics = Dict{Symbol,Any}()
@@ -1198,6 +1232,9 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
                               metrics=metrics)
     end
 
+    metrics[:reference_program_effective] = _reference_program_effectiveness()
+    metrics[:reference_program_effective] || return ContractResult(false,
+        "reference_program did not apply the requested momentum ratio at the turn boundary"; metrics=metrics)
     initialization_cpu = _beam_initialization_effectiveness(CPUThreadsBackend)
     description_check = _machine_description_effectiveness()
     metrics[:machine_description] = description_check.metrics

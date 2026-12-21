@@ -133,7 +133,7 @@ _measure_copy_rules(::Type{<:TrackingTask}) = (
     luminosity_tracking=:share, reported_sharing=:deepcopy, phase_space_reset=:fresh,
     particle_tunes=:fresh, execution_guard=:fresh, machine=:share,
     description_boundaries=:deepcopy, machine_snapshot_cache=:fresh,
-    has_accelerating_cavity=:share, source_lattice=:share, reported_channel_clash=:deepcopy)
+    reference_program=:share, has_accelerating_cavity=:share, source_lattice=:share, reported_channel_clash=:deepcopy)
 
 _measure_copy_rules(::Type{<:StrongStrongTask}) = (
     line1=:deepcopy, line2=:deepcopy, policy=:variant, default_poisson_solver=:deepcopy,
@@ -390,12 +390,8 @@ end
     _measure_restore_knobs!(state) -> Bool
 
 The process-wide knob table, saved before a measured call and put back after
-it, on every exit (reviewer R2's lead R2-1): a `ReferenceRamp` in the line
-writes its knob through `set_knob!` (src/tasks/ReferenceRamp.jl) at every
-boundary where its program steps, so a call whose window holds a step leaves
-the table at the step's value, and the next call from the caller's turn, the
-caller's own next `execute!` included, would be refused by the ramp's run
-check. The state is every entry (the objects and their type, expression, value
+it, on every exit. A user action can move a static knob during a measured
+window. Program advances do not assign global knobs. The state is every entry (the objects and their type, expression, value
 and dependents) and the epoch. The restore acts only when the epoch moved
 (every writer of the table bumps it): it puts every entry back as saved and
 bumps the epoch once more, forward and never back, so every task compiled
@@ -618,7 +614,7 @@ Measure what `task` costs and gives under each execution policy in
 allocations, and whether each variant's final coordinates match the first
 variant's. Nothing the caller passed moves: the task, its hooks, its artifact
 and the beams are left bitwise as they were, the process-wide knob table a line
-may write (a `ReferenceRamp`) is put back as the measurement found it, and
+may write through a user hook is put back as the measurement found it, and
 nothing is written to disk.
 Rank the result with [`best`](@ref). Never called by `execute!`.
 
@@ -670,7 +666,7 @@ under an audit of its own records its receipts (so no timed call carries the
 audit's cost, and the caller's audit, if any, receives nothing). A CUDA call
 synchronizes the device before its clock stops. The process-wide knob table is
 saved before the measurement and put back after every call and at the end, on
-every exit (a `ReferenceRamp` writes its knob at each step of its program):
+every exit. Thus
 every call starts from the caller's knobs, and the caller's next `execute!`
 finds them as they were; the restore moves the knob epoch forward, so a task
 compiled meanwhile recompiles. A call that fails (a launch the device rejects

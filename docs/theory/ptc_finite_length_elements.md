@@ -145,7 +145,7 @@ alone is: no \(\gamma_0\) is stored, and the compile takes it from the
 reference in scope, the executing beam's current reference under
 `execute!(task, beam)` or `compile_runtime(spec; reference = ...)`, so the
 cavity is the `reference = ref` one at that reference, bit for bit; it is
-refused by name with none in scope, beside a `ReferenceRamp` and downstream of
+refused by name with none in scope and downstream of
 an accelerating cavity, where the beam's reference is not the local one.
 
 *The voltage route* (plan step 7, the owner's answer 12 of 2026-12-07). A
@@ -162,13 +162,11 @@ cavity derives in its inputs' precision and rounds once, one `Float32` ulp of
 \(\beta_0\) from the strength route, which narrows \(\gamma_0\) first). The
 sign and charge convention is the thin cavity's (\(q\) signed); the MAD-X
 translator keeps the strength route with its own PTC `NOCHARGE` normalization.
-Beside a `ReferenceRamp` the voltage route on the ramp's reference stores the
-ramp's energy expression as `e0`, so the line recompiles per step and \(a\)
-and \(k\) follow the energy; a plain `strength` given there, zero included, is
-refused by name with that remedy, as the thin ring cavity refuses it (plan
-step 8; a knob expression reading the ramp's knob is the strength route's
-accepted spelling, and a strength not given, the `nothing` default, is the zero
-kick and is not read).
+With `reference_program` the host computes the wave number and normalized
+strength at the energy of each turn. Use physical voltages or a declared
+reference whose energy reads the same program knob. A fixed normalized
+strength, including an explicit zero, is refused because it would retain
+the old normalization. An omitted plane has zero kick.
 
 ## 4. `CrabCavitySpec`: distributed RF dipole and longitudinal coupling
 

@@ -297,7 +297,7 @@ function _warn_unknown_spec_keys(::Type{ElementSpec{Kind}}, params::Dict{Symbol,
     # `numeric_type`, the class form's `template` label) are known to every kind.
     unknown = [k for k in keys(params)
                if !haskey(meta.parameters, k) && !(k in _PLACEMENT_PARAM_KEYS) &&
-                  !(k in _KIND_INDEPENDENT_SPEC_KEYS) && !(k in extra)]
+                  !(k in _KIND_INDEPENDENT_SPEC_KEYS) && !(k in _TURN_RECORD_KEYS) && !(k in extra)]
     isempty(unknown) && return nothing
     # `maxlog`, because this fires more than once per spec (2026-08-05_b audit,
     # U12-18). The warning lives in the inner constructor -- the right choke
@@ -327,6 +327,24 @@ function Base.getproperty(spec::ElementSpec{Kind}, name::Symbol) where {Kind}
         "ElementSpec{$(repr(Kind))} has no parameter $(name); stored parameters: " *
         join(sort!(collect(keys(p)); by=string), ", ")))
     return p[name]
+end
+
+const _TURN_RECORD_KEYS = (:_turn_inputs, :_turn_overrides)
+function _record_turn_overrides!(p, keys)
+    haskey(p, :_turn_inputs) || return p
+    # A typed PTC gamma is narrowed only by its original constructor.
+    # Replacing it makes the direct field authoritative again.
+    if haskey(p[:_turn_inputs], :gamma0)
+        :gamma0 in keys && delete!(p,:_turn_inputs)
+        return p
+    end
+    # A Gaussian derives either its thin kernel or its full covariance.
+    # Only an override of that storage or its slice length affects replay.
+    target = get(p,:covariance,nothing) === nothing ? :thin : :covariance
+    active = filter(k -> k in keys || k in get(p,:_turn_overrides,()),
+                    (target, :sigz))
+    isempty(active) || (p[:_turn_overrides] = active)
+    return p
 end
 
 function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {Kind}
@@ -374,6 +392,7 @@ function Base.setproperty!(spec::ElementSpec{Kind}, name::Symbol, value) where {
     # compile would refuse it (`_reject_stray_override`, src/elements/beam_line.jl).
     _reject_stray_override(spec, k -> k === name || haskey(p, k))
     p[name] = value
+    _record_turn_overrides!(p,(name,))
     _SPEC_EPOCH[] += 1
     # An explicit stream id assigned after construction is claimed under the
     # kind's class like one given at construction (R8b, 2026-11-26).
@@ -412,6 +431,7 @@ function set_param!(spec::ElementSpec, key::Symbol, value)
         return value
     end
     getfield(spec, :params)[key] = value
+    _record_turn_overrides!(getfield(spec,:params),(key,))
     _SPEC_EPOCH[] += 1
     return value
 end
@@ -1425,7 +1445,7 @@ abstract type AbstractTrackingMethod <: AbstractOctopusObject end
 
 The root of every per-slot turn-modulation rule (`WhiteNoise`, `PinkNoise`,
 `TurnTable`, `SpectralNoise`). A concrete rule defines `_turn_offset` (its value on one turn,
-which the element's `realize` adds to a phase or scales a strength by as
+which the element's `_realize` adds to a phase or scales a strength by as
 `S (1 + d)`) and `_rule_kind` (its provenance kind label). The rule catalogue is
 DERIVED from the concrete subtypes of this root (`_turn_rule_names`, the crab
 cavity's `_is_turn_rule`, the generic `_push_rule_slot!`, the suite's catalogue
@@ -3290,6 +3310,8 @@ function tracking_method(spec::ElementSpec)
     # `getparam(spec, :tracking_method, default_method(spec))` evaluated the
     # fallback eagerly, and the fallback refuses for a method-less kind.
     stored = getparam(spec, :tracking_method, nothing)
+    stored isa AbstractKnobExpression && throw(ArgumentError(
+        "$(kind(spec)).tracking_method is fixed configuration and cannot be a turn value or knob"))
     return _tracking_method_object(stored === nothing ? default_method(spec) : stored)
 end
 
@@ -3377,7 +3399,8 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     method_object = _tracking_method_object(method)
     T = runtime_type(spec, method_object)
     T === nothing && throw(MethodError(compile_runtime, (spec, method)))
-    resolved = resolve_knobs(spec)
+    request = spec isa ElementSpec && isdefined(@__MODULE__, :_TURN_BUILD) ? _turn_request(spec) : nothing
+    resolved = request !== nothing && request.dynamic ? _turn_nominal(spec) : resolve_knobs(spec)
     # A misalignment is a property of where an element sits, not of how it
     # tracks, so it wraps the runtime here rather than being reimplemented
     # inside each element. `_misalignment_wrap` returns its argument untouched
@@ -3397,9 +3420,9 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     # frame around the element, so the realised element must sit inside the
     # frame transforms. `_turn_modulation_wrap` (`src/elements/turn_modulated.jl`)
     # is the identity for every kind that declares no rule parameters.
-    return _ref_tilt_wrap(resolved,
-                          _misalignment_wrap(resolved,
-                              _turn_modulation_wrap(resolved, T(resolved, method_object))))
+    element = _turn_modulation_wrap(resolved, T(resolved, method_object))
+    request === nothing || (element = _bind_turn_request(spec, request, element))
+    return _ref_tilt_wrap(resolved, _misalignment_wrap(resolved, element))
 end
 
 # The `reference` keyword of `compile_runtime` (stage 6, ruling 42): the one

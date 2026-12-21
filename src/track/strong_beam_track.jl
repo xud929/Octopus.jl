@@ -357,8 +357,35 @@ struct ThinStrongBeamDeviceView{T<:Number,P<:StrongTransverseMoments,D<:Abstract
 	virtual_drift::D
 end
 
-_thin_strong_beam_device_view(e::ThinStrongBeam) = ThinStrongBeamDeviceView(
-	e.moments, e.kbb, e.klum, e.xo, e.yo, e.zo, e.pxo, e.pyo, e.pzo,
+# A covariance can cross zero coupling within a window. The two static
+# kernels do not necessarily round like the device branch over both kicks
+# (visible in the inverse virtual drift). Select the original specialization
+# on the host, without replacing the live beam or its workspace.
+_cuda_coupling(e::GaussianStrongBeam) = _cuda_coupling(e.thin)
+_cuda_coupling(e::ThinStrongBeam) = _cuda_coupling(e.moments)
+_cuda_coupling(::StrongTransverseMoments) = nothing
+_cuda_coupling(m::StrongTransverseMoments{T,:variable}) where {T} = !_xy_uncoupled(m)
+_cuda_launch_moments(m, coupling) = m
+_cuda_launch_moments(m::StrongTransverseMoments{T,:variable}, coupling::Bool) where {T} =
+	_moment_tag(m, Val(coupling))
+
+# A wrapped line is one kernel. For several independently varying
+# covariances retain its device branch for each, keeping compilation
+# bounded instead of enumerating 2^N specializations.
+function _cuda_coupling(beams::AbstractVector)
+	active = nothing
+	for beam in beams
+		coupled = _cuda_coupling(beam)
+		coupled === nothing && continue
+		active === nothing || return nothing
+		active = coupled
+	end
+	return active
+end
+_cuda_coupling_cases(beams) = _cuda_coupling(beams) === nothing ? (nothing,) : (false, true)
+
+_thin_strong_beam_device_view(e::ThinStrongBeam, coupling) = ThinStrongBeamDeviceView(
+	_cuda_launch_moments(e.moments, coupling), e.kbb, e.klum, e.xo, e.yo, e.zo, e.pxo, e.pyo, e.pzo,
 	e.ppxo, e.ppyo, e.ppzo, e.virtual_drift)
 
 """
@@ -424,10 +451,10 @@ end
 end
 
 """
-    _StrongBeamDeviceViews{T}(N)
+    _StrongBeamDeviceViews{T}(N, coupling)
 
 The adaptor of the wrapped-strong-beam launch (`_track_cuda_wrapped_strong_beam!`):
-`Adapt.adapt(_StrongBeamDeviceViews{T}(N), w)` on the HOST, before `@cuda`,
+`Adapt.adapt(_StrongBeamDeviceViews{T}(N, coupling), w)` on the HOST, before `@cuda`,
 descends the wrappers by their own `adapt_structure` methods
 (src/track/phase6d_track.jl) and replaces every mutable strong beam at the
 leaves with its device view -- the thin one from the element's scalars, the
@@ -440,19 +467,20 @@ so the launch's own kernel adaptor then meets only isbits views and the
 """
 struct _StrongBeamDeviceViews{T}
 	N::Int
+	coupling::Union{Nothing,Bool}
 end
 
 if _HAS_ADAPT
 	@eval begin
-		Adapt.adapt_storage(::_StrongBeamDeviceViews, e::ThinStrongBeam) =
-			_thin_strong_beam_device_view(e)
+		Adapt.adapt_storage(a::_StrongBeamDeviceViews, e::ThinStrongBeam) =
+			_thin_strong_beam_device_view(e, a.coupling)
 		function Adapt.adapt_storage(a::_StrongBeamDeviceViews{T}, e::GaussianStrongBeam) where {T}
 			ws = _weak_strong_cuda_workspace(e, T, a.N)
 			_refresh_gaussian_slice_buffers!(ws, e)
 			return GaussianStrongBeamDeviceView(
 				e.ns, ws.slice_center, ws.slice_weight, ws.slice_hoffset, ws.slice_voffset,
 				ws.slice_pxoffset, ws.slice_pyoffset, Val(_has_slice_angles(e)),
-				_thin_strong_beam_device_view(e.thin))
+				_thin_strong_beam_device_view(e.thin, a.coupling))
 		end
 		Adapt.@adapt_structure GaussianStrongBeamDeviceView
 	end
@@ -538,24 +566,24 @@ end
 # The compiled, unlaunched kernel of a bare strong beam with its arguments and luminosity buffer: one
 # source for the launch below and the pre-flight (`_cuda_preflight!`, src/track/phase6d_track.jl), which
 # checks every kernel of a call before the first launch (reviewer R3's lead R3-13).
-function _cuda_strong_beam_kernel(rep, elem::ThinStrongBeam, turns)
+function _cuda_strong_beam_kernel(rep, elem::ThinStrongBeam, turns, coupling=_cuda_coupling(elem))
 	N = length(rep)
 	T = eltype(rep.x)
 	lum = _weak_strong_cuda_workspace(elem, T, N).lum
 	args = (rep, lum, Int(turns),
-		elem.moments, elem.kbb, elem.klum,
+		_cuda_launch_moments(elem.moments, coupling), elem.kbb, elem.klum,
 		elem.xo, elem.yo, elem.zo, elem.pxo, elem.pyo, elem.pzo,
 		elem.ppxo, elem.ppyo, elem.ppzo, elem.virtual_drift)
 	return CUDA.@cuda(launch=false, cuda_track_thin_strong_beam_kernel!(args...)), args, lum
 end
-function _cuda_strong_beam_kernel(rep, elem::GaussianStrongBeam, turns)
+function _cuda_strong_beam_kernel(rep, elem::GaussianStrongBeam, turns, coupling=_cuda_coupling(elem))
 	N = length(rep)
 	T = eltype(rep.x)
 	ws = _weak_strong_cuda_workspace(elem, T, N)
 	t = elem.thin
 	args = (rep, ws.lum, Int(turns), elem.ns, ws.slice_center, ws.slice_weight, ws.slice_hoffset, ws.slice_voffset,
 		ws.slice_pxoffset, ws.slice_pyoffset, Val(_has_slice_angles(elem)),
-		t.moments, t.kbb, t.klum,
+		_cuda_launch_moments(t.moments, coupling), t.kbb, t.klum,
 		t.xo, t.yo, t.zo, t.pxo, t.pyo, t.pzo,
 		t.ppxo, t.ppyo, t.ppzo, t.virtual_drift)
 	return CUDA.@cuda(launch=false, cuda_track_gaussian_strong_beam_kernel!(args...)), args, ws
@@ -640,17 +668,17 @@ end
 
 # The compiled, unlaunched wrapped-strong-beam kernel of `w` with its arguments: one source for the launch
 # below and the pre-flight (`_cuda_preflight!`; reviewer R3's lead R3-13).
-function _cuda_wrapped_strong_beam_kernel(rep, w, ctx::TrackingContext)
+function _cuda_wrapped_strong_beam_kernel(rep, w, ctx::TrackingContext,
+		beams=_collect_strong_beams!(Any[], w), coupling=_cuda_coupling(beams))
 	N = length(rep)
 	T = eltype(rep.x)
-	beams = _collect_strong_beams!(Any[], w)
 	isempty(beams) && throw(ArgumentError(
 		"$(nameof(typeof(w))) was lifted out of the fused CUDA launch as a wrapped " *
 		"strong beam, but no strong beam is reachable inside it: " *
 		"`_requires_cuda_elementwise` and `_collect_strong_beams!` disagree about " *
 		"what the wrapper holds"))
 	lums = Tuple(_weak_strong_cuda_workspace(beam, T, N).lum for beam in beams)
-	view = Adapt.adapt(_StrongBeamDeviceViews{T}(N), w)
+	view = Adapt.adapt(_StrongBeamDeviceViews{T}(N, coupling), w)
 	mask = active_live_mask()
 	kernel = CUDA.@cuda launch=false cuda_track_wrapped_strong_beam_kernel!(rep, lums, view, mask, ctx)
 	return kernel, beams, lums, view, mask

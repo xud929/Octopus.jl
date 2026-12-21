@@ -1451,6 +1451,7 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
     end
     # the worker comparison ran (four threads); the output boundary is counted, not only gapped (F-52);
     # the derived-kbb refusal fires before any element tracks (F-54)
+    @test rp.metrics[:reference_program_effective] === true
     @test rp.metrics[:cpu_worker_effective] === true
     @test rp.metrics[:output_receipt_pairs_checked] > 0 && isempty(rp.metrics[:output_receipt_gaps])
     @test rp.metrics[:derived_kbb_refusal_rejected] === true && rp.metrics[:derived_kbb_refusal_unchanged] === true

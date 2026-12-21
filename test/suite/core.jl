@@ -252,7 +252,7 @@ end
     # `artifact` and `loss_report` joined 2026-10-16 (neighbour audit S4-10:
     # both were public keywords with no schema entry).
     @test keys(tracking_task_option_schema()) ==
-          (:record_turn_times, :luminosity_tracking, :artifact, :loss_report, :machine)   # `machine`: stage 5
+          (:record_turn_times, :luminosity_tracking, :artifact, :loss_report, :machine, :reference_program)   # `machine`: stage 5
     # The tripwire the comment above promised (2026-10-18 audit F-212/U32-2:
     # `validate_configuration_metadata` checks schema ⊆ fields, the direction
     # that cannot see an undeclared keyword, and S4-10 found two by hand). The

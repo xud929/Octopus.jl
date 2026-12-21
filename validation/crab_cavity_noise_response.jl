@@ -59,7 +59,7 @@ sequences are produced the way a run produces them: a
 phase = (0,0,0), phase_noise = (r1, r2, nothing), strength_noise = (s1, s2,
 nothing))` with the example's strengths (`cckick = tan(12.5e-3) /
 sqrt(0.8 * 1300.0)`, weights (4/3, -1/3, 0)) is compiled with
-`compile_runtime` into a `TurnModulated`, and the PURE hook `Octopus.update`
+`compile_runtime` into a `TurnModulated`, and the PURE hook `Octopus._update`
 realises it on every absolute turn 0:N-1 (N = `turns`, default 65536 = 2^16,
 a power of two for whole octave bands) with a `TrackingContext(turn, seed =
 123456789, rng_method = :philox)` -- the example's seed, the context
@@ -774,7 +774,7 @@ function realise_sequences(w::TurnModulated, N::Int)
     inactive_ok = true
     for t in 0:N-1
         ctx = TrackingContext(turn=t, seed=SEED, rng_method=:philox)
-        u = Octopus.update(w, ctx)
+        u = Octopus._update(w, ctx)
         typeof(u) === typeof(w) || error("update changed the wrapper type on turn $(t)")
         c = u.inner
         for i in 1:2
@@ -1374,7 +1374,7 @@ function write_table_file(path::AbstractString; turns::Int, scale::Float64, phas
         st = [zeros(turns), zeros(turns)]
         for t in 0:turns-1
             ctx = TrackingContext(turn = t, seed = SEED, rng_method = :philox)
-            u = Octopus.update(w, ctx)
+            u = Octopus._update(w, ctx)
             for i in 1:2
                 ph[i][t+1] = u.inner.phase[i] - w.base.phase[i]
                 if ss > 0
@@ -1889,7 +1889,7 @@ function realised_band_ratio(r, lo::Float64, hi::Float64)
         w = compile_runtime(spec)
         seq = [zeros(T), zeros(T)]
         for t in 0:T-1
-            u = Octopus.update(w, TrackingContext(turn = t, seed = SEED, rng_method = :philox))
+            u = Octopus._update(w, TrackingContext(turn = t, seed = SEED, rng_method = :philox))
             seq[1][t+1] = pick(u, 1)
             seq[2][t+1] = pick(u, 2)
         end
@@ -2341,7 +2341,7 @@ function run_control_part()
         seq = [zeros(turns), zeros(turns)]
         for t in 0:turns-1
             ctx = TrackingContext(turn = t, seed = SEED, rng_method = :philox)
-            u = Octopus.update(w, ctx)
+            u = Octopus._update(w, ctx)
             for i in 1:2
                 if kind === :phase
                     seq[i][t+1] = u.inner.phase[i]

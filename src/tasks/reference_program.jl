@@ -1,0 +1,307 @@
+# A program supplies one numeric reference everywhere on a turn. Only the
+# boundary map changes the coordinates' normalization (reference_ramp.md §2).
+export synchronous_phase_program, action_option_schema
+
+"""The removed ramp action. Use a program knob and TrackingTask's reference_program."""
+ReferenceRamp(args...; kwargs...) = throw(ArgumentError(
+    "ReferenceRamp was removed. Declare @knob ring.E0 = TurnProgram(values), then pass " *
+    "reference_program=ReferenceParticle(:proton; E0=@knob_expr(ring.E0)) to TrackingTask. " *
+    "Use program knobs for companion fields, too."))
+
+"""
+    action_option_schema(action_or_type) -> NamedTuple
+
+The structured metadata of an action's constructor options, one
+`ConfigurationOptionMeta` per keyword, the action twin of
+[`observer_option_schema`](@ref) and [`schedule_option_schema`](@ref).
+`validate_configuration_metadata()` requires one for every concrete
+`AbstractBeamAction` Octopus defines but `BeamSwapAction`, which holds the
+function that provides the replacement beam and has no options to describe.
+"""
+function action_option_schema end
+
+"""
+    synchronous_phase_program(program, voltage; charge=1) -> Vector{Float64}
+
+The RF phase per turn that delivers a ramp program's energy steps:
+`phi_s(n) = asin((E0(n+1) - E0(n)) / (q V))` for every turn but the last,
+whose phase is 0 (no gain once the program ends; the flat top), with `q` the
+charge in units of e (signed, as `rf_strength` takes it) and `V` the peak
+voltage in volts, for a cavity whose kick enters as `sin(k z1 + phase)`
+(`ThinRFCavitySpec`). Refused by name when a step exceeds the voltage's
+reach. Use the resulting table as a program knob on the cavity's phase.
+
+    @knob rf.E0 = TurnProgram(energies)
+    @knob rf.phi_s = TurnProgram(synchronous_phase_program(energies, 2.0e5))
+    ref = ReferenceParticle(:proton; E0=@knob_expr(rf.E0))
+    cav = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=@knob_expr(rf.phi_s), reference=ref)
+    task = TrackingTask((DriftSpec(L=100.0), cav); reference_program=ref)
+"""
+function synchronous_phase_program(program::AbstractVector{<:Real}, voltage::Real; charge::Real=1)
+    isempty(program) && throw(ArgumentError(
+        "synchronous_phase_program: the program must hold at least one turn"))
+    (isfinite(voltage) && voltage != 0) || throw(ArgumentError(
+        "synchronous_phase_program: `voltage` must be a finite nonzero peak voltage in volts; got $(voltage)"))
+    (isfinite(charge) && charge != 0) || throw(ArgumentError(
+        "synchronous_phase_program: `charge` must be a finite nonzero charge in units of e; got $(charge)"))
+    qV = Float64(charge) * Float64(voltage)
+    phis = zeros(Float64, length(program))
+    for i in 1:(length(program) - 1)
+        step = Float64(program[i + 1]) - Float64(program[i])
+        s = step / qV
+        abs(s) <= 1 || throw(ArgumentError(
+            "synchronous_phase_program: the step from entry $(i) to $(i + 1) ($(step) eV) exceeds " *
+            "the voltage's reach |qV| = $(abs(qV)) eV; raise the voltage or spread the ramp over more turns"))
+        phis[i] = asin(s)
+    end
+    return phis
+end
+
+function _ramp_knob_value(ref::ReferenceParticle, E0::Float64)
+    key = ref.energy_key
+    key === :E0 && return E0
+    key === :gamma0 && return E0 / ref.mc2
+    p0c = sqrt((E0 - ref.mc2) * (E0 + ref.mc2))
+    key === :p0c && return p0c
+    return p0c / (CLIGHT * abs(ref.charge))
+end
+
+# The input is in the reference's own energy key, as it is for a static knob.
+# Keep the operations and their order identical to _reference_derive.
+@inline function _program_reference(r::ReferenceParticle, v::Float64)
+    key = r.energy_key
+    # The outer constructor's numeric path, `_reference_derive`'s formulas
+    # written out on numbers (the prepared route calls this once per turn, and
+    # `_knob_arith`'s operator table is a dynamic call per operation): the same
+    # operations on the same operands in the same order, so the record is the
+    # one `ReferenceParticle(; charge, mc2, key => v)` builds, field for field
+    # (the suite pins the four keys against the outer constructor).
+    q, m = r.charge, r.mc2
+    c_q = CLIGHT * abs(q)
+    if key === :E0
+        E0 = v
+        p0c = sqrt((E0 - m) * (E0 + m))
+        beta0, gamma0 = reference_beta_gamma(E0, m)
+        brho = p0c / c_q
+    elseif key === :p0c
+        p0c = v
+        E0 = sqrt(v * v + m * m)
+        beta0, gamma0 = reference_beta_gamma(E0, m)
+        brho = p0c / c_q
+    elseif key === :gamma0
+        gamma0 = v
+        E0 = v * m
+        p0c = sqrt((E0 - m) * (E0 + m))
+        beta0 = sqrt((gamma0 - 1) * (gamma0 + 1)) / gamma0
+        brho = p0c / c_q
+    else
+        brho = v
+        p0c = v * c_q
+        E0 = sqrt(p0c * p0c + m * m)
+        beta0, gamma0 = reference_beta_gamma(E0, m)
+    end
+    return ReferenceParticle{Float64}(q, m, _reference_energy_index(key), E0, p0c, gamma0, beta0, brho,
+                                      _reference_r0(m))
+end
+
+"""
+    _ramp_rescale!(rep, rho)
+
+The boundary map of docs/theory/reference_ramp.md section 2 on the
+representation's own arrays (host or device): `px`, `py` scaled by `rho`,
+`1 + pz` scaled by `rho` as `fma(rho, pz, rho - 1)` (one rounding, the same
+instruction on every backend), `x`, `y`, `z` untouched. `rho` is cast to the
+coordinates' element type once.
+"""
+function _ramp_rescale!(rep, rho::Float64)
+    _, px, _, py, _, pz = coordinate_arrays(rep)
+    T = eltype(pz)
+    r = T(rho)
+    px .*= r
+    py .*= r
+    pz .= fma.(r, pz, r - one(T))
+    return nothing
+end
+
+# The run: the checks before the first turn, the start of a window, the receipt.
+# ---------------------------------------------------------------------------
+
+_ramp_describe(ref::ReferenceParticle) =
+    "$(ref.energy_key) = $(reference_energy(ref) isa AbstractKnobExpression ? string(reference_energy(ref)) : repr(reference_energy(ref))) " *
+    "(charge $(ref.charge), mc2 $(ref.mc2) eV)"
+
+"""
+    _ramp_design_references(task::TrackingTask) -> Union{Nothing,Vector{Tuple{String,String,Any}}}
+
+The design references the ramp's run check compares, as `(lattice, path,
+saved)`: the entries of the task machine's `data[:design_references]` saved
+FOR THE LATTICE THE TASK TRACKS (amendment 27 of the API migration design
+note, refining 26: the check before stage 4C walked the task's lattices and
+compared each one's own reference). A table (a `Dict` or `NamedTuple` by
+lattice name, the convention `Dict{Symbol,Any}`) contributes the entries
+whose key, as a string, is the lattice's name; entries saved for other
+lattices are not this task's line and are not compared, so a lattice
+selected from a machine saving one reference per lattice and given the
+machine as provenance, `TrackingTask(machine[:NAME]; machine = machine)`,
+compares its own: the lattice the task tracks is its source-lattice slot's
+(API migration stage 5, ruling 30), never the machine's other keys. A value under `:design_references` that is not a table (a bare
+`ReferenceParticle`) applies to every lattice. `nothing` for a task with no
+lattice (a tuple, a vector or a bare line: `task.machine` is `nothing`),
+which never had the check; an empty vector for a task with a lattice and
+nothing saved for it, whose check is skipped and which
+`_program_receipt` warns about once per process.
+"""
+function _ramp_design_references(task::TrackingTask)
+    machine = task.machine
+    (machine === nothing || task.source_lattice === nothing) && return nothing
+    found = Tuple{String,String,Any}[]
+    data = machine.data
+    haskey(data, :design_references) || return found
+    saved = data[:design_references]
+    # The lattice the task tracks is its slot's (API migration stage 5, ruling 30), not the
+    # machine's keys: a provenance machine may hold other lattices, whose entries do not apply.
+    lattice = _lattice_name(task.source_lattice)
+    if saved isa Union{AbstractDict,NamedTuple}
+        for (key, ref) in pairs(saved)
+            string(key) == lattice && push!(found, (lattice, "data[:design_references][$(repr(key))]", ref))
+        end
+    else
+        push!(found, (lattice, "data[:design_references]", saved))
+    end
+    return found
+end
+
+
+function _runtime_entries_stale(task::TrackingTask)
+    cached = task.runtime_entries_cache[]
+    cached === nothing && return true
+    _, knob_dependent, kepoch, sepoch, _, _ = cached
+    return (knob_dependent && kepoch != knob_epoch()) || sepoch != _spec_epoch()
+end
+
+function _knob_paths_read(expr::AbstractKnobExpression)
+    direct = _knob_direct_dependencies(expr)
+    paths = Set{Symbol}(direct)
+    for d in direct
+        for q in knob_dependencies(d; transitive=true)
+            push!(paths, q)
+        end
+    end
+    return paths
+end
+_reads_any_knob(expr::AbstractKnobExpression, knobs::Set{Symbol}) = any(p -> p in knobs, _knob_paths_read(expr))
+
+function _ramp_required_keys(spec)
+    spec isa ElementSpec || return ()
+    k = kind(spec)
+    if k in _PTC_REFERENCE_KINDS
+        physical = _takes_reference_context(spec)
+        # the voltage route's energy (plan step 7); the strength route's gamma0 and its stored strengths
+        _ptc_voltage_route(spec) && return physical ? () : (:e0,)
+        energy = physical ? () : (:gamma0,)
+        # a strength key is required when GIVEN (stored and not `nothing`, the PTC kinds' "not given" default since
+        # plan step 8), zero included, as the thin ring cavity's `strength` is
+        return (energy..., (key for key in _ptc_strength_keys(k) if getparam(spec, key, nothing) !== nothing)...)
+    end
+    k === :thin_rf_cavity || return ()
+    getparam(spec, :voltage, nothing) === nothing && return (:gamma0, :strength)
+    return getparam(spec, :e0, nothing) === nothing ? () : (:e0,)
+end
+
+function _checked_reference_program(ref)
+    ref === nothing && return nothing
+    ref isa ReferenceParticle || throw(ArgumentError(
+        "reference_program must be a ReferenceParticle whose energy is a TurnProgram knob"))
+    key = reference_energy(ref)
+    program = key isa KnobRef ? _turn_program(key) : nothing
+    program === nothing && throw(ArgumentError(
+        "reference_program needs a program knob, e.g. @knob ring.E0 = TurnProgram(energies), " *
+        "then ReferenceParticle(:proton; E0=@knob_expr(ring.E0))"))
+    _check_turn_data(program)
+    for (i, v) in enumerate(program.values)
+        v > (ref.energy_key === :E0 ? ref.mc2 : ref.energy_key === :gamma0 ? 1.0 : 0.0) ||
+            throw(ArgumentError("reference_program entry $i has invalid $(ref.energy_key) = $v. Total energy must exceed mc2 = $(ref.mc2)"))
+        r = _program_reference(ref, v)
+        isfinite(r.E0) && r.E0 > ref.mc2 && isfinite(r.p0c) && r.p0c > 0 &&
+            isfinite(r.gamma0) && r.gamma0 > 1 && v > 0 || throw(ArgumentError(
+                "reference_program entry $i has invalid $(ref.energy_key) = $v for mc2 = $(ref.mc2)"))
+    end
+    return program
+end
+
+@inline _reference_at(ref, p, turn) = _program_reference(ref, _program_at(p, turn))
+@inline function _step_reference!(rep, ref, p, turn)
+    a, b = _program_at(p, turn), _program_at(p, turn + 1)
+    a == b || _ramp_rescale!(rep, _program_reference(ref, a).p0c / _program_reference(ref, b).p0c)
+    return nothing
+end
+
+function _check_program_line(task, entries)
+    ref = task.reference_program
+    ref === nothing && return
+    task.has_accelerating_cavity && throw(ArgumentError(
+        "reference_program cannot share a line with an accelerating cavity (ThinAcceleratingCavitySpec): " *
+        "the boundary map would rescale the reference twice"))
+    _has_phase_space_reset(entries) && throw(ArgumentError("reference_program cannot share a line with a PhaseSpaceReset"))
+    _has_particle_tunes(entries) && throw(ArgumentError("reference_program cannot share a line with particle tunes (ParticleLinear6D)"))
+    path = reference_energy(ref).path
+    events = Tuple{Float64,Float64,Any}[]
+    _collect_spec_s!(events, task.elements, Ref(0.0), Val((:thin_rf_cavity, _PTC_REFERENCE_KINDS...)))
+    for (s, _, ent) in events
+        spec = _event_spec(ent)
+        for key in _ramp_required_keys(spec)
+            x = getparam(spec, key, nothing)
+            x isa AbstractKnobExpression && path in _knob_paths_read(x) && continue
+            why = x isa AbstractKnobExpression ? "a knob expression that does not depend on the reference_program's knob $path" : "a plain number"
+            ctor = _cavity_constructor_name(kind(spec))
+            throw(ArgumentError("the $ctor at s = $s m declares $key = $x, $why, beside a reference_program. " *
+                "It would keep the normalisation of one energy while the reference moves. " *
+                _ramp_cavity_remedy(spec, ctor)))
+        end
+    end
+end
+
+function _check_program_entrance(task, first_turn)
+    ref = task.reference_program
+    ref === nothing && return
+    refs = _ramp_design_references(task)
+    if refs !== nothing
+        for (lattice, path, saved) in refs
+            saved == ref || throw(ArgumentError(
+                "reference_program $(_ramp_describe(ref)) is not the design reference saved for lattice " *
+                "$(repr(lattice)) at $path: $(saved isa ReferenceParticle ? _ramp_describe(saved) : repr(saved))"))
+        end
+    end
+    beam = _executing_beam(1)
+    cached = task.runtime_entries_cache[]
+    p = if cached === nothing || _runtime_entries_stale(task)
+        _checked_reference_program(ref)
+    else
+        _check_turn_data(cached[10].program)
+        cached[10].program
+    end
+    expected = _reference_at(ref, p, first_turn)
+    if beam !== nothing && beam.reference !== nothing
+        _same_reference(beam.reference, expected) || throw(ArgumentError(
+            "the Beam about to be tracked is normalized to $(_ramp_describe(beam.reference)), its current " *
+            "reference, but reference_program names $(_ramp_describe(expected)) for turn $first_turn, " *
+            "the first turn of this window. Build the beam on the program's first-turn reference, " *
+            "or use execute!(task, beam; start_turn=...) on a continued run."))
+    end
+end
+
+function _program_receipt(task, p, first_turn, turns)
+    ref = task.reference_program
+    refs = _ramp_design_references(task)
+    if refs !== nothing && isempty(refs)
+        lattice = _lattice_name(task.source_lattice)
+        @warn("reference_program runs without its design-reference check: the task's machine saves no design reference for lattice $(repr(lattice)). Use TrackingTask(machine[:$lattice]; machine = machine) and save data[:design_references][:$lattice]. A read_lattice selection omits machine data. This warning prints once per process.",
+              maxlog=1, _id=:reference_program_design_check_skipped)
+    end
+    last = first_turn + turns
+    steps = count(n -> _program_at(p,n) != _program_at(p,n+1), first_turn:last-1)
+    steps == 0 && @warn("reference_program $(repr(p.name)) steps nothing in this window: turns $first_turn to $(last-1) reach no change of its program")
+    return (name=p.name, knob=reference_energy(ref).path, energy_key=ref.energy_key,
+            start_turn=p.start_turn, length=length(p.values), sha256=p.digest,
+            E0_first=_reference_at(ref,p,first_turn).E0, E0_last=_reference_at(ref,p,last).E0, steps=steps)
+end

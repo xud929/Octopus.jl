@@ -106,7 +106,7 @@ function compiled_cavity(rule)
     return w
 end
 realised_offset(w::TurnModulated, turn::Integer) =
-    Octopus.realize(w.rule, w.base, TrackingContext(turn=turn, seed=SEED, rng_method=:philox))[1].phase[1] -
+    Octopus._realize(w.rule, w.base, TrackingContext(turn=turn, seed=SEED, rng_method=:philox))[1].phase[1] -
     w.base.phase[1]
 function offset_sequence(rule, nturns::Int)
     w = compiled_cavity(rule)

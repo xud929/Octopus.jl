@@ -1,0 +1,6 @@
+PIC identical settlements in opposite lock acquisition orders
+forward = [0.00010129032258064515, 0.00015225806451612902, 0.00010272795698924732, 0.00015644301075268816, 1.0139999999999998, 1.028]
+backward = [0.00010129032258064517, 0.00015225806451612902, 0.00010272795698924731, 0.0001564430107526882, 1.0140000000000002, 1.028]
+abs.(forward - backward) = [1.3552527156068805e-20, 0.0, 1.3552527156068805e-20, 2.710505431213761e-20, 4.440892098500626e-16, 0.0]
+spectral grid Float32, equal inputs, clipped charge 0, nonidentical repeats 32/32, largest absolute cell delta 5.722046e-6
+spectral grid Float64, equal inputs, clipped charge 0, nonidentical repeats 32/32, largest absolute cell delta 1.0658141036401503e-14

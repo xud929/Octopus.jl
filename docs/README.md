@@ -694,10 +694,9 @@ reference material, not API docs; the implementing code links back to them.
   (the three momenta scale by `P0_old/P0_new`, the positions stay, `det J =
   ρ³`, adiabatic damping as `ε P0 = const`), the flat-profile error, the
   consistency relation between the energy program and the RF phase, the
-  knob route (a turn table of `E0(n)`, a scheduled action, the per-turn
-  epoch check), the artifact's program by digest, the validation targets
-  that make the implementation a contract, the scope and the owner's four
-  choices of 2026-11-27. Written first; nothing implemented.
+  validation targets and the historical action route. The
+  [turn-value API](public_api.md#turn-values-and-reference-programs)
+  now uses the `reference_program` task option.
 - [`floor_plan_survey.md`](theory/floor_plan_survey.md) — the global-geometry
   survey (MAD-X `SURVEY`): frame propagation `(V, W)`, the per-element
   geometric maps (bends in the `ref_tilt`-rolled plane, patches through the
@@ -1025,6 +1024,11 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [Turn values, stage 1a](history/turn_values_stage1a_2026_12_20.md) covers the
+  program and expression interface, host refresh, live reference energy,
+  preservation and timings. See the [neighbour audit](history/audit_turn_values_stage1a_2026_12_20.md).
+<!-- indexed-wholesale: history/turn_values_stage1a_2026_12_20_evidence -->
+<!-- indexed-wholesale: history/audit_turn_values_stage1a_2026_12_20_unit_reports -->
 - [`turn_values_stage0_2026_12_20.md`](history/turn_values_stage0_2026_12_20.md) —
   CPU and CUDA preservation baseline for the approved turn-value changes,
   repeat measurements, Julia flags and instructions for comparing a later tree.

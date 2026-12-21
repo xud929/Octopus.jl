@@ -1,5 +1,12 @@
 # The Reference Ramp: a Quasi-Static Energy Program for a Ring
 
+> **Stage 1a update.** The map in section 2 and the physics targets remain
+> current. The action and recompile implementation described below is
+> historical. [Turn values](../design/turn_values.md) put the flat energy
+> profile on `TrackingTask` as `reference_program`. The host prepares thin
+> and finite cavities and derived Gaussian scales at each turn. The boundary
+> map still precedes the task's observers. See the [API example](../public_api.md#turn-values-and-reference-programs).
+>
 > **Status (2026-11-27): written first, implemented the same day** (record
 > [`../history/machine_description_reference_ramp_2026_11_27.md`](../history/machine_description_reference_ramp_2026_11_27.md);
 > `ReferenceRamp`, `synchronous_phase_program`, the four suite testsets

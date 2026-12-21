@@ -27,7 +27,7 @@ The run artifact's sink for ONE beam's turn-modulation series during one
 `prepare_run_artifact!` on rank 0 when `record_turn_modulation` is on and the
 beam's line has a modulated element; handed to the turn loop by
 `_turn_modulation_sink(art, beam)`; filled by the recording hook
-(`update(elem, ctx, sink)`, `src/elements/turn_modulated.jl`) through
+(`_update(elem, ctx, sink)`, `src/elements/turn_modulated.jl`) through
 `_record_turn_draws!`, once per modulated element per turn IN LINE ORDER, with
 the draws of the very evaluation that built the realised element; flushed by
 `_ra_flush_turn_modulation!` every `capacity` turns and at finalize, the
@@ -4735,7 +4735,7 @@ const _RA_BEAM_REFERENCE_COLUMNS = Tuple(vcat(
 _ra_reference_columns(::Nothing) = (Int64(0), 0.0, 0.0, "", 0.0)
 function _ra_reference_columns(r::ReferenceParticle)
     energy = reference_energy(r)
-    value = energy isa Real ? Float64(energy) : Float64(knob_value(energy))
+    value = energy isa Real ? Float64(energy) : Float64(_turn_nominal(energy))
     return (Int64(1), Float64(r.charge), Float64(r.mc2), String(r.energy_key), value)
 end
 # The receipt's spelling of one reference: `nothing`, or `(charge, mc2, key, value)`.

@@ -321,7 +321,7 @@ end
             @test back == lat && !hasparam(getfield(line_entries(back.line)[2], :spec), :gamma0)
             # (5) Where the beam's reference is not the local one, refused by name with the spelling that
             #     declares it: downstream of an accelerating cavity (the thin cavities' ordered walk covers the
-            #     thin kinds alone), and beside a ReferenceRamp (no route prepares this kind).
+            #     thin kinds alone), and beside a reference_program (no route prepares this kind).
             acc = ThinAcceleratingCavitySpec(1.3e9; voltage=1.0e8, reference=ref)
             m = msg(() -> execute!(TrackingTask((acc, DriftSpec(L=1.0), s); policy=cpu, loss_report=false),
                                    Beam(coords(), CPUThreadsBackend; reference=ref, npart=1.0e10); turns=1))
@@ -330,14 +330,13 @@ end
                                      Beam(coords(), CPUThreadsBackend; reference=ref, npart=1.0e10); turns=1)) == "ACCEPTED"
             @knob ptc5b.E0 = 3.0e9
             try
-                set_knob!("ptc5b.E0", 3.2 * Octopus.PMASS_EV)
+                @knob ptc5b.E0 = TurnProgram([3.2 * Octopus.PMASS_EV + 1.0e6 * n for n in 0:9])
                 rref = ReferenceParticle(:proton; E0=@knob_expr(ptc5b.E0))
-                go(c) = msg(() -> execute!(TrackingTask((DriftSpec(L=0.5), c, ReferenceRamp([3.2 * Octopus.PMASS_EV + 1.0e6 * n for n in 0:9];
-                                                                                           reference=rref, name="ptc5b"));
+                go(c) = msg(() -> execute!(TrackingTask((DriftSpec(L=0.5), c); reference_program=rref,
                                                         policy=cpu, loss_report=false),
                                            Beam(coords(), CPUThreadsBackend; reference=ref, npart=1.0e10); turns=2))
                 mr = go(s)
-                @test occursin("beside a ReferenceRamp", mr) && occursin("reference = ref", mr)
+                @test occursin("beside a reference_program", mr) && occursin("reference = ref", mr)
                 # the remedy as written: the voltage route on the ramp's reference (plan step 7); the strength route
                 # on it keeps a plain strength, refused by name since the owner's answer 12 of 2026-12-07
                 vkw = ctor === RFCavitySpec ? (L=0.6, frequency=197.0e6, voltage=2.0e5, phase=0.2, nst=2) :
@@ -349,4 +348,93 @@ end
             end
         end
     end
+end
+# Replay the public numeric construction, including the line's real survey bind.
+# Bound length and distance differ to expose a swapped circumference/ds_turn.
+function _turn_cavity_oracle(spec, ref, circumference; dynamic=false)
+    op = Octopus._takes_reference_context(spec) ? compile_runtime(spec; reference=ref) : compile_runtime(spec)
+    if dynamic
+        @test op isa TurnModulated && op.inner === op.base
+        op = op.base
+    end
+    op isa Octopus.ThinRFCavity || return op
+    return Octopus._survey_rebind(op, [2.0], [21.0], [spec], circumference, Ref(0), Ref(0))
+end
+_turn_cavity_bytes(f, base, ref) = least_allocated(() -> f(base, ref))
+
+@testset "Turn values: thin and finite RF and crab realisers match numeric construction and survey" begin
+    O = Octopus
+    circumference = 100.4
+    # A non-representable voltage and energy distinguish the precision of the
+    # voltage route's derivation from the precision of the tracking elements.
+    first_ref = ReferenceParticle(:proton; E0=2.5e9)
+    second_ref = ReferenceParticle(:proton; E0=2.530000037e9)
+    function check(make; context=nothing, live=nothing)
+        spec = make(TurnValue([0.0, 1.0]; name="cavity scan"))
+        base = _turn_cavity_oracle(spec, context, circumference; dynamic=true)
+        @test base === _turn_cavity_oracle(make(0.0), context, circumference)
+        row = O._TurnRow()
+        f = Base.ScopedValues.with(O._REFERENCE_CONTEXT => context) do
+            O._turn_realiser(row, spec, base, live === nothing ? nothing : first_ref, circumference)
+        end
+        for (turn, ref) in ((1, live), (0, live === nothing ? nothing : first_ref))
+            O._fill_turn_row!(row, turn)
+            want = _turn_cavity_oracle(make(Float64(turn)), ref === nothing ? context : ref, circumference)
+            @test f(base, ref) === want
+            @test _turn_cavity_bytes(f, base, ref) == 0
+            turn == 1 && @test want !== base
+        end
+    end
+    for T in (Float32, Float64)
+        check(t -> ThinCrabCavitySpec{3,T}(394e6 + 1e3*t; strengthX=(0.012, 0.04*t, -0.01),
+                                             strengthY=(t*0.001, 0, -t), phase=(0.71, t, 0.39*t)))
+        check(t -> ThinCrabCavitySpec{40,T}(394e6; strengthX=ntuple(i -> isodd(i) ? i*t : 0.0, 40)))
+        check(t -> ThinRFCavitySpec{T}(197e6 + 101*t; strength=0.03*t, phase=t - 0.1, gamma0=3.2+t))
+        check(t -> ThinRFCavitySpec{T}(; harmon=11, voltage=234567.89 + 17*t, phase=t);
+              context=first_ref, live=second_ref)
+        check(t -> ThinRFCavitySpec{T}(; frequency=197e6, voltage=234567.89 + 17*t, phase=t);
+              context=first_ref)
+        check(t -> ThinRFCavitySpec{T}(; harmon=7, voltage=234567.89, e0=first_ref.E0 +
+                t*(second_ref.E0-first_ref.E0), mc2=PMASS_EV, charge=1);
+              context=first_ref, live=second_ref)
+        for ctor in (RFCavitySpec{T}, CrabCavitySpec{T})
+            volts(t) = ctor === RFCavitySpec{T} ? (; voltage=234567.89 + 17*t) :
+                                                  (; voltageX=234567.89 + 17*t, voltageY=0.07 - t)
+            kicks(t) = ctor === RFCavitySpec{T} ? (; strength=0.003*t) : (; strengthY=0.003*t)
+            opts(t) = (; L=0.6, nst=5, integrator_order=4, cavity_totalpath=false,
+                        frequency=197e6*(1 - t), phase=0.12 - t)
+            check(t -> ctor(; opts(t)..., volts(t)...); context=first_ref, live=second_ref)
+            check(t -> ctor(; opts(t)..., volts(t)..., e0=2.5e9 + 137*t, mc2=PMASS_EV, charge=-1))
+            # The typed constructor rounds gamma0 before deriving beta.
+            # A raw spec keeps its value as given. At 1.001 the two differ
+            # in Float32, including at the nominal turn.
+            check(t -> ctor(; opts(t)..., kicks(t)..., gamma0=1.001 + 0.1*t))
+            k = ctor === RFCavitySpec{T} ? :rf_cavity : :crab_cavity
+            check(t -> ElementSpec{k}(; opts(t)..., kicks(t)..., gamma0=1.001 + 0.1*t, numeric_type=T))
+            check(t -> ctor(; opts(t)..., kicks(t)...); context=first_ref)
+        end
+    end
+end
+
+@testset "Turn values: RF and crab checks see the realised numbers" begin
+    O = Octopus
+    ref = ReferenceParticle(:proton; E0=2.5e9)
+    function fails(make, needle)
+        row = O._TurnRow()
+        base = _turn_cavity_oracle(make(0.0), ref, 100.0)
+        spec = make(TurnValue([0.0, 1.0]; name="invalid cavity"))
+        f = Base.ScopedValues.with(O._REFERENCE_CONTEXT => ref) do
+            O._turn_realiser(row, spec, base, nothing, 100.0)
+        end
+        O._fill_turn_row!(row, 0)
+        @test f(base, nothing) === base
+        O._fill_turn_row!(row, 1)
+        @test_throws needle f(base, nothing)
+    end
+    fails(t -> ThinCrabCavitySpec(394e6*(1 - t); strengthX=(1e-3,)), "frequency")
+    fails(t -> ThinRFCavitySpec(197e6*(1 - t); voltage=1e6), "frequency")
+    fails(t -> RFCavitySpec(frequency=197e6, strength=1e-3, gamma0=ref.gamma0 - 2*t), "gamma0")
+    fails(t -> CrabCavitySpec(frequency=197e6, voltageX=2e5, e0=ref.E0 + 1e6*t, mc2=ref.mc2), "gamma0")
+    fails(t -> ThinRFCavitySpec(197e6; voltage=2e5, e0=ref.E0, mc2=ref.mc2, charge=1 - 2*t), "charge")
+    fails(t -> ThinCrabCavitySpec{1,Float32}(394e6; strengthX=(1e100*t,)), "strengthX")
 end

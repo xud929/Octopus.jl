@@ -1,0 +1,23 @@
+load true NVIDIA RTX 4500 Ada Generation
+mixed Float32 6 n=(0, 0, 0, 0, 0, 0) max=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+args Float32 6 neither n=(2, 0, 0, 0, 0, 0) max=(9.094947f-13, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+args Float32 6 tag n=(0, 0, 0, 0, 0, 0) max=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+args Float32 6 angles n=(2, 0, 0, 0, 0, 0) max=(9.094947f-13, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+args Float32 6 both n=(0, 0, 0, 0, 0, 0) max=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+mixed Float32 4 n=(0, 0, 0, 0, 0, 0) max=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+args Float32 4 neither n=(0, 0, 0, 0, 0, 0) max=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+args Float32 4 tag n=(0, 0, 0, 0, 0, 0) max=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+args Float32 4 angles n=(0, 0, 0, 0, 0, 0) max=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+args Float32 4 both n=(0, 0, 0, 0, 0, 0) max=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+mixed Float64 6 n=(0, 0, 0, 0, 0, 0) max=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+args Float64 6 neither n=(5, 0, 9, 0, 0, 0) max=(1.6940658945086007e-21, 0.0, 1.6940658945086007e-21, 0.0, 0.0, 0.0)
+args Float64 6 tag n=(0, 0, 0, 0, 0, 0) max=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+args Float64 6 angles n=(5, 0, 9, 0, 0, 0) max=(1.6940658945086007e-21, 0.0, 1.6940658945086007e-21, 0.0, 0.0, 0.0)
+args Float64 6 both n=(0, 0, 0, 0, 0, 0) max=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+mixed Float64 4 n=(0, 0, 0, 0, 0, 0) max=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+args Float64 4 neither n=(0, 0, 0, 0, 0, 0) max=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+args Float64 4 tag n=(0, 0, 0, 0, 0, 0) max=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+args Float64 4 angles n=(0, 0, 0, 0, 0, 0) max=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+args Float64 4 both n=(0, 0, 0, 0, 0, 0) max=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+Test Summary:                        | Pass  Total     Time
+Gaussian coupling selected at launch |   12     12  2m14.9s

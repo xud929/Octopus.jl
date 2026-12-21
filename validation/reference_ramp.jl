@@ -4,7 +4,7 @@ targets 2 and 3b) on the F16 ring of the suite: C = 100 m as a pure drift, a
 Linear6D R56 = -alpha_c C with alpha_c = 0.2, one ThinRFCavitySpec at
 harmonic 1 built on the knob reference, a proton ramped from 2.5 to 3.5 GeV
 linearly over 10,000 turns (100 keV per turn, V = 200 kV, sin(phi_s) = 0.5),
-the ReferenceRamp last in the line.
+the reference_program option on TrackingTask.
 
   * Target 2 -- the synchrotron tune follows the program. A particle at
     delta = 1e-4, z = 0 with phi = phi_s programmed; its z series is cut into
@@ -21,7 +21,7 @@ the ReferenceRamp last in the line.
     out of the phase 2 pi h z / C); a particle launched 0.5 m from it
     oscillates about it, and the mean of z over each window is within 1% of
     z1.
-  * The cost of the per-turn recompile: the ramped ring's wall time per turn
+  * The cost of the per-turn refresh: the ramped ring's wall time per turn
     against the same ring with a flat program (no step, no recompile), and
     against a 40-cell FODO line with the cavity, both on one thread.
 
@@ -58,9 +58,8 @@ const CPU = CPUThreadsExecutionPolicy(threads=1)
 
 r56() = Linear6DSpec(matrix=[1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0;
                              0 0 0 0 1.0 -ALPHA_C * C; 0 0 0 0 0 1.0])
-ring(phase, program) = (DriftSpec(L=C), r56(),
-                        ThinRFCavitySpec(; harmon=H, voltage=V, phase=phase, reference=REF),
-                        ReferenceRamp(program; reference=REF, name="validation"))
+ring(phase) = (DriftSpec(L=C), r56(),
+                        ThinRFCavitySpec(; harmon=H, voltage=V, phase=phase, reference=REF))
 
 # The F16 testset's tune estimator: FFT coarse bin, then golden-section
 # refinement of the Hann-windowed DTFT magnitude (unbiased to ~1e-7).
@@ -97,9 +96,9 @@ end
 
 "Track one particle through the ramped ring, one window at a time, returning the z series."
 function track_z(phase, z0, delta0)
-    set_knob!("ramp_validation.E0", E_START)
+    @knob ramp_validation.E0 = TurnProgram(PROGRAM; name="validation")
     rep = Phase6DRep([0.0], [0.0], [0.0], [0.0], [z0], [delta0])
-    task = TrackingTask(ring(phase, PROGRAM); policy=CPU)
+    task = TrackingTask(ring(phase); policy=CPU, reference_program=REF)
     zs = Vector{Float64}(undef, TURNS)
     for n in 1:TURNS
         execute!(task, rep; turns=1)
@@ -133,8 +132,8 @@ function main()
         worst2 = max(worst2, abs(ratio - 1))
         @printf(io, "| %d-%d | %.4f | %.4f | %.6e | %.6e | %.5f |\n", lo - 1, hi - 1, Emid / 1e9, ALPHA_C - 1 / g0^2, nu_m, nu_p, ratio)
     end
-    @printf(io, "worst |ratio - 1| = %.2e (tolerance 1e-2); knob at the end %.6e eV (program's last entry %.6e)\n", worst2, knob_value("ramp_validation.E0"), PROGRAM[end])
-    ok &= worst2 < 1.0e-2 && knob_value("ramp_validation.E0") == PROGRAM[end]
+    @printf(io, "worst |ratio - 1| = %.2e (tolerance 1e-2); knob at the end %.6e eV (program's last entry %.6e)\n", worst2, turn_value("ramp_validation.E0", TURNS), PROGRAM[end])
+    ok &= worst2 < 1.0e-2 && turn_value("ramp_validation.E0", TURNS) == PROGRAM[end]
 
     # Target 3a, as the suite pins it, re-measured here on the full ramp.
     zs0, rep0 = track_z(phis, 0.0, 0.0)
@@ -160,28 +159,26 @@ function main()
     ok &= worst3 < 1.0e-2
 
     # The recompile cost, per turn, on one thread.
-    function seconds_per_turn(elements, program_end)
-        set_knob!("ramp_validation.E0", E_START)
+    function seconds_per_turn(elements, program)
+        @knob ramp_validation.E0 = TurnProgram(program)
         rep = Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [1.0e-4])
-        task = TrackingTask(elements; policy=CPU)
+        task = TrackingTask(elements; policy=CPU, reference_program=REF)
         execute!(task, rep; turns=1)                       # compile and warm
-        set_knob!("ramp_validation.E0", E_START)
         rep = Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [1.0e-4])
-        task = TrackingTask(elements; policy=CPU)
+        task = TrackingTask(elements; policy=CPU, reference_program=REF)
         t = @elapsed execute!(task, rep; turns=2000)
-        knob_value("ramp_validation.E0") == program_end || error("the timing run did not end on the program's last entry")
+        turn_value("ramp_validation.E0",task.next_turn[]) == program[2001] || error("the timing run did not end on the program's last entry")
         return t / 2000
     end
     flat = fill(E_START, TURNS + 1)
-    t_ramp = seconds_per_turn(ring(phis, PROGRAM), PROGRAM[2001])
-    t_flat = seconds_per_turn(ring(phis, flat), E_START)
+    t_ramp = seconds_per_turn(ring(phis), PROGRAM)
+    t_flat = seconds_per_turn(ring(phis), flat)
     cells = [k % 4 == 1 ? QuadrupoleSpec(L=0.3, k1=0.8) : k % 4 == 3 ? QuadrupoleSpec(L=0.3, k1=-0.8) : DriftSpec(L=0.95) for k in 1:160]
-    fodo(program) = (cells..., ThinRFCavitySpec(; harmon=H, voltage=V, phase=phis, reference=REF),
-                     ReferenceRamp(program; reference=REF, name="fodo"))
-    t_fodo_ramp = seconds_per_turn(fodo(PROGRAM), PROGRAM[2001])
-    t_fodo_flat = seconds_per_turn(fodo(flat), E_START)
-    println(io, "\nthe per-turn recompile (one particle, one thread, 2,000 turns, the program stepping every turn against a flat program):")
-    @printf(io, "| line | s/turn, stepping | s/turn, flat | overhead per step [s] |\n|---|---|---|---|\n| F16 ring (4 entries) | %.3e | %.3e | %.3e |\n| 40-cell FODO + cavity (162 entries) | %.3e | %.3e | %.3e |\n",
+    fodo() = (cells..., ThinRFCavitySpec(; harmon=H, voltage=V, phase=phis, reference=REF))
+    t_fodo_ramp = seconds_per_turn(fodo(), PROGRAM)
+    t_fodo_flat = seconds_per_turn(fodo(), flat)
+    println(io, "\nthe per-turn refresh (one particle, one thread, 2,000 turns, the program stepping every turn against a flat program):")
+    @printf(io, "| line | s/turn, stepping | s/turn, flat | overhead per step [s] |\n|---|---|---|---|\n| F16 ring (3 entries) | %.3e | %.3e | %.3e |\n| 40-cell FODO + cavity (161 entries) | %.3e | %.3e | %.3e |\n",
             t_ramp, t_flat, t_ramp - t_flat, t_fodo_ramp, t_fodo_flat, t_fodo_ramp - t_fodo_flat)
 
     verdict = ok ? "reference ramp validation passed" : "reference ramp validation FAILED"

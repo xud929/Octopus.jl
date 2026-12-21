@@ -1,38 +1,27 @@
 # Knob Control: Deferred Parameter Expressions
 
-Design note for the `@knob` subsystem (`src/knobs/Knobs.jl`,
-`src/knobs/symbolic.jl`). A knob is a named value such as
-`HSR.power_supply.arc_quad`; element parameters may be *expressions* over
-knobs, stored as data and evaluated when the tracking line or lattice is
-built. One knob then drives many element parameters — the classic
-`Q1.K1 = K`, `Q2.K1 = -K` pattern, or a single half-crossing-angle knob
-feeding the Lorentz boost pair and every crab-cavity strength.
+A knob is a named control such as `HSR.power_supply.arc_quad`. Multiple
+physical parameters can share one knob. A change to the control then reaches
+every element built from its live reference. The implementation lives in
+`src/knobs/Knobs.jl`, `src/knobs/turn_values.jl` and `src/knobs/symbolic.jl`.
 
-## 1. Design: expressions stored as data
+## 1. Expressions stored as data
 
-A knob-controlled parameter is stored as a small **closed expression tree** —
-an *intermediate representation*, meaning the formula is kept as a plain data
-structure rather than as executable code. Three node types:
+The expression tree has four kinds of nodes.
 
-- `KnobRef` — a reference to a knob by flattened path;
-- `KnobConst` — a numeric literal;
-- `KnobCall` — a whitelisted operator (`+ - * / ^`, `sqrt`, trig/hyperbolic,
-  `exp`/`log`, `abs`, `min`/`max`, …) applied to child expressions.
+- `KnobRef` refers to a declared knob by its full path.
+- `KnobConst` stores a Float64 literal.
+- `KnobCall` applies a whitelisted operator to child expressions.
+- `TurnSource` selects an output from a table, a named pure function, a
+  program or the absolute turn number (`TURN`).
 
-Storing the formula as data is the accelerator-code mainstream: MAD-X deferred
-expressions (`:=`) and Xsuite's `xdeps` dependency system are both expression
-trees with explicit dependency graphs, and Octopus follows that line. Keeping
-the tree *closed* — exactly these three node types over a fixed operator
-whitelist, rather than arbitrary Julia code — is what buys every property this
-codebase's rules ask for (`AGENTS.md`): definition-time validation (unknown
-knobs, unsupported operators, wrong arities, dependency cycles are all
-immediate errors — never silent), lossless printing
-(`knob_expression(string(e)) == e`), plain-struct serialization, static
-dependency extraction, native symbolic differentiation, and a 1:1 mapping to
-external symbolic packages. Knob expressions are data, not programs: there is
-deliberately no control flow. If an operation is genuinely missing, extend the
-whitelist with a *named pure function* — the name stays in the stored tree, so
-introspection degrades gracefully instead of silently.
+Direct arithmetic, `@knob` and `@knob_expr` share the operator and arity
+checks. The macros accept interpolated numbers and sources. A static
+expression such as `2 * k` round-trips through
+`knob_expression(string(e))` when `k` is a live reference. Printed turn
+sources show a summary. Machine snapshots keep the data for table and
+program sources in the snapshot sidecar. A named function must be
+tabulated before the machine can be saved.
 
 ## 2. Semantics
 
@@ -43,7 +32,7 @@ and assigned values are converted to the declared type (a lossy assignment
 such as `1.5` into an `Int` knob is an error, never a truncation).
 `@knob path = 1000.0` declares-and-assigns. `@knob path = expression` declares
 a *dependent* knob; `@knob a = b` is an alias. A right-hand side that reads
-no knob at all (`2pi`, `1 / 3`, `sqrt(2)`) is a *value*: the knob is
+no knob or source (`2pi`, `1 / 3`, `sqrt(2)`) is a *value*: the knob is
 independent and holds the evaluated number, so `set_knob!` and the namespace
 assignment drive it like any other (it used to be installed as a dependent
 knob with no inputs, which nothing could assign; 2026-10-18 audit, F-182).
@@ -53,7 +42,7 @@ can drive non-numeric element parameters through a bare knob reference. Every kn
 expression must already be declared — declaration-before-use is what catches
 typos at definition time. Redefinition is allowed and rewires the dependency
 graph; cycles are rejected. Names that knob expressions read as literal
-constants (`pi`/`π`, `ℯ`, `NaN`, `Inf`) are rejected as knob names: such a
+constants (`pi`/`π`, `ℯ`, `NaN`, `Inf`) or the absolute turn (`TURN`) are rejected as knob names: such a
 knob could never be reached by an expression, so the registry and the
 expression language would silently disagree about one name.
 
@@ -99,8 +88,7 @@ its inputs or redefine it). Dependent values are memoized and invalidated
 transitively through the reverse dependency edges. Every mutation bumps a
 global epoch (`knob_epoch()`).
 
-**Evaluation point.** Element parameters carry expressions through the
-flexible constructor,
+**Evaluation point.** The flexible constructor accepts expressions.
 
 ```julia
 q1 = ElementSpec{:crab_dispersion}(;
@@ -109,14 +97,13 @@ q1 = ElementSpec{:crab_dispersion}(;
     tracking_method = Symplectic6DMap())
 ```
 
-and are resolved at exactly one place: `compile_runtime` calls
-`resolve_knobs(spec)` immediately before the runtime constructor, replacing
-every knob expression (scalars and tuples of scalars) with values. Runtime
-tracking objects therefore never carry knobs — they stay compact, isbits, and
-GPU-compatible, and the kernels are untouched. Each resolution emits a
-`:knob_resolution` execution-audit receipt naming the element kind, the epoch
-(read before the values, so the receipt never pairs an epoch with values
-older than it) and the resolved values.
+On a static line, `compile_runtime` calls `resolve_knobs(spec)` before
+constructing an element. Its `:knob_resolution` receipt names the element,
+the epoch read before the values, and the resolved parameters. A turn value
+has a nominal value for compilation and use outside a task. When a task
+tracks a dynamic line, it evaluates the sources on the host each turn and
+passes numeric elements to the tracking kernels. See the
+[turn-value design](design/turn_values.md) for the staged element coverage.
 
 **Binding an existing element.** Element parameters are properties of the
 spec, so an element defined first can be bound to a knob afterwards:
@@ -134,8 +121,9 @@ parameter mutation bumps a global *spec epoch* that task caches check next to
 the knob epoch — so a binding added after a task was built reaches that task
 at its next `execute!`, exactly like a knob assignment. One trap to know:
 `q1.zeta1 = HSR.arc_k1` (without `@knob_expr`) reads the knob's *current
-value* through the namespace and binds a constant snapshot; only
-`@knob_expr(...)` stores the live expression.
+value* through the namespace and binds a constant snapshot. Use
+`@knob_expr(...)` or the `KnobRef` returned by `@knob` to keep the binding
+live.
 
 Two consequences to know:
 
@@ -152,20 +140,57 @@ Two consequences to know:
   expression nodes when an operand is an expression, so the stored parameters
   remain the folded, flattened ones a flexible-form spec would hold. A
   derivation the tree cannot express still refuses the expression by name
-  with the flexible-form remedy; what still refuses, each by name with its remedy: the RBend `chord` with an expression `angle` (the zero-angle guard has no tree); the strong beams' `beta`, `alpha`, `sigma`, the coupling coefficients and the covariance (derived and validated at construction; the remedy is the flexible `ElementSpec{:thin_strong_beam}` form with the knob in a covariance entry); the inert third components `angle[3]` and `curvature[3]` (and `mean[6]`, until the `mean` keyword was removed by the API cleanup of 2026-12-05 and its stored key refused on every route by plan step 4); the Gaussian strong beam's `sigz` and `sigma_delta` beside a dispersive `LinearOptics` point; the cavity's `harmon`; and every entry of a `LinearOptics` point (`beta`, `alpha`, `R`, `zeta`, `eta`, `mu`, `dmu`), kept numeric on a measurement: one knob in `beta[1]` turns four of the thirty-six entries of a `Linear6DSpec` matrix into six-node trees whose evaluation costs about 80 times the numeric build, and one knob in `R` makes the Edwards-Teng block a 46-node tree (the committed harness `history/machine_description_stage2_2026_11_25_optics_trees.jl`). The flexible `ElementSpec{kind}(; ...)` form stays as the
-  deferred path, and as the path the TOML loader of stage 4 (D13, proposed)
-  will take; it must supply every parameter its runtime constructor reads,
-  exactly as each element's `construction_help` documents.
-- **Task recompilation is epoch-based.** `TrackingTask` and `StrongStrongTask`
-  cache compiled runtime lines; lines containing knob parameters record the
-  epoch and recompile when it has moved. A knob assignment therefore reaches
-  an already-constructed task at its **next `execute!`**. Mid-execution
-  turn-dependent modulation is the element-owned `TurnModulated` wrap with
-  the pure per-turn `update` hook (design note
-  `docs/design/turn_modulation.md`): a knob resolves at compile into the
-  nominal element and a rule adds its per-turn offset at run time on top of
-  it; extending the epoch check into the turn loop is recorded as future
-  work below.
+  with the flexible-form remedy. Some static knob restrictions remain
+  on the geometry and optics builders. For example, `LinearOptics` stores
+  numeric fields. A changing advance can be supplied through `dmu` on
+  `Linear6DSpec`. Counts, numerical methods and the harmonic number
+  stay fixed.
+- **Task recompilation follows the knob epoch.** Static knob changes reach
+  an existing task at its next `execute!`. With `reference_program`,
+  tracking checks for a knob move by a user hook each turn. Advancing a
+  program by one turn leaves the registry and its epoch unchanged.
+
+### Program knobs and turn values
+
+```julia
+V = @knob rf.voltage = 1.0e6
+delta = TurnValue(Float32[0.0, 0.125, -0.125]; name="fraction")
+voltage = V * (1 + delta)
+@assert voltage == @knob_expr(rf.voltage * (1 + $delta))
+@assert turn_value(voltage, 1) == 1.125e6
+set_knob!(V, 2.0e6)
+@assert turn_value(voltage, 1) == 2.25e6
+
+energies = [2.5e9, 2.5001e9, 2.5002e9]
+E = @knob rf.E0 = TurnProgram(energies)
+@assert turn_value(E, 2) == energies[3]
+ref = ReferenceParticle(:proton; E0=E)
+cavity = ThinRFCavitySpec(; frequency=400e6, voltage, reference=ref)
+task = TrackingTask((cavity,); reference_program=ref)
+```
+
+The absolute turn starts at zero. A table must cover the entire requested
+window. A program holds the first value through `start_turn`, then advances
+one entry per turn and holds the last value at the end. The table's
+default nominal is zero. A program uses its first value. A function needs
+an explicit nominal, such as
+`TurnValue(n -> sin(n / 10); name="phase", nominal=0)`.
+
+A matrix supplies one output per column. A function can return a tuple of
+the same shape as its nominal. Use `v[1]`, `v[2]` and so on to bind
+individual outputs. Using the same source in several expressions shares
+one evaluation per turn. A knob holds a scalar, so select a column before
+assigning a joint source to a knob. The namespace returns a live reference
+for a program knob. `knob_value` refuses that reference and directs the
+caller to `turn_value`. To replace a program, redeclare it with `@knob`.
+
+Tracking evaluates dynamic expressions in Float64, including on Float32
+lines. The element converts to its own precision during the rebuild.
+Direct arithmetic and interpolated constants require a literal that
+Float64 can hold exactly. For example, `v / 3` stores the divisor 3
+exactly, while `v * (1 // 3)` would lose precision in the literal and is
+refused. A dual-valued knob inside a dynamic expression would lose its
+derivatives and is also refused.
 
 **Verification.** `validate(KnobEffectivenessContract())` checks the whole
 chain at the consumer boundary: a knob-driven element tracks identically to
@@ -185,8 +210,10 @@ of bindings would go stale the way stored copies always do here.
 `knob_report(elements; prefix, io)` — a line spec, a `BeamLine`, or a tuple
 — is the **wiring** view, derived on demand from the specs themselves: per
 knob, the driven sites (provenance path, parameter, expression text,
-current evaluated value); per site, its expressions and the knobs they
-read. Placement overrides report at their placement path through the merged
+current evaluated value or `per turn`). It also lists each site and the
+knobs its expressions read. Use
+`knob_dependencies(e; transitive=true, turn_sources=true)` to get the knob
+paths and distinct turn sources under an expression. Placement overrides report at their placement path through the merged
 view; tuple-nested strengths report with their index (`kn[2]`); a bare
 `KnobRef` binding is a wiring edge to that knob. The scope is the container
 you hand it — the same knob can drive two lines differently — and **an
@@ -204,52 +231,23 @@ ref/view machinery; MAD-X has the forward direction only (`show` prints
 definitions with `:=` expressions); elegant freezes its RPN expressions at
 parse and has neither.
 
-## 3. Reading values; expressions outside element specs
+## 3. Reading expressions outside element specs
 
-`@knob_expr` returns a first-class expression object — it is not tied to
-`ElementSpec`. Store it anywhere and evaluate it with `knob_value` when the
-number is needed; the expression stays *live* against the registry
-(`knob_value` of a plain number returns it unchanged, so a parameter that is
-either a number or an expression can go through the one call):
+An expression stays live against the registry. `knob_value` evaluates a
+static expression and passes a plain number through unchanged.
 
 ```julia
-ip.half_crossing_angle                       # read a knob via its namespace
-knob_value(@knob_expr(ip.half_crossing_angle))   # the same, programmatic
-
-e = @knob_expr(tan(ip.half_crossing_angle) / sqrt(ele.crab_beta_x * ele.beta_x))
-knob_value(e)                    # 0.001376...  evaluated at 12.5 mrad
-ip.half_crossing_angle = 15.0e-3
-knob_value(e)                    # 0.001651...  same object, re-evaluated
+@knob ip.half_crossing_angle = 12.5e-3
+e = @knob_expr(tan(ip.half_crossing_angle))
+@assert knob_value(e) == tan(12.5e-3)
+set_knob!("ip.half_crossing_angle", 15.0e-3)
+@assert knob_value(e) == tan(15.0e-3)
 ```
 
-Evaluation is memoized through the registry and invalidated by knob
-assignment, so repeated `knob_value` calls are cheap. A free-standing
-expression is also the input to every analysis and serialization entry point:
-`knob_dependencies(e)`, `knob_derivative(e, @knob_expr(path))`,
-`knob_symbolic(e)`, `knob_to_expr(e)`, and the lossless
-`string(e)`/`knob_expression(s)` round trip (validation against declared knobs
-happens at rebuild time). The round trip is total: non-finite constants — which
-constant folding in `knob_derivative` can produce, e.g. `NaN` from
-differentiating `x / 0.0` — print as `NaN`/`Inf`/`-Inf`, and the parser reads
-those names as numeric literals, one reason they cannot be knob names (§2). A practical pattern: hold an expression inside a
-`ScheduledAction` callback and call `knob_value` there, making a per-turn
-parameter follow a knob chain during a run.
-
-Two rules keep this safe:
-
-- **An expression is not a number.** `2 * e` and `Float64(e)` do not silently
-  evaluate — eager conversion raises a directed error. Compose syntactically
-  (`@knob_expr(2 * tan(ip.half_crossing_angle))`) or through
-  `knob_expression`, never by mixing expression objects into ordinary
-  arithmetic; that is what keeps every stored expression validated and
-  printable.
-- **Referenced knobs must already be declared** when the expression is built —
-  the typo check runs at `@knob_expr` time, not at first evaluation.
-
-Element-spec parameters remain the one place the *runtime* resolves
-expressions automatically (`compile_runtime` via `resolve_knobs`, §2). Any
-other framework object that should accept knob expressions directly would be
-routed through `resolve_knobs` the same way — a small, localized extension.
+`2 * e` builds a new expression. A conversion such as `Float64(e)`
+raises an error because it would freeze the value. Use `knob_value(e)` or
+`turn_value(e, n)` when a number is needed. All referenced knobs must be
+declared first.
 
 ## 4. The symbolic layer
 
@@ -257,8 +255,9 @@ Two tiers, both consequences of the closed expression tree
 (`src/knobs/symbolic.jl`):
 
 **Native differentiation, zero dependencies.** `knob_derivative(expr, path)`
-applies the chain rule over the whitelist with constant folding, and — with
-`through_registry=true` (default) — chains *through* dependent knobs'
+treats turn sources as constants and applies the chain rule over the
+whitelist with constant folding. With
+`through_registry=true` (default) it chains *through* dependent knobs'
 registered expressions. `knob_derivative(@knob_expr(HSR.k1),
 @knob_expr(HSR.power_supply.arc_quad))` is therefore the total sensitivity
 `∂k₁/∂I`, the response-matrix primitive (tune knobs, orthogonal knob
@@ -277,7 +276,8 @@ simplified; feed them to the Symbolics adapter for aggressive simplification.
 Non-smooth operators (`sign`, `min`, `max`, two-argument `log`/`atan`) refuse
 differentiation rather than return a wrong branch.
 
-**Symbolics.jl adapter, optional.** `knob_symbolic(expr)` builds a Symbolics
+**Symbolics.jl adapter, optional.** For static expressions,
+`knob_symbolic(expr)` builds a Symbolics
 expression with one variable per knob path; `knob_from_symbolic` converts back
 through the same lowering and validation (function-object heads from
 `Symbolics.toexpr` are mapped back through the whitelist). Symbolics is an
@@ -317,10 +317,9 @@ symbolic tool can target.
   reached it. A limitation nothing enforces is not a limitation, it is a
   silent-wrong-answer path (2026-08-05_b audit, U13-9), so the two sides were
   made to agree rather than the shapes refused.
-- **Next-`execute!` granularity.** Knob changes land when the line is next
-  compiled, not mid-execution; per-turn knob ramps inside one `execute!` call
-  would need the epoch check moved into the turn loop (and per-turn
-  `resolve_knobs` cost accounting) — the clean extension, not done yet.
+- **Purity.** A function source must depend only on its turn argument and
+  fixed captured data. It must return a finite scalar or fixed-size tuple.
+  A snapshot can save a table of sampled values.
 - **Bare names need `knobs.` or the macro for assignment.** Plain `x = 1.0`
   rebinds a Julia global and cannot be intercepted; only dotted knobs get
   native assignment syntax. This is a language constraint, and one more reason
@@ -329,11 +328,10 @@ symbolic tool can target.
   the derivative's smart constructors). By design: the stored tree is a
   faithful record of what the user wrote; use the Symbolics adapter to
   normalize.
-- **The registry is global state**, guarded by a lock; `reset_knobs!()` wipes
-  it (tests). Serialization of specs holding knob expressions round-trips as
-  plain structs, but the registry itself is not persisted with them — a saved
-  lattice needs its knob definitions re-declared (or a future
-  `save_knobs`/`load_knobs` pair).
+- **The registry is global state**, guarded by a lock. `reset_knobs!()`
+  clears it. A machine snapshot stores all the knobs under its declared
+  roots. Reading the snapshot checks for conflicts with live definitions
+  before installing the saved controls.
 
 ## 6. Precedents
 

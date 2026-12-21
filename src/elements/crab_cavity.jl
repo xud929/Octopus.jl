@@ -90,11 +90,10 @@ This docstring sits on the abstract type because a docstring on the
 `Core.Type`, where `?ThinCrabCavitySpec` cannot show it (2026-10-13
 neighbour audit, U6-1; the suite's docstring sweep guards the shape).
 
-`frequency`, the `strengthX`/`strengthY` entries and the `phase` entries may
-be knob expressions (design D10, `docs/design/machine_description.md`): a
-number is converted as before, an expression is stored and resolves at
-compile. The finite-and-nonzero check of a frequency given as an expression
-runs at compile on the resolved value, not at construction. A tuple holding an
+`frequency` and each entry of `strengthX`, `strengthY` and `phase` may be
+knob expressions or `TurnValue` sources. A static expression resolves at
+compile. A task checks and applies turn values before each turn, keeping
+the harmonic count fixed. A tuple holding an
 expression determines `N` by its length; a scalar expression determines nothing.
 """
 abstract type ThinCrabCavitySpec{N,T} end
@@ -354,8 +353,7 @@ function ThinCrabCavity{N}(frequency::Real;
                            strengthY=(),
                            phase=()) where {N}
     T = _linear_map_eltype(frequency, strengthX, strengthY, phase)
-    _validate_crab_frequency(T(frequency))
-    kcc = T(2) * T(pi) * T(frequency) / T(CLIGHT)
+    kcc = _crab_wave_number(T, frequency)
     return ThinCrabCavity{N,Symplectic6DMap,T}(
         Symplectic6DMap(),
         kcc,
@@ -388,10 +386,9 @@ function ThinCrabCavity(spec::ElementSpec{:thin_crab_cavity}, method::AbstractTr
     # U2-1 and S2-3; fix D), then the stored values' promotion (fix D), now
     # the one rule (fix H).
     T = numeric_type(spec)
-    _validate_crab_frequency(T(frequency))
     return ThinCrabCavity{N,typeof(method),T}(
         method,
-        T(2) * T(pi) * T(frequency) / T(CLIGHT),
+        _crab_wave_number(T, frequency),
         _harmonic_tuple(Val(N), strengthX, T),
         _harmonic_tuple(Val(N), strengthY, T),
         _harmonic_tuple(Val(N), phase, T),
@@ -415,6 +412,50 @@ function _validate_crab_frequency(frequency)
     isfinite(frequency) && !iszero(frequency) || throw(ArgumentError(
         "thin crab-cavity frequency must be finite and nonzero; got $(frequency)"))
     return frequency
+end
+
+@inline function _finite_turn_cavity_value(value, key)
+    isfinite(value) || throw(ArgumentError("cavity $(key) must be finite, got $(value)"))
+    return value
+end
+
+# The frequency check and wave number belong to both the compile and each
+# host refresh. Keep the conversion to the tracking type before multiplying.
+@inline function _crab_wave_number(::Type{T}, frequency) where {T}
+    f = _validate_crab_frequency(T(frequency))
+    return T(2) * T(pi) * f / T(CLIGHT)
+end
+
+struct _TurnThinCrab{F,X,Y,P}
+    frequency::F
+    strengthX::X
+    strengthY::Y
+    phase::P
+end
+
+function _turn_realiser(row, spec::ElementSpec{:thin_crab_cavity},
+                        base, reference_program, circumference)
+    N = length(base.phase)
+    T = typeof(base.kcc)
+    function harmonics(key)
+        values = _harmonic_tuple(Val(N), _declared_param(spec, key), T)
+        return ntuple(i -> _turn_field!(row, values[i]), N)
+    end
+    return _TurnThinCrab(_turn_field!(row, param(spec, :frequency)),
+                         harmonics(:strengthX), harmonics(:strengthY), harmonics(:phase))
+end
+
+# A slot may hold a constant or a column. Literal indices keep a mixed
+# tuple type-stable even above Base.map's 32-entry allocation threshold.
+@generated function _turn_harmonics(::Type{T}, fields::Tuple, key) where {T}
+    return Expr(:tuple, [:(_finite_turn_cavity_value(T(_turn_read(fields[$i])), key)) for i in 1:fieldcount(fields)]...)
+end
+
+@inline function (f::_TurnThinCrab)(base::ThinCrabCavity{N,M,T}, ref) where {N,M,T}
+    kcc = _crab_wave_number(T, _turn_read(f.frequency))
+    return ThinCrabCavity{N,M,T}(base.method, kcc,
+        _turn_harmonics(T, f.strengthX, :strengthX), _turn_harmonics(T, f.strengthY, :strengthY),
+        _turn_harmonics(T, f.phase, :phase))
 end
 
 Base.getindex(cavity::ThinCrabCavity, row::Integer, harmonic::Integer) =
@@ -530,7 +571,7 @@ _is_turn_rule(entry) = entry === nothing || entry isa AbstractTurnRule
     # horizontal only, at the zero crossing. Until then frequency 1e8, strengthX (1.0, 0.5), strengthY (0.25,
     # 0.125), phase (0, 0.1): a gradient 2600 times the crabbing one, rms_x 30 mm after 16 copies (plan step 7's survey).
     example = ThinCrabCavitySpec(; frequency=197.0e6, strengthX=(5.17e-4, -1.29e-4), strengthY=(0.0, 0.0), phase=(0.0, 0.0))
-    construction_help = "Friendly constructor, canonical form: ThinCrabCavitySpec(; frequency, strengthX, strengthY, phase, phase_noise, strength_noise, tracking_method=Symplectic6DMap(), N, numeric_type, kwargs...). The harmonic count N is inferred from every nonempty strengthX, strengthY, phase, phase_noise and strength_noise collection (tuple or vector) given; their lengths must agree, and agree with N when N is given; omitted or empty collections are filled with zeros (strengths, phases) or nothing (noise); when no collection determines the count N is required (a scalar frequency never determines it; N = 0 is the identity cavity); N is a non-negative integer, not a Bool or a float, stored as an Int. Conveniences reaching the same builder: ThinCrabCavitySpec(frequency; ...), ThinCrabCavitySpec{N}(frequency; ...) or ThinCrabCavitySpec{N}(; frequency, ...), and ThinCrabCavitySpec{N,T}(frequency; ...) or ThinCrabCavitySpec{N,T}(; frequency, ...) with an explicit element type T; a frequency given positionally and by keyword, an N keyword unequal to the {N} parameter and a numeric_type keyword unequal to T are refused by name. Equivalent flexible form: ElementSpec{:thin_crab_cavity}(; N=N, frequency=frequency, strengthX=strengthX, strengthY=strengthY, phase=phase, phase_noise=phase_noise, strength_noise=strength_noise, tracking_method=tracking_method, kwargs...), which never infers: N and frequency are required there (refused by name at compile when absent) and an omitted harmonic tuple takes its declared default () and the zero fill. Numeric type: without T the element type is the promotion of frequency, strengthX, strengthY and phase over a Float64 floor (integers and Float32 land on Float64, a dual or complex parameter widens the cavity, nothing is narrowed), stored as numeric_type and compiled as numeric_type(spec), the one rule of every kind; ThinCrabCavitySpec{N,Float32}(frequency; ...) (or numeric_type=Float32 by keyword) is the Float32 cavity; a beam whose element type differs from the cavity's is refused by name when a task compiles the line (build the cavity in the beam's type or the beam in the cavity's). Turn-by-turn modulation: phase_noise and strength_noise are per-harmonic tuples of length N whose entries are nothing (inactive, the default when the keyword is omitted or ()) or a rule, WhiteNoise(sigma; rng_id), PinkNoise(sigma; rng_id, octaves), TurnTable(offsets; name) or SpectralNoise(sigma, band, spectrum; rng_id, turns), which resolves to a TurnTable when the line compiles; the rule's realised per-turn value is applied once per turn by the TurnModulated wrap that compile_runtime builds, never by the kernel: an offset in rad added to the phase for phase_noise; for strength_noise a dimensionless relative factor d scaling both planes of its harmonic, strengthX[i] (1 + d) and strengthY[i] (1 + d) -- one voltage driver per cavity, so a WhiteNoise sigma is the relative rms itself and a TurnTable holds relative factors (relative, 2026-10-15). The whole keyword must be a tuple or vector of N entries or (): a bare nothing (the RF cavity's scalar spelling of inactive) is refused at construction and at compile, not read as all-inactive; a PinkNoise on a cavity with more than 32 harmonics is refused at compile (the pink stride of the counter-RNG keying). Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel."
+    construction_help = "Friendly constructor, canonical form: ThinCrabCavitySpec(; frequency, strengthX, strengthY, phase, phase_noise, strength_noise, tracking_method=Symplectic6DMap(), N, numeric_type, kwargs...). TurnValue may drive the frequency and individual harmonic strengths and phases. The harmonic count N stays fixed and is inferred from every nonempty strengthX, strengthY, phase, phase_noise and strength_noise collection (tuple or vector) given; their lengths must agree, and agree with N when N is given; omitted or empty collections are filled with zeros (strengths, phases) or nothing (noise); when no collection determines the count N is required (a scalar frequency never determines it; N = 0 is the identity cavity); N is a non-negative integer, not a Bool or a float, stored as an Int. Conveniences reaching the same builder: ThinCrabCavitySpec(frequency; ...), ThinCrabCavitySpec{N}(frequency; ...) or ThinCrabCavitySpec{N}(; frequency, ...), and ThinCrabCavitySpec{N,T}(frequency; ...) or ThinCrabCavitySpec{N,T}(; frequency, ...) with an explicit element type T; a frequency given positionally and by keyword, an N keyword unequal to the {N} parameter and a numeric_type keyword unequal to T are refused by name. Equivalent flexible form: ElementSpec{:thin_crab_cavity}(; N=N, frequency=frequency, strengthX=strengthX, strengthY=strengthY, phase=phase, phase_noise=phase_noise, strength_noise=strength_noise, tracking_method=tracking_method, kwargs...), which never infers: N and frequency are required there (refused by name at compile when absent) and an omitted harmonic tuple takes its declared default () and the zero fill. Numeric type: without T the element type is the promotion of frequency, strengthX, strengthY and phase over a Float64 floor (integers and Float32 land on Float64, a dual or complex parameter widens the cavity, nothing is narrowed), stored as numeric_type and compiled as numeric_type(spec), the one rule of every kind; ThinCrabCavitySpec{N,Float32}(frequency; ...) (or numeric_type=Float32 by keyword) is the Float32 cavity; a beam whose element type differs from the cavity's is refused by name when a task compiles the line (build the cavity in the beam's type or the beam in the cavity's). Turn-by-turn modulation: phase_noise and strength_noise are per-harmonic tuples of length N whose entries are nothing (inactive, the default when the keyword is omitted or ()) or a rule, WhiteNoise(sigma; rng_id), PinkNoise(sigma; rng_id, octaves), TurnTable(offsets; name) or SpectralNoise(sigma, band, spectrum; rng_id, turns), which resolves to a TurnTable when the line compiles; the rule's realised per-turn value is applied once per turn by the TurnModulated wrap that compile_runtime builds, never by the kernel: an offset in rad added to the phase for phase_noise; for strength_noise a dimensionless relative factor d scaling both planes of its harmonic, strengthX[i] (1 + d) and strengthY[i] (1 + d) -- one voltage driver per cavity, so a WhiteNoise sigma is the relative rms itself and a TurnTable holds relative factors (relative, 2026-10-15). The whole keyword must be a tuple or vector of N entries or (): a bare nothing (the RF cavity's scalar spelling of inactive) is refused at construction and at compile, not read as all-inactive; a PinkNoise on a cavity with more than 32 harmonics is refused at compile (the pink stride of the counter-RNG keying). Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel."
 end
 
 @inline function _cavity_get(cavity, row::Integer, harmonic::Integer)
@@ -593,7 +634,7 @@ end
 
 """
     _realize_draws(rules::CrabCavityNoise, base::ThinCrabCavity{N,M,T}, ctx) -> (cavity, rules′, draws)
-    realize(rules::CrabCavityNoise, base::ThinCrabCavity{N,M,T}, ctx) -> (cavity, rules′)
+    _realize(rules::CrabCavityNoise, base::ThinCrabCavity{N,M,T}, ctx) -> (cavity, rules′)
 
 The cavity to track on turn `ctx.turn`: `base` with each harmonic's realised
 phase offset added to `phase[i]` and its realised strength factor `d` scaling
@@ -602,7 +643,7 @@ the rules' successors (relative scaling, 2026-10-15; an inactive slot's `d` is
 zero and leaves the strengths bitwise unchanged, a zero nominal stays zero)
 and, from `_realize_draws`, the `2N` draws in slot order -- the `N` phase
 offsets then the `N` strength factors, the very values the cavity above was
-built from (`docs/design/turn_modulation_record.md`, D5). `realize` is the
+built from (`docs/design/turn_modulation_record.md`, D5). `_realize` is the
 two-element projection.
 Phase harmonic `i` is handed slot `i`, strength harmonic `i` slot `N + i`.
 The per-slot draws come from `_slot_draws` (`src/elements/turn_modulated.jl`),
@@ -614,7 +655,7 @@ result has exactly the type of `base`, the successor container the type of
 `rules` (every shipped rule is stateless) and the call allocates nothing for
 every container shape and harmonic count (the suite pins 0 B on
 `(nothing, WhiteNoise)`, `(nothing, PinkNoise)` and a table slot, where the
-`ntuple`-over-`rules.phase[i]` form allocated 640 to 736 B per `update`;
+`ntuple`-over-`rules.phase[i]` form allocated 640 to 736 B per `_update`;
 review F1, 2026-10-15; and 0 B at 32, 33 and 40 harmonics, where the draws
 tuple's `(dphi..., d...)` splat allocated 1.1-2.6 kB per call from 33 on --
 `_slot_concat` in `src/elements/turn_modulated.jl` unrolls it with literal
@@ -640,7 +681,7 @@ function _realize_draws(rules::CrabCavityNoise, base::ThinCrabCavity{N,M,T},
     return realised, successor, _slot_concat(dphi, d)
 end
 
-function realize(rules::CrabCavityNoise, base::ThinCrabCavity, ctx::TrackingContext)
+function _realize(rules::CrabCavityNoise, base::ThinCrabCavity, ctx::TrackingContext)
     realised, successor, _ = _realize_draws(rules, base, ctx)
     return realised, successor
 end
@@ -650,12 +691,12 @@ end
 
 The crab cavity's method of the compile-time wrap: `inner` itself when every
 `phase_noise` and `strength_noise` entry is `nothing`, otherwise
-`TurnModulated(inner, CrabCavityNoise(phase_rules, strength_rules))`. Both
+`_noise_wrapper(inner, CrabCavityNoise(phase_rules, strength_rules))`. Both
 parameters pass through `_rule_tuple` here as well, so a raw spec is checked,
 and then through `_resolve_turn_rules`, which turns every `SpectralNoise` into
 the `TurnTable{T}` it synthesises under the global seed in force, its claimed
 `rng_id` and the entry's slot -- phase harmonic `i` is slot `i`, strength
-harmonic `i` slot `N + i`, the numbering of `_slot_rules` and of `realize`, so
+harmonic `i` slot `N + i`, the numbering of `_slot_rules` and of `_realize`, so
 one `rng_id` on several entries gives independent tables as it gives the live
 rules independent draws (review F1, 2026-10-16) -- and the container never
 holds the spec-level rule.
@@ -680,7 +721,7 @@ function _turn_modulation_wrap(spec::ElementSpec{:thin_crab_cavity}, inner::Thin
     end
     _check_rule_numeric_types(phase_rules, :phase_noise, T)
     _check_rule_numeric_types(strength_rules, :strength_noise, T)
-    return TurnModulated(inner, CrabCavityNoise(phase_rules, strength_rules))
+    return _noise_wrapper(inner, CrabCavityNoise(phase_rules, strength_rules))
 end
 
 function _check_rule_numeric_types(rules::Tuple, parameter::Symbol, ::Type{T}) where {T}
@@ -697,7 +738,7 @@ end
     _slot_rules(rules::CrabCavityNoise) -> Tuple
 
 The container's `2N` slots in SLOT ORDER -- the `N` phase harmonics, then the
-`N` strength harmonics, the numbering `realize` hands `_turn_offset` -- as
+`N` strength harmonics, the numbering `_realize` hands `_turn_offset` -- as
 `("phase_noise[i]", rule)` and `("strength_noise[i]", rule)` pairs, inactive
 slots included (`rule === nothing`). The slot protocol of
 `src/elements/turn_modulated.jl`: the window check (`_check_container_window`,

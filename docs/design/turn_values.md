@@ -2,7 +2,11 @@
 
 > **Design approved 2026-12-20.** Section 11 records the owner's answers.
 > [Stage 0](../history/turn_values_stage0_2026_12_20.md) records the existing
-> runtime. The new APIs and tests below are planned.
+> runtime. [Stage 1a](../history/turn_values_stage1a_2026_12_20.md)
+> implements deterministic turn sources and the flat reference program
+> for the kinds in section 9. For current syntax see the
+> [public API](../public_api.md#turn-values-and-reference-programs).
+> Items in later stages remain planned.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after
 > the owner's direction and the cost measurements in D4 and D10.
 > This addresses plan step (10) of the [decisions of 2026-12-04/05](../history/owner_decisions_2026_12_05.md),

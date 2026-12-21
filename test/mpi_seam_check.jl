@@ -439,6 +439,32 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
 end
 
 # --- repeated reset trials: real sharded tracking and loss revival ------
+# Compare the row on all ranks before entering the first tracking kernel.
+# Neither the divergent source nor a one-rank failure may advance any shard.
+let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
+    policy = mp_policy(threads=1,ranks=nranks)
+    make(x) = TrackingTask((ThinCrabCavitySpec{1}(394.0e6; strengthX=(1e-4,),phase=(x,)),);
+                           policy=policy,loss_report=false)
+    dynamic, numeric = _mpi_check_build_beam(policy), _mpi_check_build_beam(policy)
+    live = make(TurnValue(n->0.1*n; name="coherent",nominal=0.2))
+    execute!(live,dynamic;turns=2)
+    for turn in 0:1
+        execute!(make(0.1*turn),numeric;start_turn=turn)
+    end
+    coordinate_arrays(dynamic) == coordinate_arrays(numeric) || fail("turn value differs from replay")
+    if nranks > 1
+        for source in (n->0.1*rank, n->rank == 1 ? error("one rank") : 0.1)
+            trial = make(TurnValue(source;name="divergent",nominal=0.0))
+            before = map(copy,coordinate_arrays(dynamic))
+            refusal_direction(()->execute!(trial,dynamic),"turn values disagree across ranks") ||
+                fail("turn values accepted a rank-dependent source")
+            trial.next_turn[] == 0 && coordinate_arrays(dynamic) == before ||
+                fail("a rank tracked before the row agreement")
+        end
+    end
+    println("MPI-TURN-VALUES rank=$(rank) nranks=$(nranks) refusal_checks=$(nranks > 1 ? 2 : 0) OK")
+end
+
 include(joinpath(@__DIR__, "phase_space_reset_probe.jl"))
 let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
     policy = mp_policy(threads=1, ranks=nranks)
@@ -459,7 +485,7 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
             for turn in 0:3
                 ctx = TrackingContext(turn=turn, seed=psr_probe_seed(),
                                       rng_method=:philox, index_offset=0)
-                updated = Octopus.update_line(runtime, ctx)
+                updated = Octopus._update_line(runtime, ctx)
                 for particle in 1:17
                     coordinates = ntuple(i -> coordinate_arrays(result.initial)[i][particle], 6)
                     response = Octopus.fusedTrack(ctx, updated, particle, coordinates...)

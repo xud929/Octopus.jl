@@ -46,7 +46,7 @@ Reading the machine: `machine[:ESR]` or `machine["ESR"]` is the lattice of
 that name, alone (an unknown name is refused listing the names the machine
 holds): the machine's saved data, its design references included, stays
 with the machine, so a `TrackingTask` built on the selection runs a
-`ReferenceRamp` without its design-reference check (it warns once per
+`reference_program` without its design-reference check (it warns once per
 process); the task's provenance option keeps the machine and its data with
 the selection, `TrackingTask(machine[:ESR]; machine = machine)` (API migration
 stage 5, ruling 30, superseding stage 4's `Machine(machine[:ESR]; data =
@@ -274,7 +274,7 @@ asking, and the remedy (`machine[:NAME]` for one lattice,
 The selection is the lattice alone, without the machine's saved data, so the
 remedy names the task form that keeps the machine with it as provenance,
 `TrackingTask(machine[:NAME]; machine = machine)`, which a task with a
-`ReferenceRamp` needs for its design-reference check (API migration stage 5,
+`reference_program` needs for its design-reference check (API migration stage 5,
 ruling 30, superseding amendment 27's `Machine(machine[:NAME]; data =
 machine.data)`).
 """
@@ -339,7 +339,7 @@ survey(machine::Machine) = survey(_machine_only_lattice(machine, "survey"))
 `machine[:NAME]` (or `machine["NAME"]`): the lattice of that name, alone. The
 machine's saved data (`machine.data`, its design references
 `data[:design_references]` included) stays with the machine, so a task built
-on the selection has none: a `TrackingTask` with a `ReferenceRamp` then runs
+on the selection has none: a `TrackingTask` with a `reference_program` then runs
 without the ramp's design-reference check and warns once per process. Keep
 the machine with the selection as the task's provenance,
 `TrackingTask(machine[:NAME]; machine = machine)` (API migration stage 5,

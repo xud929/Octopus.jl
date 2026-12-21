@@ -223,7 +223,8 @@ disagree:
   `@knob` declaration under that root in the session. Parsing an expression
   executes nothing: `Meta.parse` yields an
   AST and the knob builder accepts only its whitelisted calls, references and
-  literals.
+  literals. A literal turn source uses a structured `expr` table with its
+  input type and a sidecar digest. A function source must be tabulated first.
 - **The emitter is deterministic** and Octopus's own (`_toml_emit`; the
   standard library's printer renders an array of tables as an array of
   tables, `[[members]]`, not as the one-line inline members the format
@@ -312,7 +313,7 @@ refused by name, listing them, with `read_machine(path)[:NAME]` as the remedy.
 Machine-level saved data is retrieved through `read_machine`, not this
 lattice-only return value: the lattice comes without the file's saved data,
 its design references included, so a `TrackingTask` built on it runs a
-`ReferenceRamp` without the design-reference check and warns once per
+`reference_program` without the design-reference check and warns once per
 process; for a ramp task read the machine and keep its data with the
 lattice as the task's provenance, `m = read_machine(path); TrackingTask(m[:NAME];
 machine = m)` (API migration stage 5, ruling 30). A file whose lattice carries a `reference`
@@ -449,7 +450,13 @@ end
 
 _supported_machine_format(value) = value isa Integer && !(value isa Bool) && value in (1, 2, 3)
 
-function _parse_machine_document(doc; tables=nothing, receipt::Bool=false, migrate_references::Bool=false)
+function _parse_machine_document(doc; kwargs...)
+    return Base.ScopedValues.with(_TURN_SNAPSHOT => _TurnSnapshot()) do
+        _read_machine_document(doc; kwargs...)
+    end
+end
+
+function _read_machine_document(doc; tables=nothing, receipt::Bool=false, migrate_references::Bool=false)
     top = _TomlContext(Float64, tables, String[])
     for key in sort!(collect(String, keys(doc)))
         key in ("format", "machine", "knobs", "lattices", "data") || _toml_refuse(top,
@@ -475,7 +482,7 @@ function _parse_machine_document(doc; tables=nothing, receipt::Bool=false, migra
         "`knob_roots` must be an array of strings; got $(repr(roots))")
     knobs = get(doc, "knobs", Dict{String,Any}())
     knobs isa AbstractDict || _toml_refuse(_toml_at(top, "knobs"), "[knobs] must be a table; got $(repr(knobs))")
-    declared, existing = _toml_declare_knobs!(knobs)
+    declared, existing = _toml_declare_knobs!(knobs, tables)
     lattice_tables = get(doc, "lattices", Dict{String,Any}())
     lattice_tables isa AbstractDict || _toml_refuse(_toml_at(top, "lattices"), "[lattices] must be a table of tables")
     for key in sort!(collect(String, keys(lattice_tables)))
@@ -624,7 +631,7 @@ end
 The SHA-256 hex digest of a bulk table's bytes (`reinterpret(UInt8, data)`),
 the key a table is stored and verified under.
 """
-_toml_digest(data::Vector{Float64}) = bytes2hex(sha256(reinterpret(UInt8, data)))
+_toml_digest(data::Vector{Float64}) = _turn_digest(data)
 
 """
     _TomlTable(pairs)   an inline table `{ k = v, ... }`, keys in the order given
@@ -772,7 +779,7 @@ function _toml_encode_value(v, hint, ctx::_TomlContext)
         return plain ? String(v) : _TomlTable("symbol" => String(v))
     end
     v === nothing && return _TomlTable("nothing" => true)
-    v isa AbstractKnobExpression && return _TomlTable("expr" => string(v))
+    v isa AbstractKnobExpression && return _TomlTable("expr" => _toml_expression(v, ctx))
     if v isa Type
         name = _toml_type_name(v, ctx)
         plain = T === nothing ? _toml_hint_holds(hint, Type) : _toml_type_admits(T, Type)
@@ -948,23 +955,130 @@ function _toml_narrow_vector(items::Vector{Any})
     return isconcretetype(T) ? Vector{T}(items) : items
 end
 
-"""
-    _toml_decode_knob_expression(text, ctx) -> AbstractKnobExpression
+# A digest identifies the stored numbers. A separate, document-local index
+# identifies the source. Equal but independently declared tables can share
+# one sidecar dataset without being combined into a single plan input.
+struct _TurnSnapshot
+    ids::IdDict{_TurnInput,Int}
+    sources::Dict{Int,_TurnInput}
+end
+_TurnSnapshot() = _TurnSnapshot(IdDict{_TurnInput,Int}(), Dict{Int,_TurnInput}())
+const _TURN_SNAPSHOT = Base.ScopedValues.ScopedValue{Union{Nothing,_TurnSnapshot}}(nothing)
 
-`knob_expression(text)` with the codec's refusals: the text must be a string,
-parse as Julia syntax, lower to the knob builder's whitelisted calls, references
-and literals, and reference knobs the process knows (the file's knobs are
-declared before any lattice is read, so an unknown reference here names a knob
-the file does not define). Parsing executes nothing: `Meta.parse` yields an
-AST and `knob_expression` lowers it.
+function _toml_source_id(s)
+    state = _TURN_SNAPSHOT[]
+    state === nothing && return 1
+    return get!(state.ids, s, length(state.ids) + 1)
+end
+
+function _toml_bind_source(id, s, ctx)
+    id isa Int && id > 0 || _toml_refuse(ctx, "a turn source needs a positive integer source_id")
+    state = _TURN_SNAPSHOT[]
+    state === nothing && return s
+    shared = get!(state.sources, id, s)
+    isequal(_turn_key(shared), _turn_key(s)) || _toml_refuse(ctx,
+        "source_id $(id) refers to different turn sources")
+    get!(state.ids, shared, id) == id || _toml_refuse(ctx,
+        "source_id $(id) conflicts with sharing by an existing knob")
+    return shared
+end
+
+# Reading onto the same registry keeps its existing knob definitions. Bind
+# their source identities first, including when the file declares another
+# knob sharing those sources earlier in alphabetical order. The full decoder
+# still checks all fields and conflicts before installing a single knob.
+function _toml_live_sources!(raw, node, ctx)
+    raw isa AbstractDict || return
+    if node isa TurnSource && haskey(raw, "source_id")
+        _toml_bind_source(raw["source_id"], node.source, ctx)
+    elseif node isa KnobCall && get(raw, "args", nothing) isa AbstractVector
+        for (data, arg) in zip(raw["args"], node.args)
+            _toml_live_sources!(data, arg, ctx)
+        end
+    end
+    return nothing
+end
+
+# Static subtrees keep the string grammar. Only a literal source needs
+# extra structure. Values use the ordinary SHA-256 sidecar, in Julia column
+# order, independent of the lattice's tracking precision.
+function _toml_expression(node, ctx)
+    _toml_located(ctx) do
+        lock(() -> _validate_refs_locked(node), _KNOB_LOCK)
+        node isa TurnSource && _require_turn_column(node)
+    end
+    return _toml_expression_tree(node, ctx)
+end
+function _toml_expression_tree(node, ctx)
+    isempty(_turn_dependencies!(TurnSource[], node)) && return string(node)
+    if node isa KnobCall
+        return _TomlTable("op" => String(node.op),
+                          "args" => Any[_toml_expression_tree(a, ctx) for a in node.args])
+    end
+    s = node.source
+    s isa _TurnCounter && return "TURN"
+    s isa _TurnFunction && _toml_refuse(ctx,
+        "turn function $(repr(s.name)) cannot be snapshotted. Sample it into a TurnValue table first.")
+    _check_turn_data(s)
+    common = ("name" => s.name, "source_id" => _toml_source_id(s),
+              "sha256" => _toml_store_table!(ctx, vec(s.values)),
+              "input_type" => _toml_type_name(s.input_type, ctx))
+    s isa _TurnProgram && return _TomlTable("source" => "TurnProgram", common..., "start_turn" => s.start_turn)
+    return _TomlTable("source" => "TurnValue", common..., "nominal" => s.nominal,
+                      "column" => node.column)
+end
+
+function _toml_expression_node(data, ctx)
+    data isa AbstractString && return _lower_knob(Meta.parse(String(data)))
+    data isa AbstractDict || _toml_refuse(ctx, "`expr` takes a string or a turn expression table")
+    if haskey(data, "op")
+        keys(data) == Set(("op", "args")) && data["args"] isa AbstractVector &&
+            data["op"] isa AbstractString || _toml_refuse(ctx, "expected an operator name and argument array")
+        args = map(x -> _toml_expression_node(x, ctx), data["args"])
+        return _lower_knob(Expr(:call, Symbol(data["op"]), args...))
+    end
+    kind = get(data, "source", nothing)
+    kind in ("TurnProgram", "TurnValue") || _toml_refuse(ctx, "unknown turn source $(repr(kind))")
+    fields = kind == "TurnProgram" ? ("start_turn",) : ("nominal", "column")
+    keys(data) == Set(("source", "name", "source_id", "sha256", "input_type", fields...)) ||
+        _toml_refuse(ctx, "missing or unexpected field in $(kind)")
+    data["sha256"] isa AbstractString || _toml_refuse(ctx, "$(kind) needs a sha256 string")
+    values = _toml_table(ctx, data["sha256"])
+    T = _toml_type_from_name(data["input_type"], ctx)
+    restored = try
+        T.(values)
+    catch
+        _toml_refuse(ctx, "$(kind) contains a value outside its original $(T) precision")
+    end
+    all(isequal.(restored, values)) || _toml_refuse(ctx,
+        "$(kind) contains a value outside its original $(T) precision")
+    if kind == "TurnProgram"
+        value = TurnProgram(restored; name=data["name"], start_turn=data["start_turn"])
+        return TurnSource(_toml_bind_source(data["source_id"], value.source, ctx))
+    end
+    base, col = data["nominal"], data["column"]
+    base isa AbstractVector && !isempty(base) && length(values) % length(base) == 0 ||
+        _toml_refuse(ctx, "TurnValue needs one nominal per column")
+    col isa Int && 1 <= col <= length(base) || _toml_refuse(ctx, "invalid TurnValue column $(repr(col))")
+    value = TurnValue(reshape(restored, :, length(base)); name=data["name"], nominal=Tuple(base))
+    return TurnSource(_toml_bind_source(data["source_id"], value.source, ctx), col)
+end
+
 """
-function _toml_decode_knob_expression(text, ctx::_TomlContext)
-    text isa AbstractString || _toml_refuse(ctx, "{ expr = ... } takes a string; got $(repr(text))")
+    _toml_decode_knob_expression(text, ctx; validate=true) -> AbstractKnobExpression
+
+Read the whitelisted grammar and source data without executing Julia code.
+The registry reader checks paths against the file before installing any
+definitions. Element expressions check them against the loaded registry.
+"""
+function _toml_decode_knob_expression(text, ctx::_TomlContext; validate=true)
     try
-        return knob_expression(String(text))
+        node = _toml_expression_node(text, ctx)
+        validate || return node
+        return lock(() -> _validate_refs_locked(node), _KNOB_LOCK)
     catch err
         err isa Union{ArgumentError,Base.Meta.ParseError} || rethrow()
-        _toml_refuse(ctx, "the knob expression $(repr(String(text))) cannot be read: $(sprint(showerror, err))")
+        _toml_refuse(ctx, "the knob expression $(repr(text)) cannot be read: $(sprint(showerror, err))")
     end
 end
 
@@ -1053,6 +1167,8 @@ method) from its name alone, refusing any other key, and refuses every other
 type by name.
 """
 function _toml_decode_object(tbl::AbstractDict, ctx::_TomlContext)
+    get(tbl,"type",nothing) == "ReferenceRamp" && _toml_refuse(ctx,
+        "ReferenceRamp was removed. Rebuild using a TurnProgram knob and TrackingTask's reference_program.")
     haskey(tbl, "type") || _toml_refuse(ctx, "an object table needs `type`")
     name = tbl["type"]
     name isa AbstractString || _toml_refuse(ctx, "`type` must be a string naming the object type; got $(repr(name))")
@@ -1106,6 +1222,99 @@ function _toml_element_hint(meta::ElementMeta, key::Symbol)
     return ParamMeta(pm.required, pm.unit, pm.default, pm.meaning, (pm.alternatives..., v), pm.type)   # the declared type travels with the hint (R8d)
 end
 
+# A derived Gaussian stores the original constructor arguments in addition
+# to its nominal kernel. Preserve their precision, shapes and ordering. The
+# usual saved-data codec handles numeric types and optics. Mixed containers
+# can also hold live expressions and therefore need the element codec.
+function _toml_input(v, ctx)
+    if v isa NamedTuple
+        return _TomlTable("names" => String.(collect(keys(v))),
+            "items" => Any[_toml_input(x, _toml_at(ctx, String(k))) for (k,x) in pairs(v)])
+    elseif v isa Tuple
+        return _TomlTable("tuple" => Any[_toml_input(x, ctx) for x in v])
+    elseif v isa AbstractVecOrMat && _param_has_knob(v)
+        return _TomlTable("shape" => collect(size(v)), "items" => Any[_toml_input(x, ctx) for x in vec(v)])
+    elseif v isa Union{Number,LinearOptics,AbstractArray}
+        return _TomlTable("saved" => _encode_saved_value(v, ctx))
+    end
+    return _toml_encode_value(v, nothing, ctx)
+end
+function _toml_read_input(data, ctx)
+    if data isa AbstractDict
+        fields = keys(data)
+        fields == Set(("saved",)) && return _decode_saved_value(data["saved"], ctx)
+        if fields == Set(("tuple",))
+            data["tuple"] isa AbstractVector || _toml_refuse(ctx, "tuple input needs an array")
+            return Tuple(_toml_read_input(x, ctx) for x in data["tuple"])
+        end
+        if fields == Set(("names", "items"))
+            labels, values = data["names"], data["items"]
+            labels isa AbstractVector && all(x -> x isa String && Base.isidentifier(x), labels) &&
+                allunique(labels) && values isa AbstractVector && length(values) == length(labels) ||
+                _toml_refuse(ctx, "constructor inputs need a unique name per value")
+            return NamedTuple{Tuple(Symbol.(labels))}(
+                Tuple(_toml_read_input(v, _toml_at(ctx, k)) for (k,v) in zip(labels, values)))
+        end
+        if fields == Set(("shape", "items"))
+            shape, entries = data["shape"], data["items"]
+            entries isa AbstractVector && shape isa AbstractVector && length(shape) in (1, 2) &&
+                all(d -> d isa Int && 0 < d <= length(entries), shape) &&
+                prod(shape) == length(entries) || _toml_refuse(ctx, "constructor array shape mismatch")
+            return reshape(_toml_narrow_vector(Any[_toml_read_input(x, ctx) for x in entries]), Tuple(shape))
+        end
+    end
+    return _toml_decode_value(data, nothing, ctx)
+end
+
+# PTC records one bit of construction provenance. A typed constructor rounds
+# gamma0 before deriving beta0. Re-link the exact same expression node on
+# reading, so the override check still distinguishes a later replacement.
+function _toml_turn_inputs(spec, ctx)
+    k, inputs = kind(spec), getparam(spec, :_turn_inputs)
+    inputs isa NamedTuple || _toml_refuse(ctx, "invalid constructor inputs for $(k)")
+    k === :gaussian_strong_beam && return _toml_input(inputs, ctx)
+    if k in _PTC_ONE_REFERENCE_KINDS && keys(inputs) == (:gamma0,) &&
+       inputs.gamma0 === getparam(spec, :gamma0, nothing) && inputs.gamma0 isa AbstractKnobExpression
+        return _TomlTable("typed" => "gamma0")
+    end
+    _toml_refuse(ctx, "unsupported constructor inputs for $(k)")
+end
+function _toml_read_turn_inputs(k, data, params, ctx)
+    if k in _PTC_ONE_REFERENCE_KINDS
+        data == Dict("typed" => "gamma0") && get(params, :gamma0, nothing) isa AbstractKnobExpression ||
+            _toml_refuse(ctx, "the typed $(k) record requires the stored gamma0 expression")
+        return (; gamma0=params[:gamma0])
+    end
+    k === :gaussian_strong_beam || _toml_refuse(ctx, "unsupported constructor inputs for $(k)")
+    inputs = _toml_read_input(data, ctx)
+    inputs isa NamedTuple && haskey(inputs, :ns) || _toml_refuse(ctx, "invalid GaussianStrongBeamSpec inputs")
+    # Replay through the constructor to check the original inputs and their
+    # roster. A placement can still override the separate nominal parameters.
+    T = get(params, :numeric_type, Float64)
+    replay = _toml_construct(ctx, :GaussianStrongBeamSpec) do
+        GaussianStrongBeamSpec{T}(; inputs...)
+    end
+    record = getparam(replay, :_turn_inputs, nothing)
+    record isa NamedTuple && keys(record) == keys(inputs) ||
+        _toml_refuse(ctx, "incomplete or inactive GaussianStrongBeamSpec turn inputs")
+    return inputs
+end
+
+# A direct change to a stored field can shadow a constructor derivation.
+# Re-run the same selector as a spec mutation in both directions. Placement
+# changes are still stored on the placement and joined only at compile.
+function _toml_turn_overrides(params, overrides, ctx)
+    haskey(params, :_turn_inputs) && overrides isa Tuple{Vararg{Symbol}} &&
+        !isempty(overrides) && all(key -> haskey(params, key), overrides) ||
+        _toml_refuse(ctx, "turn overrides require a construction record and a nonempty list of stored fields")
+    effective = copy(params)
+    delete!(effective, :_turn_overrides)
+    _record_turn_overrides!(effective, overrides)
+    get(effective, :_turn_overrides, ()) == overrides ||
+        _toml_refuse(ctx, "duplicate, out-of-order or inactive turn override in $(repr(overrides))")
+    return overrides
+end
+
 """
     _toml_element_table(spec::ElementSpec, ctx) -> _TomlTable
     _toml_decode_element(tbl::AbstractDict, ctx) -> ElementSpec
@@ -1138,6 +1347,14 @@ function _toml_element_table(spec::ElementSpec, ctx::_TomlContext)
     _toml_check_labels(k, stored, ctx, "the snapshot writer, a $(k) element")
     pairs = Pair{String,Any}["kind" => String(k)]
     for key in sort!(collect(keys(stored)); by=string)
+        if key === :_turn_inputs
+            push!(pairs, "_turn_inputs" => _toml_turn_inputs(spec, _toml_at(ectx, "_turn_inputs")))
+            continue
+        elseif key === :_turn_overrides
+            active = _toml_turn_overrides(stored, stored[key], _toml_at(ectx, "_turn_overrides"))
+            push!(pairs, "_turn_overrides" => String.(collect(active)))
+            continue
+        end
         # A removed stored key put in the raw dictionary (`_REMOVED_STORED_KEYS`): by name, never written.
         _removed_stored_replacement(k, key; value=stored[key]) === nothing || _toml_refuse(_toml_at(ctx, string(key)),
             _removed_stored_key_message(k, key; value=stored[key], siblings=stored,
@@ -1197,7 +1414,7 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
         join(sort!(String[string(q) for q in keys(ELEMENT_META_BY_KIND) if q !== :line]), ", "))
     declared = _toml_declared_keys(meta)
     for key in sort!(collect(String, keys(tbl)))
-        key == "kind" && continue
+        (key == "kind" || Symbol(key) in _TURN_RECORD_KEYS) && continue
         # The stored key of a removed spelling (`_REMOVED_STORED_KEYS`: a thin or PTC cavity's
         # `beta0`, the radiation `sigma`, the Gaussian's `mean` and `hvoffset`, which a file written
         # before the spelling's removal stores) is refused by name with its replacement and the
@@ -1228,7 +1445,7 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
     gctx = isempty(given) ? ctx : _TomlContext(Float64, ctx.tables, ctx.where)
     params = Dict{Symbol,Any}()
     for key in sort!(collect(String, keys(tbl)))
-        key == "kind" && continue
+        (key == "kind" || Symbol(key) in _TURN_RECORD_KEYS) && continue
         sym = Symbol(key)
         hint = _toml_element_hint(meta, sym)
         x = tbl[key]
@@ -1239,6 +1456,15 @@ function _toml_decode_element(tbl::AbstractDict, ctx::_TomlContext)
             "the value $(repr(v))::$(typeof(v)) read for $(key) is outside the type $(T) the kind " *
             "$(repr(String(kname))) declares for it")
         params[sym] = v
+    end
+    if haskey(tbl, "_turn_inputs")
+        params[:_turn_inputs] = _toml_read_turn_inputs(k, tbl["_turn_inputs"], params, _toml_at(ectx, "_turn_inputs"))
+    end
+    if haskey(tbl, "_turn_overrides")
+        raw, octx = tbl["_turn_overrides"], _toml_at(ectx, "_turn_overrides")
+        raw isa AbstractVector && all(x -> x isa String, raw) ||
+            _toml_refuse(octx, "turn overrides must be an array of field names")
+        params[:_turn_overrides] = _toml_turn_overrides(params, Tuple(Symbol.(raw)), octx)
     end
     _toml_check_conventions(k, params, ctx, "the snapshot's $(kname) element")
     _toml_check_labels(k, params, ctx, "the snapshot's $(kname) element")
@@ -1597,8 +1823,8 @@ function _toml_parse_path(text::AbstractString, ctx::_TomlContext)
 end
 
 """
-    _toml_knobs_table(roots) -> _TomlBlock
-    _toml_declare_knobs!(tbl::AbstractDict) -> (declared, existing)
+    _toml_knobs_table(roots, tables) -> _TomlBlock
+    _toml_declare_knobs!(tbl::AbstractDict, tables) -> (declared, existing)
 
 The knob rules of the format. Writing: every knob under every root (the
 lattices' roots and the machine's shared ones; `list_knobs` per root, sorted),
@@ -1633,7 +1859,7 @@ the root constant (`root.path = 2.0`), which `@knob` binds in the declaring
 module (`_ensure_knob_root`) and which no function can bind in a caller's
 module; declare the root with `@knob root.path` once to get it.
 """
-function _toml_knobs_table(roots)
+function _toml_knobs_table(roots, tables)
     paths = Symbol[]
     for r in sort!(unique!(Symbol[Symbol(r) for r in roots]); by=string)
         append!(paths, list_knobs(string(r)))
@@ -1644,14 +1870,15 @@ function _toml_knobs_table(roots)
         for path in paths
             entry = _KNOB_TABLE[path]
             segs = split(string(path), '.')
-            kctx = _TomlContext(Float64, nothing, ["knobs", segs...])
+            kctx = _TomlContext(Float64, tables, ["knobs", segs...])
             String(segs[end]) in ("expr", "type", "value", "unset") && _toml_refuse(kctx,
                 "a knob named $(segs[end]) cannot be written: the name is one of the definition keys " *
                 "(expr, type, value, unset) and would read back as a definition; rename the knob")
             tname = _toml_type_name(entry.type, kctx)
             value = if entry.expression !== nothing
-                entry.type === Float64 ? _TomlTable("expr" => string(entry.expression)) :
-                    _TomlTable("type" => tname, "expr" => string(entry.expression))
+                expr = _toml_expression(entry.expression, kctx)
+                entry.type === Float64 ? _TomlTable("expr" => expr) :
+                    _TomlTable("type" => tname, "expr" => expr)
             elseif entry.value === nothing
                 _TomlTable("type" => tname, "unset" => true)
             else
@@ -1691,17 +1918,23 @@ function _toml_flatten_knobs!(out::Vector{Pair{String,Any}}, tbl::AbstractDict, 
     return out
 end
 
-function _toml_declare_knobs!(tbl::AbstractDict)
+function _toml_declare_knobs!(tbl::AbstractDict, tables)
     flat = _toml_flatten_knobs!(Pair{String,Any}[], tbl, "")
     paths = Set{Symbol}(Symbol(p.first) for p in flat)
+    for (path, v) in flat
+        v isa AbstractDict && haskey(v, "expr") || continue
+        ctx = _TomlContext(Float64, tables, ["knobs", split(path, '.')...])
+        _toml_live_sources!(v["expr"], _knob_program_expression(KnobRef(Symbol(path))), ctx)
+    end
     # Every definition read and checked first; nothing installed yet.
     defs = NamedTuple{(:path, :type, :expr, :value, :unset),Tuple{Symbol,Type,Any,Any,Bool}}[]
     for (pathstr, v) in flat
-        ctx = _TomlContext(Float64, nothing, ["knobs", split(pathstr, '.')...])
+        ctx = _TomlContext(Float64, tables, ["knobs", split(pathstr, '.')...])
         for seg in split(pathstr, '.')
             Base.isidentifier(seg) || _toml_refuse(ctx, "the knob path segment $(repr(String(seg))) is not an identifier")
         end
         path = Symbol(pathstr)
+        path === :TURN && _toml_refuse(ctx, "TURN is the absolute turn number, use a namespaced knob")
         haskey(_KNOB_NAMED_CONSTANTS, path) && _toml_refuse(ctx,
             "cannot declare a knob named $(path): knob expressions read it as the literal constant " *
             "$(_KNOB_NAMED_CONSTANTS[path])")
@@ -1714,21 +1947,15 @@ function _toml_declare_knobs!(tbl::AbstractDict)
             if haskey(v, "expr")
                 (haskey(v, "value") || haskey(v, "unset")) && _toml_refuse(ctx, "a knob definition holds `expr`, or `value`, or `unset`; not two of them")
                 T <: Real || _toml_refuse(ctx, "an expression-defined knob needs a Real type; got $(T)")
-                v["expr"] isa AbstractString || _toml_refuse(ctx, "`expr` takes a string; got $(repr(v["expr"]))")
-                node = try
-                    _lower_knob(Meta.parse(String(v["expr"])))
-                catch err
-                    err isa Union{ArgumentError,Base.Meta.ParseError} || rethrow()
-                    _toml_refuse(ctx, "the knob expression $(repr(String(v["expr"]))) cannot be read: $(sprint(showerror, err))")
-                end
+                node = _toml_decode_knob_expression(v["expr"], ctx; validate=false)
                 for d in sort!(collect(_knob_direct_dependencies(node)); by=string)
                     d in paths || _toml_refuse(ctx,
-                        "the expression $(repr(String(v["expr"]))) references the knob $(d), which the file does not " *
+                        "the expression $(repr(v["expr"])) references the knob $(d), which the file does not " *
                         "define; a snapshot's knobs are self-contained (the knobs it defines: " *
                         "$(join(sort!(map(string, collect(paths))), ", ")))")
                 end
-                isempty(_knob_direct_dependencies(node)) && _toml_refuse(ctx,
-                    "the expression $(repr(String(v["expr"]))) reads no knob; write the knob by its value")
+                isempty(_knob_direct_dependencies(node)) && isempty(_turn_dependencies!(TurnSource[], node)) && _toml_refuse(ctx,
+                    "the expression $(repr(v["expr"])) reads no knob; write the knob by its value")
                 push!(defs, (path=path, type=T, expr=node, value=nothing, unset=false))
             elseif haskey(v, "unset")
                 haskey(v, "value") && _toml_refuse(ctx, "a knob definition holds `value` or `unset`, not both")
@@ -2184,6 +2411,11 @@ root of the machine (`_toml_knobs_table`), and one lattice block per lattice
 tables dictionary for bulk data.
 """
 function _toml_document(machine::Machine, tables)
+    return Base.ScopedValues.with(_TURN_SNAPSHOT => _TurnSnapshot()) do
+        _write_machine_document(machine, tables)
+    end
+end
+function _write_machine_document(machine::Machine, tables)
     roots = Symbol[]
     append!(roots, getfield(machine, :knob_roots))
     for l in getfield(machine, :lattices)
@@ -2201,7 +2433,7 @@ function _toml_document(machine::Machine, tables)
                              "knob_roots" => Any[String(r) for r in getfield(machine, :knob_roots)],
                              "lattices" => Any[n for n in names])
     document = _TomlBlock("format" => 3, "machine" => machine_tbl,
-                         "knobs" => _toml_knobs_table(roots), "lattices" => lattices)
+                         "knobs" => _toml_knobs_table(roots, tables), "lattices" => lattices)
     isempty(machine.data) || push!(document.pairs, "data" => _encode_machine_data(machine, tables))
     return document
 end
@@ -2259,8 +2491,7 @@ function _toml_collect_digests!(out, x)
     if x isa AbstractDict
         # A table reference is any inline table carrying a `sha256` hex digest:
         # a typed object (`{ type = "TurnTable", sha256, ... }`) or a bare
-        # program table (`program = { sha256, length }` of a ReferenceRamp,
-        # 2026-11-27); the 64-hex-digit form is the guard against a stray key.
+        # source table. The 64-hex-digit form guards against a stray key.
         haskey(x, "sha256") && x["sha256"] isa AbstractString &&
             occursin(r"^[0-9a-f]{64}$", x["sha256"]) && push!(out, String(x["sha256"]))
         foreach(v -> _toml_collect_digests!(out, v), values(x))

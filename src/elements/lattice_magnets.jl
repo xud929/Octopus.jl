@@ -2272,8 +2272,8 @@ formation is its type: `_bend_step_design`, `_DKDesignForm{M,ORDER}()`).
 A Float32 or Float64 design (and a complex step's of either) is memoized (`_DESIGN_MEMO`,
 `_memoized_design`, `_design_memoized`): keyed on `T`,
 `f` and the exact argument values, so a ring's identical bends form once per process and a
-recompile that leaves a bend's parameters alone (a knob moving a quadrupole, every turn of a
-`ReferenceRamp`'s recompile route) reads the stored design back, bit for bit the one a
+recompile that leaves a bend's parameters alone (a knob moving a quadrupole)
+reads the stored design back, bit for bit the one a
 formation returns. A ForwardDiff dual's design (`ext/OctopusForwardDiffRules.jl`) takes its
 value from the memoized formation of its primal and its partials from a cheaper evaluation
 (`_design_partials`).

@@ -253,7 +253,7 @@ relative (`abs(a.E0 - b.E0) <= rtol * max(a.E0, b.E0)`). A knob-given
 reference is refused by name (resolve it first): its energy is an expression,
 not a value to compare. Test support through stage 5; the runtime consumers
 since stage 6 (ruling 17 and ruling 40) are the ramp's entrance check in
-`src/tasks/ReferenceRamp.jl` and the executor's transition, which leaves a
+`src/tasks/reference_program.jl` and the executor's transition, which leaves a
 beam's reference object alone when the window's boundary names the same
 physics.
 """

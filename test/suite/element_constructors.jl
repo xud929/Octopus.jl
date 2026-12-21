@@ -638,7 +638,7 @@ end
         x isa ElementSpec || return nothing
         set_global_rng!(seed=0x5eed, method=:philox)
         c = compile_runtime(x)
-        cavity = realize(c.rule, c.base, TrackingContext(turn=5, seed=42))[1]
+        cavity = Octopus._realize(c.rule, c.base, TrackingContext(turn=5, seed=42))[1]
         return (cavity.strengthX, cavity.strengthY, cavity.phase)
     end
     @test realised[1] !== nothing && realised[1][1] != s          # the strength rules acted (anti-vacuity)
@@ -736,5 +736,46 @@ end
         back = _ec_attempt(() -> read_lattice(path))
         @test back isa Lattice
         back isa Lattice && @test _ec_misses(_ec_refusal(() -> compile_runtime(getfield(back, :line))), "missing the parameter N") == ""
+    end
+end
+
+_ec_refresh_bytes(f, b) = least_allocated(() -> (f(b,nothing); nothing))
+
+@testset "A Linear6D turn realiser reproduces construction from optics or a matrix" begin
+    O = Octopus
+    for T in (Float32, Float64)
+        v = O.TurnValue([0.010987, 0.016701]; nominal=0.015, name="advance")
+        optics = LinearOptics(; beta=(1.4, 1.8, 0.94))
+        builders = (x -> Linear6DSpec{T}(optics, optics; dmu=(x, 0.6, 0.3)),
+                    x -> Linear6DSpec{T}(; beta1=(1.6, 1.5, 1.9), alpha1=(0.2, 0.1, 0.1),
+                                         dmu=(0.6, x, 0.3), R1=(0.2, x, 0.0, 0.01),
+                                         zeta1=(x, 0.1, 0.08, 0.), eta1=(0.02, 0.11, x, 0.0)),
+                    x -> Linear6DSpec{T}(; matrix=ntuple(i -> i == 2 ? x : (i % 7 == 1 ? 1.0 : 0.0), 36)))
+        for build in builders
+            spec = build(v)
+            row = O._TurnRow()
+            base = compile_runtime(build(0.015))
+            refresh = O._turn_realiser(row, spec, base, nothing, nothing)
+            for n in 0:1
+                O._fill_turn_row!(row, n)
+                @test refresh(base, nothing) === compile_runtime(build(O.turn_value(v, n)))
+                @test _ec_refresh_bytes(refresh, base) == 0
+            end
+        end
+    end
+end
+
+@testset "An invalid dynamic Linear6D matrix fails its canonical check on the offending turn" begin
+    O = Octopus
+    for T in (Float32, Float64)
+        v = O.TurnValue([1.0, 2.0]; nominal=1.0, name="m11")
+        spec = Linear6DSpec{T}(; matrix=ntuple(i -> i == 1 ? v : (i % 7 == 1 ? 1.0 : 0.0), 36))
+        row = O._TurnRow()
+        base = compile_runtime(O._turn_nominal(spec))
+        refresh = O._turn_realiser(row, spec, base, nothing, nothing)
+        O._fill_turn_row!(row, 0)
+        @test refresh(base, nothing) === base
+        O._fill_turn_row!(row, 1)
+        @test_throws "symplectic" refresh(base, nothing)
     end
 end

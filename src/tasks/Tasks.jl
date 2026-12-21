@@ -167,6 +167,7 @@ struct TrackingTask <: AbstractTask
     # per task, on rank 0 (plan step 9, review lead R1-6: the warning fired on
     # every rank at every `execute!` of one task). The labels, not a flag, so
     # a clash a later `set_param!` makes is a new cause and warns.
+    reference_program::Union{Nothing,ReferenceParticle}
     reported_channel_clash::Base.RefValue{Any}
 end
 
@@ -220,6 +221,7 @@ function configuration_report(task::TrackingTask, rep::Phase6DRep)
                         "the loss reconciliation is skipped: no unattributed warning, no " *
                         "summary in the artifact's /losses group",
                         :tracking_output)),
+            reference_program=task.reference_program,
             record_turn_times=task.record_turn_times,
             luminosity_tracking=task.luminosity_tracking,
             # The spec-level half of the binding, stated before the run (the
@@ -233,7 +235,7 @@ end
 
 """
     TrackingTask(elements; policy=nothing,
-                 hooks=(), artifact=nothing, machine=nothing,
+                 hooks=(), artifact=nothing, machine=nothing, reference_program=nothing,
                  contracts=..., analyses=...)
 
 Construct a tracking workflow from one element spec or a sequence of element
@@ -259,13 +261,14 @@ line = (
 )
 ```
 
-Inactive scheduled line hooks do not break fusion. `TrackingTask` caches plans
-by active hook pattern; each plan segment holds its runtime element tuple in a
-`Ref`, and the general turn loop rebuilds that tuple every turn through the
-pure `update_line` hook and stores it back, so turn-dependent elements
-(`TurnModulated`) are realised per turn without mutating any runtime object.
-A bare task (no hooks, no artifact) takes the fast loop instead, which has no
-segment: it rebinds a local to the rebuilt tuple each turn, and that local
+Inactive scheduled line hooks do not break fusion. Plans are cached by
+active hook pattern. Use `reference_program=ref` with a ReferenceParticle
+whose energy is a TurnProgram knob. A numeric beam entering a window must
+match that window's first reference. The host validates and refreshes every
+dynamic placement before tracking, then rescales momenta after the last
+element and before task observers. Program steps never assign global knobs.
+Static lines skip refresh. A noise rule's successor lives in the segment
+or in a local on the fast loop. That local
 dies with the call (`docs/current_runtime.md`), so neither loop persists a
 rule's successor across `execute!` calls -- see `execute!`.
 
@@ -279,7 +282,7 @@ remain as storage: `hooks` is classified into them.
 in its source-lattice slot (`task.source_lattice`; `nothing` for a tuple, a
 vector or a bare line), and `execute!(task)` tracks the beam attached to it
 (`lattice.beam`) in place (see `execute!`). The task records the machine its
-run artifact embeds and its `ReferenceRamp` check reads: `Machine(lattice)` by
+run artifact embeds and its `reference_program` check reads: `Machine(lattice)` by
 default, or the `machine` option, provenance only (API migration stage 5,
 ruling 30): `TrackingTask(machine[:HSR]; machine = machine)` selects the
 lattice by name and keeps the machine, its other lattices and its saved data
@@ -355,7 +358,9 @@ function TrackingTask(elements;
                       artifact::Union{Nothing,RunArtifact,AbstractString}=nothing,
                       record_turn_times=false,   # a Bool, refused by name otherwise (below)
                       luminosity_tracking::Symbol=:isolated,
+                      reference_program=nothing,
                       machine::Union{Nothing,Machine}=nothing)
+    _checked_reference_program(reference_program)
     # The compatibility aliases of `hooks` (owner decision 6, 2026-12-05): refused by name, with the
     # call's own hooks written into the remedy, before any other check, warning or object. A removed
     # keyword is refused by its PRESENCE (`_given`, the default `_NOT_GIVEN`), so a given `nothing` is
@@ -402,7 +407,7 @@ function TrackingTask(elements;
                         record_turn_times, Float64[], luminosity_tracking, reported_sharing,
                         Ref{Any}(nothing), Ref{Any}(nothing), Threads.Atomic{Int}(0),
                         provenance, _description_boundaries(elements), Ref{Any}(nothing),
-                        _has_accelerating_cavity(element_tuple), _task_source_lattice(elements),
+                        _has_accelerating_cavity(element_tuple), _task_source_lattice(elements), reference_program,
                         Ref{Any}(nothing))
 end
 
@@ -519,13 +524,18 @@ tracking_task_option_schema() = (
         "identity; a lattice it does not hold, or a task built from a tuple, a vector or a bare line, is refused " *
         "by name. `nothing` (default): the machine derived from the input, Machine(lattice) for a lattice, the " *
         "pair's machine for two lattices, none for tuples and lines. Three readers: the run artifact embeds its " *
-        "snapshot (read_machine(out), read(out, :machine)); a ReferenceRamp's run check compares the design " *
+        "snapshot (read_machine(out), read(out, :machine)); a reference_program's run check compares the design " *
         "reference the machine saved for the tracked lattice (data[:design_references][:NAME]); and the " *
         ":beam_references receipt of a line that can move its reference (an accelerating cavity or a " *
-        "ReferenceRamp), with or without an artifact, carries that saved design reference as `design`. Inactive " *
-        "without an artifact, a ReferenceRamp and an accelerating cavity; it moves no coordinate. The " *
+        "reference_program), with or without an artifact, carries that saved design reference as `design`. Inactive " *
+        "without an artifact, a reference_program and an accelerating cavity; it moves no coordinate. The " *
         ":run_artifact_output receipt carries the recorded machine's name as `machine` (nothing without one).";
         category=:output, consumer=:run_artifact_output),
+    reference_program=ConfigurationOptionMeta(Union{Nothing,ReferenceParticle}, nothing,
+        "A reference with an energy knob driven by TurnProgram. The line tracks at this energy " *
+        "and the boundary map normalizes momenta for the next turn before task observers. " *
+        "Absent on fixed-energy lines. A numeric reference or static knob is refused.";
+        consumer=:turn_values),
 )
 
 """
@@ -1372,7 +1382,7 @@ _task_source_lattice(lattice::Lattice) = lattice
     _task_provenance(input, machine, who) -> Union{Nothing,Machine}
 
 The machine a task records (its `machine` field, read by the artifact's snapshot and the
-ReferenceRamp's design-reference check), from the `machine` option (API migration stage 5,
+reference_program's design-reference check), from the `machine` option (API migration stage 5,
 ruling 30): `nothing` derives it from the input as before (`_task_machine`); a `Machine` must hold
 the task's source lattice by identity and is recorded as given. Provenance only: the lattice was
 selected by the input.
@@ -1545,7 +1555,7 @@ Successful calls continue from the task's next absolute turn, so splitting a
 run across multiple `execute!` calls preserves schedules, counter-based random
 streams and the turn-dependent updates of the shipped turn-modulation rules.
 The last holds because every shipped rule is a pure function of the
-`TrackingContext`: `realize` returns the rule itself as its successor, which
+`TrackingContext`: `_realize` returns the rule itself as its successor, which
 the suite's stateless-rule tripwire pins for every rule of the derived
 catalogue. A rule's SUCCESSOR is kept only within one call on the fast loop
 (a bare task) and within one plan on the general loop (a plan-key flip
@@ -1588,7 +1598,7 @@ execute!(task::TrackingTask, beam::Beam; turns::Integer=1, start_turn=nothing) =
 
 The reference a completed window leaves the beam's coordinates normalized to
 (API migration stage 6, ruling 38), or `nothing` when the window moved nothing:
-under a `ReferenceRamp` the program's reference for `next_turn` (the knob's
+under a `reference_program` the program's reference for `next_turn` (the knob's
 value in the reference's own key, the record built as the knob-built
 reference's derivation evaluates it, so a cavity prepared from it is the
 knob-built cavity bit for bit); after the single pass of an accelerating line
@@ -1603,8 +1613,8 @@ function _window_exit_reference(task::TrackingTask, beam::Beam, next_turn::Integ
     cached = task.runtime_entries_cache[]
     cached === nothing && return nothing
     entries = cached[1]
-    ramp = _reference_ramp_of(entries)
-    ramp === nothing || return _ramp_reference_at(ramp, next_turn)
+    ramp = task.reference_program
+    ramp === nothing || return _reference_at(ramp, cached[10].program, next_turn)
     task.has_accelerating_cavity || return nothing
     return _accelerating_exit_reference(entries, current)
 end
@@ -1650,7 +1660,7 @@ function _executing_beam(which::Integer)
 end
 
 # The source of a window's reference motion for the `/beam_references` row and the receipt: a
-# `ReferenceRamp` ("ramp"), an accelerating line ("accelerating"), else the fixed reference ("beam").
+# `reference_program` ("ramp"), an accelerating line ("accelerating"), else the fixed reference ("beam").
 _reference_source(task::TrackingTask, ramp) =
     ramp !== nothing ? :ramp : task.has_accelerating_cavity ? :accelerating : :beam
 
@@ -1689,7 +1699,7 @@ end
 # receipt recorded when the reference can move.
 function _record_beam_reference_outcome!(task::TrackingTask, runtime_entries, policy, next_turn::Integer)
     beam = _executing_beam(1)
-    ramp = _reference_ramp_of(runtime_entries)
+    ramp = task.reference_program
     current = beam === nothing ? nothing : beam.reference
     moved = beam === nothing ? nothing : _window_exit_reference(task, beam, next_turn)
     exit = moved === nothing ? current : moved
@@ -1766,9 +1776,8 @@ phase 2), which the compile cache compares with `isequal`.
 """
 function _strong_beam_factors(beam::Beam{BTAG}) where {BTAG}
     p = _beam_scalars(beam)
-    # `E0_current` (API migration stage 6, ruling 38): the beam's CURRENT reference energy, in the
-    # coordinate type as every factor, beside the construction energy `E0` the scales read; equal until
-    # the executor moves the reference. Left out of the compile key (`_scale_factor_key`).
+    # Keep the construction energy for provenance. Derived Gaussian
+    # kicks and the compile key both use E0_current in the beam precision.
     current = beam.reference
     T = eltype(beam.rep.x)
     return (charge=Float64(p.charge), r0=Float64(p.r0), mc2=Float64(p.mc2),
@@ -1776,9 +1785,6 @@ function _strong_beam_factors(beam::Beam{BTAG}) where {BTAG}
             reference_spelling=beam.reference_spelling, n_macro=beam.n_global, backend=BTAG,
             E0_current=current === nothing ? Float64(p.E0) : Float64(T(current.E0)))
 end
-# The factors a compiled line is keyed on: everything the strong beams' derived scales read, which leaves
-# out `E0_current` (a moved reference alone recompiles nothing; the scales keep the construction energy).
-_scale_factor_key(f) = f === nothing ? nothing : Base.structdiff(f, NamedTuple{(:E0_current,)})
 
 """
     _EXECUTING_BEAMS
@@ -1916,11 +1922,13 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
             "multipass recirculation per " *
             "docs/design/survey_and_reference_channel.md."))
     end
+    _check_program_entrance(task,first_turn)
     runtime_entries = _runtime_entries(task, rep)
     runtime_elems = _physics_line(runtime_entries)
     # A turn table that cannot serve this window throws HERE, before any turn
     # runs and before the stored turn advances (src/elements/turn_modulated.jl).
     _check_turn_window(runtime_elems, first_turn, nturns)
+    _turn_window!(_turn_plan(task), first_turn, nturns)
     # A spectral table resolved at compile keeps the seed it was synthesised
     # under; while the global seed differs, every execute! says so by name
     # (`TurnTable.resolved_seed`; 2026-10-16 neighbour audit, U3-2).
@@ -1988,6 +1996,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
                             turn_modulation=prov, segment_plan=segment_plan)
                     end
                 finally
+                    _restore_plan!(_turn_plan(task))
                     reset_state === nothing || (reset_state.running = false)
                     tune_state === nothing || (tune_state.running = false)
                 end
@@ -2289,6 +2298,7 @@ refused alongside the actions (step 4b) and is in the `blocked` list below.
 function _reject_unsharded_tracking_features(task, runtime_entries)
     _mp_nranks() > 1 || return nothing
     blocked = String[]
+    task.reference_program === nothing || push!(blocked,"reference_program")
     isempty(task.actions) ||
         push!(blocked, "task actions")
     _has_line_actions(runtime_entries) &&
@@ -2310,15 +2320,13 @@ end
 """
     _fast_tracking_path(task, runtime_entries) -> Bool
 
-The one predicate that decides the fast loop: no actions, no observers, no
-per-turn line hooks (turn modulation included) and no run artifact, so the
-loop that skips the host-side `update_line` and the recorder is taken only
-where neither has anything to do. The `:tracking_turn_timing` receipt's
+The fast loop needs no hooks, reference boundary, explicit cuts or recorder.
+Static lines track their original elements. Dynamic ones refresh before each turn.
 `fast_path` and the branch itself both call this; before the 2026-10-16
 neighbour audit (lead U3-5) the four-clause conjunction was written out twice.
 """
 _fast_tracking_path(task, runtime_entries) =
-    isempty(task.actions) && isempty(task.observers) &&
+    task.reference_program === nothing && isempty(task.actions) && isempty(task.observers) &&
     !_has_line_hooks(runtime_entries) && task.artifact === nothing &&
     !_has_phase_space_reset(runtime_entries) && !_has_particle_tunes(runtime_entries) &&
     !_has_explicit_segments(task.policy)
@@ -2416,7 +2424,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         _execute_fast_tracking_turns!(
             rep, runtime_elems, turns, first_turn, policy,
             with_index_offset(TrackingContext(), first(_mp_current_shard(rep))),
-            task.record_turn_times, task.turn_times, backend_type(policy))
+            task.record_turn_times, task.turn_times, backend_type(policy), _turn_plan(task))
+        _record_turn_plan!(_turn_plan(task), policy, first_turn, turns)
         return rep
     end
     # `first_turn`, not just the count: `should_run` is handed the ABSOLUTE turn
@@ -2467,17 +2476,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             "fused route carries luminosity through wrappers), or drop the " *
             "artifact if you do not need the luminosity channel."))
     end
-    # The ramp's run checks (docs/theory/reference_ramp.md, section 3): the
-    # design reference the machine saves for the tracked lattice (amendments
-    # 26 and 27 of the API migration design note; none saved for a lattice
-    # task warns once in `_start_reference_ramp!`, after the last refusal),
-    # the cavities' normalisation and the knob's value
-    # refused by name BEFORE the artifact opens, commits or records anything,
-    # and the companion knobs set for the first turn before the machine
-    # snapshot below is rendered, so the snapshot's knob values are the
-    # window's; the window's receipt follows the per-run receipts.
-    ramp = _reference_ramp_of(runtime_entries)
-    ramp === nothing || _check_reference_ramp_run(ramp, task, first_turn)
+    ramp = task.reference_program
     # The per-strong-beam luminosity channels (plan step 9, owner decision 17):
     # labelled by the strong-beam element's own name where it has one (the
     # positional `strong_beam_<i>` otherwise), each with its element's centre
@@ -2591,7 +2590,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                        _ra_task_output_receipt(art, _mp_is_root() ? labels : nothing;
                                                loss_report=task.loss_report))
     _record_tracking_receipts!(task, runtime_entries, policy, turns, first_turn, turn_modulation, segment_plan)
-    ramp === nothing || _start_reference_ramp!(ramp, task, policy, first_turn, turns)
+    tv = _turn_plan(task)
+    receipt = ramp === nothing ? nothing : _program_receipt(task, tv.program, first_turn, turns)
     if artifact_diagnostics
         # The route that ACTUALLY ran, not the one requested: a receipt naming
         # the request would pass while the run took the other path.
@@ -2624,46 +2624,10 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
         # Hoisted out of the turn loop (U1-3): the per-turn plan key consults
         # the hooks only, never the heterogeneous entries tuple.
         hook_entries = _line_hook_entries(runtime_entries)
-        # The ramp's live bindings (docs/theory/reference_ramp.md, section 3): a
-        # ReferenceRamp assigns the reference knob at the end of a turn, and the
-        # line is recompiled before the next turn tracks. These four are
-        # rebound inside the loop and nowhere else, under fresh names, so no
-        # closure above (the prepare's scoped block) captures a rebound
-        # variable (the Core.Box tripwire); without a ramp they are the
-        # bindings compiled before the loop, read every turn as before.
         live_entries = runtime_entries
-        live_elems = runtime_elems
         live_hooks = hook_entries
         live_beams = strong_beams
         recompiles = 0
-        # The ramp's route (API migration stage 6, ruling 37; `_preparation`,
-        # decided once per compile). On the PREPARED route the knob still moves
-        # per step, but the line is not recompiled for it: each turn's plan
-        # receives the program's record for the turn (`_ramp_reference_at`)
-        # and the prepared cavities rebuild their nominal from it, so the stale
-        # test becomes "the knob epoch moved by something other than the
-        # ramp's own assignments". The ramp marks the epoch before and after
-        # its own assignments (`ramp.epochs`, `apply_action!`): `settled_epoch`
-        # is the mark AFTER the previous turn's ramp and is compared at the
-        # next turn's top (a task-level action or an observer that moved a
-        # knob), and a mark BEFORE that is not the settled epoch is a move made
-        # inside the plan by a line-placed action before the ramp's segment
-        # (`foreign_move`; review lead R6-1 of the stage-6 review, which found
-        # the epoch read after the plan absorbing such a move). Either kind
-        # recompiles at the next turn's top, where the recompile route's own
-        # per-step recompile picks it up, and an undisturbed window counts 0.
-        # The RECOMPILE route keeps today's per-step recompile, bit for bit.
-        # (`_prepared_fold`: the fold is entered only when a cavity was
-        # rewrapped; a knob-independent line on the prepared route keeps the
-        # plain hook and today's per-turn cost.)
-        prepared = ramp !== nothing && _prepared_fold(task)
-        settled_epoch = knob_epoch()
-        foreign_move = false
-        # The ramp's epoch marks, bound ONCE with their type: `ramp` is the
-        # `Any`-typed find of `_reference_ramp_of`, and a per-turn `ramp.epochs[]`
-        # on it was a dynamic read whose boxed tuple cost 256 bytes a turn on
-        # the 4-entry ring (`perf6`, the pair-5+6 correction batch).
-        ramp_marks = ramp === nothing ? nothing : (ramp::ReferenceRamp).epochs
         for offset in 0:(turns - 1)
             turn = first_turn + offset
             _turn_t0 = _record_turns ? time_ns() : UInt64(0)
@@ -2676,23 +2640,22 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             isempty(task.actions) || _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics,
                                                          reset_state, tune_state, segment_cuts, rep, policy)
             run_actions!(task.actions, ctx, rep)
-            if ramp !== nothing && (prepared ? (foreign_move || _prepared_entries_stale(task, settled_epoch)) :
-                                               _runtime_entries_stale(task))
-                # One Ref read per turn; the recompile only when an epoch moved
-                # (the ramp's step at the end of the previous turn on the
-                # recompile route, a foreign move on the prepared one). The
-                # compile cache empties the plan cache, so the plans are
-                # rebuilt below; the route is re-read with the compile.
+            if ramp !== nothing && _runtime_entries_stale(task)
+                # A user hook moved a static knob or changed a spec. Program
+                # advances themselves never move the knob epoch.
+                _turn_program(reference_energy(ramp)) === tv.program || throw(ArgumentError(
+                    "reference_program changed inside the tracking window before turn $turn"))
+                _restore_plan!(tv)
                 live_entries = _runtime_entries(task, rep)
                 live_elems = _physics_line(live_entries)
                 live_hooks = _line_hook_entries(live_entries)
                 live_beams = art === nothing ? () : _strong_beams_of(live_elems)
                 recompiles += 1
-                prepared = _prepared_fold(task)
-                # The recompile read every knob as it stands: the foreign move
-                # is consumed and the epoch settles here.
-                foreign_move = false
-                settled_epoch = knob_epoch()
+                previous = tv
+                tv = _turn_plan(task)
+                _check_turn_window(tv.row, turn, turns - offset)
+                tv.fills[] = previous.fills[]
+                tv.host_ns[] = previous.host_ns[]
             end
             plan = _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics,
                                         reset_state, tune_state, segment_cuts, rep, policy)
@@ -2704,19 +2667,10 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # when nothing but the luminosity flush persisted it anyway.
             art === nothing || (art.current_turn = Int64(turn))
             _tm_begin_turn!(_tm_sink)
-            _execute_tracking_plan_turn!(rep, plan, policy, ctx; sink=_tm_sink,
-                                         reference=prepared ? _ramp_reference_at(ramp, turn) : nothing)
+            _refresh_plan!(tv, ramp, turn)
+            _execute_tracking_plan_turn!(rep, plan, policy, ctx; sink=_tm_sink)
+            ramp === nothing || _step_reference!(rep, ramp, tv.program, turn)
             _tm_end_turn!(_tm_sink, turn)
-            if prepared
-                # The ramp, the plan's last segment, marked the epoch before and
-                # after its own assignments: a mark before that is not the
-                # settled epoch is a move by something else inside this plan
-                # (a line-placed action), foreign, recompiled at the next
-                # turn's top; the epoch settles on the mark after.
-                before, after = ramp_marks[]
-                foreign_move |= before != settled_epoch
-                settled_epoch = after
-            end
             # The turn's luminosity rows BEFORE the task-level observers (plan
             # step 9, owner decision 17 (i)): the values were stored while the
             # strong beams tracked, so an observer of this turn -- one calling
@@ -2742,8 +2696,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 shard_offset=first(_mp_current_shard(rep)))
             _stamp_turn!(_record_turns, task.turn_times, _turn_t0, _turn_backend)
         end
-        ramp === nothing || _record_execution!(:reference_ramp_recompiles, backend_type(policy),
-                                               (name=ramp.name, recompiles=recompiles, turns=turns))
+        _record_turn_plan!(tv, policy, first_turn, turns; program=receipt, recompiles=recompiles)
         tracking_completed = true
     finally
         # Nested so the line observers are finalized even when a task-level
@@ -2881,10 +2834,13 @@ function _execute_fast_tracking_turns!(rep, runtime_elems, turns::Int,
                                        first_turn::Int64, policy,
                                        base_ctx::TrackingContext,
                                        record::Bool, times::Vector{Float64},
-                                       backend)
+                                       backend, tv=nothing)
+    line = _prepare_segment(rep,runtime_elems,policy,base_ctx)
+    line === nothing || return _execute_prepared_turns!(rep,line,turns,first_turn,policy,base_ctx,
+                                                       record,times,backend,tv)
     if length(runtime_elems) > _HOST_FUSION_LIMIT
         return _execute_large_tracking_turns!(rep, runtime_elems, turns,
-            first_turn, policy, base_ctx, record, times, backend)
+            first_turn, policy, base_ctx, record, times, backend, tv)
     end
     _open_turn_boundary(record, backend)
     for offset in 0:(turns - 1)
@@ -2897,7 +2853,8 @@ function _execute_fast_tracking_turns!(rep, runtime_elems, turns::Int,
         # plain hook, never the recording one: this loop is taken only without
         # an artifact (see the predicate in `_execute_tracking_task!`), so there
         # is no series to record here and the general loop owns the recorder.
-        runtime_elems = update_line(runtime_elems, ctx)
+        _refresh_plan!(tv,nothing,turn)
+        runtime_elems = _segment_update(runtime_elems, ctx, nothing, nothing)
         track!(rep, runtime_elems, 1, policy, ctx)
         _stamp_turn!(record, times, t0, backend)
     end
@@ -2917,13 +2874,14 @@ _read_tracking_runtime(entries::Base.RefValue{Any}) = entries[]
 
 Base.@nospecializeinfer function _execute_large_tracking_turns!(rep, @nospecialize(runtime_elems),
         turns::Int, first_turn::Int64, policy, base_ctx::TrackingContext,
-        record::Bool, times::Vector{Float64}, backend)
+        record::Bool, times::Vector{Float64}, backend, tv=nothing)
     _open_turn_boundary(record, backend)
     for offset in 0:(turns - 1)
         turn = first_turn + offset
         t0 = record ? time_ns() : UInt64(0)
         ctx = with_turn(base_ctx, turn)
-        runtime_elems = update_line(runtime_elems, ctx)
+        _refresh_plan!(tv,nothing,turn)
+        runtime_elems = _segment_update(runtime_elems, ctx, nothing, nothing)
         track!(rep, runtime_elems, 1, policy, ctx)
         _stamp_turn!(record, times, t0, backend)
     end
@@ -3035,7 +2993,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
         # task at its next execute!.
         ((!knob_dependent || kepoch == knob_epoch()) && sepoch == _spec_epoch() &&
          crecord === record &&
-         (!scale_dependent || isequal(_scale_factor_key(cfactors), _scale_factor_key(factors))) &&
+         (!scale_dependent || isequal(cfactors, factors)) &&
          (!reference_dependent || isequal(creference, reference))) &&
             return _checked_beam_eltype(entries, rep)
     end
@@ -3046,24 +3004,17 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # resolved; the vector travels with the compiled entries for the per-run
     # `:strong_beam_scale` receipt.
     scales = Any[]
-    entries = Base.ScopedValues.with(_STRONG_BEAM_SCALE_LOG => scales) do
-        _runtime_line_entries(task.elements)
+    build = _TurnBuild(task.reference_program)
+    # Compile the base at the nominal energy, even for a continued window.
+    # The entrance check compares the actual beam with this window's first row.
+    nominal = task.reference_program === nothing ? reference : _turn_nominal(task.reference_program)
+    entries, binding, preparation = Base.ScopedValues.with(
+        _TURN_BUILD => build, _STRONG_BEAM_SCALE_LOG => scales, _REFERENCE_CONTEXT => nominal) do
+        raw = _runtime_line_entries(task.elements)
+        _check_program_line(task, raw)
+        bound, info = _bind_line_entries(raw, task.elements, record)
+        (bound, info, _finish_turn_plan(build, bound, info.circumference))
     end
-    # A ReferenceRamp sits last in the line, alone, on every turn, and beside
-    # no state-bound feature (docs/theory/reference_ramp.md, section 3).
-    _check_reference_ramp_placement(entries)
-    # The three binding steps, in the one function both task kinds compile
-    # through (`_bind_line_entries`; the strong-strong compile ran none of
-    # them until the 2026-10-19 fix batch, unit R).
-    entries, binding = _bind_line_entries(entries, task.elements, record)
-    # The ramp's route (API migration stage 6, ruling 37), decided ONCE per
-    # compile: a line whose only consumers of the ramp's knobs are ring
-    # cavities in a prepared shape takes the prepared route, its cavities
-    # rewrapped with their reference dependence; anything else keeps the
-    # whole-line recompile route. `preparation` travels with the entries for
-    # the loop and the `:reference_ramp` receipt (`_preparation`).
-    entries, preparation = _bind_reference_dependence(entries, task.elements, _reference_ramp_of(entries),
-                                                      binding.circumference)
     # Once per compilation, before any bind: one observer object placed twice
     # in the line is refused by its cause (F-89; the count moved here from the
     # per-execute! prepare walk, which the 2026-10-16 cost pin keeps
@@ -3072,7 +3023,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # The binding travels with the compiled entries, so the per-run receipt
     # (`:tracking_line_binding`, R2) reads what this compile bound.
     task.runtime_entries_cache[] =
-        (entries, _has_knob_parameters(task.elements), kepoch, sepoch, record, binding, factors, Tuple(scales),
+        (entries, task.reference_program !== nothing || _has_knob_parameters(task.elements), kepoch, sepoch, record, binding, factors, Tuple(scales),
          reference, preparation)
     empty!(task.plan_cache)
     # Once per compilation, over the RESOLVED line: equal table digests across
@@ -3195,7 +3146,7 @@ _check_beam_eltype(elem, ::Type{B}) where {B} =
 _check_beam_eltype(elems::Tuple, ::Type{B}) where {B} =
     _foreach_unrolled(e -> _check_beam_eltype(e, B), elems)
 # The wrapper's NOMINAL element: `inner` is rebuilt from `base` every turn by
-# `realize`, with exactly the type of `base`, so the two agree.
+# `_realize`, with exactly the type of `base`, so the two agree.
 _check_beam_eltype(w::TurnModulated, ::Type{B}) where {B} =
     _check_beam_eltype(w.base, B)
 _check_beam_eltype(elem::Union{MisalignedElement,RefTilted}, ::Type{B}) where {B} =
@@ -3593,7 +3544,7 @@ _survey_rebind(op::RefTilted, kicks, ds, ents, total, id, acc_id) =
 # from it (`inner === base`), whatever `inner` it was handed. Through a task
 # every wrapper arrives freshly compiled (`inner === base`, no turn has run);
 # a pre-updated wrapper (`inner !== base`) can only arrive by hand, and the
-# next `update` realises `inner` from `base` and the rule again, so the stale
+# next `_update` realises `inner` from `base` and the rule again, so the stale
 # realised cavity is dropped rather than walked: walking it separately
 # advanced the cavity counter twice for one element and bound `inner` to the
 # NEXT cavity's `ds` (2026-10-13 neighbour audit, U2-1).
@@ -3613,7 +3564,7 @@ downstream of an accelerating cavity is re-prepared from the chain's local
 reference there, the last accelerating cavity's exit derived in `Float64` from
 the compiled values as the chain validator and the executor's transition
 derive it (`_accelerating_exit_pair`, `E0 = gamma1 mc2` under the beam's
-species): a ring cavity through its own `_prepare_nominal`
+species): a ring cavity through its own `_rebind_physical_rf`
 (src/elements/rf_cavity.jl), an accelerating cavity through its own runtime
 constructor under that reference in scope (the compile's inner step, so the
 re-prepared cavity is bit for bit the one declared there; review lead R6-4 of
@@ -3665,8 +3616,7 @@ function _bind_accelerating_chain(entries::Tuple, elements, circumference)
                                             Float64(acc.gamma0))
             running = ReferenceParticle(; charge=context.charge, mc2=context.mc2, E0=g1 * context.mc2)
         elseif running !== nothing && _takes_reference_context(spec)
-            payload = _rf_reference_dependence(spec, running.charge, running.mc2, circumference, nothing)
-            replacements[i] = _prepare_nominal(op, payload, running, 0)
+            replacements[i] = _rebind_physical_rf(op,spec,running,circumference)
         end
     end
     all(r -> r === nothing, replacements) && return entries
@@ -3744,7 +3694,7 @@ the PTC finite-length `:rf_cavity` and `:crab_cavity`). The reference-chain
 validator walks them all (`_validate_reference_chain`) and the ramp's run
 check covers every one of them that does not change the reference (the thin
 ring cavity by its routes, `_PTC_REFERENCE_KINDS` by their `gamma0`,
-src/tasks/ReferenceRamp.jl). Until plan step 6
+src/tasks/reference_program.jl). Until plan step 6
 both walked a hand-written pair of thin kinds, so a PTC cavity declaring a
 `gamma0` the chain did not reach was accepted where its thin twin was refused
 (plan step 5b's review, leads R1-4 and R1-5; the owner's answer 7 of
@@ -3757,7 +3707,7 @@ const _REFERENCE_CHAIN_KINDS = Tuple(sort!([k for k in keys(ELEMENT_META_BY_KIND
 # The thin kinds of `_REFERENCE_CHAIN_KINDS`, whose numbers the chain reads off the compiled op
 # (`_collect_compiled_cavities!`) and the ramp's check by their routes; the others (`_PTC_REFERENCE_KINDS`, today
 # the PTC finite-length `:rf_cavity` and `:crab_cavity`) are read from their specs' `gamma0`, by the chain, the
-# ramp's run check (src/tasks/ReferenceRamp.jl) and the physical-input refusal downstream of an accelerating
+# ramp's run check (src/tasks/reference_program.jl) and the physical-input refusal downstream of an accelerating
 # cavity (`_refuse_ptc_physical_input_downstream`).
 _is_thin_reference_cavity(k::Symbol) = k === :thin_rf_cavity || k === :thin_accelerating_cavity
 const _PTC_REFERENCE_KINDS = Tuple(k for k in _REFERENCE_CHAIN_KINDS if !_is_thin_reference_cavity(k))
@@ -3798,8 +3748,8 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
     _collect_spec_s!(events, elements, Ref(0.0), Val(_REFERENCE_CHAIN_KINDS))
     # The executing beam is the chain's ENTRY LINK (plan step 8, the owner's answer 9 of 2026-12-08): under
     # `execute!(task, beam)` its current reference is in scope, and every cavity must be of its species and the
-    # first declared energy must be its energy (`_chain_beam_link`; under a ReferenceRamp the ramp's run check
-    # passes the link itself, after its entrance check: `_check_reference_ramp_run`).
+    # first declaration must match that energy. A program compiles the
+    # nominal chain and checks the actual energy again at every turn.
     beam = link
     isempty(events) && return nothing
     (length(events) < 2 && beam.reference === nothing) && return nothing
@@ -3822,12 +3772,15 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
     # note exists to make unrepresentable.
     # Seeded with the beam's Lorentz factor, so the first cavity is compared with the beam by the chain's own
     # rule (its tolerance below, the beam's reference a Float64 link); `nothing` without a beam, or under a
-    # ReferenceRamp, whose entrance check owns the energy (`_chain_beam_link`).
+    # reference_program, whose entrance check owns the energy (`_chain_beam_link`).
     running = beam.gamma
     from_beam = running !== nothing
     prev_s = 0.0
     prev_eps = running === nothing ? 0.0 : eps(Float64)
     ithin = 0
+    build = _TURN_BUILD[]
+    position = 0
+    local_ref = beam.reference
     for (i, (s, L, ent)) in enumerate(events)
         spec = _event_spec(ent)
         if _is_thin_reference_cavity(kind(spec))
@@ -3851,11 +3804,22 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
                                   ramp=get(beam, :ramp, nothing))
         if running !== nothing
             rel = abs(g0 - running) / running
-            rel <= 1.0e-10 + 4 * max(op_eps, prev_eps) || throw(ArgumentError(from_beam ?
+            rel <= _cavity_reference_rtol(op_eps, prev_eps) || throw(ArgumentError(from_beam ?
                 _beam_cavity_reference_message(beam.reference, spec, ckind, s, i, length(events), g0;
                                                ramp=get(beam, :ramp, nothing)) :
                 _reference_chain_break_message(
                     ckind, s, i, length(events), g0, running, prev_s, _takes_reference_context(spec); ptc=ptc)))
+        end
+        # The same spec may be placed on both sides of an accelerating
+        # cavity. Consume dynamic placements in chain order, including
+        # declared PTC references, regardless of the identity of the spec.
+        if build !== nothing && build.reference === nothing && _has_turn_value(spec)
+            position = findnext(req -> kind(req.spec) in _REFERENCE_CHAIN_KINDS,
+                                build.requests,position+1)
+            position === nothing && error("missing turn realiser for cavity $i")
+            req = build.requests[position]
+            kind(req.spec) === kind(spec) || error("cavity and turn plan disagree at cavity $i")
+            req.cell.local_ref = local_ref
         end
         from_beam = false
         if ckind === :accelerating
@@ -3864,8 +3828,16 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
             # is the same formula in the element's own type).
             _, g1 = _accelerating_exit_pair(Float64(op.strength), Float64(op.phase), Float64(op.beta0), g0)
             running = g1
+            if local_ref !== nothing
+                local_ref = ReferenceParticle(; charge=local_ref.charge, mc2=local_ref.mc2,
+                                               E0=g1*local_ref.mc2)
+            end
         else
             running = g0
+        end
+        if build !== nothing && beam.reference === nothing
+            moving = any(k -> _has_turn_value(getparam(spec,k,nothing)), (:e0,:gamma0,:mc2))
+            push!(build.chain, (spec=spec, dynamic=moving, entrance=g0, exit=running, precision=op_eps))
         end
         prev_s = s
         prev_eps = op_eps
@@ -3917,10 +3889,10 @@ function _ptc_chain_gamma(spec)
         return Float64(reference_gamma(context)), op_eps
     end
     # the voltage route (plan step 7) declares its energy: gamma0 derived from e0 and mc2 as its compile derives it
-    _ptc_voltage_route(spec) && return Float64(_reference_pair_fold(_resolve_knob_param(getparam(spec, :e0)),
-                                                                    _resolve_knob_param(getparam(spec, :mc2));
+    _ptc_voltage_route(spec) && return Float64(_reference_pair_fold(_turn_nominal(getparam(spec, :e0)),
+                                                                    _turn_nominal(getparam(spec, :mc2));
                                                                     source=_ptc_cavity_constructor(kind(spec)))[2]), op_eps
-    return Float64(_resolve_knob_param(getparam(spec, :gamma0))), op_eps
+    return Float64(_turn_nominal(getparam(spec, :gamma0))), op_eps
 end
 
 """
@@ -3935,24 +3907,18 @@ numeric `ReferenceParticle{Float64}`, or `nothing` (a bare representation, a
 coordinate-only beam, a compile with no beam: nothing to compare, as the
 ramp's entrance check has none there). `gamma` seeds the chain's walk
 (`_validate_reference_chain`), so the first declaring cavity is held to the
-beam's Lorentz factor by the chain's own rule and tolerance. Under a
-`ReferenceRamp` the link is empty (`reference` and `gamma` both `nothing`):
-the ramp's run check owns the comparison there and runs after this compile
-(`_check_reference_ramp_run`: the beam against the program's record for the
-window's first turn, species and energy, every declaring cavity's reference
-key against the ramp's knob, the knob against the program, and then this
-chain walked again with the beam as its link, `_validate_reference_chain(...;
-link)`: every declaring cavity's species and energy against the beam's, at the
-window's first turn; fix unit FX-CV, reviewer lead R1-5), so a
-beam the program refuses meets the program's message first. The compile caches key a line
-holding a reference-declaring cavity on this reference (`_has_reference_cavity`),
+beam's Lorentz factor by the chain's own rule and tolerance. For a
+`reference_program`, the compiled link uses the nominal reference and the
+task compares the beam with the actual first turn separately. The compile cache keys
+a line holding a reference-declaring cavity on this reference (`_has_reference_cavity`),
 so a beam of another reference recompiles and meets the check.
 """
 function _chain_beam_link(entries::Tuple)
     context = _REFERENCE_CONTEXT[]
-    (context isa ReferenceParticle{Float64} && _reference_ramp_of(entries) === nothing) ||
-        return (reference=nothing, gamma=nothing, ramp=nothing)
-    return (reference=context, gamma=Float64(reference_gamma(context)), ramp=nothing)
+    context isa ReferenceParticle{Float64} || return (reference=nothing, gamma=nothing, ramp=nothing)
+    build = _TURN_BUILD[]
+    return (reference=context, gamma=Float64(reference_gamma(context)),
+            ramp=build === nothing ? nothing : build.reference)
 end
 
 # The constructor a reference-declaring kind is built with, read from the registry (`friendly_constructor`), for
@@ -3980,8 +3946,8 @@ the physical-input form (it takes the executing beam's reference).
 """
 function _cavity_declared_species(spec)
     (_takes_reference_context(spec) || !hasparam(spec, :mc2)) && return nothing
-    mc2 = _resolve_knob_param(getparam(spec, :mc2))
-    charge = _resolve_knob_param(getparam(spec, :charge, 1))
+    mc2 = _turn_nominal(getparam(spec, :mc2))
+    charge = _turn_nominal(getparam(spec, :charge, 1))
     m_eps = mc2 isa AbstractFloat ? Float64(eps(typeof(mc2))) : eps(Float64)
     return (charge=Float64(charge), mc2=Float64(mc2), eps=m_eps)
 end
@@ -3995,7 +3961,7 @@ function _check_cavity_species(ref::ReferenceParticle, spec, ckind::Symbol, s, i
     declared = _cavity_declared_species(spec)
     declared === nothing && return nothing
     (declared.charge == Float64(ref.charge) &&
-     abs(declared.mc2 - ref.mc2) <= (1.0e-10 + 4 * max(op_eps, declared.eps)) * ref.mc2) && return nothing
+     abs(declared.mc2 - ref.mc2) <= _cavity_reference_rtol(op_eps, declared.eps) * ref.mc2) && return nothing
     ctor = _cavity_constructor_name(kind(spec))
     voltage_route = hasparam(spec, :e0)
     remedies = ramp === nothing ?
@@ -4003,7 +3969,7 @@ function _check_cavity_species(ref::ReferenceParticle, spec, ckind::Symbol, s, i
         (voltage_route ? _cavity_voltage_text(spec) : _cavity_strength_text(spec)) * ", reference = " *
         "beam.reference), or " * _physical_input_text(spec) * ", or track a beam on the cavity's reference, " *
         "$(_cavity_reference_text(declared.charge, declared.mc2,
-                                   voltage_route ? Float64(_resolve_knob_param(getparam(spec, :e0))) / declared.mc2 : g0))." :
+                                   voltage_route ? Float64(_turn_nominal(getparam(spec, :e0))) / declared.mc2 : g0))." :
         _ramp_cavity_remedy(spec, ctor)
     throw(ArgumentError(
         "cavity reference chain broken: the $(ckind) cavity at s = $(s) m (cavity $(i) of $(n), $(ctor)) declares " *
@@ -4018,7 +3984,7 @@ end
 
 # The beam link's energy refusal: the first declaring cavity's gamma0 against the executing beam's, both
 # references named, and the remedies that pass the same check ON THE ROUTE THAT PRINTS THEM (plan step 8, fix unit
-# FX-CV2, reviewer lead R1b-1: under a ReferenceRamp the off-ramp remedies -- a plain reference, a plain gamma0, a
+# FX-CV2, reviewer lead R1b-1: under a reference_program the off-ramp remedies -- a plain reference, a plain gamma0, a
 # beam rebuilt on the cavity's energy -- are refused by the ramp's own checks, so the ramp's remedy is printed, the
 # one its other refusals print). Every remedy printed is built as written and run in the suite.
 function _beam_cavity_reference_message(ref::ReferenceParticle, spec, ckind::Symbol, s, i, n, g0; ramp=nothing)
@@ -4066,11 +4032,10 @@ _physical_input_text(spec) = kind(spec) in _PTC_REFERENCE_KINDS ?
 _cavity_reference_text(charge, mc2, gamma0) =
     "ReferenceParticle(; charge = $(repr(Float64(charge))), mc2 = $(repr(Float64(mc2))), gamma0 = $(repr(Float64(gamma0))))"
 
-# The ramp's remedy, the wording of `_check_reference_ramp_run`'s own refusals: the voltage route on the ramp's
-# reference, whose energy input reads the ramp's knob (the only spelling the ramp accepts that also follows it).
+# Direct users to the voltage form that follows the program's reference.
 _ramp_cavity_remedy(spec, ctor) =
-    "Beside a ReferenceRamp, build it on the ramp's reference with its voltage, $(ctor)(...; " *
-    "$(_cavity_voltage_text(spec)), reference = ref), ref the ReferenceRamp's reference, so its strength and " *
+    "Beside a reference_program, build it on the ramp's reference with its voltage, $(ctor)(...; " *
+    "$(_cavity_voltage_text(spec)), reference = ref), ref the reference_program's reference, so its strength and " *
     "reference pair follow the knob."
 
 # The chain validator's refusal: the declared pair against the local
@@ -4216,7 +4181,7 @@ end
 _has_line_hooks(entries::Tuple) = any(entry -> entry isa Union{LineObserverEntry,LineActionEntry}, entries)
 
 # The segments hold their element tuple in a `Ref` because the per-turn update
-# is PURE (`update_line`, docs/design/turn_modulation.md section 4.4): the turn
+# is PURE (`_update_line`, docs/design/turn_modulation.md section 4.4): the turn
 # loop reads the tuple out, rebuilds it and stores the rebuilt tuple back,
 # which is what carries a stateful rule's successor from turn to turn. A plan
 # built later under another plan key starts from the COMPILED (nominal)
@@ -4226,8 +4191,9 @@ _has_line_hooks(entries::Tuple) = any(entry -> entry isa Union{LineObserverEntry
 # have to keep its state in the element rather than in the tuple.
 struct FusedSegment{Elems}
     elements::Base.RefValue{Elems}
+    prepared::Base.RefValue{Any}
 end
-FusedSegment(elems::Tuple) = FusedSegment{typeof(elems)}(Ref(elems))
+FusedSegment(elems::Tuple) = FusedSegment{typeof(elems)}(Ref(elems), Ref{Any}(nothing))
 
 struct IsolatedSegment{Elem}
     element::Base.RefValue{Elem}
@@ -4246,9 +4212,13 @@ strong beam is turn-modulated (none declares a rule today).
 struct LuminousFusedSegment{Elems,Beams}
     elements::Base.RefValue{Elems}
     beams::Beams
+    prepared::Any
 end
-LuminousFusedSegment(elems::Tuple, beams) =
-    LuminousFusedSegment{typeof(elems),typeof(beams)}(Ref(elems), beams)
+function LuminousFusedSegment(elems::Tuple, beams)
+    prepared = _host_fusion_large(typeof(elems)) && _line_needs_refresh(typeof(elems)) ?
+        _luminous_turn_line(elems) : nothing
+    return LuminousFusedSegment{typeof(elems),typeof(beams)}(Ref(elems), beams, prepared)
+end
 
 struct ObserverSegment{O}
     observer::O
@@ -4767,21 +4737,8 @@ requires_isolated_tracking(elem::Union{ThinStrongBeam,GaussianStrongBeam}) = tru
 # plan's segments run in line order, so the recorder meets the modulated
 # elements in the order the provenance lists them. Both the weak-strong general
 # loop and the strong-strong loop reach the segments through here.
-# `reference` is the window's LIVE reference on a `ReferenceRamp`'s prepared
-# route (API migration stage 6, ruling 37): a numeric `ReferenceParticle`, the
-# program's record for `ctx.turn`, handed to `_prepare_line` instead of
-# `update_line` so the prepared cavities rebuild their nominal from it before
-# their noise realises; `nothing` (every other run, the strong-strong loop
-# included) is the plain `update_line` path, unchanged.
-#
-# The segments are walked UNROLLED (`_foreach_unrolled`, the U9-4 pattern):
-# `for segment in plan` over a plan of mixed segment types took each segment by
-# a runtime index and boxed it every turn, an `ActionSegment` as a copy of its
-# whole action. That copy is the prepared ramp route's "16 bytes per turn"
-# (owner decision 5, 2026-12-05): the ramp's `epochs` field (review lead R6-1)
-# grew the boxed `ActionSegment{ScheduledAction{ReferenceRamp,...}}` from 120 to
-# 128 bytes and its allocation by one GC size class, 272 -> 288 bytes measured,
-# on every route of a ramped line. Unrolled, no segment is boxed.
+# The plan has validated all dynamic fields by the time these segments run.
+# Walk literal indices to avoid boxing a segment on a heterogeneous line.
 function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=nothing, sink=nothing,
                                       reference=nothing)
     _foreach_unrolled(segment -> _execute_tracking_segment_turn!(rep, segment, policy, ctx; stream=stream,
@@ -4789,31 +4746,39 @@ function _execute_tracking_plan_turn!(rep, plan::Tuple, policy, ctx; stream=noth
     return nothing
 end
 
-# The segment's per-turn rebuild: the pure hook, or the reference-aware
-# preparation when the loop hands a live reference.
-@inline _segment_update(elems::Tuple, ctx, sink, ::Nothing) = update_line(elems, ctx, sink)
-@inline _segment_update(elems::Tuple, ctx, sink, ref::ReferenceParticle{Float64}) = _prepare_line(elems, ctx, sink, ref)
-@inline _segment_update(elem, ctx, sink, ::Nothing) = update(elem, ctx, sink)
-@inline _segment_update(elem, ctx, sink, ref::ReferenceParticle{Float64}) = _prepare(elem, ctx, sink, ref)
+@inline _segment_update(elems::Tuple, ctx, sink, ::Nothing) =
+    _line_needs_refresh(typeof(elems)) ? _update_line(elems,ctx,sink) : elems
+@inline _segment_update(elem, ctx, sink, ::Nothing) =
+    _line_needs_refresh(typeof(elem)) ? _update(elem,ctx,sink) : elem
 
 # The per-turn update is PURE (design 4.4): read the segment's tuple out of its
-# `Ref`, rebuild it with `update_line`, store the rebuilt tuple back for the
+# `Ref`, rebuild it with `_update_line`, store the rebuilt tuple back for the
 # next turn, and track the rebuilt one. The stored tuple is what carries a
 # stateful rule's successor from turn to turn. The rebuild happens on the host
 # BEFORE the tracking call converts anything for a device, so the draws the
 # sink records are the host-side values on every backend.
 function _execute_tracking_segment_turn!(rep, segment::FusedSegment, policy, ctx;
                                         stream=nothing, sink=nothing, reference=nothing)
+    if policy isa ResolvedCUDAExecutionPolicy || _host_fusion_large(typeof(segment.elements[]))
+        line = _prepared_segment!(segment,rep,policy,ctx)
+        if line !== nothing
+            _line_active(line) && _refresh_segment!(line,ctx,sink)
+            _track_prepared!(rep,line,policy,ctx,stream)
+            return nothing
+        end
+    end
     elems = _segment_update(segment.elements[], ctx, sink, reference)
-    segment.elements[] = elems
+    _line_needs_refresh(typeof(elems)) && (segment.elements[] = elems)
     _track_fused_runtime!(rep, elems, policy, ctx, stream)
     return nothing
 end
 
 function _execute_tracking_segment_turn!(rep, segment::LuminousFusedSegment, policy, ctx;
                                         stream=nothing, sink=nothing, reference=nothing)
+    segment.prepared === nothing ||
+        return _execute_long_luminous!(rep,segment.prepared,segment.beams,policy,ctx,sink)
     elems = _segment_update(segment.elements[], ctx, sink, reference)
-    segment.elements[] = elems
+    _line_needs_refresh(typeof(elems)) && (segment.elements[] = elems)
     _track_fused_luminous!(rep, elems, segment.beams, policy, ctx)
     return nothing
 end

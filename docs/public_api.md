@@ -93,11 +93,11 @@ ramped line (the program's energy for the next turn) and after a single pass
 through an accelerating line (the chain's exit reference, the normalization
 the exit map left the coordinates in); `beam.construction_reference`, a
 constant field equal to `reference` at construction, is the reference the
-beam was built on, and it is what every scale consumer keeps reading
-(`_beam_scalars`: the strong beams' derived kick scales and the strong-strong
-collision scales stay the construction energy's, the owner's unchanged-results
-requirement; the `:strong_beam_scale` receipt's `weak.E0_current` shows the
-current energy beside the frozen `weak.E0`). A strong-strong line holding an
+beam was built on. A derived Gaussian kick reads the weak beam's current
+energy. Under a reference program it follows the energy on every turn.
+The `:strong_beam_scale` receipt keeps the window entrance energy in
+`weak.E0_current` and the construction value in `weak.E0`. Strong-strong
+collision scales still use the construction energy. A strong-strong line holding an
 accelerating cavity is single-pass like the tracking task's (a window of more
 than one turn, or one not starting at turn 0, is refused by name before
 anything moves).
@@ -389,13 +389,13 @@ follow the same rule with `gamma0` their one reference input: given, or
 `reference = ref`, or neither, their physical-input form (plan step 5b), whose
 `gamma0` is the executing beam's current reference's at compile (or
 `compile_runtime(spec; reference = ref)`'s), refused by name with none in
-scope, beside a `ReferenceRamp` and downstream of a
+scope and downstream of a
 `ThinAcceleratingCavitySpec`. A declared PTC `gamma0` is a link of the
 line's reference chain as a thin ring cavity's is (plan step 6, the owner's
 answer 7 of 2026-12-07; until then neither check saw these kinds): downstream
 of an accelerating cavity, or beside another cavity declaring another
 reference, it is refused by name unless it matches the local reference (the
-message writes the matching `gamma0`), and beside a `ReferenceRamp` it must be
+message writes the matching `gamma0`), and beside a `reference_program` it must be
 a knob expression reading the ramp's knob (`reference = ref`, `ref` the ramp's
 reference), a plain number or another knob's expression refused by name; the
 kinds both checks walk are derived from the registry (every kind storing a
@@ -407,8 +407,8 @@ kinds both checks walk are derived from the registry (every kind storing a
 physical inputs, and the compile derives the strengths
 `charge * V / (beta0 * e0)` and the pair by the thin cavity's functions (at a
 fixed reference bit for bit the strength route built from the same numbers);
-beside a `ReferenceRamp` the voltage route on the ramp's reference follows the
-energy (its `e0` reads the knob, so the line recompiles per step), and a plain
+under `reference_program` the host refreshes the physical voltage route at each
+turn's energy, including the finite cavities. A plain
 `strength` (`strengthX`, `strengthY`) given there, zero included, is refused
 by name with that remedy, as the thin ring cavity refuses it (plan step 8; a
 strength not given, the PTC kinds' `nothing` default, is the zero kick); a
@@ -432,7 +432,7 @@ strength-route cavity given a bare `gamma0` names an energy and no particle,
 so it is held to the beam's Lorentz factor only: a cavity declaring `gamma0 =
 293.1` (275 GeV protons) accepts an electron beam of that gamma, the
 documented gap of that spelling; give `reference = ref` to have the species
-checked. Under a `ReferenceRamp` the ramp's own checks speak
+checked. Under a `reference_program` the ramp's own checks speak
 first (the beam against the program's first-turn reference, each cavity's
 reference key reading the ramp's knob, the knob against the program); then,
 at the window's first turn, every cavity's species and declared energy are
@@ -499,7 +499,7 @@ Use Julia help:
 ?TrackingContext
 ?ScheduledObserver
 ?ScheduledAction
-?ReferenceRamp
+?TurnProgram
 ?synchronous_phase_program
 ?EveryNSteps
 ?AtTurns
@@ -887,7 +887,7 @@ The beams are the ones `execute!` would track for the same arguments (the
 task's default beams, resolved and refused as `execute!(task)` does, or those
 given). Every call runs on a fresh copy of the task and fresh beam copies, from
 the caller's turn, so no state a run grows (a Green cache) passes from one call
-to the next, and the process-wide knob table (which a `ReferenceRamp` writes) is
+to the next, and the process-wide knob table (which user actions can write) is
 put back after every call. Each variant reports its first call; its compile
 time (the first call minus the median timed call: the code this process
 generated for the variant -- the first variant to need code pays for every
@@ -933,6 +933,52 @@ Deferred parameter expressions over named knobs; design note in
 ?KnobEffectivenessContract
 ```
 
+## Turn values and reference programs
+
+Use an absolute turn number starting at zero. A table covers exactly its rows.
+A program holds its first and last values outside its interval. A named pure
+function needs a nominal value and must be tabulated before saving a machine.
+An expression built with a live knob reference sees changes at the next
+execution. Reading a static knob through its namespace captures a number.
+
+```julia
+energies = [2.5e9, 2.5001e9, 2.5002e9]
+energy = @knob ring.E0 = TurnProgram(energies)
+voltage = @knob ring.voltage = 2.0e5
+ref = ReferenceParticle(:proton; E0=energy)
+phase = TurnValue([0.2, 0.3]; name="phase")
+cavity = ThinRFCavitySpec(; harmon=1, voltage=voltage * (1 + 1e-5 * TURN),
+                          phase=phase, reference=ref)
+task = TrackingTask((DriftSpec(L=100.0), cavity); reference_program=ref)
+beam = Beam(128, CPUThreadsExecutionPolicy(), Float64; reference=ref,
+            npart=1e10, emit=(1e-8, 1e-8, 1e-4))
+audit = with_execution_audit(() -> execute!(task, beam; turns=2))
+only(r.values for r in execution_receipts(audit) if r.consumer === :turn_values)
+```
+
+`reference_program` replaces the `ReferenceRamp` action. Use program knobs
+for companion fields, including the output of `synchronous_phase_program`.
+A beam constructed on a program starts at the nominal energy. After the
+last element on turn n the task rescales the transverse momenta and
+`1 + pz` by `p0c(n)/p0c(n+1)`, before task observers. The beam's reference
+moves at the end of the window. Under a flat profile, a derived Gaussian
+kick reads the current energy throughout the turn. Reference programs
+cannot yet be used with MPI, StrongStrongTask or an accelerating cavity.
+
+The host fills one row at a time, sharing sources by identity. Evaluation
+uses Float64 before conversion to the tracking precision. A matrix table
+has one output per column, selected with `source[i]`. `turn_value(phase, 1)`
+returns `0.3`. The task validates the row before tracking. A failing turn
+leaves the task cursor at the window start. Earlier turns may already have
+changed the coordinates.
+
+Supported fields belong to thin and finite ring RF and crab cavities,
+Gaussian strong beams and Linear6D maps. Counts, flags, integration method,
+shape, survey and placement stay fixed. Unsupported dynamic kinds fail by
+name. See the [design](design/turn_values.md) for later stages. The
+`:turn_values` receipt reports the window, sources, fields, fills, program
+and recompiles. The existing noise products still have their original format.
+
 ## Turn Modulation
 
 Element parameters that change from turn to turn inside one tracking run
@@ -951,9 +997,9 @@ parameters as scalars, one rule or `nothing` each
 ?TurnTable
 ?SpectralNoise
 ?spectral_turn_table
-?update
-?update_line
-?realize
+?TurnValue
+?TurnProgram
+?turn_value
 ?turn_modulation_provenance
 ```
 
@@ -1028,10 +1074,9 @@ both planes; a strength table produced for that convention is wrong by the
 nominal strength under this one.
 
 A bare `track!` through a `TurnModulated` line tracks the NOMINAL element on
-every turn; the rules are realised only by a task's `execute!`, which calls
-`update_line` before each turn (design decision D5). CUDA.jl also exports an
-`update`, so a session that does `using Octopus, CUDA` writes
-`Octopus.update`.
+every turn. Only a task's `execute!` refreshes it. The former `update`,
+`update_line` and `realize` hooks are internal. Use `turn_value` to read a
+source or an expression independently.
 
 The production-shaped precedent is `examples/crab_cavity_noise.jl`: the EIC
 weak-strong crab crossing with RF phase and amplitude noise on both proton
@@ -1505,25 +1550,13 @@ one, and the machine saves the design references as data,
 `data[:design_references][:NAME]` (a `Dict{Symbol,Any}` by lattice name, the
 convention the snapshot migration and `translate_madx` use). A selected
 lattice, `machine[:NAME]` or `read_lattice(path)`, comes without that data,
-so a `TrackingTask` with a `ReferenceRamp` built on it skips the ramp's
+so a `TrackingTask` with a `reference_program` built on it skips the ramp's
 design-reference check and warns once per process; keep the data with the
 selection as the task's provenance, `TrackingTask(machine[:NAME]; machine =
 machine)`, and the check compares the reference saved for the lattice the task
-tracks (amendment 27 and ruling 30 of the design note). Since API migration
-stage 6 (rulings 37, 39 and 40) a ramped line whose only consumers of the
-ramp's knobs are ring cavities built on the ramp's reference (`reference = ref`,
-or the physical-input form `ThinRFCavitySpec(f; voltage)`, a phase on a
-companion knob included) takes the PREPARED route: the cavities are prepared
-per turn from the program's record on their `TurnModulated` wrapper, the knob
-still moves per step, nothing recompiles, and the `:reference_ramp` receipt
-says `route = :prepared` with `prepared_elements`; any other consumer of a
-ramp knob keeps the whole-line recompile route (`route = :recompile`), where
-the physical-input form is refused by name. The executing beam's `reference`
-moves to the program's record at each completed window boundary, and the
-run check compares that current reference with the program's record for the
-window's first turn (a beam normalized to another energy, or of another
-species, is refused by name; a continued window passes), refuses a cavity
-whose `e0`, `gamma0` or `strength` expression reads none of the ramp's knobs,
+tracks. A program uses the current beam reference at the start of each window
+and must match its species and energy. Each turn uses a single reference.
+The task refuses a cavity whose declared reference depends on another knob
 and refuses a ramp beside an accelerating cavity at placement.
 
 ```julia

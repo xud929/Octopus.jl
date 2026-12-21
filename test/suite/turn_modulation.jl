@@ -220,7 +220,7 @@
     wk = compile_runtime(knobbed())
     @test wk isa TurnModulated
     @test wk.base.phase[1] == 0.3
-    @test realize(wk.rule, wk.base, TrackingContext(turn=1, seed=42))[1].phase[1] ==
+    @test Octopus._realize(wk.rule, wk.base, TrackingContext(turn=1, seed=42))[1].phase[1] ==
           0.3 + 1.0e-2 * Octopus.octopus_normal(UInt64(42), Octopus.global_rng_method_code(),
                                                  Int64(1), UInt64(7), 0,
                                                  Octopus._RULE_COMPONENT_BASE + 1, Float64)
@@ -312,12 +312,12 @@ end
     # the rules' component band; +2.0085e-03 was component 1, the pre-band
     # keying that shared a cell with a noisy BPM, review S1 2026-10-12).
     for turn in 1:8
-        cav, rules = realize(w.rule, w.base, TrackingContext(turn=turn, seed=42))
+        cav, rules = Octopus._realize(w.rule, w.base, TrackingContext(turn=turn, seed=42))
         @test typeof(cav) === typeof(w.base) && typeof(rules) === typeof(w.rule)
         @test cav.phase[1] == 1.0e-2 * draw(turn)
         @test cav.strengthX == w.base.strengthX && cav.strengthY == w.base.strengthY
     end
-    @test isapprox(realize(w.rule, w.base, TrackingContext(turn=1, seed=42))[1].phase[1],
+    @test isapprox(Octopus._realize(w.rule, w.base, TrackingContext(turn=1, seed=42))[1].phase[1],
                    -6.5957e-3; atol=5e-7)
     # S1 regression: on a shared rng_id the realised draw is neither the cell a
     # noisy BPM reads (occurrence 0, component 1) nor the one a radiation
@@ -327,7 +327,7 @@ end
         Octopus.octopus_normal(UInt64(42), Octopus.global_rng_method_code(), Int64(turn),
                                UInt64(7), particle, component, Float64)
     for turn in 1:8
-        realised_phase = realize(w.rule, w.base, TrackingContext(turn=turn, seed=42))[1].phase[1]
+        realised_phase = Octopus._realize(w.rule, w.base, TrackingContext(turn=turn, seed=42))[1].phase[1]
         @test realised_phase != 1.0e-2 * other_cell(turn, 0, 1)
         @test realised_phase != 1.0e-2 * other_cell(turn, 0, 2)
         @test realised_phase != 1.0e-2 * other_cell(turn, 1, 1)
@@ -341,7 +341,7 @@ end
     track!(rep_w, (w,), 3)
     track!(rep_b, (w.base,), 3)
     @test same(rep_w, rep_b)
-    u = update(w, TrackingContext(turn=1, seed=42))
+    u = Octopus._update(w, TrackingContext(turn=1, seed=42))
     @test typeof(u) === typeof(w)
     @test u.inner !== w.base
     @test u.base === w.base
@@ -358,11 +358,11 @@ end
     line40 = Tuple(isodd(i) ? w : disp for i in 1:40)
     @test length(line40) == 40 && count(e -> e isa TurnModulated, line40) == 20
     ctx3 = TrackingContext(turn=3, seed=42)
-    up = update_line(line40, ctx3)
+    up = Octopus._update_line(line40, ctx3)
     @test typeof(up) === typeof(line40)
     @test all(e.inner.phase[1] == 1.0e-2 * draw(3) for e in up if e isa TurnModulated)
     @test all(e === disp for e in up if !(e isa TurnModulated))
-    alloc_update(line, ctx) = least_allocated(() -> update_line(line, ctx))
+    alloc_update(line, ctx) = least_allocated(() -> Octopus._update_line(line, ctx))
     alloc_update(line40, ctx3)
     @test alloc_update(line40, ctx3) == 0
     # The pin above is on a HOMOGENEOUS container (every slot a WhiteNoise),
@@ -392,7 +392,7 @@ end
          mixed_spec(phase_noise=(WhiteNoise(1.0e-2; rng_id=7), PinkNoise(2.0e-3; rng_id=8, octaves=4)),
                     strength_noise=(nothing, mixed_table))),
     )
-    alloc_update_sink(line, ctx, rec) = least_allocated(() -> (Octopus._tm_begin_turn!(rec); update_line(line, ctx, rec)))   # each reading one turn
+    alloc_update_sink(line, ctx, rec) = least_allocated(() -> (Octopus._tm_begin_turn!(rec); Octopus._update_line(line, ctx, rec)))   # each reading one turn
     active_slots(wm) = [k for (k, (_, r)) in enumerate(Octopus._slot_rules(wm.rule)) if r !== nothing]
     p_sink = tempname() * ".h5"
     Octopus.HDF5.h5open(p_sink, "w") do f_sink
@@ -402,19 +402,19 @@ end
             bufs = [sizehint!(Float64[], 4096) for _ in 1:20]
             rec = Octopus.TurnModulationRecorder(f_sink, 10^6, 1, ["k$(i)" for i in 1:20],
                                                  [active_slots(wm) for _ in 1:20], bufs, 0, 0)
-            up_m = update_line(line_m, ctx3)
+            up_m = Octopus._update_line(line_m, ctx3)
             alloc_update(line_m, ctx3)
             alloc_update_sink(line_m, ctx3, rec)
             @testset let shape = shape
                 @test wm isa TurnModulated
                 @test typeof(up_m) === typeof(line_m)
                 Octopus._tm_begin_turn!(rec)
-                @test typeof(update_line(line_m, ctx3, rec)) === typeof(line_m)
+                @test typeof(Octopus._update_line(line_m, ctx3, rec)) === typeof(line_m)
                 @test alloc_update(line_m, ctx3) == 0
                 @test alloc_update_sink(line_m, ctx3, rec) == 0
                 Octopus._tm_begin_turn!(rec)
                 foreach(empty!, bufs)
-                update_line(line_m, ctx3, rec)
+                Octopus._update_line(line_m, ctx3, rec)
                 @test rec.cursor == 20
                 draws_m = Octopus._realize_draws(wm.rule, wm.base, ctx3)[3]
                 @test all(bufs[k] == [draws_m[s] for s in active_slots(wm)] for k in 1:20)
@@ -451,19 +451,19 @@ end
             bufs_h = [sizehint!(Float64[], 4096) for _ in wrapped]
             rec_h = Octopus.TurnModulationRecorder(f_sink, 10^6, 1, ["h$(i)" for i in eachindex(wrapped)],
                                                    [active_slots(e) for e in wrapped], bufs_h, 0, 0)
-            up_h = update_line(line_h, ctx3)
+            up_h = Octopus._update_line(line_h, ctx3)
             alloc_update(line_h, ctx3)
             alloc_update_sink(line_h, ctx3, rec_h)
             @testset let shape = shape
                 @test length(unique(typeof.(line_h))) == 4
                 @test typeof(up_h) === typeof(line_h)
                 Octopus._tm_begin_turn!(rec_h)
-                @test typeof(update_line(line_h, ctx3, rec_h)) === typeof(line_h)
+                @test typeof(Octopus._update_line(line_h, ctx3, rec_h)) === typeof(line_h)
                 @test alloc_update(line_h, ctx3) == 0
                 @test alloc_update_sink(line_h, ctx3, rec_h) == 0
                 Octopus._tm_begin_turn!(rec_h)
                 foreach(empty!, bufs_h)
-                update_line(line_h, ctx3, rec_h)
+                Octopus._update_line(line_h, ctx3, rec_h)
                 @test rec_h.cursor == length(wrapped)
             end
         end
@@ -555,12 +555,12 @@ end
     @test_throws ArgumentError compile_runtime(raw(strength_noise=(1.0,)))
     @test compile_runtime(raw(phase_noise=(WhiteNoise(1.0e-2; rng_id=7),))) isa TurnModulated
     @test compile_runtime(nominal_spec(phase_noise=(nothing,), strength_noise=(nothing,))) isa Octopus.ThinCrabCavity
-    @test realize(w_table.rule, w_table.base, TrackingContext(turn=0, seed=1))[1].phase[1] == 0.1
-    @test realize(w_table.rule, w_table.base, TrackingContext(turn=2, seed=1))[1].phase[1] == 0.3
-    @test_throws BoundsError realize(w_table.rule, w_table.base, TrackingContext(turn=3, seed=1))
+    @test Octopus._realize(w_table.rule, w_table.base, TrackingContext(turn=0, seed=1))[1].phase[1] == 0.1
+    @test Octopus._realize(w_table.rule, w_table.base, TrackingContext(turn=2, seed=1))[1].phase[1] == 0.3
+    @test_throws BoundsError Octopus._realize(w_table.rule, w_table.base, TrackingContext(turn=3, seed=1))
     ws = compile_runtime(ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), strengthY=(1.0e-3,), phase=(0.1,),
                                                 strength_noise=(WhiteNoise(1.0e-4; rng_id=3),)))
-    cav5 = realize(ws.rule, ws.base, TrackingContext(turn=5, seed=42))[1]
+    cav5 = Octopus._realize(ws.rule, ws.base, TrackingContext(turn=5, seed=42))[1]
     d5 = 1.0e-4 * draw(5, 42, 2, 3)         # strength harmonic 1 of N = 1 is slot N + 1 = 2
     @test d5 != 0.0
     # RELATIVE scaling (owner decision 2026-10-15, docs/design/turn_modulation_record.md
@@ -582,7 +582,7 @@ end
                                                 strength_noise=(WhiteNoise(1.0e-4; rng_id=3), nothing, nothing)))
     for turn in 0:7
         ctx = TrackingContext(turn=turn, seed=42)
-        cavh = realize(wh.rule, wh.base, ctx)[1]
+        cavh = Octopus._realize(wh.rule, wh.base, ctx)[1]
         dh = Octopus._turn_offset(wh.rule.strength[1], ctx, 4, Float64)[1]
         @test dh == 1.0e-4 * draw(turn, 42, 4, 3) && dh != 0.0
         @test cavh.strengthY[1] === 0.0
@@ -595,12 +595,12 @@ end
     wz = compile_runtime(ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), strengthY=(1.0e-3,), phase=(0.1,),
                                                 strength_noise=(TurnTable([0.0, 0.0, 0.0]; name="zero"),)))
     for turn in 0:2
-        cz = realize(wz.rule, wz.base, TrackingContext(turn=turn, seed=1))[1]
+        cz = Octopus._realize(wz.rule, wz.base, TrackingContext(turn=turn, seed=1))[1]
         @test cz.strengthX === wz.base.strengthX && cz.strengthY === wz.base.strengthY && cz.phase === wz.base.phase
     end
     whalf = compile_runtime(ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), strengthY=(1.0e-3,), phase=(0.1,),
                                                    strength_noise=(TurnTable([0.5]; name="half"),)))
-    chalf = realize(whalf.rule, whalf.base, TrackingContext(turn=0, seed=1))[1]
+    chalf = Octopus._realize(whalf.rule, whalf.base, TrackingContext(turn=0, seed=1))[1]
     @test chalf.strengthX[1] == 2.0e-3 * 1.5 && chalf.strengthY[1] == 1.0e-3 * 1.5 && chalf.phase === whalf.base.phase
     @test Octopus._collect_turn_modulation_ids!(UInt64[], ThinCrabCavitySpec{2}(394.0e6;
               phase_noise=(WhiteNoise(1.0e-2; rng_id=7), WhiteNoise(1.0e-2; rng_id=7)))) == UInt64[7]
@@ -628,30 +628,47 @@ end
         @test derived == Set(Any[Octopus.MisalignedElement, Octopus.RefTilted, Octopus.TurnModulated])
         @test by_inner_field == derived
     end
-    # The SINGLE SOURCE of the walks a wrapper joins, as (function, position of
-    # the wrapper argument): a new walk is added here, a new wrapper is found by
-    # the derivation above, and the product is checked below.
-    wrapper_walks = Any[(Octopus._inner_method, 1), (Octopus._hidden_strong_beam_count, 1),
-                        (Octopus._descend_strong_beams!, 2), (Octopus._survey_rebind, 1),
-                        (Octopus._requires_tracking_context, 1), (Octopus.update, 1),
-                        # The reference-aware preparation (API migration stage 6, ruling 37): the
-                        # per-turn hook of a ramp's prepared route, `update` with the live
-                        # reference; a wrapper without it would leave the cavity inside unprepared.
-                        (Octopus._prepare, 1),
-                        (Octopus._check_turn_window, 1), (Octopus._turn_modulation_provenance!, 2),
-                        (Octopus._turn_modulation_columns!, 2), (Octopus._each_modulated, 2),
-                        (Octopus._check_beam_eltype, 1), (Octopus._required_beam_eltype, 1),
-                        # The CUDA elementwise predicate (fix M, 2026-10-18): a wrapper
-                        # without it hands a strong beam inside it to the fused launch as
-                        # a kernel argument, which the mutable element fails; the sibling
-                        # context-taking form shares the methods and is pinned by "CUDA
-                        # tracks a wrapped strong beam elementwise ...".
-                        (Octopus._requires_cuda_elementwise, 1),
-                        # The aperture binder's walk (fix N, 2026-10-18): the twin of
-                        # `_survey_rebind`; a wrapper without it leaves the aperture inside
-                        # unbound and the task refused by the count check.
-                        (Octopus._aperture_rebind, 1),
-                        (Octopus.track_luminous, 1), (Octopus.track_particle, 2)]
+    # F-69. Derive the operation and argument position from the methods
+    # themselves. Two independent frame/turn/line overrides identify a
+    # traversal even if one sibling is missing. The two device methods are
+    # sentinels against accidentally excluding a non-first argument.
+    owners = (derived..., Octopus.CompositeLine)
+    wrapper_walks = Set{Tuple{Function,Int}}()
+    for name in names(Octopus; all=true)
+        startswith(string(name),"#") && continue
+        isdefined(Octopus,name) || continue
+        f = getfield(Octopus,name)
+        f isa Function && parentmodule(f) === Octopus || continue
+        counts = Dict{Int,Set{Any}}()
+        for m in methods(f)
+            sig = Base.unwrap_unionall(m.sig).parameters
+            for pos in 1:length(sig)-1
+                arg = Base.rewrap_unionall(sig[pos+1],m.sig)
+                arg isa Type || continue
+                Octopus.AbstractTrackOp <: arg && continue
+                for W in owners
+                    W <: arg && push!(get!(Set{Any},counts,pos), W)
+                end
+            end
+        end
+        for (pos,seen) in counts
+            length(seen) >= 2 || continue
+            # These operations classify a single lattice magnet in its
+            # placement frame. They intentionally stop at a whole line.
+            if f in (Octopus._survival_magnet,Octopus._lattice_survival_exempt,Octopus._lattice_survives)
+                @test seen == Set((Octopus.RefTilted,Octopus.MisalignedElement))
+            elseif f === Octopus._declared_class
+                # A composite's members have their own rounding classes.
+                @test seen == derived
+            else
+                push!(wrapper_walks,(f,pos))
+            end
+        end
+    end
+    @test (Octopus._update,1) in wrapper_walks
+    @test (Octopus._chain_rebind,1) in wrapper_walks
+    @test (Octopus._track_cuda_elementwise!,2) in wrapper_walks
+    @test (Octopus._cuda_preflight_elementwise!,2) in wrapper_walks
     # The device conversion (design D8): `cudaconvert` recurses through the
     # fused tuple with `Adapt.adapt_structure`, so a wrapper without its own
     # method reaches the launch unconverted. The methods are defined whenever
@@ -718,13 +735,13 @@ end
     # the pinned draw) and the frame is rebuilt around it. The misaligned case
     # is covered again by the hand composition in (g).
     ctx_d = TrackingContext(turn=1, seed=42)
-    tilted_up = update(Octopus.RefTilted(w, 1.0, 0.0), ctx_d)
+    tilted_up = Octopus._update(Octopus.RefTilted(w, 1.0, 0.0), ctx_d)
     @test tilted_up isa Octopus.RefTilted && tilted_up.inner.inner !== w.base
     @test tilted_up.inner.inner.phase[1] == 1.0e-2 * draw(1)
-    misaligned_up = update(Octopus.MisalignedElement(w, eye, (0.0, 0.0, 0.0), eye, (0.0, 0.0, 0.0)), ctx_d)
+    misaligned_up = Octopus._update(Octopus.MisalignedElement(w, eye, (0.0, 0.0, 0.0), eye, (0.0, 0.0, 0.0)), ctx_d)
     @test misaligned_up isa Octopus.MisalignedElement && misaligned_up.inner.inner !== w.base
     @test misaligned_up.inner.inner.phase[1] == 1.0e-2 * draw(1)
-    composite_up = update(Octopus.CompositeLine((disp, w)), ctx_d)
+    composite_up = Octopus._update(Octopus.CompositeLine((disp, w)), ctx_d)
     @test composite_up isa Octopus.CompositeLine && composite_up.ops[2].inner !== w.base
     @test composite_up.ops[2].inner.phase[1] == 1.0e-2 * draw(1)
 
@@ -738,7 +755,7 @@ end
     comp = compile_runtime(noisy_spec(x_offset=1.0e-3))
     rep_task = mkrep()
     execute!(TrackingTask((noisy_spec(x_offset=1.0e-3),)), rep_task; turns=1)
-    realised = realize(comp.inner.rule, comp.inner.base, TrackingContext(turn=0))[1]
+    realised = Octopus._realize(comp.inner.rule, comp.inner.base, TrackingContext(turn=0))[1]
     @test realised.phase[1] != 0.0
     hand = Octopus.MisalignedElement(realised, comp.qin, comp.oin, comp.qout, comp.oout)
     rep_hand = mkrep()
@@ -800,8 +817,13 @@ end
     @test haskey(schema, :phase_noise) && schema.phase_noise.unit == "rad"
     @test haskey(schema, :strength_noise)
     @test :turn_modulation in physics_keywords(ElementSpec{:thin_crab_cavity})
-    for name in (:WhiteNoise, :PinkNoise, :TurnTable, :TurnModulated, :update, :update_line,
-                 :realize, :turn_modulation_provenance)
+    for name in (:update, :update_line, :realize)
+        @test !(name in names(Octopus))
+        @test_throws ArgumentError getfield(Octopus,name)(w,ctx_d)
+    end
+    @test_throws ArgumentError TurnModulated(w.base,w.rule)
+    for name in (:WhiteNoise, :PinkNoise, :TurnTable, :TurnModulated, :TurnValue, :TurnProgram,
+                 :turn_value, :TURN, :turn_modulation_provenance)
         @test name in names(Octopus)
     end
 
@@ -960,8 +982,8 @@ end
     @test values_kinds == wrap_kinds
     container_set(f) = Set(Any[Base.unwrap_unionall(Base.unwrap_unionall(m.sig).parameters[2]).name.wrapper
                                for m in methods(f)])
-    @test container_set(Octopus.realize) == container_set(Octopus._slot_rules)
-    @test container_set(Octopus.realize) == Set(Any[Octopus.CrabCavityNoise, Octopus.RFCavityNoise])
+    @test container_set(Octopus._realize) == container_set(Octopus._slot_rules)
+    @test container_set(Octopus._realize) == Set(Any[Octopus.CrabCavityNoise, Octopus.RFCavityNoise])
     # The record's shared evaluation and the nominals (2026-10-15,
     # docs/design/turn_modulation_record.md D3 and D5): every container with a
     # `_slot_rules` declaration owns `_realize_draws` (the one evaluation
@@ -1003,7 +1025,7 @@ end
                 push!(containers_seen, typeof(wk.rule).name.wrapper)
                 for turn in (0, 1)
                     ctx_k = TrackingContext(turn=turn, seed=42)
-                    realised, successor = realize(wk.rule, wk.base, ctx_k)
+                    realised, successor = Octopus._realize(wk.rule, wk.base, ctx_k)
                     @test successor === wk.rule
                     @test typeof(realised) === typeof(wk.base)
                     # The ONE shared evaluation (record note D5): `realize` is
@@ -1030,7 +1052,7 @@ end
                 end
                 # ...and through the hook the task loops call: the rebuilt
                 # wrapper carries the identical rule.
-                @test update(wk, TrackingContext(turn=1, seed=42)).rule === wk.rule
+                @test Octopus._update(wk, TrackingContext(turn=1, seed=42)).rule === wk.rule
             end
         end
     end
@@ -1066,9 +1088,9 @@ struct _FixGSubjectOp{E} <: Octopus.AbstractTrackOp; subject::E; end
     ctx = TrackingContext(turn=3, seed=42)
     crab(N; kw...) = ThinCrabCavitySpec{N}(394.0e6; strengthX=ntuple(_ -> 2.0e-3, N),
                                            strengthY=ntuple(_ -> 5.0e-4, N), phase=ntuple(_ -> 0.1, N), kw...)
-    a_realize(e, c) = least_allocated(() -> realize(e.rule, e.base, c))
-    a_update(e, c) = least_allocated(() -> update(e, c))
-    a_line(l, c) = least_allocated(() -> update_line(l, c))
+    a_realize(e, c) = least_allocated(() -> Octopus._realize(e.rule, e.base, c))
+    a_update(e, c) = least_allocated(() -> Octopus._update(e, c))
+    a_line(l, c) = least_allocated(() -> Octopus._update_line(l, c))
     for N in (32, 33, 40)
         shapes = ("white on every slot" => crab(N; phase_noise=ntuple(_ -> WhiteNoise(1.0e-2), N),
                                                 strength_noise=ntuple(_ -> WhiteNoise(1.0e-2), N)),
@@ -1085,7 +1107,7 @@ struct _FixGSubjectOp{E} <: Octopus.AbstractTrackOp; subject::E; end
                 @test a_realize(e, ctx) == 0
                 @test a_update(e, ctx) == 0
                 @test a_line((e,), ctx) == 0
-                @test typeof(update(e, ctx)) === typeof(e)
+                @test typeof(Octopus._update(e, ctx)) === typeof(e)
             end
         end
     end
@@ -1300,7 +1322,7 @@ end
     w32 = compile_runtime(spec32)
     @test w32 isa TurnModulated
     @test length(Octopus._slot_rules(w32.rule)) == 64
-    r32 = Octopus.realize(w32.rule, w32.base, sb_ctx(3))[1]
+    r32 = Octopus._realize(w32.rule, w32.base, sb_ctx(3))[1]
     off64 = Octopus._turn_offset(PinkNoise(1.0e-4; rng_id=7), sb_ctx(3), 64, Float64)[1]
     @test off64 != 0.0
     # Relative scaling (2026-10-15): `nominal * (1 + d)` is the representable pin,
@@ -2291,7 +2313,7 @@ end
     sp_ctx(turn) = TrackingContext(turn=turn, seed=sp_seed, rng_method=:philox)
     sp_cavity(; kw...) = ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(0.0,), kw...)
     sp_compiled(rule) = compile_runtime(sp_cavity(phase_noise=(rule,)))
-    sp_offset(w, turn) = Octopus.realize(w.rule, w.base, sp_ctx(turn))[1].phase[1] - w.base.phase[1]
+    sp_offset(w, turn) = Octopus._realize(w.rule, w.base, sp_ctx(turn))[1].phase[1] - w.base.phase[1]
     sp_sequence(rule) = (w = sp_compiled(rule); [sp_offset(w, t) for t in 0:sp_turns-1])
     # Power per octave band of the periodogram (bins 2^i .. 2^(i+1) - 1 of the
     # mean-subtracted sequence), normalised to the top octave, as the script.
@@ -2423,7 +2445,7 @@ end
     mixed = compile_runtime(ThinCrabCavitySpec{2}(394.0e6; strengthX=(2.0e-3, 1.0e-3), phase=(0.0, 0.0),
                                                   phase_noise=(WhiteNoise(1.0; rng_id=7), PinkNoise(1.0; rng_id=7))))
     @test mixed isa TurnModulated
-    realised0 = Octopus.realize(mixed.rule, mixed.base, sp_ctx(0))[1]
+    realised0 = Octopus._realize(mixed.rule, mixed.base, sp_ctx(0))[1]
     @test realised0.phase[1] != realised0.phase[2]
     @test realised0.phase[1] == Octopus.octopus_normal(sp_seed, Octopus.RNG_PHILOX, 0, UInt64(7), 0,
                                                        Octopus._RULE_COMPONENT_BASE + 1, Float64)
@@ -2455,11 +2477,11 @@ end
     # (f) realize with a pink rule is type-preserving and allocates nothing,
     # the hook's contract (the K-draw loop is a scalar accumulation).
     wp = sp_compiled(pink)
-    alloc_realize(w, ctx) = least_allocated(() -> Octopus.realize(w.rule, w.base, ctx))
+    alloc_realize(w, ctx) = least_allocated(() -> Octopus._realize(w.rule, w.base, ctx))
     alloc_realize(wp, sp_ctx(5))
     @test alloc_realize(wp, sp_ctx(6)) == 0
-    @test typeof(Octopus.realize(wp.rule, wp.base, sp_ctx(7))[1]) === typeof(wp.base)
-    @test Octopus.realize(wp.rule, wp.base, sp_ctx(7))[2] === wp.rule
+    @test typeof(Octopus._realize(wp.rule, wp.base, sp_ctx(7))[1]) === typeof(wp.base)
+    @test Octopus._realize(wp.rule, wp.base, sp_ctx(7))[2] === wp.rule
 
     # (g) The provenance slot: kind :pink with the rng_id, zeros elsewhere
     # (octaves is a spec parameter, not provenance), through the compiled
@@ -2478,7 +2500,7 @@ end
     # vertical nominal is 0 here and stays EXACTLY 0.0.
     ws = compile_runtime(sp_cavity(strength_noise=(PinkNoise(1.0e-3; rng_id=9),)))
     @test ws isa TurnModulated
-    rs = Octopus.realize(ws.rule, ws.base, sp_ctx(3))[1]
+    rs = Octopus._realize(ws.rule, ws.base, sp_ctx(3))[1]
     off_s = sp_formula(3, 2; sigma=1.0e-3, rng_id=9)
     @test off_s != 0 && rs.strengthX[1] == ws.base.strengthX[1] * (1 + off_s)
     @test rs.strengthY[1] === 0.0 && rs.phase[1] == ws.base.phase[1]
@@ -2580,7 +2602,7 @@ end
     both = compile_runtime(rf(phase_noise=WhiteNoise(1.0e-2; rng_id=21),
                               strength_noise=WhiteNoise(1.0e-7; rng_id=21)))
     for turn in 0:3
-        cav, rules = realize(both.rule, both.base, TrackingContext(turn=turn, seed=42))
+        cav, rules = Octopus._realize(both.rule, both.base, TrackingContext(turn=turn, seed=42))
         @test typeof(cav) === typeof(both.base) && typeof(rules) === typeof(both.rule)
         @test cav.phase == both.base.phase + 1.0e-2 * draw(turn, 1)
         @test cav.strength == both.base.strength * (1 + 1.0e-7 * draw(turn, 2))   # V (1 + d)
@@ -2590,19 +2612,19 @@ end
         @test cav.beta0 === both.base.beta0 && cav.gamma0 === both.base.gamma0
         @test cav.ds_turn === both.base.ds_turn && isnan(cav.ds_turn)   # bare: no survey
     end
-    offsets = [realize(w.rule, w.base, TrackingContext(turn=t, seed=42))[1].phase for t in 0:3]
+    offsets = [Octopus._realize(w.rule, w.base, TrackingContext(turn=t, seed=42))[1].phase for t in 0:3]
     @test isapprox(offsets, [-1.431204e-2, 1.905802e-2, 1.415707e-2, -1.372681e-2]; atol=5.0e-7)
     # A strength table holds RELATIVE factors: zeros leave the strength bitwise
     # unchanged (V * (1 + 0.0) is V), 0.5 scales it by exactly 1.5 (V * 1.5 is
     # the pin).
     wz = compile_runtime(rf(strength_noise=TurnTable([0.0, 0.0]; name="zero")))
     for turn in 0:1
-        @test realize(wz.rule, wz.base, TrackingContext(turn=turn, seed=42))[1].strength === wz.base.strength
+        @test Octopus._realize(wz.rule, wz.base, TrackingContext(turn=turn, seed=42))[1].strength === wz.base.strength
     end
     whalf = compile_runtime(rf(strength_noise=TurnTable([0.5]; name="half")))
-    @test realize(whalf.rule, whalf.base, TrackingContext(turn=0, seed=42))[1].strength == whalf.base.strength * 1.5
+    @test Octopus._realize(whalf.rule, whalf.base, TrackingContext(turn=0, seed=42))[1].strength == whalf.base.strength * 1.5
     ctx1 = TrackingContext(turn=1, seed=42)
-    alloc_realize(rule, base, ctx) = least_allocated(() -> realize(rule, base, ctx))
+    alloc_realize(rule, base, ctx) = least_allocated(() -> Octopus._realize(rule, base, ctx))
     alloc_realize(both.rule, both.base, ctx1)
     @test alloc_realize(both.rule, both.base, ctx1) == 0
 
@@ -2614,7 +2636,7 @@ end
     track!(rep_w, (w,), 3)
     track!(rep_b, (w.base,), 3)
     @test same(rep_w, rep_b)
-    u = update(w, ctx1)
+    u = Octopus._update(w, ctx1)
     @test typeof(u) === typeof(w) && u.base === w.base && u.inner !== w.base
     @test u.inner.phase == 1.0e-2 * draw(1, 1)
     rep_u, rep_b1 = mkrep(), mkrep()
@@ -2655,8 +2677,8 @@ end
             execute!(fast, rep_fast; turns=1)
             t == 0 && @test all(!=(0.0), rep_fast.pz)
             ctx_t = TrackingContext(turn=t, seed=seed)
-            track!(rep_hand, (drift_rt, realize(wt.rule, wt.base, ctx_t)[1]), 1)
-            track!(rep_hand_bare, (drift_rt, realize(w.rule, w.base, ctx_t)[1]), 1)
+            track!(rep_hand, (drift_rt, Octopus._realize(wt.rule, wt.base, ctx_t)[1]), 1)
+            track!(rep_hand_bare, (drift_rt, Octopus._realize(w.rule, w.base, ctx_t)[1]), 1)
             push!(pz_means, mean_pz(rep_fast))
         end
     end
@@ -2731,7 +2753,7 @@ end
     @test hw.inner === hw.base
     @test isfinite(hw.base.k) && hw.base.ds_turn == 100.0
     @test isapprox(hw.base.k, 2 * pi * 360 * hw.base.beta0 / 100.0; rtol=1.0e-14)
-    hu = update(hw, TrackingContext(turn=2, seed=42))
+    hu = Octopus._update(hw, TrackingContext(turn=2, seed=42))
     @test typeof(hu) === typeof(hw)
     @test hu.inner.k === hw.base.k && hu.inner.ds_turn === hw.base.ds_turn
     @test hu.inner.phase == 1.0e-2 * draw(2, 1, 23)
@@ -2739,7 +2761,7 @@ end
     @test any(!=(0.0), hrep.pz)
     hb = compile_runtime(hspec)
     @test hb isa TurnModulated && isnan(hb.base.k) && isnan(hb.base.ds_turn)
-    hb_up = update(hb, TrackingContext(turn=0, seed=42))
+    hb_up = Octopus._update(hb, TrackingContext(turn=0, seed=42))
     @test isnan(hb_up.inner.k) && hb_up.inner.phase != 0.0
     # `_survey_rebind` of a wrapper walks the NOMINAL cavity once and starts
     # the rebound wrapper over from it (`inner === base`), whatever `inner` it
@@ -2871,7 +2893,7 @@ end
         wi, drift_i = entries_i[1], entries_i[2]
         @test wi isa TurnModulated && wi.base.ds_turn == 1.0
         for t in 0:2
-            realised_i = realize(wi.rule, wi.base, TrackingContext(turn=t, seed=42))[1]
+            realised_i = Octopus._realize(wi.rule, wi.base, TrackingContext(turn=t, seed=42))[1]
             track!(gpu_hand, (realised_i, drift_i), 1; policy=CUDAExecutionPolicy())
         end
         Octopus.CUDA.synchronize()
@@ -4209,7 +4231,7 @@ end
             d_rt = compile_runtime(disp)
             rep = policy isa CUDAExecutionPolicy ? device(host()) : host()
             for t in 0:2
-                realised = realize(w.rule, w.base, TrackingContext(turn=t))[1]
+                realised = Octopus._realize(w.rule, w.base, TrackingContext(turn=t))[1]
                 track!(rep, (realised, d_rt), 1; policy=policy)
             end
             Octopus.CUDA.synchronize()
@@ -4332,5 +4354,312 @@ end
         end
     else
         @test_skip "CUDA device not available"
+    end
+end
+
+# A nonzero nominal distinct from both actual phases detects a skipped
+# refresh just as a different second phase detects caching a single row.
+function _tv_chain(T, n, phase)
+    cav = ThinCrabCavitySpec{1,T}(394e6; strengthX=(1e-4,),phase=(phase,))
+    d = DriftSpec{T}(L=0.002)
+    return Tuple(i in (1,div(n,2),n) ? cav : d for i in 1:n)
+end
+function _tv_coordinates(T,device)
+    data = ntuple(i -> T[1e-5*sin(j*0.7+i) for j in 1:17],6)
+    Phase6DRep(map(a -> device ? Octopus.CUDA.CuArray(a) : a,data)...)
+end
+function _tv_refresh_bytes(tv,line,ctx)
+    return least_allocated(() -> begin
+        Octopus._refresh_plan!(tv,nothing,ctx.turn)
+        Octopus._refresh_segment!(line,ctx,nothing)
+        nothing
+    end)
+end
+
+@testset "Turn values refresh long lines in place with device-ready segments" begin
+    O = Octopus
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA device not available for turn-value long lines"
+            continue
+        end
+        policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=4)
+        for (T,n) in ((Float32,40),(Float32,130),(Float64,300))
+            counter = Int[]
+            src = TurnValue(i -> (push!(counter,i); 0.1*(i+1)); name="shared",nominal=0.05)
+            a,b = _tv_coordinates(T,device),_tv_coordinates(T,device)
+            task = TrackingTask(_tv_chain(T,n,src); policy, loss_report=false)
+            audit = with_execution_audit(()->execute!(task,a;turns=2))
+            @test counter == [0,1]
+            receipt = only(r for r in execution_receipts(audit) if r.consumer === :turn_values)
+            @test receipt.values.sources == 1 && receipt.values.fills == 2
+            for i in 0:1
+                fixed = TrackingTask(_tv_chain(T,n,0.1*(i+1));policy,loss_report=false)
+                execute!(fixed,b;start_turn=i)
+                @test O._turn_plan(fixed) === nothing
+                @test !O._line_needs_refresh(typeof(O._physics_line(fixed.runtime_entries_cache[][1])))
+            end
+            @test map(Array,coordinate_arrays(a)) == map(Array,coordinate_arrays(b))
+            # Use an ordinary table for the allocation check. The instrumented
+            # function above deliberately writes to a growing counter.
+            v = TurnProgram([0.1,0.2])
+            probe = TrackingTask(_tv_chain(T,n,v);policy,loss_report=false)
+            elems = O._physics_line(O._runtime_entries(probe,a))
+            ctx = TrackingContext(turn=1)
+            if device || n > O._HOST_FUSION_LIMIT
+                line = O._prepare_segment(a,elems,O._resolve_execution_policy(policy,a),ctx)
+                @test _tv_refresh_bytes(O._turn_plan(probe),line,ctx) == 0
+                if device
+                    @test all(isbits(p.ready.ops) for p in line.pieces)
+                    @test all(!O._line_needs_refresh(typeof(p.ready.ops)) for p in line.pieces)
+                    @test first(first(line.pieces).ready.ops).phase[1] === T(0.2)
+                end
+            end
+        end
+    end
+end
+
+@testset "Turn values share one row per strong-strong beam across collisions" begin
+    O = Octopus
+    set_global_rng!(seed=5,method=:philox)
+    policy = CPUThreadsExecutionPolicy(threads=4)
+    fresh(id,q,m,E) = Beam(64,policy,Float64; rng_id=id,charge=q,mc2=m,E0=E,
+                             emit=(1e-8,1e-9,1e-4),npart=1e10)
+    beams() = (fresh(1,-1.,EMASS_EV,1e10),fresh(2,1.,PMASS_EV,275e9))
+    snap(bs) = map(b->map(Array,coordinate_arrays(b)), bs)
+    ip = StrongStrongCollision(:tv)
+    cav(x) = ThinCrabCavitySpec{1}(394e6;strengthX=(1e-4,),phase=(x,))
+    build(x,y) = StrongStrongTask((cav(x),ip,cav(x)),(ip,cav(y));policy,loss_report=false)
+    a, b = beams(), beams()
+    bad = build(TURN,TurnValue([1.0];name="short"))
+    initial = snap(a)
+    @test_throws "short" execute!(bad,a...;turns=2)
+    @test snap(a) == initial
+    seen = Int[]
+    x = TurnValue(n -> (push!(seen,n); n*0.1);name="joint",nominal=0.01)
+    task = build(x, 0.2 + 0.1*TURN)
+    audit = with_execution_audit(()->execute!(task,a...;turns=2))
+    @test seen == [0,1]
+    @test [r.values.beam for r in execution_receipts(audit) if r.consumer === :turn_values] == [1,2]
+    for n in 0:1
+        execute!(build(0.1*n,0.2+0.1*n),b...;start_turn=n)
+    end
+    @test snap(a) == snap(b)
+end
+
+@testset "Turn values track live Gaussian covariance with mixed CUDA segments" begin
+    if !CUDA_TESTS_ACTIVE
+        @test_skip "CUDA device not available for dynamic Gaussian covariance"
+    else
+        for T in (Float32,Float64), n in (4,6)
+            policy = CUDAExecutionPolicy()
+            function line(x)
+                cov = Matrix{Any}(Matrix{T}(I,n,n))
+                cov[1,3] = cov[3,1] = x
+                n == 6 && (cov[2,5] = cov[5,2] = x)
+                g = GaussianStrongBeamSpec{T}(; kbb=1e-9, covariance=cov, ns=3,
+                                                sigz=n == 4 ? 0.01 : nothing)
+                c = ThinCrabCavitySpec{1,T}(394e6;strengthX=(1e-4,),phase=(x,))
+                return (c,g,c)
+            end
+            a,b = _tv_coordinates(T,true),_tv_coordinates(T,true)
+            t = TrackingTask(line(TurnValue([0.0,0.013];name="rho"));policy,loss_report=false)
+            execute!(t,a;turns=2)
+            for (i,x) in enumerate((0.0,0.013))
+                execute!(TrackingTask(line(x);policy,loss_report=false), b;start_turn=i-1)
+            end
+            @test map(Array,coordinate_arrays(a)) == map(Array,coordinate_arrays(b))
+        end
+    end
+end
+
+@testset "Lifted CUDA frames refresh cavities alongside strong beams" begin
+    if !CUDA_TESTS_ACTIVE
+        @test_skip "CUDA device not available for lifted turn values"
+    else
+        function tracked(phase)
+            g = GaussianStrongBeamSpec(;kbb=1e-9,beta=(1.,2.),sigma=(1e-3,1e-3),ns=1,sigz=0.01)
+            c = ThinCrabCavitySpec{1}(394e6; strengthX=(0.001,),phase=(phase,))
+            group = BeamLine("G",g,c; x_offset=1e-6)
+            rep = _tv_coordinates(Float64,true)
+            execute!(TrackingTask((group,);policy=CUDAExecutionPolicy(),loss_report=false),rep)
+            return map(Array,coordinate_arrays(rep))
+        end
+        actual = tracked(TurnValue([0.4]; name="lifted"))
+        @test actual == tracked(0.4)
+        @test actual != tracked(0.0)
+    end
+end
+
+@testset "A task rejects an unbound runtime turn cell" begin
+    v = TurnValue([0.4]; name="phase")
+    w = compile_runtime(ThinCrabCavitySpec{1}(394e6; strengthX=(0.001,),phase=(v,)))
+    @test w.inner === w.base
+    for op in (w, Octopus.RefTilted(w,1.,0.), Octopus.CompositeLine((w,)))
+        t = TrackingTask((op,);policy=CPUThreadsExecutionPolicy(threads=1),loss_report=false)
+        @test_throws "turn values" execute!(t,_tv_coordinates(Float64,false))
+    end
+end
+@testset "Wrapped Gaussian covariance and preflight matrix" begin
+    O = Octopus
+    if !CUDA_TESTS_ACTIVE
+        @test_skip "CUDA device not available for wrapped Gaussian covariance"
+    else
+    for T in (Float32,Float64)
+        policy = CUDAExecutionPolicy()
+        function g(x;wrapped=true)
+            cov = Matrix{Any}(Matrix{T}(I,6,6))
+            cov[1,3] = cov[3,1] = x
+            cov[2,5] = cov[5,2] = x
+            GaussianStrongBeamSpec{T}(;kbb=1e-9,covariance=cov,ns=3,x_offset=wrapped ? T(1e-6) : zero(T))
+        end
+        src=TurnValue([0.0,0.013];name="rho")
+        a,b = _tv_coordinates(T,true),_tv_coordinates(T,true)
+        execute!(TrackingTask((g(src),);policy,loss_report=false),a;turns=2)
+        for (i,x) in enumerate((0.0,0.013))
+            execute!(TrackingTask((g(x),);policy,loss_report=false),b;start_turn=i-1)
+        end
+        @test map(Array,coordinate_arrays(a)) == map(Array,coordinate_arrays(b))
+        rep = _tv_coordinates(T,true)
+        e = compile_runtime(g(src;wrapped=false))
+        w = compile_runtime(g(src))
+        beams = O._collect_strong_beams!(Any[],w)
+        @test O._cuda_coupling_cases(e) == O._cuda_coupling_cases(beams) == (false,true)
+        @test O._cuda_coupling_cases(vcat(beams,beams)) === (nothing,)
+        for tag in O._cuda_coupling_cases(e)
+            kernel,args,ws = O._cuda_strong_beam_kernel(rep,e,1,tag)
+            kw,_,_,view,_ = O._cuda_wrapped_strong_beam_kernel(rep,w,TrackingContext(),beams,tag)
+            @test args[12] isa StrongTransverseMoments{T,tag}
+            @test view.inner.thin.moments isa StrongTransverseMoments{T,tag}
+        end
+    end
+    end
+end
+
+@testset "Turn source receipts and field guards follow the consumer" begin
+    O = Octopus
+    v = TurnValue(Float32[0.1,0.2]; name="sample", nominal=0.05)
+    p = TurnProgram([0.1,0.3]; name="ramp", start_turn=1)
+    f = TurnValue(i->i/100; name="phase", nominal=0.01)
+    spec = ThinCrabCavitySpec{1}(394e6; strengthX=(0.001,), phase=(v+p+f+TURN,))
+    t = TrackingTask((spec,); policy=CPUThreadsExecutionPolicy(threads=1),loss_report=false)
+    audit = with_execution_audit(()->execute!(t,_tv_coordinates(Float64,false);turns=2))
+    rr = only(r for r in execution_receipts(audit) if r.consumer === :turn_values).values
+    md = Dict(s.kind=>s for s in rr.source_metadata)
+    @test keys(md) == Set((:table,:program,:function,:turn))
+    @test md[:table].input_type === Float32 && md[:table].rows == 2
+    @test md[:table].nominal == (0.05,) && md[:table].sha256 == v.source.digest
+    @test md[:program].hold === :ends && md[:program].start_turn == 1
+    @test md[:function].name == "phase" && md[:function].nominal == (0.01,)
+    @test_throws "tracking_method" compile_runtime(ElementSpec{:thin_rf_cavity}(; tracking_method=TURN))
+    @test_throws "L" TrackingTask((ThinRFCavitySpec(4e8;strength=.01,gamma0=3.,L=TURN),))
+    @test_throws "phase" O._check_turn_readers(spec,Base.IdSet{Any}(),"cavity")
+    for T in registered_element_specs()
+        k = kind(T)
+        meta = O.ELEMENT_META_BY_KIND[k]
+        sample = example_spec(T)
+        for (key,param) in pairs(meta.parameters)
+            declared = param.type
+            if declared === Bool || (declared isa Type && declared <: Integer) ||
+               key in O._PLACEMENT_PARAM_KEYS || key in (:L,:harmon,:tracking_method)
+                @test !O._turn_field_allowed(sample,key)
+            end
+        end
+    end
+end
+
+# T1. The set of realiser methods determines the kinds. Metadata determines
+# the candidate fields. The cases below contribute only fields that actually
+# varied in a successful numeric replay, including the stored Gaussian kernel.
+function _tv_fields!(seen,spec)
+    for (k,v) in params(spec)
+        Octopus._has_turn_value(v) || continue
+        k in Octopus._TURN_RECORD_KEYS && continue
+        push!(seen,(kind(spec),k))
+        v isa ElementSpec && _tv_fields!(seen,v)
+    end
+    if kind(spec) === :gaussian_strong_beam && hasparam(spec,:_turn_inputs)
+        input = param(spec,:_turn_inputs)
+        for (k,v) in pairs(input)
+            Octopus._has_turn_value(v) || continue
+            if k in (:beta,:alpha,:sigma) || (k === :covariance && size(v) == (4,4))
+                push!(seen,(kind(spec.thin),k))
+            elseif k === :covariance
+                push!(seen,(kind(spec),k))
+            end
+        end
+    end
+end
+function _tv_physics(x)
+    if x isa Union{Octopus.GaussianStrongBeam,Octopus.ThinStrongBeam,Octopus.StrongTransverseMoments}
+        return map(k->_tv_physics(getfield(x,k)),fieldnames(typeof(x)))
+    end
+    return x
+end
+
+@testset "Turn realisers cover the physical fields of the registered stage" begin
+    O = Octopus
+    expected = Set{Tuple{Symbol,Symbol}}()
+    for T in registered_element_specs()
+        isempty(methods(O._turn_realiser,Tuple{Any,T,Any,Any,Any})) && continue
+        spec = example_spec(T)
+        for key in keys(parameter_schema(T))
+            O._turn_field_allowed(spec,key) && push!(expected,(kind(spec),key))
+        end
+    end
+    @test !isempty(expected)
+    for T in (Float32,Float64)
+        seen = Set{Tuple{Symbol,Symbol}}()
+        x = TurnValue([0.013];name="input",nominal=0.01)
+        factors = O._strong_beam_factors(Beam(17,CPUThreadsExecutionPolicy(),T;
+            reference=ReferenceParticle(:proton;E0=2.5e9),npart=1e10,rng_id=61023))
+        function replay(make)
+            spec = make(x)
+            row = O._TurnRow()
+            compiled = compile_runtime(spec)
+            base = compiled isa TurnModulated ? compiled.base : compiled
+            f = O._turn_realiser(row,spec,base,nothing,100.0)
+            O._check_turn_readers(spec,row.readers,string(kind(spec)))
+            O._fill_turn_row!(row,0)
+            got = f(base,nothing)
+            want = compile_runtime(make(0.013))
+            @test isequal(_tv_physics(got),_tv_physics(want))
+            _tv_fields!(seen,spec)
+        end
+        Base.ScopedValues.with(O._STRONG_BEAM_FACTORS=>factors) do
+            for ctor in (ThinRFCavitySpec{T},RFCavitySpec{T},CrabCavitySpec{T})
+                kicks(q) = ctor === CrabCavitySpec{T} ? (;strengthX=q,strengthY=-q) : (;strength=q)
+                volts(q) = ctor === CrabCavitySpec{T} ? (;voltageX=q,voltageY=-q) : (;voltage=q)
+                replay(q -> ctor(; frequency=4e8+q,phase=q,gamma0=3+q,kicks(q)...))
+                replay(q -> ctor(; frequency=4e8,charge=1+q,mc2=1e8*(1+q),e0=2e9*(1+q),volts(q)...))
+            end
+            replay(q -> ThinCrabCavitySpec{1,T}(4e8+q;phase=(q,),strengthX=(q,),strengthY=(-q,)))
+            replay(q -> Linear6DSpec{T}(; matrix=ntuple(i->i==2 ? q : i%7 == 1 ? 1.0 : 0.0,36)))
+            replay(q -> Linear6DSpec{T}(; beta1=(q,1.,2.),beta2=(1.,q,2.),alpha1=(q,0.,0.),alpha2=(0.,q,0.),
+                      dmu=(q,0.2,0.3),eta1=(q,0.,0.,0.),eta2=(0.,q,0.,0.),zeta1=(q,0.,0.,0.),
+                      zeta2=(0.,q,0.,0.),R1=(q,0.,0.,0.),R2=(0.,q,0.,0.)))
+            replay(q -> GaussianStrongBeamSpec{T}(;charge=-1+q,npart=q*1e10,beta=(1+q,2.),
+                alpha=(q,0.),sigma=(q,0.002),ns=3,sigz=q,slice_width=q,slice_method=:equal_width))
+            replay(q -> GaussianStrongBeamSpec{T}(;thin=O._thin_strong_beam_spec(T; charge=-1+q,
+                npart=q*1e10,beta=(1.,2.),sigma=(0.001,0.002)),ns=1))
+            for n in (4,6)
+                replay() do q
+                    cov = Matrix{Any}(Matrix{T}(I,n,n))
+                    cov[1,3] = cov[3,1] = q
+                    GaussianStrongBeamSpec{T}(;kbb=1e-9,covariance=cov,ns=3,sigz=n==4 ? 0.01 : nothing)
+                end
+            end
+            replay() do q
+                spec = GaussianStrongBeamSpec{T}(; kbb=q,klum=q,beta=(1.,2.),sigma=(0.001,0.002),
+                    center=(q,0.,0.),angle=(q,0.,0.),curvature=(q,0.,0.),ns=2,
+                    slice_center=(-q,q),slice_weight=(q,1-q))
+                for key in (:slice_hoffset,:slice_voffset,:slice_pxoffset,:slice_pyoffset)
+                    set_param!(spec,key,(-q,q))
+                end
+                spec
+            end
+        end
+        @test setdiff(expected,seen) == Set()
+        @test setdiff(seen,expected) == Set()
     end
 end

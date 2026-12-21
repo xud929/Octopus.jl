@@ -1,0 +1,28 @@
+julia --project=. --threads=4 validation/tracking_backend_consistency.jl
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  status = passed
+  passed_tolerance = true
+  per-instance arm: 883.2 s
+  311 in Float64 and 311 in Float32 instances within G on CPU/CPU and CPU/GPU, each at its row's turns; 0 in Float64 and 0 in Float32 NOT JUDGED (named above); 2 in Float64 and 2 in Float32 row(s) on the CPU arm alone (the suite's X)
+tracking backend consistency validation complete
+both help forms thin_rf_cavity
+both help forms thin_crab_cavity
+both help forms rf_cavity
+both help forms crab_cavity
+both help forms linear6d
+both help forms gaussian_strong_beam
+both help forms thin_strong_beam
+snapshot matches

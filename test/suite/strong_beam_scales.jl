@@ -260,3 +260,288 @@ end
     md = read(joinpath(root, "examples", "weak_strong_machine_description.jl"), String)
     @test occursin(":strong_beam_scale", md) && !occursin("klum_file", md)
 end
+
+_sbs_refresh_bytes(f, b, ref) = least_allocated(() -> (f(b,ref); nothing))
+
+@testset "A Gaussian kick reads the current beam energy at compile and at each turn" begin
+    O = Octopus
+    for T in (Float32, Float64)
+        factors = merge(O._strong_beam_factors(_sbs_beam()), (; E0_current=260e9))
+        spec = GaussianStrongBeamSpec{T}(; charge=-1, npart=_SBS_NS, beta=(0.55, 0.056),
+                                          sigma=(95.0e-6, 8.5e-6), ns=7, sigz=0.007)
+        kick(E) = O._strong_beam_kick_scale(T(factors.charge), -one(T), T(_SBS_NS),
+                                             T(factors.r0), T(factors.mc2), T(E))
+        Base.ScopedValues.with(O._STRONG_BEAM_FACTORS => factors) do
+            base = compile_runtime(spec)
+            @test base.thin.kbb === kick(factors.E0_current)
+            next = ReferenceParticle(:proton; E0=265000000013.0)
+            row = O._TurnRow()
+            refresh = O._turn_realiser(row, spec, base, next, nothing)
+            @test refresh(base, next) === base
+            @test _sbs_refresh_bytes(refresh, base, next) == 0
+            @test base.thin.kbb === kick(next.E0)
+            @test base.thin.klum === T(_SBS_NS) * T(factors.npart) / T(factors.n_macro)
+            O._restore_turn!(refresh, base)
+            @test base.thin.kbb === kick(factors.E0_current)
+        end
+    end
+end
+
+@testset "Gaussian turn fields, slices and moments replay exactly and restore in place" begin
+    O = Octopus
+    for T in (Float32,Float64)
+        v = O.TurnValue([0.006787, 0.016701]; nominal=0.015, name="size")
+        for method in O.SLICE_METHODS
+            make(x) = GaussianStrongBeamSpec{T}(; kbb=x, beta=(x, 2.0), alpha=(0., x),
+                         sigma=(x, 0.012), sigz=x, ns=7, slice_method=method, slice_width=method === :equal_width ? x : nothing,
+                         center=(0.0, x, 0.0), angle=(x, 0., 0.))
+            spec = make(v)
+            row = O._TurnRow()
+            base = O._turn_base(spec, compile_runtime(make(0.015)))
+            refresh = O._turn_realiser(row, spec, base, nothing, nothing)
+            vectors = (base.slice_center, base.slice_weight)
+            for n in 0:1
+                O._fill_turn_row!(row, n)
+                @test refresh(base,nothing) === base
+                @test _sbs_refresh_bytes(refresh, base, nothing) == 0
+                numeric = compile_runtime(make(O.turn_value(v,n)))
+                @test base.thin.moments === numeric.thin.moments
+                @test base.thin.kbb === numeric.thin.kbb
+                @test base.thin.pxo === numeric.thin.pxo
+                @test base.thin.yo === numeric.thin.yo
+                @test isequal(base.slice_center, numeric.slice_center)
+                @test isequal(base.slice_weight, numeric.slice_weight)
+            end
+            O._restore_turn!(refresh,base)
+            @test vectors === (base.slice_center, base.slice_weight)
+            @test base.thin.moments === compile_runtime(make(0.015)).thin.moments
+            @test isequal(base.slice_center, compile_runtime(make(0.015)).slice_center)
+        end
+    end
+end
+
+@testset "Moving a static beam reference invalidates the derived scale and records the new energy" begin
+    t, b = _sbs_task(_sbs_physics()), _sbs_beam()
+    execute!(t, b; turns=1)
+    first_entries = t.runtime_entries_cache[][1]
+    moved = ReferenceParticle(:proton; E0=280e9)
+    Octopus._transition_reference!(b, moved)
+    audit = with_execution_audit() do
+        execute!(t, b; turns=1)
+    end
+    @test t.runtime_entries_cache[][1] !== first_entries
+    @test _sbs_scales(_sbs_runtime(t)) == (_sbs_kbb(; ref=moved), _sbs_klum())
+    receipt = only(_sbs_receipts(audit)).values
+    @test receipt.weak.E0 == _SBS_REF.E0
+    @test receipt.weak.E0_current == moved.E0
+    @test only(receipt.elements).kbb == _sbs_kbb(; ref=moved)
+end
+
+@testset "Gaussian covariance crosses zero coupling, validates each turn and preserves the kernel" begin
+    O = Octopus
+    for T in (Float32, Float64), n in (4, 6)
+        v = O.TurnValue([0.0, 0.013, 2.0]; name="correlation")
+        function make(x)
+            cov = Matrix{Any}(Matrix{T}(I, n, n))
+            cov[1,3] = cov[3,1] = x
+            n == 6 && (cov[2,5] = cov[5,2] = x)
+            return GaussianStrongBeamSpec{T}(; kbb=1e-9, covariance=cov,
+                                             ns=3, sigz=n == 4 ? 0.01 : nothing)
+        end
+        spec = make(v)
+        row = O._TurnRow()
+        base = O._turn_base(spec, compile_runtime(make(0.0)))
+        kernel = base.thin
+        refresh = O._turn_realiser(row, spec, base, nothing, nothing)
+        for turn in 0:1
+            O._fill_turn_row!(row, turn)
+            numeric = compile_runtime(make(O.turn_value(v,turn)))
+            refresh(base,nothing)
+            @test base.thin === kernel
+            @test isequal(transverse_covariance(kernel.moments), transverse_covariance(numeric.thin.moments))
+            @test isequal(base.slice_pxoffset, numeric.slice_pxoffset)
+            point = ntuple(i -> T(i * 1e-5), 6)
+            @test base(point...) === numeric(point...)
+        end
+        O._fill_turn_row!(row, 2)
+        @test_throws "covariance" refresh(base,nothing)
+        O._restore_turn!(refresh,base)
+        @test base.thin === kernel
+        @test isequal(transverse_covariance(kernel.moments), Matrix{T}(I,4,4))
+    end
+end
+
+@testset "A programmed Gaussian kick matches explicit live scales across a split window" begin
+    O = Octopus
+    energies = [275e9, 271000000017.0, 258000000055.0, 265e9]
+    @knob sbs_program.E0 = TurnProgram(energies)
+    reference_program = ReferenceParticle(:proton; E0=@knob_expr(sbs_program.E0))
+    policy = _sbs_policy()
+    for T in (Float32, Float64)
+        b = Beam(31, policy, T; reference=_SBS_REF, npart=_SBS_NW, optics=_SBS_IP,
+                 emit=_SBS_EMIT, cutoff=5.0, rng_id=1)
+        split, witness = deepcopy(b), deepcopy(b)
+        beam(; scale...) = GaussianStrongBeamSpec{T}(; scale..., beta=(0.55, 0.056),
+                          sigma=(95.0e-6, 8.5e-6), ns=3, sigz=0.007)
+        task(g) = TrackingTask((g,); policy, reference_program, loss_report=false)
+        live = beam(charge=-1.0, npart=_SBS_NS)
+        whole = task(live)
+        execute!(whole, b; turns=3)
+        parts = task(live)
+        execute!(parts, split; turns=1)
+        execute!(parts, split; turns=2)
+        for turn in 0:2
+            kbb = O._strong_beam_kick_scale(one(T), -one(T), T(_SBS_NS), T(_SBS_REF.r0),
+                                             T(_SBS_REF.mc2), T(energies[turn+1]))
+            execute!(task(beam(; kbb)), witness; start_turn=turn, turns=1)
+        end
+        @test b.reference.E0 == split.reference.E0 == witness.reference.E0 == last(energies)
+        @test isequal(coordinate_arrays(b.rep), coordinate_arrays(split.rep))
+        @test isequal(coordinate_arrays(b.rep), coordinate_arrays(witness.rep))
+        @test _sbs_scales(_sbs_runtime(whole))[1] === O._strong_beam_kick_scale(one(T), -one(T), T(_SBS_NS),
+                                            T(_SBS_REF.r0), T(_SBS_REF.mc2), T(first(energies)))
+    end
+end
+
+@testset "A bad Gaussian turn restores the nominal moments and cannot track the upstream drift" begin
+    O = Octopus
+    for T in (Float32, Float64)
+        v = O.TurnValue([0.01, 2.0]; name="bad_correlation")
+        cov = Matrix{Any}(Matrix{T}(I,4,4))
+        cov[1,3] = cov[3,1] = v
+        g = GaussianStrongBeamSpec{T}(; covariance=cov, kbb=1e-9, ns=1, name="IP")
+        policy = _sbs_policy()
+        upstream = GaussianStrongBeamSpec{T}(; covariance=Matrix{T}(I,4,4), kbb=1e-9,
+                                            ns=1, center=(v, 0., 0.), name="upstream")
+        task() = TrackingTask((upstream, DriftSpec{T}(; L=2.0), g); policy, loss_report=false)
+        b = Beam(19, policy, T; reference=_SBS_REF, optics=_SBS_IP, emit=_SBS_EMIT, cutoff=5.0, rng_id=1)
+        witness = deepcopy(b)
+        execute!(task(), witness; turns=1)
+        interrupted = task()
+        message = _sbs_refusal(() -> execute!(interrupted, b; turns=2))
+        @test message !== nothing && occursin("turn 1", message) && occursin("IP", message) && occursin("covariance", message)
+        @test isequal(coordinate_arrays(b.rep), coordinate_arrays(witness.rep))
+        @test iszero(_sbs_runtime(interrupted).thin.xo)
+        last_beam = last(O._physics_line(interrupted.runtime_entries_cache[][1]))
+        @test isequal(transverse_covariance(last_beam.thin.moments), Matrix{T}(I,4,4))
+    end
+end
+
+@testset "Gaussian turn inputs follow effective overrides and cannot hide in a raw kernel" begin
+    O = Octopus
+    size_x = TurnValue([0.002, 0.001]; nominal=0.001, name="sigma_x")
+    source = GaussianStrongBeamSpec(; kbb=1e-9, beta=(1, 2), sigma=(size_x, 0.001),
+                                    ns=3, sigz=0.012, name="IP")
+    fixed = GaussianStrongBeamSpec(; kbb=2e-9, beta=(1, 2), sigma=(0.003, 0.001),
+                                   ns=3, sigz=0.012)
+    lattice = Lattice(BeamLine("L", [source]))
+    variant = with_overrides(lattice, "L/IP" => (thin=fixed.thin,))
+    @test O._has_turn_value(O._effective_spec(lattice.line[1]))
+    @test !O._has_turn_value(O._effective_spec(variant.line[1]))
+    @test compile_runtime(variant.line[1]).thin.moments === compile_runtime(fixed).thin.moments
+    # A different live field on the overridden spec still reaches the row.
+    moved = with_overrides(variant, "L/IP" => (sigz=size_x,))
+    spec = O._effective_spec(moved.line[1])
+    row = O._TurnRow()
+    base = compile_runtime(spec)
+    f = O._turn_realiser(row, spec, base, nothing, nothing)
+    O._fill_turn_row!(row, 0)
+    f(base, nothing)
+    @test base.thin.moments === compile_runtime(fixed).thin.moments
+    @test base.slice_center == collect(first(O._gaussian_slices(Float64, 3, nothing, nothing,
+                                                                0.002, :sqrt_density, nothing)))
+    for k in (:beta, :alpha, :sigma)
+        thin = ElementSpec{:thin_strong_beam}(merge(params(fixed.thin), Dict{Symbol,Any}(k => (size_x, 1.0))))
+        @test_throws string(k) compile_runtime(thin)
+        @test_throws string(k) compile_runtime(GaussianStrongBeamSpec(; thin, ns=1))
+    end
+    cov = Matrix{Any}(Matrix{Float64}(I,4,4))
+    cov[1,1] = size_x
+    thin = ElementSpec{:thin_strong_beam}(merge(params(fixed.thin), Dict{Symbol,Any}(:covariance => cov)))
+    @test_throws "thin.covariance" compile_runtime(GaussianStrongBeamSpec(;
+        thin, covariance=Matrix{Float64}(I,6,6), ns=1))
+end
+
+@testset "Gaussian dispersive optics use the original covariance before placement overrides" begin
+    O = Octopus
+    for T in (Float32, Float64)
+        optics = LinearOptics(; beta=(1.4,1.6,1.2), R=(0.2,0.,0.05,0.15),
+                              zeta=(0.2,0.05,0.05,0.), eta=(0.,0.,.001,0.))
+        v = TurnValue([0.012,0.021]; nominal=0.012, name="length")
+        make(x) = GaussianStrongBeamSpec{T}(; kbb=1e-9, optics, sigma=(x, 0.01),
+                                             sigz=x, sigma_delta=x, ns=3, name="IP")
+        dynamic = make(v)
+        row = O._TurnRow()
+        base = compile_runtime(dynamic)
+        refresh = O._turn_realiser(row, dynamic, base, nothing, nothing)
+        for turn in 0:1
+            O._fill_turn_row!(row, turn)
+            numeric = compile_runtime(make(turn_value(v, turn)))
+            refresh(base, nothing)
+            @test _sbs_refresh_bytes(refresh, base, nothing) == 0
+            @test isequal(transverse_covariance(base.thin.moments), transverse_covariance(numeric.thin.moments))
+            @test isequal(base.slice_center, numeric.slice_center)
+            @test isequal(base.slice_pxoffset, numeric.slice_pxoffset)
+        end
+        lat = Lattice(BeamLine("L", [dynamic]); eltype=T)
+        variant = with_overrides(lat, "L/IP" => (sigz=T(0.012),))
+        spec = O._effective_spec(variant.line[1])
+        newrow = O._TurnRow()
+        placed = compile_runtime(spec)
+        f = O._turn_realiser(newrow, spec, placed, nothing, nothing)
+        O._fill_turn_row!(newrow, 1)
+        @test_throws "sigz" f(placed, nothing)
+    end
+end
+
+@testset "A changed static knob reaches the nominal Gaussian covariance inside a turn expression" begin
+    O = Octopus
+    gain = @knob sbs_turn.gain = 2.0
+    size_x = TurnValue([0.004]; nominal=0.001, name="scan")
+    make(x) = GaussianStrongBeamSpec(; kbb=1e-9, beta=(1, 2), sigma=(x, 0.001), ns=1)
+    spec = make(gain * size_x)
+    set_knob!("sbs_turn.gain", 3.0)
+    base = compile_runtime(spec)
+    expected = compile_runtime(make(0.003))
+    @test base.thin.moments === expected.thin.moments
+    row = O._TurnRow()
+    f = O._turn_realiser(row, spec, base, nothing, nothing)
+    O._fill_turn_row!(row, 0)
+    f(base, nothing)
+    @test base.thin.moments === compile_runtime(make(0.012)).thin.moments
+    O._restore_turn!(f, base)
+    @test base.thin.moments === expected.thin.moments
+end
+
+@testset "Gaussian slice widths and slice entries must produce finite active slices" begin
+    O = Octopus
+    for T in (Float32, Float64)
+        make(width; method=:equal_width, kwargs...) = GaussianStrongBeamSpec{T}(;
+            kbb=1e-9, beta=(1, 2), sigma=(0.001, 0.001), ns=3, sigz=0.01,
+            slice_method=method, slice_width=width, kwargs...)
+        for invalid in (0.0, -0.005, Inf, NaN)
+            @test_throws "slice_width" compile_runtime(make(invalid))
+        end
+        @test_throws "slice_width" compile_runtime(make(TurnValue([0.005]; name="unused"); method=:equal_area))
+        width = TurnValue([0.005, 0.0]; nominal=0.001, name="spacing")
+        spec = make(width)
+        row = O._TurnRow()
+        base = compile_runtime(spec)
+        f = O._turn_realiser(row, spec, base, nothing, nothing)
+        O._fill_turn_row!(row, 0)
+        f(base, nothing)
+        @test isequal(base.slice_weight, compile_runtime(make(0.005)).slice_weight)
+        O._fill_turn_row!(row, 1)
+        @test_throws "slice_width" f(base, nothing)
+        @test_throws "slice_width" compile_runtime(make(width; slice_center=(-0.01, 0.0, 0.01),
+                                                               slice_weight=(0.25, 0.5, 0.25)))
+        large = TurnValue([1e300]; nominal=0.0, name="center")
+        bad = make(nothing; method=:equal_area, slice_center=(-0.01, 0.0, large * 1e300),
+                   slice_weight=(0.25, 0.5, 0.25))
+        raw = compile_runtime(bad)
+        data = O._TurnRow()
+        apply = O._turn_realiser(data, bad, raw, nothing, nothing)
+        O._fill_turn_row!(data, 0)
+        @test_throws "slice_center" apply(raw, nothing)
+    end
+end

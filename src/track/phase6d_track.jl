@@ -8,8 +8,8 @@ migrates it. `context` supplies turn and counter-RNG state independently of the
 execution policy. A `TurnModulated` element in a bare `track!` line tracks its
 `inner` element, unchanged across turns -- the NOMINAL element for a freshly
 compiled wrapper (`inner === base`), the last realised one for a wrapper that
-went through `update_line` by hand or was read back out of a task's plan: the
-rules are realised only by a task's `execute!`, which calls `update_line`
+went through `_update_line` by hand or was read back out of a task's plan: the
+rules are realised only by a task's `execute!`, which calls `_update_line`
 before each turn (design decision D5, `docs/design/turn_modulation.md`).
 Task-managed operations such as [`PhaseSpaceResetSpec`](@ref) require
 [`TrackingTask`](@ref); this entry rejects them before tracking starts,
@@ -489,7 +489,14 @@ function _first_undrawable(elems::Tuple, ::Type{B}) where {B}
 end
 _first_undrawable(op::Union{MisalignedElement,RefTilted}, ::Type{B}) where {B} = _first_undrawable(op.inner, B)
 _first_undrawable(op::CompositeLine, ::Type{B}) where {B} = _first_undrawable(op.ops, B)
-function _first_undrawable(op, ::Type{B}) where {B}
+# The wrapper can draw even if its inner element does not. Test it
+# before descending, also covering a nested composite with no own draw.
+function _first_undrawable(w::TurnModulated, ::Type{B}) where {B}
+    found = _undrawable_leaf(w,B)
+    return found === nothing ? _first_undrawable(w.inner,B) : found
+end
+_first_undrawable(op, ::Type{B}) where {B} = _undrawable_leaf(op,B)
+function _undrawable_leaf(op, ::Type{B}) where {B}
 	T = _counter_draw_type(op, B)
 	(T === nothing || T in _COUNTER_RNG_FLOAT_TYPES) && return nothing
 	return (op, T)
@@ -1000,12 +1007,23 @@ if _HAS_CUDA
 		# elementwise walker lifts").
 		_cuda_preflight_elementwise!(rep, elem, policy, ctx) = _refuse_unlifted_cuda_element(elem, "_cuda_preflight_elementwise!")
 		_cuda_preflight_elementwise!(rep, c::CompositeLine, policy, ctx) = _cuda_preflight_walk!(rep, c.ops, policy, ctx)
-		_cuda_preflight_elementwise!(rep, w::Union{MisalignedElement,RefTilted,TurnModulated}, policy, ctx) =
-			_cuda_check_kernel_threads(first(_cuda_wrapped_strong_beam_kernel(rep, w, ctx)), policy.threads, rep,
-				"the wrapped strong beam's kernel")
-		_cuda_preflight_elementwise!(rep, elem::Union{ThinStrongBeam,GaussianStrongBeam}, policy, ctx) =
-			_cuda_check_kernel_threads(first(_cuda_strong_beam_kernel(rep, elem, 1)), policy.threads, rep,
-				_cuda_strong_beam_kernel_name(elem))
+		# The preflight cache keys the host type, which stays fixed across
+		# turns. Check every moment specialization this host type can send.
+		function _cuda_preflight_elementwise!(rep, w::Union{MisalignedElement,RefTilted,TurnModulated}, policy, ctx)
+			beams = _collect_strong_beams!(Any[], w)
+			for coupling in _cuda_coupling_cases(beams)
+				kernel = first(_cuda_wrapped_strong_beam_kernel(rep, w, ctx, beams, coupling))
+				_cuda_check_kernel_threads(kernel, policy.threads, rep, "the wrapped strong beam's kernel")
+			end
+			return nothing
+		end
+		function _cuda_preflight_elementwise!(rep, elem::Union{ThinStrongBeam,GaussianStrongBeam}, policy, ctx)
+			for coupling in _cuda_coupling_cases(elem)
+				kernel = first(_cuda_strong_beam_kernel(rep, elem, 1, coupling))
+				_cuda_check_kernel_threads(kernel, policy.threads, rep, _cuda_strong_beam_kernel_name(elem))
+			end
+			return nothing
+		end
 		# An isolated plan element, tracked by the contextless `track!` (a bare strong beam by its own method).
 		_cuda_preflight_isolated!(rep, elem, policy) = _cuda_preflight!(rep, elem, 1, policy, nothing)
 		_cuda_preflight_isolated!(rep, elem::Union{ThinStrongBeam,GaussianStrongBeam}, policy) =

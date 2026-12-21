@@ -161,7 +161,7 @@ end
     # Inactive without an artifact, a ramp and an accelerating cavity, the option's three readers (stage-5 review lead
     # S5-2): the coordinates are those of the task without it. The premise is observed at the readers: none of their
     # receipts is recorded.
-    readers = (:run_artifact_output, :reference_ramp, :beam_references)
+    readers = (:run_artifact_output, :turn_values, :beam_references)
     x, y = _ts_beam(32), _ts_beam(32)
     audit_w = ExecutionAudit()
     with_execution_audit(() -> execute!(TrackingTask(w; machine=m), x; turns=3), audit_w)
@@ -202,9 +202,9 @@ end
         @test schema.machine.default === nothing && schema.machine.category === :output &&
               schema.machine.consumer === :run_artifact_output
         meaning = schema.machine.meaning
-        @test occursin("read_machine(out)", meaning) && occursin("ReferenceRamp", meaning) &&
+        @test occursin("read_machine(out)", meaning) && occursin("reference_program", meaning) &&
               occursin(":beam_references", meaning) && occursin("accelerating cavity", meaning)
-        @test !occursin("Inactive without an artifact and without a ReferenceRamp", meaning)
+        @test !occursin("Inactive without an artifact and without a reference_program", meaning)
     end
 end
 
@@ -1314,10 +1314,7 @@ end
     @test finals[1][1] != _ts_bytes(b1)
 end
 
-@testset "Execution measurement: a ReferenceRamp stepping inside the window moves the global knob table only within a call, every call starts from the caller's knobs, and the caller's next execute! runs as an unmeasured twin's (R2-1)" begin
-    # Reviewer R2's lead R2-1 (probe me_ramp.jl): the ramp's `set_knob!` (src/tasks/ReferenceRamp.jl) writes the
-    # process-wide knob table; with the step inside the window (10 MeV every 10 turns, 10 turns measured from
-    # turn 0) the second variant's first call and the caller's own next run were refused by the ramp's run check.
+@testset "Execution measurement: reference programs leave the caller's knobs, turn and coordinates intact" begin
     @knob tsme1.E0 = 2.5e9
     ref = ReferenceParticle(:proton; E0=@knob_expr(tsme1.E0))
     C, alpha_c = 100.0, 0.2
@@ -1327,28 +1324,27 @@ end
     ring = Linear6DSpec(matrix=[ax bx 0 0 0 0; cx dx 0 0 0 0; 0 0 ay by 0 0; 0 0 cy dy 0 0;
                                 0 0 0 0 1.0 -alpha_c * C; 0 0 0 0 0 1.0])
     program = [2.5e9 + 1.0e7 * floor(n / 10) for n in 0:99]
-    mach = Machine(Lattice(BeamLine("tsme1", ring, ReferenceRamp(program; reference=ref, name="tsme1")); knob_root=:tsme1);
+    @knob tsme1.E0 = TurnProgram(program; name="tsme1")
+    mach = Machine(Lattice(BeamLine("tsme1", ring); knob_root=:tsme1);
                    data=Dict(:design_references => Dict{Symbol,Any}(:tsme1 => ref)))
     fresh_rep() = (rng = Random.MersenneTwister(7); g(sig) = sig .* randn(rng, 256);
                    Phase6DRep(g(1.0e-4), g(1.0e-5), g(5.0e-5), g(1.0e-5), g(1.0e-2), g(1.0e-4)))
-    task = TrackingTask(mach[:tsme1]; machine=mach)
+    task = TrackingTask(mach[:tsme1]; machine=mach, reference_program=ref)
     rep = fresh_rep()
     keep, epoch0 = _ts_bytes(rep), knob_epoch()
     report = measure_execution(task, rep; variants=_ts_me_cpu(1, 2), turns=10, repeats=2)
-    # The table is the caller's again; its epoch moved forward (never back), so a compiled task recompiles.
-    @test knob_value("tsme1.E0") == 2.5e9 && knob_epoch() > epoch0
+    @test turn_value("tsme1.E0", 0) == 2.5e9 && knob_epoch() == epoch0
     # Every call started from the caller's knobs: both variants ran, each repeat ended where its first call did.
     @test all(_ts_me_repeats, report.variants) && report.variants[2].matches
     @test _ts_bytes(rep) == keep && task.next_turn[] == 0
     # The caller's own next run from its turn 0 runs, and equals an unmeasured twin's from the same knobs.
     mine = fresh_rep()
     execute!(task, mine; turns=10)
-    @test knob_value("tsme1.E0") == 2.51e9                        # the caller's own run steps the ramp, as it does
-    set_knob!("tsme1.E0", 2.5e9)
+    @test turn_value("tsme1.E0",task.next_turn[]) == 2.51e9 && knob_epoch() == epoch0
     twin = fresh_rep()
-    execute!(TrackingTask(mach[:tsme1]; machine=mach), twin; turns=10)
+    execute!(TrackingTask(mach[:tsme1]; machine=mach, reference_program=ref), twin; turns=10)
     @test _ts_bytes(mine) == _ts_bytes(twin)
-    set_knob!("tsme1.E0", 2.5e9)
+    @knob tsme1.E0 = 2.5e9
     # The snapshot and restore themselves: a move inside is undone, an untouched table is left as it is (no bump).
     state = Octopus._measure_knob_state()
     set_knob!("tsme1.E0", 3.0e9)

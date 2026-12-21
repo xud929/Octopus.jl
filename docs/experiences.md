@@ -4846,3 +4846,29 @@ coordinates exactly. The noise and realised strengths agreed. Compare initial
 state first and keep the gate's internal checks separate from the standalone
 reference. A requested backend also belongs to a specific consumer. A CUDA
 tracking run can legitimately record a host collective.
+
+## A turn's local reference belongs to one placement
+
+The [stage 1a review](history/audit_turn_values_stage1a_2026_12_20.md)
+placed the same physical ring cavity on both sides of an accelerating
+cavity. Looking up the spec by identity gave its first occurrence the
+second one's energy. A downstream-only test missed the error. Bind local
+references in chain order, and compare the repeated placement against
+fresh numeric construction. A bare representation lacks a beam reference
+but still has adjacent cavity declarations to compare on each turn.
+
+## Host identity and device arithmetic need separate checks
+
+The [Gaussian launch probe](history/turn_values_stage1a_2026_12_20_evidence/covariance_launch.jl)
+held the beam, workspace, covariances, slice vectors and initial particles
+fixed. A device branch covering both zero and nonzero coupling rounded
+some positions differently from the corresponding specialized kernels.
+Vary the argument type separately from its numbers. When one host type
+can select multiple kernels, preflight all of them before the first launch.
+
+The same stage's [allocation probes](history/turn_values_stage1a_2026_12_20.md)
+also found that writing a wrapper with host references into a mutable slot
+can allocate on every assignment. Keep the wrapper as the input and store
+the bare realized element inline. Measure the row, the segment update and
+the launch conversion as well as complete turns. A timer stopping after
+the row omits the last two costs.

@@ -492,7 +492,9 @@ function _merged_params(entry::LineEntry)
     base = spec isa ElementSpec ? getfield(spec, :params) : Dict{Symbol,Any}()
     overrides = getfield(entry, :overrides)
     isempty(overrides) && return base
-    return merge(base, overrides)
+    merged = merge(base, overrides)
+    _record_turn_overrides!(merged,keys(overrides))
+    return merged
 end
 
 getparam(entry::LineEntry, key::Symbol, default=nothing) =
@@ -925,7 +927,11 @@ length tracked to the end and then died at the reporting step, losing the result
 same walk runs in `execute!`'s catch block, so it also masked whatever original
 error had stopped the run (2026-08-05_b audit, U13-5; and see U13-2).
 """
-_placement_length_value(v) = v isa AbstractKnobExpression ? Float64(knob_value(v)) : Float64(v)
+function _placement_length_value(v)
+    v isa AbstractKnobExpression || return Float64(v)
+    _has_turn_value(v) && throw(ArgumentError("L feeds the line survey and cannot be a turn value"))
+    return Float64(knob_value(v))
+end
 
 """
 Physical length of one placement. An own-state (non-dissolved) sub-line
@@ -1166,7 +1172,7 @@ order as a single map.
 constructor refuses a `Tuple` member with an `ArgumentError`. Every compiler
 returns one op per placement (`compile_runtime` on a line, a spec or an entry),
 so nothing built from specs ever nests; the invariant is enforced because the
-walks over a composite disagree on a nested tuple: `update`, the window check,
+walks over a composite disagree on a nested tuple: `_update`, the window check,
 the provenance, the context requirement and the fused kernels descend it,
 while the strong-beam collector, the hidden-beam count and the survey rebind
 hand each member to a generic fallback that would skip its contents silently,
@@ -1470,7 +1476,7 @@ function knob_report(elements::Union{Tuple,AbstractVector,ElementSpec{:line}};
     end
     render(s) = begin
         val = try
-            string(knob_value(s.expr))
+            _has_turn_value(s.expr) ? "per turn" : string(knob_value(s.expr))
         catch err
             "unassigned: " * sprint(showerror, err)
         end
@@ -1486,7 +1492,12 @@ function knob_report(elements::Union{Tuple,AbstractVector,ElementSpec{:line}};
     println(io, "By knob:")
     for d in sort!(collect(keys(byknob)); by=string)
         println(io, "  ", d, " = ",
-                try string(knob_value(d)) catch; "<unassigned>" end)
+                try
+                    ref = KnobRef(d)
+                    _has_turn_value(ref) ? string(_knob_program_expression(ref)) : string(knob_value(d))
+                catch
+                    "<unassigned>"
+                end)
         for i in byknob[d]
             println(io, "    ", render(sites[i]))
         end
@@ -1534,9 +1545,7 @@ function _knob_binding_sites!(out, entry::LineEntry, ordinal)
         end
         return out
     end
-    # A hook placed in the line (a ReferenceRamp carries knob references of its
-    # own; docs/theory/reference_ramp.md) walks by its own method; any other
-    # non-element placement falls to the identity below.
+    # A non-element placement may implement its own binding walk.
     spec isa AbstractElementSpec || return _knob_binding_sites!(out, spec, ordinal)
     ordinal[] += 1
     _knob_param_sites!(out, entry_path(entry), _merged_params(entry))

@@ -294,7 +294,7 @@ end
         rt = compile_runtime(spec)
         @testset let runtime = nameof(typeof(rt)), draws = draws
             @test (O._first_undrawable((rt,), BigFloat) !== nothing) == draws
-            @test counter_refusal(() -> O.update_line((rt,), ctx)) == draws
+            @test counter_refusal(() -> O._update_line((rt,), ctx)) == draws
         end
     end
     # A Float64 rule on a Float64 element draws in Float64 whatever the beam: not refused.

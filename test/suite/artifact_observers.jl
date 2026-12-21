@@ -1756,7 +1756,7 @@ Octopus.prepare_observer!(::ThrowingPrepareObserver, runtime_elems) =
     @test el.slots[1].series != el.slots[2].series
     @test all(x -> abs(x) > 0, el.slots[1].series)
     for (i, t) in enumerate(0:4)
-        realised = realize(wk.rule, wk.base, TrackingContext(turn=t))[1]
+        realised = Octopus._realize(wk.rule, wk.base, TrackingContext(turn=t))[1]
         @test realised.phase[1] === el.slots[1].nominal.phase + el.slots[1].series[i]
         @test realised.phase[2] === el.slots[2].nominal.phase + el.slots[2].series[i]
         @test realised.strengthX[2] === el.slots[3].nominal.strengthX * (1 + el.slots[3].series[i])

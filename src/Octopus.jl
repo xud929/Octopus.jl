@@ -158,7 +158,9 @@ include("tasks/PhaseSpaceReset.jl")
 include("tasks/ParticleTunes.jl")
 # The reference ramp (docs/theory/reference_ramp.md): after the hook types and
 # the two state-bound features it refuses to share a line with.
-include("tasks/ReferenceRamp.jl")
+include("tasks/reference_program.jl")
+include("tasks/turn_plan.jl")
+include("tasks/turn_segments.jl")
 include("tasks/BPMObserver.jl")
 include("tasks/StrongStrong.jl")
 # The execution measurement (plan step 8): copies of both task kinds, so after them.

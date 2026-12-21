@@ -179,6 +179,7 @@ function _derive_spec(ctor, kind::Symbol, template::ElementSpec{K}, kwargs; rben
         value = get(merged, key, nothing)
         value === nothing || (carried[key] = pop!(merged, key))
     end
+    _record_turn_overrides!(merged,keys(kw))
     built = ctor(; merged...)
     isempty(carried) && return built
     return ElementSpec{kind}(merge!(copy(getfield(built, :params)), carried))

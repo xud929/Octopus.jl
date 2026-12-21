@@ -1,0 +1,16 @@
+=== extracted: Turn values follow live energy across the compile cache (reference_preparation.jl) ===
+   Evaluated: -5.759858f-10 != -5.759858f-10
+   Evaluated: isapprox(-1.4399645f0, -1.7279575f0; rtol = 4.7683716f-7)
+   Evaluated: -5.759858187530168e-10 != -5.759858187530168e-10
+   Evaluated: isapprox(-1.4399645468825422, -1.7279574562590505; rtol = 8.881784197001252e-16)
+=== extracted: Turn values validate before tracking and restore across windows (reference_preparation.jl) ===
+  UndefVarError: `TurnValue` not defined in `Main`
+=== extracted: Lifted CUDA frames refresh cavities alongside strong beams (turn_modulation.jl) ===
+  Expression: actual == tracked(0.4)
+  Expression: actual != tracked(0.0)
+!!! block failed: Lifted CUDA frames refresh cavities alongside strong beams -- Some tests did not pass: 0 passed, 2 failed, 0 errored, 0 broken.
+=== extracted: A task rejects an unbound runtime turn cell (turn_modulation.jl) ===
+  Expression: execute!(t, _tv_coordinates(Float64, false))
+  Expression: execute!(t, _tv_coordinates(Float64, false))
+  Expression: execute!(t, _tv_coordinates(Float64, false))
+!!! block failed: A task rejects an unbound runtime turn cell -- Some tests did not pass: 1 passed, 3 failed, 0 errored, 0 broken.

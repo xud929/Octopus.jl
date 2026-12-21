@@ -1,0 +1,9 @@
+running KnobEffectivenessContract
+r.status = :passed
+r.message = "Knob expressions reach compiled runtime elements, knob changes and post-construction bindings recompile them, and definition-time guards fire."
+running ElementParameterEffectivenessContract
+r.status = :passed
+r.message = "every parameter this contract could decide reached the map (630 checked, 0 kinds without a probe); undecided and NOT verified: 36 with no formable perturbation (33 tracking_method declarations; 3 values of a type the sweep cannot vary: gaussian_strong_beam.thin, line.entries, thin_strong_beam.covariance), 30 whose every candidate was refused (22 by the constructor; 8 accepted at construction and failing at compile or in the map: phase_space_reset.misalign_convention, phase_space_reset.ref_tilt, phase_space_reset.tilt, phase_space_reset.x_offset, phase_space_reset.x_pitch, phase_space_reset.y_offset, phase_space_reset.y_pitch, phase_space_reset.z_offset); 11 checked on weak evidence (largest movement below 1.0e-12): aperture.misalign_convention, aperture.x_pitch, aperture.y_pitch, aperture.z_offset, multipole.curved_order, multipole.k5, multipole.k5s, rf_cavity.ref_tilt, thin_multipole.k5l, thin_multipole.k5sl, thin_rf_cavity.misalign_convention; expression arm: 379 parameters built with a knob expression compile equal to their numeric twin and move with the knob, 0 refused by the constructor (0 without the name and the remedy)"
+running PublicConfigurationEffectivenessContract
+r.status = :passed
+r.message = "Public configuration reached CPU, fused CUDA, and CUDA PIC consumers."

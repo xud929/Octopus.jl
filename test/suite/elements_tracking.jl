@@ -213,9 +213,9 @@ end
     # real one with both slots inactive (the wrap validates its container's
     # slots, so a bare `nothing` is no longer a container).
     let b = beams2[1], inactive = Octopus.RFCavityNoise(nothing, nothing)
-        @test length(Octopus._strong_beams_of((Octopus.TurnModulated(b, inactive),))) == 1
-        @test only(Octopus._strong_beams_of((Octopus.TurnModulated(b, inactive),))) === b
-        @test Octopus._hidden_strong_beam_count(Octopus.TurnModulated(b, inactive)) == 1
+        @test length(Octopus._strong_beams_of((Octopus._noise_wrapper(b, inactive),))) == 1
+        @test only(Octopus._strong_beams_of((Octopus._noise_wrapper(b, inactive),))) === b
+        @test Octopus._hidden_strong_beam_count(Octopus._noise_wrapper(b, inactive)) == 1
     end
 end
 @testset "luminosity_tracking selects the route and both give the same number" begin
@@ -10393,7 +10393,7 @@ end
             (0.0, 0.0, 0.0), ntuple(i -> Float64(i == 1 || i == 5 || i == 9), 9),
             (0.0, 0.0, 0.0)))
         @test Octopus._requires_tracking_context(Octopus.RefTilted(ap, 1.0, 0.0))
-        @test Octopus._requires_tracking_context(Octopus.TurnModulated(ap, Octopus.RFCavityNoise(nothing, nothing)))
+        @test Octopus._requires_tracking_context(Octopus._noise_wrapper(ap, Octopus.RFCavityNoise(nothing, nothing)))
     end
 
     track!(beam.rep, line, 5; policy=CPUThreadsExecutionPolicy())

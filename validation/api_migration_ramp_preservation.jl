@@ -5,12 +5,10 @@ Arguments: backend=cpu|cuda, precision=32|64|both, turns=6, n=257, out=result/ap
 Records every continued window's coordinates, actual boundary energy, saved
 beam reference/typed parameters, compiled weak-beam factors and recompiles.
 The whole-window and split-window endpoints must match bitwise on each backend.
-The inferred live-energy weak-strong correction is measured beside the legacy
-construction-energy scale; it is NOT activated. The existing RF-local and
+The live-energy weak-strong scale is active. The legacy construction-energy
+scale remains an independent counterfactual. The existing RF-local and
 strong-strong ramp restrictions remain unchanged. Constant and changing programs
-and a 162-operation host line have separate arms. The starting tree refuses the
-two-RF/noise ramp while converting a knob expression in its reference-chain
-validator; that pre-mutation refusal is an explicit baseline, not a skipped pass.
+and a 162-operation host line have separate arms. The two-RF/noise case is required.
 API migration stage 4 (plan 2.6): the saved typed E0 is read through `typed_params`, the `params`
 field where the tree's `Beam` stores one (7e0b74a through stage 4B-2) and the derived view's
 internal `_beam_scalars` where it does not (stage 4B-3 on); tested on the type at run time, never
@@ -49,11 +47,10 @@ function digest(state)
     io=IOBuffer();foreach(a->write(io,reinterpret(UInt8,a)),state);bytes2hex(sha256(take!(io)))
 end
 function setup(T,case,flat)
-    set_knob!("api_migration_ramp.E0",2.5e9)
+    program=[2.5e9+(flat ? 0.0 : 1e5*i) for i in 0:NTURNS]
+    @knob api_migration_ramp.E0 = TurnProgram(program; name="preservation")
     set_global_rng!(seed=123456789,method=:philox)
     b=Beam(NM,EXECUTION,T;reference=REF,npart=6.881e10,emit=(1e-4,5e-5,1e-2).^2,rng_id=87100)
-    program=[2.5e9+(flat ? 0.0 : 1e5*i) for i in 0:NTURNS]
-    ramp=ReferenceRamp(program;reference=REF,name="preservation")
     M=Matrix{T}(I,6,6);M[5,6]=-20.0
     kick=case=="weak_derived" ?
         (GaussianStrongBeamSpec{T}(;charge=-1,npart=1e9,beta=(1.0,1.0),sigma=(1e-3,1e-3),ns=1,sigz=1e-2),) : ()
@@ -63,33 +60,39 @@ function setup(T,case,flat)
     second=case=="two_noise" ? (ThinRFCavitySpec{T}(;harmon=2,voltage=2e5,phase,reference=REF,
                    phase_noise=WhiteNoise(T(2e-5);rng_id=87201)),) : ()
     body=case=="large" ? ntuple(i->isodd(i) ? DriftSpec{T}(L=0.625) : ThinQuadrupoleSpec{T}(k1l=1e-5),160) : (DriftSpec{T}(L=100.0),)
-    elems=case=="boundary" ? (Linear6DSpec{T}(matrix=M),ramp) : (body...,Linear6DSpec{T}(matrix=M),kick...,rf,second...,ramp)
-    task=TrackingTask(elems;policy=EXECUTION,loss_report=false)
-    task,b,ramp,kick
+    elems=case=="boundary" ? (Linear6DSpec{T}(matrix=M),) : (body...,Linear6DSpec{T}(matrix=M),kick...,rf,second...)
+    task=TrackingTask(elems;reference_program=REF,policy=EXECUTION,loss_report=false)
+    task,b,program,kick
 end
 function run(T,case,flat,split)
-    task,b,ramp,kick=setup(T,case,flat)
+    task,b,program,kick=setup(T,case,flat)
     initial=arrays(b); rows=Any[]; audit=ExecutionAudit()
     measure=@timed with_execution_audit(audit) do
         for count in (split ? fill(1,NTURNS) : [NTURNS])
-            entrance=knob_value(ramp.knob)
+            entrance=b.reference.E0
+            @assert entrance == program[task.next_turn[]+1]
             factors=Octopus._strong_beam_factors(b)
-            scale=isempty(kick) ? 0.0 : Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS=>factors) do
+            scale=isempty(kick) ? 0.0 : Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS=>merge(factors,(;E0_current=factors.E0))) do
                 compile_runtime(only(kick)).thin.kbb
             end
             # Evaluate the counterfactual through the real scale consumer,
             # retaining the old typed-parameter rounding at this precision.
-            live_factors=merge(factors,(;E0=Float64(T(entrance))))
+            live_factors=merge(factors,(;E0_current=Float64(T(entrance))))
             live_scale=isempty(kick) ? 0.0 : Base.ScopedValues.with(Octopus._STRONG_BEAM_FACTORS=>live_factors) do
                 compile_runtime(only(kick)).thin.kbb
             end
             execute!(task,b;turns=count)
+            @assert b.reference.E0 == program[task.next_turn[]+1]
+            if !isempty(kick)
+                logged=only(last(filter(r->r.consumer===:strong_beam_scale,execution_receipts(audit))).values.elements)
+                @assert logged.kbb == live_scale
+            end
             DEVICE && CUDA.synchronize()
             state=arrays(b)
             # `construction_E0`: the reference the beam was built on, read through the record's
             # `construction_reference` where the tree holds one (API migration stage 6, where `reference`
             # becomes the current reference) and `reference` where it does not; a field test, one spelling.
-            push!(rows,Dict("next_turn"=>task.next_turn[],"entrance_E0"=>entrance,"exit_E0"=>knob_value(ramp.knob),
+            push!(rows,Dict("next_turn"=>task.next_turn[],"entrance_E0"=>entrance,"exit_E0"=>b.reference.E0,
                 "beam_reference_E0"=>b.reference.E0,"typed_E0"=>typed_params(b).E0,"compiled_kbb"=>scale,
                 "construction_E0"=>(hasfield(typeof(b),:construction_reference) ? b.construction_reference.E0 : b.reference.E0),
                 "counterfactual_live_kbb"=>live_scale,
@@ -102,41 +105,11 @@ function run(T,case,flat,split)
     open(io->TOML.print(io,record;sorted=true),joinpath(DEST,"$(case)_$(T)_flat$(flat)_split$(split).toml"),"w")
     arrays(b)
 end
-# The two-RF/noise case: the starting tree (through API migration stage 5) refuses it in the reference-chain
-# validator with the eager-conversion error, recorded as the refusal file below; a tree that accepts it (stage 6:
-# the chain validated on the compiled cavities) returns `false` and the case joins the whole/split flow, its
-# records new files to the comparison. A behaviour test, never a version test (one spelling on every tree); any
-# other error is a defect and propagates.
-function record_starting_refusal(T,case,flat)
-    task,b,ramp,_=setup(T,case,flat)
-    initial=arrays(b)
-    err=try
-        execute!(task,b;turns=NTURNS)
-        nothing
-    catch error
-        error
-    end
-    err===nothing && return false
-    (err isa ArgumentError && occursin("a knob expression cannot be converted to a number eagerly",sprint(showerror,err))) || throw(err)
-    @assert task.next_turn[]==0
-    @assert knob_value(ramp.knob)==2.5e9
-    @assert all(isequal(a,c) for (a,c) in zip(initial,arrays(b)))
-    record=Dict("case"=>case,"precision"=>string(T),"flat"=>flat,"status"=>"starting_tree_refusal",
-        "error"=>sprint(showerror,err),"initial_digest"=>digest(initial),"final_digest"=>digest(arrays(b)),
-        "next_turn"=>task.next_turn[],"reference_knob_E0"=>knob_value(ramp.knob))
-    open(io->TOML.print(io,record;sorted=true),joinpath(DEST,"$(case)_$(T)_flat$(flat)_refusal.toml"),"w")
-    println("API-RAMP case=$(case) type=$(T) flat=$(flat) starting_tree_refusal=true before_mutation=true")
-    flush(stdout)
-    return true
-end
 open(io->TOML.print(io,Dict("settings"=>SETTINGS,"source"=>pathof(Octopus),"julia"=>string(VERSION),
     "cuda"=>CUDA.functional(),"device"=>DEVICE ? CUDA.name(CUDA.device()) : "inactive",
     "driver_sha256"=>bytes2hex(sha256(read(@__FILE__))));sorted=true),joinpath(DEST,"environment.toml"),"w")
 types=SETTINGS["precision"]=="both" ? (Float32,Float64) : SETTINGS["precision"]=="32" ? (Float32,) : (Float64,)
 for T in types,case in ("boundary","ring","weak_derived","two_noise","large"),flat in (true,false)
-    if case=="two_noise" && record_starting_refusal(T,case,flat)
-        continue
-    end
     whole=run(T,case,flat,false);split=run(T,case,flat,true)
     @assert all(isequal(a,b) for (a,b) in zip(whole,split))
     println("API-RAMP case=$(case) type=$(T) flat=$(flat) split_exact=true digest=$(digest(whole))")

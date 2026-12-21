@@ -24,7 +24,9 @@ entrance point, their exit twins from the exit point, the coupling block
 points carry phases in one frame, or the explicit `dmu` when they carry none
 (a disagreement between the two, a frame mismatch, or a pair of which only one
 carries phases is refused by name). The stored spec is the same one the flat
-optics keywords build.
+optics keywords build. When both points omit phases, `dmu` can contain
+turn values. A turn-dependent matrix or optics tuple uses the same
+canonical symplectic check at each turn as at construction.
 
 Coupling convention of the optics form: `R1`, `R2` are the Edwards-Teng
 coupling BLOCK `C = lambda adj(R)` of docs/theory/twiss_dispersion.md (T12),
@@ -124,7 +126,16 @@ function (::Type{Linear6DSpec{T}})(o1::LinearOptics, o2::LinearOptics; dmu=nothi
     isempty(clash) || throw(ArgumentError(
         "Linear6DSpec(o1, o2) takes its optics from the two LinearOptics points; $(join(string.(clash), ", ")) " *
         "cannot be given beside them (give one form)"))
-    advance = _phase_advance(o1, o2, dmu)
+    # A dynamic advance has its own phase law. Keep the point-pair checks
+    # and the static knob refusal on all other routes.
+    advance = if _param_has_knob(dmu) && _has_turn_value(dmu)
+        o1.mu === nothing && o2.mu === nothing || throw(ArgumentError(
+            "Linear6DSpec dmu with a turn value needs two optics points without mu"))
+        _phase_advance(o1, o2, _turn_nominal(dmu))
+        dmu
+    else
+        _phase_advance(o1, o2, dmu)
+    end
     return Linear6DSpec{T}(; beta1=o1.twiss.beta, alpha1=o1.twiss.alpha, zeta1=o1.dispersion.zeta,
                            eta1=o1.dispersion.eta, R1=_edwards_teng_block(o1.twiss), form1=o1.twiss.form,
                            beta2=o2.twiss.beta, alpha2=o2.twiss.alpha, zeta2=o2.dispersion.zeta,
@@ -317,7 +328,7 @@ function _linear6d_tuple(values, n::Int, ::Type{T}) where {T}
 end
 
 _identity66(::Type{T}) where {T} =
-    ntuple(k -> ((k - 1) ÷ 6 == (k - 1) % 6 ? one(T) : zero(T)), 36)
+    ntuple(k -> ((k - 1) ÷ 6 == (k - 1) % 6 ? one(T) : zero(T)), Val(36))
 
 @inline _mget(m, i, j) = m[(i - 1) * 6 + j]
 
@@ -391,7 +402,7 @@ function _validate_linear6d_symplectic(
 end
 
 function _mmul66(A::NTuple{36,T}, B::NTuple{36,T}) where {T}
-    return ntuple(36) do k
+    return ntuple(Val(36)) do k
         i = (k - 1) ÷ 6 + 1
         j = (k - 1) % 6 + 1
         sum(_mget(A, i, l) * _mget(B, l, j) for l in 1:6)
@@ -407,7 +418,7 @@ function _minv66(A::NTuple{36,T}) where {T}
     return _matrix66_tuple(invM, T)
 end
 
-function _linear6d_matrix_from_optics(spec::ElementSpec{:linear6d})
+function _linear6d_optics_inputs(spec::ElementSpec{:linear6d})
     # The raw form's reads mirror the friendly constructor: beta1 and dmu are
     # what the optics form needs (refused by name together when absent), the
     # entrance parameters take the schema's declared defaults
@@ -437,6 +448,12 @@ function _linear6d_matrix_from_optics(spec::ElementSpec{:linear6d})
     R2 = partner(:R2, R1)
     form1 = _linear6d_form(partner(:form1, 1), :form1)
     form2 = _linear6d_form(partner(:form2, form1), :form2)
+    return (; beta1, beta2, alpha1, alpha2, dmu, zeta1, eta1, R1, zeta2, eta2, R2, form1, form2)
+end
+
+function _linear6d_matrix_from_optics(spec::ElementSpec{:linear6d})
+    inputs = _linear6d_optics_inputs(spec)
+    (; beta1, beta2, alpha1, alpha2, dmu, zeta1, eta1, R1, zeta2, eta2, R2) = inputs
     # The promotion has to span EVERY optics parameter that reaches the matrix,
     # not just the Twiss block: it used to cover beta/alpha/dmu only, so a Dual
     # or Complex zeta/eta/R died at the `_linear6d_tuple(..., T)` conversions
@@ -447,6 +464,11 @@ function _linear6d_matrix_from_optics(spec::ElementSpec{:linear6d})
     T = promote_type(numeric_type(spec),
                      map(typeof, (beta1..., beta2..., alpha1..., alpha2..., dmu...,
                                   zeta1..., eta1..., R1..., zeta2..., eta2..., R2...))...)
+    return _linear6d_transfer(T, inputs, nothing)
+end
+
+function _linear6d_transfer(::Type{T}, inputs, inverse) where {T}
+    (; beta1, beta2, alpha1, alpha2, dmu, zeta1, eta1, R1, zeta2, eta2, R2, form1, form2) = inputs
     B = _zero66(T)
     for i in 1:3
         s = sin(T(dmu[i]))
@@ -471,11 +493,9 @@ function _linear6d_matrix_from_optics(spec::ElementSpec{:linear6d})
     _check_linear6d_block(R1, :R1)
     _check_linear6d_block(R2, :R2)
 
-    return _mmul66(
-        _mmul66(_mmul66(_mmul66(_mmul66(_mzeta66(zeta2), _meta66(eta2)), _mR66(R2, form2)), B),
-                _minv66(_mR66(R1, form1))),
-        _mmul66(_minv66(_meta66(eta1)), _minv66(_mzeta66(zeta1))),
-    )
+    left = _mmul66(_mmul66(_mzeta66(zeta2), _meta66(eta2)), _mR66(R2, form2))
+    invR, invD = _linear6d_entrance(inverse, R1, form1, eta1, zeta1)
+    return _mmul66(_mmul66(_mmul66(left, B), invR), invD)
 end
 
 # The admissibility of a coupling block: `g = sqrt(1 - det C)` must be real,
@@ -491,9 +511,9 @@ function _check_linear6d_block(C::NTuple{4}, name::Symbol)
     return nothing
 end
 
-_zero66(::Type{T}) where {T} = ntuple(_ -> zero(T), 36)
+_zero66(::Type{T}) where {T} = ntuple(_ -> zero(T), Val(36))
 _mset(m::NTuple{36,T}, i, j, value) where {T} =
-    ntuple(k -> k == (i - 1) * 6 + j ? T(value) : m[k], 36)
+    ntuple(k -> k == (i - 1) * 6 + j ? T(value) : m[k], Val(36))
 
 function _mzeta66(zeta::NTuple{4,T}) where {T}
     M = _identity66(T)
@@ -555,6 +575,109 @@ function _mR66(C::NTuple{4,T}, form::Integer) where {T}
         M = _mset(M, 4, 4, -C[1])
     end
     return M
+end
+
+# The three entrance factors of a turn-dependent map. Cache the two
+# products for a fixed entrance (e.g. a tune sweep). A moving entrance
+# reuses a private LU workspace, preserving inv(Matrix)'s operation order.
+_linear6d_entrance(cache::Tuple, R, form, eta, zeta) = cache
+function _linear6d_entrance(work, R, form, eta, zeta)
+    return (_linear6d_inverse(work, _mR66(R, form)),
+            _mmul66(_linear6d_inverse(work, _meta66(eta)),
+                    _linear6d_inverse(work, _mzeta66(zeta))))
+end
+_linear6d_inverse(::Nothing, A) = _minv66(A)
+
+struct _Linear6DWorkspace{T}
+    A::Matrix{T}
+    piv::Vector{LinearAlgebra.BlasInt}
+    work::Vector{T}
+end
+
+# LAPACK.getri! allocates its own work array for each call. Query the
+# backend once, just as that wrapper does, and reuse it across turns.
+for (T, fn) in ((Float32, :sgetri_), (Float64, :dgetri_))
+    @eval function _linear6d_invert!(ws::_Linear6DWorkspace{$T}, nwork::Int)
+        info = Ref{LinearAlgebra.BlasInt}()
+        ccall((LinearAlgebra.BLAS.@blasfunc($fn), LinearAlgebra.libblastrampoline), Cvoid,
+              (Ref{LinearAlgebra.BlasInt}, Ptr{$T}, Ref{LinearAlgebra.BlasInt},
+               Ptr{LinearAlgebra.BlasInt}, Ptr{$T}, Ref{LinearAlgebra.BlasInt}, Ptr{LinearAlgebra.BlasInt}),
+              6, ws.A, 6, ws.piv, ws.work, nwork, info)
+        LinearAlgebra.LAPACK.chklapackerror(info[])
+        return ws.A
+    end
+end
+
+function _linear6d_workspace(::Type{T}) where {T<:Union{Float32,Float64}}
+    ws = _Linear6DWorkspace(Matrix{T}(undef, 6, 6), Vector{LinearAlgebra.BlasInt}(undef, 6), Vector{T}(undef, 1))
+    _linear6d_invert!(ws, -1)
+    resize!(ws.work, Int(ws.work[1]))
+    return ws
+end
+_linear6d_workspace(T) = nothing
+
+function _linear6d_inverse(ws::_Linear6DWorkspace{T}, A::NTuple{36,T}) where {T}
+    # Each nonzero off-diagonal entry of these factors has a partner
+    # across the diagonal. Their only triangular case is the identity.
+    A == _identity66(T) && return _identity66(T)
+    for i in 1:6, j in 1:6
+        ws.A[i, j] = _mget(A, i, j)
+    end
+    LinearAlgebra.LAPACK.getrf!(ws.A, ws.piv)
+    _linear6d_invert!(ws, length(ws.work))
+    return ntuple(k -> ws.A[(k - 1) ÷ 6 + 1, (k - 1) % 6 + 1], Val(36))
+end
+
+# A turn value resolved to a Float64 is an input of the friendly {T}
+# constructor. Convert it there, before the transfer's promotion rule,
+# exactly as if the user had supplied the value directly.
+function _turn_nominal(spec::ElementSpec{:linear6d})
+    T = numeric_type(spec)
+    stored = Dict{Symbol,Any}()
+    for (k, v) in params(spec)
+        k in _TURN_RECORD_KEYS && continue
+        value = _turn_nominal(v)
+        if _has_turn_value(v) && k in (:matrix, _LINEAR6D_OPTICS_KEYS...)
+            value = map(T, value)
+        end
+        stored[k] = value
+    end
+    return ElementSpec{:linear6d}(stored)
+end
+
+struct _TurnLinear6D{Inputs,Inverse}
+    inputs::Inputs
+    inverse::Inverse
+end
+
+function _turn_realiser(row, spec::ElementSpec{:linear6d}, base::Linear6D{M,T},
+                        reference_program, circumference) where {M,T}
+    fields(xs) = map(x -> _turn_field!(row, x), Tuple(xs))
+    if hasparam(spec, :matrix)
+        return _TurnLinear6D(fields(_matrix66_tuple(param(spec, :matrix), T)), nothing)
+    end
+    inputs = _linear6d_optics_inputs(spec)
+    handles = map(x -> x isa Integer ? x : fields(x), inputs)
+    inverse = if _has_turn_value((inputs.R1, inputs.eta1, inputs.zeta1))
+        _linear6d_workspace(T)
+    else
+        numeric(xs) = map(T, Tuple(_turn_nominal(xs)))
+        _linear6d_entrance(nothing, numeric(inputs.R1), inputs.form1, numeric(inputs.eta1), numeric(inputs.zeta1))
+    end
+    return _TurnLinear6D(handles, inverse)
+end
+_turn_base(::ElementSpec{:linear6d}, ::ParticleLinear6D) =
+    throw(ArgumentError("linear6d particle_tunes does not support turn-dependent optics"))
+
+function (f::_TurnLinear6D)(base::Linear6D{M,T}, ref) where {M,T}
+    read_fields(xs) = ntuple(i -> T(_turn_read(xs[i])), Val(length(xs)))
+    matrix = if f.inputs isa NamedTuple
+        values = map(x -> x isa Integer ? x : read_fields(x), f.inputs)
+        _linear6d_transfer(T, values, f.inverse)
+    else
+        read_fields(f.inputs)
+    end
+    return Linear6D(base.method, matrix)
 end
 
 @element_spec begin

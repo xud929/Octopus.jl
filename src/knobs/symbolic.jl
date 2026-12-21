@@ -204,7 +204,7 @@ function knob_derivative(x, path_like; through_registry=true)
     return _kderiv(node, path, through_registry, Set{Symbol}())
 end
 
-_kderiv(::KnobConst, ::Symbol, ::Bool, ::Set{Symbol}) = _kconst(0.0)
+_kderiv(::Union{KnobConst,TurnSource}, ::Symbol, ::Bool, ::Set{Symbol}) = _kconst(0.0)
 
 function _kderiv(n::KnobRef, path::Symbol, through::Bool, active::Set{Symbol})
     n.path === path && return _kconst(1.0)

@@ -3113,10 +3113,6 @@ end
     spectral = SpectralPoissonSolver(; grid=(16, 24), domain_factor=8.0, method=:grid_free, slicing2=sl)
     gpic = GaussianPICPoissonSolver(; grid=(16, 16), margin_sigma=4.0, deposit_method=:TSC, coupling_tol=0.5, slicing=sl)
     table = TurnTable([0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 0.7]; name="md4b_table")
-    @knob md4b_ramp.E0 = 1.0e9
-    @knob md4b_ramp.phi = 0.0
-    ramp = ReferenceRamp([1.0e9, 1.1e9, 1.1e9]; reference=ReferenceParticle(:proton; E0=@knob_expr(md4b_ramp.E0)),
-                         start_turn=3, name="md4b_ramp", companions=("md4b_ramp.phi" => [0.1, 0.2, 0.3],))
     instances = Any[
         AlwaysSchedule(), EveryNSteps(start=3, stop=20, step=5), AtTurns(Set([1, 4, 9])),
         MomentObserver(; name="md4b_moments", orders=(1,), extra=(Moment(; z=2), Moment(; x=1, px=1))),
@@ -3129,19 +3125,18 @@ end
         WhiteNoise(1e-3; rng_id=rng_b), PinkNoise(2e-3; rng_id=rng_c, octaves=8), table,
         StrongStrongCollision(:md4b_ip; poisson_solver=pic), StrongStrongCollision(:md4b_bare),
         ScheduledObserver(MomentObserver(; name="md4b_hooked"), EveryNSteps(step=3)),
-        ramp, ScheduledAction(ramp),
     ]
     covered = Set(string(nameof(typeof(x))) for x in instances)
-    # Every registered type of the roster has an instance, and so do the two
-    # wrappers and the marker, which sit under none of the roots (the
-    # registry also holds the core codec's types, tracking methods and enums,
-    # which are unit A's). ScheduledAction wraps the one action with a
-    # codec, the ReferenceRamp of batch C (2026-11-27; before it no action
-    # Octopus defined could be snapshotted), and is exercised below through
-    # its refusal of the function-holding one as well.
+    # The sole remaining action carries a function. Both the bare
+    # action and its scheduled wrapper exercise that refusal below.
     @test isempty(setdiff(intersect(registered, Set(roster)), covered))
-    @test issubset(Set(["ScheduledObserver", "ScheduledAction", "StrongStrongCollision", "ReferenceRamp"]), registered)
-    @test "ScheduledObserver" in covered && "StrongStrongCollision" in covered && "ScheduledAction" in covered
+    @test issubset(Set(["ScheduledObserver", "ScheduledAction", "StrongStrongCollision"]), registered)
+    @test "ScheduledObserver" in covered && "StrongStrongCollision" in covered
+    @test !("ReferenceRamp" in registered)
+    retired = Dict{String,Any}("type" => "ReferenceRamp", "start_turn" => 0)
+    @test occursin("reference_program", msg(() -> O._toml_decode_object(retired, ctx)))
+    @test occursin("reference_program", msg(() -> O._toml_decode_object(
+        Dict("type" => "ScheduledAction", "action" => retired, "schedule" => Dict("type" => "AlwaysSchedule")), ctx)))
     for x in instances
         tbl = O._toml_encode_object(x, ctx)
         @test tbl["type"] == string(nameof(typeof(x)))
@@ -5998,18 +5993,12 @@ if _lane_gate("Machine description: the effectiveness contract's expression arm"
 end
 
 end # _lane_gate("Machine description: the effectiveness contract's expression arm")
-# [MDC] Machine description follow-ups, batch C: the reference ramp
-# (docs/theory/reference_ramp.md; the record
-# docs/history/machine_description_reference_ramp_2026_11_27.md). Its four
-# testsets were each red on
-# b00c586 with the theory note (result/gates/ramp/red/): `ReferenceRamp`
-# undefined, so no target could be measured on that tree.
-
+# The flat reference-program boundary map and the numerical targets of
+# docs/theory/reference_ramp.md. The program is part of the task, and the
+# phase companion is an ordinary program knob on its cavity.
 @testset "Reference ramp: the boundary map damps the emittance exactly, a flat program is the identity, and the receipts say so (targets 1, 4)" begin
     O = Octopus
     cpu = CPUThreadsExecutionPolicy(threads=1)
-    @knob mdc1.E0 = 2.5e9
-    ref = ReferenceParticle(:proton; E0=@knob_expr(mdc1.E0))
     # A linear 4D rotation (beta_x = 10 m, beta_y = 5 m, tunes 0.31 and 0.27)
     # beside R56 = -alpha_c C: exactly linear and symplectic, so the rms
     # emittance of ANY distribution is invariant through it to rounding, and
@@ -6022,10 +6011,11 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     # A staircase: 10 MeV every 10 turns, so the recompiles are countable and
     # the turns between steps are a control (the identity on epsilon P0).
     program = [2.5e9 + 1.0e7 * floor(n / 10) for n in 0:99]
-    ramp = ReferenceRamp(program; reference=ref, name="mdc1")
+    energy = @knob mdc1.E0 = TurnProgram(program; name="mdc1")
+    ref = ReferenceParticle(:proton; E0=energy)
     # The design reference is the machine's saved data (a lattice carried it until API migration stage 4C;
     # amendment 26): the ramp's run check compares it with the ramp's reference, structurally.
-    lat = Machine(Lattice(BeamLine("mdc1", ring, ramp); knob_root=:mdc1);
+    lat = Machine(Lattice(BeamLine("mdc1", ring); knob_root=:mdc1);
                   data=Dict(:design_references => Dict{Symbol,Any}(:mdc1 => ref)))
     N = 10_000
     function fresh(seed)
@@ -6042,15 +6032,16 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
     rep = fresh(20261127)
     ex0, ey0, dz0 = emit(rep.x, rep.px), emit(rep.y, rep.py), emit(rep.z, rep.pz)^2
     P00 = p0c(2.5e9)
-    task = TrackingTask(lat[:mdc1]; machine=lat, policy=cpu)
+    task = TrackingTask(lat[:mdc1]; machine=lat, policy=cpu, reference_program=ref)
     audit = ExecutionAudit()
     worst = 0.0
     with_execution_audit(audit) do
         for chunk in 1:10
             # Turns 10(chunk-1) .. 10 chunk - 1; the step sits at the chunk's
-            # last boundary, and the knob then holds the NEXT turn's energy.
+            # last boundary. Inspect the next turn without mutating any knob.
             execute!(task, rep; turns=10)
-            E = knob_value("mdc1.E0")
+            @test task.next_turn[] == chunk * 10
+            E = turn_value(energy, task.next_turn[])
             @test E == program[clamp(10 * chunk + 1, 1, 100)]
             P = p0c(E)
             worst = max(worst, abs(emit(rep.x, rep.px) * P / (ex0 * P00) - 1),
@@ -6059,112 +6050,100 @@ end # _lane_gate("Machine description: the effectiveness contract's expression a
         end
     end
     @test worst < 1.0e-12                                  # target 1: epsilon P0 invariant, the longitudinal determinant by rho^2
-    @test knob_value("mdc1.E0") == 2.59e9                  # the program's last entry
+    @test turn_value(energy, task.next_turn[]) == 2.59e9
     receipts = execution_receipts(audit)
-    ramps = filter(r -> r.consumer === :reference_ramp, receipts)
-    @test length(ramps) == 10                              # one per execute!
-    @test all(r -> r.values.sha256 == ramp.digest && r.values.knob === Symbol("mdc1.E0") &&
-                   r.values.energy_key === :E0 && r.values.length == 100 && r.values.turns == 10 &&
-                   r.values.start_turn == 0 && r.values.name == "mdc1" && r.values.companions == (), ramps)
-    @test [r.values.first_turn for r in ramps] == collect(0:10:90)
-    @test [r.values.steps for r in ramps] == vcat(fill(1, 9), [0])      # the last window ends on the flat top
-    @test [r.values.E0_first for r in ramps] == [program[10k + 1] for k in 0:9]
-    @test [r.values.E0_last for r in ramps] == [program[clamp(10k + 11, 1, 100)] for k in 0:9]
-    # No element of this line depends on the knob (a numeric matrix), so the
-    # compile cache ignores the knob epoch and the loop recompiles nothing,
-    # chunked or in one window; the knob-dependent ring's count (one per
-    # step) is pinned in the fixed-point testset. In ONE window the
-    # coordinates are the chunked run's bit for bit.
-    @test all(r -> r.values.recompiles == 0, filter(r -> r.consumer === :reference_ramp_recompiles, receipts))
-    set_knob!("mdc1.E0", 2.5e9)
+    windows = [r.values for r in receipts if r.consumer === :turn_values]
+    @test length(windows) == 10
+    @test all(w -> w.recompiles == 0 && w.turns == w.fills == 10 && w.lookahead == 0, windows)
+    ramps = [w.reference_program for w in windows]
+    @test all(r -> r.sha256 == O._toml_digest(program) && r.knob === Symbol("mdc1.E0") &&
+                   r.energy_key === :E0 && r.length == 100 && r.start_turn == 0 && r.name == "mdc1", ramps)
+    @test [w.first_turn for w in windows] == collect(0:10:90)
+    @test [r.steps for r in ramps] == vcat(fill(1, 9), [0])   # the last window ends on the flat top
+    @test [r.E0_first for r in ramps] == [program[10k + 1] for k in 0:9]
+    @test [r.E0_last for r in ramps] == [program[clamp(10k + 11, 1, 100)] for k in 0:9]
+    # A single window reproduces the chunked run bit for bit.
     one = fresh(20261127)
     audit1 = ExecutionAudit()
     with_execution_audit(audit1) do
-        execute!(TrackingTask(lat[:mdc1]; machine=lat, policy=cpu), one; turns=100)
+        execute!(TrackingTask(lat[:mdc1]; machine=lat, policy=cpu, reference_program=ref), one; turns=100)
     end
     @test coordinate_arrays(one) == coordinate_arrays(rep)
-    r1 = only(filter(r -> r.consumer === :reference_ramp_recompiles, execution_receipts(audit1)))
-    @test r1.values.recompiles == 0 && r1.values.turns == 100 && r1.values.name == "mdc1"
-    @test only(filter(r -> r.consumer === :reference_ramp, execution_receipts(audit1))).values.steps == 9
-    hooks = filter(r -> r.consumer === :hook_schedule && r.values.action === :ReferenceRamp, execution_receipts(audit1))
-    @test length(hooks) == 100 && all(r -> r.values.active && r.values.schedule === :AlwaysSchedule, hooks)
-    # The bitwise control: a flat program is the identity on the coordinates,
-    # moves no epoch, and says so once.
-    set_knob!("mdc1.E0", 2.5e9)
-    flat = ReferenceRamp(fill(2.5e9, 100); reference=ref, name="flat")
-    latf = Machine(Lattice(BeamLine("mdc1f", ring, flat); knob_root=:mdc1);
+    r1 = only(filter(r -> r.consumer === :turn_values, execution_receipts(audit1))).values
+    @test r1.recompiles == 0 && r1.fills == r1.turns == 100
+    @test r1.reference_program.name == "mdc1" && r1.reference_program.steps == 9
+    @test !any(r -> r.consumer === :hook_schedule, execution_receipts(audit1))
+    # A flat program is the identity on the coordinates, moves no epoch,
+    # and says so once.
+    @knob mdc1.E0 = TurnProgram(fill(2.5e9, 100); name="flat")
+    latf = Machine(Lattice(BeamLine("mdc1f", ring); knob_root=:mdc1);
                    data=Dict(:design_references => Dict{Symbol,Any}(:mdc1f => ref)))
     lat0 = Lattice(BeamLine("mdc1z", ring); knob_root=:mdc1)
     rf, r0 = fresh(20261127), fresh(20261127)
     epoch0 = knob_epoch()
-    logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(latf[:mdc1f]; machine=latf, policy=cpu), rf; turns=100))
+    logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(latf[:mdc1f]; machine=latf, policy=cpu, reference_program=ref), rf; turns=100))
     @test length(logs) == 1 && occursin("steps nothing in this window", logs[1].message)
     execute!(TrackingTask(lat0; policy=cpu), r0; turns=100)
     @test coordinate_arrays(rf) == coordinate_arrays(r0)
-    @test knob_epoch() == epoch0 && knob_value("mdc1.E0") == 2.5e9
+    @test knob_epoch() == epoch0 && turn_value(energy, 100) == 2.5e9
 end
 @testset "Reference ramp: every misplacement and mismatch is refused by name" begin
     O = Octopus
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
     cpu = CPUThreadsExecutionPolicy(threads=1)
-    @knob mdc2.E0 = 2.5e9
-    @knob mdc2.phi = 0.0
+    program = [2.5e9, 2.6e9, 2.7e9]
+    energy = @knob mdc2.E0 = TurnProgram(program)
     @knob mdc2other.E0 = 2.5e9
-    @knob mdc2out.phi = 0.0
-    ref = ReferenceParticle(:proton; E0=@knob_expr(mdc2.E0))
+    @knob mdc2out.phi = TurnProgram([0.1, 0.2, 0.3])
+    ref = ReferenceParticle(:proton; E0=energy)
     C = 100.0
     ring = Linear6DSpec(matrix=[1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0;
                                 0 0 0 0 1.0 -0.2 * C; 0 0 0 0 0 1.0])
     cav = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=asin(0.5), reference=ref)
     D = DriftSpec(L=C)                                 # the harmon cavity resolves its frequency against the arc length
-    program = [2.5e9, 2.6e9, 2.7e9]
-    ramp = ReferenceRamp(program; reference=ref)
     one() = Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0])
-    run(elements; kw...) = execute!(TrackingTask(elements; policy=cpu, kw...), one(); turns=1)
-    # A machine's lattice selected with the machine as provenance (API migration stage 5, ruling 31).
-    run(m::Machine; kw...) = execute!(TrackingTask(only(collect(m)); machine=m, policy=cpu, kw...), one(); turns=1)
-    # Construction.
-    @test occursin("at least one turn", msg(() -> ReferenceRamp(Float64[]; reference=ref)))
-    @test occursin("must be finite", msg(() -> ReferenceRamp([2.5e9, NaN]; reference=ref)))
-    @test occursin("must exceed mc2", msg(() -> ReferenceRamp([2.5e9, 1.0e8]; reference=ref)))
-    @test occursin("bare knob reference", msg(() -> ReferenceRamp(program; reference=ReferenceParticle(:proton; E0=2.5e9))))
-    @test occursin("bare knob reference", msg(() -> ReferenceRamp(program; reference=ReferenceParticle(:proton; E0=@knob_expr(2 * mdc2.E0)))))
-    @test occursin("must be the ReferenceParticle", msg(() -> ReferenceRamp(program; reference=2.5e9)))
-    @test occursin("one value per program entry", msg(() -> ReferenceRamp(program; reference=ref, companions=("mdc2.phi" => [0.1, 0.2],))))
-    @test occursin("names the reference's own knob", msg(() -> ReferenceRamp(program; reference=ref, companions=("mdc2.E0" => [1.0, 2.0, 3.0],))))
-    @test occursin("is given twice", msg(() -> ReferenceRamp(program; reference=ref, companions=("mdc2.phi" => [0.1, 0.2, 0.3], "mdc2.phi" => [0.1, 0.2, 0.3]))))
-    @test occursin("each companion is", msg(() -> ReferenceRamp(program; reference=ref, companions=(1,))))
-    @test occursin("must be finite", msg(() -> ReferenceRamp(program; reference=ref, companions=("mdc2.phi" => [0.1, Inf, 0.3],))))
+    run(elements; kw...) = execute!(TrackingTask(elements; policy=cpu, reference_program=ref, kw...), one(); turns=1)
+    run(m::Machine; kw...) = execute!(TrackingTask(only(collect(m)); machine=m, policy=cpu, reference_program=ref, kw...), one(); turns=1)
+
+    @test occursin("reference_program", msg(() -> O.ReferenceRamp(program; reference=ref)))
+    @test occursin("reference_program", msg(() -> O.ReferenceRamp(program; reference=ref, companions=())))
+    @test occursin("at least one", msg(() -> TurnProgram(Float64[])))
+    @test occursin("finite", msg(() -> TurnProgram([2.5e9, NaN])))
+    @test occursin("finite", msg(() -> TurnProgram([0.1, Inf, 0.3])))
+    bad = @knob mdc2.bad = TurnProgram([2.5e9, 1.0e8])
+    @test occursin("reference_program entry 2", msg(() -> TrackingTask((D,);
+        reference_program=ReferenceParticle(:proton; E0=bad))))
+    for invalid in (2.5e9, @knob_expr(mdc2other.E0), 2 * energy, TurnProgram(program),
+                    TurnValue(program; name="table"))
+        @test occursin("program knob", msg(() -> TrackingTask((D,);
+            reference_program=ReferenceParticle(:proton; E0=invalid))))
+    end
+    @test occursin("ReferenceParticle", msg(() -> TrackingTask((D,); reference_program=2.5e9)))
+    @test_throws ArgumentError set_knob!(energy, 2.6e9)
     @test occursin("exceeds the voltage's reach", msg(() -> synchronous_phase_program(program, 2.0e5)))
     @test synchronous_phase_program(program, 2.0e8) == [asin(0.5), asin(0.5), 0.0]
     @test synchronous_phase_program(program, 2.0e8; charge=-1) == [-asin(0.5), -asin(0.5), 0.0]
-    # Placement: at compile, by name.
-    @test occursin("must be the LAST entry", msg(() -> run((D, ring, ramp, cav))))
-    @test occursin("holds 2 ReferenceRamp actions", msg(() -> run((D, ring, cav, ramp, ramp))))
-    @test occursin("scheduled with EveryNSteps", msg(() -> run((D, ring, cav, ScheduledAction(ramp, EveryNSteps(step=2))))))
-    @test occursin("cannot be a task-level hook", msg(() -> TrackingTask((D, ring, cav); policy=cpu, hooks=ramp)))
-    @test occursin("cannot be a task-level hook", msg(() -> TrackingTask((D, ring, cav); policy=cpu, hooks=(ScheduledAction(ramp),))))
-    @test occursin("cannot share a line with a PhaseSpaceReset", msg(() -> run((PhaseSpaceResetSpec(), D, ring, cav, ramp))))
+    @test occursin("cannot share a line with a PhaseSpaceReset", msg(() -> run((PhaseSpaceResetSpec(), D, ring, cav))))
     tuned = Linear6DSpec(; beta1=(10.0, 5.0, 1.0), dmu=(0.7, 1.3, 0.1),
                          particle_tunes=(nux=0.7 / 2pi, nuy=1.3 / 2pi, nuz=-0.06 / 2pi))
-    @test occursin("cannot share a line with particle tunes", msg(() -> run((D, tuned, cav, ramp))))
-    # Inside a kept-whole sub-line the ramp is a hook like any other (F-81).
-    @test occursin("compiles whole", msg(() -> run((D, ring, BeamLine("inner", cav, ramp; x_offset=1.0e-4)))))
-    # The run: before any turn.
+    @test occursin("cannot share a line with particle tunes", msg(() -> run((D, tuned, cav))))
     fixed = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, e0=2.5e9, mc2=PMASS_EV)
-    @test occursin("a plain number, beside a ReferenceRamp", msg(() -> run((D, ring, fixed, ramp))))
-    set_knob!("mdc2.E0", 2.6e9)
-    @test occursin("but knob mdc2.E0 holds 2.6e9", msg(() -> run((D, ring, cav, ramp))))
-    set_knob!("mdc2.E0", 2.5e9)
+    @test occursin("a plain number, beside a reference_program", msg(() -> run((D, ring, fixed))))
+    # A program reference is a live knob. Retyping it to a static value
+    # between task construction and execution must not silently freeze it.
+    stale = TrackingTask((D,); policy=cpu, reference_program=ref)
+    @knob mdc2.E0 = 2.5e9
+    @test occursin("program knob", msg(() -> execute!(stale, one(); turns=1)))
+    @knob mdc2.E0 = TurnProgram(program)
     # The design reference the task's machine saves must be the ramp's (amendment 26 of the API migration design
     # note: the check's subject moved with the reference's home, from the lattice to the saved data; the beam is
     # never compared). Another knob under the same species, refused by name with the remedy:
     other = ReferenceParticle(:proton; E0=@knob_expr(mdc2other.E0))
-    linem = Lattice(BeamLine("mdc2m", D, ring, ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=other), ramp); knob_root=(:mdc2, :mdc2other))
+    linem = Lattice(BeamLine("mdc2m", D, ring, ThinRFCavitySpec(; harmon=1, voltage=2.0e5, reference=other)); knob_root=(:mdc2, :mdc2other))
     saved(r) = Machine(linem; data=Dict(:design_references => Dict{Symbol,Any}(:mdc2m => r)))
     let m = msg(() -> run(saved(other)))
         @test occursin("is not the design reference saved for lattice \"mdc2m\"", m) && occursin("mdc2other.E0", m) &&
-              occursin("Build the ramp with reference = the design reference saved for lattice mdc2m, so one knob is the reference of both", m)
+              occursin("reference_program", m)
     end
     # A numeric saved reference against the knob-built ramp's is unequal and refused, as a numeric lattice reference was.
     let m = msg(() -> run(saved(ReferenceParticle(:proton; E0=2.5e9))))
@@ -6175,63 +6154,52 @@ end
     # captures no log); the cavity on another knob is then refused by the stronger guard of API migration stage 6
     # (ruling 37, amendment 26: every ring cavity's e0 reads the ramp's knob), naming both knobs. Until stage 6 it
     # ran, "ACCEPTED", its normalisation on the other knob's energy while the reference moved.
-    set_knob!("mdc2.E0", 2.5e9)      # the program's value for turn 0, whatever ran before
     let m = msg(() -> run(Machine(linem)))
-        @test occursin("does not depend on the ReferenceRamp's knob mdc2.E0", m) && occursin("mdc2other.E0", m)
+        @test occursin("does not depend on the reference_program's knob mdc2.E0", m) && occursin("mdc2other.E0", m)
     end
-    set_knob!("mdc2.E0", 2.5e9)
-    # The continuation control: the matching saved reference passes, and a second window passes as well (the knob
-    # now on the program's value for turn 1): the check compares records, never a program position.
-    let mm = Machine(Lattice(BeamLine("mdc2c", D, ring, cav, ramp); knob_root=:mdc2);
+    let mm = Machine(Lattice(BeamLine("mdc2c", D, ring, cav); knob_root=:mdc2);
                      data=Dict(:design_references => Dict{Symbol,Any}(:mdc2c => ref))),
-        task = TrackingTask(mm[:mdc2c]; machine=mm, policy=cpu), r = one()
+        task = TrackingTask(mm[:mdc2c]; machine=mm, policy=cpu, reference_program=ref), r = one()
         @test msg(() -> execute!(task, r; turns=1)) == "ACCEPTED"
-        @test knob_value("mdc2.E0") == program[2] && task.next_turn[] == 1
+        @test task.next_turn[] == 1 && turn_value(energy, task.next_turn[]) == program[2]
         @test msg(() -> execute!(task, r; turns=1)) == "ACCEPTED"
+        @test task.next_turn[] == 2 && turn_value(energy, task.next_turn[]) == program[3]
     end
-    set_knob!("mdc2.E0", 2.5e9)
-    # The lattice's knob roots: a companion's knob outside them is refused by the Lattice (D7).
-    rc = ReferenceRamp(program; reference=ref, companions=("mdc2out.phi" => [0.1, 0.2, 0.3],))
-    @test occursin("lies outside the declared knob root(s) mdc2", msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); knob_root=:mdc2)))
-    @test msg(() -> Lattice(BeamLine("mdc2r", D, ring, cav, rc); knob_root=(:mdc2, :mdc2out))) == "ACCEPTED"
-    # The strong-strong task, at its compile.
-    mkb(id) = Beam(32, cpu; rng_id=id, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2, reference=ReferenceParticle(:proton; E0=2.5e9), npart=1.0e11)
+    # A companion on another root is an ordinary live knob on the field.
+    rc = ThinRFCavitySpec(; harmon=1, voltage=2.0e5, phase=@knob_expr(mdc2out.phi), reference=ref)
+    @test occursin("lies outside the declared knob root(s) mdc2", msg(() -> Lattice(BeamLine("mdc2r", D, ring, rc); knob_root=:mdc2)))
+    @test msg(() -> Lattice(BeamLine("mdc2r", D, ring, rc); knob_root=(:mdc2, :mdc2out))) == "ACCEPTED"
     ip() = StrongStrongCollision(:mdc2_ip; poisson_solver=GaussianPoissonSolver())
-    ss = StrongStrongTask(BeamLine("a", D, ring, ip(), cav, ramp), BeamLine("b", D, ring, ip(), cav); policy=cpu)
-    @test occursin("supported by TrackingTask only", msg(() -> execute!(ss, mkb(O._unheld_rng_id(O.next_rng_id!() + 3_000_000)),
-                                                                      mkb(O._unheld_rng_id(O.next_rng_id!() + 3_000_001)); turns=1)))
-    # The controls: the well-formed line runs in both spellings.
-    @test msg(() -> run((D, ring, cav, ramp))) == "ACCEPTED"
-    set_knob!("mdc2.E0", 2.5e9)
-    @test msg(() -> run(Machine(Lattice(BeamLine("mdc2ok", D, ring, cav, ramp); knob_root=:mdc2);
+    @test occursin("reference_program", msg(() -> StrongStrongTask(
+        BeamLine("a", D, ring, ip(), cav), BeamLine("b", D, ring, ip(), cav); policy=cpu, reference_program=ref)))
+    @test msg(() -> run((D, ring, cav))) == "ACCEPTED"
+    @test msg(() -> run(Machine(Lattice(BeamLine("mdc2ok", D, ring, cav); knob_root=:mdc2);
                                 data=Dict(:design_references => Dict{Symbol,Any}(:mdc2ok => ref))))) == "ACCEPTED"
-    set_knob!("mdc2.E0", 2.5e9)
 end
 @testset "Reference ramp: the snapshot carries the program by digest and the metadata validator covers the actions" begin
     O = Octopus
     msg(f) = try; f(); "ACCEPTED"; catch err; sprint(showerror, err); end
     cpu = CPUThreadsExecutionPolicy(threads=1)
-    @knob mdc3.E0 = 2.5e9
-    @knob mdc3.phi = 0.0
-    ref = ReferenceParticle(:proton; E0=@knob_expr(mdc3.E0))
+    program = collect(range(2.5e9, 2.6e9; length=11))
+    phis = synchronous_phase_program(program, 2.0e7)
+    energy = @knob mdc3.E0 = TurnProgram(program; start_turn=5, name="mdc3")
+    phase = @knob mdc3.phi = TurnProgram(phis; start_turn=5, name="mdc3_phi")
+    ref = ReferenceParticle(:proton; E0=energy)
     C = 100.0
     ring = Linear6DSpec(matrix=[1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0;
                                 0 0 0 0 1.0 -0.2 * C; 0 0 0 0 0 1.0])
     cav = ThinRFCavitySpec(; name="RF", harmon=1, voltage=2.0e5, phase=@knob_expr(mdc3.phi), reference=ref)
-    program = collect(range(2.5e9, 2.6e9; length=11))
-    phis = synchronous_phase_program(program, 2.0e7)
-    ramp = ReferenceRamp(program; reference=ref, start_turn=5, name="mdc3", companions=("mdc3.phi" => phis,))
-    lat = Lattice(BeamLine("mdc3", DriftSpec(L=C), ring, cav, ramp); knob_root=:mdc3)    # no reference (API migration stage 4C)
+    lat = Lattice(BeamLine("mdc3", DriftSpec(L=C), ring, cav); knob_root=:mdc3)
     tables = Dict{String,Any}()
     text = machine_toml(Machine(lat), tables)
-    @test occursin("type = \"ReferenceRamp\"", text) && occursin("start_turn = 5", text) && occursin("name = \"mdc3\"", text)
-    @test occursin("program = { sha256 = \"$(ramp.digest)\", length = 11 }", text)
-    @test occursin("{ knob = \"mdc3.phi\", program = { sha256 = \"$(ramp.companions[1].digest)\", length = 11 } }", text)
-    @test Set(keys(tables)) == Set([ramp.digest, ramp.companions[1].digest]) && tables[ramp.digest] == program
+    @test !occursin("ReferenceRamp", text)
+    @test occursin("source = \"TurnProgram\"", text) && occursin("start_turn = 5", text) && occursin("name = \"mdc3\"", text)
+    sha, phase_sha = O._toml_digest(program), O._toml_digest(phis)
+    @test occursin(sha, text) && occursin(phase_sha, text)
+    @test Set(keys(tables)) == Set([sha, phase_sha]) && tables[sha] == program && tables[phase_sha] == phis
     back = parse_machine(text; tables)
     @test back[:mdc3] == lat
-    found = [getfield(e, :spec) for e in O.line_entries(back[:mdc3].line) if getfield(e, :spec) isa ReferenceRamp]
-    @test length(found) == 1 && found[1] == ramp && found[1].digest == ramp.digest && found[1].companions[1].program == phis
+    @test [turn_value(phase, i) for i in 5:15] == phis
     # The text is deterministic; without a container of its own the one-argument form fills a throwaway one.
     @test machine_toml(Machine(lat)) == text
     # The file form with its sidecar, and the seam's refusals.
@@ -6240,113 +6208,96 @@ end
     write_machine(path, Machine(lat))
     @test isfile(path) && isfile(joinpath(dir, "mdc3.machine.tables.h5"))
     @test read_machine(path)[:mdc3] == lat
-    bad = Dict{String,Any}(tables); bad[ramp.digest] = program .+ 1.0
+    bad = Dict{String,Any}(tables); bad[sha] = program .+ 1.0
     @test occursin("hashes to", msg(() -> parse_machine(text; tables=bad)))
     @test occursin("no tables were given", msg(() -> parse_machine(text)))
-    # The direct codec round trip (as the roster tripwire runs it), the registry, and the decoder's refusals.
-    ctx = O._TomlContext()
-    rt(x) = O._toml_decode_object(O._toml_encode_object(x, ctx), ctx)
-    @test rt(ramp) == ramp && rt(ScheduledAction(ramp)).action == ramp
-    @test haskey(O._TOML_OBJECT_TYPES, "ReferenceRamp") && !(ReferenceRamp in O._toml_refused_object_types())
-    enc = O._toml_encode_object(ramp, ctx)
-    @test occursin("unknown key \"bogus\"", msg(() -> O._toml_decode_object(merge(enc, Dict("bogus" => 1)), ctx)))
-    short = merge(enc, Dict("program" => O._TomlTable("sha256" => ramp.digest, "length" => 4)))
-    @test occursin("does not match the table's 11 entries", msg(() -> O._toml_decode_object(short, ctx)))
-    @test occursin("needs a `reference` table", msg(() -> O._toml_decode_object(delete!(copy(enc), "reference"), ctx)))
+    @test occursin("unexpected field", msg(() -> parse_machine(
+        replace(text, "start_turn = 5" => "start_turn = 5, bogus = 1"); tables)))
+    @test occursin("start_turn", msg(() -> parse_machine(
+        replace(text, "start_turn = 5" => "start_turn = -1"); tables)))
     @test occursin("the step from entry", msg(() -> synchronous_phase_program(program, 1.0e6)))
     # The run artifact embeds the machine, the ramp's tables under /machine_tables with it (R9).
-    set_knob!("mdc3.E0", 2.5e9)
     art = RunArtifact(; storage=:memory)
-    logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(lat; policy=cpu, artifact=art),
+    logs, _ = Test.collect_test_logs(() -> execute!(TrackingTask(lat; policy=cpu, artifact=art, reference_program=ref),
                                                     Phase6DRep([1.0e-4], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=2))
     # start_turn = 5: the window holds, and says so; `lat` is a lattice whose (implicit) machine saves no design
     # reference, so the ramp's design-reference check is skipped and says so too (amendment 27, the 3+4 pair's
     # correction batch; before it, the one record here was the window's).
     @test length(logs) == 2 && count(l -> occursin("steps nothing", l.message), logs) == 1 &&
           count(l -> occursin("runs without its design-reference check", l.message), logs) == 1
-    @test knob_value("mdc3.phi") == phis[1]                                     # the companion set to the first turn's value
+    @test turn_value(phase, 0) == phis[1]
     out = TaskOutput(art)
-    @test occursin("ReferenceRamp", read(out, :machine)) && occursin("phi = $(phis[1])", read(out, :machine))   # set BEFORE the snapshot
+    @test occursin(sha, read(out, :machine)) && occursin(phase_sha, read(out, :machine))
     @test read_machine(out)[:mdc3] == lat
-    # The metadata: the validator walks the actions, and the schema's consumer is the receipt.
     @test validate_configuration_metadata()
-    schema = action_option_schema(ReferenceRamp)
-    @test Set(keys(schema)) == Set((:program, :reference, :start_turn, :name, :companions))
-    @test all(m -> m.consumer === :reference_ramp, values(schema)) && action_option_schema(ramp) === schema
-    @test schema.start_turn.default == 0 && schema.name.default == "" && schema.companions.default == ()
+    schema = tracking_task_option_schema().reference_program
+    @test schema.consumer === :turn_values && schema.default === nothing
     @test all(T -> T === BeamSwapAction || hasmethod(action_option_schema, Tuple{Type{T}}),
               O._concrete_octopus_subtypes(O.AbstractBeamAction))
-    set_knob!("mdc3.E0", 2.5e9); set_knob!("mdc3.phi", 0.0)
 end
 @testset "Reference ramp: the synchronous particle is the fixed point of the ramped ring, and the device map is the host's bit for bit (target 3a, backends)" begin
     O = Octopus
     cpu = CPUThreadsExecutionPolicy(threads=1)
-    @knob mdc4.E0 = 2.5e9
-    ref = ReferenceParticle(:proton; E0=@knob_expr(mdc4.E0))
     C = 100.0; alpha_c = 0.2
     r56 = Linear6DSpec(matrix=[1.0 0 0 0 0 0; 0 1.0 0 0 0 0; 0 0 1.0 0 0 0; 0 0 0 1.0 0 0;
                                0 0 0 0 1.0 -alpha_c * C; 0 0 0 0 0 1.0])
     V = 2.0e5; dE = 1.0e5
     program = [2.5e9 + dE * n for n in 0:199]                    # 100 keV per turn: sin(phi_s) = 0.5
+    energy = @knob mdc4.E0 = TurnProgram(program; name="mdc4")
+    ref = ReferenceParticle(:proton; E0=energy)
     cav = ThinRFCavitySpec(; harmon=1, voltage=V, phase=asin(dE / V), reference=ref)
-    ramp = ReferenceRamp(program; reference=ref, name="mdc4")
-    line = (DriftSpec(L=C), r56, cav, ramp)
+    line = (DriftSpec(L=C), r56, cav)
     # Two particles: the synchronous one at the origin, and a neighbour at
     # delta = 1e-4 whose oscillation stays bounded along the ramp.
     rep = Phase6DRep([0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 1.0e-4])
-    task = TrackingTask(line; policy=cpu)
+    task = TrackingTask(line; policy=cpu, reference_program=ref)
     zmax = 0.0; dmax = 0.0; nmax = 0.0
     for n in 1:199
         execute!(task, rep; turns=1)
         zmax = max(zmax, abs(rep.z[1])); dmax = max(dmax, abs(rep.pz[1])); nmax = max(nmax, abs(rep.z[2]))
     end
     @test zmax < 1.0e-9 && dmax < 1.0e-9                          # target 3a: the consistency relation held exactly
-    @test knob_value("mdc4.E0") == program[200]
+    @test turn_value(energy, 199) == program[200]
     @test 1.0e-3 < nmax < 0.2                                     # the neighbour oscillates (eta C delta ~ 0.6 mm per turn), bounded
-    # The knob-dependent line takes the PREPARED route (API migration stage 6, ruling 37): the cavity on the
-    # ramp's reference is prepared per turn from the program's record while the knob still moves per step, so
-    # the window's 100 steps recompile nothing (until stage 6 the whole line recompiled once per step: 99 of the
-    # 100 steps are followed by a turn of this window, the first turn's compile being the window's prologue and
-    # the last step's recompile falling to the next window).
-    set_knob!("mdc4.E0", 2.5e9)
+    # A changing reference updates the prepared cavity once per turn
+    # without mutating the knob registry or recompiling the line.
+    epoch = knob_epoch()
     auditw = ExecutionAudit()
     with_execution_audit(auditw) do
-        execute!(TrackingTask(line; policy=cpu), Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=100)
+        execute!(TrackingTask(line; policy=cpu, reference_program=ref), Phase6DRep([0.0], [0.0], [0.0], [0.0], [0.0], [0.0]); turns=100)
     end
-    @test only(filter(r -> r.consumer === :reference_ramp_recompiles, execution_receipts(auditw))).values.recompiles == 0
-    let rr = only(filter(r -> r.consumer === :reference_ramp, execution_receipts(auditw))).values
-        @test rr.steps == 100 && rr.route === :prepared && rr.prepared_elements == 1
+    let rr = only(filter(r -> r.consumer === :turn_values, execution_receipts(auditw))).values
+        @test rr.reference_program.steps == 100 && rr.fills == 100 && rr.recompiles == 0
+        @test length(rr.fields) == 1 && rr.sources == 1
     end
-    @test knob_value("mdc4.E0") == program[101]
+    @test knob_epoch() == epoch
     if CUDA_TESTS_ACTIVE
         gpu = CUDAExecutionPolicy()
-        @knob mdc4g.E0 = 2.5e9
-        refg = ReferenceParticle(:proton; E0=@knob_expr(mdc4g.E0))
         steps = [2.5e9, 2.7e9, 2.9e9, 2.9e9, 3.4e9]
+        g = @knob mdc4g.E0 = TurnProgram(steps)
+        refg = ReferenceParticle(:proton; E0=g)
         function run_on(policy)
             set_global_rng!(seed=20261127, method=:philox)
             b = Beam(256, policy, Float64; rng_id=13, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2)
-            set_knob!("mdc4g.E0", 2.5e9)
-            execute!(TrackingTask((DriftSpec(L=0.0), ReferenceRamp(steps; reference=refg)); policy=policy), b; turns=5)
+            execute!(TrackingTask((DriftSpec(L=0.0),); policy=policy, reference_program=refg), b; turns=5)
             return map(a -> Array(a), coordinate_arrays(b))
         end
         host = run_on(cpu); dev = run_on(gpu)
         @test host == dev                                         # two multiplications and one fma per particle: bit for bit
-        @test knob_value("mdc4g.E0") == 3.4e9
+        @test turn_value(g, 5) == 3.4e9
         set_global_rng!(seed=20261127, method=:philox)
         b0 = map(copy, coordinate_arrays(Beam(256, cpu, Float64; rng_id=13, emit=(1.0e-4, 1.0e-4, 1.0e-2) .^ 2)))
-        rho = O._ramp_p0c_from_knob(refg, 2.5e9) / O._ramp_p0c_from_knob(refg, 3.4e9)
+        rho = ReferenceParticle(:proton; E0=2.5e9).p0c / ReferenceParticle(:proton; E0=3.4e9).p0c
         @test host[1] == b0[1] && host[3] == b0[3] && host[5] == b0[5]          # x, y, z untouched
         @test isapprox(host[2], rho .* b0[2]; rtol=1.0e-14) && isapprox(host[4], rho .* b0[4]; rtol=1.0e-14)
         @test isapprox(host[6], rho .* b0[6] .+ (rho - 1); rtol=1.0e-13)
         # The ramped ring on the device: the same fixed point.
-        set_knob!("mdc4.E0", 2.5e9)
         cu = O.CUDA.CuVector
         repg = Phase6DRep(cu([0.0, 0.0]), cu([0.0, 0.0]), cu([0.0, 0.0]), cu([0.0, 0.0]), cu([0.0, 0.0]), cu([0.0, 1.0e-4]))
-        execute!(TrackingTask(line; policy=gpu), repg; turns=199)
+        execute!(TrackingTask(line; policy=gpu, reference_program=ref), repg; turns=199)
         zg = Array(repg.z); dg = Array(repg.pz)
         @test abs(zg[1]) < 1.0e-9 && abs(dg[1]) < 1.0e-9 && 1.0e-3 < abs(zg[2]) < 0.2
-        @test knob_value("mdc4.E0") == program[200]
+        @test turn_value(energy, 199) == program[200]
         set_global_rng!(seed=0x5eed, method=:philox)
     end
 end
@@ -6694,17 +6645,16 @@ end
             @test knob_expression(string(c)) == c
         end
 
-        # 2026-08-05 audit, U14-7: the design doc promises `2 * e` a directed
-        # error, but only Float64(e)/float(e) had one -- everything else was a
-        # bare MethodError. Arithmetic composition and Number conversion now
-        # both direct the user to @knob_expr/knob_value.
+        # U14-7. Arithmetic now constructs the validated tree. Conversion
+        # still refuses to freeze a live value.
         eexpr = knob_expression("2.0 * t_atom.u")
-        @test_throws ArgumentError 2 * eexpr
-        @test_throws ArgumentError 2.0 * eexpr
-        @test_throws ArgumentError (1 // 2) * eexpr
-        @test_throws ArgumentError eexpr + 1
-        @test_throws ArgumentError eexpr / eexpr
-        @test_throws ArgumentError eexpr^2
+        @test 2 * eexpr == 2.0 * eexpr == @knob_expr(2 * (2.0 * t_atom.u))
+        @test (1 // 2) * eexpr == @knob_expr(0.5 * (2.0 * t_atom.u))
+        @test eexpr + 1 == @knob_expr(2.0 * t_atom.u + 1)
+        @test eexpr / eexpr == @knob_expr((2 * t_atom.u) / (2 * t_atom.u))
+        @test eexpr^2 == @knob_expr((2 * t_atom.u)^2)
+        @test_throws ArgumentError eexpr + (1 // 3)
+        @test_throws ArgumentError (big(2)^53 + 1) * eexpr
         @test_throws ArgumentError Int(eexpr)
         @test_throws ArgumentError Float64(eexpr)
     finally
@@ -7705,4 +7655,297 @@ end
         set_knob!("ovl_r_in.k", 1.0)
     end
     @test knob_value("ovl_r_in.k") == 1.0 && !held(id3)
+end
+
+@testset "Turn values: live knob arithmetic, programs, nominal values and source sharing" begin
+    reset_knobs!()
+    try
+        voltage = @knob tv_src.V = 2.0
+        values = Float32[0.25, 0.5, 1]
+        v = TurnValue(values; name="series")
+        values[1] = 0 # the plan owns its copy
+        live = voltage * (1 + v)
+        frozen = knobs.tv_src.V * (1 + v)
+        @test live == @knob_expr(tv_src.V * (1 + $v))
+        @test @knob_expr($v + $(1//2)) == v + 0.5
+        @test_throws ArgumentError @knob_expr($v + $(1//3))
+        @test_throws ArgumentError @knob_expr(rand($v))
+        @test_throws ArgumentError @knob_expr(sin($v, 1))
+        @test_throws ArgumentError @knob_expr(tv_src.missing + $v)
+        @test_throws ArgumentError knob_value(live)
+        @test_throws ArgumentError Float64(v)
+        @test_throws ArgumentError Int(v)
+        @test_throws ArgumentError convert(Float64, live)
+        @test_throws ArgumentError Float32[v]
+        @test_throws ArgumentError KnobRef(:tv_missing) + 1
+        @test_throws ArgumentError @knob_expr($(KnobCall(:rand, AbstractKnobExpression[])))
+        @test_throws ArgumentError turn_value(live, -1)
+        @test_throws ArgumentError turn_value(live, 3)
+        @test turn_value(live, 0) === 2.5
+        @test Octopus._turn_nominal(live) === 2.0
+        set_knob!(voltage, 4)
+        @test turn_value(live, 1) === 6.0
+        @test turn_value(frozen, 1) === 3.0
+        @test turn_value(knob_derivative(live, voltage), 1) === 1.5
+        @test knob_dependencies(live; turn_sources=true) ==
+              (knobs=[voltage.path], sources=[v])
+        @test deepcopy(v) === v
+        @test knob_value(voltage * 2) === 8.0
+        @test knob_expression(string(2 / voltage)) == 2 / voltage
+        @test @knob_expr(TURN) === TURN
+        @test turn_value(sqrt(TURN - 1), 2) === 1.0
+        @test_throws DomainError Octopus._turn_nominal(sqrt(TURN - 1))
+        @test_throws ArgumentError @knob_expr(9007199254740993 + TURN)
+        @test turn_value(sin(TURN) + 1, 2) === sin(2.0) + 1
+        @test TURN^-3 == @knob_expr(TURN^-3)
+        @test turn_value(TURN^-3, 3) === turn_value(@knob_expr(TURN^-3), 3)
+        power = @knob tv_src.base = 3.0
+        @test power^-3 == @knob_expr(tv_src.base^-3)
+        @test knob_value(power^-3) === knob_value(@knob_expr(tv_src.base^-3))
+        @test_throws ArgumentError @knob(TURN = 3)
+
+        p = [1, 5, 8]
+        energy = @knob tv_src.E = TurnProgram(p; start_turn=2)
+        derived = @knob tv_src.copy = tv_src.E * tv_src.V
+        @test knobs.tv_src.E == energy
+        @test knobs.tv_src.copy == derived
+        @test knobs.tv_src.V === 4.0
+        @test_throws ArgumentError knob_value(derived)
+        @test_throws ArgumentError set_knob!(energy, 3)
+        @test occursin("TurnProgram", sprint(io -> knob_report(io=io)))
+        @test [turn_value(energy, i) for i in 0:6] == [1, 1, 1, 5, 8, 8, 8]
+        @test turn_value(derived.path, 3) === 20.0
+        @test Octopus._turn_nominal(derived) === 4.0
+        @test length(knob_dependencies(derived; transitive=true, turn_sources=true).sources) == 1
+        @test_throws ArgumentError TurnProgram(p; hold=:zeros)
+        @test_throws ArgumentError TurnProgram(p; start_turn=-1)
+        @test_throws ArgumentError TurnProgram(p; start_turn=true)
+        @test_throws ArgumentError TurnProgram(Float64[])
+        @test_throws ArgumentError TurnValue([NaN]; name="bad")
+        mixed = Union{Float32,Float64}[1.0f0, 2.0]
+        @test_throws ArgumentError TurnValue(mixed; name="mixed")
+        @test_throws ArgumentError TurnProgram(mixed)
+        @test_throws ArgumentError TurnValue([0.1]; name="")
+        @test_throws ArgumentError TurnValue(identity; nominal=0)
+        @test_throws ArgumentError TurnValue(identity; name="missing_nominal")
+        @test_throws ArgumentError turn_value(TurnValue(i -> Inf; name="inf", nominal=0), 1)
+        broken = TurnValue(i -> error("bad input"); name="wave", nominal=0)
+        message = try turn_value(broken, 513); "" catch e; sprint(showerror, e) end
+        @test all(s -> occursin(s, message), ("wave", "513", "bad input"))
+        @test_throws ArgumentError turn_value(TurnValue(i -> (1, 2); name="shape", nominal=1), 0)
+
+        # Instrument the call count, including a spec's deepcopy and an independent source.
+        calls = Ref(0)
+        f = i -> (calls[] += 1; (i + 1, 2i))
+        a = TurnValue(f; name="joint", nominal=(1, 0))
+        b = TurnValue(f; name="joint", nominal=(1, 0))
+        row = Octopus._TurnRow()
+        col = Octopus._turn_field!(row, a[1] * 3 + deepcopy(a)[2])
+        extra = Octopus._turn_field!(row, b[2] - a[2])
+        @test calls[] == 0
+        @test Octopus._turn_read(col) === 3.0
+        @test_throws ArgumentError Octopus._turn_field!(row, a)
+        @test_throws ArgumentError a[3]
+        Octopus._fill_turn_row!(row, 4)
+        @test calls[] == 2
+        @test Octopus._turn_read(col) === 23.0
+        @test Octopus._turn_read(extra) === 0.0
+        Octopus._reset_turn_row!(row)
+        @test Octopus._turn_read(col) === 3.0
+        @test calls[] == 2
+        m = TurnValue([1.0 2.0; 3.0 4.0]; name="paired")
+        @test turn_value(m, 1) === (3.0, 4.0)
+        @test_throws ArgumentError m * 2
+        @test_throws ArgumentError @knob(tv_src.bad = 1 + TurnValue([1.0 2.0]; name="multi"))
+        @test_throws ArgumentError @knob_expr(1 + $m)
+        @test !(Symbol("tv_src.bad") in list_knobs())
+        raw = KnobCall(:+, AbstractKnobExpression[m, KnobConst(1.0)])
+        @test_throws ArgumentError Octopus._toml_expression(raw, Octopus._TomlContext())
+        @test_throws ArgumentError Octopus._toml_expression(
+            KnobCall(:rand, AbstractKnobExpression[]), Octopus._TomlContext())
+        @test turn_value(m[1] + m[2], 1) === 7.0
+        @test @knob_expr($m[1] + $m[2]) == m[1] + m[2]
+        @test @knob_expr(TurnProgram(p; start_turn=2) + 1) == TurnProgram(p; start_turn=2) + 1
+        @test turn_value(@knob_expr(TurnValue(identity; name="n", nominal=0) + 1), 1) === 2.0
+        Octopus._turn_field!(row, m[1])
+        Octopus._check_turn_window(row, 1, 1)
+        @test_throws ArgumentError Octopus._check_turn_window(row, 1, 2)
+        for source in (TurnProgram([1.0, 2.0]), TurnValue([1.0, 2.0]; name="warm"))
+            warm = Octopus._TurnRow()
+            Octopus._turn_field!(warm, source)
+            Octopus._check_turn_window(warm, 0, 1)
+            source.source.values[2] = 3.0
+            @test_throws ArgumentError Octopus._check_turn_window(warm, 1, 1)
+        end
+    finally
+        reset_knobs!()
+    end
+end
+
+@testset "Turn values: arithmetic and tape reproduce the operator whitelist" begin
+    x = TurnValue([0.75, 0.875]; name="x", nominal=0.5)
+    @test turn_value(@knob_expr(1e16 + (-1e16 + $x)), 0) === 0.0
+    @test turn_value(@knob_expr(1e16 + -1e16 + $x), 0) === 0.75
+    @test turn_value(@knob_expr(1e300 * 1e300 * 1e-300 * $x), 0) === Inf
+    for (op, (f, arities)) in Octopus._KNOB_OPERATORS, n in arities
+        args = ntuple(i -> i == 1 ? x : i / 128, n)
+        node = Octopus._knob_arith(op, args...)
+        @test turn_value(node, 0) === f(0.75, Base.tail(args)...)
+        if n <= 2
+            @test f(args...) == node
+            n == 2 && @test f(0.25, x) == Octopus._knob_arith(op, 0.25, x)
+        end
+    end
+end
+
+@testset "Turn values: machine snapshots store data and refuse named functions" begin
+    reset_knobs!()
+    try
+        p = [1e6, 2e6]
+        @knob tv_snap.E = TurnProgram(p)
+        e = @knob_expr(tv_snap.E)
+        shift = TurnValue(Float32[1 2; 3 4]; name="signal", nominal=(0.5, 0.75))
+        spec = ThinRFCavitySpec(name="C", frequency=4e8, phase=shift[2] + 3TURN, voltage=e)
+        machine = Machine(Lattice(BeamLine("R", spec); knob_root=:tv_snap))
+        tables = Dict{String,Any}()
+        text = machine_toml(machine, tables)
+        @test length(tables) == 2
+        @test machine_toml(parse_machine(text; tables)) == text
+        @test_throws ArgumentError parse_machine(text)
+        @test_throws ArgumentError parse_machine(replace(text, "column = 2" => "column = 3"); tables)
+        @test_throws ArgumentError parse_machine(replace(text, "op = \"+\"" => "op = \"rand\""); tables)
+        reset_knobs!()
+        restored = parse_machine(text; tables)
+        @test machine_toml(restored) == text
+        @test turn_value(e, 1) === 2e6
+        @test turn_value(first(line_entries(restored[:R].line)).phase, 1) === 7.0
+        @test occursin("TurnProgram", sprint(io -> knob_report(restored[:R]; io)))
+        mktempdir() do dir
+            path = joinpath(dir, "turn.toml")
+            write_machine(path, restored)
+            reset_knobs!()
+            @test read_machine(path) == restored
+        end
+        f = TurnValue(identity; name="waveform", nominal=1)
+        @knob tv_snap.F = $f
+        problem = try machine_toml(restored); "" catch err; sprint(showerror, err) end
+        @test occursin("waveform", problem) && occursin("table", problem)
+    finally
+        reset_knobs!()
+    end
+end
+
+@testset "Turn values: dynamic expressions reject differentiable inputs" begin
+    reset_knobs!()
+    try
+        d = ForwardDiff.Dual(2.0, 1.0)
+        D = typeof(d)
+        ref = @knob tv_ad.input::D
+        set_knob!(ref, d)
+        @test knob_value(ref) === d
+        @test Octopus._turn_field!(Octopus._TurnRow(), ref) === d
+        err = try turn_value(ref + TURN, 1); "" catch e; sprint(showerror, e) end
+        @test occursin("dual", err) && occursin("tv_ad.input", err)
+        @test_throws ArgumentError d + TURN
+    finally
+        reset_knobs!()
+    end
+end
+
+@testset "Turn values: snapshot preserves derived Gaussian inputs and the PTC typed route" begin
+    for T in (Float32, Float64)
+        width = TurnValue(Float32[0.001, 0.002]; name="sx", nominal=0.001)
+        gamma = TurnProgram([3.7, 3.8]; name="strength route")
+        optics = LinearOptics(beta=(1.0, 2.0, 1.0))
+        g = GaussianStrongBeamSpec{T}(; name="G", kbb=1.0e-6, ns=3, sigz=0.1,
+                                       optics, sigma=(width, Float32(0.002)))
+        c = RFCavitySpec{T}(; name="RF", L=0.8, frequency=197e6, strength=0.003,
+                              phase=0.21, gamma0=gamma, nst=2)
+        line = Lattice(BeamLine("PROGRAM", g, c); eltype=T)
+        tables = Dict{String,Any}()
+        text = machine_toml(Machine(line), tables)
+        back = parse_machine(text; tables)[:PROGRAM]
+        @test back == line
+        @test machine_toml(Machine(back)) == text
+        bg, bc = line_entries(back)
+        inputs = getparam(bg.spec, :_turn_inputs)
+        @test inputs.optics == optics
+        @test turn_value(inputs.sigma[1], 1) === Float64(0.002f0)
+        @test inputs.sigma[2] === Float32(0.002)
+        @test Octopus._ptc_turn_narrows_gamma(bc.spec)
+        @test getparam(bc.spec, :_turn_inputs).gamma0 === getparam(bc.spec, :gamma0)
+    end
+end
+
+@testset "Turn values: snapshot projections preserve sharing independently of stored data" begin
+    reset_knobs!()
+    try
+        vals = Float32[0.1 0.2; 0.3 0.4]
+        a = TurnValue(vals; name="t")
+        b = TurnValue(vals; name="t")
+        ref = @knob tv_alias.column = $(a[1])
+        spec = ThinCrabCavitySpec(394e6; strengthX=(a[1], a[2], b[1], b[2]), phase=(ref, 0, 0, 0))
+        tables = Dict{String,Any}()
+        text = machine_toml(Machine(Lattice(BeamLine("R", spec); knob_root=:tv_alias)), tables)
+        for clean in (false,true)
+            clean && reset_knobs!()
+            loaded = parse_machine(text; tables)
+            x, y, p, q = only(line_entries(loaded[:R])).strengthX
+            @test x.source === y.source
+            @test p.source === q.source
+            @test x.source !== p.source
+            @test only(knob_dependencies(ref; turn_sources=true).sources).source === x.source
+            @test machine_toml(loaded) == text
+        end
+        @test length(tables) == 1
+        @test_throws ArgumentError parse_machine(replace(text, "source_id = 1" => "source_id = 0"); tables)
+        mktempdir() do dir
+            path = joinpath(dir, "sources.toml")
+            machine = parse_machine(text; tables)
+            write_machine(path, machine; split=:section)
+            reset_knobs!()
+            restored = read_machine(path)
+            x, y, p, q = only(line_entries(restored[:R])).strengthX
+            @test x.source === y.source && p.source === q.source && x.source !== p.source
+            @test only(knob_dependencies(ref; turn_sources=true).sources).source === x.source
+        end
+    finally
+        reset_knobs!()
+    end
+end
+
+@testset "Turn values: Gaussian construction overrides survive the machine snapshot" begin
+    for T in (Float32, Float64)
+        width = TurnValue([0.001, 0.002]; name="width", nominal=0.001)
+        original = GaussianStrongBeamSpec{T}(; name="G", kbb=1.0e-6, ns=3, sigz=0.1,
+                                              beta=(1.0, 2.0), sigma=(width, 0.002))
+        replacement = GaussianStrongBeamSpec{T}(; kbb=1.0e-6, ns=3, sigz=0.1,
+                                                 beta=(1.0, 2.0), sigma=(0.003, 0.002)).thin
+        a = deepcopy(original)
+        a.thin = replacement
+        b = deepcopy(original)
+        set_param!(b, :thin, replacement)
+        c = GaussianStrongBeamSpec(original; thin=replacement, name="class")
+        for spec in (a, b, c)
+            line = Lattice(BeamLine("R", spec); eltype=T)
+            tables = Dict{String,Any}()
+            text = machine_toml(Machine(line), tables)
+            @test occursin("_turn_overrides", text)
+            back = parse_machine(text; tables)[:R]
+            @test back == line
+            loaded = only(line_entries(back)).spec
+            @test getparam(loaded, :_turn_overrides) == (:thin,)
+            @test Octopus._gaussian_turn_inputs(loaded) === nothing
+            @test !Octopus._has_turn_value(loaded)
+            @test Octopus._has_turn_value(original)
+            @test machine_toml(Machine(back)) == text
+            for bad in ("[]", "[\"bogus\"]", "[\"ns\"]", "[\"thin\", \"thin\"]", "[true]")
+                corrupt = replace(text, "_turn_overrides = [\"thin\"]" => "_turn_overrides = " * bad)
+                @test corrupt != text
+                @test_throws ArgumentError parse_machine(corrupt; tables)
+            end
+            getfield(loaded, :params)[:_turn_overrides] = (:ns,)
+            @test_throws ArgumentError machine_toml(Machine(back))
+        end
+    end
 end

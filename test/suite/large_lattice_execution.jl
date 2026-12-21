@@ -238,7 +238,7 @@ end
     @test analyze(analysis,line).status == analyze(analysis,reference).status
     # Updating and walking a large tuple still visits every entry in order.
     ops = Tuple(compile_runtime(s) for s in repeat(collect(cell),repeats))
-    updated = Octopus.update_line(ops,TrackingContext(turn=2))
+    updated = Octopus._update_line(ops,TrackingContext(turn=2))
     @test typeof(updated) === typeof(ops)
     @test isequal(updated,ops)
     visited = Any[]

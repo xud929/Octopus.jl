@@ -1,0 +1,57 @@
+Suite files: the directory is the include list, titles and helpers are unique, and no file reaches for another file's helpers |    8      8  4.0s
+=== PARALLEL GATE: 12 suite files, at most 5 workers at a time, lane=full ===
+=== PARALLEL GATE SUMMARY: 12 workers, at most 5 at a time, wall 24.0 min ===
+  core.jl                     ok          5.3 min    26     0     0      405       0        0       1
+  lattice_machine.jl          ok         18.9 min    91     0     0     4985       0        0       1
+  turn_modulation.jl          ok         12.9 min    21     0     0     1988       0        0      11
+  strong_beam_scales.jl       ok          2.3 min    19     0     0      455       0        0       0
+  ptc_elements.jl             ok          1.9 min    11     0     0      469       0        0       0
+  large_lattice_execution.jl  ok          2.2 min    16     0     0      111       0        0       0
+  element_constructors.jl     ok          2.0 min     8     0     0      754       0        0       0
+  beam_reference.jl           ok          2.3 min    19     0     0      569       0        0       0
+  task_selection.jl           ok          4.2 min    36     0     0      546       0        0       4
+  reference_preparation.jl    ok          9.0 min    32     0     0     1058       0        0       0
+  rounding_float64.jl         ok         24.0 min    13     0     0     3879       0        0       3
+  rounding_float32.jl         ok         19.5 min     7     0     0     3672       0        0       4
+  testset units expected: 299; exactly-once violations: 0
+Parallel gate: every worker ran its file to the end under this process's settings, and every testset ran exactly once |   40     40  0.5s
+=== ONLY rounding_float64,rounding_float32,turn_modulation,reference_preparation,strong_beam_scales,element_constructors,beam_reference,lattice_machine,ptc_elements,large_lattice_execution,task_selection: 18 suite files NOT RUN ===
+  not run: analysis_twiss.jl
+  not run: elements_tracking.jl
+  not run: beam_core.jl
+  not run: strong_strong.jl
+  not run: cuda.jl
+  not run: contracts_metadata.jl
+  not run: artifact_observers.jl
+  not run: machine_composition.jl
+  not run: madx_geometry.jl
+  not run: madx_expressions.jl
+  not run: madx_translator.jl
+  not run: madx_reference.jl
+  not run: madx_ptc.jl
+  not run: lattice_identity.jl
+  not run: emittance_interface.jl
+  not run: mpi.jl
+  not run: examples_validation.jl
+  not run: cuda_validation.jl
+
+Testsets with skips or other broken entries
+CUDA coverage status |    2       1      3  1.0s
+Machine description: every registered kind expands through @elements, derived from the registry |  171       1    172  2.6s
+Spectral turn table: the producer through the consumer and the recorder |   79       2     81  15.0s
+Turn modulation: the RF cavity by the same wrap |  141       1    142  2m53.4s
+Precision policy of the modulated cavities and the radiation element: the Float64 floor and the by-name refusal of a mismatched beam |   62       2     64  20.2s
+Tasks and turn modulation follow-ups: receipts after the refusals, one warning per cause, apertures inside a bare line, frozen tables and preset names, once-per-execute! walks, the stream registry's bounds |  129       1    130  41.5s
+Turn modulation: the one-particle probe verifies the loop per harmonic |  212       1    213  1m35.9s
+Turn modulation: CPU/CUDA identity and the device conversion |    1       1      2  0.0s
+Turn values refresh long lines in place with device-ready segments |   23       1     24  24.4s
+Turn values track live Gaussian covariance with mixed CUDA segments |      1      1  0.0s
+Lifted CUDA frames refresh cavities alongside strong beams |      1      1  0.0s
+Task selection: a missing slot, one Beam in both slots and shared coordinate storage are refused before any state, output or receipt moves, and a valid call follows |   22       1     23  2.7s
+Execution measurement on CUDA: a strong-strong PIC task records its reference's run-to-run spread, and a launch variant is judged by the rule the spread calls for (R2-9) |      1      1  0.0s
+Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by the split class with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) |      1      1  0.0s
+Execution measurement on CUDA: two launch geometries of one TrackingTask agree as independent runs do, and a CPU variant tracks a copy moved to host storage |      1      1  0.0s
+The rounding reader judges every Float64 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1252       1   1253  17m29.0s
+The declared classes in Float64: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |  107       2    109  57.2s
+The rounding reader judges every Float32 instance of the set: G, X with C_A(P), the untouched check and the declared classes (the rounding simplification batch, unit U1a) | 1252       1   1253  17m12.0s
+The declared classes in Float32: each reached inside and outside its guard, its rows open, its witness beyond C_A(P) max(envX, 1) (the rounding simplification batch, unit U1a) |   95       3     98  47.5s

@@ -153,7 +153,7 @@ function rf(T)
     @assert s.slot == "strength_noise" && s.kind == :white && s.rng_id == 21
     strengths = map(eachindex(s.series)) do i
         ctx = TrackingContext(turn=i-1, seed=seed, rng_method=:philox)
-        v = first(realize(w.rule, w.base, ctx)).strength
+        v = first(Octopus._realize(w.rule, w.base, ctx)).strength
         @assert v === w.base.strength * (one(T) + T(s.series[i]))
         v
     end

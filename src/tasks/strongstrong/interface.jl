@@ -2744,7 +2744,7 @@ strong_strong_task_option_schema() = (
         "its snapshot (read_machine(out), read(out, :machine)); and the :beam_references receipt of a line " *
         "holding an accelerating cavity, with or without an artifact, carries the design reference the machine " *
         "saved for that beam's lattice (data[:design_references][:NAME]) as `design`. The tracking task's third " *
-        "reader, a ReferenceRamp, is refused in a strong-strong line. Inactive without an artifact and an " *
+        "reader, a reference_program, is refused in a strong-strong line. Inactive without an artifact and an " *
         "accelerating cavity; it moves no coordinate. The :run_artifact_output receipt carries the recorded " *
         "machine's name as `machine` (nothing without one).";
         category=:output, consumer=:run_artifact_output),
@@ -3188,17 +3188,6 @@ function validate_configuration_metadata()
                 "$(T).$(name) has no runtime consumer")
         end
     end
-    default_ramp = ReferenceRamp([1.0e9, 2.0e9];
-                                 reference=ReferenceParticle(:proton; E0=KnobRef(:validate_configuration_metadata_ramp)))
-    ramp_schema = action_option_schema(ReferenceRamp)
-    ramp_schema.start_turn.default == default_ramp.start_turn ||
-        push!(errors, "ReferenceRamp metadata start_turn default disagrees with constructor")
-    ramp_schema.name.default == default_ramp.name ||
-        push!(errors, "ReferenceRamp metadata name default disagrees with constructor")
-    ramp_schema.companions.default == default_ramp.companions ||
-        push!(errors, "ReferenceRamp metadata companions default disagrees with constructor")
-    Set(keys(ramp_schema)) == Set((:program, :reference, :start_turn, :name, :companions)) ||
-        push!(errors, "ReferenceRamp public options changed without metadata review")
     for T in _concrete_octopus_subtypes(AbstractBeamObserver)
         any(o -> o isa T, observer_instances) || push!(errors,
             "$(T) is a concrete AbstractBeamObserver with no validate_configuration_metadata coverage")
@@ -3670,6 +3659,8 @@ required_contracts(::StrongStrongTask) =
              StrongStrongPICMultiProcessConsistencyContract]
 
 function StrongStrongTask(line1, line2; kwargs...)
+    (haskey(kwargs,:reference_program) || haskey(kwargs,:reference_programs)) && throw(ArgumentError(
+        "reference_program is supported by TrackingTask only. StrongStrongTask cannot yet step two references."))
     _strong_strong_refuse_unknown_keywords(kwargs)
     return _strong_strong_task(line1, line2; kwargs...)
 end
@@ -4509,6 +4500,8 @@ function _execute_strong_strong_task!(
     # A turn table that cannot serve this window is refused HERE, before any
     # strong-strong turn runs (src/elements/turn_modulated.jl), the message
     # naming the beam whose line holds the table (U4-2).
+    _turn_window!(blocks1.turn_plan, first_turn, turns)
+    _turn_window!(blocks2.turn_plan, first_turn, turns)
     _check_strong_strong_turn_window(_strong_strong_physics_line(blocks1), 1, first_turn, turns)
     _check_strong_strong_turn_window(_strong_strong_physics_line(blocks2), 2, first_turn, turns)
     # A beam whose element type differs from any element's in its line (one
@@ -4672,9 +4665,16 @@ function _execute_strong_strong_task!(
         ctx = TrackingContext()
         Base.ScopedValues.with(_ACTIVE_STRONG_STRONG_DIAGNOSTICS => task.diagnostics,
                                _ACTIVE_PIC_PHASE_TIMING_SINK => task.pic_phase_times) do
-            _execute_strong_strong_turns!(
-                task, beam1, beam2, blocks1, blocks2, solvers, policy, ctx,
-                turns, first_turn, task.artifact)
+            try
+                _execute_strong_strong_turns!(
+                    task, beam1, beam2, blocks1, blocks2, solvers, policy, ctx,
+                    turns, first_turn, task.artifact)
+                _record_turn_plan!(blocks1.turn_plan, policy, first_turn, turns; beam=1)
+                _record_turn_plan!(blocks2.turn_plan, policy, first_turn, turns; beam=2)
+            finally
+                _restore_plan!(blocks1.turn_plan)
+                _restore_plan!(blocks2.turn_plan)
+            end
         end
         # Success path: line observers flush their buffered tails INTO the
         # artifact first -- a probe view's tail lives in memory until its
@@ -5011,6 +5011,8 @@ function _execute_strong_strong_turns!(
         # rows_valid_through_turn 799, owner-observed 2026-08-19; the
         # weak-strong loop always had the assignment first).
         art === nothing || (art.current_turn = Int64(ctx.turn))
+        _refresh_plan!(blocks1.turn_plan, nothing, turn)
+        _refresh_plan!(blocks2.turn_plan, nothing, turn)
         _tm_begin_turn!(sink1)
         _tm_begin_turn!(sink2)
         turn_range = _cuda_nvtx_push(backend, "strongstrong turn")
@@ -5366,6 +5368,7 @@ struct StrongStrongBlocks <: AbstractVector{Any}
     physics::Tuple
     observers::Tuple
     binding::NamedTuple
+    turn_plan::Union{Nothing,TurnValuePlan}
 end
 Base.size(blocks::StrongStrongBlocks) = size(blocks.blocks)
 Base.IndexStyle(::Type{StrongStrongBlocks}) = IndexLinear()
@@ -5526,14 +5529,17 @@ function _split_strong_strong_line(line::Tuple, record=nothing)
     cuts = Int[]           # entries[1:cuts[k]] end at the k-th collision marker
     collisions = Any[]
     hook_counter = Ref(0)
-    _append_strong_strong_line!(entries, cuts, collisions, line, hook_counter)
+    build = _TurnBuild()
+    Base.ScopedValues.with(_TURN_BUILD => build) do
+        _append_strong_strong_line!(entries, cuts, collisions, line, hook_counter)
+    end
     _has_phase_space_reset(Tuple(entries)) && throw(ArgumentError(
         "PhaseSpaceReset is supported by TrackingTask only; StrongStrongTask would need a joint reset of both live beams and solver state"))
     _has_particle_tunes(Tuple(entries)) && throw(ArgumentError(
         "ParticleLinear6D is supported by TrackingTask only; StrongStrongTask has no persistent particle-tune binding lifecycle"))
-    _reference_ramp_of(Tuple(entries)) === nothing || throw(ArgumentError(
-        "ReferenceRamp is supported by TrackingTask only; a StrongStrongTask would need both beams' references stepped together with the solver's slice geometry (docs/theory/reference_ramp.md, section 5)"))
-    bound, binding = _bind_line_entries(Tuple(entries), line, record)
+    bound, binding = Base.ScopedValues.with(_TURN_BUILD => build) do
+        _bind_line_entries(Tuple(entries), line, record)
+    end
     blocks = Any[]
     start = 1
     for (cut, collision) in zip(cuts, collisions)
@@ -5551,7 +5557,7 @@ function _split_strong_strong_line(line::Tuple, record=nothing)
     # beside the line's physics and observer tuples built here, once per
     # compilation, from the same blocks (fix J, 2026-10-17).
     physics, observers = _build_strong_strong_line_tuples(blocks)
-    return StrongStrongBlocks(blocks, physics, observers, binding)
+    return StrongStrongBlocks(blocks, physics, observers, binding, _finish_turn_plan(build, bound, binding.circumference))
 end
 
 function _append_strong_strong_line!(entries, cuts, collisions, line::Tuple, hook_counter)

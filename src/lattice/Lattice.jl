@@ -811,11 +811,7 @@ function _lattice_structurally_equal(a, b)
         end
         return true
     elseif a isa AbstractBeamAction && hasmethod(action_option_schema, Tuple{typeof(a)})
-        # The same rule for an action with an option schema: a `ReferenceRamp` keeps
-        # the knob-epoch marks of its last run in the object (`epochs`, the prepared
-        # route's scratch; the pair-5+6 correction batch, review lead R6-1), so the
-        # ramp that ran is `==` the ramp a snapshot reads back by its program,
-        # reference, start turn, name and companions, never by that scratch.
+        # Compare the public action options. Execution scratch is local to the run.
         b isa AbstractBeamAction && typeof(a) === typeof(b) || return false
         for key in keys(action_option_schema(a))
             _lattice_structurally_equal(getproperty(a, key), getproperty(b, key)) || return false

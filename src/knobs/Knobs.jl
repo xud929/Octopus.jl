@@ -30,8 +30,8 @@ to/from Julia `Expr` for symbolic packages, and validated at definition time
 
 Closed expression tree for knob-controlled parameters. Concrete nodes are
 [`KnobRef`](@ref) (a reference to a named knob), [`KnobConst`](@ref) (a numeric
-literal), and [`KnobCall`](@ref) (a whitelisted operator applied to child
-expressions). Build values of this type with [`@knob_expr`](@ref) or
+literal), an addressable [`TurnValue`](@ref) source, and [`KnobCall`](@ref)
+(a whitelisted operator applied to child expressions). Build values of this type with [`@knob_expr`](@ref) or
 [`knob_expression`](@ref); evaluate with [`knob_value`](@ref); convert to a
 Julia `Expr` with [`knob_to_expr`](@ref).
 
@@ -128,7 +128,7 @@ a number becomes the literal `KnobConst(Float64(x))`. A tree literal is a
 integer below 2^53, a dyadic rational). Any other `Real` operand -- a
 `BigFloat` such as `big"1"/3`, a `Rational` such as `1//3`, a dual number,
 an `Irrational` -- is refused by name with the remedy (give the knob the
-wide value, or build the whole expression with `@knob_expr`) instead of
+wide value and reference it in `@knob_expr`) instead of
 being narrowed into a tree that prints as a plain literal while the numeric
 spelling keeps the wide type (stage 2 review of unit C, finding 7: until
 then `_knob_node` narrowed `big"1"/3` silently). A fold site that `float`s
@@ -149,8 +149,8 @@ function _knob_node(x::Real)
         (v === nothing ? "" : " (it would become $(repr(v)))") *
         ", so folding it beside a knob expression would narrow it silently while the numeric spelling " *
         "keeps the type. Give the knob the wide value instead -- declare a knob holding it, " *
-        "@knob name::$(typeof(x)) = ..., and reference that knob in the expression -- or build the whole " *
-        "expression with @knob_expr, or give a plain number from knob_value(expression)"))
+        "ref = @knob name::$(typeof(x)) and set_knob!(ref, value), then reference it in @knob_expr. " *
+        "Use knob_value(expression) if a plain number is needed."))
     return KnobConst(v)
 end
 
@@ -236,13 +236,19 @@ end
 
 function _lower_knob(ex)
     ex = _strip_block(ex)
-    ex isa Real && return KnobConst(Float64(ex))
+    ex isa AbstractKnobExpression && return ex
+    ex === :TURN && return TURN
+    ex isa Real && return _knob_node(ex)
     if ex isa Symbol
         haskey(_KNOB_NAMED_CONSTANTS, ex) && return KnobConst(_KNOB_NAMED_CONSTANTS[ex])
         return KnobRef(ex)
     end
     if ex isa Expr
         ex.head === :. && return KnobRef(_flatten_knob_path(ex))
+        if ex.head === :ref && length(ex.args) == 2 &&
+           ex.args[1] isa TurnSource && ex.args[2] isa Integer
+            return ex.args[1][ex.args[2]]
+        end
         if ex.head === :call
             op = ex.args[1]
             if op isa Function
@@ -283,7 +289,7 @@ function _lower_knob(ex)
     throw(ArgumentError(
         "unsupported construct in knob expression: $(repr(ex)). Knob expressions " *
         "are built from knob paths, numbers, and whitelisted operators only — no " *
-        "control flow, no interpolation, no arbitrary calls."))
+        "control flow or arbitrary calls. Interpolate values in @knob or @knob_expr."))
 end
 
 """Direct knob paths referenced by an expression."""
@@ -295,7 +301,11 @@ end
 _collect_refs!(out, n::KnobRef) = (push!(out, n.path); out)
 _collect_refs!(out, ::KnobConst) = out
 function _collect_refs!(out, n::KnobCall)
+    spec = get(_KNOB_OPERATORS, n.op, nothing)
+    spec !== nothing && length(n.args) in spec[2] || throw(ArgumentError(
+        "operator $(n.op) with $(length(n.args)) arguments is outside the knob whitelist"))
     for a in n.args
+        a isa TurnSource && _require_turn_column(a)
         _collect_refs!(out, a)
     end
     return out
@@ -417,6 +427,11 @@ function _install_dependent_locked!(path::Symbol, T::Type, node::AbstractKnobExp
         "Real value type (expressions evaluate numerically)"))
     _check_namespace_collision_locked(path)
     _validate_refs_locked(node)
+    if _has_turn_value(node)
+        T === Float64 || throw(ArgumentError("program knob $(path) requires the Float64 working type"))
+        node isa TurnSource && node.column == 0 && throw(ArgumentError(
+            "program knob $(path) needs a scalar, select a source column with v[i]"))
+    end
     deps = _knob_direct_dependencies(node)
     path in _knob_closure_locked(deps) && throw(ArgumentError(
         "defining knob $(path) with this expression would create a dependency cycle"))
@@ -471,6 +486,7 @@ function _knob_define!(path::Symbol, T::Union{Nothing,Type}, rhs, rhs_thunk)
         # BEFORE the KnobRef branch), so registering it would leave the registry
         # and the expression language silently disagreeing about one name.
         # Reject at declaration (2026-08-05 audit, U14-3).
+        path === :TURN && throw(ArgumentError("TURN is the absolute turn number, use a namespaced knob"))
         haskey(_KNOB_NAMED_CONSTANTS, path) && throw(ArgumentError(
             "cannot declare a knob named $(path): knob expressions read $(path) " *
             "as the literal constant $(_KNOB_NAMED_CONSTANTS[path]), so the " *
@@ -551,7 +567,7 @@ function _knob_define!(path::Symbol, T::Union{Nothing,Type}, rhs, rhs_thunk)
         # with "set its independent inputs instead" -- and there were none
         # (2026-10-18 audit, F-182). Evaluated here, under the lock and before
         # anything is installed, so a domain error leaves the registry untouched.
-        if isempty(_knob_direct_dependencies(node))
+        if isempty(_knob_direct_dependencies(node)) && !_has_turn_value(node)
             return _install_independent_locked!(path, Tdecl,
                                                 _eval_knob_node(node, Set{Symbol}()))
         end
@@ -575,6 +591,21 @@ end
 # Public macros and functions
 # ---------------------------------------------------------------------------
 
+# Leave ordinary syntax quoted, including unknown calls (refused by the
+# whitelist). Only macros, never the string or TOML reader, can evaluate an
+# interpolation or instantiate a source in the caller's scope.
+function _knob_macro_data(ex)
+    ex isa Expr || return QuoteNode(ex)
+    ex.head === :$ && return :(_knob_node($(esc(only(ex.args)))))
+    if ex.head === :call && first(ex.args) in (:TurnValue, :TurnProgram)
+        ctor = GlobalRef(@__MODULE__, first(ex.args))
+        return esc(Expr(:call, ctor, ex.args[2:end]...))
+    end
+    children = map(_knob_macro_data, ex.args)
+    all(c -> c isa QuoteNode, children) && return QuoteNode(ex)
+    return :(Expr($(QuoteNode(ex.head)), $(children...)))
+end
+
 """
     @knob path.to.name
     @knob path.to.name::T
@@ -594,8 +625,13 @@ names, not modules. Forms:
   [`KnobNamespace`](@ref)) does the same without a macro;
 - `= expression`: a *dependent* knob whose value is the stored expression over
   other knobs, evaluated on demand and cached. `@knob a = b` makes `a` an
-  alias of `b`. An expression that reads no knob (`2pi`, `1 / 3`) is a value,
-  and the knob is independent.
+  alias of `b`. An expression that reads no knob or turn source (`2pi`,
+  `1 / 3`) is a value, and the knob is independent.
+- A [`TurnProgram`](@ref) or an expression containing a turn source defines a
+  program knob. Its namespace property returns the live reference and
+  [`turn_value`](@ref) reads the program at a specified turn. A namespace
+  read of a static knob still returns its number. Capture the reference
+  returned by this macro to build a deferred arithmetic expression.
 
 `::T` declares the knob's value type; the default is `Float64`. Assigned
 values are converted to the declared type (a lossy assignment such as `1.5`
@@ -634,9 +670,11 @@ macro knob(ex)
     end
     path = _flatten_knob_path(lhs)
     type_arg = T === nothing ? :nothing : esc(T)
-    thunk_arg = rhs === nothing ? :nothing : :(() -> $(esc(rhs)))
-    define = :(_knob_define!($(QuoteNode(path)), $type_arg,
-                             $(QuoteNode(rhs)), $thunk_arg))
+    data = _knob_macro_data(rhs)
+    # An interpolated RHS already belongs to the expression grammar. Its
+    # dollar signs are invalid as a free-standing Julia expression.
+    thunk_arg = rhs === nothing || !(data isa QuoteNode) ? :nothing : :(() -> $(esc(rhs)))
+    define = :(_knob_define!($(QuoteNode(path)), $type_arg, $data, $thunk_arg))
     root = Symbol(first(split(string(path), '.')))
     root === path && return define
     # Root-binding validation BEFORE registration: `_ensure_knob_root` throwing
@@ -665,9 +703,11 @@ The result is a first-class value, usable outside element specs as well: it
 stays live against the registry, so `knob_value(e)` evaluates it against the
 *current* knob state wherever you hold it, and it is the input to
 `knob_dependencies`, `knob_derivative`, `knob_symbolic`, and the
-`string`/`knob_expression` serialization round trip. It is deliberately not a
-number — eager conversion raises a directed error; compose expressions
-syntactically, and call `knob_value` where the number is needed.
+`string`/`knob_expression` serialization round trip for static expressions.
+Use ordinary arithmetic to compose references and sources, or interpolate
+a number or source (`\$v`) into this macro. Numeric conversion refuses to
+freeze an expression. Use `knob_value` for static inputs and `turn_value`
+for a program.
 
 ```julia
 q1 = ElementSpec{:crab_dispersion}(;
@@ -675,11 +715,11 @@ q1 = ElementSpec{:crab_dispersion}(;
     tracking_method = Symplectic6DMap())
 ```
 
-The eagerly-converting friendly constructors (`CrabDispersionSpec(...)` etc.)
-cannot defer a knob expression and raise a directed error if handed one.
+Use `element_help` to check the allowed parameter forms. A field whose
+constructor cannot defer it raises a directed error.
 """
 macro knob_expr(ex)
-    return :(_knob_expression_build($(QuoteNode(ex))))
+    return :(_knob_expression_build($(_knob_macro_data(ex))))
 end
 
 """
@@ -748,6 +788,8 @@ function _knob_value_locked(path::Symbol, active::Set{Symbol})
     entry.expression === nothing && throw(ArgumentError(
         "knob $(path) has no value; assign it with @knob $(path) = value, " *
         "$(path) = value through its namespace, or set_knob!"))
+    _has_turn_value(entry.expression) && throw(ArgumentError(
+        "program knob $(path) has a value per turn. Use turn_value(\"$(path)\", turn)."))
     path in active && throw(ArgumentError("knob dependency cycle at $(path)"))
     push!(active, path)
     v = _eval_knob_node(entry.expression, active)
@@ -822,7 +864,10 @@ _is_namespace_prefix_locked(path::Symbol) =
 function Base.getproperty(ns::KnobNamespace, s::Symbol)
     full = _knob_child_path(ns, s)
     lock(_KNOB_LOCK) do
-        haskey(_KNOB_TABLE, full) && return _knob_value_locked(full, Set{Symbol}())
+        if haskey(_KNOB_TABLE, full)
+            _has_turn_value(_KNOB_TABLE[full].expression) && return KnobRef(full)
+            return _knob_value_locked(full, Set{Symbol}())
+        end
         _is_namespace_prefix_locked(full) && return KnobNamespace(full)
         throw(ArgumentError(
             "no knob or knob namespace named $(full); declare it with @knob $(full)"))
@@ -936,13 +981,16 @@ function _knob_under_prefix(path, prefix::AbstractString)
 end
 
 """
-    knob_dependencies(path_or_expression; transitive=false)
+    knob_dependencies(path_or_expression; transitive=false, turn_sources=false)
 
 Knob paths a knob or expression reads, as a sorted vector. `transitive=true`
-follows dependent knobs through their own expressions.
+follows dependent knobs through their own expressions. With
+`turn_sources=true` return `(knobs=paths, sources=values)`, where the
+sources are the distinct turn inputs shared by those expressions.
 """
-function knob_dependencies(x; transitive=false)
+function knob_dependencies(x; transitive=false, turn_sources=false)
     _require_bool("knob_dependencies", :transitive, transitive)
+    _require_bool("knob_dependencies", :turn_sources, turn_sources)
     # A bare KnobRef is a path handle (as from @knob_expr(a.b)): report the
     # knob's own dependencies, not the reference node itself.
     node = x isa AbstractKnobExpression && !(x isa KnobRef) ? x : lock(_KNOB_LOCK) do
@@ -951,9 +999,17 @@ function knob_dependencies(x; transitive=false)
         entry.expression === nothing ? KnobConst(0.0) : entry.expression
     end
     direct = _knob_direct_dependencies(node)
-    transitive || return sort!(collect(direct); by=string)
     lock(_KNOB_LOCK) do
-        return sort!(collect(_knob_closure_locked(direct)); by=string)
+        paths = sort!(collect(transitive ? _knob_closure_locked(direct) : direct); by=string)
+        turn_sources || return paths
+        sources = _turn_dependencies!(TurnSource[], node)
+        if transitive
+            for path in paths
+                e = get(_KNOB_TABLE, path, nothing)
+                e === nothing || _turn_dependencies!(sources, e.expression)
+            end
+        end
+        return (knobs=paths, sources=sources)
     end
 end
 
@@ -1009,7 +1065,7 @@ function knob_report(; prefix::AbstractString="", io::IO=stdout)
         for p in paths
             entry = _KNOB_TABLE[p]
             value = entry.value === nothing ?
-                (entry.expression === nothing ? "unset" : "pending") :
+                (entry.expression === nothing ? "unset" : _has_turn_value(entry.expression) ? "per turn" : "pending") :
                 repr(entry.value)
             defn = entry.expression === nothing ? "independent" :
                 ":= " * _knob_expr_string(entry.expression)
@@ -1119,27 +1175,36 @@ Base.show(io::IO, n::KnobCall) = print(io, _knob_expr_string(n))
 (::Type{T})(::AbstractKnobExpression) where {T<:Number} = throw(ArgumentError(
     "a knob expression cannot be converted to a number eagerly. Use the flexible " *
     "ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime " *
-    "defers evaluation, or call knob_value(expression) to evaluate now."))
+    "defers evaluation, or use knob_value(expression) for a static expression and " *
+    "turn_value(expression, turn) for a dynamic one."))
 Base.float(x::AbstractKnobExpression) = Float64(x)
+Base.convert(::Type{T}, x::AbstractKnobExpression) where {T<:Number} = T(x)
 
-# The design doc promises `2 * e` a DIRECTED error, not a bare MethodError:
-# mixing numbers (or other expressions) into expression objects through
-# ordinary arithmetic is the number-one composition trap, and before the
-# 2026-08-05 audit (U14-7) only `Float64(e)`/`float(e)` got directions while
-# `2 * e` fell through to `MethodError: no method matching *(::Int64, ...)`.
-_knob_eager_arithmetic_error(op::Symbol) = throw(ArgumentError(
-    "a knob expression is not a number; $(op) does not evaluate it eagerly. " *
-    "Compose expressions syntactically — @knob_expr(2 * x) or knob_expression " *
-    "— so the result stays a validated, printable expression, or call " *
-    "knob_value(expression) where the number is needed."))
-for op in (:+, :-, :*, :/, :^)
-    @eval Base.$op(::Number, ::AbstractKnobExpression) =
-        _knob_eager_arithmetic_error($(QuoteNode(op)))
-    @eval Base.$op(::AbstractKnobExpression, ::Number) =
-        _knob_eager_arithmetic_error($(QuoteNode(op)))
-    @eval Base.$op(::AbstractKnobExpression, ::AbstractKnobExpression) =
-        _knob_eager_arithmetic_error($(QuoteNode(op)))
+function _compose_knob(op, args...)
+    node = _knob_arith(op, args...)
+    lock(() -> _validate_refs_locked(node), _KNOB_LOCK)
 end
+
+# Only methods with an Octopus operand. Every operator and arity still
+# goes through the one whitelist, including folds in friendly constructors.
+for (op, (_, arities)) in _KNOB_OPERATORS
+    if 1 in arities
+        @eval Base.$op(a::AbstractKnobExpression) = _compose_knob($(QuoteNode(op)), a)
+    end
+    if 2 in arities
+        @eval Base.$op(a::Real, b::AbstractKnobExpression) = _compose_knob($(QuoteNode(op)), a, b)
+        @eval Base.$op(a::AbstractKnobExpression, b::Real) = _compose_knob($(QuoteNode(op)), a, b)
+        @eval Base.$op(a::AbstractKnobExpression, b::AbstractKnobExpression) = _compose_knob($(QuoteNode(op)), a, b)
+    end
+end
+
+# Julia lowers a negative literal exponent to a positive power of inv(x)
+# before the ordinary ^ method runs. Keep the original signed exponent in
+# the tree. The reciprocal-first form can round differently.
+Base.literal_pow(::typeof(^), x::AbstractKnobExpression, ::Val{p}) where {p} =
+    _compose_knob(:^, x, p)
+
+include("turn_values.jl")
 
 # ---------------------------------------------------------------------------
 # compile_runtime integration
@@ -1266,6 +1331,7 @@ function resolve_knobs(spec::ElementSpec{Kind}) where {Kind}
     resolved = Dict{Symbol,Any}()
     receipts = Pair{Symbol,Any}[]
     for (key, value) in params(spec)
+        key in _TURN_RECORD_KEYS && continue
         r = _resolve_knob_param(value)
         value isa ElementSpec && (resolved[key] = r; continue)   # the nested spec's receipt is its own
         if _param_has_knob(value)

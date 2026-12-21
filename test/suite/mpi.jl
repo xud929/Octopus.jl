@@ -1604,6 +1604,11 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 end
             end
             for (output, ranks) in ((out1, 1), (out2, 2), (out4, 4), (out2b, 2), (out3b, 3))
+                tv_receipts = filter(line -> startswith(line,"MPI-TURN-VALUES "),split(output,'\n'))
+                @test length(tv_receipts) == ranks
+                for rank in 0:(ranks-1)
+                    @test "MPI-TURN-VALUES rank=$(rank) nranks=$(ranks) refusal_checks=$(ranks > 1 ? 2 : 0) OK" in tv_receipts
+                end
                 tune_receipts = filter(line -> startswith(line, "MPI-TUNES "), split(output, '\n'))
                 @test length(tune_receipts) == ranks
                 for rank in 0:(ranks - 1)

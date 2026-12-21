@@ -505,6 +505,10 @@ python3 validation/turn_value_preservation.py check result/tv-new
 `turn_value_fixtures.jl` in fresh Julia processes twice per backend.
 `collect` rebuilds the summary from existing runs. `check` also compares
 repeatable entries with [exact.tsv](reference/turn_values_stage0/exact.tsv).
+The changing-energy `weak_derived` arm reports coordinate changes from the
+second turn onward separately. All energies, both the historical and live
+scales, and all other repeatable digests must still match. The instrument
+checks the logged kick at each window entrance against the live prediction.
 Use matching Julia flags for bitwise comparisons. The gate runs the RF
 fixture with bounds checking enabled and checks its internal assertions.
 Its coordinate hashes can differ from the standalone run.
@@ -521,13 +525,12 @@ on a fresh run. The collector never updates the committed references.
 `reference_ramp.jl` measures targets 2 and 3b of
 `docs/theory/reference_ramp.md` (section 4) on the suite's F16 ring (C = 100
 m, alpha_c = 0.2, a harmonic-1 cavity built on the knob reference), a proton
-ramped from 2.5 to 3.5 GeV over 10,000 turns by a `ReferenceRamp` placed
-last in the line: the synchrotron tune of each 2,000-turn window against
+ramped from 2.5 to 3.5 GeV over 10,000 turns with `reference_program`. It checks the synchrotron tune of each 2,000-turn window against
 the linearised one-turn map at the window's mid-turn energy (1%), the
 synchronous particle's fixed point over the whole ramp (1e-9), the bucket
 centre with the phase held at zero (`z1 = C asin(dE/qV)/(2 pi h)`, 1%),
-and the cost of the per-turn recompile against a flat program on the
-4-entry ring and a 162-entry FODO line. Writes
+and the cost of per-turn refresh against a flat program on the
+3-entry ring and a 161-entry FODO line. Writes
 `reference_ramp_validation.txt` under `OCTOPUS_RESULT_DIR`; the record of
 2026-11-27 (`docs/history/machine_description_reference_ramp_2026_11_27.md`)
 carries its tables. CPU only.

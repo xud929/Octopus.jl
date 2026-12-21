@@ -863,11 +863,11 @@ migration stage 4, `docs/design/api_reference_and_task_interfaces.md`):
   an accelerating line (the chain's exit reference), together with the
   coordinates' normalization;
 - `construction_reference`: the reference the beam was built on, constant,
-  equal to `reference` at construction; the frozen energy every scale consumer
-  reads (`_beam_scalars`: the strong beams' derived kick scales and the
-  strong-strong collision scales keep the construction energy in the API-only
-  route, the owner's unchanged-results requirement; the `:strong_beam_scale`
-  receipt's `weak.E0_current` shows the current one beside it);
+  equal to `reference` at construction. The `:strong_beam_scale` receipt
+  reports it in `weak.E0` and the entrance energy in `weak.E0_current`.
+  A Gaussian strong beam uses the current weak energy. With a reference
+  program it follows the energy each turn. Strong-strong collision scales
+  retain their construction values.
 - `npart`: the physical population the macroparticles stand for, `Float64` as
   given or the whole beam's macroparticle count, and `npart_given`, whether it
   was given;
@@ -1010,11 +1010,8 @@ end
 # factors as `Float64(T(x))` (the Float32 witness of
 # test/suite/beam_reference.jl pins the difference from reading
 # `reference.E0` directly). An isbits value: nothing stored, nothing allocated.
-# The reference read is the CONSTRUCTION reference (API migration stage 6,
-# ruling 38): the executor moves `reference` at a ramp's window boundary and
-# after an accelerating pass, and every scale consumer keeps the frozen energy
-# of the API-only route (the owner's unchanged-results requirement; the live
-# energy is a separate, measured decision, docs/todo.md).
+# These typed scalars describe construction. A weak-strong task separately
+# keys its Gaussian scales on the live energy in _strong_beam_factors.
 function _beam_scalars(beam::Beam)
     T = eltype(beam.rep.x)
     r = beam.construction_reference
@@ -2150,7 +2147,7 @@ constructor's refusals run on the resolved number.
 _numeric_reference(ref::ReferenceParticle{Float64}) = ref
 _numeric_reference(ref::ReferenceParticle) =
     ReferenceParticle(; charge=ref.charge, mc2=ref.mc2,
-                      (ref.energy_key => _resolve_knob_param(reference_energy(ref)),)...)
+                      (ref.energy_key => _turn_nominal(reference_energy(ref)),)...)
 
 function _tuple_typed(values, n::Int, ::Type{T}; keyword=nothing) where {T}
 	# Named when a `Beam` keyword is being checked, so the refusal says which

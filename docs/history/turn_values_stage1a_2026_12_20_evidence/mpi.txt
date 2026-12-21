@@ -1,0 +1,3 @@
+MPI-TURN-VALUES rank=0 nranks=1 refusal_checks=0 OK
+MPI-TURN-VALUES rank=0 nranks=2 refusal_checks=2 OK
+MPI-TURN-VALUES rank=1 nranks=2 refusal_checks=2 OK

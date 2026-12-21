@@ -74,9 +74,10 @@ _virtual_drift(value) = throw(ArgumentError(
 Compact, GPU-isbits representation of the strong slice covariance in local
 coordinates `(x, px, y, py)`. The covariance is stored as the three blocks
 `A = cov((x,y),(x,y))`, `B = cov((x,y),(px,py))`, and
-`Q = cov((px,py),(px,py))`. The Boolean type parameter records whether
-cross-plane coupling is present, allowing the uncoupled hot path to remain
-compile-time specialized.
+`Q = cov((px,py),(px,py))`. The type parameter records whether cross-plane
+coupling is present. Static beams use a Boolean for compile-time
+specialization. A changing covariance can cross zero coupling, so its
+`:variable` form chooses between the same kernels at evaluation.
 """
 struct StrongTransverseMoments{T,Coupled}
     a0::T
@@ -348,7 +349,8 @@ const _STRONG_BEAM_FACTORS = Base.ScopedValues.ScopedValue{Any}(nothing)
 
 A `Vector` the task's compile puts in scope so that every strong beam compiled
 under it appends the scale it resolved (`_strong_beam_scales`): the element's
-placement name and kind, the form, `kbb`, `klum`, and the strong bunch's
+placement name and kind, the form, `kbb`, `klum`, the weak energy `E0` (or
+`nothing` for an explicit scale), and the strong bunch's
 `charge` and `npart` where the physics form gave them. The task caches the
 vector beside the compiled line and records it as the `:strong_beam_scale`
 receipt on every `execute!` (what the run used, not what was requested).
@@ -435,22 +437,26 @@ are refused by name with the remedy; a flat beam whose `npart` was defaulted
 warns once per process.
 """
 function _derived_strong_beam_scales(spec::ElementSpec, ::Type{T}, who::AbstractString, factors) where {T}
+    return _derived_strong_beam_scales(param(spec, :charge), param(spec, :npart), T, who, factors)
+end
+
+_strong_energy(factors) = get(factors, :E0_current, factors.E0)
+
+function _derived_strong_beam_scales(charge_s, npart_s, ::Type{T}, who::AbstractString, factors) where {T}
     formula = "kbb = charge_weak * charge * npart * r0_weak * mc2_weak / E0_weak, klum = npart * npart_weak / n_macro"
     factors === nothing && throw(ArgumentError(
         "$(who): the strong beam's kick coefficient and luminosity scale are derived from the beam it tracks " *
         "($(formula)), and no beam is in scope: compile and track it through a TrackingTask, " *
         "`execute!(task, beam)` with the Beam itself (not its representation), or give kbb and klum " *
         "explicitly for a fixed kick scale (the explicit form, for kick scans and tests)"))
-    charge_s = param(spec, :charge)
-    npart_s = param(spec, :npart)
     for (name, v) in ((:charge, charge_s), (:npart, npart_s))
         (v isa Number && isfinite(v) && !iszero(v)) || throw(ArgumentError(
             "$(who): the strong bunch's $(name) is $(repr(v)), so the derived kick coefficient would be zero " *
             "(or not finite) while the luminosity is still computed and written; give a non-zero $(name), " *
             "or the explicit form kbb = 0 if a switched-off kick is the intent"))
     end
-    for name in (:charge, :r0, :mc2, :E0)
-        v = getproperty(factors, name)
+    for (name, v) in ((:charge, factors.charge), (:r0, factors.r0),
+                      (:mc2, factors.mc2), (:E0, _strong_energy(factors)))
         (isfinite(v) && !iszero(v)) || throw(ArgumentError(
             "$(who): the tracked beam's `$(name)` is $(v), so the derived kick coefficient ($(formula)) would be " *
             "zero (or not finite) while the luminosity is still computed and written. Build the Beam with " *
@@ -468,7 +474,7 @@ function _derived_strong_beam_scales(spec::ElementSpec, ::Type{T}, who::Abstract
               "`npart = <bunch population>` on the Beam if it stands for a real bunch, or kbb and klum " *
               "explicitly. This message prints once per process." maxlog=1 _id=:octopus_strong_beam_npart_default
     end
-    kbb = _strong_beam_kick_scale(T(factors.charge), T(charge_s), T(npart_s), T(factors.r0), T(factors.mc2), T(factors.E0))
+    kbb = _strong_beam_kick_scale(T(factors.charge), T(charge_s), T(npart_s), T(factors.r0), T(factors.mc2), T(_strong_energy(factors)))
     klum = _strong_beam_luminosity_scale(T(npart_s), T(factors.npart), T(factors.n_macro))
     return kbb, klum
 end
@@ -853,6 +859,12 @@ const _ThinStrongKickSource = Union{ThinStrongBeam,ThinStrongBeamSlice}
                                       tracking_method=WeakStrongBeamBeamMap(), kwargs...)
     GaussianStrongBeamSpec{T=Float64}(; thin, ns, ...)
 
+Turn values can set the scale, centroid, transverse distribution, bunch
+length, and entries of fixed-shape slice and covariance data. Counts,
+the slice method and the virtual drift stay fixed. A derived scale uses
+the weak beam's current energy at the entrance of each turn. Tracking
+updates the same beam and restores its nominal fields after the window.
+
 Create an `ElementSpec{:gaussian_strong_beam}`, the strong beam of a
 weak-strong collision: the kick of a rigid Gaussian bunch, sliced in z, each
 slice a thin Bassetti-Erskine kick. The first form, the recommended one
@@ -951,7 +963,9 @@ Zholents, Chen and Shatilov (LBL-37680, 1995):
   integrated Gaussian charge of each bin, truncated at `+/- ns*slice_width/2`
   and renormalized. Related to #1 but not identical to it.
 
-`slice_width` is consumed only by `:equal_width`. Supplying both `slice_center`
+`slice_width` is consumed only by `:equal_width`, where a positive finite
+spacing must yield a nonzero normalizing mass and finite slice centers.
+A dynamic width is refused when inactive. Supplying both `slice_center`
 and `slice_weight` bypasses `slice_method` entirely and uses the given values.
 
 Derivations, reference values, and the measured convergence ranking (the
@@ -1005,6 +1019,38 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
     # and `mean` are refused on every other route (`_REMOVED_STORED_KEYS`).
     _refuse_removed_gaussian_keywords(; hvoffset, mean,
                                       offsets=(; slice_hoffset, slice_voffset, slice_pxoffset, slice_pyoffset))
+    ns isa AbstractKnobExpression && _has_turn_value(ns) && throw(ArgumentError(
+        "GaussianStrongBeamSpec ns is a fixed slice count, not a turn value"))
+    # Numeric inputs are retained on the spec wherever possible. Only the
+    # covariance derivations lose their inputs at construction. Keep the
+    # original arguments there, together with a checked nominal kernel.
+    derivation = (; beta, alpha, sigma, coupling, covariance, sigma_delta)
+    dispersive = optics isa LinearOptics &&
+                 !(all(iszero, optics.dispersion.zeta) && all(iszero, optics.dispersion.eta))
+    if covariance isa AbstractMatrix && _has_turn_value((beta, alpha, sigma))
+        throw(ArgumentError("GaussianStrongBeamSpec: a dynamic beta, alpha or sigma would go unread " *
+                            "beside an explicit covariance. Vary the covariance entries directly."))
+    end
+    if (_param_has_knob(derivation) && _has_turn_value(derivation)) ||
+       (dispersive && _has_turn_value(sigz))
+        _has_turn_value(coupling) && throw(ArgumentError(
+            "GaussianStrongBeamSpec coupling is a fixed optics transform. Give turn-dependent covariance entries instead."))
+        _refuse_strong_beam_expression("GaussianStrongBeamSpec",
+            (; (k => v for (k, v) in pairs(derivation) if !_has_turn_value(v))...))
+        inputs = (; thin, ns, kbb, klum, charge, npart, beta, alpha, sigma, coupling, optics,
+                    center, angle, curvature, virtual_drift, sigma_delta, slice_center, slice_weight,
+                    sigz, covariance, slice_method, slice_width, tracking_method, kwargs...)
+        # The non-derived fields keep expressions so a placement override
+        # and a scale on the embedded kernel go through the usual readers.
+        numeric = merge(inputs, _turn_nominal(derivation),
+                        (; sigz=dispersive ? _turn_nominal(sigz) : sigz))
+        spec = GaussianStrongBeamSpec{T}(; numeric...)
+        getfield(spec, :params)[:_turn_inputs] = inputs
+        # The slice length is read independently of the covariance. Keep
+        # its source when a later override replaces the covariance itself.
+        dispersive && _has_turn_value(sigz) && (getfield(spec, :params)[:sigz] = sigz)
+        return spec
+    end
     _refuse_strong_beam_expression("GaussianStrongBeamSpec", (; beta, alpha, sigma, coupling, covariance))
     # The strong beam itself (design docs/design/strong_beam_element.md, S1):
     # its own parameters, the recommended form, or a `thin=` spec, never both;
@@ -1098,8 +1144,6 @@ function (::Type{GaussianStrongBeamSpec{T}})(; thin=nothing,
                    angle=something(angle, (zero(T), zero(T), zero(T))),
                    curvature=something(curvature, (zero(T), zero(T), zero(T))),
                    virtual_drift=something(virtual_drift, :hirata), tracking_method=tracking_method)
-        dispersive = optics isa LinearOptics &&
-                     !(all(iszero, optics.dispersion.zeta) && all(iszero, optics.dispersion.eta))
         if dispersive
             # S2: the point's dispersion is consumed HERE, at the slice level: the
             # intrinsic transverse covariance (beta, alpha, R, sigma) and the
@@ -2260,16 +2304,7 @@ function transverse_covariance(::Type{T}; beta=nothing,
         beta2 = _strong_tuple(beta, 2, T)
         alpha2 = _strong_tuple(alpha, 2, T)
         sigma2 = _strong_tuple(sigma, 2, T)
-        all(>(zero(T)), beta2) || throw(ArgumentError("strong-beam beta functions must be positive"))
-        all(>(zero(T)), sigma2) || throw(ArgumentError("strong-beam transverse sizes must be positive"))
-        cov4 = zeros(T, 4, 4)
-        for (i, q, p) in ((1, 1, 2), (2, 3, 4))
-            emit = sigma2[i] * sigma2[i] / beta2[i]
-            gamma = (one(T) + alpha2[i] * alpha2[i]) / beta2[i]
-            cov4[q, q] = sigma2[i] * sigma2[i]
-            cov4[q, p] = cov4[p, q] = -emit * alpha2[i]
-            cov4[p, p] = emit * gamma
-        end
+        cov4 = _uncoupled_covariance!(zeros(T, 4, 4), beta2, alpha2, sigma2)
     else
         beta === nothing || throw(ArgumentError("beta/sigma and covariance are alternative strong-beam descriptions"))
         sigma === nothing || throw(ArgumentError("beta/sigma and covariance are alternative strong-beam descriptions"))
@@ -2283,6 +2318,20 @@ function transverse_covariance(::Type{T}; beta=nothing,
         cov4 = matrix * cov4 * transpose(matrix)
     end
     return _validated_covariance(cov4, 4, T)
+end
+
+function _uncoupled_covariance!(cov4::Matrix{T}, beta, alpha, sigma) where {T}
+    all(>(zero(T)), beta) || throw(ArgumentError("strong-beam beta functions must be positive"))
+    all(>(zero(T)), sigma) || throw(ArgumentError("strong-beam transverse sizes must be positive (sigma)"))
+    fill!(cov4, zero(T))
+    for (i, q, p) in ((1, 1, 2), (2, 3, 4))
+        emit = sigma[i] * sigma[i] / beta[i]
+        gamma = (one(T) + alpha[i] * alpha[i]) / beta[i]
+        cov4[q, q] = sigma[i] * sigma[i]
+        cov4[q, p] = cov4[p, q] = -emit * alpha[i]
+        cov4[p, p] = emit * gamma
+    end
+    return cov4
 end
 
 """
@@ -2346,12 +2395,18 @@ end
 function _validated_covariance(covariance, n::Int, ::Type{T}) where {T}
     size(covariance) == (n, n) || throw(ArgumentError("expected a $n x $n covariance"))
     cov = Matrix{T}(covariance)
+    return _validate_covariance!(cov, similar(cov))
+end
+
+function _validate_covariance!(cov::Matrix{T}, scratch::Matrix{T}) where {T}
     all(isfinite, cov) || throw(ArgumentError("covariance entries must be finite"))
     scale = maximum(abs, cov)
     symmetry_tolerance = T(100) * eps(T) * max(scale, one(T))
-    maximum(abs, cov - transpose(cov)) <= symmetry_tolerance ||
-        throw(ArgumentError("covariance must be symmetric"))
-    cov = (cov + transpose(cov)) / 2
+    for j in axes(cov, 2), i in 1:j
+        a, b = cov[i, j], cov[j, i]
+        abs(a - b) <= symmetry_tolerance || throw(ArgumentError("covariance must be symmetric"))
+        cov[i, j] = cov[j, i] = (a + b) / 2
+    end
     # Positive semidefinite to the rounding floor: the smallest eigenvalue at
     # least `-tol`, asked as "is `cov + tol I` positive definite" by a Cholesky
     # (`check = false`, `issuccess`), the same question without an
@@ -2362,7 +2417,11 @@ function _validated_covariance(covariance, n::Int, ::Type{T}) where {T}
     # batch, unit U2: the same verdicts on the reviewer's edge fixtures, an
     # eigenvalue at -0.99 and -1.01 tol, `R/r_cholesky_psd.out`).
     psd_tolerance = _covariance_rounding_floor(scale, T)
-    issuccess(cholesky(Symmetric(cov + psd_tolerance * I); check=false)) ||
+    copyto!(scratch, cov)
+    for i in axes(cov, 1)
+        scratch[i, i] += psd_tolerance
+    end
+    issuccess(cholesky!(Symmetric(scratch); check=false)) ||
         throw(ArgumentError("covariance must be positive semidefinite"))
     return cov
 end
@@ -2443,7 +2502,10 @@ function _strong_transverse_moments(covariance4, ::Type{T}) where {T}
     cov = _strong_position_block_positive(_validated_covariance(covariance4, 4, T))
     coupled = !(iszero(cov[1, 3]) && iszero(cov[1, 4]) &&
                 iszero(cov[2, 3]) && iszero(cov[2, 4]))
-    return StrongTransverseMoments{T,coupled}(
+    return _checked_moments(StrongTransverseMoments{T,coupled}, cov)
+end
+function _checked_moments(::Type{P}, cov) where {P<:StrongTransverseMoments}
+    return P(
         cov[1, 1], cov[1, 3], cov[3, 3],
         cov[1, 2], cov[1, 4], cov[3, 2], cov[3, 4],
         cov[2, 2], cov[2, 4], cov[4, 4])
@@ -2451,13 +2513,19 @@ end
 
 function _conditional_transverse_gaussian(covariance6, ::Type{T}) where {T}
     cov = _validated_covariance(covariance6, 6, T)
+    conditional = Matrix{T}(undef, 4, 4)
+    slope = _condition_transverse!(conditional, cov)
+    return _validate_covariance!(conditional, similar(conditional)), slope
+end
+
+function _condition_transverse!(conditional::Matrix{T}, cov) where {T}
     variance_z = cov[5, 5]
     variance_z > zero(T) || throw(ArgumentError(
         "a sliced 6D Gaussian requires positive longitudinal position variance"))
-    wz = cov[1:4, 5]
-    slope = Tuple(wz ./ variance_z)
-    conditional = cov[1:4, 1:4] - wz * transpose(wz) / variance_z
-    return _validated_covariance(conditional, 4, T), slope
+    for j in 1:4, i in 1:4
+        conditional[i, j] = cov[i, j] - (cov[i, 5] * cov[j, 5]) / variance_z
+    end
+    return ntuple(i -> cov[i, 5] / variance_z, 4)
 end
 
 # The kernel with its transverse moments replaced by a slice's conditional
@@ -2716,32 +2784,27 @@ function _min_cdf_area_slices(::Type{T}, ns::Int, sigz::T;
     return Tuple(centers .* sigz), Tuple(allweights)
 end
 
+_equal_area_medians(ns) =
+    [inverse_erf(abs(2i - ns - 1) / ns) * sign(2i - ns - 1) for i in 1:ns]
 function _equal_area_slices(::Type{T}, ns::Int, sigz::T) where {T}
-    centers = zeros(T, ns)
-    weights = fill(inv(T(ns)), ns)
-    rr = SQRT2 * sigz
-    if isodd(ns)
-        w = (ns - 1) ÷ 2
-        centers[w + 1] = zero(T)
-        for i in 1:w
-            centers[i + w + 1] = inverse_erf(2 * i / ns) * rr
-            centers[-i + w + 1] = -centers[i + w + 1]
-        end
-    else
-        w = ns ÷ 2
-        for i in 1:w
-            centers[i + w] = inverse_erf((2 * i - 1) / ns) * rr
-            centers[-i + w + 1] = -centers[i + w]
-        end
-    end
-    return Tuple(centers), Tuple(weights)
+    centers = T.(_equal_area_medians(ns) .* (SQRT2 * sigz))
+    return Tuple(centers), Tuple(fill(inv(T(ns)), ns))
 end
 
 function _equal_width_slices(::Type{T}, ns::Int, sigz::T, width::T) where {T}
-    centers = zeros(T, ns)
-    weights = zeros(T, ns)
+    centers, weights = zeros(T, ns), zeros(T, ns)
+    _equal_width_slices!(centers, weights, ns, sigz, width)
+    return Tuple(centers), Tuple(weights)
+end
+
+function _equal_width_slices!(centers, weights, ns, sigz::T, width::T) where {T}
+    isfinite(width) && width > zero(T) ||
+        throw(ArgumentError("Gaussian slice_width must be positive and finite for :equal_width"))
     nw = width / SQRT2 / sigz
     sumw = erf(nw * ns / 2)
+    # A positive spacing can still underflow when normalized by sigz.
+    sumw > zero(T) || throw(ArgumentError(
+        "Gaussian slice_width is too small relative to sigz to normalize the slice weights"))
     if isodd(ns)
         w = (ns - 1) ÷ 2
         upper = erf(0.5 * nw)
@@ -2766,7 +2829,8 @@ function _equal_width_slices(::Type{T}, ns::Int, sigz::T, width::T) where {T}
             weights[-i + w + 1] = weights[i + w]
         end
     end
-    return Tuple(centers), Tuple(weights)
+    all(isfinite, centers) || throw(ArgumentError("Gaussian slice_width overflows the slice centers"))
+    return nothing
 end
 
 """
@@ -2987,6 +3051,401 @@ function _strong_tuple(values, n::Int, ::Type{T}) where {T}
     return ntuple(i -> _as_number_or_expression(T, values[i]), n)
 end
 
+# Turn-dependent Gaussian fields. Plan construction owns all work arrays.
+# The same live beam and slice vectors reach isolated and fused tracking,
+# including the device workspace whose key is the live beam's identity.
+
+@inline _moment_tag(m::StrongTransverseMoments{T}, ::Val{C}) where {T,C} =
+    StrongTransverseMoments{T,C}(m.a0, m.b0, m.d0, m.bxx, m.bxpy, m.bypx, m.bypy,
+                                 m.qxx, m.qxy, m.qyy)
+@inline _xy_uncoupled(m) = iszero(m.b0) && iszero(m.bxpy) && iszero(m.bypx) && iszero(m.qxy)
+
+# A varying cross-plane term may vanish for one turn. Keep the exact
+# uncoupled arithmetic on those turns, including at the nominal point.
+@inline function _cp_covariance_kick(m::StrongTransverseMoments{T,:variable}, args...) where {T}
+    _xy_uncoupled(m) && return _cp_covariance_kick(_moment_tag(m, Val(false)), args...)
+    return _cp_covariance_kick(_moment_tag(m, Val(true)), args...)
+end
+@inline function _cuda_cp_covariance_kick(m::StrongTransverseMoments{T,:variable}, args...) where {T}
+    _xy_uncoupled(m) && return _cuda_cp_covariance_kick(_moment_tag(m, Val(false)), args...)
+    return _cuda_cp_covariance_kick(_moment_tag(m, Val(true)), args...)
+end
+
+_turns_on(spec, key) = spec isa ElementSpec && _has_turn_value(getparam(spec, key, nothing))
+function _variable_moments(b::ThinStrongBeam)
+    return ThinStrongBeam(b.method, _moment_tag(b.moments, Val(:variable)),
+                          b.kbb, b.klum, b.xo, b.yo, b.zo, b.pxo, b.pyo, b.pzo,
+                          b.ppxo, b.ppyo, b.ppzo, b.virtual_drift, b.last_luminosity)
+end
+
+# The raw kernel reads the stored transverse covariance directly. The
+# friendly Gaussian constructor owns the derivation from beam optics.
+function _check_turn_kernel(kernel)
+    kernel isa ElementSpec || return
+    for key in (:beta, :alpha, :sigma, :coupling)
+        _turns_on(kernel, key) && throw(ArgumentError(
+            "thin_strong_beam.$key cannot vary beside the stored covariance. " *
+            "Use GaussianStrongBeamSpec with $key or vary the covariance entries."))
+    end
+end
+
+function _turn_base(spec::ElementSpec{:thin_strong_beam}, b::ThinStrongBeam)
+    _check_turn_kernel(spec)
+    return _turns_on(spec, :covariance) ? _variable_moments(b) : b
+end
+
+# The construction record describes the original covariance. A replacement
+# at its storage site shadows this whole derivation. Other fields (including
+# the scale and the slice length) are read from the effective spec itself.
+function _gaussian_turn_inputs(spec)
+    inputs = getparam(spec, :_turn_inputs, nothing)
+    inputs === nothing && return nothing
+    target = getparam(spec, :covariance, nothing) === nothing ? :thin : :covariance
+    return target in getparam(spec, :_turn_overrides, ()) ? nothing : inputs
+end
+function _has_turn_value(spec::ElementSpec{:gaussian_strong_beam})
+    for (key, value) in params(spec)
+        key === :_turn_inputs && _gaussian_turn_inputs(spec) === nothing && continue
+        _has_turn_value(value) && return true
+    end
+    return false
+end
+
+# A static knob within a covariance expression can move after the spec
+# has been constructed. Re-evaluate just that derivation when compiling
+# the nominal, with every source at its nominal and the current knob values.
+function _turn_nominal(spec::ElementSpec{:gaussian_strong_beam})
+    nominal = invoke(_turn_nominal, Tuple{ElementSpec}, spec)
+    _gaussian_turn_inputs(spec) === nothing && return nominal
+    row = _TurnRow()
+    sigz = _turn_field!(row, getparam(spec, :sigz, nothing))
+    get4, get6 = _turn_distribution(row, spec, param(spec, :thin), sigz, numeric_type(nominal))
+    if get6 !== nothing
+        getfield(nominal, :params)[:covariance] = get6()
+    elseif get4 !== nothing
+        getfield(param(nominal, :thin), :params)[:covariance] = get4()
+    end
+    return nominal
+end
+
+function _turn_base(spec::ElementSpec{:gaussian_strong_beam},
+                    b::GaussianStrongBeam{M,T,P,D,A}) where {M,T,P,D,A}
+    kernel = param(spec, :thin)
+    _check_turn_kernel(kernel)
+    if _turns_on(spec, :slice_width)
+        getparam(spec, :slice_method, :sqrt_density) === :equal_width &&
+            getparam(spec, :slice_center, nothing) === nothing || throw(ArgumentError(
+                "a turn-dependent slice_width requires :equal_width without explicit slices"))
+    end
+    if getparam(spec, :covariance, nothing) !== nothing && _turns_on(kernel, :covariance)
+        throw(ArgumentError("GaussianStrongBeamSpec thin.covariance would go unread beside a 6 x 6 " *
+                            "covariance. Vary the 6 x 6 entries directly."))
+    end
+    inputs = _gaussian_turn_inputs(spec)
+    varies6 = _turns_on(spec, :covariance) ||
+        (inputs !== nothing && getparam(spec, :covariance, nothing) !== nothing)
+    varies4 = _turns_on(kernel, :covariance) ||
+        (inputs !== nothing && (inputs.covariance !== nothing || inputs.coupling !== nothing ||
+                               (inputs.optics !== nothing && any(!iszero, inputs.optics.twiss.R))))
+    thin = (varies4 || varies6) ? _variable_moments(b.thin) : b.thin
+    angles = A || varies6 || _turns_on(spec, :slice_pxoffset) || _turns_on(spec, :slice_pyoffset) ||
+             (_turns_on(spec, :slice_center) && getparam(spec, :covariance, nothing) !== nothing)
+    return GaussianStrongBeam{M,T,typeof(thin.moments),D,angles}(
+        b.method, b.ns, b.slice_center, b.slice_weight, b.slice_hoffset, b.slice_voffset,
+        b.slice_pxoffset, b.slice_pyoffset, thin, b.last_luminosity)
+end
+
+_strong_fields(row, xs) = map(x -> _turn_field!(row, x), Tuple(xs))
+_strong_read(::Type{T}, xs::Tuple) where {T} =
+    ntuple(i -> T(_turn_read(xs[i])), Val(length(xs)))
+
+function _turn_strong_scale(row, spec, ::Type{T}, program) where {T}
+    spec isa ElementSpec || return nothing
+    if _strong_beam_scale_form(spec) === :physics
+        charge, npart = _strong_fields(row, (param(spec, :charge), param(spec, :npart)))
+        f = _STRONG_BEAM_FACTORS[]
+        # Compile checked the particle and the static population, including
+        # the warning for a defaulted population. Recheck the live factors.
+        who = _strong_beam_who(spec)
+        return function (ref)
+            E0 = program === nothing ? _strong_energy(f) : Float64(T(ref.E0))
+            factors = merge(f, (; E0_current=E0, npart_given=true))
+            return _derived_strong_beam_scales(T(_turn_read(charge)), T(_turn_read(npart)), T, who, factors)
+        end
+    end
+    (_turns_on(spec, :kbb) || _turns_on(spec, :klum)) || return nothing
+    fields = _strong_fields(row, (param(spec, :kbb), getparam(spec, :klum, one(T))))
+    return ref -> _strong_read(T, fields)
+end
+
+function _turn_strong_orbit(row, thin)
+    thin isa ElementSpec || return nothing
+    orbit = (param(thin, :center), param(thin, :angle), param(thin, :curvature))
+    _has_turn_value(orbit) || return nothing
+    _strong_inert_longitudinal(orbit[2], "angle", 3)
+    _strong_inert_longitudinal(orbit[3], "curvature", 3)
+    return _strong_fields(row, (orbit[1]..., orbit[2]..., orbit[3]...))
+end
+
+function _refresh_strong_kernel!(thin::ThinStrongBeam{M,T}, scale, orbit, ref) where {M,T}
+    if scale !== nothing
+        kbb, klum = scale(ref)
+        isfinite(kbb) && isfinite(klum) || throw(ArgumentError("nonfinite Gaussian kbb or klum"))
+        thin.kbb, thin.klum = kbb, klum
+    end
+    if orbit !== nothing
+        v = _strong_read(T, orbit)
+        all(isfinite, v) || throw(ArgumentError("nonfinite Gaussian center, angle or curvature"))
+        (thin.xo, thin.yo, thin.zo, thin.pxo, thin.pyo, thin.pzo, thin.ppxo, thin.ppyo, thin.ppzo) = v
+    end
+    return thin
+end
+
+function _turn_covariance_reader(row, matrix, ::Type{T}) where {T}
+    entries = _strong_fields(row, vec(matrix))
+    cov = Matrix{T}(undef, size(matrix))
+    scratch = similar(cov)
+    return function ()
+        values = _strong_read(T, entries)
+        for i in eachindex(cov)
+            cov[i] = values[i]
+        end
+        return _validate_covariance!(cov, scratch)
+    end
+end
+
+function _turn_transverse_reader(row, inputs, ::Type{T}) where {T}
+    optics = inputs.optics
+    if optics === nothing
+        beta = inputs.beta
+        alpha = something(inputs.alpha, (0, 0))
+        coupling = inputs.coupling
+    else
+        beta, alpha = optics.twiss.beta[1:2], optics.twiss.alpha[1:2]
+        coupling = all(iszero, optics.twiss.R) ? nothing : XYCouplingSpec{T}(optics.twiss)
+    end
+    return _turn_transverse_reader(row, beta, alpha, inputs.sigma,
+        coupling === nothing ? nothing : _xy_coupling_matrix(coupling, T), T)
+end
+function _turn_transverse_reader(row, beta, alpha, sigma, coupling, ::Type{T}) where {T}
+    fields = map(xs -> _strong_fields(row, xs), (beta, alpha, sigma))
+    cov = Matrix{T}(undef, 4, 4)
+    scratch = similar(cov)
+    return function ()
+        betas, alphas, sizes = map(xs -> _strong_read(T, xs), fields)
+        all(isfinite, betas) || throw(ArgumentError("nonfinite Gaussian beta"))
+        _uncoupled_covariance!(cov, betas, alphas, sizes)
+        if coupling !== nothing
+            mul!(scratch, coupling, cov)
+            mul!(cov, scratch, transpose(coupling))
+        end
+        return _validate_covariance!(cov, scratch)
+    end
+end
+
+function _turn_dispersive_reader(row, inputs, sigz, ::Type{T}) where {T}
+    optics = inputs.optics
+    d = optics.dispersion
+    D = promote_type(T, eltype(d.zeta), eltype(d.eta))
+    graph = _dispersion_graph(collect(D, d.zeta), collect(D, d.eta)).graph
+    transverse = _turn_transverse_reader(row, inputs, T)
+    spread = _turn_field!(row, inputs.sigma_delta)
+    longitudinal = zeros(D, 2, 2)
+    cross = zeros(D, 4, 2)
+    projected = zeros(D, 4, 4)
+    full = zeros(D, 6, 6)
+    scratch = similar(full)
+    cov = zeros(T, 6, 6)
+    check = similar(cov)
+    return function ()
+        sd, sz = T(_turn_read(spread)), T(_turn_read(sigz))
+        isfinite(sd) && sd > zero(T) || throw(ArgumentError("sigma_delta must be positive and finite"))
+        moment = _strong_position_block_positive(transverse())
+        longitudinal[1, 1], longitudinal[2, 2] = sz^2, sd^2
+        mul!(cross, graph, longitudinal)
+        mul!(projected, cross, transpose(graph))
+        for j in 1:4, i in 1:4
+            full[i, j] = moment[i, j] + projected[i, j]
+        end
+        for j in 1:2, i in 1:4
+            full[i, j+4] = full[j+4, i] = cross[i, j]
+        end
+        full[5, 5], full[6, 6] = longitudinal[1, 1], longitudinal[2, 2]
+        copyto!(cov, _validate_covariance!(full, scratch))
+        return _validate_covariance!(cov, check)
+    end
+end
+
+function _turn_distribution(row, spec, kernel, sigz, ::Type{T}) where {T}
+    inputs = _gaussian_turn_inputs(spec)
+    cov6 = getparam(spec, :covariance, nothing)
+    if inputs !== nothing && cov6 !== nothing
+        if inputs.sigma_delta !== nothing
+            # Placement overrides apply after the constructor. If just the
+            # stored slice length changed, recheck it against the original
+            # covariance, as a fresh construction plus that override does.
+            length_input = :sigz in getparam(spec, :_turn_overrides, ()) ?
+                           _turn_field!(row, inputs.sigz) : sigz
+            return nothing, _turn_dispersive_reader(row, inputs, length_input, T)
+        elseif inputs.covariance !== nothing && size(inputs.covariance) == (6, 6)
+            cov6 = inputs.covariance
+        end
+    end
+    if cov6 !== nothing
+        return nothing, _turn_covariance_reader(row, cov6, T)
+    end
+    if inputs !== nothing
+        if inputs.covariance === nothing
+            return _turn_transverse_reader(row, inputs, T), nothing
+        end
+        return _turn_covariance_reader(row, inputs.covariance[1:4, 1:4], T), nothing
+    end
+    return _turns_on(kernel, :covariance) ?
+        (_turn_covariance_reader(row, param(kernel, :covariance), T), nothing) : (nothing, nothing)
+end
+
+function _refresh_distribution!(b::ThinStrongBeam{M,T,P}, get4, get6, scratch, sigz) where {M,T,P}
+    if get6 !== nothing
+        cov = get6()
+        sigz === nothing || _check_sigz_against_covariance(sigz, cov)
+        conditional, work = scratch
+        slope = _condition_transverse!(conditional, cov)
+        checked = _strong_position_block_positive(_validate_covariance!(conditional, work))
+        b.moments = _checked_moments(P, checked)
+        return slope, sigz === nothing ? sqrt(cov[5, 5]) : sigz
+    end
+    if get4 !== nothing
+        b.moments = _checked_moments(P, _strong_position_block_positive(get4()))
+    end
+    return nothing, sigz
+end
+
+# The quadrature nodes of every generated rule except :equal_width
+# scale with sigz. Keep their dimensionless factors, including the order
+# of the multiplications and the precision of the original quadrature.
+function _turn_slice_nodes(row, spec, ns, ::Type{T}) where {T}
+    center = getparam(spec, :slice_center, nothing)
+    if center !== nothing
+        c = _strong_fields(row, center)
+        w = _strong_fields(row, param(spec, :slice_weight))
+        return function (b, s)
+            b.slice_center .= _strong_read(T, c)
+            b.slice_weight .= _strong_read(T, w)
+            return nothing
+        end
+    end
+    method = getparam(spec, :slice_method, :sqrt_density)
+    if method === :equal_width
+        width = _turn_field!(row, param(spec, :slice_width))
+        return (b, s) -> _equal_width_slices!(b.slice_center, b.slice_weight, ns, s, T(_turn_read(width)))
+    end
+    ns == 1 && return nothing
+    if method === :equal_area_centroid
+        pdf = [_snorm_pdf_at(_equal_charge_edge(T, i-1, ns)) -
+               _snorm_pdf_at(_equal_charge_edge(T, i, ns)) for i in 1:ns]
+        return (b, s) -> (b.slice_center .= (s * T(ns)) .* pdf)
+    elseif method === :equal_area
+        medians = _equal_area_medians(ns)
+        return (b, s) -> (b.slice_center .= medians .* (SQRT2 * s))
+    end
+    U = method === :gauss_hermite ? Float64 : T
+    unit, _ = _gaussian_slices(U, ns, nothing, nothing, one(U), method, nothing)
+    nodes = collect(unit)
+    return (b, s) -> (b.slice_center .= nodes .* s)
+end
+
+function _turn_slice_offsets(row, spec)
+    return map((:slice_hoffset, :slice_pxoffset, :slice_voffset, :slice_pyoffset)) do key
+        raw = getparam(spec, key, nothing)
+        raw === nothing ? nothing : _strong_fields(row, raw)
+    end
+end
+
+function _refresh_offsets!(dest::Vector{T}, raw, slope, centers, index) where {T}
+    if raw !== nothing
+        dest .= _strong_read(T, raw)
+    elseif slope !== nothing
+        fill!(dest, zero(T))
+    end
+    if slope !== nothing
+        for j in eachindex(dest)
+            dest[j] += slope[index] * centers[j]
+        end
+    end
+    if raw !== nothing || slope !== nothing
+        all(isfinite, dest) || throw(ArgumentError("nonfinite Gaussian slice offset"))
+    end
+    return nothing
+end
+
+struct _TurnStrongBeam{B,F}
+    nominal::B
+    refresh!::F
+end
+(f::_TurnStrongBeam)(b, ref) = f.refresh!(b, ref)
+
+function _turn_realiser(row, spec::ElementSpec{:gaussian_strong_beam},
+                        base::GaussianStrongBeam{M,T}, program, circumference) where {M,T}
+    kernel = param(spec, :thin)
+    owner = _strong_beam_scale_form(spec) === :none ? kernel : spec
+    scale = _turn_strong_scale(row, owner, T, program)
+    orbit = _turn_strong_orbit(row, kernel)
+    sigz = _turn_field!(row, getparam(spec, :sigz, nothing))
+    get4, get6 = _turn_distribution(row, spec, kernel, sigz, T)
+    scratch = get6 === nothing ? nothing : (zeros(T, 4, 4), zeros(T, 4, 4))
+    vary_nodes = get6 !== nothing || any(k -> _turns_on(spec, k),
+                                        (:sigz, :slice_center, :slice_weight, :slice_width))
+    nodes = vary_nodes ? _turn_slice_nodes(row, spec, base.ns, T) : nothing
+    offsets = _turn_slice_offsets(row, spec)
+    refresh! = function (b, ref)
+        _refresh_strong_kernel!(b.thin, scale, orbit, ref)
+        sz = sigz === nothing ? nothing : T(_turn_read(sigz))
+        slope, size_z = _refresh_distribution!(b.thin, get4, get6, scratch, sz)
+        size_z === nothing || (isfinite(size_z) && size_z > zero(T)) ||
+            throw(ArgumentError("Gaussian sigz must be positive and finite"))
+        if nodes !== nothing
+            nodes(b, size_z)
+            all(isfinite, b.slice_center) || throw(ArgumentError("nonfinite Gaussian slice_center"))
+            all(isfinite, b.slice_weight) || throw(ArgumentError("nonfinite Gaussian slice_weight"))
+        end
+        _refresh_offsets!(b.slice_hoffset, offsets[1], slope, b.slice_center, 1)
+        _refresh_offsets!(b.slice_pxoffset, offsets[2], slope, b.slice_center, 2)
+        _refresh_offsets!(b.slice_voffset, offsets[3], slope, b.slice_center, 3)
+        _refresh_offsets!(b.slice_pyoffset, offsets[4], slope, b.slice_center, 4)
+        return b
+    end
+    return _TurnStrongBeam(deepcopy(base), refresh!)
+end
+
+function _turn_realiser(row, spec::ElementSpec{:thin_strong_beam},
+                        base::ThinStrongBeam{M,T}, program, circumference) where {M,T}
+    scale = _turn_strong_scale(row, spec, T, program)
+    orbit = _turn_strong_orbit(row, spec)
+    get4 = _turns_on(spec, :covariance) ? _turn_covariance_reader(row, param(spec, :covariance), T) : nothing
+    refresh! = function (b, ref)
+        _refresh_strong_kernel!(b, scale, orbit, ref)
+        _refresh_distribution!(b, get4, nothing, nothing, nothing)
+        return b
+    end
+    return _TurnStrongBeam(deepcopy(base), refresh!)
+end
+
+function _restore_strong!(b::ThinStrongBeam, nominal)
+    for name in fieldnames(typeof(b))
+        name === :last_luminosity || setfield!(b, name, getfield(nominal, name))
+    end
+    return b
+end
+function _restore_strong!(b::GaussianStrongBeam, nominal)
+    _restore_strong!(b.thin, nominal.thin)
+    for name in fieldnames(typeof(b))
+        v = getfield(b, name)
+        v isa AbstractVector && copyto!(v, getfield(nominal, name))
+    end
+    return b
+end
+_restore_turn!(f::_TurnStrongBeam, base) = _restore_strong!(base, f.nominal)
+
 @element_spec begin
     kind = :thin_strong_beam
     spec_type = ElementSpec{:thin_strong_beam}
@@ -3048,7 +3507,7 @@ end
         sigz=ParamMeta(type=Union{Nothing,Real}, meaning="strong-beam longitudinal rms size; required unless explicit slice_center and slice_weight are supplied, a 6 x 6 covariance is stored (then sqrt(cov[5,5])), or ns = 1 (one slice sits at z = 0 with weight 1 for every slice_method but :equal_width, which keeps requiring sigz and slice_width)"),
         covariance=ParamMeta(type=Union{Nothing,AbstractMatrix}, meaning="optional 6 x 6 Gaussian covariance, given or built by the constructor from a LinearOptics point carrying dispersion with sigz and sigma_delta (design S2; the constructor also takes a 4 x 4, the slice's transverse covariance, which goes into thin); slices use conditional transverse moments"),
         slice_method=ParamMeta(type=Symbol, default=:sqrt_density, alternatives=SLICE_METHODS, meaning="longitudinal slicing rule: :sqrt_density (default, Furman #4), :equal_area (#2), :equal_area_centroid (#3), :min_cdf_area (#5), :equal_spacing_density (#1), :gauss_hermite, or :equal_width; see docs/theory/gaussian_longitudinal_slicing.md"),
-        slice_width=ParamMeta(type=Union{Nothing,Real}, meaning="slice width for :equal_width; unused by every other slice_method"),
+        slice_width=ParamMeta(type=Union{Nothing,Real}, meaning="positive finite slice width for :equal_width. Other methods ignore a static width and refuse a turn-dependent width"),
         tracking_method=ParamMeta(type=AbstractTrackingMethod, default=WeakStrongBeamBeamMap(), meaning="per-element tracking method"),
         _PLACEMENT_PARAMS...,
     )
