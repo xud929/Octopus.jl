@@ -1,172 +1,119 @@
-# Handoff for turn values, stage 1a
+# Handoff for turn values, stage 1b
 
-**Status: approved.**
+**Status: awaiting approval.**
 
-The owner chose **“start the handoff”** as approval of this plan and the
-workflow in section 6. When the owner sends that instruction, verify section
-1, summarize the task, setup and differences, then record the instruction in
-section 8 and set the status to approved **before implementation**. No repeat
-interview is needed. A request to read or discuss the plan stays read-only.
+The owner's [start instruction](history/turn_value_decisions_2026_12_20.md)
+is “Start the handoff.” It approves the written scope and workflow. Verify
+section 1, summarize the state, differences and plan, then record the
+instruction in section 8 and set the status to approved before any edits.
+A request just to read or discuss the plan stays read-only.
 
 ## 1. State and verification
 
-Expect a clean `main` at the commit carrying this handoff, following
-`d924208a` and the original runtime revision `ce34c831`. The expected remote
-after the gated push is the same commit. Check the actual state first.
+Expect a clean `main` at the commit carrying this handoff, with the owner's
+`paper-cpc` worktree separate. Preserve it and any new user work. Compare
+the tracking ref with the live branch before reporting a missing push.
 
 ```bash
 git status -sb
 git worktree list
-git log --oneline ce34c831..HEAD
-git log -1 --format=%B
+git log --oneline 159011ad..HEAD
+git log -2 --format=%B
 git rev-parse HEAD origin/main
 git ls-remote origin refs/heads/main
-git diff --name-only ce34c831 HEAD -- src test examples
 pgrep -af '[P]kg.test|[r]untests.jl|[m]piexec'
 nvidia-smi --query-compute-apps=pid,process_name --format=csv
 ```
 
-The main checkout and the owner's separate `paper-cpc` worktree should be
-the only ones. Leave the latter alone. The temporary fixture checkout was
-removed. No session jobs should remain. Check the local gate receipt in the
-commit message and `result/tv0/full.log` if available. If the local tracking
-ref is stale, compare with the live remote before inferring a missing push.
-SSH may need the owner's existing agent socket. Preserve any new user work.
+The owner's SSH agent may need its existing socket. Check the full-gate
+receipt in the carrying commit message and `result/tv1a/full.log` when
+available. No development or gate jobs should remain. If the gate is
+missing or failed, it remains owed before a push.
 
-## 2. Completed work and outstanding checks
+## 2. Completed work and checks to read
 
-- `d924208a` records the [owner's decisions](history/turn_value_decisions_2026_12_20.md),
-  including the workflow and successful CPU CI runs 534 and 535.
-- The commit carrying this file adds [stage 0](history/turn_values_stage0_2026_12_20.md),
-  its [targeted review](history/audit_turn_values_stage0_2026_12_20.md),
-  drivers and reference tables. It leaves runtime code unchanged. The batch
-  owes the full four-thread gate with CUDA before push. Read the carrying
-  commit for the result. A missing result or red gate is still owed.
-- Read and record the Actions run for that push first. Find it by the full
-  commit SHA in [Actions](https://github.com/xud929/Octopus.jl/actions) or
-  `GET /repos/xud929/Octopus.jl/actions/runs?head_sha=<sha>`. Inspect the
-  shards, their join and its suite-minutes annotation. Document any outstanding
-  CI work. CI covers CPU only.
-- The archive is local in `result/evidence_store/turn_values_stage0_2026_12_20/`.
-  The tracked [manifest](../validation/reference/turn_values_stage0/SHA256SUMS)
-  verifies it. If absent, reproduce on the stage 0 commit in an isolated
-  worktree before edits. Keep the original unchanged.
+Read the [stage record](history/turn_values_stage1a_2026_12_20.md)
+and [neighbour audit](history/audit_turn_values_stage1a_2026_12_20.md).
+Implementation commit `9f9b60e4` follows the approval in `4e100934`.
+The [gate follow-up](history/audit_turn_values_gate_followup_2026_12_20.md) records the corrections in `ff80a01d`.
+The records identify the corrected energy and cavity paths, the unchanged
+stage 0 archive, the additional observable discrepancies and D10 timings.
+Before changing code, find the CPU Actions run for the handoff push by
+the full SHA, check the six shards, accounting job and suite-minutes
+annotation, then record the result. CI has no CUDA device.
 
 ## 3. Next task
 
-Implement **stage 1a only**, plan step (10) in [todo.md](todo.md). Follow
-[the design](design/turn_values.md) sections 6, 8 and 9. Start with the
-following work in dependency order.
+Implement **stage 1b only** of [plan step 10](todo.md), following the
+[approved stages](design/turn_values.md#9-staging).
 
-1. Check the baseline against its reference. Investigate the ledger row
-   “Same-tree differences in the turn-value baseline's observables”.
-   Seven CPU artifacts differed in PIC mesh means and two CUDA Float32
-   spectral artifacts exceeded moment bounds on unchanged code. Keep the
-   original controls and thresholds. Separate these from migration effects
-   and report any unresolved differences. Map every contract and test
-   of the old arithmetic and ramp refusals, including `lattice_machine.jl`
-   and the configuration effectiveness contract. Write failing checks first.
-2. Implement tables, named pure functions with nominal values, programs,
-   `TURN`, `turn_value`, program knobs and deferred arithmetic. Keep numeric
-   namespace reads and refuse eager number conversion. Derive the physical
-   field boundary from metadata. Keep numerical configuration fixed.
-3. Preserve constructor inputs and overrides for replay. Build the plan
-   with zero lookahead, shared sources, wrapper walks including F-69,
-   typed host realisers and validation before each turn. Cover thin and
-   finite RF and crab cavities, Gaussian strong beams and `Linear6D`.
-   Reject unsupported dynamic kinds by name. Test replay and restoration
-   on both precisions, including interrupted windows.
-4. Migrate the flat ramp to `reference_program`. Implement 7a for static
-   and programmed energies, including the compile key and live `kbb`.
-   Retain the prepared RF arithmetic, entrance checks, boundary map and
-   observer order. Migrate affected callers and instruments together.
-   Preserve the stage 0 inputs and report measured differences.
-5. Keep static lines on the plain path. Refresh long lines in place,
-   correct the fast-loop docstring, prepare device-ready segments and
-   measure allocation and D10 on the covered kinds. Report host refresh
-   against the 1% target and total overhead separately. Log any miss.
-
-Leave other kinds and the full grid to 1b. Noise migration, the new recording
-format, generators and buffering, placement, per-cavity references, MPI
-and strong-strong ramps and spectral work stay in their later stages.
-Keep the existing noise paths testable in the meantime.
-
-Apply the `AGENTS.md` rows for a multi-session plan, elements, public options,
-contracts, CUDA and concurrency, validation, benchmarking, documentation
-and committing. Apply the defect and audit rows to fixes and the closing
-neighbour review. Use the Verification Matrix for every affected class.
-Run the applicable T1–T17 checks, registry and effectiveness checks,
-source-wide symbol searches, backend and thread tests, preservation and
-the affected rounding files with CUDA hidden. Run the full gate last.
+1. Reproduce the stage 1a preservation checks. Keep the original controls
+   and report every remaining difference. Map tests and static constructor
+   refusals before changing behaviour.
+2. Derive outstanding kinds and eligible physical fields from the registry
+   and actual realisers. Cover the remaining kinds' own physical inputs.
+   Keep counts, integration choices, shapes, names, methods and flags fixed.
+   Placement and survey changes wait for stage 4. Keep named compile
+   refusals wherever a typed realiser is missing.
+3. Check nominal reconstruction and per-turn validation against independent
+   numeric construction and task binds at both precisions. Enforce T1 across
+   the registry, including nested forms, overrides and interrupted windows.
+4. Complete T10 and T17 over D10's full grid on a quiet machine. Record host
+   refresh relative to the production CUDA turn and end-to-end overhead
+   separately. Keep an explicit row for every miss.
+5. Follow the applicable `AGENTS.md` routes for multi-session work, elements,
+   public interfaces, contracts, concurrency and CUDA, validation, performance,
+   documentation, neighbour audit and committing. Run the targeted checks
+   and the affected rounding files with CUDA hidden before the full gate.
+   Finish with a reviewed change, evidence, index and ledgers, a new handoff
+   and the CUDA-active four-thread full gate on the final tree.
 
 ```bash
 julia --project=. --threads=4 -e 'using Pkg; Pkg.test(julia_args=["--threads=4"])'
 ```
 
-Done means measured behaviour, reviewed changes, targeted neighbour audit,
-evidence, index and ledgers committed, a new handoff, and a green full gate
-with active CUDA and exact suite accounting on the final tree before push.
-Report all skips, departures and anything owed.
+Noise migration and the new recording format, buffering, generators, new
+reference models, MPI and strong-strong reference programs and spectral
+changes remain in later stages.
 
 ## 4. Recommended setup
 
-Use the current coding model with high reasoning effort for implementation
-and independent review, and the highest available effort for integration
-and physics decisions. Start with a coordinator and one read-only reviewer
-of old contracts. Once interfaces settle, split disjoint work into isolated
-worktrees with separate depots. Keep shared plan and launch edits together.
-Allow a full working day or more, including the gate. Use this host's RTX
-4500 Ada for verification and reserve a quiet interval for measurements.
-Run one suite at a time. Avoid other compilation during the gate.
+Use the current coding model, high reasoning effort for implementation
+and independent review, and the highest available for integration and
+physics choices. Start with a coordinator and a read-only coverage review.
+Once the interfaces settle, split disjoint kinds into isolated worktrees
+with separate first depots. Reserve the RTX 4500 Ada and four Julia threads
+for verification. Allow a working day or more. Run one suite at a time
+and avoid other compilation during the gate.
 
 ## 5. Reading order
 
-1. `AGENTS.md`, [session guide](guides/session_handoff.md), this handoff,
-   [todo.md](todo.md) plan and turn-modulation rows, and
-   [experiences.md](experiences.md) in full before editing.
-2. [Approval](history/turn_value_decisions_2026_12_20.md), then
-   [turn values](design/turn_values.md) sections 11, 9, 3–6 and 8.
-   Read [stage 0](history/turn_values_stage0_2026_12_20.md) before changing
-   an instrument. Use [reference ramp theory](theory/reference_ramp.md)
-   section 2 for the boundary map.
-3. The matching guides and named checks in the routing table as each unit
-   starts. Read the relevant contracts, constructor and backend twins,
-   task consumers and testsets before edits. The design's section 2 maps
-   today's code.
+Read `AGENTS.md`, the [session guide](guides/session_handoff.md), this
+file, plan step 10 and the related [ledger rows](todo.md), then
+[experiences](experiences.md) in full before editing. Read the
+[decisions](history/turn_value_decisions_2026_12_20.md), design sections
+11, 9, 3–6 and 8, the stage 0 and 1a records, and the relevant guides as
+each unit starts. The [current API](public_api.md#turn-values-and-reference-programs)
+and `src/tasks/turn_plan.jl` show the spec-to-runtime boundary.
 
-## 6. Binding decisions and open questions
+## 6. Decisions and open questions
 
-The owner's [recorded workflow](history/turn_value_decisions_2026_12_20.md)
-covers local CPU and GPU development, worktrees, independent review,
-commits with evidence and automatic push of `main` after the required gate
-passes. Resolve in-scope failures and rerun the applicable checks. Never
-push a failing tree. Preserve existing work and frozen history.
-Carry genuinely new decisions to the next handoff and continue unblocked
-work. No design questions remain for 1a. The owner has yet to run
-`profiling/mpi_lock_heartbeat.jl` on Perlmutter. This remains separate
-and does not block the stage.
+The [approved workflow](history/turn_value_decisions_2026_12_20.md)
+covers CPU and GPU development, isolated worktrees, review, evidence,
+local commits and automatic push of main after the required gate passes.
+Resolve failures in scope and rerun the checks. Never push a failing tree.
+Do not rewrite history, discard user work or change frozen records.
+Carry genuinely new decisions to the next handoff. The owner's Perlmutter
+heartbeat measurement is separate.
 
 ## 7. Risks
 
-- Compare like Julia flags, initial coordinates, precision and backend.
-  Track variable CUDA endpoints against their measured controls. Never
-  replace a reference to make a mismatch disappear.
-- Check actual execution receipts and source identity. A host collective
-  can appear during GPU tracking. A direct namespace read can freeze a knob.
-- A zero-lookahead reference boundary still needs the next energy.
-  Check split windows, stale compile keys, nominal restoration and long lines.
-- Keep the approval edit in the first commit. Copy this handoff to
-  `result/handoff/` before replacing it and keep decisions in dated records.
+Preserve source identity across copies and machine snapshots. A numeric
+namespace read freezes a static knob. Recheck local energy at repeated
+placements, including behind frames. A type-stable host beam can still
+select different device kernels. Preflight every variant before mutation.
+A fresh numeric replay and an independent observable control answer
+different questions. Match initial coordinates, Julia flags and backend
+at the consumer. Never change a threshold to absorb a discrepancy.
 
 ## 8. Approval
-
-On 2026-12-20 the owner wrote “Start the handoff.” This approves stage 1a
-and section 6's workflow, including local CPU and CUDA runs, independent
-review in isolated worktrees, commits with evidence and a push of main
-after the full CUDA-active gate passes. No change to scope.
-
-Verified a clean main at `159011ad` with matching local and live remote
-refs, the two expected worktrees, no session jobs, the recorded gate tree
-and log digest, and all 1,212 archive hashes. The existing SSH agent
-resolved the initial missing-agent error. [CI run 536](https://github.com/xud929/Octopus.jl/actions/runs/50676625048)
-passed all six CPU shards and [accounting](https://github.com/xud929/Octopus.jl/actions/runs/50676625048/job/156389792053).
