@@ -1,0 +1,4 @@
+Precompiling packages...
+  69369.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 71 seconds. 156 already precompiled.
+API examples passed

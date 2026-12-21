@@ -1,0 +1,72 @@
+Float32 drift ArgumentError: drift  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float32 quadrupole ArgumentError: quadrupole  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float32 quadrupole ArgumentError: quadrupole  (kn, ks) has no typed turn realiser
+Float32 sextupole ArgumentError: sextupole  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float32 sextupole ArgumentError: sextupole  (kn, ks) has no typed turn realiser
+Float32 octupole ArgumentError: octupole  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float32 octupole ArgumentError: octupole  (kn, ks) has no typed turn realiser
+Float32 multipole ArgumentError: multipole  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float32 multipole ArgumentError: multipole  (kn, ks) has no typed turn realiser
+Float32 sbend ArgumentError: sbend  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float32 sbend ArgumentError: sbend  (kn, ks) has no typed turn realiser
+Float32 thin_multipole ArgumentError: thin_multipole  (knl, ksl) has no typed turn realiser
+Float32 thin_multipole ArgumentError: thin_multipole  (knl, ksl) has no typed turn realiser
+Float32 thin_dipole ArgumentError: thin_dipole  (knl, ksl) has no typed turn realiser
+Float32 thin_dipole ArgumentError: thin_dipole  (knl, ksl) has no typed turn realiser
+Float32 thin_quadrupole ArgumentError: thin_quadrupole  (knl, ksl) has no typed turn realiser
+Float32 thin_quadrupole ArgumentError: thin_quadrupole  (knl, ksl) has no typed turn realiser
+Float32 thin_sextupole ArgumentError: thin_sextupole  (knl, ksl) has no typed turn realiser
+Float32 thin_sextupole ArgumentError: thin_sextupole  (knl, ksl) has no typed turn realiser
+Float32 hkicker ArgumentError: hkicker  (hkick) has no typed turn realiser
+Float32 vkicker ArgumentError: vkicker  (vkick) has no typed turn realiser
+Float32 kicker ArgumentError: kicker  (hkick, vkick) has no typed turn realiser
+Float32 solenoid ArgumentError: solenoid  (kn, kskew) has no typed turn realiser
+Float32 solenoid ArgumentError: solenoid  (kn, ks, kskew) has no typed turn realiser
+Float32 corrector ArgumentError: corrector  (hkick, vkick) has no typed turn realiser
+Float32 aperture ArgumentError: aperture  (dx, dy, x_limit, y_limit) has no typed turn realiser
+Float32 patch ArgumentError: patch  (t_offset) has no typed turn realiser
+Float32 lorentz_boost ArgumentError: lorentz_boost  (angle) has no typed turn realiser
+Float32 rev_lorentz_boost ArgumentError: rev_lorentz_boost  (angle) has no typed turn realiser
+Float32 crab_dispersion ArgumentError: crab_dispersion  (zeta1, zeta2, zeta3, zeta4) has no typed turn realiser
+Float32 momentum_dispersion ArgumentError: momentum_dispersion  (eta1, eta2, eta3, eta4) has no typed turn realiser
+Float32 xy_coupling ArgumentError: xy_coupling  (r1, r2, r3, r4) has no typed turn realiser
+Float32 chromaticity_kick ArgumentError: chromaticity_kick  (R, alpha, beta, eta, xi, zeta) has no typed turn realiser
+Float32 lumped_radiation ArgumentError: lumped_radiation  (R, alpha, beta, damping_turns, emit, eta, zeta) has no typed turn realiser
+Float32 thin_accelerating_cavity ArgumentError: thin_accelerating_cavity  (frequency, gamma0, phase, strength) has no typed turn realiser
+Float32 thin_accelerating_cavity ArgumentError: thin_accelerating_cavity  (charge, e0, mc2, voltage) has no typed turn realiser
+Float64 drift ArgumentError: drift  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float64 quadrupole ArgumentError: quadrupole  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float64 quadrupole ArgumentError: quadrupole  (kn, ks) has no typed turn realiser
+Float64 sextupole ArgumentError: sextupole  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float64 sextupole ArgumentError: sextupole  (kn, ks) has no typed turn realiser
+Float64 octupole ArgumentError: octupole  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float64 octupole ArgumentError: octupole  (kn, ks) has no typed turn realiser
+Float64 multipole ArgumentError: multipole  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float64 multipole ArgumentError: multipole  (kn, ks) has no typed turn realiser
+Float64 sbend ArgumentError: sbend  (b0, e1, e2, fint1, fint2, hface1, hface2, hgap1, hgap2, kn, ks, va, vs, wedge_coeff) has no typed turn realiser
+Float64 sbend ArgumentError: sbend  (kn, ks) has no typed turn realiser
+Float64 thin_multipole ArgumentError: thin_multipole  (knl, ksl) has no typed turn realiser
+Float64 thin_multipole ArgumentError: thin_multipole  (knl, ksl) has no typed turn realiser
+Float64 thin_dipole ArgumentError: thin_dipole  (knl, ksl) has no typed turn realiser
+Float64 thin_dipole ArgumentError: thin_dipole  (knl, ksl) has no typed turn realiser
+Float64 thin_quadrupole ArgumentError: thin_quadrupole  (knl, ksl) has no typed turn realiser
+Float64 thin_quadrupole ArgumentError: thin_quadrupole  (knl, ksl) has no typed turn realiser
+Float64 thin_sextupole ArgumentError: thin_sextupole  (knl, ksl) has no typed turn realiser
+Float64 thin_sextupole ArgumentError: thin_sextupole  (knl, ksl) has no typed turn realiser
+Float64 hkicker ArgumentError: hkicker  (hkick) has no typed turn realiser
+Float64 vkicker ArgumentError: vkicker  (vkick) has no typed turn realiser
+Float64 kicker ArgumentError: kicker  (hkick, vkick) has no typed turn realiser
+Float64 solenoid ArgumentError: solenoid  (kn, kskew) has no typed turn realiser
+Float64 solenoid ArgumentError: solenoid  (kn, ks, kskew) has no typed turn realiser
+Float64 corrector ArgumentError: corrector  (hkick, vkick) has no typed turn realiser
+Float64 aperture ArgumentError: aperture  (dx, dy, x_limit, y_limit) has no typed turn realiser
+Float64 patch ArgumentError: patch  (t_offset) has no typed turn realiser
+Float64 lorentz_boost ArgumentError: lorentz_boost  (angle) has no typed turn realiser
+Float64 rev_lorentz_boost ArgumentError: rev_lorentz_boost  (angle) has no typed turn realiser
+Float64 crab_dispersion ArgumentError: crab_dispersion  (zeta1, zeta2, zeta3, zeta4) has no typed turn realiser
+Float64 momentum_dispersion ArgumentError: momentum_dispersion  (eta1, eta2, eta3, eta4) has no typed turn realiser
+Float64 xy_coupling ArgumentError: xy_coupling  (r1, r2, r3, r4) has no typed turn realiser
+Float64 chromaticity_kick ArgumentError: chromaticity_kick  (R, alpha, beta, eta, xi, zeta) has no typed turn realiser
+Float64 lumped_radiation ArgumentError: lumped_radiation  (R, alpha, beta, damping_turns, emit, eta, zeta) has no typed turn realiser
+Float64 thin_accelerating_cavity ArgumentError: thin_accelerating_cavity  (frequency, gamma0, phase, strength) has no typed turn realiser
+Float64 thin_accelerating_cavity ArgumentError: thin_accelerating_cavity  (charge, e0, mc2, voltage) has no typed turn realiser

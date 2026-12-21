@@ -779,3 +779,73 @@ end
         @test_throws "symplectic" refresh(base, nothing)
     end
 end
+
+@testset "Turn values in linear optics, boosts and patch timing reproduce numeric tracking" begin
+    O = Octopus
+    policy = CPUThreadsExecutionPolicy(threads=1)
+    scale = @knob ec_turn.scale = 0.9
+    v = TurnValue([0.017, -0.021]; nominal=0.014, name="map drive")
+    for T in (Float32, Float64)
+        # Alternate numbers, an independent knob and live slots. Raw specs
+        # exercise omitted defaults and the explicit second coupling form.
+        maps(q, s) = (
+            ElementSpec{:crab_dispersion}(; numeric_type=T, zeta2=q),
+            MomentumDispersionSpec{T}(; eta1=-q, eta3=s),
+            XYCouplingSpec{T}(; r1=0.2, r2=q, r3=-0.02, mode=XY_MODEB),
+            ElementSpec{:chromaticity_kick}(; numeric_type=T, xi=(s, q), beta=(1.5, 2+q, 9),
+                alpha=(q, 0.3), zeta=(0, q, 0, 0), eta=(0, 0, 0, -q), R=(0.1, 0, q, 0.2), form=2),
+            LorentzBoostSpec{T}(q),
+            PatchSpec{T}(; dx=2e-5, angle_s=0.002, t_offset=0.001q, convention=:madx),
+            RevLorentzBoostSpec{T}(; angle=q))
+        set_knob!("ec_turn.scale", 0.9)
+        specs = maps(v, scale)
+        for (spec, nominal, actual) in zip(specs, maps(0.014, 0.9), maps(-0.021, 0.9))
+            w = compile_runtime(spec)
+            @test w.inner === w.base === compile_runtime(nominal)
+            row = O._TurnRow()
+            f = O._turn_realiser(row, spec, w.base, nothing, nothing)
+            O._fill_turn_row!(row, 1)
+            realized = f(w.base, nothing)
+            @test realized === compile_runtime(actual)
+            @test realized !== w.base
+            @test _ec_refresh_bytes(f, w.base) == 0
+        end
+        rep() = Phase6DRep(ntuple(i -> T[1e-5*i, -2e-5*i], 6)...)
+        line(xs) = (BeamLine("moving", xs...; tilt=0.003),)
+        a, b = rep(), rep()
+        task = TrackingTask(line(specs); policy, loss_report=false)
+        for (n, s) in enumerate((0.9, 1.1))
+            set_knob!("ec_turn.scale", s)
+            execute!(task, a; turns=1)
+            fixed = TrackingTask(line(maps(turn_value(v, n-1), s)); policy, loss_report=false)
+            execute!(fixed, b; start_turn=n-1)
+            @test coordinate_arrays(a) == coordinate_arrays(b)
+        end
+    end
+end
+
+@testset "Turn optics validate coupling and derived coefficients before tracking" begin
+    for T in (Float32, Float64)
+        huge = T === Float32 ? 1e30 : 1e200
+        beta = TurnValue([1.0, 0.0]; name="beta", nominal=1.0)
+        bad = TurnValue([0.0, huge]; name="r2")
+        for (spec, key) in (
+            (ChromaticityKickSpec{T}(xi=(1, 2), beta=(beta, 1)), "beta"),
+            (XYCouplingSpec{T}(r2=bad, r3=huge), "r2"),
+            (ChromaticityKickSpec{T}(xi=(1, 2), beta=(1, 1), R=(0.0, 1-beta, 1.0, 0.0)), "XYCoupling"))
+            w = compile_runtime(spec)
+            row = Octopus._TurnRow()
+            f = Octopus._turn_realiser(row, spec, w.base, nothing, nothing)
+            Octopus._fill_turn_row!(row, 0)
+            @test f(w.base, nothing) === w.base
+            Octopus._fill_turn_row!(row, 1)
+            @test _ec_misses(_ec_refusal(() -> f(w.base, nothing)), key) == ""
+        end
+        @test_throws "beta" compile_runtime(ChromaticityKickSpec{T}(xi=(1, 2), beta=(TURN, 1)))
+        for (key, extra) in ((:xi, (1, 2, TURN)), (:beta, (1, 2, 3, TURN)), (:alpha, (1, 2, 3, TURN)))
+            raw = ElementSpec{:chromaticity_kick}(; numeric_type=T, xi=(1, 2), beta=(1, 2),
+                                                  (key => extra,)...)
+            @test_throws string(key) compile_runtime(raw)
+        end
+    end
+end

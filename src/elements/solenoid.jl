@@ -577,6 +577,49 @@ end
                                                 nkey=:kn, skey=:kskew,
                                                 kind=:solenoid)...))
 
+function _solenoid_contraction(L, ks, nst, warn, turn)
+    # Guard the implicit stage's CONVERGENCE, not just the step count.
+    #
+    # `_SOL_MIDPOINT_ITERS` is a fixed 16 sweeps with no residual test, and the
+    # comment above it argues that 16 is enough "for every step count" from a
+    # table measured at the single point L=1.3, ks=1.7, h=0.18. That point has
+    # q = L*ks/(2*nst) = 0.069. The fixed-point map m <- u + (d/2)*f(m)
+    # contracts at rate ~q, so 16 sweeps leave a residual ~q^16 and the whole
+    # argument is a statement about q, not about nst. Outside that regime the
+    # element returned a badly non-symplectic map, or NaN, in silence
+    # (2026-08-05_b audit, U9-1). Measured |J'SJ - S| at the DEFAULT nst=16:
+    #
+    #     L     ks     h     q       residual
+    #     1.3   1.7    0.18  0.069   1.11e-16   <- the regime the table covers
+    #     5.0   1.7    0.1   0.266   1.77e-9
+    #     5.0   5.0    0.1   0.781   0.730
+    #     1.3   20.0   0.1   0.813   7.197
+    #     5.0   20.0   0.1   3.125   NaN
+    #
+    # ks = 20 m^-1 over L = 5 m is an ordinary detector solenoid, and the
+    # ParamMeta text invites users to vary `nst`, so this was reachable by
+    # following the documentation. Measured Lesson 5: a pin quoted outside the
+    # regime it was measured in.
+    #
+    # Construction-time only: costs nothing per particle and leaves the kernel
+    # branch-free for the GPU, which is why `_SOL_MIDPOINT_ITERS` is fixed.
+    q = abs(L * ks) / (2 * nst)
+    nst_ok = ceil(Int, abs(L * ks) / (2 * _SOL_MIDPOINT_CONTRACTION))
+    q < 1 || throw(ArgumentError(
+        "curved solenoid: the implicit-midpoint stage cannot converge with " *
+        "nst = $(nst). The fixed-point contraction factor L*ks/(2*nst) is " *
+        "$(q), which is >= 1, so the $(_SOL_MIDPOINT_ITERS) fixed-point " *
+        "sweeps diverge and the map is not symplectic (it may be NaN). " *
+        "Use nst >= $(nst_ok)."))
+    q <= _SOL_MIDPOINT_CONTRACTION && return false
+    warn && @warn(
+        "curved solenoid$(_magnet_at_turn(turn)): the implicit-midpoint stage is not converged at " *
+        "nst = $(nst); the map is symplectic only to about q^$(_SOL_MIDPOINT_ITERS). " *
+        "Increase nst to $(nst_ok) for a machine-precision map.",
+        contraction_factor = q, nst = nst, suggested_nst = nst_ok)
+    return true
+end
+
 function Solenoid(spec::ElementSpec,
                   method::AbstractTrackingMethod=Symplectic6DMap())
     L = getparam(spec, :L, 0)
@@ -611,46 +654,6 @@ function Solenoid(spec::ElementSpec,
     end
     nst = Int(getparam(spec, :nst, curved ? 16 : 1))
     nst >= 1 || throw(ArgumentError("solenoid nst must be at least 1; got $(nst)"))
-    # Guard the implicit stage's CONVERGENCE, not just the step count.
-    #
-    # `_SOL_MIDPOINT_ITERS` is a fixed 16 sweeps with no residual test, and the
-    # comment above it argues that 16 is enough "for every step count" from a
-    # table measured at the single point L=1.3, ks=1.7, h=0.18. That point has
-    # q = L*ks/(2*nst) = 0.069. The fixed-point map m <- u + (d/2)*f(m)
-    # contracts at rate ~q, so 16 sweeps leave a residual ~q^16 and the whole
-    # argument is a statement about q, not about nst. Outside that regime the
-    # element returned a badly non-symplectic map, or NaN, in silence
-    # (2026-08-05_b audit, U9-1). Measured |J'SJ - S| at the DEFAULT nst=16:
-    #
-    #     L     ks     h     q       residual
-    #     1.3   1.7    0.18  0.069   1.11e-16   <- the regime the table covers
-    #     5.0   1.7    0.1   0.266   1.77e-9
-    #     5.0   5.0    0.1   0.781   0.730
-    #     1.3   20.0   0.1   0.813   7.197
-    #     5.0   20.0   0.1   3.125   NaN
-    #
-    # ks = 20 m^-1 over L = 5 m is an ordinary detector solenoid, and the
-    # ParamMeta text invites users to vary `nst`, so this was reachable by
-    # following the documentation. Measured Lesson 5: a pin quoted outside the
-    # regime it was measured in.
-    #
-    # Construction-time only: costs nothing per particle and leaves the kernel
-    # branch-free for the GPU, which is why `_SOL_MIDPOINT_ITERS` is fixed.
-    if curved
-        q = abs(L * ks) / (2 * nst)
-        nst_ok = ceil(Int, abs(L * ks) / (2 * _SOL_MIDPOINT_CONTRACTION))
-        q < 1 || throw(ArgumentError(
-            "curved solenoid: the implicit-midpoint stage cannot converge with " *
-            "nst = $(nst). The fixed-point contraction factor L*ks/(2*nst) is " *
-            "$(q), which is >= 1, so the $(_SOL_MIDPOINT_ITERS) fixed-point " *
-            "sweeps diverge and the map is not symplectic (it may be NaN). " *
-            "Use nst >= $(nst_ok)."))
-        q <= _SOL_MIDPOINT_CONTRACTION || @warn(
-            "curved solenoid: the implicit-midpoint stage is not converged at " *
-            "nst = $(nst); the map is symplectic only to about q^$(_SOL_MIDPOINT_ITERS). " *
-            "Increase nst to $(nst_ok) for a machine-precision map.",
-            contraction_factor = q, nst = nst, suggested_nst = nst_ok)
-    end
     n = max(length(kn_raw), length(ksk_raw))
     # `numeric_type(spec)`, the one rule of every kind: the stored type of a
     # `SolenoidSpec{T}`, else the promotion of every stored parameter -- the
@@ -658,6 +661,9 @@ function Solenoid(spec::ElementSpec,
     # dying in a `Float64(::Dual)` conversion (2026-08-05 audit, U10-2) --
     # over a Float64 floor.
     T = numeric_type(spec)
+    # A raw spec or an override can carry a Float64 ks that rounds up
+    # to the divergence boundary in Float32. Judge the stored map.
+    curved && _solenoid_contraction(T(L), T(ks), nst, !_turn_nominal_compile(), nothing)
     kn = ntuple(i -> i <= length(kn_raw) ? T(kn_raw[i]) : zero(T), n)
     ksk = ntuple(i -> i <= length(ksk_raw) ? T(ksk_raw[i]) : zero(T), n)
     # The runtime stores hc — the curvature the element actually TRACKS with —
@@ -713,3 +719,50 @@ end
     example = SolenoidSpec(L=2.0, ks=2.18e-3)
     construction_help = "Friendly constructor: SolenoidSpec(; L, ks, h=0, curved=nothing, kn=(), kskew=(), nst=1, tracking_method=Symplectic6DMap()), plus named k0/k1/k2... and skew k0s/k1s/k2s... exactly as QuadrupoleSpec takes them. ks = B_s/(B*rho) is MAD-X's KS and is the SOLENOID strength; because that name is taken, skew multipoles fold into `kskew` rather than the `ks` other magnets use. Multipole strengths are THICK K_n, not the thin family's integrated K_n L. h is the reference-frame curvature and `curved` selects the tracking path, defaulting to curved when h != 0; curved=true at h=0 runs the integrator where the exact map also exists, which validates it directly, and curved=false at h!=0 ignores the curvature and warns. A straight pure solenoid is the exact flow and ignores nst; ks=0 reproduces the exact drift and ks=0 with k1 reproduces QuadrupoleSpec, both to roundoff. With multipoles the map is a second-order Strang splitting over nst steps and is no longer exact, because the solenoid rotates the frame the multipole kicks in. Entrance and exit fringes are included and cannot be disabled: they are the canonical-to-kinetic momentum conversion a transverse vector potential forces, not an optional model. Do not split a solenoid -- a split point lies where the vector potential is non-zero. Derivation: docs/theory/solenoid.md. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form SolenoidSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
+
+mutable struct _TurnSolenoid{C,T,R,S,P,W}
+    const routes::Val{R}
+    const slots::S
+    const potential::P
+    const row::W
+    warned::Bool
+end
+_turn_begin!(f::_TurnSolenoid, first_turn) = (f.warned = false; nothing)
+
+@inline function _native_solenoid(::Val{R}, p) where R
+    n, mc = R
+    psi = mc == 0 ? () : p.psi
+    return Solenoid{typeof(p.method),typeof(p.L),n,_solenoid_curved(p.curved),mc,length(psi)}(
+        p.method, p.L, p.ks, p.h, n == 0 ? () : p.kn, n == 0 ? () : p.ksk, psi, p.nst)
+end
+_solenoid_curved(::Val{C}) where C = C
+
+function _turn_realiser(row, spec::ElementSpec{:solenoid}, base, reference_program, circumference)
+    return _turn_solenoid(row, spec, _turn_numeric(base))
+end
+function _turn_solenoid(row, spec, op::Solenoid{M,T,N,C}) where {M,T,N,C}
+    kn, ksk = _magnet_slots(row,T,spec,:kn,:kskew)
+    paths = Tuple(unique((c.n,c.mc) for c in _magnet_content(kn,ksk,op.h,_SOL_CURVED_ORDER)))
+    potential = _turn_potential(T,paths)
+    slots = (; kn, ksk, ks=_turn_field!(row,getparam(spec,:ks,0)),
+              L=op.L, h=op.h, nst=op.nst)
+    return _TurnSolenoid{C,T,paths,typeof(slots),typeof(potential),typeof(row)}(
+        Val(paths), slots, potential, row, false)
+end
+
+function _refresh_solenoid(f::_TurnSolenoid{C,T}, base, nominal) where {C,T}
+    s = f.slots
+    ks = _turn_number(T,s.ks,:ks)
+    if C && !nominal
+        f.warned |= _solenoid_contraction(s.L, ks, s.nst, !f.warned, f.row.turn)
+    end
+    kn = _magnet_values(T,s.kn,:kn)
+    ksk = _magnet_values(T,s.ksk,:kskew)
+    n = all(iszero,kn) && all(iszero,ksk) ? 0 : length(kn)
+    mc, psi = _magnet_table(f.potential,kn,ksk,s.h)
+    p = (; method=_inner_method(base), L=T(s.L), ks, h=s.h, kn, ksk, psi, nst=s.nst, curved=Val(C))
+    return _magnet_result(f.routes, _native_solenoid, (n,mc), p)
+end
+(f::_TurnSolenoid)(base, ref) = _refresh_solenoid(f,base,false)
+_turn_base(spec::ElementSpec{:solenoid}, base::Solenoid) =
+    _refresh_solenoid(_turn_solenoid(_TurnRow(),spec,base),base,true)

@@ -1,0 +1,6 @@
+Float32 exit 2.544951248848278e9 -> 2.593685515553166e9
+Float32 ArgumentError: thin_accelerating_cavity  (phase, voltage) has no typed turn realiser
+Float32 ArgumentError: aperture jaw (x_limit) has no typed turn realiser
+Float64 exit 2.5449511877675023e9 -> 2.5936854984825945e9
+Float64 ArgumentError: thin_accelerating_cavity  (phase, voltage) has no typed turn realiser
+Float64 ArgumentError: aperture jaw (x_limit) has no typed turn realiser

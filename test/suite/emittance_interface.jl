@@ -820,3 +820,102 @@ end
     @test compile_runtime(rad_entry(variant)).excitation === map(x -> 2x, excitation)
     @test compile_runtime(rad_entry(source)).excitation === excitation
 end
+
+_ei_turn_bytes(f, b) = least_allocated(() -> (f(b, nothing); nothing))
+
+@testset "Radiation turn values preserve excitation draws, methods and stream identity" begin
+    O = Octopus
+    policy = CPUThreadsExecutionPolicy(threads=1)
+    id = O._unheld_rng_id(O.next_rng_id!() + 1_000_000)
+    v = TurnValue([0.0, 0.123456789]; name="radiation", nominal=0.19)
+    for T in (Float32, Float64)
+        build(x, method) = LumpedRadSpec{T}(; damping_turns=(10+x, Inf, 1e8),
+            beta=(0.7, 0.9, 1+x), alpha=(x, -0.1, 0.05), emit=(x*1e-8, 0.0, x*1e-6),
+            zeta=(0.0, x, 0.0, 0.0), eta=(0.0, 0.0, -x, 0.0), R=(x, 0.2, 0.0, 0.1),
+            tracking_method=method, rng_id=id)
+        for method in (Damping6DMap(), Diffusion6DMap(), Radiation6DMap())
+            spec = build(v, method)
+            w = compile_runtime(spec)
+            @test w.inner === compile_runtime(build(0.19, method))
+            @test O._counter_draw_type(w, BigFloat) === (method isa Damping6DMap ? nothing : BigFloat)
+            row = O._TurnRow()
+            f = O._turn_realiser(row, spec, w.base, nothing, nothing)
+            counter = O._GLOBAL_RNG_ID_COUNTER[]
+            for n in 0:1
+                O._fill_turn_row!(row, n)
+                got = f(w.base, nothing)
+                @test got === compile_runtime(build(turn_value(v, n), method))
+                @test got.rng_id == id && got.damping[2] == one(T)
+                @test _ei_turn_bytes(f, w.base) == 0
+            end
+            @test O._GLOBAL_RNG_ID_COUNTER[] == counter
+            a, b = _ei_rep(9, T), _ei_rep(9, T)
+            execute!(TrackingTask((spec,); policy), a; turns=2)
+            for n in 0:1
+                execute!(TrackingTask((build(turn_value(v, n), method),); policy), b; start_turn=n)
+            end
+            @test coordinate_arrays(a) == coordinate_arrays(b)
+        end
+        # The overridden one-row table must disappear from the window check.
+        # An optics point fixes form 2 while the placement changes emit.
+        point = _ei_point(2)
+        short = TurnValue([2e-8]; name="overridden", nominal=1e-8)
+        radiation(e) = LumpedRadSpec{T}(; damping_turns=(2, 3, 4), optics=point,
+                                       emit=e, name="rad", rng_id=id)
+        entry = only(line_entries(BeamLine("ring", radiation((short, 0.0, 0.0)))))
+        emit(x) = (0.0, x*1e-8, 0.0)
+        entry.emit = emit(v)
+        task = TrackingTask((entry,); policy)
+        a, b = _ei_rep(9, T), _ei_rep(9, T)
+        execute!(task, a; turns=2)
+        @test only(O._turn_plan(task).row.sources) === v.source
+        for n in 0:1
+            fixed = radiation(emit(turn_value(v, n)))
+            execute!(TrackingTask((fixed,); policy), b; start_turn=n)
+        end
+        @test coordinate_arrays(a) == coordinate_arrays(b)
+    end
+    # A zero amplitude still consumes a draw. The unsupported beam type
+    # must fail before the upstream drift changes any particle.
+    live = LumpedRadSpec{BigFloat}(; damping_turns=(1, 2, 3), emit=(v, 0.0, 0.0), rng_id=id)
+    rep = _ei_rep(4, BigFloat)
+    @test_throws "counter RNG" execute!(TrackingTask((DriftSpec{BigFloat}(; L=0.1), live); policy), rep)
+    @test coordinate_arrays(rep) == coordinate_arrays(_ei_rep(4, BigFloat))
+    noemit = LumpedRadSpec{BigFloat}(; damping_turns=(1+v, 2, 3), rng_id=id)
+    execute!(TrackingTask((noemit,); policy), rep)
+    @test coordinate_arrays(rep) != coordinate_arrays(_ei_rep(4, BigFloat))
+end
+
+@testset "Radiation validates moving inputs before the offending turn and restores nominal values" begin
+    O = Octopus
+    policy = CPUThreadsExecutionPolicy(threads=1)
+    id = O._unheld_rng_id(O.next_rng_id!() + 1_000_000)
+    for T in (Float32, Float64)
+        # -1e-100 narrows to -0 in Float32. Judge the input before that
+        # conversion as the friendly constructor does.
+        v = TurnValue([2e-8, -1e-100]; name="emit", nominal=3e-8)
+        build(q) = LumpedRadSpec{T}(; name="cooler", damping_turns=(2, 3, 4), emit=(1e-8, q, 0.0), rng_id=id)
+        @test_throws "emit[2]" build(-1e-100)
+        a, b = _ei_rep(5, T), _ei_rep(5, T)
+        line(q) = (DriftSpec{T}(; L=0.5), build(q))
+        task = TrackingTask(line(v); policy)
+        message = _ei_refusal(() -> execute!(task, a; turns=2))
+        @test all(s -> occursin(s, message), ("cooler", "emit[2]", "turn 1"))
+        execute!(TrackingTask(line(2e-8); policy), b)
+        @test coordinate_arrays(a) == coordinate_arrays(b)
+        binding = only(O._turn_plan(task).bindings)
+        @test binding.cell.value === binding.base === compile_runtime(build(3e-8))
+        huge = T === Float32 ? 1e30 : 1e200
+        for (kw, key) in (((; damping_turns=(1, 2, 1-TURN)), "damping_turns[3]"),
+                         ((; beta=(1.0, 1-TURN, 1.0)), "beta[2]"),
+                         ((; beta=(huge, 1.0, 1.0), emit=(huge*TURN, 0.0, 0.0)), "excitation"),
+                         ((; R=(0.0, TURN, 1.0, 0.0)), "XYCoupling"))
+            spec = LumpedRadSpec{T}(; damping_turns=(2.0, 3.0, 4.0), rng_id=id, kw...)
+            w = compile_runtime(spec)
+            row = O._TurnRow()
+            f = O._turn_realiser(row, spec, w.base, nothing, nothing)
+            O._fill_turn_row!(row, 1)
+            @test_throws key f(w.base, nothing)
+        end
+    end
+end

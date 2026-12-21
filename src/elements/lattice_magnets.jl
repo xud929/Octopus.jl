@@ -1068,48 +1068,65 @@ Returns a row-major flat tuple of length `(M+1)^2`, index `k*(M+1)+j+1` holding
 the coefficient of `x^j y^k`.
 """
 function _curved_potential_coeffs(::Type{T}, kn, ks, h, M::Int) where {T}
+    out = _curved_potential_coeffs!(_PotentialWork(T, M), kn, ks, h, M)
+    return Tuple(out)
+end
+
+# One workspace per refresh binding. Keep the recursion, term order and
+# final division identical to construction, including signed-zero terms.
+struct _PotentialWork{T}
+    psi::Matrix{T}
+    g::Vector{T}
+    d::Vector{T}
+end
+_PotentialWork(T, M) = _PotentialWork(Matrix{T}(undef,M+1,M+1), Vector{T}(undef,M+1), Vector{T}(undef,M+1))
+
+function _curved_potential_coeffs!(work::_PotentialWork{T}, kn, ks, h, M::Int) where T
     np = M + 1
-    Ψ = [zeros(T, np) for _ in 0:M]
-    # Psi_0: integrate -(1+hx) By(x,0) with By(x,0) = sum K_n x^n/n!
+    Ψ, g, d = work.psi, work.g, work.d
+    fill!(Ψ, zero(T))
+    # Column k+1 contains Psi_k. Flattening the columns gives the kernel's
+    # x-fast order, including its final row in y.
     fac = one(T)
     for n in 0:(length(kn) - 1)
         n > 0 && (fac *= n)
         c = T(kn[n + 1]) / fac
-        n + 1 <= M && (Ψ[1][n + 2] -= c / (n + 1))
-        n + 2 <= M && (Ψ[1][n + 3] -= c * h / (n + 2))
+        n + 1 <= M && (Ψ[n + 2, 1] -= c / (n + 1))
+        n + 2 <= M && (Ψ[n + 3, 1] -= c * h / (n + 2))
     end
-    # Psi_1 = (1+hx) Bx(x,0) with Bx(x,0) = sum Ks_n x^n/n!
     if M >= 1
         fac = one(T)
         for n in 0:(length(ks) - 1)
             n > 0 && (fac *= n)
             c = T(ks[n + 1]) / fac
-            n <= M && (Ψ[2][n + 1] += c)
-            n + 1 <= M && (Ψ[2][n + 2] += c * h)
+            n <= M && (Ψ[n + 1, 2] += c)
+            n + 1 <= M && (Ψ[n + 2, 2] += c * h)
         end
     end
-    g = T[(-1)^j * h^(j + 1) for j in 0:M]        # series of h/(1+hx)
-    derivative(p) = T[j <= np - 1 ? j * p[j + 1] : zero(T) for j in 1:np]
-    function truncated_product(a, b)
-        c = zeros(T, np)
-        for i in 1:np, j in 1:(np - i + 1)
-            c[i + j - 1] += a[i] * b[j]
-        end
-        return c
+    for j in 0:M
+        g[j+1] = (-1)^j * h^(j+1)
     end
     for k in 0:(M - 2)
-        d1 = derivative(Ψ[k + 1])
-        Ψ[k + 3] = -derivative(d1) .+ truncated_product(g, d1)
-    end
-    kfac = one(T)
-    coeffs = zeros(T, np * np)
-    for k in 0:M
-        k > 0 && (kfac *= k)
-        for j in 0:M
-            coeffs[k * np + j + 1] = Ψ[k + 1][j + 1] / kfac
+        for j in 1:M
+            d[j] = j * Ψ[j+1,k+1]
+        end
+        d[np] = zero(T)
+        for i in 1:np, j in 1:(np - i + 1)
+            Ψ[i+j-1,k+3] += g[i] * d[j]
+        end
+        for j in 1:np
+            d2 = j <= M ? j * d[j+1] : zero(T)
+            Ψ[j,k+3] = -d2 + Ψ[j,k+3]
         end
     end
-    return Tuple(coeffs)
+    kfac = one(T)
+    for k in 0:M
+        k > 0 && (kfac *= k)
+        for j in 1:np
+            Ψ[j,k+1] /= kfac
+        end
+    end
+    return Ψ
 end
 
 """
@@ -2494,10 +2511,14 @@ its Float64 evaluation takes.
 """
 function _dk_route(bend, curved::Bool, h, kn, ks, psi, L, nst::Int, order::Int)
     (bend === false && curved && !isempty(kn)) || return false
-    hr, k0 = Float64(_primal(real(h))), Float64(_primal(real(kn[1])))
-    (iszero(hr) || iszero(k0)) && return false
-    abs(hr - k0) <= _DK_ROUTE_KAPPA * abs(hr) || return false
+    _dk_window(h, kn[1]) || return false
     return _dk_design_exists(h, kn, ks, psi, L, nst, order)
+end
+
+function _dk_window(h, dipole)
+    hr, k0 = Float64(_primal(real(h))), Float64(_primal(real(dipole)))
+    (iszero(hr) || iszero(k0)) && return false
+    return abs(hr - k0) <= _DK_ROUTE_KAPPA * abs(hr)
 end
 
 """
@@ -2874,6 +2895,9 @@ end
 
 const _FRINGE_MODES = (:none, :multipole, :soft_quad, :all)
 
+@inline _magnet_bits(bits,geometry,soft) =
+    bits | (geometry ? FRINGE_DIPOLE_EDGE : 0) | (soft ? FRINGE_SAD_SOFT_EDGE : 0)
+
 function _fringe_bits(mode::Symbol, bend_fringe::Bool, geometry::Bool,
                       bend_fringe_model::Symbol=first(_BEND_FRINGE_MODELS);
                       sad_soft_edge::Bool=false)
@@ -2902,9 +2926,7 @@ function _fringe_bits(mode::Symbol, bend_fringe::Bool, geometry::Bool,
     bend_fringe && (bits |= _BEND_FRINGE_MODEL_BITS[bend_fringe_model])
     # SAD's soft edge rides beside SAD's hard edge only, and only where the
     # compile found a running face with FINT*HGAP (`_sad_soft_edge_runs`).
-    bend_fringe && bend_fringe_model === :sad && sad_soft_edge && (bits |= FRINGE_SAD_SOFT_EDGE)
-    geometry && (bits |= FRINGE_DIPOLE_EDGE)
-    return bits
+    return _magnet_bits(bits, geometry, bend_fringe && bend_fringe_model === :sad && sad_soft_edge)
 end
 
 """
@@ -2923,8 +2945,13 @@ kernel skips a face whose own extent is zero.
 function _sad_soft_edge_runs(bend_fringe::Bool, bend_fringe_model::Symbol,
                              fint1, fint2, hgap1, hgap2, kill1::Bool, kill2::Bool)
     (bend_fringe && bend_fringe_model === :sad) || return false
-    return (!kill1 && !iszero(_sad_soft_edge_extent(fint1, hgap1))) ||
-           (!kill2 && !iszero(_sad_soft_edge_extent(fint2, hgap2)))
+    # A face that runs must have a representable extent, even if the
+    # opposite face already selected the soft-edge kernel.
+    a = kill1 ? zero(fint1) : _sad_soft_edge_extent(fint1, hgap1)
+    b = kill2 ? zero(fint2) : _sad_soft_edge_extent(fint2, hgap2)
+    isfinite(a) && isfinite(b) || throw(ArgumentError(
+        "SAD soft-edge extent must be finite at both live faces, got $a and $b"))
+    return !iszero(a) || !iszero(b)
 end
 
 """
@@ -2961,11 +2988,17 @@ function _warn_fringe_integrals_without_bend_fringe(spec::ElementSpec, bend_frin
                                                     fint1, fint2, hgap1, hgap2)
     (bend_fringe || hasparam(spec, :bend_fringe)) && return nothing
     all(iszero, (fint1, fint2, hgap1, hgap2)) && return nothing
-    @warn "ElementSpec{$(repr(kind(spec)))}: fint1/fint2/hgap1/hgap2 feed the hard-edge dipole " *
+    _turn_nominal_compile() || _report_fringe_integrals(kind(spec), fint1, fint2, hgap1, hgap2, nothing)
+    return nothing
+end
+
+_magnet_at_turn(turn) = turn === nothing ? "" : " at turn $turn"
+function _report_fringe_integrals(k, fint1, fint2, hgap1, hgap2, turn)
+    @warn "ElementSpec{$(repr(k))}$(_magnet_at_turn(turn)): fint1/fint2/hgap1/hgap2 feed the hard-edge dipole " *
           "fringe, which bend_fringe switches and which is off by default on this kind (PTC's " *
           "BEND_FRINGE is a bend's); they are read and do nothing here. Set bend_fringe=true " *
           "to apply the fringe, or bend_fringe=false to say the integrals are deliberate " *
-          "metadata." kind = kind(spec) fint1 = fint1 fint2 = fint2 hgap1 = hgap1 hgap2 = hgap2 maxlog = 1 _id = Symbol(:lattice_fint_without_bend_fringe_, kind(spec))
+          "metadata." kind = k fint1 = fint1 fint2 = fint2 hgap1 = hgap1 hgap2 = hgap2 maxlog = (turn === nothing ? 1 : nothing) _id = Symbol(:lattice_fint_without_bend_fringe_, k, turn === nothing ? "" : "_window")
     return nothing
 end
 
@@ -3125,23 +3158,29 @@ recompiling route that changes a bend pays) 0.81-0.87 -> 0.90-1.14 ms a step; th
 first judged compile of a session about 1.6 s of JIT more.
 """
 function _warn_dk_large_step(spec::ElementSpec, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}) where {M,T,N,ORDER,F,MC,NC,C}
-    (C && (N > 0 || NC > 0)) || return nothing
-    iszero(_primal(real(_dk_dipole(op.kn, op.psi)))) && return nothing
+    _turn_nominal_compile() && return nothing
+    _dk_step_warning(kind(spec), op, nothing)
+    return nothing
+end
+
+function _dk_step_warning(k, op::LatticeMagnet{M,T,N,ORDER,F,MC,NC,C}, turn) where {M,T,N,ORDER,F,MC,NC,C}
+    (C && (N > 0 || NC > 0)) || return false
+    iszero(_primal(real(_dk_dipole(op.kn, op.psi)))) && return false
     v, m = Base.ScopedValues.with(() -> _dk_survival_judged(op), _DK_SURVIVAL_FORMING => true)
-    v.warns || return nothing
+    v.warns || return false
     remedy = v.nst_needed === nothing ?
         "No nst up to $(_DK_SURVIVAL_NST_MAX) silences it: set bend_model = :exact." :
         "Set nst >= $(v.nst_needed) (the smallest step count at which the criterion is silent), or bend_model = :exact."
     twin = v.twin_pass == 0 ? "keeps it through pass $(_DK_SURVIVAL_TWIN_PASSES)" : "loses it at pass $(v.twin_pass)"
-    @warn "ElementSpec{$(repr(kind(spec)))} (L = $(m.L), h = $(m.h), b0 = $(m.b0), kick dipole K0 = $(m.kn[1]), " *
+    @warn "ElementSpec{$(repr(k))}$(_magnet_at_turn(turn)) (L = $(m.L), h = $(m.h), b0 = $(m.b0), kick dipole K0 = $(m.kn[1]), " *
           "nst = $(m.nst), integrator_order = $(ORDER)): repeated alone, its drift-kick integration loses a probe particle " *
           "$(_DK_SURVIVAL_AMPLITUDE) m off the axis in x and y at pass $(v.lost_pass), where its :exact twin (the " *
           "kick's dipole in the exact map, b0 + K0) $twin (the large-step survival criterion: lost within " *
           "$(_DK_SURVIVAL_PASSES) passes, lost meaning beyond $(_DK_SURVIVAL_LOSS) m in x or y or not finite under " *
           "either model, the twin keeping it at least $(_DK_SURVIVAL_MARGIN) times as long); in a " *
           "lattice the beam can be lost where bend_model = :exact keeps it, the run naming no aperture for the " *
-          "loss. " * remedy kind = kind(spec) L = m.L h = m.h b0 = m.b0 K0 = m.kn[1] nst = m.nst integrator_order = ORDER lost_pass = v.lost_pass twin_pass = v.twin_pass nst_needed = v.nst_needed maxlog = 1 _id = Symbol(:lattice_dk_large_step_, kind(spec), :_, hash(m))
-    return nothing
+          "loss. " * remedy kind = k L = m.L h = m.h b0 = m.b0 K0 = m.kn[1] nst = m.nst integrator_order = ORDER lost_pass = v.lost_pass twin_pass = v.twin_pass nst_needed = v.nst_needed maxlog = (turn === nothing ? 1 : nothing) _id = Symbol(:lattice_dk_large_step_, k, :_, hash(m), turn === nothing ? "" : "_window")
+    return true
 end
 
 # The verdict on `op` and the magnet it was judged on (`_warn_dk_large_step`, under `_DK_SURVIVAL_FORMING`).
@@ -3287,6 +3326,43 @@ end
 # U9-2). The completed schemas make that side list unnecessary: the warning
 # checks the schema, and the schema now tells the truth.
 
+function _check_lattice_step(k, L::T, nst, order, hc, b0, single) where T
+    # A curved-frame body step may not turn the frame a quarter turn or more:
+    # the integrable part of every b0 = 0 element -- a curved drift, a curved
+    # quadrupole, a drift-kick bend -- is `_lattice_drift(Val(true))`, whose
+    # straight trajectory must meet the exit plane in FRONT of the particle,
+    # and from |h d| = pi/2 on it never does (the on-axis exit landed at
+    # x = -22.03 m for h = 1.6, L = 1, silently, until the 2026-10-18 audit;
+    # F-163). Refused here by name. A pure drift takes its length in ONE exact
+    # step whatever nst; a loaded body steps by L/nst (half of it per Strang
+    # drift, _FR_D1 of it per Forest-Ruth outer drift). The exact bend
+    # (b0 != 0) keeps its direct-form branch for the regime.
+    if iszero(b0) && !iszero(hc)
+        scale = order == 2 ? 0.5 : _FR_D1
+        dmax = single ? L : scale * L / nst
+        turn = abs(real(hc * dmax))
+        if turn >= real(T)(pi) / 2
+            needed = floor(Int, abs(real(hc * scale * L)) / (real(T)(pi) / 2)) + 1
+            throw(ArgumentError(
+                "ElementSpec{:$(k)}: the curved frame turns by |h d| = $(turn) rad in one " *
+                "body step (h = $(hc), d = $(dmax) of L = $(L)), a quarter turn or more, where a " *
+                "straight trajectory never reaches the exit face in front of the particle; a curved " *
+                "drift body needs |h d| < pi/2. " *
+                (single ? "A pure curved drift takes its length in one exact step whatever nst: split it " *
+                          "into drifts of |h L| < pi/2 or give it a field" :
+                          "Give nst >= $(needed) for integrator_order = $(order), or shorten the element") *
+                " (bend_model = :exact keeps a bend's dipole in the exact map, which handles the regime)."))
+        end
+    end
+    return nothing
+end
+
+# No net dipole and no higher order makes the face pair an identity. A
+# gradient can still act between the two rotations.
+@inline _lattice_geometry(bend_fringe, e1, e2, hface1, hface2, b0, kn) =
+    (bend_fringe || !iszero(e1) || !iszero(e2) || !iszero(hface1) || !iszero(hface2)) &&
+    !_face_pair_is_identity(b0, kn)
+
 function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Type{T}) where {T}
     L = T(param(spec, :L))
     nst = Int(getparam(spec, :nst, 1))
@@ -3349,34 +3425,7 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     curved_order >= 1 || throw(ArgumentError("curved_order must be positive, got $curved_order"))
     psi = combined ? _curved_potential_coeffs(T, kn, ks, hc, curved_order) : ()
     mc = combined ? curved_order : 0
-    # A curved-frame body step may not turn the frame a quarter turn or more:
-    # the integrable part of every b0 = 0 element -- a curved drift, a curved
-    # quadrupole, a drift-kick bend -- is `_lattice_drift(Val(true))`, whose
-    # straight trajectory must meet the exit plane in FRONT of the particle,
-    # and from |h d| = pi/2 on it never does (the on-axis exit landed at
-    # x = -22.03 m for h = 1.6, L = 1, silently, until the 2026-10-18 audit;
-    # F-163). Refused here by name. A pure drift takes its length in ONE exact
-    # step whatever nst; a loaded body steps by L/nst (half of it per Strang
-    # drift, _FR_D1 of it per Forest-Ruth outer drift). The exact bend
-    # (b0 != 0) keeps its direct-form branch for the regime.
-    if iszero(b0) && !iszero(hc)
-        single = isempty(kn) && isempty(psi)
-        scale = order == 2 ? 0.5 : _FR_D1
-        dmax = single ? L : scale * L / nst
-        turn = abs(real(hc * dmax))
-        if turn >= real(T)(pi) / 2
-            needed = floor(Int, abs(real(hc * scale * L)) / (real(T)(pi) / 2)) + 1
-            throw(ArgumentError(
-                "ElementSpec{:$(kind(spec))}: the curved frame turns by |h d| = $(turn) rad in one " *
-                "body step (h = $(hc), d = $(dmax) of L = $(L)), a quarter turn or more, where a " *
-                "straight trajectory never reaches the exit face in front of the particle; a curved " *
-                "drift body needs |h d| < pi/2. " *
-                (single ? "A pure curved drift takes its length in one exact step whatever nst: split it " *
-                          "into drifts of |h L| < pi/2 or give it a field" :
-                          "Give nst >= $(needed) for integrator_order = $(order), or shorten the element") *
-                " (bend_model = :exact keeps a bend's dipole in the exact map, which handles the regime)."))
-        end
-    end
+    _check_lattice_step(kind(spec), L, nst, order, hc, b0, isempty(kn))
     # `bend_fringe` is read from the kind's schema (`_declared_param`): the
     # bend declares it true, the five straight kinds false -- PTC's
     # BEND_FRINGE is a bend's, and a quadrupole with a dipole component
@@ -3393,8 +3442,7 @@ function _lattice_magnet(spec::ElementSpec, method::AbstractTrackingMethod, ::Ty
     # arithmetic (`_face_pair_is_identity`: no dipole the faces see, at most one
     # multipole order), so a field-free magnet with faces tracks as the drift it
     # is rather than as two rotations' rounding (plan step 8).
-    geometry = (bend_fringe || !iszero(e1) || !iszero(e2) || !iszero(hface1) || !iszero(hface2)) &&
-               !_face_pair_is_identity(b0, kn)
+    geometry = _lattice_geometry(bend_fringe, e1, e2, hface1, hface2, b0, kn)
     _warn_fringe_integrals_without_bend_fringe(spec, bend_fringe, fint1, fint2, hgap1, hgap2)
     # `bend_fringe_model` (Section 6.3.3): the hard-edge dipole fringe's face
     # map, read from the schema's declaration like `bend_fringe`, refused by
@@ -4133,3 +4181,313 @@ end
 # bend's. Registered as a friendly alias so type-level queries answer with the
 # validated sbend contracts instead of silently missing the registry.
 register_friendly_alias!(RBendSpec, :sbend)
+
+# A numeric magnet drops zero multipoles and may change its body and face
+# specializations. A turn binding fixes the finite set of reachable shapes
+# once. Store the fields once at their largest required widths, with a tag
+# selected on the host. The kernel only selects a view of those same fields
+# as one of the ordinary maps. A single-shape binding keeps the map itself.
+struct _TurnMagnet{R,F,D}
+    index::UInt8
+    native::F
+    fields::D
+end
+
+@generated function _magnet_result(::Val{R}, native::F, shape, fields::D) where {R,F,D}
+    choices = Expr(:block)
+    for (i, r) in enumerate(R)
+        value = length(R) == 1 ? :(native(Val($r), fields)) :
+                                :(_TurnMagnet{R,F,D}($(UInt8(i)), native, fields))
+        push!(choices.args, :(shape === $r && return $value))
+    end
+    push!(choices.args, :(error("magnet shape was absent from the compiled turn plan")))
+    return choices
+end
+
+# Keep the callback within each arm. Returning a union to the caller can
+# require dynamic dispatch on CUDA when the magnet has several routes.
+@generated function _visit_magnet(f, m::_TurnMagnet{R}, args...) where R
+    branches = Expr(:block)
+    for (i, r) in enumerate(R)
+        call = :(f(m.native(Val($r), m.fields), args...))
+        push!(branches.args, i == length(R) ? :(return $call) : :(m.index == $(UInt8(i)) && return $call))
+    end
+    return branches
+end
+_turn_numeric(m::_TurnMagnet) = _visit_magnet(identity, m)
+_inner_method(m::_TurnMagnet) = m.fields.method
+_required_beam_eltype(m::_TurnMagnet) = _required_beam_eltype(_turn_numeric(m))
+_runtime_arc_length(m::_TurnMagnet) = _runtime_arc_length(_turn_numeric(m))
+_host_batchable(m::_TurnMagnet) = _host_batchable(_turn_numeric(m))
+_holds_bend(m::_TurnMagnet) = _holds_bend(_turn_numeric(m))
+_declared_class(m::_TurnMagnet) = _declared_class(_turn_numeric(m))
+_declared_class(m::_TurnMagnet, turns::Integer, tracked) = _declared_class(_turn_numeric(m), turns, tracked)
+_survival_magnet(m::_TurnMagnet) = _survival_magnet(_turn_numeric(m))
+_lattice_survives(m::_TurnMagnet, turns::Integer) = _lattice_survives(_turn_numeric(m), turns)
+_lattice_survival_exempt(m::_TurnMagnet) = _lattice_survival_exempt(_turn_numeric(m))
+@inline _magnet_particle(op, method, coords...) = track_particle(method, op, coords...)
+@inline track_particle(method::AbstractTrackingMethod, m::_TurnMagnet, x, px, y, py, z, pz) =
+    _visit_magnet(_magnet_particle, m, method, x, px, y, py, z, pz)
+@inline (m::_TurnMagnet)(x, px, y, py, z, pz) =
+    track_particle(_inner_method(m), m, x, px, y, py, z, pz)
+@inline (m::_TurnMagnet)(ctx::TrackingContext, id, x, px, y, py, z, pz) = m(x, px, y, py, z, pz)
+
+# Folded strengths have a fixed input width even when the nominal map
+# dropped every entry. Pad before lowering so zeroing a dipole does not
+# change the alignment of the other orders.
+function _magnet_slots(row, ::Type{T}, xs, n) where T
+    values = _turn_fields!(row, xs)
+    return ntuple(i -> i > length(values) ? zero(T) :
+                  values[i] isa _TurnSlot ? values[i] : T(values[i]), n)
+end
+function _magnet_slots(row, ::Type{T}, spec, normal, skew, minimum=0) where T
+    strength(k) = (v = getparam(spec, k, ()); v isa AbstractKnobExpression ? (v,) : v)
+    kn, ks = strength(normal), strength(skew)
+    n = max(length(kn), length(ks), minimum)
+    return _magnet_slots(row,T,kn,n), _magnet_slots(row,T,ks,n)
+end
+
+@generated function _magnet_values(::Type{T}, slots::S, key) where {T,S<:Tuple}
+    return Expr(:tuple, [:(_turn_number(T, slots[$i], key)) for i in 1:fieldcount(S)]...)
+end
+
+# A slot may vanish after conversion to the element type. Static nonzero
+# content fixes the corresponding decision for the entire binding.
+_magnet_nonzero(xs) = any(x -> !(x isa _TurnSlot) && !iszero(x), xs) ? (true,) :
+                       any(x -> x isa _TurnSlot, xs) ? (false,true) : (false,)
+function _magnet_content(kn, ks, h, order, k0=isempty(kn) ? 0 : first(kn))
+    other = isempty(kn) ? () : (Base.tail(kn)..., ks...)
+    return [(n=(dipole || extra) ? length(kn) : 0, mc=extra && !iszero(h) ? order : 0, dipole=dipole)
+            for dipole in _magnet_nonzero((k0,)) for extra in _magnet_nonzero(other)]
+end
+
+struct _TurnPotential{M,W}
+    work::W
+end
+function _turn_potential(T, paths)
+    m = maximum(p -> p[2], paths)
+    work = m == 0 ? nothing : _PotentialWork(T,m)
+    return _TurnPotential{m,typeof(work)}(work)
+end
+@inline _magnet_table(::_TurnPotential{0}, kn, ks, h) = (0, ())
+function _magnet_table(p::_TurnPotential{M}, kn, ks, h) where M
+    n = Val((M+1)^2)
+    _needs_curved_potential(kn,ks,h) || return (0, ntuple(_ -> zero(h), n))
+    a = _curved_potential_coeffs!(p.work, kn, ks, h, M)
+    all(isfinite, a) || throw(ArgumentError("nonfinite curved potential for these multipole strengths"))
+    return M, ntuple(i -> a[i], n)
+end
+
+# This family's registrations precede its realiser, as do the thin kinds'
+# registrations in thin_elements.jl. The coverage sweep checks later kinds.
+_magnet_specs(rt) = Union{(m.spec_type for m in values(ELEMENT_META_BY_KIND) if m.runtime_type === rt)...}
+const _LatticeTurnSpecs = _magnet_specs(LatticeMagnet)
+
+struct _NativeLatticeMagnet{O,C} end
+@inline function (::_NativeLatticeMagnet{O,C})(::Val{R}, p) where {O,C,R}
+    n, mc, bits, exact, dk = R
+    b = exact ? true : dk ? :drift_kick : false
+    kn, ks = n == 0 ? ((),()) : (p.kn,p.ks)
+    psi = mc == 0 ? () : p.psi
+    design = exact ? (n == 0 ? (p.exact[1],) : p.exact) : dk ? p.dk : nothing
+    return LatticeMagnet{typeof(p.method),typeof(p.L),n,O,bits,mc,length(psi),C,b,typeof(design)}(
+        p.method, p.L, p.h, p.b0, kn, ks, psi, p.nst, p.e1, p.e2, p.fint1, p.fint2,
+        p.hgap1, p.hgap2, p.hface1, p.hface2, p.va, p.vs, p.wc1, p.wc2, p.hf, p.kill1, p.kill2, design)
+end
+
+# A face can start or stop running when a gap or integral is modulated.
+# A killed face and a fixed zero partner cannot turn on the soft edge.
+function _magnet_soft_cases(fint, hgap, killed)
+    killed && return (false,)
+    (fint isa _TurnSlot || hgap isa _TurnSlot) ||
+        return (!iszero(_sad_soft_edge_extent(fint,hgap)),)
+    fixedzero(v) = !(v isa _TurnSlot) && iszero(v)
+    return fixedzero(fint) || fixedzero(hgap) ? (false,) : (false,true)
+end
+
+function _lattice_paths(op::LatticeMagnet{M,T,N,O,F,MC,NC,C,B}, s) where {M,T,N,O,F,MC,NC,C,B}
+    b = s.transfer ? zero(T) : s.b0
+    # For deciding the possible values of K0 a slot means "can change".
+    # Evaluate the actual sum in T only when both summands are fixed.
+    k0 = isempty(s.kn) ? zero(T) : first(s.kn)
+    if s.transfer
+        k0 = s.b0 isa _TurnSlot ? s.b0 : k0 isa _TurnSlot ? k0 : k0 + s.b0
+    end
+    content = _magnet_content(s.kn,s.ks,op.h,s.curved_order,k0)
+    faces = s.fringe ? (true,) : _magnet_nonzero((s.e1,s.e2,s.hface1,s.hface2))
+    soft = s.sad ? unique(left || right for left in _magnet_soft_cases(s.fint1,s.hgap1,op.kill1)
+                                       for right in _magnet_soft_cases(s.fint2,s.hgap2,op.kill2)) : (false,)
+    moving = s.b0 isa _TurnSlot || any(x -> x isa _TurnSlot, (s.kn...,s.ks...))
+    choices = Tuple{Int,Int,Int,Bool,Bool}[]
+    for c in content, exact in _magnet_nonzero((b,))
+        total = if c.n > 1
+            (true,)
+        elseif exact && c.dipole
+            b isa _TurnSlot || k0 isa _TurnSlot ? (false,true) : (!iszero(b+k0),)
+        else
+            (exact || c.dipole,)
+        end
+        # The design can fail to exist even within the dipole window.
+        # A constant body already has the compiler's exact existence verdict.
+        possible = !exact && C && c.dipole && !iszero(op.h) &&
+                   (k0 isa _TurnSlot || _dk_window(op.h,k0))
+        dk = !moving ? (B === :drift_kick,) : possible ? (false,true) : (false,)
+        for face in faces, active in total, gap in soft, kick in dk
+            bits = _magnet_bits(s.bits,face && active,gap)
+            push!(choices,(c.n,c.mc,bits,exact,kick))
+        end
+    end
+    return Tuple(unique(choices))
+end
+
+function _lattice_slots(row, spec, op::LatticeMagnet{M,T,N,O,F}) where {M,T,N,O,F}
+    function field(key)
+        v = _turn_field!(row, getparam(spec,key,zero(T)))
+        return v isa _TurnSlot ? v : T(v)
+    end
+    b0 = field(:b0)
+    transfer = Symbol(_turn_nominal(_declared_param(spec,:bend_model))) === :drift_kick
+    kn, ks = _magnet_slots(row,T,spec,:kn,:ks, transfer && (b0 isa _TurnSlot || !iszero(b0)) ? 1 : 0)
+    wc = _turn_fields!(row,_declared_param(spec,:wedge_coeff))
+    curved_order = Int(_turn_nominal(_declared_param(spec,:curved_order)))
+    return (; k=kind(spec), L=op.L, h=op.h, nst=op.nst, hf=op.hf, kill1=op.kill1, kill2=op.kill2,
+            bits=F & ~(FRINGE_DIPOLE_EDGE | FRINGE_SAD_SOFT_EDGE), fringe=_has(op,FRINGE_BEND),
+            sad=_has(op,FRINGE_BEND_SAD), default_fringe=!hasparam(spec,:bend_fringe),
+            b0, transfer, kn, ks, curved_order, e1=field(:e1), e2=field(:e2), hface1=field(:hface1),
+            hface2=field(:hface2), fint1=field(:fint1), fint2=field(:fint2), hgap1=field(:hgap1),
+            hgap2=field(:hgap2), va=field(:va), vs=field(:vs), wc)
+end
+
+# Design formation keeps the same 256-bit arithmetic and bounded memo as
+# a fresh compile. Save one last exact design per binding to avoid probing
+# that memo at every turn of a bend with a changing gradient or face.
+mutable struct _LastMagnet{A,E}
+    inputs::A
+    element::E
+    valid::Bool
+end
+
+mutable struct _TurnLatticeMagnet{O,C,R,S,P,X,D,W,V}
+    const routes::Val{R}
+    const inputs::S
+    const potential::P
+    exact::X
+    const dk::D
+    const row::W
+    const last::V
+    integrals_warned::Bool
+    step_warned::Bool
+end
+function _turn_begin!(f::_TurnLatticeMagnet, first_turn)
+    f.integrals_warned = f.step_warned = false
+    f.last === nothing || (f.last.valid = false)
+    return nothing
+end
+
+function _turn_realiser(row, spec::_LatticeTurnSpecs, base, reference_program, circumference)
+    return _turn_lattice(row, spec, _turn_numeric(base), base)
+end
+
+function _turn_lattice(row, spec, op::LatticeMagnet{M,T,N,O,F,MC,NC,C,B}, base=nothing) where {M,T,N,O,F,MC,NC,C,B}
+    s = _lattice_slots(row,spec,op)
+    r = _lattice_paths(op,s)
+    work = _turn_potential(T,r)
+    # Derive the inactive storage from the formation routines themselves.
+    # Zero length fixes all stations at the origin. Only active fields
+    # enter the native map, and the selection is made before launch.
+    exact = if any(p -> p[4], r)
+        len = O == 4 && any(p -> p[4] && p[1] > 0, r) ? 2 : 1
+        dummy = _bend_step_design(_KernelForms(),zero(T),one(T),zero(T))
+        steps = ntuple(i -> B === true && i <= length(op.design) ? op.design[i] : dummy,len)
+        (; valid=B === true, b0=op.b0, single=isempty(op.kn), steps)
+    end
+    dk = if any(last,r)
+        _dk_design(_KernelForms(),zero(T),(zero(T),),(zero(T),),(),zero(T),Val(0),Val(O))
+    end
+    # The drift-kick survival test depends on the whole magnet, including
+    # its faces. Reuse it only for bit-identical settings in this window.
+    can_kick = !isempty(s.kn) && (s.kn[1] isa _TurnSlot || !iszero(s.kn[1]) ||
+               (s.transfer && (s.b0 isa _TurnSlot || !iszero(s.b0))))
+    previous = C && can_kick && base !== nothing && isbitstype(T) ?
+               _LastMagnet(_lattice_numbers(s),base,false) : nothing
+    return _TurnLatticeMagnet{O,C,r,typeof(s),typeof(work),typeof(exact),typeof(dk),typeof(row),typeof(previous)}(
+        Val(r),s,work,exact,dk,row,previous,false,false)
+end
+
+@inline _magnet_exact!(f::_TurnLatticeMagnet{O,C,R,S,P,Nothing}, b0, single) where {O,C,R,S,P} = nothing
+function _magnet_exact!(f::_TurnLatticeMagnet{O}, b0::T, single) where {O,T}
+    old = f.exact
+    (iszero(b0) || (old.valid && isequal(old.b0,b0) && single == old.single)) && return old.steps
+    s = f.inputs
+    raw = _bend_body_design(T,s.h,b0,s.L,s.nst,O,single)
+    steps = single && length(old.steps) == 2 ? (raw[1],old.steps[2]) : raw
+    f.exact = (; valid=true, b0, single, steps=steps::typeof(old.steps))
+    return f.exact.steps
+end
+
+@inline _magnet_dk(f::_TurnLatticeMagnet{O,C,R,S,P,X,Nothing}, b0, kn, ks, psi) where {O,C,R,S,P,X} =
+    (false,nothing)
+function _magnet_dk(f::_TurnLatticeMagnet{O,C}, b0::T, kn, ks, psi) where {O,C,T}
+    s = f.inputs
+    _dk_route(!(b0 == 0),C,s.h,kn,ks,psi,s.L,s.nst,O) || return (false,f.dk)
+    return true, _dk_body_design(T,s.h,kn,ks,psi,s.L,s.nst,O)::typeof(f.dk)
+end
+
+function _lattice_numbers(s)
+    T = typeof(s.L)
+    kn = _magnet_values(T,s.kn,:kn)
+    ks = _magnet_values(T,s.ks,:ks)
+    b0 = _turn_number(T,s.b0,:b0)
+    if s.transfer && b0 != 0
+        total = kn[1] + b0
+        isfinite(total) || throw(ArgumentError("kn[1] + b0 must be finite in $T"))
+        kn = Base.setindex(kn, total, 1)
+        b0 = zero(T)
+    end
+    e1, e2 = _turn_number(T,s.e1,:e1), _turn_number(T,s.e2,:e2)
+    hface1, hface2 = _turn_number(T,s.hface1,:hface1), _turn_number(T,s.hface2,:hface2)
+    fint1, fint2 = _turn_number(T,s.fint1,:fint1), _turn_number(T,s.fint2,:fint2)
+    hgap1, hgap2 = _turn_number(T,s.hgap1,:hgap1), _turn_number(T,s.hgap2,:hgap2)
+    va, vs = _turn_number(T,s.va,:va), _turn_number(T,s.vs,:vs)
+    wc1, wc2 = _magnet_values(T,s.wc,:wedge_coeff)
+    return (; b0,kn,ks,e1,e2,hface1,hface2,fint1,fint2,hgap1,hgap2,va,vs,wc1,wc2)
+end
+
+function _refresh_lattice(f::_TurnLatticeMagnet{O,C}, base, nominal) where {O,C}
+    s = f.inputs
+    numbers = _lattice_numbers(s)
+    previous = f.last
+    previous !== nothing && previous.valid && numbers === previous.inputs && return previous.element
+    (; b0,kn,ks,e1,e2,hface1,hface2,fint1,fint2,hgap1,hgap2,va,vs,wc1,wc2) = numbers
+    empty = all(iszero,kn) && all(iszero,ks)
+    n = empty ? 0 : length(kn)
+    _check_lattice_step(s.k,s.L,s.nst,O,s.h,b0,empty)
+    mc, psi = _magnet_table(f.potential,kn,ks,s.h)
+    geometry = _lattice_geometry(s.fringe,e1,e2,hface1,hface2,b0,empty ? () : kn)
+    soft = _sad_soft_edge_runs(s.fringe,s.sad ? :sad : :exact,fint1,fint2,hgap1,hgap2,s.kill1,s.kill2)
+    bits = _magnet_bits(s.bits,geometry,soft)
+    exact = _magnet_exact!(f,b0,empty)
+    kick, dk = _magnet_dk(f,b0,kn,ks,mc == 0 ? () : psi)
+    fields = (; method=_inner_method(base), L=s.L, h=s.h, b0, kn, ks, psi, nst=s.nst,
+                e1, e2, fint1, fint2, hgap1, hgap2, hface1, hface2, va, vs, wc1, wc2,
+                hf=s.hf, kill1=s.kill1, kill2=s.kill2, exact, dk)
+    op = _magnet_result(f.routes, _NativeLatticeMagnet{O,C}(), (n,mc,bits,!(b0 == 0),kick), fields)
+    if !nominal
+        if s.default_fringe && !s.fringe && !f.integrals_warned && !all(iszero,(fint1,fint2,hgap1,hgap2))
+            _report_fringe_integrals(s.k,fint1,fint2,hgap1,hgap2,f.row.turn)
+            f.integrals_warned = true
+        end
+        if C && n > 0 && !iszero(_primal(real(_dk_dipole(kn,mc == 0 ? () : psi)))) && !f.step_warned
+            f.step_warned = _dk_step_warning(s.k,_turn_numeric(op),f.row.turn)
+        end
+    end
+    if previous !== nothing
+        previous.inputs = numbers
+        previous.element = op
+        previous.valid = true
+    end
+    return op
+end
+(f::_TurnLatticeMagnet)(base, ref) = _refresh_lattice(f,base,false)
+_turn_base(spec::_LatticeTurnSpecs, base::LatticeMagnet) =
+    _refresh_lattice(_turn_lattice(_TurnRow(),spec,base),base,true)

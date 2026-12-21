@@ -1,0 +1,17 @@
+Precompiling packages...
+  38090.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Turn realisers reproduce every registered physical field after task binding (turn_modulation.jl) ===
+Test Summary:                                                               | Pass  Total     Time
+Turn realisers reproduce every registered physical field after task binding | 1049   1049  3m44.5s
+=== extracted: Turn values in shared placements, folded strengths and machine overrides (turn_modulation.jl) ===
+Test Summary:                                                            | Pass  Total   Time
+Turn values in shared placements, folded strengths and machine overrides |   18     18  39.8s
+=== extracted: Reference preparation: physical and declared voltage routes agree with a programmed magnet (reference_preparation.jl) ===
+Test Summary:                                                                              | Pass  Total   Time
+Reference preparation: physical and declared voltage routes agree with a programmed magnet |   10     10  11.1s
+=== extracted: Reference preparation: mixed PTC and physical-input thin cavities share a reference program (reference_preparation.jl) ===
+Test Summary:                                                                               | Pass  Total  Time
+Reference preparation: mixed PTC and physical-input thin cavities share a reference program |   10     10  3.9s
+=== extracted run finished; failed blocks: 0 ===

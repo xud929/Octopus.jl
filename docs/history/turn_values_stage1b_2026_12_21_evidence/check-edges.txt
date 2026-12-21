@@ -1,0 +1,35 @@
+Precompiling packages...
+  37169.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Aperture nominal limits are checked in the element precision (turn_modulation.jl) ===
+Test Summary:                                                | Pass  Total  Time
+Aperture nominal limits are checked in the element precision |    5      5  1.4s
+=== extracted: An empty single-pass window leaves both references at the entrance (reference_preparation.jl) ===
+Test Summary:                                                      | Pass  Total   Time
+An empty single-pass window leaves both references at the entrance |   16     16  48.3s
+=== extracted: Nominal cavity particles follow the constructor checks (reference_preparation.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Nominal cavity particles follow the constructor checks |    9      9  2.2s
+=== extracted: Live reference checks use the precision of each adjacent declaration (reference_preparation.jl) ===
+Test Summary:                                                        | Pass  Total   Time
+Live reference checks use the precision of each adjacent declaration |    8      8  17.4s
+=== extracted: A live Float64 cavity field participates in promotion before conversion (reference_preparation.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+A live Float64 cavity field participates in promotion before conversion |    8      8  1.5s
+=== extracted: Dynamic thin and PTC declarations use the local energy after acceleration (reference_preparation.jl) ===
+Test Summary:                                                             | Pass  Total   Time
+Dynamic thin and PTC declarations use the local energy after acceleration |    2      2  10.6s
+=== extracted: Dynamic reference links on a bare representation agree before every turn (reference_preparation.jl) ===
+Test Summary:                                                            | Pass  Total  Time
+Dynamic reference links on a bare representation agree before every turn |    9      9  8.9s
+=== extracted: Repeated physical cavity placements use their local references (reference_preparation.jl) ===
+Test Summary:                                                  | Pass  Total   Time
+Repeated physical cavity placements use their local references |    4      4  18.3s
+=== extracted: Turn values: RF and crab checks see the realised numbers (ptc_elements.jl) ===
+Test Summary:                                            | Pass  Total  Time
+Turn values: RF and crab checks see the realised numbers |   12     12  3.5s
+=== extracted: A moving single-pass gain binds the next cavity and the recorded exit (reference_preparation.jl) ===
+Test Summary:                                                         | Pass  Total   Time
+A moving single-pass gain binds the next cavity and the recorded exit |   66     66  59.4s
+=== extracted run finished; failed blocks: 0 ===

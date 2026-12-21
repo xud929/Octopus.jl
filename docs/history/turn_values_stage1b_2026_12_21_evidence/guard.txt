@@ -1,0 +1,5 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Survey inputs remain fixed while physical offsets and kicks can move (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Total  Time
+Survey inputs remain fixed while physical offsets and kicks can move |   18     18  4.5s
+=== extracted run finished; failed blocks: 0 ===

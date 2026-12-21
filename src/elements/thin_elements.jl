@@ -580,3 +580,37 @@ end
     example = KickerSpec(hkick=1.0e-4, vkick=-5.0e-5)
     construction_help = "Friendly constructor: KickerSpec(; hkick=0, vkick=0, x_offset=0, y_offset=0, z_offset=0, x_pitch=0, y_pitch=0, tilt=0, misalign_convention=:bmad, tracking_method=Symplectic6DMap()). dpx = +hkick and dpy = +vkick. Placement (every kind, consumed by the compile-time misalignment and design-roll wraps): x_offset, y_offset, z_offset [m], x_pitch, y_pitch, tilt, ref_tilt [rad], misalign_convention (:bmad or :madx). name: an optional label, carried into beam-line provenance paths and diagnostics, never read by a tracking kernel. numeric_type (every kind): the number type the element compiles in, Float64 unless built by the typed form KickerSpec{T}(; ...) or given numeric_type=T by keyword (Float32 for a Float32 line; the untyped form promotes its inputs over a Float64 floor and never narrows); a beam whose element type differs from the element's is refused by name when a task compiles the line."
 end
+
+const _ThinTurnSpecs = _magnet_specs(ThinMultipole)
+
+struct _TurnThinMultipole{T,R,S}
+    routes::Val{R}
+    slots::S
+end
+
+@inline function _native_thin(::Val{R}, p) where R
+    n = first(R)
+    return ThinMultipole{typeof(p.method),typeof(p.hkick),n}(
+        p.method, n == 0 ? () : p.knl, n == 0 ? () : p.ksl, p.hkick, p.vkick)
+end
+
+function _turn_realiser(row, spec::_ThinTurnSpecs, base, reference_program, circumference)
+    T = _required_beam_eltype(base)
+    knl, ksl = _magnet_slots(row,T,spec,:knl,:ksl)
+    paths = Tuple(unique((c.n,) for c in _magnet_content(knl,ksl,zero(T),0)))
+    slots = (; knl, ksl, hkick=_turn_field!(row,getparam(spec,:hkick,zero(T))),
+                         vkick=_turn_field!(row,getparam(spec,:vkick,zero(T))))
+    return _TurnThinMultipole{T,paths,typeof(slots)}(Val(paths),slots)
+end
+
+function (f::_TurnThinMultipole{T})(base, ref) where T
+    knl = _magnet_values(T,f.slots.knl,:knl)
+    ksl = _magnet_values(T,f.slots.ksl,:ksl)
+    n = all(iszero,knl) && all(iszero,ksl) ? 0 : length(knl)
+    p = (; method=_inner_method(base), knl, ksl,
+           hkick=_turn_number(T,f.slots.hkick,:hkick), vkick=_turn_number(T,f.slots.vkick,:vkick))
+    return _magnet_result(f.routes, _native_thin, (n,), p)
+end
+
+_turn_base(spec::_ThinTurnSpecs, base::ThinMultipole) =
+    _turn_realiser(_TurnRow(),spec,base,nothing,nothing)(base,nothing)

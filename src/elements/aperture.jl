@@ -525,10 +525,7 @@ function Aperture(spec::ElementSpec,
             "unknown aperture shape $(repr(shape_name)); expected one of " *
             join(sort!(collect(string.(keys(_APERTURE_SHAPE_CODES)))), ", ") *
             ", or supply an `alive` predicate for an irregular shape"))
-        x_limit > 0 || throw(ArgumentError(
-            "aperture x_limit must be positive; got $(x_limit)"))
-        y_limit > 0 || throw(ArgumentError(
-            "aperture y_limit must be positive; got $(y_limit)"))
+        _aperture_limits(x_limit, y_limit)
     end
     if alive !== nothing
         # `alive` REPLACES the shape/limit geometry, and doing so silently let a
@@ -553,6 +550,46 @@ function Aperture(spec::ElementSpec,
     return Aperture{typeof(alive),typeof(method),typeof(record),T}(
         method, shape, T(x_limit), T(y_limit), T(dx), T(dy),
         alive, record, element_id)
+end
+
+function _aperture_limits(x, y)
+    x > 0 || throw(ArgumentError("aperture x_limit must be positive; got $x"))
+    y > 0 || throw(ArgumentError("aperture y_limit must be positive; got $y"))
+    return nothing
+end
+
+function _turn_base(spec::ElementSpec{:aperture}, op::Aperture)
+    for key in (:x_limit,:y_limit,:dx,:dy)
+        _has_turn_value(getparam(spec,key)) && !isfinite(getfield(op,key)) &&
+            throw(ArgumentError("aperture.$key is not finite in the element precision"))
+    end
+    if op.alive !== nothing
+        for key in (:x_limit,:y_limit)
+            _has_turn_value(getparam(spec,key)) && throw(ArgumentError(
+                "aperture.$key cannot vary when alive replaces the built-in limits"))
+        end
+    else
+        _aperture_limits(op.x_limit,op.y_limit)
+    end
+    return op
+end
+
+struct _TurnAperture{F}
+    fields::F
+end
+function _turn_realiser(row, spec::ElementSpec{:aperture}, base::Aperture,
+                        reference_program, circumference)
+    keys = (:x_limit,:y_limit,:dx,:dy)
+    return _TurnAperture(_turn_fields!(row, map(k -> _declared_param(spec,k), keys)))
+end
+function (f::_TurnAperture)(op, ref)
+    T = typeof(op.dx)
+    x = _turn_number(T, f.fields[1], :x_limit)
+    y = _turn_number(T, f.fields[2], :y_limit)
+    op.alive === nothing && _aperture_limits(x, y)
+    return typeof(op)(op.method, op.shape, x, y,
+        _turn_number(T, f.fields[3], :dx), _turn_number(T, f.fields[4], :dy),
+        op.alive, op.record, op.element_id)
 end
 
 @element_spec begin

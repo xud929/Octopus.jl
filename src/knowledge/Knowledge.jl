@@ -513,6 +513,8 @@ function _check_bool_param(Kind::Symbol, key::Symbol, value, source)
     pm = _flag_param_meta(Kind, key)
     pm === nothing && return nothing
     value === nothing && pm.type !== Bool && return nothing
+    value isa AbstractKnobExpression && _has_turn_value(value) && throw(ArgumentError(
+        "$Kind.$key is a fixed flag and cannot vary by turn"))
     value isa AbstractKnobExpression && return nothing
     _require_bool(source isa AbstractString ? source : source(), key, value)
     return nothing
@@ -3379,6 +3381,11 @@ keyword, so nothing takes precedence silently.
 """
 const _REFERENCE_CONTEXT = Base.ScopedValues.ScopedValue{Any}(nothing)
 
+# A dynamic task may never run its nominal settings. Defer warnings
+# that depend on those settings to the first actual turn that raises them.
+const _TURN_NOMINAL_COMPILE = Base.ScopedValues.ScopedValue(false)
+_turn_nominal_compile() = _TURN_NOMINAL_COMPILE[]
+
 # Whether a spec takes its reference from the compile context: `false` for
 # every kind but the physical-input cavities (src/elements/rf_cavity.jl,
 # src/elements/ptc_finite_length.jl).
@@ -3420,7 +3427,14 @@ function compile_runtime(spec::AbstractElementSpec, method; reference=nothing)
     # frame around the element, so the realised element must sit inside the
     # frame transforms. `_turn_modulation_wrap` (`src/elements/turn_modulated.jl`)
     # is the identity for every kind that declares no rule parameters.
-    element = _turn_modulation_wrap(resolved, T(resolved, method_object))
+    nominal = if request !== nothing && request.dynamic && _TURN_BUILD[] !== nothing
+        Base.ScopedValues.with(_TURN_NOMINAL_COMPILE => true) do
+            T(resolved, method_object)
+        end
+    else
+        T(resolved, method_object)
+    end
+    element = _turn_modulation_wrap(resolved, nominal)
     request === nothing || (element = _bind_turn_request(spec, request, element))
     return _ref_tilt_wrap(resolved, _misalignment_wrap(resolved, element))
 end

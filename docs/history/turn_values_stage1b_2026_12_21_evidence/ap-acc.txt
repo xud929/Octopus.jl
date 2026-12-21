@@ -1,0 +1,19 @@
+Precompiling packages...
+  39397.7 ms  ✓ Octopus
+  1 dependency successfully precompiled in 41 seconds. 156 already precompiled.
+┌ Warning: ApertureSpec: `alive` replaces the built-in geometry, so the shape/limit parameters given here are stored and reported but NEVER consulted -- the predicate alone decides who survives. Drop them, or drop `alive`.
+│   ignored =
+│    1-element Vector{Symbol}:
+│     :x_limit
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/elements/aperture.jl:542
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: A moving aperture keeps its task record and placement through turn refresh (turn_modulation.jl) ===
+Test Summary:                                                              | Pass  Total     Time
+A moving aperture keeps its task record and placement through turn refresh |   32     32  1m06.0s
+=== extracted: Invalid turn inputs stop before tracking and leave a nominal cell (turn_modulation.jl) ===
+Test Summary:                                                     | Pass  Total   Time
+Invalid turn inputs stop before tracking and leave a nominal cell |   12     12  11.8s
+=== extracted: A moving single-pass gain binds the next cavity and the recorded exit (reference_preparation.jl) ===
+Test Summary:                                                         | Pass  Total     Time
+A moving single-pass gain binds the next cavity and the recorded exit |   66     66  1m22.6s
+=== extracted run finished; failed blocks: 0 ===

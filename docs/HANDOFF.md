@@ -129,3 +129,10 @@ matched the commit. The separate paper worktree was at `800d7465`.
 No local gate, MPI or GPU compute job was active. All six shards of
 [CPU CI](https://github.com/xud929/Octopus.jl/actions/runs/50720244549)
 were still running when checked.
+
+Before source edits, all six shards passed on the same SHA. Their durations
+in shard order were 72m27s, 40m56s, 47m31s, 49m24s, 49m39s and 45m23s.
+The [accounting job](https://github.com/xud929/Octopus.jl/actions/runs/50720244549/job/156537140883)
+passed in 19s. Its annotation reported MPI 60.8, element tracking 20.7,
+Float32 rounding 17.3 and Float64 rounding 21.4 minutes. The join warned
+that three Node 20 actions ran under Node 24. CI had no CUDA device.

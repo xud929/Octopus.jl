@@ -1,0 +1,170 @@
+red-edges.log
+=== extracted: Aperture nominal limits are checked in the element precision (turn_modulation.jl) ===
+  Expression: compile_runtime(ApertureSpec{Float32}(; key => width))
+    Expected: x_limit
+  No exception thrown
+  Expression: compile_runtime(ApertureSpec{Float32}(; key => width))
+    Expected: y_limit
+  No exception thrown
+  Expression: compile_runtime(ApertureSpec{Float32}(; dx = offset))
+    Expected: dx
+  No exception thrown
+!!! block failed: Aperture nominal limits are checked in the element precision -- Some tests did not pass: 2 passed, 3 failed, 0 errored, 0 broken.
+=== extracted: An empty single-pass window leaves both references at the entrance (reference_preparation.jl) ===
+  Expression: b.reference === entry
+   Evaluated: ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.51e9 eV) === ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.5e9 eV)
+  Expression: r.current.value == r.initial.value == entry.E0
+   Evaluated: 2.51e9 == 2.5e9 == 2.5e9
+  Expression: saved.initial_value == saved.current_value
+   Evaluated: [2.5e9] == [2.51e9]
+  Expression: b.reference === entry
+   Evaluated: ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.51e9 eV) === ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.5e9 eV)
+  Expression: r.current.value == r.initial.value == entry.E0
+   Evaluated: 2.51e9 == 2.5e9 == 2.5e9
+  Expression: saved.initial_value == saved.current_value
+   Evaluated: [2.5e9] == [2.51e9]
+  Expression: b.reference === entry
+   Evaluated: ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.51e9 eV) === ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.5e9 eV)
+  Expression: r.current.value == r.initial.value == entry.E0
+   Evaluated: 2.51e9 == 2.5e9 == 2.5e9
+  Expression: saved.initial_value == saved.current_value
+   Evaluated: [2.5e9, 1.0e10] == [2.51e9, 1.0e10]
+  Expression: b.reference === entry
+   Evaluated: ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.51e9 eV) === ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.5e9 eV)
+  Expression: r.current.value == r.initial.value == entry.E0
+   Evaluated: 2.51e9 == 2.5e9 == 2.5e9
+  Expression: saved.initial_value == saved.current_value
+   Evaluated: [2.5e9, 1.0e10] == [2.51e9, 1.0e10]
+!!! block failed: An empty single-pass window leaves both references at the entrance -- Some tests did not pass: 4 passed, 12 failed, 0 errored, 0 broken.
+
+red-chain.log
+=== extracted: Live reference checks use the precision of each adjacent declaration (reference_preparation.jl) ===
+  Expression: check((a, ring(value(3.0000003)))) == "ACCEPTED"
+   Evaluated: "ArgumentError: thin_rf_cavity  (gamma0) refused turn 0: ArgumentError: ThinRFCavitySpec: gamma0 = 3.0000003 disagrees with the tracking reference gamma0 = 3.0" == "ACCEPTED"
+  Expression: occursin("reference chain", m)
+   Evaluated: occursin("reference chain", "ACCEPTED")
+  Expression: check((a, ring(value(3.0000003)))) == "ACCEPTED"
+   Evaluated: "ArgumentError: rf_cavity  (gamma0) refused turn 0: ArgumentError: RFCavitySpec: gamma0 = 3.0000003 disagrees with the tracking reference gamma0 = 3.0" == "ACCEPTED"
+  Expression: occursin("reference chain", m)
+   Evaluated: occursin("reference chain", "ACCEPTED")
+!!! block failed: Live reference checks use the precision of each adjacent declaration -- Some tests did not pass: 4 passed, 4 failed, 0 errored, 0 broken.
+
+red-nominal.log
+=== extracted: Nominal cavity particles follow the constructor checks (reference_preparation.jl) ===
+  Expression: compile_runtime(ctor(; frequency = 1.0e9, gamma0 = 3.0, mc2 = PMASS_EV, charge = q, amp...))
+    Expected: charge
+  No exception thrown
+  Expression: compile_runtime(ctor(; frequency = 1.0e9, gamma0 = 3.0, mc2 = PMASS_EV, charge = q, amp...))
+    Expected: charge
+  No exception thrown
+  Expression: compile_runtime(ctor(; frequency = 1.0e9, gamma0 = 3.0, mc2 = PMASS_EV, charge = q, amp...))
+    Expected: charge
+  No exception thrown
+  Expression: compile_runtime(ctor(; frequency = 1.0e9, gamma0 = 3.0, mc2 = PMASS_EV, charge = q, amp...))
+    Expected: charge
+  No exception thrown
+  Expression: compile_runtime(BeamLine("C", DriftSpec(L = 1.0); x_offset = TURN))
+    Expected: "x_offset"
+     Message: "ArgumentError: turn source TURN has a value per turn. Use turn_value(expression, turn)."
+!!! block failed: Nominal cavity particles follow the constructor checks -- Some tests did not pass: 4 passed, 5 failed, 0 errored, 0 broken.
+
+red-promote2.log
+=== extracted: A live Float64 cavity field participates in promotion before conversion (reference_preparation.jl) ===
+  Expression: w.base === compile_runtime(build(0.01))
+   Evaluated: ThinAcceleratingCavity{NonSymplectic6DMap, Float64}(NonSymplectic6DMap(), 0.01, 27.245985285371862, 0.0, 0.0, 0.9428090453147888, 3.0, 0.9439039986132892, 3.0282842713594436, 0.989510776766626) === ThinAcceleratingCavity{NonSymplectic6DMap, Float64}(NonSymplectic6DMap(), 0.01, 27.245985306330315, 0.0, 0.0, 0.9428090453147888, 3.0, 0.9439039986132892, 3.0282842713594436, 0.989510776766626)
+  Expression: f(w.base, nothing) === compile_runtime(build(0.02))
+   Evaluated: ThinAcceleratingCavity{NonSymplectic6DMap, Float64}(NonSymplectic6DMap(), 0.02, 27.245985285371862, 0.0, 0.0, 0.9428090453147888, 3.0, 0.9449674829627847, 3.056568542718887, 0.979250927754193) === ThinAcceleratingCavity{NonSymplectic6DMap, Float64}(NonSymplectic6DMap(), 0.02, 27.245985306330315, 0.0, 0.0, 0.9428090453147888, 3.0, 0.9449674829627847, 3.056568542718887, 0.979250927754193)
+  Expression: w.base === compile_runtime(build(0.01))
+   Evaluated: ThinAcceleratingCavity{NonSymplectic6DMap, Float64}(NonSymplectic6DMap(), 0.01, 27.245985285371862, 0.0, 0.0, 0.9428090453147888, 3.0, 0.9439039986132892, 3.0282842713594436, 0.989510776766626) === ThinAcceleratingCavity{NonSymplectic6DMap, Float64}(NonSymplectic6DMap(), 0.01, 27.245985306330315, 0.0, 0.0, 0.9428090453147888, 3.0, 0.9439039986132892, 3.0282842713594436, 0.989510776766626)
+  Expression: f(w.base, nothing) === compile_runtime(build(0.02))
+   Evaluated: ThinAcceleratingCavity{NonSymplectic6DMap, Float64}(NonSymplectic6DMap(), 0.02, 27.245985285371862, 0.0, 0.0, 0.9428090453147888, 3.0, 0.9449674829627847, 3.056568542718887, 0.979250927754193) === ThinAcceleratingCavity{NonSymplectic6DMap, Float64}(NonSymplectic6DMap(), 0.02, 27.245985306330315, 0.0, 0.0, 0.9428090453147888, 3.0, 0.9449674829627847, 3.056568542718887, 0.979250927754193)
+  Expression: w.base === compile_runtime(build(0.01))
+   Evaluated: ThinRFCavity{Symplectic6DMap, Float64}(Symplectic6DMap(), 0.01, 27.245985285371862, 0.0, 0.0, 0.9428090453147888, 3.0, NaN) === ThinRFCavity{Symplectic6DMap, Float64}(Symplectic6DMap(), 0.01, 27.245985306330315, 0.0, 0.0, 0.9428090453147888, 3.0, NaN)
+  Expression: f(w.base, nothing) === compile_runtime(build(0.02))
+   Evaluated: ThinRFCavity{Symplectic6DMap, Float64}(Symplectic6DMap(), 0.02, 27.245985285371862, 0.0, 0.0, 0.9428090453147888, 3.0, NaN) === ThinRFCavity{Symplectic6DMap, Float64}(Symplectic6DMap(), 0.02, 27.245985306330315, 0.0, 0.0, 0.9428090453147888, 3.0, NaN)
+  Expression: w.base === compile_runtime(build(0.01))
+   Evaluated: ThinRFCavity{Symplectic6DMap, Float64}(Symplectic6DMap(), 0.01, 27.245985285371862, 0.0, 0.0, 0.9428090453147888, 3.0, NaN) === ThinRFCavity{Symplectic6DMap, Float64}(Symplectic6DMap(), 0.01, 27.245985306330315, 0.0, 0.0, 0.9428090453147888, 3.0, NaN)
+  Expression: f(w.base, nothing) === compile_runtime(build(0.02))
+   Evaluated: ThinRFCavity{Symplectic6DMap, Float64}(Symplectic6DMap(), 0.02, 27.245985285371862, 0.0, 0.0, 0.9428090453147888, 3.0, NaN) === ThinRFCavity{Symplectic6DMap, Float64}(Symplectic6DMap(), 0.02, 27.245985306330315, 0.0, 0.0, 0.9428090453147888, 3.0, NaN)
+!!! block failed: A live Float64 cavity field participates in promotion before conversion -- Some tests did not pass: 0 passed, 8 failed, 0 errored, 0 broken.
+
+red-survival.log
+=== extracted: The rounding reader sees the nominal magnet in its placement (turn_modulation.jl) ===
+  Expression: O._rounding_magnets((actual,)) == [actual]
+   Evaluated: Any[] == RefTilted{MisalignedElement{TurnModulated{Octopus._TurnMagnet{((0, 0, 0, false, false), (2, 0, 0, false, false)), Octopus._NativeLatticeMagnet{2, false}, @NamedTuple{method::Symplectic6DMap, L::Float32, h::Float32, b0::Float32, kn::Tuple{Float32, Float32}, ks::Tuple{Float32, Float32}, psi::Tuple{}, nst::Int64, e1::Float32, e2::Float32, fint1::Float32, fint2::Float32, hgap1::Float32, hgap2::Float32, hface1::Float32, hface2::Float32, va::Float32, vs::Float32, wc1::Float32, wc2::Float32, hf::Int64, kill1::Bool, kill2::Bool, exact::Nothing, dk::Nothing}}, Nothing, Octopus._TurnCell{Octopus._TurnMagnet{((0, 0, 0, false, false), (2, 0, 0, false, false)), Octopus._NativeLatticeMagnet{2, false}, @NamedTuple{method::Symplectic6DMap, L::Float32, h::Float32,
+  Expression: O._survival_magnet(actual) === O._survival_magnet(fixed)
+   Evaluated: nothing === LatticeMagnet{Symplectic6DMap, Float32, 2, 2, 0, 0, 0, false, false, Nothing}(Symplectic6DMap(), 0.5f0, 0.0f0, 0.0f0, (0.0f0, 0.2f0), (0.0f0, 0.0f0), (), 1, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 1.0f0, 2.0f0, 0, false, false, nothing)
+  Expression: O._lattice_survival_exempt(actual) == O._lattice_survival_exempt(fixed)
+  MethodError: no method matching _lattice_survival_exempt(::Nothing)
+  Expression: O._lattice_survives(actual, 2) == O._lattice_survives(fixed, 2)
+  ArgumentError: _lattice_survives: a design roll of a MisalignedElement, no lattice magnet
+  Expression: O._rounding_magnets((actual,)) == [actual]
+   Evaluated: Any[] == RefTilted{MisalignedElement{TurnModulated{Octopus._TurnMagnet{((0, 0, 0, false, false), (2, 0, 0, false, false)), Octopus._NativeLatticeMagnet{2, false}, @NamedTuple{method::Symplectic6DMap, L::Float64, h::Float64, b0::Float64, kn::Tuple{Float64, Float64}, ks::Tuple{Float64, Float64}, psi::Tuple{}, nst::Int64, e1::Float64, e2::Float64, fint1::Float64, fint2::Float64, hgap1::Float64, hgap2::Float64, hface1::Float64, hface2::Float64, va::Float64, vs::Float64, wc1::Float64, wc2::Float64, hf::Int64, kill1::Bool, kill2::Bool, exact::Nothing, dk::Nothing}}, Nothing, Octopus._TurnCell{Octopus._TurnMagnet{((0, 0, 0, false, false), (2, 0, 0, false, false)), Octopus._NativeLatticeMagnet{2, false}, @NamedTuple{method::Symplectic6DMap, L::Float64, h::Float64,
+  Expression: O._survival_magnet(actual) === O._survival_magnet(fixed)
+   Evaluated: nothing === LatticeMagnet{Symplectic6DMap, Float64, 2, 2, 0, 0, 0, false, false, Nothing}(Symplectic6DMap(), 0.5, 0.0, 0.0, (0.0, 0.2), (0.0, 0.0), (), 1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 0, false, false, nothing)
+  Expression: O._lattice_survival_exempt(actual) == O._lattice_survival_exempt(fixed)
+  MethodError: no method matching _lattice_survival_exempt(::Nothing)
+  Expression: O._lattice_survives(actual, 2) == O._lattice_survives(fixed, 2)
+  ArgumentError: _lattice_survives: a design roll of a MisalignedElement, no lattice magnet
+!!! block failed: The rounding reader sees the nominal magnet in its placement -- Some tests did not pass: 0 passed, 4 failed, 4 errored, 0 broken.
+
+red-magnet-edge.log
+=== extracted: Magnetic turn checks include the folded kick, potential and stored contraction (elements_tracking.jl) ===
+  Expression: O._refresh_plan!(plan, nothing, 0)
+    Expected: kn
+  No exception thrown
+  Expression: O._refresh_plan!(plan, nothing, 0)
+    Expected: potential
+  No exception thrown
+  Expression: O._refresh_plan!(plan, nothing, 0)
+    Expected: potential
+  No exception thrown
+  Expression: compile_runtime(ElementSpec{:solenoid}(; numeric_type = Float32, L = 1.0f0, h = 0.01f0, nst = 1, ks))
+    Expected: cannot converge
+  No exception thrown
+  Expression: compile_runtime(placed(ks))
+    Expected: cannot converge
+  No exception thrown
+!!! block failed: Magnetic turn checks include the folded kick, potential and stored contraction -- Some tests did not pass: 2 passed, 5 failed, 0 errored, 0 broken.
+
+red-sad.log
+=== extracted: A turn cannot select a fringe with nonfinite SAD extent (elements_tracking.jl) ===
+  Expression: Octopus._refresh_plan!(Octopus._turn_plan(t), nothing, 0)
+    Expected: "extent"
+     Message: "ArgumentError: sbend  (fint1) refused turn 0: magnet shape was absent from the compiled turn plan"
+  Expression: Octopus._refresh_plan!(Octopus._turn_plan(t), nothing, 0)
+    Expected: extent
+  No exception thrown
+!!! block failed: A turn cannot select a fringe with nonfinite SAD extent -- Some tests did not pass: 0 passed, 2 failed, 0 errored, 0 broken.
+
+red-warn.log
+=== extracted: A program recompile retains emitted warnings for the current window (reference_preparation.jl) ===
+  Expression: length(hits) == 1
+   Evaluated: 2 == 1
+  Expression: length(hits) == 1
+   Evaluated: 2 == 1
+!!! block failed: A program recompile retains emitted warnings for the current window -- Some tests did not pass: 3 passed, 2 failed, 0 errored, 0 broken.
+
+red-live-refs.log
+=== extracted: Every programmed declaration matches its actual preceding exit (reference_preparation.jl) ===
+  Expression: execute!(bad, _rp_beam(Float64, ref); turns = 2)
+    Expected: turn 1
+  No exception thrown
+  Expression: bad.next_turn[] == 0
+   Evaluated: 2 == 0
+  Expression: execute!(bad, _rp_beam(Float64, ref); turns = 2)
+    Expected: turn 1
+  No exception thrown
+  Expression: bad.next_turn[] == 0
+   Evaluated: 2 == 0
+!!! block failed: Every programmed declaration matches its actual preceding exit -- Some tests did not pass: 4 passed, 4 failed, 0 errored, 0 broken.
+
+red-flags.log
+=== extracted: A turn source cannot select a radiation flag or claim a stream (turn_modulation.jl) ===
+  Expression: LumpedRadSpec(; damping_turns = (1.0, 2.0, 3.0), key => TURN)
+    Expected: "is_damping"
+     Message: "ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or use knob_value(expression) for a static expression and turn_value(expression, turn) for a dynamic one."
+  Expression: LumpedRadSpec(; damping_turns = (1.0, 2.0, 3.0), key => TURN)
+    Expected: "is_excitation"
+     Message: "ArgumentError: a knob expression cannot be converted to a number eagerly. Use the flexible ElementSpec{kind}(; param=@knob_expr(...)) constructor so compile_runtime defers evaluation, or use knob_value(expression) for a static expression and turn_value(expression, turn) for a dynamic one."
+!!! block failed: A turn source cannot select a radiation flag or claim a stream -- Some tests did not pass: 1 passed, 2 failed, 0 errored, 0 broken.

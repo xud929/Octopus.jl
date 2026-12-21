@@ -5,14 +5,32 @@ _has_turn_value(s::ElementSpec) = any(_has_turn_value, values(params(s)))
 _has_turn_value(r::ReferenceParticle) = _has_turn_value(reference_energy(r))
 _turn_nominal(r::ReferenceParticle) = ReferenceParticle(; charge=r.charge, mc2=r.mc2,
     (r.energy_key => _turn_nominal(reference_energy(r)),)...)
+_turn_nominal_field(s, key, v) = _turn_nominal(v)
 function _turn_nominal(s::ElementSpec{K}) where K
     d = Dict{Symbol,Any}()
     for (k,v) in params(s)
         k in _TURN_RECORD_KEYS && continue
-        d[k] = _resolve_knob_value(K, k, v, () -> "ElementSpec{$K}"; resolved=_turn_nominal(v))
+        d[k] = _resolve_knob_value(K, k, v, () -> "ElementSpec{$K}"; resolved=_turn_nominal_field(s,k,v))
+    end
+    # The friendly constructor defers expression checks. A strength
+    # declaration still names a valid particle on a bare nominal compile.
+    if K in _REFERENCE_CHAIN_KINDS && haskey(d,:mc2) && !haskey(d,:e0)
+        _check_strength_route_particle(string(K),d[:mc2],get(d,:charge,1))
     end
     return ElementSpec{K}(d)
 end
+
+# Lower each entry independently. A mixed tuple keeps its concrete slots
+# and its static numbers, including the original precision of a static knob.
+_turn_fields!(row,xs) = map(x -> _turn_field!(row,x), Tuple(xs))
+@inline _turn_number(::Type{T},x,key::Symbol) where T = T(x)
+@inline function _turn_number(::Type{T},x::_TurnSlot,key::Symbol) where T
+    value = T(_turn_read(x))
+    isfinite(value) || throw(ArgumentError("$key is not finite in $T"))
+    return value
+end
+_turn_numeric(op) = op
+_turn_begin!(realiser,first_turn) = nothing
 
 # Derive the physical domain from ParamMeta. A containment type fixes
 # shape, a turn value in it can change only one numeric entry at a time.
@@ -26,7 +44,12 @@ function _turn_domain(t)
 end
 function _turn_field_allowed(spec, key)
     key in _PLACEMENT_PARAM_KEYS && return false
-    key in (:L, :length, :harmon, :integrator_order, :tracking_method) && return false
+    # _floor_arc_step reads h on every kind. A patch moves the survey
+    # frame, whereas dx/dy on an aperture only move its acceptance.
+    key in (:L, :length, :h, :harmon, :integrator_order, :tracking_method) && return false
+    spec isa ElementSpec{:sbend} && key === :angle && return false
+    spec isa ElementSpec{:patch} && key in (:dx,:dy,:dz,:angle_x,:angle_y,:angle_s) && return false
+    spec isa ElementSpec{:line} && key === :entries && return false
     meta = _element_meta_or_nothing(spec)
     meta === nothing && return false
     pm = get(meta.parameters, key, nothing)
@@ -45,6 +68,7 @@ struct _TurnBinding{F,E,C}
     base::E
     cell::C
     label::String
+    placement::Tuple{Int,Symbol}
 end
 struct TurnValuePlan{R,P,B,L}
     row::R
@@ -58,40 +82,60 @@ mutable struct _TurnBuild
     reference::Union{Nothing,ReferenceParticle}
     requests::Vector{Any}
     chain::Vector{Any}
+    record::Any
+    moving_gain::Bool
+    position::Int
 end
-_TurnBuild(ref=nothing) = _TurnBuild(ref, Any[], Any[])
+_TurnBuild(ref=nothing,record=nothing) = _TurnBuild(ref, Any[], Any[], record, false, 0)
 
 _turn_base(spec, base) = base
 _turn_strong(base) = base isa Union{GaussianStrongBeam,ThinStrongBeam}
 _turn_role(spec) = _derives_strong_beam_scale(spec) || _takes_reference_context(spec)
+_follows_turn_gain(moving, spec) = moving && (kind(spec) === :thin_accelerating_cavity ||
+    (kind(spec) === :thin_rf_cavity && _takes_reference_context(spec)))
 function _turn_request(spec::ElementSpec)
     build = _TURN_BUILD[]
-    active = build !== nothing && build.reference !== nothing && _turn_role(spec)
+    build === nothing || (build.position += 1)
+    active = build !== nothing && ((build.reference !== nothing && _turn_role(spec)) ||
+                                   _follows_turn_gain(build.moving_gain, spec))
     dyn = _has_knob_parameters(spec) && _has_turn_value(spec)
     (active || dyn) || return nothing
+    return (dynamic=dyn, fields=_turn_input_keys(spec))
+end
+function _turn_input_keys(spec)
     fields = Symbol[]
     for (k,v) in params(spec)
         _has_turn_value(v) || continue
         k === :_turn_inputs && continue
-        v isa ElementSpec && _turn_request(v)
+        v isa ElementSpec && _turn_input_keys(v)
         _turn_field_allowed(spec,k) || throw(ArgumentError(
             "$(kind(spec)).$k cannot vary by turn: configuration, placement and survey fields are fixed"))
         push!(fields,k)
     end
-    return (dynamic=dyn, fields=fields)
+    return fields
 end
 function _bind_turn_request(spec, request, op)
     request === nothing && return op
     raw = op isa TurnModulated ? op.base : op
     base = request.dynamic ? _turn_base(spec, raw) : raw
-    fields = isempty(request.fields) ? (request.dynamic ? "constructor inputs" : "reference_program") :
+    build = _TURN_BUILD[]
+    origin = build !== nothing && build.moving_gain ? "local reference" : "reference_program"
+    fields = isempty(request.fields) ? (request.dynamic ? "constructor inputs" : origin) :
              join(sort!(String.(request.fields)), ", ")
     label = "$(kind(spec)) $(getparam(spec,:name,"")) ($fields)"
-    build = _TURN_BUILD[]
     applicable(_turn_realiser, nothing, spec, base, nothing, nothing) ||
         throw(ArgumentError("$label has no typed turn realiser"))
+    if build !== nothing
+        # Binding the record changes the aperture's concrete type. Reserve
+        # the right type now. The common line walk assigns the actual id.
+        if base isa Aperture && build.record !== nothing
+            base = _attach_loss_record(base, build.record, 0)
+        end
+        base isa ThinAcceleratingCavity && (build.moving_gain = true)
+    end
     cell = _turn_strong(base) ? nothing : _TurnCell(base,nothing)
-    build === nothing || push!(build.requests, (spec=spec, base=base, cell=cell, label=label))
+    build === nothing || push!(build.requests, (spec=spec, base=base, cell=cell, label=label,
+                                              placement=(build.position,kind(spec))))
     cell === nothing && return base
     return TurnModulated(base, base, op isa TurnModulated ? op.rule : nothing, cell)
 end
@@ -122,9 +166,9 @@ function _finish_turn_plan(build, entries, circumference)
             _turn_realiser(row, req.spec, base, build.reference, circumference)
         end
         _check_turn_readers(req.spec,row.readers,req.label)
-        _TurnBinding(f,base,req.cell,req.label)
+        _TurnBinding(f,base,req.cell,req.label,req.placement)
     end
-    links = _turn_reference_links(row,build.chain)
+    links = _turn_reference_links(build,bindings)
     empty!(row.readers)
     return TurnValuePlan(row,program,bindings,links,Ref(0),Ref(UInt64(0)))
 end
@@ -149,8 +193,33 @@ _turn_plan(task::TrackingTask) = (cache=task.runtime_entries_cache[]; cache === 
 _turn_window!(::Nothing, first_turn, turns) = nothing
 function _turn_window!(plan, first_turn, turns)
     _check_turn_window(plan.row, first_turn, turns)
+    plan.links isa _TurnReferenceChain && (plan.links.exit = nothing)
+    for binding in plan.bindings
+        _turn_begin!(binding.refresh,first_turn)
+    end
     plan.fills[] = 0
     plan.host_ns[] = 0
+    return nothing
+end
+
+# A static-knob change may add or remove live bindings. Match the physical
+# placements in line order, never the indices in the filtered binding list.
+_carry_turn_warnings!(new, old) = nothing
+function _carry_turn_warnings!(new::_TurnSolenoid, old::_TurnSolenoid)
+    new.warned = old.warned
+end
+function _carry_turn_warnings!(new::_TurnLatticeMagnet, old::_TurnLatticeMagnet)
+    new.integrals_warned = old.integrals_warned
+    new.step_warned = old.step_warned
+end
+function _continue_turn_window!(plan, previous, turn, remaining)
+    _check_turn_window(plan.row, turn, remaining)
+    prior = Dict(b.placement => b.refresh for b in previous.bindings)
+    for b in plan.bindings
+        _carry_turn_warnings!(b.refresh, get(prior,b.placement,nothing))
+    end
+    plan.fills[] = previous.fills[]
+    plan.host_ns[] = previous.host_ns[]
     return nothing
 end
 
@@ -175,11 +244,13 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn)
     current = 0
     try
         _fill_turn_row!(p.row,turn)
-        _check_turn_links(p.links)
+        state = _begin_turn_chain(p.links,ref)
         for i in eachindex(p.bindings)
             current = i
-            _refresh_binding!(p.bindings[i], ref)
+            _refresh_at!(p.bindings[i], state)
         end
+        current = 0
+        _end_turn_chain(p.links)
     catch err
         err isa InterruptException && rethrow()
         _mp_nranks() > 1 && _agree_turn!(p,false,turn)
@@ -221,42 +292,91 @@ function _refresh_type(T)
 end
 @generated _line_needs_refresh(::Type{T}) where T = _refresh_type(T)
 
-# A bare representation has no beam energy to compare against. Keep the
-# ordered neighbours of the compile-time chain, including an accelerating
-# cavity's (static, single-pass) exit, and check the same adjacent pairs.
-function _turn_reference_links(row, chain)
-    any(c -> c.dynamic,chain) || return ()
-    return Tuple(map(chain) do c
-        if c.dynamic
-            spec = c.spec
-            T = numeric_type(spec)
-            narrow = kind(spec) in _PTC_REFERENCE_KINDS && _ptc_turn_narrows_gamma(spec)
-            d = _turn_cavity_reference!(row,spec,T;typed_gamma=narrow)
-            voltage = hasparam(spec,:voltage) || _ptc_voltage_route_for_link(spec)
-            return _moving_link(d, T, kind(spec), voltage, c.precision)
-        end
-        return () -> (c.entrance,c.exit,c.precision)
-    end)
+# A single-pass line with a changing gain supplies downstream physical
+# cavities with the actual local energy. Keep its measured exit through
+# nominal cleanup so both the receipt and the beam transition use it.
+mutable struct _TurnReferenceChain{L}
+    links::L
+    entrance::Union{Nothing,Float64}
+    program::Union{Nothing,ReferenceParticle{Float64}}
+    exit::Union{Nothing,ReferenceParticle{Float64}}
 end
-_ptc_voltage_route_for_link(spec) = kind(spec) in _PTC_REFERENCE_KINDS && _ptc_voltage_route(spec)
-function _moving_link(d,::Type{T},kind,voltage,precision) where T
-    return function ()
-        pair = _turn_cavity_pair(d,nothing,T,"reference chain",voltage)
-        g = kind === :thin_rf_cavity ? Float64(T(pair.gamma0)) : Float64(pair.gamma0)
+_turn_exit_reference(p) = p !== nothing && p.links isa _TurnReferenceChain ? p.links.exit : nothing
+@inline _begin_turn_chain(::Tuple{},ref) = ref
+function _begin_turn_chain(chain::_TurnReferenceChain,ref)
+    chain.exit = nothing
+    chain.program = ref
+    ref === nothing || (chain.entrance = Float64(reference_gamma(ref)))
+    return chain
+end
+_end_turn_chain(::Tuple) = nothing
+function _end_turn_chain(chain::_TurnReferenceChain)
+    if chain.entrance === nothing
+        _check_turn_links(chain.links)
+    else
+        _check_next_link(chain.links,chain.entrance,eps(Float64),chain.program)
+    end
+    return nothing
+end
+function _turn_reference_input(d,chain::_TurnReferenceChain)
+    chain.program === nothing || return (chain.program,true)
+    return (chain.exit === nothing ? d.context : chain.exit, true)
+end
+@inline _refresh_at!(b,ref) = _refresh_binding!(b,ref)
+function _refresh_at!(b, chain::_TurnReferenceChain)
+    cavity = b.base isa Union{ThinRFCavity,ThinAcceleratingCavity,RFCavity,CrabCavity}
+    _refresh_binding!(b, cavity ? chain : chain.program)
+    if b.base isa ThinAcceleratingCavity && b.cell.local_ref !== nothing
+        ref = b.cell.local_ref
+        gamma = _turn_exit_gamma(b.cell.value)
+        chain.exit = ReferenceParticle(; charge=ref.charge, mc2=ref.mc2, E0=gamma*ref.mc2)
+    end
+    return nothing
+end
+_turn_exit_gamma(op::ThinRFCavity) = Float64(op.gamma0)
+_turn_exit_gamma(op::ThinAcceleratingCavity) = last(_accelerating_exit_pair(
+    Float64(op.strength),Float64(op.phase),Float64(op.beta0),Float64(op.gamma0)))
+_turn_cell_link(cell,precision) = program -> (Float64(cell.value.gamma0),_turn_exit_gamma(cell.value),precision)
+
+# Check the same adjacent pairs as admission. A bare representation has
+# no beam to check at the entrance, but still has a declared chain.
+function _turn_reference_links(build, bindings)
+    build.moving_gain || any(c -> c.dynamic,build.chain) || return ()
+    links = Tuple(map(build.chain) do c
+        if c.index != 0
+            b = bindings[c.index]
+            _is_thin_reference_cavity(kind(c.spec)) && return _turn_cell_link(b.cell,c.precision)
+            # A PTC map stores beta only. Read gamma from the same lowered
+            # inputs as the realiser, avoiding a second expression evaluation.
+            c.dynamic && return _ptc_turn_link(b.refresh,numeric_type(c.spec),c.precision)
+        end
+        return program -> (c.entrance,c.exit,c.precision)
+    end)
+    ref = _REFERENCE_CONTEXT[]
+    entrance = ref === nothing ? nothing : Float64(reference_gamma(ref))
+    return _TurnReferenceChain(links,entrance,nothing,nothing)
+end
+function _ptc_turn_link(f::_TurnPTCCavity{R,F,P,A,V},::Type{T},precision) where {R,F,P,A,V,T}
+    # The realiser already validated species. The chain owns the energy
+    # comparison, including for a physical cavity following a declaration.
+    d = merge(f.reference,(dynamic=false,))
+    return function (program)
+        pair = _turn_cavity_pair(d,program,T,"reference chain",V)
+        g = Float64(pair.gamma0)
         return (g,g,precision)
     end
 end
 _check_turn_links(::Tuple{}) = nothing
 @inline function _check_turn_links(links)
-    _, exit, precision = first(links)()
-    _check_next_link(Base.tail(links),exit,precision)
+    _, exit, precision = first(links)(nothing)
+    _check_next_link(Base.tail(links),exit,precision,nothing)
 end
-_check_next_link(::Tuple{},exit,precision) = nothing
-@inline function _check_next_link(links,exit,precision)
-    gamma,next,next_eps = first(links)()
+_check_next_link(::Tuple{},exit,precision,program) = nothing
+@inline function _check_next_link(links,exit,precision,program)
+    gamma,next,next_eps = first(links)(program)
     abs(gamma-exit)/exit <= _cavity_reference_rtol(precision,next_eps) ||
         throw(ArgumentError("cavity reference chain broken: gamma0 = $gamma follows $exit"))
-    _check_next_link(Base.tail(links),next,next_eps)
+    _check_next_link(Base.tail(links),next,next_eps,program)
 end
 
 # Every live input on the effective spec must reach a lowered handle.

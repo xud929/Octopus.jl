@@ -38,10 +38,8 @@ const _CANONICAL_DISPERSION_NOTE = "Convention: the CANONICAL dispersion of docs
 # then was refused by name for the three defaulted coefficients it had every
 # right to omit (F-93); the knob contract's unset-knob probe relies on the knob
 # guard firing before this lookup either way.
-function _float_params(spec::ElementSpec, keys::Symbol...)
-    T = numeric_type(spec)
-    return map(k -> T(_declared_param(spec, k)), keys)
-end
+_map_coefficients(spec) = map(k -> _declared_param(spec, k), _map_coefficient_keys(spec))
+_float_params(spec::ElementSpec) = map(numeric_type(spec), _map_coefficients(spec))
 
 # Element type for a friendly linear-map constructor called WITHOUT its `{T}`.
 #
@@ -121,6 +119,7 @@ function _refuse_object_keywords(who::AbstractString, object::AbstractString, de
     return nothing
 end
 const _CRAB_DISPERSION_OBJECT_KEYS = (:zeta1, :zeta2, :zeta3, :zeta4)
+_map_coefficient_keys(::ElementSpec{:crab_dispersion}) = _CRAB_DISPERSION_OBJECT_KEYS
 
 """
     CrabDispersionSpec(d::CanonicalDispersion; kwargs...)
@@ -189,7 +188,7 @@ CrabDispersion{T}(zeta1, zeta2, zeta3, zeta4) where {T<:Number} =
 end
 
 CrabDispersion(spec::ElementSpec{:crab_dispersion}, method::AbstractTrackingMethod=tracking_method(spec)) =
-    CrabDispersion(method, _float_params(spec, :zeta1, :zeta2, :zeta3, :zeta4)...)
+    CrabDispersion(method, _float_params(spec)...)
 
 @inline function track_particle(::Symplectic6DMap, elem::CrabDispersion, x0, px0, y0, py0, z0, pz0)
     pz1 = pz0 + elem.zeta2*x0 - elem.zeta1*px0 + elem.zeta4*y0 - elem.zeta3*py0
@@ -233,6 +232,7 @@ function (::Type{MomentumDispersionSpec{T}})(; eta1=zero(T), eta2=zero(T),
 end
 
 const _MOMENTUM_DISPERSION_OBJECT_KEYS = (:eta1, :eta2, :eta3, :eta4)
+_map_coefficient_keys(::ElementSpec{:momentum_dispersion}) = _MOMENTUM_DISPERSION_OBJECT_KEYS
 
 """
     MomentumDispersionSpec(d::CanonicalDispersion; kwargs...)
@@ -299,7 +299,7 @@ MomentumDispersion{T}(eta1, eta2, eta3, eta4) where {T<:Number} =
 end
 
 MomentumDispersion(spec::ElementSpec{:momentum_dispersion}, method::AbstractTrackingMethod=tracking_method(spec)) =
-    MomentumDispersion(method, _float_params(spec, :eta1, :eta2, :eta3, :eta4)...)
+    MomentumDispersion(method, _float_params(spec)...)
 
 @inline function track_particle(::Symplectic6DMap, elem::MomentumDispersion, x0, px0, y0, py0, z0, pz0)
     z1 = z0 - elem.eta2*x0 + elem.eta1*px0 - elem.eta4*y0 + elem.eta3*py0
@@ -360,7 +360,10 @@ function (::Type{XYCouplingSpec{T}})(; r1=zero(T), r2=zero(T), r3=zero(T),
     )
 end
 
-const _XY_COUPLING_OBJECT_KEYS = (:r1, :r2, :r3, :r4, :mode)
+const _XY_COUPLING_COEFFICIENT_KEYS = (:r1, :r2, :r3, :r4)
+const _XY_COUPLING_OBJECT_KEYS = (_XY_COUPLING_COEFFICIENT_KEYS..., :mode)
+_map_coefficient_keys(::ElementSpec{:xy_coupling}) = _XY_COUPLING_COEFFICIENT_KEYS
+_xy_scale_radicand(r1, r2, r3, r4) = 1 + r1*r4 - r2*r3
 
 """
     XYCouplingSpec(t::EdwardsTengTwiss; kwargs...)
@@ -414,7 +417,7 @@ struct XYCoupling{M<:AbstractTrackingMethod,FloatT <: Number} <: AbstractTrackOp
         #
         # `real` so the check works on the complex-step and Dual axes this type
         # is generic over; the determinant of a physical coupling block is real.
-        det = 1 + r1 * r4 - r2 * r3
+        det = _xy_scale_radicand(r1, r2, r3, r4)
         if isfinite(real(det)) && real(det) <= 0
             throw(ArgumentError(
                 "XYCoupling is not invertible: 1 + r1*r4 - r2*r3 = $(real(det)) " *
@@ -472,7 +475,41 @@ XYCoupling(r1::Number, r2::Number, r3::Number, r4::Number) =
 XYCoupling(r1::Number, r2::Number, r3::Number, r4::Number, mode::XYCouplingMode) =
     XYCoupling(Symplectic6DMap(), r1, r2, r3, r4, mode)
 XYCoupling(spec::ElementSpec{:xy_coupling}, method::AbstractTrackingMethod=tracking_method(spec)) =
-    XYCoupling(method, _float_params(spec, :r1, :r2, :r3, :r4)..., _declared_param(spec, :mode))
+    XYCoupling(method, _float_params(spec)..., _declared_param(spec, :mode))
+
+# Keep the same constructor and coupling mode. A finite input can still
+# overflow the determinant in the tracking precision. Check the nominal
+# and each realised map before its kernel can reach sqrt.
+function _check_turn_coupling(c::XYCoupling)
+    isfinite(_xy_scale_radicand(c.r1, c.r2, c.r3, c.r4)) || throw(ArgumentError(
+        "XYCoupling R gives a non-finite 1 + r1*r4 - r2*r3"))
+    return c
+end
+
+const _LinearFactorSpec = Union{ElementSpec{:crab_dispersion}, ElementSpec{:momentum_dispersion},
+                                ElementSpec{:xy_coupling}}
+struct _TurnLinearFactor{F}
+    fields::F
+end
+function _turn_realiser(row, spec::_LinearFactorSpec, base, reference_program, circumference)
+    fields = _turn_fields!(row, _map_coefficients(spec))
+    return _TurnLinearFactor(NamedTuple{_map_coefficient_keys(spec)}(fields))
+end
+function _check_turn_coefficients(b, keys)
+    for k in keys
+        isfinite(getfield(b, k)) || throw(ArgumentError("$(nameof(typeof(b))).$k is not finite"))
+    end
+    return b
+end
+function _turn_base(spec::_LinearFactorSpec, b)
+    _check_turn_coefficients(b, _map_coefficient_keys(spec))
+    return b isa XYCoupling ? _check_turn_coupling(b) : b
+end
+function (f::_TurnLinearFactor)(b::Union{CrabDispersion{M,T}, MomentumDispersion{M,T}, XYCoupling{M,T}}, ref) where {M,T}
+    coeffs = map((v, k) -> _turn_number(T, v, k), values(f.fields), keys(f.fields))
+    b isa XYCoupling && return _check_turn_coupling(XYCoupling(b.method, coeffs..., b.mode))
+    return typeof(b)(b.method, coeffs...)
+end
 
 @inline function track_particle(::Symplectic6DMap, elem::XYCoupling, x0, px0, y0, py0, z0, pz0)
     g = inv(sqrt(1 + elem.r1*elem.r4 - elem.r2*elem.r3))

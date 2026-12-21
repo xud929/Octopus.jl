@@ -1304,6 +1304,11 @@ function compile_runtime(spec::ElementSpec{:line}, args...)
         "a line has no tracking method of its own; each placement compiles " *
         "with its spec's tracking_method. Set tracking_method on the " *
         "placements instead of passing one to compile_runtime for the line."))
+    for (key, value) in params(spec)
+        key === :entries && continue  # members compile separately below
+        _has_turn_value(value) && throw(ArgumentError(
+            "line.$key cannot vary by turn: line placement and survey are fixed"))
+    end
     resolved = resolve_knobs(spec)
     # An in-line hook (a `ScheduledObserver`) has no runtime op: the task
     # walker honours it where its line DISSOLVES, i.e. when the line is the

@@ -3981,18 +3981,22 @@ _strong_strong_reference_source(task::StrongStrongTask, which::Integer) =
 # Beam `which`'s exit reference after a completed window: the compiled chain's exit of its line (the
 # cached blocks' physics line, through the wrappers) when the line accelerates, else its current reference;
 # `nothing` for a coordinate-only beam or an uncompiled line.
-function _strong_strong_exit_reference(task::StrongStrongTask, beam::Beam, which::Integer)
+function _strong_strong_exit_reference(task::StrongStrongTask, beam::Beam, which::Integer, turns::Integer)
     current = beam.reference
     current === nothing && return nothing
+    iszero(turns) && return current
     _has_accelerating_cavity(_strong_strong_line(task, which)) || return current
     cached = (which == 1 ? task.runtime_entries_cache1 : task.runtime_entries_cache2)[]
     cached === nothing && return current
+    moved = _turn_exit_reference(cached[1].turn_plan)
+    moved === nothing || return moved
     exit = _accelerating_exit_reference(_strong_strong_physics_line(cached[1]), current)
     return exit === nothing ? current : exit
 end
 
 function _transition_after_window!(task::StrongStrongTask, beam::Beam, which::Integer)
-    target = _strong_strong_exit_reference(task, beam, which)
+    # The only admitted accelerating window starts at turn zero.
+    target = _strong_strong_exit_reference(task, beam, which, task.next_turn[])
     (target === nothing || _same_reference(beam.reference, target)) && return nothing
     _transition_reference!(beam, target)
     return nothing
@@ -4062,8 +4066,8 @@ function _record_strong_strong_mesh_cells!(task::StrongStrongTask, labels)
     return nothing
 end
 
-function _record_strong_strong_reference_outcome!(task::StrongStrongTask, beams::Tuple, policy)
-    exits = [(which, _strong_strong_exit_reference(task, beams[which], which)) for which in 1:2]
+function _record_strong_strong_reference_outcome!(task::StrongStrongTask, beams::Tuple, policy, turns)
+    exits = [(which, _strong_strong_exit_reference(task, beams[which], which, turns)) for which in 1:2]
     art = task.artifact
     art === nothing || _ra_complete_beam_references!(art, exits)
     for which in 1:2
@@ -4696,7 +4700,7 @@ function _execute_strong_strong_task!(
         losses_written = true
         # Each beam's exit reference (ruling 38): the `/beam_references` rows completed and, for a line
         # whose reference can move (an accelerating cavity), the `:beam_references` receipt recorded.
-        _record_strong_strong_reference_outcome!(task, (beam1, beam2), policy)
+        _record_strong_strong_reference_outcome!(task, (beam1, beam2), policy, turns)
         # The cells the window's PIC solves ran on (`/pic_mesh_cells`, the owner's answer 14),
         # INSIDE the scope: under MPI the record is agreed across the ranks by collectives.
         _record_strong_strong_mesh_cells!(task, labels)
@@ -5529,7 +5533,7 @@ function _split_strong_strong_line(line::Tuple, record=nothing)
     cuts = Int[]           # entries[1:cuts[k]] end at the k-th collision marker
     collisions = Any[]
     hook_counter = Ref(0)
-    build = _TurnBuild()
+    build = _TurnBuild(nothing,record)
     Base.ScopedValues.with(_TURN_BUILD => build) do
         _append_strong_strong_line!(entries, cuts, collisions, line, hook_counter)
     end

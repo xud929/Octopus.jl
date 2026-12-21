@@ -1,0 +1,28 @@
+type=Float32 fixed_shape=false
+turns=2 changed=(1, 8, 0, 0, 0, 0) abs=(5.684342f-14, 1.1368684f-13, 0.0f0, 0.0f0, 0.0f0, 0.0f0) scale=(0.27470046f0, 0.88227063f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+turns=4 changed=(3, 14, 0, 0, 0, 0) abs=(1.1368684f-13, 1.1368684f-13, 0.0f0, 0.0f0, 0.0f0, 0.0f0) scale=(0.3455167f0, 0.75658286f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+turns=6 changed=(6, 19, 0, 1, 0, 1) abs=(4.5474735f-13, 1.1368684f-13, 0.0f0, 3.5527137f-15, 0.0f0, 7.1054274f-15) scale=(0.96745634f0, 0.66191083f0, 0.0f0, 0.02980236f0, 0.0f0, 0.058359224f0)
+variants=3
+plain x=3.5 px=4.0 y=5.0 py=4.0 z=0 pz=0.5 [Float32, 6 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)] judged=true violations=String[]
+program x=3.5 px=4.0 y=5.0 py=4.0 z=0 pz=0.5 [Float32, 6 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)] judged=true violations=String[]
+type=Float32 fixed_shape=true
+turns=2 changed=(0, 0, 0, 0, 0, 0) abs=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0) scale=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+turns=4 changed=(0, 0, 0, 0, 0, 0) abs=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0) scale=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+turns=6 changed=(0, 0, 0, 0, 0, 0) abs=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0) scale=(0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0, 0.0f0)
+variants=0
+plain x=3.5 px=3.75 y=6.0 py=5.0 z=0 pz=1.0 [Float32, 6 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)] judged=true violations=String[]
+program x=3.5 px=3.75 y=6.0 py=5.0 z=0 pz=1.0 [Float32, 6 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)] judged=true violations=String[]
+type=Float64 fixed_shape=false
+turns=2 changed=(0, 8, 0, 0, 0, 0) abs=(0.0, 1.0587911840678754e-22, 0.0, 0.0, 0.0, 0.0) scale=(0.0, 0.4411353023635695, 0.0, 0.0, 0.0, 0.0)
+turns=4 changed=(0, 14, 0, 0, 0, 0) abs=(0.0, 1.0587911840678754e-22, 0.0, 0.0, 0.0, 0.0) scale=(0.0, 0.3782914547562587, 0.0, 0.0, 0.0, 0.0)
+turns=6 changed=(0, 20, 0, 0, 0, 0) abs=(0.0, 2.117582368135751e-22, 0.0, 0.0, 0.0, 0.0) scale=(0.0, 0.6619110391231079, 0.0, 0.0, 0.0, 0.0)
+variants=3
+plain x=3.0 px=6.0 y=6.0 py=6.0 z=0 pz=1.0 [Float64, 6 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)] judged=true violations=String[]
+program x=3.0 px=6.0 y=6.0 py=6.0 z=0 pz=1.0 [Float64, 6 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)] judged=true violations=String[]
+type=Float64 fixed_shape=true
+turns=2 changed=(0, 0, 0, 0, 0, 0) abs=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) scale=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+turns=4 changed=(0, 0, 0, 0, 0, 0) abs=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) scale=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+turns=6 changed=(0, 0, 0, 0, 0, 0) abs=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0) scale=(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+variants=0
+plain x=3.5 px=5.0 y=5.0 py=5.0 z=0 pz=1.0 [Float64, 6 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)] judged=true violations=String[]
+program x=3.5 px=5.0 y=5.0 py=5.0 z=0 pz=1.0 [Float64, 6 turn(s), scale: the larger of the input's and the last turn's; G = 32 x max(envT, 1)] judged=true violations=String[]

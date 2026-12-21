@@ -521,6 +521,21 @@ before judging a migration. The [manifest](reference/turn_values_stage0/SHA256SU
 authenticates the captured files, including paths and timings that change
 on a fresh run. The collector never updates the committed references.
 
+## Turn refresh timing
+
+Run `julia --startup-file=no --project=. --threads=4 profiling/turn_value_refresh.jl`
+on an idle host with CUDA. Each case compares a constant program with
+a plain line at identical settings. The driver checks the receipts,
+finite coordinates and exact agreement within each backend after both
+multi-turn and one-turn windows. It reports the time for host preparation,
+allocations per 100 refreshes, conversion of raw and prepared launch
+arguments, synchronized turn times and the cost of complete windows.
+The 1% target applies only to host refresh on the million-particle CUDA
+runs. The script labels each miss. Use `host` or `device` for one backend,
+`crab`, `mixed` or `nested` for one family and `smoke` for 257 particles.
+The [stage 1b record](../docs/history/turn_values_stage1b_2026_12_21.md)
+includes the worker placement and raw repeats.
+
 ## Reference Ramp
 
 `reference_ramp.jl` measures targets 2 and 3b of

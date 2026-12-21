@@ -84,8 +84,10 @@ end
 # The three tuple coercions convert a number to `T` and keep a knob expression
 # as given (`_as_number_or_expression`, design D10); at compile they see the
 # resolved numbers, so the runtime kick is built as before.
+_valid_chromaticity_length(key, n) = key === :xi ? n == 2 : n in (2, 3)
 function _transverse_optics_tuple(values, ::Type{T}, name::Symbol) where {T}
-    length(values) in (2, 3) || throw(ArgumentError("$name must contain 2 or 3 values, got $(length(values))"))
+    _valid_chromaticity_length(name, length(values)) ||
+        throw(ArgumentError("$name must contain 2 or 3 values, got $(length(values))"))
     return ntuple(i -> _as_number_or_expression(T, values[i]), length(values))
 end
 
@@ -117,20 +119,28 @@ struct ChromaticityKick{M<:AbstractTrackingMethod,T<:Number} <: AbstractTrackOp
     coupling::XYCoupling{Symplectic6DMap,T}
 end
 
-function ChromaticityKick(spec::ElementSpec{:chromaticity_kick},
-                          method::AbstractTrackingMethod=tracking_method(spec))
+function _chromaticity_inputs(spec)
     # Declared defaults read from the schema (`_declared_param`), the required
     # pair refused by name when absent: a raw `ElementSpec{:chromaticity_kick}(;
     # xi, beta)` died on `alpha` with a KeyError until the 2026-10-18 audit (F-93).
-    xi = _declared_param(spec, :xi)
-    beta = _declared_param(spec, :beta)
-    alpha = _declared_param(spec, :alpha)
+    keys = (:xi, :beta, :alpha, :zeta, :eta, :R)
+    return NamedTuple{keys}(map(k -> _declared_param(spec, k), keys))
+end
+
+function ChromaticityKick(spec::ElementSpec{:chromaticity_kick},
+                          method::AbstractTrackingMethod=tracking_method(spec))
     # `numeric_type(spec)`, the one rule of every kind: the stored type of a
     # `ChromaticityKickSpec{T}`, else the Float64-floor promotion of the stored
     # parameters, so integer tuples through the flexible spec form promote to
     # a tracking type instead of dying in a Float64-vs-Int64 conversion
     # (2026-08-05 audit, U12-5).
-    T = numeric_type(spec)
+    inputs = _chromaticity_inputs(spec)
+    mode = _coupling_mode(_optics_form(_declared_param(spec, :form), "chromaticity_kick"))
+    return _chromaticity_kick(numeric_type(spec), method, inputs, mode)
+end
+
+function _chromaticity_kick(::Type{T}, method, inputs, mode) where T
+    (; xi, beta, alpha, zeta, eta, R) = inputs
     betx, bety = T(beta[1]), T(beta[2])
     alfx, alfy = T(alpha[1]), T(alpha[2])
     return ChromaticityKick(
@@ -140,11 +150,48 @@ function ChromaticityKick(spec::ElementSpec{:chromaticity_kick},
         alfx, alfy,
         (one(T) + alfx * alfx) / betx,
         (one(T) + alfy * alfy) / bety,
-        CrabDispersion(Symplectic6DMap(), _quad_tuple(_declared_param(spec, :zeta), T)...),
-        MomentumDispersion(Symplectic6DMap(), _quad_tuple(_declared_param(spec, :eta), T)...),
-        XYCoupling(_quad_tuple(_declared_param(spec, :R), T)...,
-                   _coupling_mode(_optics_form(_declared_param(spec, :form), "chromaticity_kick"))),
+        CrabDispersion(Symplectic6DMap(), _quad_tuple(zeta, T)...),
+        MomentumDispersion(Symplectic6DMap(), _quad_tuple(eta, T)...),
+        XYCoupling(_quad_tuple(R, T)..., mode),
     )
+end
+
+struct _TurnChromaticity{F}
+    fields::F
+end
+# The raw form and a placement override bypass the friendly tuple checks.
+# The map reads only two entries, so accepting an extra slot would hide
+# a moving value. The optional third optics entry stays inert as documented.
+function _turn_nominal_field(::ElementSpec{:chromaticity_kick}, key, v)
+    value = _turn_nominal(v)
+    if key in (:xi, :beta, :alpha) && _has_turn_value(v)
+        _valid_chromaticity_length(key, length(value)) || throw(ArgumentError(
+            "chromaticity_kick $key has $(length(value)) entries. Give two for xi and two or three for beta and alpha."))
+    end
+    return value
+end
+function _turn_realiser(row, spec::ElementSpec{:chromaticity_kick}, base, reference_program, circumference)
+    return _TurnChromaticity(map(xs -> _turn_fields!(row, xs), _chromaticity_inputs(spec)))
+end
+function _check_turn_chromaticity(k)
+    isfinite(k.gamx) && isfinite(k.gamy) || throw(ArgumentError(
+        "chromaticity_kick beta and alpha give a non-finite transverse gamma"))
+    _check_turn_coupling(k.coupling)
+    return k
+end
+function _turn_base(::ElementSpec{:chromaticity_kick}, k::ChromaticityKick)
+    all(isfinite, (k.xix, k.xiy, k.betx, k.bety, k.alfx, k.alfy)) ||
+        throw(ArgumentError("chromaticity_kick requires finite xi, beta and alpha"))
+    _check_turn_coefficients(k.zeta, _CRAB_DISPERSION_OBJECT_KEYS)
+    _check_turn_coefficients(k.eta, _MOMENTUM_DISPERSION_OBJECT_KEYS)
+    return _check_turn_chromaticity(k)
+end
+function (f::_TurnChromaticity)(b::ChromaticityKick{M,T}, ref) where {M,T}
+    fields = map(values(f.fields), keys(f.fields)) do xs, key
+        map(x -> _turn_number(T, x, key), xs)
+    end
+    inputs = NamedTuple{keys(f.fields)}(fields)
+    return _check_turn_chromaticity(_chromaticity_kick(T, b.method, inputs, b.coupling.mode))
 end
 
 @inline function track_particle(::Symplectic6DMap, elem::ChromaticityKick, x, px, y, py, z, pz)
@@ -191,7 +238,8 @@ end
     track_particle(elem.method, elem, x, px, y, py, z, pz)
 
 function _pair_tuple(values, ::Type{T}) where {T}
-    length(values) == 2 || throw(ArgumentError("expected 2 values, got $(length(values))"))
+    _valid_chromaticity_length(:xi, length(values)) ||
+        throw(ArgumentError("expected 2 values, got $(length(values))"))
     return (_as_number_or_expression(T, values[1]), _as_number_or_expression(T, values[2]))
 end
 

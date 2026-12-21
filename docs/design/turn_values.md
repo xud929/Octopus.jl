@@ -4,7 +4,8 @@
 > [Stage 0](../history/turn_values_stage0_2026_12_20.md) records the existing
 > runtime. [Stage 1a](../history/turn_values_stage1a_2026_12_20.md)
 > implements deterministic turn sources and the flat reference program
-> for the kinds in section 9. For current syntax see the
+> for the first kinds in section 9. [Stage 1b](../history/turn_values_stage1b_2026_12_21.md)
+> extends the physical inputs across the registry. For current syntax see the
 > [public API](../public_api.md#turn-values-and-reference-programs).
 > Items in later stages remain planned.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after

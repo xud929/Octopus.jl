@@ -414,14 +414,15 @@ end
     _cavity_eltype(values...)
 
 The element type of a cavity's stored parameters: `float` of the promotion of
-the numeric values, the rule the folds always applied, with knob expressions
-left out (they resolve at compile; design D10). `Float64` when every value is
-an expression.
+the numeric values, including the Float64 working type of a live turn
+input. Leave static knob expressions out until compile. Use Float64 when
+every value is an expression.
 """
 function _cavity_eltype(values...)
     numeric = Tuple(v for v in values if !(v isa AbstractKnobExpression))
     isempty(numeric) && return Float64
-    return float(promote_type(map(typeof, numeric)...))
+    T = float(promote_type(map(typeof, numeric)...))
+    return _has_turn_value(values) ? promote_type(T,Float64) : T
 end
 
 """
@@ -1470,7 +1471,7 @@ function _check_turn_cavity_reference(source, ref, gamma0, mc2, charge, precisio
                                     "the tracking reference (charge = $(ref.charge), mc2 = $(ref.mc2))"))
         end
     end
-    if ref !== nothing
+    if ref !== nothing && gamma0 !== nothing
         expected = reference_gamma(ref)
         abs(gamma0 - expected) / expected <= _cavity_reference_rtol(precision, eps(Float64)) ||
             throw(ArgumentError("$(source): gamma0 = $(gamma0) disagrees with the tracking " *
@@ -1479,8 +1480,9 @@ function _check_turn_cavity_reference(source, ref, gamma0, mc2, charge, precisio
     return nothing
 end
 
+_turn_reference_input(d,live) = (live === nothing ? d.context : live, false)
 function _turn_cavity_pair(d, live, ::Type{T}, source, voltage) where {T}
-    ref = live === nothing ? d.context : live
+    ref, chained = _turn_reference_input(d,live)
     physical = d.e0 === nothing && d.gamma0 === nothing
     if physical && ref === nothing
         throw(ArgumentError("$(source): a physical-input cavity needs a tracking reference"))
@@ -1495,7 +1497,10 @@ function _turn_cavity_pair(d, live, ::Type{T}, source, voltage) where {T}
         gamma0 = physical ? reference_gamma(ref) : _turn_gamma(d.typed_gamma, T, _turn_read(d.gamma0))
         beta0 = _beta_from_gamma(gamma0; source)
     end
-    d.dynamic && _check_turn_cavity_reference(source, ref, gamma0, mc2, charge, d.precision)
+    # A chain checks energy against the preceding exit with both links'
+    # precisions. Species is always compared to the beam itself.
+    d.dynamic && _check_turn_cavity_reference(source, ref, chained ? nothing : gamma0,
+                                               mc2, charge, d.precision)
     return (; beta0, gamma0, e0, charge, voltage_route=voltage)
 end
 
@@ -1532,7 +1537,8 @@ struct _TurnThinRF{R,A,F,P,H,V}
     voltage::Val{V}
 end
 
-function _turn_realiser(row, spec::ElementSpec{:thin_rf_cavity}, base, reference_program, circumference)
+function _turn_realiser(row, spec::Union{ElementSpec{:thin_rf_cavity},ElementSpec{:thin_accelerating_cavity}},
+                        base, reference_program, circumference)
     voltage = hasparam(spec, :voltage)
     return _TurnThinRF(_turn_cavity_reference!(row, spec, typeof(base.beta0)),
                        _turn_field!(row, param(spec, voltage ? :voltage : :strength)),
@@ -1774,7 +1780,6 @@ function ThinAcceleratingCavity(spec::ElementSpec{:thin_accelerating_cavity},
                   method::AbstractTrackingMethod=tracking_method(spec))
     T = numeric_type(spec)
     f = T(param(spec, :frequency))
-    k = T(2) * T(pi) * f / T(CLIGHT)
     # The normalized triple: `strength` and `gamma0` stored by the strength
     # route, derived from the stored physical inputs by the voltage route
     # (stage 6), `beta0` derived from `gamma0` on both (owner decision 4,
@@ -1784,6 +1789,10 @@ function ThinAcceleratingCavity(spec::ElementSpec{:thin_accelerating_cavity},
     phase = T(getparam(spec, :phase, 0))
     beta0 = T(b_derived)
     gamma0 = T(g_derived)
+    return _accelerating_map(method, f, strength, phase, T(getparam(spec, :L, 0)), beta0, gamma0)
+end
+
+function _accelerating_map(method, f::T, strength, phase, L, beta0, gamma0) where T
     # The construction path's checks, on the values the compile reads (a knob
     # strength resolves only here, the flexible form is checked only here):
     # the entry gamma0, then the exit pair, which must exist as a particle
@@ -1797,9 +1806,21 @@ function ThinAcceleratingCavity(spec::ElementSpec{:thin_accelerating_cavity},
         "strength = $(strength), phase = $(phase), beta0 = $(beta0), gamma0 = $(gamma0)"))
     beta1, gamma1 = _accelerating_exit_pair(strength, phase, beta0, gamma0)
     return ThinAcceleratingCavity{typeof(method),T}(
-        method, strength, k, phase, T(getparam(spec, :L, 0)),
+        method, strength, _rf_wave_number(T, f), phase, L,
         beta0, gamma0, beta1, gamma1,
         (beta0 * gamma0) / (beta1 * gamma1))
+end
+
+function (f::_TurnThinRF{R,A,F,P,H,V})(base::ThinAcceleratingCavity{M,T}, ref) where {R,A,F,P,H,V,M,T}
+    pair = _turn_cavity_pair(f.reference, ref, T, "ThinAcceleratingCavitySpec", V)
+    amplitude = _turn_read(f.amplitude)
+    s = V ? _rf_strength_fold(amplitude, pair.e0, pair.charge, pair.beta0) : amplitude
+    op = _accelerating_map(base.method, T(_turn_read(f.frequency)),
+        _finite_turn_cavity_value(T(s), :strength), _turn_number(T,f.phase,:phase),
+        base.L, T(pair.beta0), T(pair.gamma0))
+    all(isfinite,(op.k,op.beta1,op.gamma1,op.rho)) ||
+        throw(ArgumentError("nonfinite accelerating cavity wave number or exit reference"))
+    return op
 end
 
 """

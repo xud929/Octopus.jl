@@ -4882,3 +4882,26 @@ again. Live lookup on that last step rejected two matching files with a
 knob the Julia session had never installed. Test both directions with a
 fresh name, including a structured expression and an invalid operator.
 Verify that neither the registry nor its epoch changed.
+
+## A turn can change a magnet's runtime type without changing tuple length
+
+In [turn values stage 1b](history/turn_values_stage1b_2026_12_21.md) a
+quadrupole with zero field lost its multipole tuple at compile. Other
+inputs switched on a curved potential, a face or a different body design.
+Derive the possible layouts from fixed settings and live slots, then test
+the transitions with zero, nonzero and cancelling fields. Compare each
+selected map against independent numeric construction. A kernel with
+several layouts may round differently from a specialized kernel even
+when the host fields match. Record that comparison separately and keep
+the timed arms on the same layout.
+
+## A reference check belongs to an adjacent pair
+
+The [stage 1b review](history/audit_turn_values_stage1b_2026_12_21.md)
+found that two declarations could each agree with the beam and still
+disagree with each other. Comparing directly with the beam also rejected
+a valid downstream declaration when the preceding link had lower precision.
+Keep the beam at the entrance, compare each following link with the
+previous exit using both input precisions, and check the same cases under
+a program. An empty single-pass window has no exit kick. Check the
+recorded row and the current beam after cleanup on both task types.

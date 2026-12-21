@@ -1,0 +1,28 @@
+Sun Dec 20 22:56:24 EST 2026
+308afd665155969f8e0570a062f70a6390213d95
+policy: bind
+preferred node: 0
+physcpubind: 4 5 6 7
+cpubind: 0
+nodebind: 0
+membind: 0
+preferred: 0
+1.10 2.25 3.90 6/4250 2841372
+Julia 1.12.4 default workers on CPUs [4, 5, 6, 7] load 1.10 2.25 3.90 4/4257 2841386
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl, Julia=1.12.4, pool=4, GPU=inactive
+Sun Dec 20 23:01:51 EST 2026
+3.34 2.96 3.72 5/4237 2843866
+Sun Dec 20 23:02:06 EST 2026
+308afd665155969f8e0570a062f70a6390213d95
+policy: bind
+preferred node: 0
+physcpubind: 4 5 6 7
+cpubind: 0
+nodebind: 0
+membind: 0
+preferred: 0
+2.90 2.88 3.68 6/4229 2843941
+Julia 1.12.4 default workers on CPUs [4, 5, 6, 7] load 2.90 2.88 3.68 7/4237 2843953
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl, Julia=1.12.4, pool=4, GPU=NVIDIA RTX 4500 Ada Generation
+Sun Dec 20 23:07:03 EST 2026
+2.59 2.49 3.27 4/4225 2844882

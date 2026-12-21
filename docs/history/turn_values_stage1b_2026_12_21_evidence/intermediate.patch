@@ -1,0 +1,184 @@
+diff --git a/latest/src/elements/lattice_magnets.jl b/validation/src/elements/lattice_magnets.jl
+index 3d27625..9deac17 100644
+--- a/latest/src/elements/lattice_magnets.jl
++++ b/validation/src/elements/lattice_magnets.jl
+@@ -2948,7 +2948,2 @@ function _sad_soft_edge_runs(bend_fringe::Bool, bend_fringe_model::Symbol,
+-    # A face that runs must have a representable extent, even if the
+-    # opposite face already selected the soft-edge kernel.
+-    a = kill1 ? zero(fint1) : _sad_soft_edge_extent(fint1, hgap1)
+-    b = kill2 ? zero(fint2) : _sad_soft_edge_extent(fint2, hgap2)
+-    isfinite(a) && isfinite(b) || throw(ArgumentError(
+-        "SAD soft-edge extent must be finite at both live faces, got $a and $b"))
+-    return !iszero(a) || !iszero(b)
++    return (!kill1 && !iszero(_sad_soft_edge_extent(fint1, hgap1))) ||
++           (!kill2 && !iszero(_sad_soft_edge_extent(fint2, hgap2)))
+@@ -4277 +4271,0 @@ function _magnet_table(p::_TurnPotential{M}, kn, ks, h) where M
+-    all(isfinite, a) || throw(ArgumentError("nonfinite curved potential for these multipole strengths"))
+@@ -4442,3 +4436 @@ function _lattice_numbers(s)
+-        total = kn[1] + b0
+-        isfinite(total) || throw(ArgumentError("kn[1] + b0 must be finite in $T"))
+-        kn = Base.setindex(kn, total, 1)
++        kn = Base.setindex(kn, kn[1] + b0, 1)
+diff --git a/latest/src/elements/solenoid.jl b/validation/src/elements/solenoid.jl
+index 8a528fb..66daa57 100644
+--- a/latest/src/elements/solenoid.jl
++++ b/validation/src/elements/solenoid.jl
+@@ -656,0 +657 @@ function Solenoid(spec::ElementSpec,
++    curved && _solenoid_contraction(L, ks, nst, !_turn_nominal_compile(), nothing)
+@@ -664,3 +664,0 @@ function Solenoid(spec::ElementSpec,
+-    # A raw spec or an override can carry a Float64 ks that rounds up
+-    # to the divergence boundary in Float32. Judge the stored map.
+-    curved && _solenoid_contraction(T(L), T(ks), nst, !_turn_nominal_compile(), nothing)
+@@ -722,0 +721,9 @@ end
++# The convergence check uses the input product L*ks before conversion to
++# the tracking type. The typed constructor narrows a floating-point input
++# at construction, while an untyped element retains its supplied precision.
++function _turn_nominal_field(s::ElementSpec{:solenoid}, key, v)
++    x = _turn_nominal(v)
++    return key === :ks && _has_turn_value(v) && hasparam(s,:numeric_type) ?
++           _as_numeric_type(numeric_type(s),x,key) : x
++end
++
+@@ -748 +755,2 @@ function _turn_solenoid(row, spec, op::Solenoid{M,T,N,C}) where {M,T,N,C}
+-              L=op.L, h=op.h, nst=op.nst)
++              L=_turn_field!(row,getparam(spec,:L,0)), typed=hasparam(spec,:numeric_type),
++              h=op.h, nst=op.nst)
+@@ -757 +765,2 @@ function _refresh_solenoid(f::_TurnSolenoid{C,T}, base, nominal) where {C,T}
+-        f.warned |= _solenoid_contraction(s.L, ks, s.nst, !f.warned, f.row.turn)
++        input = s.typed && s.ks isa _TurnSlot ? ks : _turn_read(s.ks)
++        f.warned |= _solenoid_contraction(s.L, input, s.nst, !f.warned, f.row.turn)
+diff --git a/latest/src/knowledge/Knowledge.jl b/validation/src/knowledge/Knowledge.jl
+index 5d6c619..348b223 100644
+--- a/latest/src/knowledge/Knowledge.jl
++++ b/validation/src/knowledge/Knowledge.jl
+@@ -516,2 +515,0 @@ function _check_bool_param(Kind::Symbol, key::Symbol, value, source)
+-    value isa AbstractKnobExpression && _has_turn_value(value) && throw(ArgumentError(
+-        "$Kind.$key is a fixed flag and cannot vary by turn"))
+diff --git a/latest/src/tasks/Tasks.jl b/validation/src/tasks/Tasks.jl
+index d3c0c86..da0b941 100644
+--- a/latest/src/tasks/Tasks.jl
++++ b/validation/src/tasks/Tasks.jl
+@@ -2661 +2661,3 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
+-                _continue_turn_window!(tv,previous,turn,turns-offset)
++                _check_turn_window(tv.row, turn, turns - offset)
++                tv.fills[] = previous.fills[]
++                tv.host_ns[] = previous.host_ns[]
+@@ -3819,3 +3821,2 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
+-        programmed = build !== nothing && build.reference !== nothing
+-        if build !== nothing && (_has_turn_value(spec) || _follows_turn_gain(moving_gain,spec) ||
+-                                  (programmed && _turn_role(spec)))
++        if build !== nothing && build.reference === nothing &&
++           (_has_turn_value(spec) || _follows_turn_gain(moving_gain,spec))
+@@ -3845,2 +3846,2 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
+-        if build !== nothing && !isempty(build.requests)
+-            moving = programmed || any(k -> _has_turn_value(getparam(spec,k,nothing)), (:e0,:gamma0,:mc2))
++        if build !== nothing && build.reference === nothing && !isempty(build.requests)
++            moving = any(k -> _has_turn_value(getparam(spec,k,nothing)), (:e0,:gamma0,:mc2))
+diff --git a/latest/src/tasks/turn_plan.jl b/validation/src/tasks/turn_plan.jl
+index 6a6a180..33edd42 100644
+--- a/latest/src/tasks/turn_plan.jl
++++ b/validation/src/tasks/turn_plan.jl
+@@ -71 +70,0 @@ struct _TurnBinding{F,E,C}
+-    placement::Tuple{Int,Symbol}
+@@ -87 +85,0 @@ mutable struct _TurnBuild
+-    position::Int
+@@ -89 +87 @@ end
+-_TurnBuild(ref=nothing,record=nothing) = _TurnBuild(ref, Any[], Any[], record, false, 0)
++_TurnBuild(ref=nothing,record=nothing) = _TurnBuild(ref, Any[], Any[], record, false)
+@@ -98 +95,0 @@ function _turn_request(spec::ElementSpec)
+-    build === nothing || (build.position += 1)
+@@ -103,3 +99,0 @@ function _turn_request(spec::ElementSpec)
+-    return (dynamic=dyn, fields=_turn_input_keys(spec))
+-end
+-function _turn_input_keys(spec)
+@@ -110 +104 @@ function _turn_input_keys(spec)
+-        v isa ElementSpec && _turn_input_keys(v)
++        v isa ElementSpec && _turn_request(v)
+@@ -115 +109 @@ function _turn_input_keys(spec)
+-    return fields
++    return (dynamic=dyn, fields=fields)
+@@ -137,2 +131 @@ function _bind_turn_request(spec, request, op)
+-    build === nothing || push!(build.requests, (spec=spec, base=base, cell=cell, label=label,
+-                                              placement=(build.position,kind(spec))))
++    build === nothing || push!(build.requests, (spec=spec, base=base, cell=cell, label=label))
+@@ -169 +162 @@ function _finish_turn_plan(build, entries, circumference)
+-        _TurnBinding(f,base,req.cell,req.label,req.placement)
++        _TurnBinding(f,base,req.cell,req.label)
+@@ -205,21 +197,0 @@ end
+-# A static-knob change may add or remove live bindings. Match the physical
+-# placements in line order, never the indices in the filtered binding list.
+-_carry_turn_warnings!(new, old) = nothing
+-function _carry_turn_warnings!(new::_TurnSolenoid, old::_TurnSolenoid)
+-    new.warned = old.warned
+-end
+-function _carry_turn_warnings!(new::_TurnLatticeMagnet, old::_TurnLatticeMagnet)
+-    new.integrals_warned = old.integrals_warned
+-    new.step_warned = old.step_warned
+-end
+-function _continue_turn_window!(plan, previous, turn, remaining)
+-    _check_turn_window(plan.row, turn, remaining)
+-    prior = Dict(b.placement => b.refresh for b in previous.bindings)
+-    for b in plan.bindings
+-        _carry_turn_warnings!(b.refresh, get(prior,b.placement,nothing))
+-    end
+-    plan.fills[] = previous.fills[]
+-    plan.host_ns[] = previous.host_ns[]
+-    return nothing
+-end
+-
+@@ -301 +272,0 @@ mutable struct _TurnReferenceChain{L}
+-    program::Union{Nothing,ReferenceParticle{Float64}}
+@@ -306,6 +277 @@ _turn_exit_reference(p) = p !== nothing && p.links isa _TurnReferenceChain ? p.l
+-function _begin_turn_chain(chain::_TurnReferenceChain,ref)
+-    chain.exit = nothing
+-    chain.program = ref
+-    ref === nothing || (chain.entrance = Float64(reference_gamma(ref)))
+-    return chain
+-end
++_begin_turn_chain(chain::_TurnReferenceChain,ref) = (chain.exit = nothing; chain)
+@@ -317 +283 @@ function _end_turn_chain(chain::_TurnReferenceChain)
+-        _check_next_link(chain.links,chain.entrance,eps(Float64),chain.program)
++        _check_next_link(chain.links,chain.entrance,eps(Float64))
+@@ -321,4 +287,2 @@ end
+-function _turn_reference_input(d,chain::_TurnReferenceChain)
+-    chain.program === nothing || return (chain.program,true)
+-    return (chain.exit === nothing ? d.context : chain.exit, true)
+-end
++_turn_reference_input(d,chain::_TurnReferenceChain) =
++    (chain.exit === nothing ? d.context : chain.exit, true)
+@@ -328 +292 @@ function _refresh_at!(b, chain::_TurnReferenceChain)
+-    _refresh_binding!(b, cavity ? chain : chain.program)
++    _refresh_binding!(b, cavity ? chain : nothing)
+@@ -339 +303 @@ _turn_exit_gamma(op::ThinAcceleratingCavity) = last(_accelerating_exit_pair(
+-_turn_cell_link(cell,precision) = program -> (Float64(cell.value.gamma0),_turn_exit_gamma(cell.value),precision)
++_turn_cell_link(cell,precision) = () -> (Float64(cell.value.gamma0),_turn_exit_gamma(cell.value),precision)
+@@ -353 +317 @@ function _turn_reference_links(build, bindings)
+-        return program -> (c.entrance,c.exit,c.precision)
++        return () -> (c.entrance,c.exit,c.precision)
+@@ -357 +321 @@ function _turn_reference_links(build, bindings)
+-    return _TurnReferenceChain(links,entrance,nothing,nothing)
++    return _TurnReferenceChain(links,entrance,nothing)
+@@ -360,5 +324,3 @@ function _ptc_turn_link(f::_TurnPTCCavity{R,F,P,A,V},::Type{T},precision) where
+-    # The realiser already validated species. The chain owns the energy
+-    # comparison, including for a physical cavity following a declaration.
+-    d = merge(f.reference,(dynamic=false,))
+-    return function (program)
+-        pair = _turn_cavity_pair(d,program,T,"reference chain",V)
++    d = merge(f.reference,(context=nothing,))
++    return function ()
++        pair = _turn_cavity_pair(d,nothing,T,"reference chain",V)
+@@ -371,2 +333,2 @@ _check_turn_links(::Tuple{}) = nothing
+-    _, exit, precision = first(links)(nothing)
+-    _check_next_link(Base.tail(links),exit,precision,nothing)
++    _, exit, precision = first(links)()
++    _check_next_link(Base.tail(links),exit,precision)
+@@ -374,3 +336,3 @@ end
+-_check_next_link(::Tuple{},exit,precision,program) = nothing
+-@inline function _check_next_link(links,exit,precision,program)
+-    gamma,next,next_eps = first(links)(program)
++_check_next_link(::Tuple{},exit,precision) = nothing
++@inline function _check_next_link(links,exit,precision)
++    gamma,next,next_eps = first(links)()
+@@ -379 +341 @@ _check_next_link(::Tuple{},exit,precision,program) = nothing
+-    _check_next_link(Base.tail(links),next,next_eps,program)
++    _check_next_link(Base.tail(links),next,next_eps)

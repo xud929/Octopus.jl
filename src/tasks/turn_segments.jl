@@ -77,7 +77,7 @@ struct _DeviceSegments{S,P,B}
     blocks::B
     context::Base.RefValue{TrackingContext}
 end
-@inline _device_entry(w::TurnModulated) = w.inner
+@inline _device_entry(w::TurnModulated) = _device_entry(w.inner)
 @inline _device_entry(w::RefTilted) = RefTilted(_device_entry(w.inner),w.c,w.s)
 @inline _device_entry(w::MisalignedElement) =
     MisalignedElement(_device_entry(w.inner),w.qin,w.oin,w.qout,w.oout)

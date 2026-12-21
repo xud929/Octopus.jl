@@ -972,12 +972,41 @@ returns `0.3`. The task validates the row before tracking. A failing turn
 leaves the task cursor at the window start. Earlier turns may already have
 changed the coordinates.
 
-Supported fields belong to thin and finite ring RF and crab cavities,
-Gaussian strong beams and Linear6D maps. Counts, flags, integration method,
-shape, survey and placement stay fixed. Unsupported dynamic kinds fail by
-name. See the [design](design/turn_values.md) for later stages. The
-`:turn_values` receipt reports the window, sources, fields, fills, program
-and recompiles. The existing noise products still have their original format.
+Use a turn value for a physical scalar or an entry of a fixed-size
+collection. For example, this line steers the beam as a quadrupole passes
+through zero strength. Both placements read the same source once per turn.
+
+```julia
+drive = TurnValue([0.02, 0.0, -0.02]; nominal=0.01, name="drive")
+lens = QuadrupoleSpec(; L=0.4, k1=drive)
+steer = CorrectorSpec(; L=0.1, hkick=1e-4 * drive)
+line = BeamLine("cell", lens, steer)
+task = TrackingTask(line; policy=CPUThreadsExecutionPolicy(threads=1))
+execute!(task, beam; turns=3)
+```
+
+The same rule applies to thin and thick multipole coefficients, solenoids,
+apertures, optics and dispersion maps, boosts, radiation, cavities and the
+physical inputs of a Gaussian strong beam. Use the stored strength tuple
+(e.g. `kn=(0.,drive)`) for a placement override. A named strength such as
+`k1` is a constructor spelling. An aperture's `dx` and `dy` can vary.
+A patch can vary its time offset only. The frame follows the patch's spatial
+offsets and angles. A bend can vary its field `b0` at fixed curvature `h`.
+The angle spelling changes the curvature too, so it stays fixed.
+
+Counts, integration choices, methods, flags, names, array shapes, lengths,
+placement and survey inputs stay fixed. A line contains placements with
+their own inputs. A marker and a phase-space reset have no physical fields
+of their own. The persistent `particle_tunes` variant of Linear6D still
+requires static optics. A thin accelerating cavity can read a turn value on
+its single pass at turn zero. Its realised gain determines the energy for
+following physical-input thin cavities and the beam's exit reference.
+A zero-turn call leaves that reference unchanged.
+
+The `:turn_values` receipt reports the window, sources, fields, fills,
+realisers, program and recompiles. The existing noise products still
+have their original format. See the [design](design/turn_values.md) for
+later stages.
 
 ## Turn Modulation
 

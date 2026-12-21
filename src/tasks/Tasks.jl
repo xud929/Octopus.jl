@@ -1616,6 +1616,11 @@ function _window_exit_reference(task::TrackingTask, beam::Beam, next_turn::Integ
     ramp = task.reference_program
     ramp === nothing || return _reference_at(ramp, cached[10].program, next_turn)
     task.has_accelerating_cavity || return nothing
+    # An accelerating window starts at zero. Its entrance is also
+    # its exit when the caller requested zero turns.
+    iszero(next_turn) && return current
+    moved = _turn_exit_reference(cached[10])
+    moved === nothing || return moved
     return _accelerating_exit_reference(entries, current)
 end
 
@@ -2653,9 +2658,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 recompiles += 1
                 previous = tv
                 tv = _turn_plan(task)
-                _check_turn_window(tv.row, turn, turns - offset)
-                tv.fills[] = previous.fills[]
-                tv.host_ns[] = previous.host_ns[]
+                _continue_turn_window!(tv,previous,turn,turns-offset)
             end
             plan = _tracking_turn_plan!(task, live_entries, live_hooks, ctx, artifact_diagnostics,
                                         reset_state, tune_state, segment_cuts, rep, policy)
@@ -3004,7 +3007,7 @@ function _runtime_entries(task::TrackingTask, rep=nothing)
     # resolved; the vector travels with the compiled entries for the per-run
     # `:strong_beam_scale` receipt.
     scales = Any[]
-    build = _TurnBuild(task.reference_program)
+    build = _TurnBuild(task.reference_program,record)
     # Compile the base at the nominal energy, even for a continued window.
     # The entrance check compares the actual beam with this window's first row.
     nominal = task.reference_program === nothing ? reference : _turn_nominal(task.reference_program)
@@ -3391,10 +3394,8 @@ _bind_aperture_entry(entry, record, id) = entry
 # unattributed (U2-5, the turn-modulation audit's unit 2; measured 129 of 200
 # attributed to "A" without the offset, refused with it). Walks the four
 # containers the other wrapper walks do, in op order, so the ids follow
-# lattice order through any nesting. `TurnModulated` wraps cavities and holds
-# no aperture today; its method keeps the walk structural and, like
-# `_survey_rebind`, rebinds the NOMINAL element once and restarts the wrapper
-# from it.
+# lattice order through any nesting. As in the survey walk, bind a
+# TurnModulated nominal once. The plan adopts this base with its assigned id.
 _aperture_rebind(op, record, id) = op
 _aperture_rebind(op::Aperture, record, id) = _attach_loss_record(op, record, id[] += 1)
 _aperture_rebind(op::CompositeLine, record, id) =
@@ -3608,7 +3609,7 @@ function _bind_accelerating_chain(entries::Tuple, elements, circumference)
                 # (a twice-assigned capture is a `Core.Box`, the suite's sweep).
                 method = op.method
                 acc = Base.ScopedValues.with(_REFERENCE_CONTEXT => running) do
-                    ThinAcceleratingCavity(resolve_knobs(spec), method)
+                    ThinAcceleratingCavity(_has_turn_value(spec) ? _turn_nominal(spec) : resolve_knobs(spec), method)
                 end
                 replacements[i] = acc
             end
@@ -3781,6 +3782,7 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
     build = _TURN_BUILD[]
     position = 0
     local_ref = beam.reference
+    moving_gain = false
     for (i, (s, L, ent)) in enumerate(events)
         spec = _event_spec(ent)
         if _is_thin_reference_cavity(kind(spec))
@@ -3813,13 +3815,18 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
         # The same spec may be placed on both sides of an accelerating
         # cavity. Consume dynamic placements in chain order, including
         # declared PTC references, regardless of the identity of the spec.
-        if build !== nothing && build.reference === nothing && _has_turn_value(spec)
+        cell = nothing
+        programmed = build !== nothing && build.reference !== nothing
+        if build !== nothing && (_has_turn_value(spec) || _follows_turn_gain(moving_gain,spec) ||
+                                  (programmed && _turn_role(spec)))
             position = findnext(req -> kind(req.spec) in _REFERENCE_CHAIN_KINDS,
                                 build.requests,position+1)
             position === nothing && error("missing turn realiser for cavity $i")
             req = build.requests[position]
             kind(req.spec) === kind(spec) || error("cavity and turn plan disagree at cavity $i")
             req.cell.local_ref = local_ref
+            cell = req.cell
+            ckind === :accelerating && (moving_gain = true)
         end
         from_beam = false
         if ckind === :accelerating
@@ -3835,9 +3842,10 @@ function _validate_reference_chain(entries::Tuple, elements; link=_chain_beam_li
         else
             running = g0
         end
-        if build !== nothing && beam.reference === nothing
-            moving = any(k -> _has_turn_value(getparam(spec,k,nothing)), (:e0,:gamma0,:mc2))
-            push!(build.chain, (spec=spec, dynamic=moving, entrance=g0, exit=running, precision=op_eps))
+        if build !== nothing && !isempty(build.requests)
+            moving = programmed || any(k -> _has_turn_value(getparam(spec,k,nothing)), (:e0,:gamma0,:mc2))
+            push!(build.chain, (spec=spec, dynamic=moving, entrance=g0, exit=running,
+                                precision=op_eps, index=cell === nothing ? 0 : position))
         end
         prev_s = s
         prev_eps = op_eps

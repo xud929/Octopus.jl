@@ -1,0 +1,10 @@
+Precompiling packages...
+  34753.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+("/tmp/octopus-tv1b-qsPGN7/maps/src/Octopus.jl", v"1.12.4", 4, 1)
+static xi stale = true
+moving xi refused ArgumentError: chromaticity_kick xi has 3 entries. Give two for xi and two or three for beta and alpha.
+static beta stale = true
+moving beta refused ArgumentError: chromaticity_kick beta has 4 entries. Give two for xi and two or three for beta and alpha.
+static alpha stale = true
+moving alpha refused ArgumentError: chromaticity_kick alpha has 4 entries. Give two for xi and two or three for beta and alpha.

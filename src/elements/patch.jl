@@ -292,6 +292,23 @@ function Patch(spec::ElementSpec{:patch},
                                    T(ax), T(ay), T(as), T(dt), _patch_madx(spec))
 end
 
+# The arrival-time shift acts after the fixed change of frame. Nothing
+# in the line survey depends on it.
+struct _TurnPatch{A}
+    t_offset::A
+end
+function _turn_realiser(row, spec::ElementSpec{:patch}, base, reference_program, circumference)
+    return _TurnPatch(_turn_field!(row, _declared_param(spec, :t_offset)))
+end
+function _turn_base(::ElementSpec{:patch}, b::Patch)
+    isfinite(b.t_offset) || throw(ArgumentError("patch.t_offset is not finite"))
+    return b
+end
+function (f::_TurnPatch)(b::Patch{M,T}, ref) where {M,T}
+    return Patch{M,T}(b.method, b.dx, b.dy, b.dz, b.angle_x, b.angle_y, b.angle_s,
+                      _turn_number(T, f.t_offset, :t_offset), b.madx)
+end
+
 """
     _patch_madx(spec_or_entry) -> Bool
 

@@ -1,0 +1,5 @@
+("/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl", v"1.12.4", 1, 4, "/home/cfsd/dxu/Library/Julia/Octopus/result/tv1b/verify-depot")
+(T = Float32, cfg = (bend_model = :exact, fringe = :all, bend_fringe = true, bend_fringe_model = :sad, nst = 2, curved_order = 4), rows = 64, types = 10, variants = 16, bytes = 296)
+(T = Float32, cfg = (bend_model = :drift_kick, fringe = :all, bend_fringe = false, nst = 3, curved_order = 3), rows = 64, types = 6, variants = 9, bytes = 200)
+(T = Float64, cfg = (bend_model = :exact, fringe = :all, bend_fringe = true, bend_fringe_model = :sad, nst = 2, curved_order = 4), rows = 64, types = 10, variants = 16, bytes = 568)
+(T = Float64, cfg = (bend_model = :drift_kick, fringe = :all, bend_fringe = false, nst = 3, curved_order = 3), rows = 64, types = 6, variants = 9, bytes = 368)

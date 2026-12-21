@@ -1,0 +1,21 @@
+Mon Dec 21 00:25:31 EST 2026
+308afd665155969f8e0570a062f70a6390213d95
+f58c487b4e46a53b2ee9bc4702c084ab6be948b53bbe94a5b86902a53d5759b6  -
+policy: bind
+preferred node: 0
+physcpubind: 4 5 6 7
+cpubind: 0
+nodebind: 0
+membind: 0
+preferred: 0
+1.52 3.59 6.83 5/4243 2900798
+name, driver_version, utilization.gpu [%]
+NVIDIA RTX 4500 Ada Generation, 580.119.02, 0 %
+Julia 1.12.4 default workers on CPUs [4, 5, 6, 7] load 1.52 3.59 6.83 5/4251 2900816
+Precompiling packages...
+  42255.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 44 seconds. 156 already precompiled.
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl, Julia=1.12.4, pool=4, GPU=NVIDIA RTX 4500 Ada Generation
+Mon Dec 21 00:36:41 EST 2026
+2.26 2.74 4.79 6/4235 2904188
+exit 0

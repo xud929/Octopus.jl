@@ -236,8 +236,10 @@ end
 function _check_lumped_rad_emittance(who, emit, ::Type{T}) where {T}
     ((emit isa Tuple || emit isa AbstractVector) && length(emit) == 3) || throw(ArgumentError(
         "$(who): emit expects 3 values (eps1, eps2, eps3), got $(repr(emit))"))
-    for (i, e) in enumerate(emit)
-        e isa AbstractKnobExpression && continue
+    # A resolved tuple can mix element-precision literals and Float64
+    # slots. Map across the tuple to keep each entry's concrete type.
+    map(Tuple(emit), (1, 2, 3)) do e, i
+        e isa AbstractKnobExpression && return nothing
         why = e isa Bool ? "a Bool, not a number" :
               !(e isa Real) ? "not a real number" :
               !(isfinite(e) && e >= 0) ? "not finite and nonnegative" :
@@ -307,8 +309,7 @@ end
 # compile (`InvalidIRError`, `jl_f_tuple` in `fusedTrack`; 2026-10-16 neighbour
 # audit, S1-9). The registry-derived remedy names `LumpedRadSpec{B}(; ...)`.
 
-function LumpedRad(spec::ElementSpec{:lumped_radiation},
-                   method::AbstractTrackingMethod=tracking_method(spec))
+function _lumped_rad_inputs(spec)
     # Declared defaults read from the schema (`_declared_param`), the required
     # `damping_turns` refused by name when absent: a raw
     # `ElementSpec{:lumped_radiation}(; damping_turns, rng_id)` died on `beta`
@@ -319,6 +320,12 @@ function LumpedRad(spec::ElementSpec{:lumped_radiation},
     zeta = _declared_param(spec, :zeta)
     eta = _declared_param(spec, :eta)
     R = _declared_param(spec, :R)
+    return (; turns, beta, alpha, zeta, eta, R, emit=getparam(spec, :emit, nothing))
+end
+
+function LumpedRad(spec::ElementSpec{:lumped_radiation},
+                   method::AbstractTrackingMethod=tracking_method(spec))
+    inputs = _lumped_rad_inputs(spec)
     # The size and the excitation flag are read as stored, absent being a
     # meaning (API migration stage 3, rulings D3-1, D3-2): `emit`, the
     # equilibrium emittances, absent meaning no excitation; `is_excitation`
@@ -326,16 +333,46 @@ function LumpedRad(spec::ElementSpec{:lumped_radiation},
     # refused here too, for the routes that bypass the friendly constructor (a
     # raw spec, a placement override, a snapshot table). A stored `sigma`, the
     # removed keyword's stored form, never gets here (`_REMOVED_STORED_KEYS`).
-    stored = getfield(spec, :params)
-    emit = get(stored, :emit, nothing)
-    flag = get(stored, :is_excitation, nothing)
-    _check_lumped_rad_size("lumped_radiation", emit, flag, numeric_type(spec))
+    flag = getparam(spec, :is_excitation, nothing)
+    _check_lumped_rad_size("lumped_radiation", inputs.emit, flag, numeric_type(spec))
     # `numeric_type(spec)`, the one rule of every kind: the stored type of a
     # `LumpedRadSpec{T}`, else the Float64-floor promotion of the stored
     # parameters.
     T = numeric_type(spec)
     T <: AbstractFloat ||
         throw(ArgumentError("lumped radiation parameters must be real floating-point values"))
+    coeffs = _lumped_rad_coefficients(T, inputs)
+    excitation_available = coeffs.excitation_available
+    req_damping = Bool(_declared_param(spec, :is_damping))
+    # Absent, the flag follows the emittance: requested, and run exactly when
+    # an emittance enables it -- what the old materialized default `true` did,
+    # so every legacy spec compiles and warns as before.
+    req_excitation = flag === nothing ? true : Bool(flag)
+    is_damping, is_excitation = _lumped_rad_effective_components(
+        method, req_damping, req_excitation && excitation_available)
+    _warn_inert_lumped_rad(method, req_damping, req_excitation, excitation_available,
+                           is_damping, is_excitation)
+    # 0 is the request for a fresh stream, which only the friendly constructor
+    # resolves (at construction, so a recompile after a knob change keeps the
+    # stream); a spec still carrying 0 here drew on stream 0 silently, the
+    # stream `BPMObserver(rng_id = 0)` also occupied (2026-10-16 neighbour
+    # audit S1-2). Refused whatever the method: every lumped_radiation spec
+    # carries its stream, excitation or not.
+    stream_id = UInt64(_declared_param(spec, :rng_id))
+    stream_id > 0 || throw(ArgumentError(
+        "lumped_radiation: rng_id = 0 is the request for a fresh stream of the counter " *
+        "RNG, which LumpedRadSpec assigns once, at construction (so that a knob change " *
+        "and recompile keep the stream mid-run); this spec reached compile_runtime " *
+        "without one -- a raw ElementSpec{:lumped_radiation} built without rng_id, or a " *
+        "placement override rng_id = 0 replacing the constructor's id. Build it with " *
+        "LumpedRadSpec(...), or give the spec or the override a positive rng_id " *
+        "(next_rng_id! issues a fresh one)."))
+    mode = _coupling_mode(_optics_form(_declared_param(spec, :form), "lumped_radiation"))
+    return _lumped_rad_map(method, is_damping, is_excitation, coeffs, mode, stream_id)
+end
+
+function _lumped_rad_coefficients(::Type{T}, inputs) where T
+    (; turns, beta, alpha, zeta, eta, R, emit) = inputs
     turns_t = _fixed_tuple(turns, 3, T)
     beta_t = _fixed_tuple(beta, 3, T)
     alpha_t = _fixed_tuple(alpha, 3, T)
@@ -362,30 +399,11 @@ function LumpedRad(spec::ElementSpec{:lumped_radiation},
         3,
     )
     excitation = _radiation_excitation(excitation_scale, beta_t, alpha_t, sigma_t)
-    req_damping = Bool(_declared_param(spec, :is_damping))
-    # Absent, the flag follows the emittance: requested, and run exactly when
-    # an emittance enables it -- what the old materialized default `true` did,
-    # so every legacy spec compiles and warns as before.
-    req_excitation = flag === nothing ? true : Bool(flag)
-    is_damping, is_excitation = _lumped_rad_effective_components(
-        method, req_damping, req_excitation && excitation_available)
-    _warn_inert_lumped_rad(method, req_damping, req_excitation, excitation_available,
-                           is_damping, is_excitation)
-    # 0 is the request for a fresh stream, which only the friendly constructor
-    # resolves (at construction, so a recompile after a knob change keeps the
-    # stream); a spec still carrying 0 here drew on stream 0 silently, the
-    # stream `BPMObserver(rng_id = 0)` also occupied (2026-10-16 neighbour
-    # audit S1-2). Refused whatever the method: every lumped_radiation spec
-    # carries its stream, excitation or not.
-    stream_id = UInt64(_declared_param(spec, :rng_id))
-    stream_id > 0 || throw(ArgumentError(
-        "lumped_radiation: rng_id = 0 is the request for a fresh stream of the counter " *
-        "RNG, which LumpedRadSpec assigns once, at construction (so that a knob change " *
-        "and recompile keep the stream mid-run); this spec reached compile_runtime " *
-        "without one -- a raw ElementSpec{:lumped_radiation} built without rng_id, or a " *
-        "placement override rng_id = 0 replacing the constructor's id. Build it with " *
-        "LumpedRadSpec(...), or give the spec or the override a positive rng_id " *
-        "(next_rng_id! issues a fresh one)."))
+    return (; damping, excitation, excitation_available, zeta_t, eta_t, R_t)
+end
+
+function _lumped_rad_map(method, is_damping, is_excitation, coeffs, mode, stream_id)
+    (; damping, excitation, zeta_t, eta_t, R_t) = coeffs
     return LumpedRad(
         method,
         is_damping,
@@ -394,9 +412,37 @@ function LumpedRad(spec::ElementSpec{:lumped_radiation},
         excitation,
         CrabDispersion(Symplectic6DMap(), zeta_t...),
         MomentumDispersion(Symplectic6DMap(), eta_t...),
-        XYCoupling(R_t..., _coupling_mode(_optics_form(_declared_param(spec, :form), "lumped_radiation"))),
+        XYCoupling(R_t..., mode),
         stream_id,
     )
+end
+
+# Whether this element draws is fixed by the method, the flags and
+# the presence of emit. Even a zero emittance still draws. Reuse the
+# compiled decision and stream, including on an explicit method override.
+struct _TurnLumpedRad{F}
+    fields::F
+end
+function _turn_realiser(row, spec::ElementSpec{:lumped_radiation}, base, reference_program, circumference)
+    fields = map(xs -> xs === nothing ? nothing : _turn_fields!(row, xs), _lumped_rad_inputs(spec))
+    return _TurnLumpedRad(fields)
+end
+function _check_turn_radiation(r)
+    _check_turn_coupling(r.coupling)
+    all(isfinite, r.excitation) || throw(ArgumentError(
+        "lumped_radiation emit and optics give non-finite excitation"))
+    return r
+end
+_turn_base(::ElementSpec{:lumped_radiation}, r::LumpedRad) = _check_turn_radiation(r)
+function (f::_TurnLumpedRad)(b::LumpedRad{M,T}, ref) where {M,T}
+    # Check emit before narrowing as well as in T. A small negative input
+    # could otherwise round to -0. Keep +Inf damping turns as the no-damping
+    # limit, including in a tuple beside a changing component.
+    inputs = map(xs -> xs === nothing ? nothing : map(_turn_read, xs), f.fields)
+    inputs.emit === nothing || _check_lumped_rad_emittance("lumped_radiation", inputs.emit, T)
+    coeffs = _lumped_rad_coefficients(T, inputs)
+    r = _lumped_rad_map(b.method, b.is_damping, b.is_excitation, coeffs, b.coupling.mode, b.rng_id)
+    return _check_turn_radiation(r)
 end
 
 function _validate_lumped_rad_parameters(
@@ -407,9 +453,8 @@ function _validate_lumped_rad_parameters(
         value > zero(T) ||
             throw(ArgumentError("damping_turns[$i] must be positive, got $value"))
     end
-    for (name, values) in (
-            (:beta, beta), (:alpha, alpha), (:sigma, sigma),
-            (:zeta, zeta), (:eta, eta), (:R, R))
+    # Triples and quadruples must retain their individual tuple types.
+    map((:beta, :alpha, :sigma, :zeta, :eta, :R), (beta, alpha, sigma, zeta, eta, R)) do name, values
         for (i, value) in pairs(values)
             isfinite(value) ||
                 throw(ArgumentError("$name[$i] must be finite, got $value"))

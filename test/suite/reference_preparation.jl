@@ -354,7 +354,7 @@ end
     @test pu[:phase] === 0.3f0 && pu[:frequency] === 197.0f6 && pu[:L] === 0.0f0 && pu[:voltage] === 1.0f6
 end
 
-@testset "Reference preparation: physical and declared voltage routes agree, unsupported dynamic magnets fail by name" begin
+@testset "Reference preparation: physical and declared voltage routes agree with a programmed magnet" begin
     @knob rp6e.E0 = 2.5e9
     ref = ReferenceParticle(:proton; E0=@knob_expr(rp6e.E0))
     program = [2.5e9 + 1.0e5 * i for i in 0:3]
@@ -384,8 +384,16 @@ end
     @test mK == "ACCEPTED" && mP == "ACCEPTED" && _rp_arrays(bP) == _rp_arrays(bK) && bP.reference.E0 == program[3]
     rP = only(r for r in execution_receipts(aP) if r.consumer === :turn_values).values
     @test rP.recompiles == 0 && length(rP.realisers) == 1 && rP.fills == 2
-    m3 = run(QuadrupoleSpec(; L=0.4, k1=@knob_expr(1.0e-3 + 0 * rp6e.E0)), ThinRFCavitySpec(; harmon=1, voltage=2.0e5))[1]
-    @test occursin("quadrupole", m3) && occursin("kn", m3) && occursin("turn realiser", m3)
+    function magnet(k)
+        run(QuadrupoleSpec(; L=0.4, k1=k), ThinRFCavitySpec(; harmon=1, voltage=2.0e5))
+    end
+    m3, b3, a3 = magnet(@knob_expr(1.0e-3 + (rp6e.E0 - 2.5e9) * 1e-7))
+    @test m3 == "ACCEPTED"
+    receipt = only(r.values for r in execution_receipts(a3) if r.consumer === :turn_values)
+    @test receipt.recompiles == 0 && receipt.fills == 2
+    @test any(s -> occursin("quadrupole",s) && occursin("kn",s),receipt.fields)
+    @test _rp_arrays(b3) == _rp_arrays(magnet(TurnValue([1e-3,1e-3+1e5*1e-7]; name="gradient"))[2])
+    @test _rp_arrays(b3) != _rp_arrays(magnet(1e-3)[2])
 end
 
 @testset "Reference preparation: mixed PTC and physical-input thin cavities share a reference program" begin
@@ -406,7 +414,7 @@ end
     # refused by name since the owner's answer 12 of 2026-12-07; the voltage route's e0 reads the knob)
     ptc() = RFCavitySpec(; L=0.6, frequency=197.0e6, voltage=2.0e5, phase=0.2, nst=2, reference=ref)
     magnet(k1) = QuadrupoleSpec(; L=0.4, k1=k1)
-    @test occursin("turn realiser", run(magnet(@knob_expr(1.0e-3 + 0 * rp7r.E0)), phys()))
+    @test run(magnet(@knob_expr(1.0e-3 + 0 * rp7r.E0)), phys()) == "ACCEPTED"
     @test run(magnet(1.0e-3), phys()) == "ACCEPTED"
     @test run(ptc(), phys()) == "ACCEPTED"
     @test run(ptc(), onramp()) == "ACCEPTED"
@@ -1958,5 +1966,174 @@ end
             return _rp_arrays(b)
         end
         @test track(exit+TURN) == track(exit)
+    end
+end
+
+@testset "A moving single-pass gain binds the next cavity and the recorded exit" begin
+    entry = ReferenceParticle(:proton; E0=2.5e9)
+    gain = TurnValue([0.75]; nominal=0.25, name="gain")
+    for T in (Float32,Float64)
+        function line(q)
+            ring = ThinRFCavitySpec{T}(; harmon=7, voltage=8e5)
+            first = ThinAcceleratingCavitySpec{T}(1.3e9; voltage=1e8*q, phase=q/4)
+            second = ThinAcceleratingCavitySpec{T}(8.2e8; voltage=2e7)
+            return (DriftSpec{T}(L=2.), ring, BeamLine("C",first,ring; x_offset=2e-5), second, ring)
+        end
+        function run(q,ss)
+            art = RunArtifact(; storage=:memory)
+            b = _rp_beam(T,entry; n=17,rng_id=61120)
+            if ss
+                ip = StrongStrongCollision(:moving; poisson_solver=GaussianPoissonSolver{T}(
+                    ; slicing=LongitudinalSlicing(nslices=1)))
+                other = _rp_beam(T,ReferenceParticle(:electron; E0=10e9); n=23,rng_id=61121)
+                task = StrongStrongTask((line(q)...,ip),(ip,); policy=_RP_CPU,artifact=art)
+                beams = (b,other)
+            else
+                task = TrackingTask(line(q); policy=_RP_CPU,artifact=art,loss_report=false)
+                beams = (b,)
+            end
+            audit = with_execution_audit(() -> execute!(task,beams...))
+            r = only(r.values for r in execution_receipts(audit) if r.consumer === :beam_references)
+            saved = read(TaskOutput(art),:beam_references)
+            @test r.source === :accelerating && r.initial.value == entry.E0
+            @test r.current.value == b.reference.E0 == first(saved.current_value)
+            @test saved.completed[1] == 1 && b.construction_reference === entry
+            @test_throws "SINGLE-PASS" execute!(task,beams...)
+            return b.reference.E0, _rp_arrays(b)
+        end
+        for ss in (false,true)
+            actual = run(gain,ss)
+            @test actual == run(0.75,ss)
+            @test first(actual) != first(run(0.25,ss))
+        end
+        # At nominal zero the declarations agree. The live gain breaks
+        # the chain before the first drift, with and without a beam.
+        moving = ThinAcceleratingCavitySpec{T}(1e9; strength=TurnValue([0.1];name="gain"), gamma0=3.)
+        fixed = ThinRFCavitySpec{T}(1e9;strength=0.01,gamma0=3.)
+        for bare in (false,true)
+            b = _rp_beam(T,ReferenceParticle(:proton; E0=3PMASS_EV); n=17,rng_id=61122)
+            task = TrackingTask((DriftSpec{T}(L=1.),moving,fixed);policy=_RP_CPU)
+            before = _rp_arrays(b)
+            @test_throws "reference chain" execute!(task,bare ? b.rep : b)
+            @test task.next_turn[] == 0 && before == _rp_arrays(b)
+        end
+        invalid = ThinAcceleratingCavitySpec{T}(1e9; strength=TurnValue([-5.];name="bad"), gamma0=3.)
+        b = _rp_beam(T,entry)
+        @test_throws "rest energy" execute!(TrackingTask((invalid,);policy=_RP_CPU),b.rep)
+    end
+end
+
+@testset "An empty single-pass window leaves both references at the entrance" begin
+    entry = ReferenceParticle(:proton; E0=2.5e9)
+    for ss in (false,true), strength in (1e7, TurnValue([2e7];nominal=1e7,name="gain"))
+        cavity = ThinAcceleratingCavitySpec(1e9;voltage=strength)
+        art = RunArtifact(;storage=:memory)
+        b = _rp_beam(Float64,entry; n=17,rng_id=61130)
+        if ss
+            ip = StrongStrongCollision(:empty; poisson_solver=GaussianPoissonSolver{Float64}(
+                ;slicing=LongitudinalSlicing(nslices=1)))
+            task = StrongStrongTask((cavity,ip),(ip,);policy=_RP_CPU,artifact=art)
+            beams = (b,_rp_beam(Float64,ReferenceParticle(:electron;E0=10e9);n=23,rng_id=61131))
+        else
+            task = TrackingTask((cavity,);policy=_RP_CPU,artifact=art)
+            beams = (b,)
+        end
+        initial = _rp_arrays(b)
+        audit = with_execution_audit(()->execute!(task,beams...;turns=0))
+        @test b.reference === entry
+        @test _rp_arrays(b) == initial && task.next_turn[] == 0
+        r = only(r.values for r in execution_receipts(audit) if r.consumer === :beam_references)
+        saved = read(TaskOutput(art), :beam_references)
+        @test r.current.value == r.initial.value == entry.E0
+        @test saved.initial_value == saved.current_value
+    end
+end
+
+@testset "Live reference checks use the precision of each adjacent declaration" begin
+    entry = ReferenceParticle(:proton;E0=3PMASS_EV)
+    function check(line)
+        b = _rp_beam(Float64,entry)
+        return _rp_msg(()->execute!(TrackingTask(line;policy=_RP_CPU),b))
+    end
+    for ctor in (ThinRFCavitySpec,RFCavitySpec)
+        ring(g) = ctor(; frequency=1e9,strength=0.,gamma0=g)
+        # The preceding Float32 input sets the precision for this comparison.
+        for live in (false,true)
+            value(x) = live ? TurnValue([x];nominal=3.,name="gamma") : x
+            kick = live ? TurnValue([0.];name="strength") : 0.
+            a = ThinAcceleratingCavitySpec(1e9;gamma0=3f0,strength=kick)
+            @test check((a,ring(value(3.0000003)))) == "ACCEPTED"
+            # Individually close to the beam, too far from each other.
+            m = check((ring(value(3-2.4e-10)),ring(value(3+2.4e-10))))
+            @test occursin("reference chain",m)
+        end
+    end
+end
+
+@testset "Nominal cavity particles follow the constructor checks" begin
+    for ctor in (ThinAcceleratingCavitySpec,ThinRFCavitySpec,RFCavitySpec,CrabCavitySpec)
+        amp = ctor === CrabCavitySpec ? (;strengthX=0.) : (;strength=0.)
+        for q in (0.,TurnValue([1.];name="charge"))
+            @test_throws "charge" compile_runtime(ctor(;frequency=1e9,gamma0=3.,mc2=PMASS_EV,charge=q,amp...))
+        end
+    end
+    @test_throws "x_offset" compile_runtime(BeamLine("C",DriftSpec(L=1.);x_offset=TURN))
+end
+
+@testset "A live Float64 cavity field participates in promotion before conversion" begin
+    t = TurnValue([0.01,0.02];nominal=0.01,name="kick")
+    p = @knob tv_cavity.strength = TurnProgram([0.01,0.02])
+    for ctor in (ThinAcceleratingCavitySpec,ThinRFCavitySpec), drive in (t,p)
+        build(s) = ctor(1_300_000_001;gamma0=3f0,strength=s)
+        w = compile_runtime(build(drive))
+        @test w.base === compile_runtime(build(0.01))
+        row = Octopus._TurnRow()
+        f = Octopus._turn_realiser(row, build(drive), w.base, nothing, 1.0)
+        Octopus._fill_turn_row!(row,1)
+        @test f(w.base,nothing) === compile_runtime(build(0.02))
+    end
+end
+
+struct _ShiftTurnKnob <: Octopus.AbstractBeamAction end
+function Octopus.apply_action!(::_ShiftTurnKnob, ctx::TrackingContext, rep)
+    ctx.turn == 1 && set_knob!("tv_warn.scale",2.)
+    return nothing
+end
+@testset "A program recompile retains emitted warnings for the current window" begin
+    scale = @knob tv_warn.scale = 1.
+    energy = @knob tv_warn.energy = TurnProgram([2.5e9,2.51e9,2.52e9])
+    ref = ReferenceParticle(:proton;E0=energy)
+    task = TrackingTask((DriftSpec(L=1.,fint1=scale+TURN),
+                         SolenoidSpec(L=1.,ks=0.8+0.001*TURN,h=0.01,nst=1));
+                        reference_program=ref, policy=_RP_CPU, hooks=(_ShiftTurnKnob(),))
+    b = _rp_beam(Float64,ref)
+    logs, audit = Test.collect_test_logs() do
+        with_execution_audit(() -> execute!(task,b;turns=2))
+    end
+    rr = only(r.values for r in execution_receipts(audit) if r.consumer === :turn_values)
+    @test rr.fills == 2 && rr.recompiles == 1
+    for what in ("feed the hard-edge","not converged")
+        hits = [string(l.message) for l in logs if occursin(what,string(l.message))]
+        @test length(hits) == 1
+        @test occursin("turn 0",first(hits))
+    end
+end
+
+@testset "Every programmed declaration matches its actual preceding exit" begin
+    energy = @knob tv_chain.energy = TurnProgram([2.5e9,2.6e9,2.7e9])
+    ref = ReferenceParticle(:proton; E0=energy)
+    for ctor in (ThinRFCavitySpec,RFCavitySpec)
+        c(v) = ctor(;frequency=1e9,voltage=2e5,e0=v,mc2=PMASS_EV)
+        physical = RFCavitySpec(;frequency=1e9,voltage=1e5)
+        line(e,x) = (DriftSpec(L=1.),physical,c(e+x),c(e-x))
+        numeric = TrackingTask(line(2.6e9,0.2);policy=_RP_CPU)
+        @test_throws "reference chain" execute!(numeric,_rp_beam(Float64,ReferenceParticle(:proton;E0=2.6e9)))
+        bad = TrackingTask(line(energy,0.2*TURN);policy=_RP_CPU,reference_program=ref)
+        @test_throws "turn 1" execute!(bad,_rp_beam(Float64,ref);turns=2)
+        @test bad.next_turn[] == 0
+        good = TrackingTask(line(energy,0.01*TURN);policy=_RP_CPU,reference_program=ref)
+        b = _rp_beam(Float64,ref)
+        execute!(good,b;turns=2)
+        @test b.reference.E0 == 2.7e9 && good.next_turn[] == 2
     end
 end

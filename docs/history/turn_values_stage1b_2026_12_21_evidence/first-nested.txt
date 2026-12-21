@@ -1,0 +1,26 @@
+Precompiling packages...
+  41265.4 ms  ✓ Octopus
+  1 dependency successfully precompiled in 43 seconds. 156 already precompiled.
+source=/cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl, Julia=1.12.4, pool=4, GPU=NVIDIA RTX 4500 Ada Generation
+ERROR: LoadError: AssertionError: all((a->begin
+                #= /cfs/ad/dxu/Library/Julia/Octopus/profiling/turn_value_refresh.jl:127 =#
+                all(isfinite, a)
+            end), x) && isequal(x, y)
+Stacktrace:
+ [1] digest_pair(beams::Tuple{Phase6DRep{CUDACore.CuArray{Float32, 1, CUDACore.DeviceMemory}}, Phase6DRep{CUDACore.CuArray{Float32, 1, CUDACore.DeviceMemory}}})
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/profiling/turn_value_refresh.jl:127
+ [2] windows(tasks::Tuple{TrackingTask, TrackingTask}, beams::Tuple{Phase6DRep{CUDACore.CuArray{Float32, 1, CUDACore.DeviceMemory}}, Phase6DRep{CUDACore.CuArray{Float32, 1, CUDACore.DeviceMemory}}}, turns::Int64, reps::Int64)
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/profiling/turn_value_refresh.jl:145
+ [3] one(T::Type, count::Int64, active::Int64, device::Bool, smoke::Bool)
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/profiling/turn_value_refresh.jl:184
+ [4] main()
+   @ Main /cfs/ad/dxu/Library/Julia/Octopus/profiling/turn_value_refresh.jl:222
+ [5] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/profiling/turn_value_refresh.jl:229
+ [6] include(mod::Module, _path::String)
+   @ Base ./Base.jl:306
+ [7] exec_options(opts::Base.JLOptions)
+   @ Base ./client.jl:317
+ [8] _start()
+   @ Base ./client.jl:550
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/profiling/turn_value_refresh.jl:229

@@ -1,0 +1,42 @@
+Precompiling packages...
+  36123.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+┌ Warning: rng_id 3, claimed explicitly by a turn_rule consumer, is already held in this process by a turn_rule consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (15), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000003
+│   claimant = :turn_rule
+└ @ Octopus /tmp/octopus-tv1b-qsPGN7/integrated/src/math/counter_rng.jl:312
+┌ Warning: rng_id 9, claimed explicitly by a turn_rule consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (15), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000009
+│   claimant = :turn_rule
+└ @ Octopus /tmp/octopus-tv1b-qsPGN7/integrated/src/math/counter_rng.jl:312
+┌ Warning: rng_id 1, claimed explicitly by a lumped_radiation consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (15), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :lumped_radiation
+└ @ Octopus /tmp/octopus-tv1b-qsPGN7/integrated/src/math/counter_rng.jl:312
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /tmp/octopus-tv1b-qsPGN7/integrated/src/elements/radiation.jl:504
+┌ Warning: rng_id 1, claimed explicitly by a turn_rule consumer, is already held in this process by a unspecified consumer (auto-assigned at construction), a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/elements/turn_modulated.jl says which classes do). Give the new consumer an id above the registry's counter (18), or leave rng_id = 0, which assigns a fresh stream at construction. (One class reusing one id is the reproducibility handle and stays silent; placements sharing a stream within one task are warned by the task constructor.)
+│   rng_id = 0x0000000000000001
+│   claimant = :turn_rule
+└ @ Octopus /tmp/octopus-tv1b-qsPGN7/integrated/src/math/counter_rng.jl:312
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: The rounding reader sees the nominal magnet in its placement (turn_modulation.jl) ===
+Test Summary:                                                | Pass  Total  Time
+The rounding reader sees the nominal magnet in its placement |    8      8  8.4s
+=== extracted: Mixed turn inputs behind a frame reach the CPU and CUDA tracking segments (turn_modulation.jl) ===
+Test Summary:                                                             | Pass  Total     Time
+Mixed turn inputs behind a frame reach the CPU and CUDA tracking segments |   16     16  1m14.1s
+=== extracted: Turn values refresh long lines in place with device-ready segments (turn_modulation.jl) ===
+Test Summary:                                                      | Pass  Total   Time
+Turn values refresh long lines in place with device-ready segments |   56     56  54.6s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.4s
+=== extracted: Turn modulation: rules, wrapper and the pure hook (turn_modulation.jl) ===
+Test Summary:                                     | Pass  Total     Time
+Turn modulation: rules, wrapper and the pure hook |  646    646  2m60.0s
+=== extracted run finished; failed blocks: 0 ===

@@ -652,12 +652,11 @@ end
 
 function _turn_realiser(row, spec::ElementSpec{:linear6d}, base::Linear6D{M,T},
                         reference_program, circumference) where {M,T}
-    fields(xs) = map(x -> _turn_field!(row, x), Tuple(xs))
     if hasparam(spec, :matrix)
-        return _TurnLinear6D(fields(_matrix66_tuple(param(spec, :matrix), T)), nothing)
+        return _TurnLinear6D(_turn_fields!(row, _matrix66_tuple(param(spec, :matrix), T)), nothing)
     end
     inputs = _linear6d_optics_inputs(spec)
-    handles = map(x -> x isa Integer ? x : fields(x), inputs)
+    handles = map(x -> x isa Integer ? x : _turn_fields!(row, x), inputs)
     inverse = if _has_turn_value((inputs.R1, inputs.eta1, inputs.zeta1))
         _linear6d_workspace(T)
     else

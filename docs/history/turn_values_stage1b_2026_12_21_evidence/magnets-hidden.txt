@@ -1,0 +1,32 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /tmp/octopus-tv1b-qsPGN7/magnets/result/tv1b/mag/prelude.jl ===
+("/tmp/octopus-tv1b-qsPGN7/magnets/src/Octopus.jl", v"1.12.4", 1, 4, "/tmp/octopus-tv1b-qsPGN7/magnets/result/tv1b/magnets-depot")
+CUDA active: false
+Precompiling packages...
+   7071.7 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+Precompiling packages...
+ 142282.7 ms  ✓ Symbolics (serial)
+  1 dependency successfully precompiled in 142 seconds
+Precompiling packages...
+   7846.0 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 8 seconds
+Precompiling packages...
+   3338.1 ms  ✓ SymbolicsForwardDiffExt (serial)
+  1 dependency successfully precompiled in 3 seconds
+=== extracted: The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) (elements_tracking.jl) ===
+Test Summary:                                                                                                                        | Pass  Total  Time
+The Forest-Ruth coefficients are one set consistent in the working precision, formed in one place (simplification batch s2, unit U5) |   36     36  2.4s
+=== extracted: bend_fringe_model = :sad carries SAD's soft edge with F_B = 12 FINT HGAP: one extent rule, selected at compile, its map against its generator and BBSCL, symplectic, the reference unmoved (plan step 8) (elements_tracking.jl) ===
+Test Summary:                                                                                                                                                                                            | Pass  Total   Time
+bend_fringe_model = :sad carries SAD's soft edge with F_B = 12 FINT HGAP: one extent rule, selected at compile, its map against its generator and BBSCL, symplectic, the reference unmoved (plan step 8) |  254    254  15.6s
+=== extracted: Magnet turn values select the numeric body and faces across zero (elements_tracking.jl) ===
+Test Summary:                                                    | Pass  Total   Time
+Magnet turn values select the numeric body and faces across zero |  412    412  44.4s
+=== extracted: A magnetic turn validates before tracking and warns once per window (elements_tracking.jl) ===
+Test Summary:                                                       | Pass  Total   Time
+A magnetic turn validates before tracking and warns once per window |   25     25  48.4s
+=== extracted: CUDA preflight covers the magnetic maps selected after a zero crossing (elements_tracking.jl) ===
+Test Summary:                                                          | Broken  Total  Time
+CUDA preflight covers the magnetic maps selected after a zero crossing |      1      1  0.0s
+=== extracted run finished; failed blocks: 0 ===

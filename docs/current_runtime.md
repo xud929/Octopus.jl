@@ -530,28 +530,38 @@ equivalent to one continuous call for schedules, turn-dependent elements, and
 counter-based stochastic tracking. Pass `start_turn=N` to `execute!` only when
 an explicit reposition is required, such as restoring a checkpoint.
 
-Turn-dependent elements are the `TurnModulated` wrap
-(`src/elements/turn_modulated.jl`; design note `design/turn_modulation.md`).
-The per-turn hook `update(elem, ctx)` is pure and type-preserving; each plan
-segment holds its element or tuple in a `Ref`, the fast loop rebinds a local,
-and the turn loop rebuilds the tuple every turn (the `@generated` literal-index
-unroll `_update_line_unrolled` in `src/elements/turn_modulated.jl` since 2026-10-16;
-the earlier `ntuple(..., Val(N))` form is history)
-and stores it back, so no runtime object is mutated and, for the shipped
-stateless rules (`WhiteNoise`, `PinkNoise`, `TurnTable`), the realised
-element is a function of the absolute turn alone. The rule never reaches the
-device: at launch `Adapt.adapt_structure` drops the wrapper to its realised
-element, and `CompositeLine`, `MisalignedElement` and `RefTilted` descend
-into what they hold, so a wrapper carrying a host table (not isbits) still
-launches and the kernel sees only the realised element. A `TurnTable` that
+A task compiles deterministic [turn values](public_api.md#turn-values-and-reference-programs)
+into a host plan. Each turn it fills one Float64 row, validates the
+physical inputs and refreshes the affected maps before tracking. A bare
+compile keeps the nominal settings. A Gaussian updates its live fields
+and restores them at window exit. The other maps use typed cells inside
+the placement transforms. A moving aperture keeps its placement id and
+loss-record storage. On a single accelerating pass, downstream cavities
+read the realised local energy in line order. The final reference survives
+cleanup until both the receipt and the beam have used it.
+
+A magnet can change its numerical path at zero strength, at a face or
+when its dipole selects a different body map. If several runtime types
+are possible, the host selects the active map and packages its numeric
+fields with a tag. The compiled tracking code can visit each reachable
+variant. The same host derivations and 256-bit design calculations used
+in numeric construction still apply. Preparing a previously unseen bend
+design can allocate. A fixed shape needs only the ordinary runtime map.
+
+The CPU long-line plan updates its changing entries in place. Prepared
+CUDA segments hold device-ready arguments. Only their changing entries
+need refreshing, including the device view of an aperture record. The
+older noise rules on thin RF and crab cavities share the innermost
+`TurnModulated` wrapper. Device adaptation drops the wrapper and
+descends through static frames and composite lines. A `TurnTable` that
 cannot serve the window is refused by `execute!` before any turn runs and
 before the stored turn advances; the strong-strong task checks the same
 before its loop. Each `execute!` whose line holds a modulated element records
 a `:turn_modulation` receipt and, with an artifact, the group
 `/turn_modulation/<slot>` keyed by its `/execution` ledger row (both beams of
 a strong-strong task), never rewritten; `turn_modulation_provenance(path)`
-and `read(out, :turn_modulation)` read it back. The modulated kinds today
-are the thin crab cavity and the thin RF cavity, each through its own rule
+and `read(out, :turn_modulation)` read it back. The legacy noise rules apply
+to the thin crab cavity and the thin RF cavity, each through its own rule
 container (`CrabCavityNoise`, `RFCavityNoise`) over the shared slot protocol
 (`_slot_rules`, `_turn_rule_values`) of `src/elements/turn_modulated.jl`.
 The wrapper constructor enforces the key layout's bound: a `PinkNoise` on a

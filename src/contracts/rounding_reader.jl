@@ -1038,9 +1038,6 @@ function _rounding_magnets(ops)
     out = Any[]
     for op in ops
         inner = op
-        while inner isa TurnModulated
-            inner = getfield(inner, :inner)
-        end
         if _survival_magnet(inner) !== nothing
             push!(out, inner)
             continue

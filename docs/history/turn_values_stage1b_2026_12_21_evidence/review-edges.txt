@@ -1,0 +1,35 @@
+Precompiling packages...
+  37028.0 ms  ✓ Octopus
+  1 dependency successfully precompiled in 39 seconds. 156 already precompiled.
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Magnetic turn checks include the folded kick, potential and stored contraction (elements_tracking.jl) ===
+Test Summary:                                                                  | Pass  Total   Time
+Magnetic turn checks include the folded kick, potential and stored contraction |    7      7  20.4s
+=== extracted: A turn cannot select a fringe with nonfinite SAD extent (elements_tracking.jl) ===
+Test Summary:                                           | Pass  Total  Time
+A turn cannot select a fringe with nonfinite SAD extent |    2      2  3.2s
+=== extracted: A program recompile retains emitted warnings for the current window (reference_preparation.jl) ===
+Test Summary:                                                       | Pass  Total   Time
+A program recompile retains emitted warnings for the current window |    5      5  24.6s
+=== extracted: Every programmed declaration matches its actual preceding exit (reference_preparation.jl) ===
+Test Summary:                                                  | Pass  Total   Time
+Every programmed declaration matches its actual preceding exit |    8      8  12.8s
+=== extracted: A turn source cannot select a radiation flag or claim a stream (turn_modulation.jl) ===
+Test Summary:                                                  | Pass  Total  Time
+A turn source cannot select a radiation flag or claim a stream |    3      3  0.1s
+=== extracted: A magnetic turn validates before tracking and warns once per window (elements_tracking.jl) ===
+Test Summary:                                                       | Pass  Total   Time
+A magnetic turn validates before tracking and warns once per window |   25     25  32.1s
+=== extracted: Live reference checks use the precision of each adjacent declaration (reference_preparation.jl) ===
+Test Summary:                                                        | Pass  Total   Time
+Live reference checks use the precision of each adjacent declaration |    8      8  16.8s
+=== extracted: A moving single-pass gain binds the next cavity and the recorded exit (reference_preparation.jl) ===
+Test Summary:                                                         | Pass  Total     Time
+A moving single-pass gain binds the next cavity and the recorded exit |   66     66  1m30.0s
+=== extracted: An empty single-pass window leaves both references at the entrance (reference_preparation.jl) ===
+Test Summary:                                                      | Pass  Total  Time
+An empty single-pass window leaves both references at the entrance |   16     16  8.0s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.4s
+=== extracted run finished; failed blocks: 0 ===

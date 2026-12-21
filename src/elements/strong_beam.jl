@@ -3155,14 +3155,13 @@ function _turn_base(spec::ElementSpec{:gaussian_strong_beam},
         b.slice_pxoffset, b.slice_pyoffset, thin, b.last_luminosity)
 end
 
-_strong_fields(row, xs) = map(x -> _turn_field!(row, x), Tuple(xs))
 _strong_read(::Type{T}, xs::Tuple) where {T} =
     ntuple(i -> T(_turn_read(xs[i])), Val(length(xs)))
 
 function _turn_strong_scale(row, spec, ::Type{T}, program) where {T}
     spec isa ElementSpec || return nothing
     if _strong_beam_scale_form(spec) === :physics
-        charge, npart = _strong_fields(row, (param(spec, :charge), param(spec, :npart)))
+        charge, npart = _turn_fields!(row, (param(spec, :charge), param(spec, :npart)))
         f = _STRONG_BEAM_FACTORS[]
         # Compile checked the particle and the static population, including
         # the warning for a defaulted population. Recheck the live factors.
@@ -3174,7 +3173,7 @@ function _turn_strong_scale(row, spec, ::Type{T}, program) where {T}
         end
     end
     (_turns_on(spec, :kbb) || _turns_on(spec, :klum)) || return nothing
-    fields = _strong_fields(row, (param(spec, :kbb), getparam(spec, :klum, one(T))))
+    fields = _turn_fields!(row, (param(spec, :kbb), getparam(spec, :klum, one(T))))
     return ref -> _strong_read(T, fields)
 end
 
@@ -3184,7 +3183,7 @@ function _turn_strong_orbit(row, thin)
     _has_turn_value(orbit) || return nothing
     _strong_inert_longitudinal(orbit[2], "angle", 3)
     _strong_inert_longitudinal(orbit[3], "curvature", 3)
-    return _strong_fields(row, (orbit[1]..., orbit[2]..., orbit[3]...))
+    return _turn_fields!(row, (orbit[1]..., orbit[2]..., orbit[3]...))
 end
 
 function _refresh_strong_kernel!(thin::ThinStrongBeam{M,T}, scale, orbit, ref) where {M,T}
@@ -3202,7 +3201,7 @@ function _refresh_strong_kernel!(thin::ThinStrongBeam{M,T}, scale, orbit, ref) w
 end
 
 function _turn_covariance_reader(row, matrix, ::Type{T}) where {T}
-    entries = _strong_fields(row, vec(matrix))
+    entries = _turn_fields!(row, vec(matrix))
     cov = Matrix{T}(undef, size(matrix))
     scratch = similar(cov)
     return function ()
@@ -3228,7 +3227,7 @@ function _turn_transverse_reader(row, inputs, ::Type{T}) where {T}
         coupling === nothing ? nothing : _xy_coupling_matrix(coupling, T), T)
 end
 function _turn_transverse_reader(row, beta, alpha, sigma, coupling, ::Type{T}) where {T}
-    fields = map(xs -> _strong_fields(row, xs), (beta, alpha, sigma))
+    fields = map(xs -> _turn_fields!(row, xs), (beta, alpha, sigma))
     cov = Matrix{T}(undef, 4, 4)
     scratch = similar(cov)
     return function ()
@@ -3326,8 +3325,8 @@ end
 function _turn_slice_nodes(row, spec, ns, ::Type{T}) where {T}
     center = getparam(spec, :slice_center, nothing)
     if center !== nothing
-        c = _strong_fields(row, center)
-        w = _strong_fields(row, param(spec, :slice_weight))
+        c = _turn_fields!(row, center)
+        w = _turn_fields!(row, param(spec, :slice_weight))
         return function (b, s)
             b.slice_center .= _strong_read(T, c)
             b.slice_weight .= _strong_read(T, w)
@@ -3357,7 +3356,7 @@ end
 function _turn_slice_offsets(row, spec)
     return map((:slice_hoffset, :slice_pxoffset, :slice_voffset, :slice_pyoffset)) do key
         raw = getparam(spec, key, nothing)
-        raw === nothing ? nothing : _strong_fields(row, raw)
+        raw === nothing ? nothing : _turn_fields!(row, raw)
     end
 end
 

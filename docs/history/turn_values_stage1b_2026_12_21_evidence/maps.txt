@@ -1,0 +1,68 @@
+Precompiling packages...
+   6848.6 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation is requested but Damping6DMap does not permit it). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Damping6DMap
+│   is_damping = false
+│   is_excitation = true
+│   excitation_available = true
+└ @ Octopus /tmp/octopus-tv1b-qsPGN7/maps/src/elements/radiation.jl:504
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = false
+│   excitation_available = true
+└ @ Octopus /tmp/octopus-tv1b-qsPGN7/maps/src/elements/radiation.jl:504
+=== the driver's imports this environment cannot resolve, NOT loaded: Symbolics, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.3s
+=== extracted: Non-symplectic Lorentz method classification (elements_tracking.jl) ===
+Test Summary:                                | Pass  Total  Time
+Non-symplectic Lorentz method classification |   13     13  1.9s
+=== extracted: linear-map friendly constructors promote their element type (elements_tracking.jl) ===
+Test Summary:                                               | Pass  Total   Time
+linear-map friendly constructors promote their element type |   21     21  27.4s
+=== extracted: A raw spec with only its required keys compiles with the schema's declared defaults (F-93) (elements_tracking.jl) ===
+Test Summary:                                                                              | Pass  Total  Time
+A raw spec with only its required keys compiles with the schema's declared defaults (F-93) |   17     17  5.4s
+=== extracted: The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) (elements_tracking.jl) ===
+Test Summary:                                                                                | Pass  Total  Time
+The untyped ChromaticityKickSpec promotes its named parameters over the Float64 floor (F-94) |   10     10  1.6s
+=== extracted: Lumped radiation method and flag semantics (elements_tracking.jl) ===
+Test Summary:                              | Pass  Total  Time
+Lumped radiation method and flag semantics |   18     18  2.4s
+=== extracted: The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96) (elements_tracking.jl) ===
+Test Summary:                                                                                                          | Pass  Total  Time
+The radiation element warns when nothing it was asked for can run, and refuses an unkeyed excitation draw (F-95, F-96) |   42     42  1.0s
+=== extracted: Emittance interface: LumpedRadSpec stores emit and derives the excitation amplitudes at compile, per placement (emittance_interface.jl) ===
+Test Summary:                                                                                                  | Pass  Total  Time
+Emittance interface: LumpedRadSpec stores emit and derives the excitation amplitudes at compile, per placement |   19     19  4.8s
+=== extracted: Emittance interface: LumpedRadSpec refuses an invalid emit and an excitation request without one, before its stream is claimed (emittance_interface.jl) ===
+Test Summary:                                                                                                                  | Pass  Total  Time
+Emittance interface: LumpedRadSpec refuses an invalid emit and an excitation request without one, before its stream is claimed |   35     35  2.3s
+=== extracted: Emittance interface: LumpedRadSpec refuses a tuple keyword of the wrong length by name before its stream is assigned or claimed, on the untyped, typed and class forms (emittance_interface.jl) ===
+Test Summary:                                                                                                                                                          | Pass  Total  Time
+Emittance interface: LumpedRadSpec refuses a tuple keyword of the wrong length by name before its stream is assigned or claimed, on the untyped, typed and class forms |   36     36  1.9s
+=== extracted: Emittance interface: an emit radiation element tracks to the matched equilibrium beta * emit, and its disabled components stay disabled (emittance_interface.jl) ===
+Test Summary:                                                                                                                           | Pass  Total  Time
+Emittance interface: an emit radiation element tracks to the matched equilibrium beta * emit, and its disabled components stay disabled |   12     12  9.5s
+=== extracted: Emittance interface: emit reaches the element through @elements and with_overrides, and a derived lattice leaves its source alone (emittance_interface.jl) ===
+Test Summary:                                                                                                                     | Pass  Total  Time
+Emittance interface: emit reaches the element through @elements and with_overrides, and a derived lattice leaves its source alone |    4      4  4.0s
+=== extracted: Patch: the exact inverse restores the transverse state, and z shifts by the two reference paths (fix batch 3, F-135) (lattice_machine.jl) ===
+Test Summary:                                                                                                        | Pass  Total  Time
+Patch: the exact inverse restores the transverse state, and z shifts by the two reference paths (fix batch 3, F-135) |   10     10  1.1s
+=== extracted: Turn values in linear optics, boosts and patch timing reproduce numeric tracking (element_constructors.jl) ===
+Test Summary:                                                                    | Pass  Total   Time
+Turn values in linear optics, boosts and patch timing reproduce numeric tracking |   60     60  40.2s
+=== extracted: Turn optics validate coupling and derived coefficients before tracking (element_constructors.jl) ===
+Test Summary:                                                          | Pass  Total  Time
+Turn optics validate coupling and derived coefficients before tracking |   20     20  2.1s
+=== extracted: Radiation turn values preserve excitation draws, methods and stream identity (emittance_interface.jl) ===
+Test Summary:                                                                | Pass  Total   Time
+Radiation turn values preserve excitation draws, methods and stream identity |   67     67  38.5s
+=== extracted: Radiation validates moving inputs before the offending turn and restores nominal values (emittance_interface.jl) ===
+Test Summary:                                                                           | Pass  Total   Time
+Radiation validates moving inputs before the offending turn and restores nominal values |   16     16  11.0s
+=== extracted run finished; failed blocks: 0 ===

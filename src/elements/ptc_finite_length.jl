@@ -448,8 +448,10 @@ function _ptc_split_parameters(spec, ::Type{T}) where {T}
 end
 
 function _ptc_finite_parameter(spec, key, ::Type{T}, default=0) where {T}
-    value = T(getparam(spec, key, default))
-    isfinite(value) || throw(ArgumentError("$(kind(spec)): $(key) must be finite"))
+    return _ptc_finite_value(kind(spec),key,T(getparam(spec, key, default)))
+end
+function _ptc_finite_value(kind, key, value)
+    isfinite(value) || throw(ArgumentError("$(kind): $(key) must be finite"))
     return value
 end
 
@@ -591,6 +593,20 @@ function Corrector(spec::ElementSpec{:corrector},
     L, nst, order = _ptc_split_parameters(spec, T)
     return Corrector(method, L, _ptc_finite_parameter(spec, :hkick, T),
                      _ptc_finite_parameter(spec, :vkick, T), nst, order)
+end
+
+struct _TurnCorrector{F}
+    kicks::F
+end
+function _turn_realiser(row, spec::ElementSpec{:corrector}, base::Corrector,
+                        reference_program, circumference)
+    return _TurnCorrector(_turn_fields!(row, (_declared_param(spec,:hkick), _declared_param(spec,:vkick))))
+end
+function (f::_TurnCorrector)(op::Corrector{M,T}, ref) where {M,T}
+    return Corrector(op.method, op.L,
+        _ptc_finite_value(:corrector,:hkick,T(_turn_read(f.kicks[1]))),
+        _ptc_finite_value(:corrector,:vkick,T(_turn_read(f.kicks[2]))),
+        op.nst, op.integrator_order)
 end
 
 function RFCavity(spec::ElementSpec{:rf_cavity},

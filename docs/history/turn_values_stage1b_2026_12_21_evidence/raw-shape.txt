@@ -1,0 +1,7 @@
+("/tmp/octopus-tv1b-qsPGN7/maps/src/Octopus.jl", v"1.12.4", 4, 1)
+static xi stale = true
+moving xi stale = true
+static beta stale = true
+moving beta stale = true
+static alpha stale = true
+moving alpha stale = true

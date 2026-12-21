@@ -6620,7 +6620,7 @@ end
         # Float64 regime and guard quantities: the longest body step a curved frame's rotation is read with, the
         # quarter-turn refusal's step scale, the instance set's row beyond the dipole-alone edge
         (LM, "_max_body_step", "abs(_FR_D1)"), (LM, "_max_body_step", "abs(_FR_D2)"),
-        (LM, "_lattice_magnet", "if order == 2\n    0.5\nelse\n    _FR_D1\nend"),
+        (LM, "_check_lattice_step", "if order == 2\n    0.5\nelse\n    _FR_D1\nend"),
         (joinpath("contracts", "rounding_reader.jl"), "_rounding_instance_set", "abs(_FR_D1)"),
         (joinpath("contracts", "rounding_reader.jl"), "_rounding_instance_set", "abs(_FR_D2)")])
     allowed_at(o) = (o[1] == LM && o[2] in definitions) || o in allowed
@@ -7734,11 +7734,10 @@ end
     O = Octopus
     u = (2.3e-3, 4.1e-4, -1.7e-3, -3.2e-4, 1.5e-3, 9.0e-4)
     # (a) One extent rule, read by every consumer. Tripwire through the parser: the functions of
-    # lattice_magnets.jl that call `_sad_soft_edge_extent` are exactly the two face kernels and the
-    # compile's selection (the per-kind rounding class's range guard was the fourth until the rounding
-    # simplification batch removed it), and the rule's `12 * fint * hgap` is
-    # written nowhere else in src/elements;
-    # the control drops the selection's call from a parsed copy and the comparison sees it.
+    # lattice_magnets.jl that call `_sad_soft_edge_extent` are the two face kernels,
+    # the selection at construction and refresh, and the fixed-input part of
+    # the turn plan's shape selection. The rule's `12 * fint * hgap` is written
+    # nowhere else in src/elements. The control removes the selection's call.
     src_file = joinpath(pkgdir(Octopus), "src", "elements", "lattice_magnets.jl")
     parsed = Meta.parseall(read(src_file, String))
     fname(ex) = ex isa Expr && ex.head in (:function, :(=)) && ex.args[1] isa Expr ?
@@ -7756,7 +7755,7 @@ end
         walk(tree, nothing)
         found
     end
-    consumers = Set([:_entrance, :_exit, :_sad_soft_edge_runs])
+    consumers = Set([:_entrance, :_exit, :_sad_soft_edge_runs, :_magnet_soft_cases])
     @test callers(parsed, :_sad_soft_edge_extent) == consumers
     # the control: a parsed copy of the file whose `_sad_soft_edge_runs` no longer calls the rule
     omitted = let tree = deepcopy(parsed)
@@ -11304,4 +11303,175 @@ end
     r = rep()
     Base.invokelatest(execute!, TrackingTask((DriftSpec(L=1.0), nolen, DriftSpec(L=1.0))), r; turns=1)
     @test Array(r.x) == [1.0e-4]            # two zero-angle drifts and the identity
+end
+
+# A turn may change the *compiled* number of multipoles, the body
+# specialization or the face bits without changing any input shape.
+function _turn_magnet_replay(T, make, values; nominal=last(values))
+    O = Octopus
+    spec = make(TurnValue(values; nominal, name="field"))
+    w = compile_runtime(spec)
+    row = O._TurnRow()
+    f = O._turn_realiser(row,spec,w.base,nothing,nothing)
+    O._check_turn_readers(spec,row.readers,string(kind(spec)))
+    coords = T.((0.0011, -0.00024, 0.0022, 0.00017, 0.00035, 0.0012))
+    initial = compile_runtime(make(nominal))
+    @test O._turn_numeric(w.base) === initial
+    @test w(coords...) === initial(coords...)
+    @test isbits(w.base) && O._required_beam_eltype(w) === T
+    @test O._runtime_arc_length(w) == O._runtime_arc_length(initial)
+    shapes = Set{DataType}()
+    for (i, value) in enumerate(values)
+        O._fill_turn_row!(row,i-1)
+        actual = f(w.base,nothing)
+        oracle = compile_runtime(make(value))
+        push!(shapes,typeof(oracle))
+        @test typeof(actual) === typeof(w.base)
+        @test O._turn_numeric(actual) === oracle
+        @test actual(coords...) === oracle(coords...)
+        @test actual(TrackingContext(),1,coords...) === oracle(coords...)
+    end
+    @test length(shapes) > 1
+end
+
+@testset "Magnet turn values select the numeric body and faces across zero" begin
+    for T in (Float32, Float64)
+        replay(make) = _turn_magnet_replay(T,make,[0.0,0.11,-0.07,-0.0])
+        replay(q -> ThinQuadrupoleSpec{T}(;k1l=q))
+        replay(q -> QuadrupoleSpec{T}(;L=0.4,k1=q))
+        replay(q -> QuadrupoleSpec{T}(;L=0.4,k1=0.1,e1=q,hface2=q))
+        replay(q -> SolenoidSpec{T}(;h=0.18,L=1.,ks=q,k1s=q))
+        replay(q -> SolenoidSpec{T}(;h=0.18,L=1.,ks=q,kn=(0.01,q)))
+        replay(q -> SBendSpec{T}(;h=0.11,L=1.,b0=q,nst=3,integrator_order=4))
+        replay(q -> SBendSpec{T}(;h=0.11,L=1.,b0=0.11,k1=q,nst=3,integrator_order=4))
+        replay(q -> SBendSpec{T}(;h=0.11,L=1.,b0=q,nst=3,bend_model=:drift_kick))
+        replay(q -> SBendSpec{T}(;h=0.11,L=1.,b0=0.11,bend_fringe_model=:sad,
+                                    fint1=q,hgap1=0.02,kill_exi_fringe=true))
+        # The drift-kick fold may cancel an existing kick. A remaining
+        # skew dipole still needs the curved potential on that turn.
+        _turn_magnet_replay(T, q -> SBendSpec{T}(;L=0.4,h=0.11,b0=q,kn=(0.11,),
+            ks=(q+0.11,),bend_model=:drift_kick,nst=3), [-0.11,0.0,0.04])
+    end
+end
+
+@testset "A magnetic turn validates before tracking and warns once per window" begin
+    O = Octopus
+    probe(T) = Phase6DRep(T[1e-3],T[1e-4],T[2e-3],T[0],T[0],T[0])
+    run(spec) = TrackingTask((spec,);policy=CPUThreadsExecutionPolicy(threads=1),loss_report=false)
+    # A curvature beyond the pure drift's quarter turn can still be
+    # valid when the same element is loaded and takes substeps.
+    for T in (Float32,Float64)
+        for (make,first,bad,reason) in (
+                (x -> QuadrupoleSpec{T}(;L=1.,h=1.6,nst=3,k1=x),0.1,0., "quarter turn"),
+                (x -> SolenoidSpec{T}(;L=1.,h=0.01,nst=2,ks=x),0.1,4., "cannot converge"))
+            @test_throws reason compile_runtime(make(bad))
+            live = make(TurnValue([first,bad];nominal=first,name="field"))
+            d = DriftSpec{T}(;L=0.2)
+            task = TrackingTask((d,live);policy=CPUThreadsExecutionPolicy(threads=1),loss_report=false)
+            a, b = probe(T), probe(T)
+            reference = TrackingTask((d,make(first));policy=CPUThreadsExecutionPolicy(threads=1),loss_report=false)
+            execute!(reference,b;turns=1)
+            err = try
+                execute!(task,a;turns=2)
+                ""
+            catch e
+                sprint(showerror,e)
+            end
+            @test occursin("turn 1",err) && occursin(reason,err) && occursin(string(kind(live)),err)
+            @test isequal(coordinate_arrays(a),coordinate_arrays(b))
+            plan = O._turn_plan(task)
+            @test all(b -> b.cell.value === b.base,plan.bindings)
+        end
+    end
+    # The typed friendly constructor narrows ks before the contraction
+    # check. The nominal map and every live value obey that same rule.
+    sol(q) = SolenoidSpec{Float32}(;L=1.,h=0.01,nst=1,ks=q)
+    @test_throws "cannot converge" compile_runtime(sol(prevfloat(2.0)))
+    @test_throws "cannot converge" compile_runtime(sol(TurnValue([0.1];nominal=prevfloat(2.0),name="narrow")))
+    @test_throws "cannot converge" execute!(run(sol(TurnValue([prevfloat(2.0)];name="narrow"))),probe(Float32);turns=1)
+    for (make,warning,value) in (
+            (x -> SolenoidSpec(;L=1.,h=0.01,nst=1,ks=x),"not converged",0.8),
+            (x -> DriftSpec(;L=1.,fint1=x),"feed the hard-edge",0.5),
+            (x -> SBendSpec(;L=1.,h=0.8,b0=x,nst=1,bend_model=:drift_kick,bend_fringe=false),
+                "drift-kick integration",0.8))
+        v = TurnValue([0.,value,value,value,value];nominal=value,name="warning")
+        logs = first(Test.collect_test_logs() do
+            task = run(make(v))
+            execute!(task,probe(Float64);turns=3)
+            execute!(task,probe(Float64);turns=2)
+        end)
+        matches = filter(l -> occursin(warning,string(l.message)),logs)
+        @test length(matches) == 2
+        @test occursin("turn 1",string(matches[1].message)) && occursin("turn 3",string(matches[2].message))
+    end
+end
+
+@testset "CUDA preflight covers the magnetic maps selected after a zero crossing" begin
+    O = Octopus
+    if O._HAS_CUDA && O.CUDA.functional()
+        for T in (Float32,Float64)
+            # Zero switches off all the multipoles and both face pairs.
+            # The two nonzero settings straddle the drift-kick window.
+            line(q) = (ThinQuadrupoleSpec{T}(;k1l=q),
+                       QuadrupoleSpec{T}(;L=0.05,k1=0.05,e1=q),
+                       SolenoidSpec{T}(;L=0.03,h=0.01,ks=q,k1s=q,nst=2),
+                       SBendSpec{T}(;L=0.07,h=0.1,b0=q,bend_model=:drift_kick,nst=3,bend_fringe=false),
+                       SBendSpec{T}(;L=0.075,h=0.1,b0=q,bend_fringe_model=:sad,fint1=q,hgap1=0.01,e1=0.03))
+            values = [0.,0.1,-0.025]
+            dynamic = line(TurnValue(values;name="sweep"))
+            task = TrackingTask(dynamic;policy=CUDAExecutionPolicy(),loss_report=false)
+            source = O._contract_default_initial_rep(64,T)
+            device = O._contract_rep_for_backend(source,CUDABackend)
+            execute!(task,device; turns=length(values))
+            # A fresh numeric line for each turn on the host. The roundoff
+            # reader sees the same ordered sequence on each perturbation.
+            ops = Tuple(compile_runtime(s) for q in values for s in line(q))
+            member(rep) = (track!(rep,ops,1;policy=CPUThreadsExecutionPolicy()); rep)
+            cpu = member(deepcopy(source))
+            verdict = O._rounding_g(ops,source,cpu,device,member;turns=length(values),label="magnetic turn values")
+            @testset let precision=T, summary=verdict.summary
+                @test all(isfinite,first(coordinate_arrays(cpu)))
+                @test verdict.judged && isempty(verdict.violations)
+                @test O._turn_plan(task).fills[] == length(values)
+            end
+        end
+    else
+        @test_skip "CUDA unavailable: changing magnetic turn layouts"
+    end
+end
+
+@testset "Magnetic turn checks include the folded kick, potential and stored contraction" begin
+    O = Octopus
+    high = TurnValue([2e38];nominal=0.01,name="field")
+    for (op,needle) in (
+        (MultipoleSpec{Float32}(L=0.1,b0=2f38,bend_model=:drift_kick,kn=(high,)), "kn"),
+        (QuadrupoleSpec{Float32}(L=0.001,h=10.,k1=high), "potential"),
+        (SolenoidSpec{Float32}(L=0.001,h=10.,k1=high), "potential"))
+        task = TrackingTask((op,);loss_report=false)
+        O._runtime_entries(task)
+        plan = O._turn_plan(task)
+        @test_throws needle O._refresh_plan!(plan,nothing,0)
+    end
+    # The numeric raw value is just below the divergence boundary. The
+    # kernel sees 2.0f0, exactly on it, also after a placement override.
+    function placed(x)
+        e = only(line_entries(BeamLine("R",SolenoidSpec{Float32}(L=1.,h=.01,nst=1))))
+        e.ks = x
+        return e
+    end
+    for ks in (prevfloat(2.),TurnValue([0.1];nominal=prevfloat(2.),name="ks"))
+        @test_throws "cannot converge" compile_runtime(
+            ElementSpec{:solenoid}(;numeric_type=Float32,L=1f0,h=0.01f0,nst=1,ks))
+        @test_throws "cannot converge" compile_runtime(placed(ks))
+    end
+end
+
+@testset "A turn cannot select a fringe with nonfinite SAD extent" begin
+    for gap in (0.,1.)
+        s = SBendSpec{Float32}(;L=0.1,h=0.1,b0=0.1,bend_fringe_model=:sad,
+                               fint1=TurnValue([1e38];name="f"), hgap1=gap)
+        t = TrackingTask((s,);loss_report=false)
+        Octopus._runtime_entries(t)
+        @test_throws "extent" Octopus._refresh_plan!(Octopus._turn_plan(t),nothing,0)
+    end
 end

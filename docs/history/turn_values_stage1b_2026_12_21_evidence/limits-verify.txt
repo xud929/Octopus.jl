@@ -1,0 +1,22 @@
+Julia 1.12.4 package /cfs/ad/dxu/Library/Julia/Octopus/src/Octopus.jl threads 1 check bounds 1
+HEAD 308afd665155969f8e0570a062f70a6390213d95
+Float32 bytes minima validation=992 mixed_emit=80
+k.gamx=Inf p=(0.0001f0, 0.0002f0, 0.0003f0, 0.0004f0, 0.0005f0, 0.0006f0)
+(NaN32, NaN32, NaN32, NaN32, NaN32, NaN32)
+det=-Inf
+DomainError with -Inf:
+sqrt was called with a negative real argument but will only return a complex result if called with a complex argument. Try sqrt(Complex(x)).
+excitation[1]=Inf
+(NaN32, NaN32, NaN32, NaN32, NaN32, NaN32)
+ArgumentError: LumpedRadSpec: emit[3] = -1.0e-100 is not finite and nonnegative; emit = (eps1, eps2, eps3) are the geometric rms equilibrium emittances of the decoupled modes (m rad, m rad, and m for the longitudinal mode; see ?LinearOptics), each finite and nonnegative (zero asks for excitation of zero amplitude; omit emit for damping only)
+(0.36787945f0, 0.60653067f0, 1.0f0)
+Float64 bytes minima validation=1408 mixed_emit=80
+k.gamx=Inf p=(0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0006)
+(NaN, NaN, NaN, NaN, NaN, NaN)
+det=-Inf
+DomainError with -Inf:
+sqrt was called with a negative real argument but will only return a complex result if called with a complex argument. Try sqrt(Complex(x)).
+excitation[1]=Inf
+(NaN, NaN, NaN, NaN, NaN, NaN)
+ArgumentError: LumpedRadSpec: emit[3] = -1.0e-100 is not finite and nonnegative; emit = (eps1, eps2, eps3) are the geometric rms equilibrium emittances of the decoupled modes (m rad, m rad, and m for the longitudinal mode; see ?LinearOptics), each finite and nonnegative (zero asks for excitation of zero amplitude; omit emit for damping only)
+(0.36787944117144233, 0.6065306597126334, 1.0)

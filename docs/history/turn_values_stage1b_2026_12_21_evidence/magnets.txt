@@ -1,0 +1,21 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== prelude: /tmp/octopus-tv1b-qsPGN7/magnets/result/tv1b/mag/prelude.jl ===
+("/tmp/octopus-tv1b-qsPGN7/magnets/src/Octopus.jl", v"1.12.4", 1, 4, "/tmp/octopus-tv1b-qsPGN7/magnets/result/tv1b/magnets-depot")
+CUDA active: true
+NVIDIA RTX 4500 Ada Generation
+Precompiling packages...
+  34724.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 36 seconds. 156 already precompiled.
+Precompiling packages...
+   9005.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 9 seconds
+=== extracted: CUDA preflight covers the magnetic maps selected after a zero crossing (elements_tracking.jl) ===
+Test Summary:                                                          | Pass  Total     Time
+CUDA preflight covers the magnetic maps selected after a zero crossing |    6      6  1m17.8s
+=== extracted: Magnet turn values select the numeric body and faces across zero (elements_tracking.jl) ===
+Test Summary:                                                    | Pass  Total   Time
+Magnet turn values select the numeric body and faces across zero |  412    412  31.1s
+=== extracted: A magnetic turn validates before tracking and warns once per window (elements_tracking.jl) ===
+Test Summary:                                                       | Pass  Total   Time
+A magnetic turn validates before tracking and warns once per window |   25     25  27.4s
+=== extracted run finished; failed blocks: 0 ===

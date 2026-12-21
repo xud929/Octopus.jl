@@ -656,7 +656,7 @@ end
             # These operations classify a single lattice magnet in its
             # placement frame. They intentionally stop at a whole line.
             if f in (Octopus._survival_magnet,Octopus._lattice_survival_exempt,Octopus._lattice_survives)
-                @test seen == Set((Octopus.RefTilted,Octopus.MisalignedElement))
+                @test seen == derived
             elseif f === Octopus._declared_class
                 # A composite's members have their own rounding classes.
                 @test seen == derived
@@ -4568,9 +4568,8 @@ end
     end
 end
 
-# T1. The set of realiser methods determines the kinds. Metadata determines
-# the candidate fields. The cases below contribute only fields that actually
-# varied in a successful numeric replay, including the stored Gaussian kernel.
+# T1 starts from every registry declaration. A missing method must fail
+# coverage even when the other methods all reproduce their inputs.
 function _tv_fields!(seen,spec)
     for (k,v) in params(spec)
         Octopus._has_turn_value(v) || continue
@@ -4597,14 +4596,119 @@ function _tv_physics(x)
     return x
 end
 
-@testset "Turn realisers cover the physical fields of the registered stage" begin
+# Construction inputs, independent of the turn realisers and their method table.
+# Give different values to neighbours so that a swapped pair cannot pass.
+function _tv_more_cases(replay, T)
+    O = Octopus
+    for S in registered_element_specs()
+        meta = element_meta(S)
+        ctor = meta.friendly_constructor
+        k = meta.kind
+        thick = meta.runtime_type === O.LatticeMagnet
+        thin = meta.runtime_type === O.ThinMultipole
+        if thick
+            replay(q -> ctor(; numeric_type=T, L=0.2, b0=q, kn=(0.,2q), ks=(3q,4q),
+                  wedge_coeff=(5q,6q), e1=7q, e2=8q, hface1=9q, hface2=10q,
+                  fint1=11q, fint2=12q, hgap1=13q, hgap2=14q, va=15q, vs=16q,
+                  fringe=:all, bend_fringe=true))
+        elseif thin
+            if haskey(meta.parameters, :knl)
+                replay(q -> ctor(; numeric_type=T, knl=(q,2q),ksl=(3q,4q)))
+            else
+                kicks = filter(in((:hkick,:vkick)),keys(meta.parameters))
+                replay(q -> ctor(; numeric_type=T, (key => (key === :hkick ? q : -q) for key in kicks)...))
+            end
+        end
+        if haskey(O._FOLDED_NAMED_STRENGTHS,k)
+            aliases = O._FOLDED_NAMED_STRENGTHS[k]
+            isempty(aliases) && continue
+            lengths = thin ? (;) : (; L=0.2)
+            fields = Tuple(sym for (n,s,i) in aliases for sym in (n,s))
+            replay(q -> ctor(;numeric_type=T, lengths...,
+                       (key => j*q for (j,key) in enumerate(fields))...),fields)
+        end
+    end
+    replay(q -> SolenoidSpec{T}(;L=0.2, ks=q, kn=(2q,3q), kskew=(4q,5q)))
+    replay(q -> CorrectorSpec{T}(;L=0.2, hkick=q, vkick=-q, nst=3, integrator_order=4))
+    replay(q -> ApertureSpec{T}(; shape=:ellipse, x_limit=q, y_limit=2q, dx=-q, dy=-2q))
+    replay(q -> PatchSpec{T}(; angle_y=0.01, t_offset=q))
+    replay(q -> LorentzBoostSpec{T}(q))
+    replay(q -> RevLorentzBoostSpec{T}(q))
+    replay(q -> CrabDispersionSpec{T}(;zeta1=q,zeta2=2q,zeta3=3q,zeta4=4q))
+    replay(q -> MomentumDispersionSpec{T}(;eta1=q,eta2=2q,eta3=3q,eta4=4q))
+    replay(q -> XYCouplingSpec{T}(;r1=q,r2=2q,r3=3q,r4=4q))
+    replay(q -> ChromaticityKickSpec{T}(;xi=(q,-q),beta=(1+q,2+q),alpha=(2q,3q),
+        zeta=(4q,5q,6q,7q),eta=(8q,9q,10q,11q),R=(12q,13q,14q,15q)))
+    replay(q -> LumpedRadSpec{T}(;damping_turns=(100+q,200+q,300+q),beta=(1+q,2+q,3+q),
+        alpha=(q,2q,3q),emit=(4q,5q,6q),zeta=(7q,8q,9q,10q),eta=(11q,12q,13q,14q),
+        R=(15q,16q,17q,18q),rng_id=61027))
+    replay(q -> ThinAcceleratingCavitySpec{T}(4e8*(1+q); gamma0=3+q, strength=q, phase=2q))
+    replay(q -> ThinAcceleratingCavitySpec{T}(4e8; voltage=1e6*q, charge=1+q,
+                                              mc2=1e8*(1+2q), e0=2e9*(1+3q)))
+end
+
+# Bind independently for each numeric reference. A drift makes the ring
+# cavity's survey term nonzero even for a zero-length kick. Requesting
+# entries without a beam keeps the strong-beam factors in the test scope
+# and the apertures kill-only. Recording apertures have a separate test.
+function _tv_bound(spec, T)
+    task = TrackingTask((DriftSpec{T}(L=100.0),spec); loss_report=false)
+    op = last(Octopus._physics_line(Octopus._runtime_entries(task)))
+    return op, Octopus._turn_plan(task)
+end
+
+function _tv_replay!(seen,T,x,make,aliases=())
+    O = Octopus
+    spec = make(x)
+    k = kind(spec)
+    @testset let precision=T, element_kind=k, folded=aliases
+        op, plan = _tv_bound(spec,T)
+        nominal, no_plan = _tv_bound(make(0.01),T)
+        want, plain = _tv_bound(make(0.013),T)
+        @test no_plan === plain === nothing
+        @test plan !== nothing && length(plan.bindings) == 1
+        current() = _tv_physics(O._turn_numeric(op isa TurnModulated ? op.dependence.value : op))
+        @test isequal(current(),_tv_physics(nominal))
+        @test !isequal(_tv_physics(nominal),_tv_physics(want))
+        O._turn_window!(plan,0,1)
+        try
+            O._refresh_plan!(plan,nothing,0)
+            @test isequal(current(),_tv_physics(want))
+            @test plan.fills[] == 1
+        finally
+            O._restore_plan!(plan)
+        end
+        @test isequal(current(),_tv_physics(nominal))
+        _tv_fields!(seen,spec)
+        # A named multipole disappears in the constructor. Give credit
+        # only after checking the slot and the direction it moved in.
+        if !isempty(aliases)
+            normal, skew = get(O._FOLDED_TUPLE_KEYS,k,(:kn,:ks))
+            for (n,s,i) in O._FOLDED_NAMED_STRENGTHS[k], (alias,field) in ((n,normal),(s,skew))
+                index = findfirst(==(alias),aliases)
+                @test index !== nothing
+                @test O._has_turn_value(param(spec,field)[i+1])
+                @test turn_value(param(spec,field)[i+1],0) == index*0.013
+                push!(seen,(k,alias))
+            end
+        end
+    end
+end
+
+@testset "Turn realisers reproduce every registered physical field after task binding" begin
     O = Octopus
     expected = Set{Tuple{Symbol,Symbol}}()
     for T in registered_element_specs()
-        isempty(methods(O._turn_realiser,Tuple{Any,T,Any,Any,Any})) && continue
         spec = example_spec(T)
         for key in keys(parameter_schema(T))
             O._turn_field_allowed(spec,key) && push!(expected,(kind(spec),key))
+        end
+        # Includes construction-only aliases, e.g. a solenoid's skew strengths.
+        for (n,s,_) in get(O._FOLDED_NAMED_STRENGTHS,kind(spec),())
+            push!(expected,(kind(spec),n),(kind(spec),s))
+        end
+        if any(t -> first(t) === kind(spec),expected)
+            @test !isempty(methods(O._turn_realiser,Tuple{Any,T,Any,Any,Any}))
         end
     end
     @test !isempty(expected)
@@ -4613,27 +4717,16 @@ end
         x = TurnValue([0.013];name="input",nominal=0.01)
         factors = O._strong_beam_factors(Beam(17,CPUThreadsExecutionPolicy(),T;
             reference=ReferenceParticle(:proton;E0=2.5e9),npart=1e10,rng_id=61023))
-        function replay(make)
-            spec = make(x)
-            row = O._TurnRow()
-            compiled = compile_runtime(spec)
-            base = compiled isa TurnModulated ? compiled.base : compiled
-            f = O._turn_realiser(row,spec,base,nothing,100.0)
-            O._check_turn_readers(spec,row.readers,string(kind(spec)))
-            O._fill_turn_row!(row,0)
-            got = f(base,nothing)
-            want = compile_runtime(make(0.013))
-            @test isequal(_tv_physics(got),_tv_physics(want))
-            _tv_fields!(seen,spec)
-        end
+        replay(make,aliases=()) = _tv_replay!(seen,T,x,make,aliases)
+        _tv_more_cases(replay,T)
         Base.ScopedValues.with(O._STRONG_BEAM_FACTORS=>factors) do
             for ctor in (ThinRFCavitySpec{T},RFCavitySpec{T},CrabCavitySpec{T})
                 kicks(q) = ctor === CrabCavitySpec{T} ? (;strengthX=q,strengthY=-q) : (;strength=q)
                 volts(q) = ctor === CrabCavitySpec{T} ? (;voltageX=q,voltageY=-q) : (;voltage=q)
-                replay(q -> ctor(; frequency=4e8+q,phase=q,gamma0=3+q,kicks(q)...))
+                replay(q -> ctor(; frequency=4e8*(1+q),phase=q,gamma0=3+q,kicks(q)...))
                 replay(q -> ctor(; frequency=4e8,charge=1+q,mc2=1e8*(1+q),e0=2e9*(1+q),volts(q)...))
             end
-            replay(q -> ThinCrabCavitySpec{1,T}(4e8+q;phase=(q,),strengthX=(q,),strengthY=(-q,)))
+            replay(q -> ThinCrabCavitySpec{1,T}(4e8*(1+q);phase=(q,),strengthX=(q,),strengthY=(-q,)))
             replay(q -> Linear6DSpec{T}(; matrix=ntuple(i->i==2 ? q : i%7 == 1 ? 1.0 : 0.0,36)))
             replay(q -> Linear6DSpec{T}(; beta1=(q,1.,2.),beta2=(1.,q,2.),alpha1=(q,0.,0.),alpha2=(0.,q,0.),
                       dmu=(q,0.2,0.3),eta1=(q,0.,0.,0.),eta2=(0.,q,0.,0.),zeta1=(q,0.,0.,0.),
@@ -4662,4 +4755,175 @@ end
         @test setdiff(expected,seen) == Set()
         @test setdiff(seen,expected) == Set()
     end
+end
+
+@testset "A moving aperture keeps its task record and placement through turn refresh" begin
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for a moving recording aperture"
+            continue
+        end
+        policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=4)
+        for T in (Float32,Float64), record_rows in (true,false)
+            art = record_rows ? RunArtifact(;storage=:memory) : nothing
+            limit = TurnValue([0.003,0.001];nominal=0.004,name="gap")
+            a = ApertureSpec{T}(;x_limit=limit, name="jaw",ref_tilt=0.01)
+            line = (ApertureSpec{T}(;x_limit=1.), BeamLine("C",a;x_offset=1e-6))
+            task = TrackingTask(line;policy,artifact=art,loss_report=false)
+            data = (T[1e-4,2e-3],ntuple(i -> zeros(T,2),5)...)
+            rep = Phase6DRep(map(v -> device ? Octopus.CUDA.CuArray(v) : copy(v),data)...)
+            audit = with_execution_audit(() -> execute!(task,rep;turns=2))
+            binding = only(r.values for r in execution_receipts(audit) if r.consumer === :tracking_line_binding)
+            @test binding.apertures == 2 && binding.loss_rows == record_rows
+            rec = loss_record(task)
+            @test loss_counts(rec) == [0,1]
+            @test all(v -> isfinite(v[1]) && isnan(v[2]),map(Array,coordinate_arrays(rep)))
+            if record_rows
+                @test loss_records(rec).element_id == [2]
+                @test loss_records(rec).turn == [1]
+            end
+        end
+    end
+end
+
+@testset "Invalid turn inputs stop before tracking and leave a nominal cell" begin
+    for T in (Float32,Float64)
+        source = TurnValue([0.01,-1.0]; name="limits",nominal=0.02)
+        jaw = ApertureSpec{T}(;x_limit=source, name="jaw")
+        corrector = CorrectorSpec{T}(;L=0.03,hkick=source*1e-3)
+        task = TrackingTask((corrector,jaw);policy=CPUThreadsExecutionPolicy(threads=4),loss_report=false)
+        a,b = _tv_coordinates(T,false),_tv_coordinates(T,false)
+        err = try
+            execute!(task,a;turns=2)
+            nothing
+        catch e
+            e
+        end
+        @test err isa ArgumentError
+        @test all(key -> occursin(key,sprint(showerror,err)), ("jaw","x_limit","turn 1"))
+        execute!(TrackingTask((CorrectorSpec{T}(;L=0.03,hkick=0.01*1e-3),ApertureSpec{T}(;x_limit=0.01));
+                 policy=CPUThreadsExecutionPolicy(threads=1),loss_report=false),b)
+        @test coordinate_arrays(a) == coordinate_arrays(b)
+        @test task.next_turn[] == 0
+        @test all(binding -> binding.cell.value === binding.base,Octopus._turn_plan(task).bindings)
+    end
+    @test_throws "x_limit" compile_runtime(ApertureSpec(;x_limit=TURN,alive=(args...)->true))
+    @test_throws "hkick" execute!(TrackingTask((CorrectorSpec{Float32}(hkick=TurnValue([1e60];name="over")),)),
+                                  _tv_coordinates(Float32,false))
+end
+
+@testset "Survey inputs remain fixed while physical offsets and kicks can move" begin
+    O = Octopus
+    v = TurnValue([0.2];name="angle",nominal=0.1)
+    for s in (DriftSpec(L=1.,h=v),SBendSpec(L=1.,angle=v),SolenoidSpec(L=1.,h=v))
+        @test_throws "survey" compile_runtime(s)
+    end
+    for key in (:dx,:dy,:dz,:angle_x,:angle_y,:angle_s)
+        @test_throws "patch.$key" compile_runtime(PatchSpec(; key=>v))
+    end
+    for key in (:nst,:integrator_order,:fringe,:curved_order,:x_offset,:tilt,:ref_tilt)
+        @test_throws "$key" compile_runtime(QuadrupoleSpec(; L=0.2,k1=0.1,key=>v))
+    end
+    @test !O._turn_field_allowed(BeamLine("R",DriftSpec(L=1.)),:entries)
+    # A new field on a kind with no implementation still takes the named
+    # missing-realiser path, even after every current kind is covered.
+    @test_throws "marker M (strength) has no typed turn realiser" O._bind_turn_request(
+        MarkerSpec(name="M"), (dynamic=true,fields=[:strength]), compile_runtime(MarkerSpec()))
+end
+
+@testset "Turn values in shared placements, folded strengths and machine overrides" begin
+    for T in (Float32,Float64)
+        table = TurnValue([0.2,0.0,-0.3]; name="gradient",nominal=0.1)
+        separate = TurnValue([0.2,0.0,-0.3]; name="gradient",nominal=0.1)
+        q = QuadrupoleSpec{T}(;name="Q",L=0.3,k1=table)
+        original = Lattice(BeamLine("R",q,q,ThinQuadrupoleSpec{T}(;k1l=separate));eltype=T)
+        derived = with_overrides(original,"R/Q[2]" => (kn=(0.,-table),))
+        @test_throws "folded" with_overrides(original,"R/Q[2]" => (k1=-table,))
+        tables = Dict{String,Any}()
+        saved = machine_toml(Machine(derived),tables)
+        loaded = parse_machine(saved;tables)[:R]
+        @test machine_toml(Machine(loaded)) == saved
+        @test line_entries(original)[2].kn[2].source === table.source
+        a,b = _tv_coordinates(T,false),_tv_coordinates(T,false)
+        task = TrackingTask(loaded; policy=CPUThreadsExecutionPolicy(threads=4),loss_report=false)
+        for (i,k) in enumerate((0.2,0.0,-0.3))
+            audit = with_execution_audit(() -> execute!(task,a))
+            row = only(r.values for r in execution_receipts(audit) if r.consumer === :turn_values)
+            @test row.sources == 2 && row.first_turn == i-1 && row.fills == 1
+            line = (QuadrupoleSpec{T}(L=0.3,k1=k),QuadrupoleSpec{T}(L=0.3,k1=-k),
+                    ThinQuadrupoleSpec{T}(k1l=k))
+            execute!(TrackingTask(line;policy=CPUThreadsExecutionPolicy(threads=1),loss_report=false),b)
+            @test coordinate_arrays(a) == coordinate_arrays(b)
+        end
+    end
+end
+
+@testset "Aperture nominal limits are checked in the element precision" begin
+    for key in (:x_limit,:y_limit)
+        for width in (1e-50,TurnValue([0.1];nominal=1e-50,name="jaw"))
+            @test_throws "$key" compile_runtime(ApertureSpec{Float32}(;key=>width))
+        end
+    end
+    offset = TurnValue([0.];nominal=1e60,name="offset")
+    @test_throws "dx" compile_runtime(ApertureSpec{Float32}(;dx=offset))
+end
+
+@testset "The rounding reader sees the nominal magnet in its placement" begin
+    O = Octopus
+    for T in (Float32,Float64)
+        lens(q) = QuadrupoleSpec{T}(;L=0.5,k1=q,x_offset=3e-4,ref_tilt=0.02)
+        fixed = compile_runtime(lens(0.2))
+        actual = compile_runtime(lens(TurnValue([0.];nominal=0.2,name="strength")))
+        @test O._rounding_magnets((actual,)) == [actual]
+        @test O._survival_magnet(actual) === O._survival_magnet(fixed)
+        @test O._lattice_survival_exempt(actual) == O._lattice_survival_exempt(fixed)
+        @test O._lattice_survives(actual,2) == O._lattice_survives(fixed,2)
+    end
+end
+
+@testset "Mixed turn inputs behind a frame reach the CPU and CUDA tracking segments" begin
+    set_global_rng!(seed=20261220,method=:philox)
+    id = Octopus._unheld_rng_id(Octopus.next_rng_id!() + 1_000_000)
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA unavailable for mixed turn inputs"
+            continue
+        end
+        policy = device ? CUDAExecutionPolicy() : CPUThreadsExecutionPolicy(threads=4)
+        for T in (Float32,Float64)
+            function line(q)
+                # One fixed nonzero coefficient keeps both multipole
+                # runtimes on the same route as the numeric replay.
+                frame = BeamLine("arc", QuadrupoleSpec{T}(L=0.1,k1=q,k1s=0.01),
+                    CorrectorSpec{T}(L=0.2,hkick=1e-5*q),
+                    ThinMultipoleSpec{T}(k2l=q,k1l=-0.01),
+                    SolenoidSpec{T}(L=0.05,ks=q); tilt=0.02)
+                return (frame, LorentzBoostSpec{T}(q), RevLorentzBoostSpec{T}(q),
+                    PatchSpec{T}(t_offset=1e-6*q), KickerSpec{T}(hkick=1e-4*q,vkick=-1e-4*q),
+                    CrabDispersionSpec{T}(zeta1=q), MomentumDispersionSpec{T}(eta3=q),
+                    XYCouplingSpec{T}(r2=q), ChromaticityKickSpec{T}(xi=(q,0.2),beta=(1.,2.)),
+                    LumpedRadSpec{T}(damping_turns=(50,60,70+q), emit=(1e-9,2e-9,1e-8),rng_id=id))
+            end
+            q = TurnValue([0.02,-0.03];name="motion",nominal=0.01)
+            a,b = _tv_coordinates(T,device),_tv_coordinates(T,device)
+            task = TrackingTask(line(q); policy,loss_report=false)
+            audit = with_execution_audit(()->execute!(task,a;turns=2))
+            row = only(r for r in execution_receipts(audit) if r.consumer === :turn_values)
+            @test row.values.sources == 1 && row.values.fills == 2
+            @test row.backend === (device ? CUDABackend : CPUThreadsBackend)
+            for (turn,v) in enumerate((0.02,-0.03))
+                execute!(TrackingTask(line(v);policy,loss_report=false),b;start_turn=turn-1)
+            end
+            @test all(v->all(isfinite,v),map(Array,coordinate_arrays(a)))
+            @test map(Array,coordinate_arrays(a)) == map(Array,coordinate_arrays(b))
+        end
+    end
+end
+
+@testset "A turn source cannot select a radiation flag or claim a stream" begin
+    before = Octopus._GLOBAL_RNG_ID_COUNTER[]
+    for key in (:is_damping,:is_excitation)
+        @test_throws string(key) LumpedRadSpec(;damping_turns=(1.,2.,3.),key=>TURN)
+    end
+    @test Octopus._GLOBAL_RNG_ID_COUNTER[] == before
 end

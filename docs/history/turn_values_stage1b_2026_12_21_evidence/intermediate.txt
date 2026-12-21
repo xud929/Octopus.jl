@@ -1,0 +1,14 @@
+cpu fixtures 173 keys identical
+cpu ramp 180 keys identical
+cpu 40 API records, 0 with measured repeat variation
+cuda fixtures 152 keys identical
+cuda ramp 180 keys identical
+cuda 40 API records, 24 with measured repeat variation
+7a live-energy coordinate changes: 24
+Verified 865 repeatable keys. Reference checked with 7a reported separately.
+control cpu 33 of 40 accepted
+baseline cpu 34 of 40 accepted
+repeat cpu 35 of 40 accepted
+control cuda 38 of 40 accepted
+baseline cuda 38 of 40 accepted
+repeat cuda 38 of 40 accepted

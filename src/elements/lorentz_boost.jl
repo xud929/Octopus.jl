@@ -228,3 +228,19 @@ function _lorentz_boost(::Type{B}, ::Type{T}, angle::Number, method::AbstractTra
     s = sin(θ)
     return B{typeof(method),T}(method, θ, c, s, s / c)
 end
+
+struct _TurnBoost{A}
+    angle::A
+end
+function _turn_realiser(row, spec::Union{ElementSpec{:lorentz_boost}, ElementSpec{:rev_lorentz_boost}},
+                        base, reference_program, circumference)
+    return _TurnBoost(_turn_field!(row, param(spec, :angle)))
+end
+function _turn_base(::Union{ElementSpec{:lorentz_boost}, ElementSpec{:rev_lorentz_boost}}, b)
+    isfinite(b.angle) || throw(ArgumentError("Lorentz boost angle is not finite"))
+    return b
+end
+function (f::_TurnBoost)(b::Union{LorentzBoost{M,T}, RevLorentzBoost{M,T}}, ref) where {M,T}
+    B = b isa LorentzBoost ? LorentzBoost : RevLorentzBoost
+    return _lorentz_boost(B, T, _turn_number(T, f.angle, :angle), b.method)
+end
