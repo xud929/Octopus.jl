@@ -1,6 +1,6 @@
 # Handoff for turn values, stage 1b
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 The owner's [start instruction](history/turn_value_decisions_2026_12_20.md)
 is “Start the handoff.” It approves the written scope and workflow. Verify
@@ -117,3 +117,15 @@ different questions. Match initial coordinates, Julia flags and backend
 at the consumer. Never change a threshold to absorb a discrepancy.
 
 ## 8. Approval
+
+On 2026-12-20 the owner said “Start the hand off”. This approves stage 1b
+and the [recorded workflow](history/turn_value_decisions_2026_12_20.md),
+including isolated worktrees, independent review, local commits and a push
+to main after the final CUDA-active gate passes. No new decisions at entry.
+
+The clean checkout, tracking ref and live main all matched
+`45b829c8473d253ad241fbfaec40ae2dd50c6829`. The tree and gate log digest
+matched the commit. The separate paper worktree was at `800d7465`.
+No local gate, MPI or GPU compute job was active. All six shards of
+[CPU CI](https://github.com/xud929/Octopus.jl/actions/runs/50720244549)
+were still running when checked.
