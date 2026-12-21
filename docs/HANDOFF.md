@@ -1,6 +1,6 @@
 # Handoff for turn values, stage 1a
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 The owner chose **“start the handoff”** as approval of this plan and the
 workflow in section 6. When the owner sends that instruction, verify section
@@ -159,3 +159,14 @@ and does not block the stage.
   `result/handoff/` before replacing it and keep decisions in dated records.
 
 ## 8. Approval
+
+On 2026-12-20 the owner wrote “Start the handoff.” This approves stage 1a
+and section 6's workflow, including local CPU and CUDA runs, independent
+review in isolated worktrees, commits with evidence and a push of main
+after the full CUDA-active gate passes. No change to scope.
+
+Verified a clean main at `159011ad` with matching local and live remote
+refs, the two expected worktrees, no session jobs, the recorded gate tree
+and log digest, and all 1,212 archive hashes. The existing SSH agent
+resolved the initial missing-agent error. [CI run 536](https://github.com/xud929/Octopus.jl/actions/runs/50676625048)
+passed all six CPU shards and [accounting](https://github.com/xud929/Octopus.jl/actions/runs/50676625048/job/156389792053).
