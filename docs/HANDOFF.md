@@ -1,6 +1,6 @@
 # Turn values, stage 3
 
-**Status: awaiting approval.**
+**Status: approved, 2026-12-21.**
 
 The owner's [start instruction](history/turn_value_decisions_2026_12_20.md)
 is “Start the handoff.” Verify section 1, present the state, differences
@@ -138,3 +138,14 @@ before mutation. Include empty and interrupted windows, and compare a
 warm steady-state cost with the complete time of short windows.
 
 ## 8. Approval
+
+The owner's “Start the handoff” on 2026-12-21 approves the written
+stage 3 plan and the workflow in section 6. The checkout was clean,
+with HEAD, origin/main and the live main at
+`be17e6c3f98cbe0d8d0a34261ef1426ab496ab92`. The separate paper worktree
+was at `800d7465`. The tree, replacement gate log digest and all 1,220
+archive members matched. No active Julia, MPI or GPU job remained.
+The live ref check needed the existing SSH agent. At verification
+[CPU run](https://github.com/xud929/Octopus.jl/actions/runs/50838308901)
+had one successful shard and five in progress. Check the join and
+timings again when complete. No further owner decision is needed.
