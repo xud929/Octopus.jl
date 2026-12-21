@@ -1025,6 +1025,9 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [Stage 2 gate corrections and neighbour audit](history/turn_values_stage2_gate_2026_12_21.md)
+  cover the calibrated CUDA split point and radiation draw type.
+<!-- indexed-wholesale: history/turn_values_stage2_gate_2026_12_21_evidence -->
 - [Turn values, stage 2](history/turn_values_stage2_2026_12_21.md) records
   the noise and cavity migration, numerical controls and costs. The
   [neighbour audit](history/audit_turn_values_stage2_2026_12_21.md)

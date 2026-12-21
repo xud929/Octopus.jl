@@ -4927,3 +4927,16 @@ amplitude multiplier. Key the measured point on both the nominal line
 and the plan's input registers, source definitions and operations.
 Exclude working storage that changes each turn. Compare two independent
 builds as well as a changed input on an unchanged nominal line.
+
+## Compare the calibrated line with the bound task
+
+The [stage 2 gate](history/turn_values_stage2_gate_2026_12_21.md)
+caught two CUDA comparisons that lost their classification even though
+independent builds of the line agreed. The measurement reads a task
+after the beam has been checked. The calibration starts with bare
+specs. A declared RF cavity can have the same physical inputs in both
+forms and still have different local reference storage. Check the same
+line before and after binding. Also check the opposite case with a
+physical voltage that starts at zero. Two species with equal gamma can
+have identical nominal strengths and respond differently on the first
+nonzero turn.

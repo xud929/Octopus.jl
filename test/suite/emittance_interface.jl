@@ -838,6 +838,7 @@ _ei_turn_bytes(f, b) = least_allocated(() -> (f(b, nothing); nothing))
             w = compile_runtime(spec)
             @test w.inner === compile_runtime(build(0.19, method))
             @test O._counter_draw_type(w, BigFloat) === (method isa Damping6DMap ? nothing : BigFloat)
+            @test O._counter_draw_what(w) == O._counter_draw_what(w.inner)
             row = O._TurnRow()
             f = O._turn_realiser(row, spec, w.base, nothing, nothing)
             counter = O._GLOBAL_RNG_ID_COUNTER[]

@@ -16,7 +16,9 @@ lesson to `experiences.md`.
 [Turn values, stage 2](history/turn_values_stage2_2026_12_21.md)
 covers noise, shared sources and the versioned record. The
 [neighbour audit](history/audit_turn_values_stage2_2026_12_21.md)
-tracks source identity and recovery. Stage 3 is next.
+tracks source identity and recovery. The
+[gate corrections](history/turn_values_stage2_gate_2026_12_21.md)
+cover split classification and radiation draw reporting. Stage 3 is next.
 
 ## Open, most actionable first
 

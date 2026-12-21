@@ -3612,6 +3612,37 @@ end
     @test !isequal(key(n(1)),key(n(2)))
     @test !isequal(key(n(1)),key(2*n(1)))
     @test !isequal(key(TurnValue([1.];name="table")),key(TurnValue([2.];name="table")))
+
+    # A declared reference is checked at binding. This must not move the
+    # measured mixed line off its own point. A physical voltage, however,
+    # can produce different kicks at the same nominal strength and gamma.
+    function bound_key(line, ref)
+        task = TrackingTask(line; loss_report=false)
+        Base.ScopedValues.with(O._REFERENCE_CONTEXT => ref) do
+            O._runtime_entries(task)
+        end
+        return O._cuda_split_line_key(task)
+    end
+    ref = ReferenceParticle(:proton; E0=275e9)
+    other = ReferenceParticle(; charge=ref.charge, mc2=2*ref.mc2, E0=2*ref.E0)
+    for T in (Float32,Float64)
+        mixed = only(line for (k,line) in O._cuda_split_point_lines(T) if k == "mixed line")
+        calibrated = O._cuda_split_line_key(mixed)
+        measured = bound_key(deepcopy(mixed),ref)
+        @test isequal(calibrated, measured)
+        @test hash(calibrated) == hash(measured)
+        voltage = TurnValue([2e6]; name="voltage")
+        for ctor in (ThinRFCavitySpec{T}, RFCavitySpec{T})
+            spec(r) = ctor(; frequency=400.8e6, voltage, r...)
+            physical = (spec((;)),)
+            x,y = bound_key(physical,ref),bound_key(physical,other)
+            @test isequal(x[1], y[1])
+            @test !isequal(x, y)
+            declared = (spec((;reference=ref)),)
+            @test isequal(O._cuda_split_line_key(declared), bound_key(declared,ref))
+            @test !isequal(bound_key(declared,ref), x)
+        end
+    end
 end
 
 @testset "Joint and delayed source columns are recorded once at their working precision" begin

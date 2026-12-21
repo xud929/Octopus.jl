@@ -28,7 +28,15 @@ struct TurnModulated{E,D} <: AbstractTrackOp
 end
 
 _required_beam_eltype(w::TurnModulated) = _required_beam_eltype(w.base)
-_line_key(w::TurnModulated) = (TurnModulated, _line_key(w.base), _line_key(w.dependence.local_ref))
+
+# Source draws belong to the plan. The underlying map can still draw
+# independently, as a radiation element does during excitation.
+_counter_draw_type(w::TurnModulated, ::Type{B}) where {B} = _counter_draw_type(w.inner, B)
+_counter_draw_what(w::TurnModulated) = _counter_draw_what(w.inner)
+
+# A bare wrapper has only the nominal map. The plan knows which
+# reference inputs its realiser actually uses (_turn_plan_key).
+_line_key(w::TurnModulated) = (TurnModulated, _line_key(w.base))
 
 # The declared class (`DeclaredClass`, the rounding reader): the nominal element's, read on `base` (the guards read the
 # nominal parameters; the realised `inner` moves every turn), at the turns judged where given (its survival gate).

@@ -307,8 +307,9 @@ end
 The key of a compiled line by its values, which the CUDA split class compares
 (`_cuda_split_line_key`): an op's type and every field (recursively; tuples,
 arrays and numbers by value), except `last_luminosity`, the state a strong beam
-writes while it tracks; a turn-modulated wrap keys its nominal element and rule
-(not the element it realises each turn), a particle-tunes map its element (not
+writes while it tracks. A turn-modulated wrapper keys its nominal element.
+`_cuda_split_line_key` adds its plan's inputs, including reference data used
+by the realiser. A particle-tunes map keys its element (not
 the tunes a task binds) and an aperture its geometry (not the survival mask and
 loss record a task binds), by their own methods beside their types. Two lines
 compiled from the same specs share a key whatever object holds them.

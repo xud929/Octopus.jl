@@ -1,0 +1,9 @@
+=== the driver's imports this environment cannot resolve, NOT loaded: ForwardDiff, MPICH_jll (a block naming them errors here; run its file with only=<file>) ===
+=== extracted: Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by the split class with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) (task_selection.jl) ===
+Test Summary:                                                                                                                                                                                                                                        | Pass  Total     Time
+Execution measurement on CUDA: a variant changing the launch geometry and the segments together is judged by the split class with the geometry named, and a StrongStrongTask's SegmentCuts variant is refused before any variant runs (R2-12, R2-13) |    7      7  1m35.8s
+=== extracted: GPU line segments: measure_execution judges a segment variant by the split class (D15), within at the point and NOT JUDGED off it, ranked with its note (cuda.jl) ===
+Test Summary:                                                                                                                                           | Pass  Total  Time
+GPU line segments: measure_execution judges a segment variant by the split class (D15), within at the point and NOT JUDGED off it, ranked with its note |    8      8  0.8s
+=== extracted run finished; failed blocks: 0 ===
+exit 0

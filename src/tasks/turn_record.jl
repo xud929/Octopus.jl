@@ -40,6 +40,21 @@ _turn_site(beam,c) = "beam$(beam)/$(c.name)@$(c.index).$(c.field)"
 _turn_header(::Nothing) = nothing
 _turn_header(layout) = layout.header
 
+# A beam is checked even against a completely declared RF reference.
+# That check leaves the arithmetic unchanged. Key the declaration, and
+# include the beam when it supplies a physical input, constrains a live
+# declaration, or provides the species for an accelerating exit.
+_turn_reference_operand(x) = x
+_turn_reference_operand(x::_TurnSlot) = (:slot, x.index)
+function _turn_binding_reference_key(b)
+    b.refresh isa Union{_TurnThinRF,_TurnPTCCavity} || return nothing
+    d = b.refresh.reference
+    physical = d.e0 === nothing && d.gamma0 === nothing
+    uses_context = physical || d.dynamic || b.base isa ThinAcceleratingCavity
+    return (operands=map(_turn_reference_operand, (d.e0,d.gamma0,d.mc2,d.charge)),
+            context=uses_context ? _line_key(d.context) : nothing)
+end
+
 # Two compiled lines with the same nominal maps may use different
 # stochastic streams or different expressions. Keep the immutable input
 # projection with the measured CUDA split point. The RNG is judged by
@@ -49,6 +64,7 @@ function _turn_plan_key(plan)
     return (sources=map(_turn_key,row.sources), offsets=copy(row.offsets),
             tables=map(t -> t === nothing ? nothing : t.digest,row.tables),
             registers=copy(row.nominal), tape=copy(row.tape),
+            references=map(_turn_binding_reference_key,plan.bindings),
             fields=[(c.index,c.kind,c.field,c.slot.index) for c in plan.columns])
 end
 
