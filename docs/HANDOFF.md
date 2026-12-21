@@ -1,6 +1,6 @@
 # Turn values, stage 2
 
-**Status: awaiting approval.**
+**Status: approved.**
 
 The owner's [start instruction](history/turn_value_decisions_2026_12_20.md)
 is “Start the handoff.” Verify section 1, report the state, differences
@@ -136,3 +136,21 @@ recording state. Check both task types, both precisions and the error
 path before calling a recording change complete.
 
 ## 8. Approval
+
+On 2026-12-21 the owner said “Start the hand off.” This approves stage 2
+and the [recorded workflow](history/turn_value_decisions_2026_12_20.md),
+including local CPU and GPU work, isolated worktrees, independent review,
+evidence, commits and a push to main after the final four-thread full gate
+passes with CUDA active. There were no open decisions at entry.
+
+The clean checkout, tracking ref and live main matched
+`38bba821dc21852f3991d98f3aada1989361695c`. The tree and gate log digest
+matched the carrying commit. The existing owner SSH agent supplied the
+socket for the live check. The paper worktree was at `800d7465`.
+No gate, MPI or GPU compute job was active.
+
+All six Julia 1.12 CPU shards of [run 538](https://github.com/xud929/Octopus.jl/actions/runs/50746049177)
+and their [accounting job](https://github.com/xud929/Octopus.jl/actions/runs/50746049177/job/156624693389)
+passed. The suite annotation lists 30 files, with 61.1 minutes for MPI,
+18.3 for turn modulation and 19.8 / 22.3 for Float32 / Float64 rounding.
+The join warned about Node 20 actions running under Node 24. CI has no GPU.
