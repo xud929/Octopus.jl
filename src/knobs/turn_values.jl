@@ -40,8 +40,9 @@ _turn_key(s::_DelayedSource) = (:delay, _turn_key(s.source), s.lag)
 """
     TurnValue(values; name, nominal=0)
     TurnValue(f; name, nominal)
+    TurnValue(iterator; name, nominal)
 
-An addressable source for a physical field. Table row one is absolute turn
+A deferred source for a physical field. Table row one is absolute turn
 zero. A vector gives one output and a matrix gives one output per column.
 Tables are copied into Float64 with the original element type retained.
 Tracking refuses a window that would run past the end of a table.
@@ -52,10 +53,23 @@ contextless use as `nominal`, matching the result shape. Compilation never
 calls the function to infer that value. Use a table to save it in a machine
 snapshot.
 
+A deterministic iterator supplies one value per turn in order, starting at
+turn zero. `iterate(iterator)` and then `iterate(iterator, state)` must
+return `(value, next_state)`. Match the scalar or tuple shape of `nominal`.
+Use a stable state type that supports `deepcopy`, with all changing data
+in the returned state. Do not mutate the iterator or read a global RNG.
+For random steps use [`RandomWalk`](@ref) or [`OrnsteinUhlenbeck`](@ref)
+with an explicit stream id. A vector or matrix always declares a table.
+
+Keep the returned source for every use of one generator. One task owns
+its state across contiguous `execute!` windows. To read values outside
+execution, record them with `record_turn_values=true`. To save a machine,
+supply a table in place of each generator.
+
 Select a column of a joint source with `v[i]`. Reusing the same object in
 several expressions shares one evaluation per turn. Use normal arithmetic
 to combine a source with numbers, live knob references and other sources.
-[`turn_value`](@ref) evaluates one such expression at a specified turn.
+[`turn_value`](@ref) evaluates expressions without generators at a specified turn.
 """
 abstract type TurnValue <: AbstractKnobExpression end
 struct TurnSource{S<:_TurnInput} <: TurnValue
@@ -128,12 +142,15 @@ function TurnValue(values::AbstractVecOrMat; name=nothing, nominal=0)
     base = map(v -> _turn_scalar(Float64, v, label), defaults)
     return TurnSource(_TurnTable(label, reshape(data, :, n), base, eltype(values), _turn_digest(data)))
 end
+function _turn_defaults(kind, label, nominal)
+    nominal === nothing && throw(ArgumentError("TurnValue $kind $label needs a nominal value"))
+    defaults = nominal isa Tuple ? nominal : (nominal,)
+    isempty(defaults) && throw(ArgumentError("TurnValue $kind $label must have an output"))
+    return map(x -> _turn_scalar(Float64, x, label), defaults)
+end
 function TurnValue(f::Function; name=nothing, nominal=nothing)
     label = _source_name(name)
-    nominal === nothing && throw(ArgumentError("TurnValue function $(label) needs a nominal value"))
-    defaults = nominal isa Tuple ? nominal : (nominal,)
-    isempty(defaults) && throw(ArgumentError("TurnValue function $(label) must have an output"))
-    return TurnSource(_TurnFunction(label, f, map(x -> _turn_scalar(Float64, x, label), defaults)))
+    return TurnSource(_TurnFunction(label, f, _turn_defaults("function", label, nominal)))
 end
 
 """
@@ -168,7 +185,8 @@ end
 Read a source `v` (or one of its outputs) `k` turns earlier. The lag
 is a nonnegative integer. Before absolute turn `k` the value is the
 source's nominal. Table bounds apply to the shifted turn. Reusing the
-same lag on the same source shares its evaluation.
+same lag on the same source shares its evaluation. A delayed generator
+reads the history of the one process advancing in the task.
 """
 function delay(v::TurnSource, k)
     lag = _turn_index(k, "delay")
@@ -204,8 +222,10 @@ end
 Base.show(io::IO, v::TurnSource) = print(io, _knob_expr_string(v))
 knob_to_expr(v::TurnSource) = v
 _collect_refs!(out, ::TurnSource) = out
-_eval_knob_node(v::TurnSource, ::Set{Symbol}) = throw(ArgumentError(
-    "turn source $(_turn_name(v.source)) has a value per turn. Use turn_value(expression, turn)."))
+function _eval_knob_node(v::TurnSource, ::Set{Symbol})
+    _require_addressable(v.source)
+    throw(ArgumentError("turn source $(_turn_name(v.source)) has a value per turn. Use turn_value(expression, turn)."))
+end
 
 _has_turn_value(x) = false
 _has_turn_value(::TurnSource) = true
@@ -269,6 +289,7 @@ mutable struct _TurnRow{W}
     const shared::Dict{Int,Tuple{Vector{W},Int}}
     const inputs::Vector{_TurnInput}
     const delays::Vector{Int}
+    const generators::Vector{Any}
     const tables::Vector{Union{Nothing,_TurnTable}}
     const seed::UInt64
     const method::UInt8
@@ -294,7 +315,7 @@ function _TurnRow(::Type{W}=Float64; evaluate_nominal=true, nominal_only=false,
     code = rng_method_code(method)
     rng_method_symbol(code) # reject unknown raw codes even when the row draws no numbers
     return _TurnRow(_TurnInput[], Int[], _TurnOp[], W[], W[], IdDict{Any,Int}(),
-                    Dict{Int,Tuple{Vector{W},Int}}(), _TurnInput[], Int[], Union{Nothing,_TurnTable}[], key, code,
+                    Dict{Int,Tuple{Vector{W},Int}}(), _TurnInput[], Int[], Any[], Union{Nothing,_TurnTable}[], key, code,
                     key, code, nominal_only, evaluate_nominal, 0, 0)
 end
 _prepare_turn_source(row, s::_TurnInput) = nothing
@@ -410,13 +431,19 @@ function _fill_turn_source!(row::_TurnRow{W}, s::_TurnFunction{F,N}) where {W,F,
     end
     return nothing
 end
-function _fill_turn_row!(row::_TurnRow{W}, turn::Integer) where {W}
+function _fill_turn_inputs!(row::_TurnRow{W}, turn::Integer) where {W}
     absolute = _turn_index(turn, "turn")
     for i in eachindex(row.inputs)
         s, k = row.inputs[i], row.offsets[i]
         if !isempty(row.shared) && haskey(row.shared, i)
             values, index = row.shared[i]
             copyto!(row.values, k, values, index, _turn_count(s))
+            continue
+        end
+        if !isempty(row.generators) && row.generators[i] !== nothing
+            row.turn = absolute
+            row.offset = k
+            _read_generator!(row, row.generators[i], i)
             continue
         end
         n = absolute - row.delays[i]
@@ -438,6 +465,13 @@ function _fill_turn_row!(row::_TurnRow{W}, turn::Integer) where {W}
         end
     end
     row.turn = absolute
+    return nothing
+end
+@inline function _fill_turn_row!(row::_TurnRow, turn::Integer)
+    _fill_turn_inputs!(row,turn)
+    _turn_tape!(row)
+end
+function _turn_tape!(row::_TurnRow)
     for op in row.tape
         row.values[op.dest] = _turn_apply(op, row.values)
     end
@@ -454,6 +488,7 @@ knob path. A whole multi-output source yields a tuple. The optional seed and
 method (:philox or :splitmix) select the live Gaussian draws without changing
 global settings. Spectral synthesis always uses Philox and the supplied seed.
 Tables, functions and deterministic programs ignore both settings.
+Generators and their delayed outputs run only inside an executing task.
 """
 function turn_value(x, turn::Integer; seed=global_rng_seed(), method=global_rng_method_code())
     n = _turn_index(turn, "turn")
@@ -463,12 +498,10 @@ function turn_value(x, turn::Integer; seed=global_rng_seed(), method=global_rng_
     # Direct evaluation needs no nominal element. In particular an expression
     # like sqrt(TURN - 1) can be read at turn 2 despite its invalid nominal.
     row = _TurnRow(; evaluate_nominal=false, seed, method)
-    if node isa TurnSource && node.column == 0
-        slots = ntuple(i -> _turn_field!(row, node[i]), _turn_count(node.source))
-        _fill_turn_row!(row, n)
-        return map(_turn_read, slots)
-    end
-    col = _turn_field!(row, node)
+    whole = node isa TurnSource && node.column == 0
+    slots = whole ? ntuple(i -> _turn_field!(row, node[i]), _turn_count(node.source)) :
+                    _turn_field!(row, node)
+    foreach(_require_addressable, row.sources)
     _fill_turn_row!(row, n)
-    return _turn_read(col)
+    return whole ? map(_turn_read, slots) : _turn_read(slots)
 end

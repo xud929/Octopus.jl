@@ -863,14 +863,21 @@ end
                 all(w -> occursin(w, caught), words)
             end
             println("CLEAN ", validate_configuration_metadata())
-            @eval Octopus CPUThreadsExecutionPolicy(; threads=1) = CPUThreadsExecutionPolicy(threads)
+            @eval Octopus CPUThreadsExecutionPolicy(; threads=1, turn_value_buffer=0) =
+                CPUThreadsExecutionPolicy(threads, turn_value_buffer)
             println("CPU-DRIFT-REFUSED ", refused("CPU policy metadata threads default"))
-            @eval Octopus CPUThreadsExecutionPolicy(; threads=:auto) = CPUThreadsExecutionPolicy(threads)
-            @eval Octopus CUDAExecutionPolicy(; device=0, launch::CUDALaunchConfig=CUDALaunchConfig()) =
-                CUDAExecutionPolicy(device, launch)
+            @eval Octopus CPUThreadsExecutionPolicy(; threads=:auto, turn_value_buffer=7) =
+                CPUThreadsExecutionPolicy(threads, turn_value_buffer)
+            println("BUFFER-DRIFT-REFUSED ", refused("turn_value_buffer metadata default"))
+            @eval Octopus CPUThreadsExecutionPolicy(; threads=:auto, turn_value_buffer=0) =
+                CPUThreadsExecutionPolicy(threads, turn_value_buffer)
+            @eval Octopus CUDAExecutionPolicy(; device=0, launch::CUDALaunchConfig=CUDALaunchConfig(),
+                                               turn_value_buffer=0) =
+                CUDAExecutionPolicy(device, launch, turn_value_buffer)
             println("CUDA-DEVICE-DRIFT-REFUSED ", refused("CUDA device metadata default"))
-            @eval Octopus CUDAExecutionPolicy(; device=nothing, launch::CUDALaunchConfig=CUDALaunchConfig()) =
-                CUDAExecutionPolicy(device, launch)
+            @eval Octopus CUDAExecutionPolicy(; device=nothing, launch::CUDALaunchConfig=CUDALaunchConfig(),
+                                               turn_value_buffer=0) =
+                CUDAExecutionPolicy(device, launch, turn_value_buffer)
             println("RESTORED ", validate_configuration_metadata())
             """
         buf = IOBuffer()
@@ -882,6 +889,7 @@ end
         @test success(proc)
         @test occursin("CLEAN true", text)
         @test occursin("CPU-DRIFT-REFUSED true", text)
+        @test occursin("BUFFER-DRIFT-REFUSED true", text)
         @test occursin("CUDA-DEVICE-DRIFT-REFUSED true", text)
         @test occursin("RESTORED true", text)
     end
@@ -1452,6 +1460,18 @@ if _lane_gate("Contract coverage guards: declared kinds, solver tree, broken bas
     # the worker comparison ran (four threads); the output boundary is counted, not only gapped (F-52);
     # the derived-kbb refusal fires before any element tracks (F-54)
     @test rp.metrics[:reference_program_effective] === true
+    for backend in (CPUThreadsBackend, CUDABackend)
+        backend === CUDABackend && !CUDA_TESTS_ACTIVE && continue  # skip recorded above
+        checked = rp.metrics[backend === CUDABackend ? :turn_value_buffer_cuda : :turn_value_buffer_cpu]
+        expected = Set(nameof(P) for P in Octopus._concrete_octopus_subtypes(AbstractExecutionPolicy)
+                       if P !== PlaceholderPolicy && backend_type(P()) === backend)
+        @test !isempty(expected) && Set(keys(checked)) == expected
+        for rows in values(checked)
+            @test (rows[0].rows, rows[1].rows, rows[7].rows, rows[:auto].rows) == (1, 1, 7, 9)
+            @test (rows[0].fills, rows[1].fills, rows[7].fills, rows[:auto].fills) == (9, 9, 2, 1)
+            @test rows[:inactive] == (active=false, rows=0, fills=0, bytes=0)
+        end
+    end
     @test rp.metrics[:cpu_worker_effective] === true
     @test rp.metrics[:output_receipt_pairs_checked] > 0 && isempty(rp.metrics[:output_receipt_gaps])
     @test rp.metrics[:derived_kbb_refusal_rejected] === true && rp.metrics[:derived_kbb_refusal_unchanged] === true
@@ -2117,6 +2137,83 @@ end
     @test_throws ArgumentError CPUThreadsExecutionPolicy(threads=0)
     @test_throws ArgumentError CUDALaunchConfig(threads=0)
     @test_throws ArgumentError CUDAExecutionPolicy(device=-1)
+end
+@testset "Turn-value buffering preserves the request through policy resolution and measurement" begin
+    policies = filter(!=(PlaceholderPolicy), Octopus._concrete_octopus_subtypes(AbstractExecutionPolicy))
+    @test !isempty(policies)
+    @test Octopus._TURN_VALUE_BUFFER_BUDGET == 64 * 1024^2
+    @test Octopus._turn_value_buffer(nothing) === 0
+    @test Octopus._turn_value_buffer(PlaceholderPolicy()) === 0
+    @test CPUThreadsExecutionPolicy(1).turn_value_buffer === 0
+    @test MultiProcessExecutionPolicy(1, 1, :balanced).turn_value_buffer === 0
+    @test CUDAExecutionPolicy(nothing, CUDALaunchConfig()).turn_value_buffer === 0
+    @test Octopus.ResolvedCPUExecutionPolicy(1).turn_value_buffer === 0
+    @test Octopus.ResolvedCUDAExecutionPolicy(0, 64, :auto).turn_value_buffer === 0
+    @test !hasfield(CUDALaunchConfig, :turn_value_buffer)
+    base = Octopus._contract_default_initial_rep(16)
+    buffer_entry(report) = only(e for e in report if e.name === :turn_value_buffer)
+    for P in policies
+        @testset let policy = P
+            meta = policy_option_schema(P).turn_value_buffer
+            backend = backend_type(P())
+            @test meta.option_type === Union{Int,Symbol}
+            @test meta.consumer === :turn_values && meta.supported_backends === (backend,)
+            @test meta.category === :execution && !meta.perturbs_timing
+            @test occursin("64 MiB", meta.meaning) && occursin("inactive", meta.meaning)
+            @test meta.default === P().turn_value_buffer === 0
+            for bad in (-1, true, false, 0.0, 1.0, 1.5, :other, "7", nothing, missing, typemax(UInt))
+                err = try
+                    P(; turn_value_buffer=bad)
+                    nothing
+                catch e
+                    e
+                end
+                @test err isa ArgumentError && occursin("turn_value_buffer", sprint(showerror, err))
+            end
+            for (input, request) in ((UInt8(0), 0), (Int16(7), 7), (typemax(Int), typemax(Int)), (:auto, :auto))
+                p = P(; turn_value_buffer=input)
+                @test Octopus._turn_value_buffer(p) === request
+                entry = buffer_entry(configuration_report(p))
+                @test entry.requested === request && entry.consumer === meta.consumer
+                @test entry.status === :unresolved && entry.resolved === nothing
+            end
+            if backend === CPUThreadsBackend || CUDA_TESTS_ACTIVE
+                rep = Octopus._contract_rep_for_backend(base, backend)
+                for request in (7, :auto)
+                    p = P(; turn_value_buffer=request)
+                    @test Octopus._turn_value_buffer(Octopus._resolve_execution_policy(p, rep)) === request
+                    @test buffer_entry(configuration_report(p, rep)) == buffer_entry(configuration_report(p))
+                    task_report = configuration_report(TrackingTask((DriftSpec(L=0.0),); policy=p), rep)
+                    @test buffer_entry(task_report.policy).requested === request
+                end
+            else
+                @test_skip "CUDA storage is unavailable for the turn_value_buffer resolution check"
+            end
+        end
+    end
+    # A task applies explicit placements before handing its policy to the launches.
+    cut = Octopus.ResolvedCUDAExecutionPolicy(0, 128, 3, SegmentCuts(2), 7)
+    launch = Octopus._with_segments(cut, :auto)
+    @test launch.segments === :auto && launch.turn_value_buffer === 7
+    @test Octopus._composed_cpu_policy(MultiProcessExecutionPolicy(turn_value_buffer=:auto)).turn_value_buffer === :auto
+    for P in (CPUThreadsExecutionPolicy, CUDAExecutionPolicy)
+        labels = [Octopus._measure_label(P(; turn_value_buffer=k)) for k in (0, 7, :auto)]
+        @test allunique(labels) && occursin("turn_value_buffer=7", labels[2])
+    end
+    task = TrackingTask((CorrectorSpec{Float64}(hkick=2.0^-20 * TURN),))
+    variants = [CPUThreadsExecutionPolicy(threads=1, turn_value_buffer=k) for k in (0, 7, :auto)]
+    report = measure_execution(task, base; variants, turns=9, repeats=1)
+    @test length(report.variants) == length(variants)
+    for (v, p, fills) in zip(report.variants, variants, (9, 2, 1))
+        receipt = only(r.values for r in v.receipts if r.consumer === :turn_values)
+        @test v.matches && all(r -> r.bitwise, v.comparison)
+        @test buffer_entry(v.configuration).requested === receipt.requested_turn_value_buffer === p.turn_value_buffer
+        @test receipt.fills == fills
+        @test Octopus._turn_value_buffer_applied(receipt, p.turn_value_buffer, 9, receipt.row_bytes)
+        # The request is still present when the consumer counter is wrong.
+        wrong = merge(receipt, (fills=fills + 1,))
+        @test !Octopus._turn_value_buffer_applied(wrong, p.turn_value_buffer, 9, receipt.row_bytes)
+    end
 end
 @testset "GPU line segments: the four forms are checked by name, the planner is the converted layout, the placement walk is the compile's" begin
     # docs/design/gpu_line_segments.md (plan step 8): `segments` on `CUDALaunchConfig`. The CPU half: every

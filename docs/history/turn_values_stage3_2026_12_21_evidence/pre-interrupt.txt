@@ -1,0 +1,8 @@
+ERROR: LoadError: There was an error during testing
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/interrupt.jl:20
+e = InterruptException()
+Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/interrupt.jl:20
+  Expression: O._tv3_votes == [false]
+   Evaluated: Bool[] == Bool[0]
+
+exit 1

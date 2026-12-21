@@ -2896,6 +2896,19 @@ function validate_configuration_metadata()
             meta.consumer === :unspecified && push!(errors,
                 "$(policy_type).$(name) has no runtime consumer")
         end
+        policy_type === PlaceholderPolicy && continue
+        policy = policy_type()
+        if !haskey(schema, :turn_value_buffer)
+            push!(errors, "$(policy_type) has no turn_value_buffer metadata")
+            continue
+        end
+        buffer = schema.turn_value_buffer
+        buffer.default === policy.turn_value_buffer || push!(errors,
+            "$(policy_type).turn_value_buffer metadata default disagrees with constructor")
+        buffer.option_type === fieldtype(policy_type, :turn_value_buffer) &&
+            buffer.consumer === :turn_values &&
+            buffer.supported_backends == (backend_type(policy),) || push!(errors,
+            "$(policy_type).turn_value_buffer metadata disagrees with the policy or its consumer")
     end
     # Every policy default against a CONSTRUCTED default policy -- the U5-4
     # rule every other block of this function follows. The CPU `threads` and
@@ -2914,6 +2927,8 @@ function validate_configuration_metadata()
         push!(errors, "multi-process policy metadata threads default disagrees with constructor")
     mp_schema.ranks.default === default_mp.ranks ||
         push!(errors, "multi-process policy metadata ranks default disagrees with constructor")
+    mp_schema.shard.default === default_mp.shard ||
+        push!(errors, "multi-process policy metadata shard default disagrees with constructor")
     default_cuda = CUDAExecutionPolicy()
     cuda_schema = policy_option_schema(default_cuda)
     default_cuda.device === cuda_schema.device.default ||
@@ -3513,6 +3528,7 @@ struct StrongStrongTask{L1<:Tuple,L2<:Tuple,S<:AbstractPoissonSolver} <: Abstrac
     turn_times::Vector{Float64}
     pic_phase_times::Vector{Any}
     next_turn::Base.RefValue{Int64}
+    turn_streams::_TurnStreams
     runtime_entries_cache1::Base.RefValue{Any}
     runtime_entries_cache2::Base.RefValue{Any}
     plan_cache1::Dict{Any,Any}
@@ -3752,6 +3768,7 @@ function _strong_strong_task(line1, line2;
         Float64[],
         Any[],
         Ref{Int64}(0),
+        _TurnStreams(),
         Ref{Any}(nothing),
         Ref{Any}(nothing),
         Dict{Any,Any}(),
@@ -3894,8 +3911,11 @@ released on every exit. Under a multi-process policy these refusals are local an
 policy's activation: every rank builds the same beams and attachments, so every rank refuses
 alike. Successful calls continue from the task's next absolute turn so schedules, stochastic
 elements, diagnostics, and luminosity output retain global turn numbering across chunked runs; a
-replaced default keeps that turn. Set `start_turn` to a non-negative integer to explicitly
-reposition the task before the call. A failed call does not advance the stored turn.
+replaced default keeps that turn. A nonnegative `start_turn` can reposition
+addressable inputs. A generator on either line requires contiguous windows
+from turn zero. Both lines can share one generator. A failed call leaves the
+stored turn and generator state at the window entrance. Coordinates from
+earlier turns may already have changed.
 
 Returns the tracked `(beam1, beam2)`.
 """
@@ -4124,6 +4144,7 @@ function _execute_strong_strong!(task::StrongStrongTask, beam1::Beam, beam2::Bea
             result
         end
     finally
+        _discard_turn_streams!(task.turn_streams)
         _release_storage!(admission)
         _end_tracking_task_mutation!(task)
     end
@@ -4190,6 +4211,7 @@ function _execute_strong_strong_window!(task::StrongStrongTask, beam1::Beam, bea
         attributed === nothing && rethrow()
         throw(attributed)
     end
+    _commit_turn_streams!(task.turn_streams,nturns)
     task.next_turn[] = next_turn
     return result
 end
@@ -4491,11 +4513,6 @@ function _execute_strong_strong_task!(
     _validate_strong_strong_blocks(blocks1, blocks2)
     _refuse_shared_line_observers(blocks1, blocks2)
     _reject_unsharded_strong_strong_features(blocks1, blocks2)
-    # A turn table that cannot serve this window is refused HERE, before any
-    # strong-strong turn runs (src/elements/turn_modulated.jl), the message
-    # naming the beam whose line holds the table (U4-2).
-    _check_strong_strong_turn_window(blocks1.turn_plan, 1, first_turn, turns)
-    _check_strong_strong_turn_window(blocks2.turn_plan, 2, first_turn, turns)
     # A beam whose element type differs from any element's in its line (one
     # precision rule for every kind, owner decision 2026-10-16) is refused
     # HERE by name, per line, as the TrackingTask twin refuses in
@@ -4503,7 +4520,7 @@ function _execute_strong_strong_task!(
     _check_strong_strong_beam_eltype(_strong_strong_physics_line(blocks1), 1, beam1.rep)
     _check_strong_strong_beam_eltype(_strong_strong_physics_line(blocks2), 2, beam2.rep)
     plans = (blocks1.turn_plan, blocks2.turn_plan)
-    draws = _check_turn_sources!(task.reported_sharing,plans,first_turn,turns,
+    draws = _start_turn_plans!(task,plans,policy,first_turn,turns,
                                 (blocks1.physics,blocks2.physics),(beam1.rep,beam2.rep))
     layout = task.artifact === nothing ? nothing : _turn_layout(plans)
     solvers = _preflight_solver_configurations!(task, blocks1, blocks2, policy, beam1, beam2)
@@ -4972,9 +4989,9 @@ function _execute_strong_strong_turns!(
         # turn behind the channel cursor (ledger 798 against
         # rows_valid_through_turn 799, owner-observed 2026-08-19; the
         # weak-strong loop always had the assignment first).
-        art === nothing || (art.current_turn = Int64(ctx.turn))
-        _refresh_plan!(blocks1.turn_plan, nothing, turn)
+        _refresh_plan!(blocks1.turn_plan, nothing, turn, blocks2.turn_plan)
         _refresh_plan!(blocks2.turn_plan, nothing, turn)
+        art === nothing || (art.current_turn = Int64(ctx.turn))
         turn_range = _cuda_nvtx_push(backend, "strongstrong turn")
         for j in eachindex(blocks1)
             # Each block read once per turn (a pointer load, see

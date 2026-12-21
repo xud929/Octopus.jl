@@ -118,16 +118,18 @@ end
 #              object reachable from two fields (an observer in the line and in
 #              the hooks) stays one object in the copy; the lattices map to
 #              themselves and the task's artifact to the throwaway
+#   :preview   generator positions shared read-only. Each window forks
+#              its own iterator states without reserving the caller's sources.
 #   :position  the caller's turn, in a Ref of the copy's own
 #   :fresh     the state the constructor gives (empty caches, plans, timings,
 #              loss records, reset and tune state, an idle guard)
 #   :fresh_owner  the constructor's empty loss-record owner (a WeakRef to nothing)
 # ---------------------------------------------------------------------------
-const _MEASURE_COPY_RULE_KINDS = (:variant, :artifact, :share, :deepcopy, :position, :fresh, :fresh_owner)
+const _MEASURE_COPY_RULE_KINDS = (:variant, :artifact, :share, :deepcopy, :position, :preview, :fresh, :fresh_owner)
 
 _measure_copy_rules(::Type{<:TrackingTask}) = (
     elements=:deepcopy, policy=:variant, actions=:deepcopy, observers=:deepcopy,
-    contracts=:deepcopy, analyses=:deepcopy, next_turn=:position, runtime_entries_cache=:fresh,
+    contracts=:deepcopy, analyses=:deepcopy, next_turn=:position, turn_streams=:preview, runtime_entries_cache=:fresh,
     plan_cache=:fresh, loss_report=:share, loss_record=:fresh, artifact=:artifact,
     loss_owner=:fresh_owner, record_turn_times=:share, turn_times=:fresh,
     luminosity_tracking=:share, reported_sharing=:deepcopy, phase_space_reset=:fresh,
@@ -138,7 +140,7 @@ _measure_copy_rules(::Type{<:TrackingTask}) = (
 _measure_copy_rules(::Type{<:StrongStrongTask}) = (
     line1=:deepcopy, line2=:deepcopy, policy=:variant, default_poisson_solver=:deepcopy,
     artifact=:artifact, diagnostics=:deepcopy, loss_report=:share, turn_times=:fresh,
-    pic_phase_times=:fresh, next_turn=:position, runtime_entries_cache1=:fresh,
+    pic_phase_times=:fresh, next_turn=:position, turn_streams=:preview, runtime_entries_cache1=:fresh,
     runtime_entries_cache2=:fresh, plan_cache1=:fresh, plan_cache2=:fresh, runtime_cache=:fresh,
     loss_records=:fresh, loss_owners=:fresh_owner, reported_sharing=:deepcopy, machine=:share,
     description_boundaries=:deepcopy, machine_snapshot_cache=:fresh, source_lattices=:share,
@@ -213,6 +215,7 @@ function _measure_task_copy(task::T, policy::AbstractExecutionPolicy) where {T<:
                       rule === :share ? v :
                       rule === :deepcopy ? Base.deepcopy_internal(v, seen) :
                       rule === :position ? Ref{Int64}(v[]) :
+                      rule === :preview ? _TurnStreams(v.token,true,copy(v.committed),IdDict(),0,()) :
                       rule === :fresh ? _measure_fresh(v) :
                       _measure_fresh_owner(v))
     end
@@ -495,12 +498,13 @@ end
 # ---------------------------------------------------------------------------
 # The arguments, judged before anything is resolved, copied or run.
 # ---------------------------------------------------------------------------
-_measure_label(p::CPUThreadsExecutionPolicy) = "cpu threads=$(p.threads)"
+_measure_buffer_label(p) = p.turn_value_buffer === 0 ? "" : " turn_value_buffer=$(p.turn_value_buffer)"
+_measure_label(p::CPUThreadsExecutionPolicy) = "cpu threads=$(p.threads)" * _measure_buffer_label(p)
 # Every field of the launch configuration, read from its type, so a launch field added later (the
 # GPU segments) names its variants apart without an edit here.
 _measure_label(p::CUDAExecutionPolicy) =
     "cuda " * join(("$(f)=$(getfield(p.launch, f))" for f in fieldnames(typeof(p.launch))), " ") *
-    (p.device === nothing ? "" : " device=$(p.device)")
+    (p.device === nothing ? "" : " device=$(p.device)") * _measure_buffer_label(p)
 
 function _measure_variant(i::Integer, v)
     label, policy = v isa Pair ? (v.first, v.second) : (nothing, v)
@@ -627,8 +631,8 @@ task is refused by name.
 
 **Variants** are a vector or tuple of execution policies, or of `"name" =>
 policy` pairs (a `Symbol` name too); an unlabelled policy is named by its
-fields (`"cpu threads=4"`, `"cuda threads=256 blocks=auto"`, every field of the
-launch configuration). The first variant is the reference. Admitted:
+fields, including every CUDA launch field and any nonzero or automatic
+`turn_value_buffer` request. The first variant is the reference. Admitted:
 `CPUThreadsExecutionPolicy` and `CUDAExecutionPolicy` (any launch
 configuration). Refused by name before anything runs: an empty set, a
 non-policy, a `MultiProcessExecutionPolicy` (its ranks are a launch, not a
@@ -651,6 +655,9 @@ source lattices shared (read, never written), and the artifact, when the task
 has one, replaced by a path-less in-memory one with the same options
 (`storage = :memory`, `append = false`), discarded with the copy. A beam copy
 carries every field of the beam (its current reference included).
+Each variant starts its generators from the caller's committed positions,
+with private iterator states and delayed history. A measurement cannot
+reserve a fresh generator or advance the caller's position.
 
 **The protocol**: every call -- a variant's first, its timed ones, the one
 that records its receipts -- runs on a FRESH copy of the task (made by the

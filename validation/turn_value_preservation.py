@@ -235,6 +235,10 @@ def api_record(path, data, backend, config):
         require(window["first_turn"] == window["lookahead"] == 0 and
                 window["turns"] == window["fills"] == turns and window["sources"] == 2,
                 f"{path}: beam {i} window")
+        require(window["active"] is True and window["requested_turn_value_buffer"] ==
+                window["turn_value_buffer"] == 0 and window["rows"] == 1 and
+                window["row_bytes"] == window["bytes"] > 0 and window["budget"] == 64 * 1024**2,
+                f"{path}: beam {i} buffer")
         require(len(window["source_metadata"]) == len(window["placements"]) == 2, f"{path}: beam {i}")
         require([p["field"] for p in window["placements"]] == ["phase[1]", "phase"], path)
         for j, s in enumerate(window["source_metadata"]):

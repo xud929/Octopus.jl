@@ -1,0 +1,77 @@
+ERROR: LoadError: Some tests did not pass: 0 passed, 6 failed, 0 errored, 0 broken.
+in expression starting at /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:2
+Stage 3 feature probes: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:4
+  Expression: haskey(policy_option_schema(ctor), :turn_value_buffer)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:4 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:3
+Stage 3 feature probes: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:4
+  Expression: haskey(policy_option_schema(ctor), :turn_value_buffer)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:4 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:3
+Stage 3 feature probes: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:4
+  Expression: haskey(policy_option_schema(ctor), :turn_value_buffer)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:4 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:3
+Stage 3 feature probes: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:6
+  Expression: applicable(TurnValue, (n for n = 1:9))
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:6 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:3
+Stage 3 feature probes: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:7
+  Expression: isdefined(Octopus, :OrnsteinUhlenbeck)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:7 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:3
+Stage 3 feature probes: Test Failed at /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:8
+  Expression: isdefined(Octopus, :RandomWalk)
+
+Stacktrace:
+ [1] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+ [2] macro expansion
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:8 [inlined]
+ [3] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [4] top-level scope
+   @ /cfs/ad/dxu/Library/Julia/Octopus/result/tv3/evidence/before.jl:3
+Test Summary:          | Fail  Total  Time
+Stage 3 feature probes |    6      6  1.5s
+RNG of the outermost testset: Random.Xoshiro(0x95b14a8e38fcc670, 0x510deb0734a335a0, 0x1694bce5b1542ef4, 0xcac67baa9c05bf4b, 0x85301dca91b38d21)

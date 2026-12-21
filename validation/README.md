@@ -541,6 +541,13 @@ projection. It returns 1 when any API comparator fails, even for a same-tree
 control or a measured D8 change. The TSV files identify the arm, case,
 coordinate or series, distance and bound.
 
+For a stage 3 comparison, also use
+`result/evidence_store/turn_values_stage2_2026_12_21` as the first argument.
+The RF comparison uses the actual draw vector from each capture. The
+collector checks zero lookahead, the single current row and fill counts.
+Compare `summary/exact.tsv` directly with the [stage 2 projection](../docs/history/turn_values_stage2_2026_12_21_evidence/exact.tsv)
+to check every repeatable entry, including those changed at migration.
+
 ## Turn refresh timing
 
 Run `julia --startup-file=no --project=. --threads=4 profiling/turn_value_refresh.jl`

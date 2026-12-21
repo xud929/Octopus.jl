@@ -2798,6 +2798,21 @@ end
 
 # Use the same validation before the ledger append and on every read.
 function _ra_tv_source(s, entry)
+    if s.kind === :generator || s.kind in _TURN_STOCHASTIC_GENERATOR_KINDS
+        get(s,:snapshotable,nothing) === false || _ra_tv_invalid(entry,"invalid generator snapshot flag")
+        if haskey(s,:delay)
+            s.delay isa Int && s.delay > 0 || _ra_tv_invalid(entry,"invalid generator delay")
+        end
+        if s.kind in _TURN_STOCHASTIC_GENERATOR_KINDS
+            initial = get(s,:initial,nothing)
+            s.outputs == 1 && initial isa Float64 && isfinite(initial) ||
+                _ra_tv_invalid(entry,"invalid generator initial state or output count")
+            if s.kind === :ornstein_uhlenbeck
+                tau = get(s,:tau,nothing)
+                tau isa Float64 && isfinite(tau) && tau > 0 || _ra_tv_invalid(entry,"invalid tau")
+            end
+        end
+    end
     if s.kind in (:table, :program, :spectral)
         haskey(s,:rows) && s.rows isa Int && s.rows > 0 &&
             haskey(s,:sha256) && s.sha256 isa String && occursin(r"^[0-9a-f]{64}$",s.sha256) ||
@@ -2806,7 +2821,7 @@ function _ra_tv_source(s, entry)
     if s.kind in (:table, :program)
         haskey(s,:input_type) && s.input_type isa DataType && s.input_type <: Real ||
             _ra_tv_invalid(entry,"missing table input precision")
-    elseif s.kind in (:white,:pink,:correlated,:spectral)
+    elseif s.kind in _TURN_NOISE_KINDS
         all(k -> haskey(s,k), (:rng_id,:lanes,:method,:seed)) &&
             s.rng_id isa UInt64 && s.rng_id > 0 && s.seed isa UInt64 &&
             s.method in (:philox,:splitmix) && s.lanes isa Tuple &&

@@ -518,7 +518,7 @@ function _resolve_execution_policy(policy::Union{Nothing,AbstractExecutionPolicy
 		"execution policy requests $(requested), but particle storage requires $(backend); " *
 		"policies never migrate storage"))
 	if policy isa CPUThreadsExecutionPolicy
-		return ResolvedCPUExecutionPolicy(_resolved_cpu_threads(policy))
+		return ResolvedCPUExecutionPolicy(_resolved_cpu_threads(policy), nothing, policy.turn_value_buffer)
 	end
 	if policy isa MultiProcessExecutionPolicy
 		# Resolution stays PURE -- it records the REQUEST and touches no
@@ -526,9 +526,9 @@ function _resolve_execution_policy(policy::Union{Nothing,AbstractExecutionPolicy
 		# only to describe it, and the strong-strong task resolves once per
 		# beam; initialising MPI from any of those would be a side effect of
 		# asking a question.
-		return ResolvedCPUExecutionPolicy(
-			_resolved_cpu_threads(_composed_cpu_policy(policy)),
-			MultiProcessRequest(policy.ranks, policy.shard))
+		cpu = _composed_cpu_policy(policy)
+		return ResolvedCPUExecutionPolicy(_resolved_cpu_threads(cpu),
+			MultiProcessRequest(policy.ranks, policy.shard), cpu.turn_value_buffer)
 	end
 	cuda_policy = policy
 	cuda_policy isa CUDAExecutionPolicy || throw(ArgumentError(
@@ -541,7 +541,7 @@ function _resolve_execution_policy(policy::Union{Nothing,AbstractExecutionPolicy
 	cuda_policy.launch.threads <= max_threads || throw(ArgumentError(
 		"CUDA threads $(cuda_policy.launch.threads) exceed device $(device) maximum $(max_threads)"))
 	return ResolvedCUDAExecutionPolicy(device, cuda_policy.launch.threads, cuda_policy.launch.blocks,
-	                                   cuda_policy.launch.segments)
+	                                   cuda_policy.launch.segments, cuda_policy.turn_value_buffer)
 end
 
 function _activate_resolved_policy!(policy::ResolvedCPUExecutionPolicy)
@@ -551,7 +551,8 @@ function _activate_resolved_policy!(policy::ResolvedCPUExecutionPolicy)
 		return policy
 	end
 	return ResolvedCPUExecutionPolicy(policy.threads,
-	                                  _open_multi_process_context(request, policy.threads))
+	                                  _open_multi_process_context(request, policy.threads),
+	                                  policy.turn_value_buffer)
 end
 
 """
@@ -660,10 +661,11 @@ function configuration_report(policy::AbstractExecutionPolicy, rep::Phase6DRep)
 				policy.threads : resolved.threads,
 			resolved.threads, :resolved, "validated for CPU storage",
 			:cpu_logical_workers)
+		policy isa CPUThreadsExecutionPolicy && return (threads_entry, _turn_value_buffer_entry(policy))
 		policy isa MultiProcessExecutionPolicy || return (threads_entry,)
-		return (threads_entry,
-			ConfigurationEntry(:ranks, policy.ranks, policy.ranks, :unresolved,
-				"read from the MPI communicator at execution", :multi_process_communicator))
+		# Only the worker count resolves from storage. Preserve the
+		# communicator options and buffer exactly as in the policy report.
+		return (threads_entry, Base.tail(configuration_report(policy))...)
 	end
 	return (
 		ConfigurationEntry(:device, policy.device, resolved.device, :resolved,
@@ -676,6 +678,7 @@ function configuration_report(policy::AbstractExecutionPolicy, rep::Phase6DRep)
 			                            "explicit CUDA block count",
 			:cuda_fused_launch),
 		_segments_configuration_entry(policy.launch.segments, resolved.segments),
+		_turn_value_buffer_entry(policy),
 	)
 end
 

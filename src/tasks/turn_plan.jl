@@ -71,14 +71,15 @@ struct _TurnBinding{F,E,C}
     label::String
     placement::Tuple{Int,Symbol}
 end
-struct TurnValuePlan{R,P,B,L}
-    row::R
-    program::P
-    bindings::B
-    columns::Vector{NamedTuple}
-    links::L
-    fills::Base.RefValue{Int}
-    host_ns::Base.RefValue{UInt64}
+mutable struct TurnValuePlan{R,P,B,L,M}
+    const row::R
+    buffer::M
+    const program::P
+    const bindings::B
+    const columns::Vector{NamedTuple}
+    const links::L
+    const fills::Base.RefValue{Int}
+    const host_ns::Base.RefValue{UInt64}
 end
 mutable struct _TurnBuild
     reference::Union{Nothing,ReferenceParticle}
@@ -184,7 +185,7 @@ function _finish_turn_plan(build, entries, circumference)
     end
     links = _turn_reference_links(build,bindings)
     empty!(row.readers)
-    return TurnValuePlan(row,program,bindings,columns,links,Ref(0),Ref(UInt64(0)))
+    return TurnValuePlan(row,_TurnBuffer(row),program,bindings,columns,links,Ref(0),Ref(UInt64(0)))
 end
 
 @inline _refresh_binding!(b::_TurnBinding, ref) = (b.cell.value = b.refresh(b.base,ref); nothing)
@@ -193,6 +194,10 @@ _restore_binding!(b::_TurnBinding) = (b.cell.value = b.base; nothing)
 _restore_binding!(b::_TurnBinding{F,E,Nothing}) where {F,E} = _restore_turn!(b.refresh,b.base)
 _restore_plan!(::Nothing) = nothing
 function _restore_plan!(plan::TurnValuePlan)
+    _release_turn_buffer!(plan)
+    _restore_turn_bindings!(plan)
+end
+function _restore_turn_bindings!(plan)
     foreach(_restore_binding!, plan.bindings)
     _reset_turn_row!(plan.row)
     return nothing
@@ -229,6 +234,7 @@ function _continue_turn_window!(plan, previous, turn, remaining)
     # A static move can alter the physical values, but the window has
     # one source roster in both the receipt and the artifact.
     _same_turn_layout(_turn_layout((previous,)), _turn_layout((plan,)), turn)
+    _carry_turn_buffer!(plan,previous,turn)
     prior = Dict(b.placement => b.refresh for b in previous.bindings)
     for b in plan.bindings
         _carry_turn_warnings!(b.refresh, get(prior,b.placement,nothing))
@@ -238,27 +244,54 @@ function _continue_turn_window!(plan, previous, turn, remaining)
     return nothing
 end
 
-# Reduce a fixed-size digest even on a local refusal so that no healthy
-# peer proceeds to a tracking collective while another has thrown.
-function _agree_turn!(plan, ok, turn)
+# One digest per fill in the ordinary case. A minimum on both d and
+# its complement yields the minimum and maximum in a single collective.
+# Realisers can still fail locally, so each later turn votes on success.
+# If a chunk differs, fall back to row comparisons to keep its valid
+# prefix and refuse at the first divergent turn, even on the other beam.
+function _turn_digest(data, n)
     digest = UInt64(0xcbf29ce484222325)
-    for x in plan.row.values
-        digest = (digest ⊻ reinterpret(UInt64,x)) * UInt64(0x100000001b3)
+    for i in 1:n
+        digest = (digest ⊻ reinterpret(UInt64,data[i])) * UInt64(0x100000001b3)
     end
-    lo = UInt64[ok, digest]
-    hi = copy(lo)
-    _mp_allmin!(lo)
-    _mp_allmax!(hi)
-    lo[1] == 1 && lo == hi || throw(ArgumentError(
-        "turn values disagree across ranks or a rank refused turn $turn. Check that every function is pure."))
+    return digest
 end
-@inline _refresh_plan!(::Nothing, reference, turn) = nothing
-function _refresh_plan!(p::TurnValuePlan, reference, turn)
+function _turn_vote(ok, digest, turn)
+    vote = UInt64[ok,digest,~digest]
+    _mp_allmin!(vote)
+    vote[1] == 1 || _turn_disagreement(turn)
+    return vote[2] == ~vote[3]
+end
+_turn_disagreement(turn) = throw(ArgumentError(
+    "turn values disagree across ranks or a rank refused turn $turn. " *
+    "Check that every function and generator is deterministic."))
+function _agree_turn!(plan, ok, turn)
+    b, values = plan.buffer, plan.row.values
+    if b.width > 1
+        if turn == b.first
+            # Replayed registers are only defined at consumption. Never
+            # hash uninitialised storage or a not-yet-evaluated tape.
+            digest = b.replay ? UInt64(0) : _turn_digest(b.data,b.count*size(b.data,1))
+            b.agreed = _turn_vote(ok,digest,turn) && !b.replay
+            # All ranks must take the same fallback, even if only one
+            # rank failed to evaluate an expression in advance.
+            b.agreed && digest != 0 && return nothing
+            b.agreed = false
+        elseif b.agreed
+            _mp_global_count(!ok) == 0 || _turn_disagreement(turn)
+            return nothing
+        end
+    end
+    _turn_vote(ok,_turn_digest(values,length(values)),turn) || _turn_disagreement(turn)
+    return nothing
+end
+@inline _refresh_plan!(::Nothing, reference, turn, other=nothing) = nothing
+function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing)
     start = time_ns()
     ref = reference === nothing ? nothing : _reference_at(reference,p.program,turn)
     current = 0
     try
-        _fill_turn_row!(p.row,turn)
+        _load_turn!(p,turn,other)
         state = _begin_turn_chain(p.links,ref)
         for i in eachindex(p.bindings)
             current = i
@@ -267,13 +300,12 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn)
         current = 0
         _end_turn_chain(p.links)
     catch err
-        err isa InterruptException && rethrow()
         _mp_nranks() > 1 && _agree_turn!(p,false,turn)
+        err isa InterruptException && rethrow()
         site = current == 0 ? "turn source for " * join((b.label for b in p.bindings), ", ") : p.bindings[current].label
         throw(ArgumentError("$site refused turn $turn: $(sprint(showerror,err))"))
     end
     _mp_nranks() > 1 && _agree_turn!(p,true,turn)
-    p.fills[] += 1
     p.host_ns[] += time_ns() - start
     return nothing
 end
@@ -286,11 +318,28 @@ _source_receipt(s::_TurnFunction) = (kind=:function, name=s.name, nominal=s.nomi
 _source_receipt(::_TurnCounter) = (kind=:turn, name="TURN", nominal=(0.0,))
 
 function _record_turn_plan!(plan, policy, first_turn, turns; program=nothing, beam=1, recompiles=0)
-    (plan === nothing || _ACTIVE_EXECUTION_AUDIT[] === nothing) && return
+    _ACTIVE_EXECUTION_AUDIT[] === nothing && return
+    request = _turn_value_buffer(policy)
+    if plan === nothing
+        request == 0 && return
+        _record_execution!(:turn_values, backend_type(policy), (
+            first_turn=first_turn, turns=turns, beam=beam, active=false,
+            requested_turn_value_buffer=request, turn_value_buffer=0, lookahead=0,
+            rows=0, fills=0, bytes=0, row_bytes=0, budget=_TURN_VALUE_BUFFER_BUDGET,
+            sources=0, source_metadata=(), placements=(), value_labels=(), field_labels=(),
+            fields=(), realisers=(), reference_program=nothing, recompiles=0,
+            row_and_realiser_ns_per_turn=0.0))
+        return nothing
+    end
+    width = plan.buffer.width
+    rows = width == 0 ? min(turns,1) : size(plan.buffer.data,2)
+    row_bytes = width == 0 ? sizeof(plan.row.values) : div(sizeof(plan.buffer.data),rows)
     header = _turn_header(_turn_layout((plan,); first_beam=beam))
     _record_execution!(:turn_values, backend_type(policy), (
-        first_turn=first_turn, turns=turns, beam=beam, lookahead=0, fills=plan.fills[],
-        bytes=sizeof(plan.row.values), sources=length(plan.row.sources),
+        first_turn=first_turn, turns=turns, beam=beam, active=true, lookahead=width,
+        requested_turn_value_buffer=request, turn_value_buffer=width, fills=plan.fills[],
+        rows=rows, row_bytes=row_bytes, bytes=rows*row_bytes, budget=_TURN_VALUE_BUFFER_BUDGET,
+        sources=length(plan.row.sources),
         source_metadata=Tuple(header.sources), placements=Tuple(header.placements),
         value_labels=Tuple(header.value_labels), field_labels=Tuple(header.field_labels),
         fields=Tuple(b.label for b in plan.bindings),

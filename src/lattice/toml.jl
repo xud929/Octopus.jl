@@ -1053,6 +1053,8 @@ function _toml_expression_tree(node, ctx)
     s isa _TurnCounter && return "TURN"
     s isa _DelayedSource && return _TomlTable("source" => "delay", "turns" => s.lag,
         "input" => _toml_expression_tree(TurnSource(s.source, node.column), ctx))
+    _is_turn_generator(s) && _toml_refuse(ctx,
+        "turn generator $(repr(s.name)) cannot be snapshotted. Record its outputs and supply a TurnValue table.")
     s isa _SpectralNoise && _toml_refuse(ctx,
         "SpectralNoise $(repr(s.name)) holds a spectral shape function. Use spectral_turn_table to save its values.")
     if s isa _TurnNoise

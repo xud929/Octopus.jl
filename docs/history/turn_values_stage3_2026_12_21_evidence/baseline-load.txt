@@ -1,0 +1,19 @@
+Mon Dec 21 11:36:59 EST 2026
+17.09 13.04 7.33 20/4360 3319884
+3311467 Cpus_allowed_list:	4-7
+3312454 Cpus_allowed_list:	16
+3312455 Cpus_allowed_list:	17
+3312457 Cpus_allowed_list:	18
+3312459 Cpus_allowed_list:	19
+3312461 Cpus_allowed_list:	20
+3312465 Cpus_allowed_list:	21
+3312469 Cpus_allowed_list:	22
+3312472 Cpus_allowed_list:	23
+3312475 Cpus_allowed_list:	24
+3312478 Cpus_allowed_list:	25
+3312481 Cpus_allowed_list:	26
+3312483 Cpus_allowed_list:	27
+3312487 Cpus_allowed_list:	28
+3312490 Cpus_allowed_list:	29
+pid, process_name
+3311467, julia

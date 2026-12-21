@@ -185,7 +185,7 @@ function _rounding_series(el, policy, rep, turns::Integer; rng=_cross_backend_po
         losses === nothing || (losses[turns] = (dead=gone(snaps[turns]), stopped=0))
         return snaps
     end
-    task = el isa AbstractTrackOp ? nothing : TrackingTask(el isa Tuple ? el : (el,); policy=policy, loss_report=false)
+    task = el isa AbstractTrackOp ? nothing : _comparison_task(el isa Tuple ? el : (el,); policy=policy, loss_report=false)
     for t in 1:turns
         task === nothing ? track!(r, (el,), 1; policy=policy) : execute!(task, r; turns=1)
         snaps[t] = _rounding_host(r)
@@ -236,7 +236,7 @@ function _rounding_reference_series(big_el, base, turns::Integer; rng=_cross_bac
             step! = if big_el isa AbstractTrackOp
                 () -> track!(r, (big_el,), 1; policy=cpu)
             else
-                task = TrackingTask(big_el isa Tuple ? big_el : (big_el,); policy=cpu, loss_report=false)
+                task = _comparison_task(big_el isa Tuple ? big_el : (big_el,); policy=cpu, loss_report=false)
                 () -> execute!(task, r; turns=1)
             end
             for t in 1:turns

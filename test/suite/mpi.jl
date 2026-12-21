@@ -274,6 +274,13 @@ end
     @test default_entry.requested === :chunk_aligned
     @test balanced_entry.status === default_entry.status === :unresolved   # in force only at execution
     @test balanced_entry.consumer === :multi_process_communicator
+    policy_probe = MultiProcessExecutionPolicy(shard=:balanced,turn_value_buffer=7)
+    rep_probe = Octopus._contract_default_initial_rep(16)
+    for entries in (configuration_report(policy_probe,rep_probe),
+                    configuration_report(TrackingTask((DriftSpec(L=0.0),);policy=policy_probe),rep_probe).policy)
+        @test only(e for e in entries if e.name === :shard) == balanced_entry
+        @test only(e for e in entries if e.name === :turn_value_buffer).requested == 7
+    end
     @test balanced_entry.reason != default_entry.reason                     # the report says which rule it describes
 
     # The receipt at the consumer boundary, in this process's passthrough: the
@@ -1607,7 +1614,7 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 tv_receipts = filter(line -> startswith(line,"MPI-TURN-VALUES "),split(output,'\n'))
                 @test length(tv_receipts) == ranks
                 for rank in 0:(ranks-1)
-                    @test "MPI-TURN-VALUES rank=$(rank) nranks=$(ranks) refusal_checks=$(ranks > 1 ? 2 : 0) OK" in tv_receipts
+                    @test "MPI-TURN-VALUES rank=$(rank) nranks=$(ranks) cases=8 refusal_checks=$(ranks > 1 ? 8 : 0) OK" in tv_receipts
                 end
                 tune_receipts = filter(line -> startswith(line, "MPI-TUNES "), split(output, '\n'))
                 @test length(tune_receipts) == ranks
@@ -1661,11 +1668,27 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
                 end
                 found
             end
-            joined(out) = begin
-                found = shards(out, "MPI-TRACK")
+            joined(out, tag="MPI-TRACK") = begin
+                found = shards(out, tag)
                 isempty(found) && return ""
                 join((join((found[r][i] for r in sort(collect(keys(found)))), " ")
                       for i in eachindex(found[first(sort(collect(keys(found))))])), " | ")
+            end
+
+            # At each rank count the child compared all buffer sizes and
+            # both task kinds. Compare the generated beam and the source and
+            # physical rows across rank counts as well, including uneven shards.
+            for T in (Float32, Float64)
+                tag = "MPI-TURN-BEAM-$T"
+                turn_rows(out) = filter(l -> startswith(l, "MPI-TURN-ROWS-$T "), split(out, '\n'))
+                expected = joined(out1, tag)
+                rows = turn_rows(out1)
+                @test length(split(expected, '|')) == 6 && length(rows) == 1
+                for (out, ranks) in ((out2, 2), (out4, 4), (out2b, 2), (out3b, 3))
+                    @test sort(collect(keys(shards(out, tag)))) == collect(0:ranks-1)
+                    @test joined(out, tag) == expected
+                    @test turn_rows(out) == rows
+                end
             end
 
             reference_beam = _mpi_check_build_beam(CPUThreadsExecutionPolicy(threads=1))

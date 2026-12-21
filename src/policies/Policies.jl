@@ -213,8 +213,24 @@ accuracy, MPI, or backend behavior.
 """
 struct PlaceholderPolicy <: AbstractExecutionPolicy end
 
+# The window and all of its beam plans are needed to resolve the row count.
+# Keep the request intact through policy resolution and activation.
+const _TURN_VALUE_BUFFER_BUDGET = 64 * 1024^2
+const _TURN_VALUE_BUFFER_MEANING =
+    "`turn_value_buffer=0` (default) evaluates each row at the start of its turn. " *
+    "A positive integer K prepares up to K rows at a time in turn order, within the " *
+    "current execution window. `:auto` sizes the chunk for a " *
+    "$(div(_TURN_VALUE_BUFFER_BUDGET, 1024^2)) MiB host budget per process shared across " *
+    "the beam plans, with at least one row for a nonempty window. " *
+    "Validation still runs before tracking each turn. The option is inactive without " *
+    "a turn-value plan. The `:turn_values` receipt records the request, resolved " *
+    "row count, bytes and actual fills."
+
+_validated_turn_value_buffer(k) =
+    k === :auto ? :auto : _turn_index(k, "turn_value_buffer (unless :auto)")
+
 """
-    CPUThreadsExecutionPolicy(; threads=:auto)
+    CPUThreadsExecutionPolicy(; threads=:auto, turn_value_buffer=0)
 
 Run with a fixed number of Octopus logical workers in Julia's default thread
 pool. `:auto` resolves to `Threads.nthreads(:default)`. An integer must be in
@@ -222,23 +238,28 @@ pool. `:auto` resolves to `Threads.nthreads(:default)`. An integer must be in
 
 Logical workers are work partitions/tasks. Julia's scheduler decides which OS
 threads execute them, so this policy does not promise thread pinning.
+
+$(_TURN_VALUE_BUFFER_MEANING)
 """
 struct CPUThreadsExecutionPolicy <: AbstractExecutionPolicy
     threads::Union{Int,Symbol}
-    function CPUThreadsExecutionPolicy(threads::Union{Integer,Symbol})
+    turn_value_buffer::Union{Int,Symbol}
+    function CPUThreadsExecutionPolicy(threads::Union{Integer,Symbol}, turn_value_buffer=0)
+        buffer = _validated_turn_value_buffer(turn_value_buffer)
         if threads isa Symbol
             threads === :auto || throw(ArgumentError(
                 "CPU threads must be :auto or an integer; got $(repr(threads))."))
-            return new(:auto)
+            return new(:auto, buffer)
         end
         n = Int(threads)
         max_threads = Threads.nthreads(:default)
         1 <= n <= max_threads || throw(ArgumentError(
             "CPU threads must be in 1:$(max_threads); got $(n)."))
-        return new(n)
+        return new(n, buffer)
     end
 end
-CPUThreadsExecutionPolicy(; threads=:auto) = CPUThreadsExecutionPolicy(threads)
+CPUThreadsExecutionPolicy(; threads=:auto, turn_value_buffer=0) =
+    CPUThreadsExecutionPolicy(threads, turn_value_buffer)
 
 """
 What a `MultiProcessExecutionPolicy` asked for, before any communicator has
@@ -276,12 +297,14 @@ MultiProcessContext(comm, nranks::Int, rank::Int, ranks::Union{Int,Symbol}, reso
     MultiProcessContext(comm, nranks, rank, ranks, resolved_by, :chunk_aligned, true)
 
 """
-    MultiProcessExecutionPolicy(; threads=:auto, ranks=:auto, shard=:chunk_aligned)
+    MultiProcessExecutionPolicy(; threads=:auto, ranks=:auto, shard=:chunk_aligned,
+                                  turn_value_buffer=0)
 
 Run one Octopus process per MPI rank, each with its own CPU logical workers.
-The per-rank core is `CPUThreadsExecutionPolicy(threads)` unchanged, so at one
-rank this policy is that policy: same partitions, same folds, same results,
-bit for bit.
+Each rank runs the requested CPU thread and turn-value buffer settings.
+At one rank the partitions, folds and results match the CPU policy bit for bit.
+
+$(_TURN_VALUE_BUFFER_MEANING)
 
 `ranks` is `:auto` (accept whatever the launcher started) or an integer the
 run must match exactly; a communicator of another size is rejected rather
@@ -314,33 +337,34 @@ struct MultiProcessExecutionPolicy <: AbstractExecutionPolicy
     threads::Union{Int,Symbol}
     ranks::Union{Int,Symbol}
     shard::Symbol
+    turn_value_buffer::Union{Int,Symbol}
     function MultiProcessExecutionPolicy(threads::Union{Integer,Symbol},
                                          ranks::Union{Integer,Symbol},
-                                         shard::Symbol=:chunk_aligned)
-        # The composed CPU policy validates `threads` with its own message, so
-        # there is one rule for thread counts and one place that states it.
-        cpu = CPUThreadsExecutionPolicy(threads)
+                                         shard::Symbol=:chunk_aligned,
+                                         turn_value_buffer=0)
+        cpu = CPUThreadsExecutionPolicy(threads, turn_value_buffer)
         shard in _MULTI_PROCESS_SHARD_RULES || throw(ArgumentError(
             "shard must be one of $(_MULTI_PROCESS_SHARD_RULES); got $(repr(shard))."))
         if ranks isa Symbol
             ranks === :auto || throw(ArgumentError(
                 "ranks must be :auto or a positive integer; got $(repr(ranks))."))
-            return new(cpu.threads, :auto, shard)
+            return new(cpu.threads, :auto, shard, cpu.turn_value_buffer)
         end
         n = Int(ranks)
         n >= 1 || throw(ArgumentError("ranks must be a positive integer; got $(n)."))
-        return new(cpu.threads, n, shard)
+        return new(cpu.threads, n, shard, cpu.turn_value_buffer)
     end
 end
-MultiProcessExecutionPolicy(; threads=:auto, ranks=:auto, shard::Symbol=:chunk_aligned) =
-    MultiProcessExecutionPolicy(threads, ranks, shard)
+MultiProcessExecutionPolicy(; threads=:auto, ranks=:auto, shard::Symbol=:chunk_aligned,
+                            turn_value_buffer=0) =
+    MultiProcessExecutionPolicy(threads, ranks, shard, turn_value_buffer)
 
 "The shard rules `MultiProcessExecutionPolicy(; shard)` accepts."
 const _MULTI_PROCESS_SHARD_RULES = (:chunk_aligned, :balanced)
 
 """The CPU policy a `MultiProcessExecutionPolicy` runs inside each rank."""
 _composed_cpu_policy(policy::MultiProcessExecutionPolicy) =
-    CPUThreadsExecutionPolicy(policy.threads)
+    CPUThreadsExecutionPolicy(policy.threads, policy.turn_value_buffer)
 
 """
 Root of GPU execution policies (`CUDAExecutionPolicy`; the legacy
@@ -542,24 +566,28 @@ CUDALaunchConfig(; threads::Integer=256, blocks=:auto, segments=:auto) =
     CUDALaunchConfig(threads, blocks, segments)
 
 """
-    CUDAExecutionPolicy(; device=nothing, launch=CUDALaunchConfig())
+    CUDAExecutionPolicy(; device=nothing, launch=CUDALaunchConfig(), turn_value_buffer=0)
 
 Execution policy for CUDA storage. `device=nothing` resolves from particle
 storage when tracking and keeps the current CUDA device only while allocating a
 new `Beam`. CUDA-specific launch choices live in `CUDALaunchConfig`.
+
+$(_TURN_VALUE_BUFFER_MEANING)
 """
 struct CUDAExecutionPolicy <: AbstractGPUExecutionPolicy
     device::Union{Nothing,Int}
     launch::CUDALaunchConfig
-    function CUDAExecutionPolicy(device, launch::CUDALaunchConfig)
+    turn_value_buffer::Union{Int,Symbol}
+    function CUDAExecutionPolicy(device, launch::CUDALaunchConfig, turn_value_buffer=0)
         dev = device === nothing ? nothing : Int(device)
         dev === nothing || dev >= 0 || throw(ArgumentError(
             "CUDA device must be a nonnegative index or nothing; got $(repr(device))."))
-        return new(dev, launch)
+        return new(dev, launch, _validated_turn_value_buffer(turn_value_buffer))
     end
 end
-CUDAExecutionPolicy(; device=nothing, launch::CUDALaunchConfig=CUDALaunchConfig()) =
-    CUDAExecutionPolicy(device, launch)
+CUDAExecutionPolicy(; device=nothing, launch::CUDALaunchConfig=CUDALaunchConfig(),
+                     turn_value_buffer=0) =
+    CUDAExecutionPolicy(device, launch, turn_value_buffer)
 
 """
     GPUExecutionPolicy(...)
@@ -607,9 +635,10 @@ what activation puts back.
 struct ResolvedCPUExecutionPolicy <: AbstractResolvedExecutionPolicy
     threads::Int
     multi_process::Union{Nothing,MultiProcessRequest,MultiProcessContext}
+    turn_value_buffer::Union{Int,Symbol}
 end
-ResolvedCPUExecutionPolicy(threads::Integer) =
-    ResolvedCPUExecutionPolicy(Int(threads), nothing)
+ResolvedCPUExecutionPolicy(threads::Integer, multi_process=nothing) =
+    ResolvedCPUExecutionPolicy(Int(threads), multi_process, 0)
 struct ResolvedCUDAExecutionPolicy <: AbstractResolvedExecutionPolicy
     device::Int
     threads::Int
@@ -618,13 +647,18 @@ struct ResolvedCUDAExecutionPolicy <: AbstractResolvedExecutionPolicy
     # the launch; a task replaces an explicit form (`SegmentCuts`, `SubLines`) by `:auto` once its plan
     # has applied the cuts, and a bare `track!` refuses one at the launch, by name.
     segments::Union{Symbol,AbstractLineSegments}
+    turn_value_buffer::Union{Int,Symbol}
 end
-ResolvedCUDAExecutionPolicy(device::Integer, threads::Integer, blocks) =
-    ResolvedCUDAExecutionPolicy(device, threads, blocks, :auto)
+ResolvedCUDAExecutionPolicy(device::Integer, threads::Integer, blocks, segments=:auto) =
+    ResolvedCUDAExecutionPolicy(device, threads, blocks, segments, 0)
 # The same resolved policy with another `segments` form (the task's launch policy, D5).
 _with_segments(p::ResolvedCUDAExecutionPolicy, segments) =
-    ResolvedCUDAExecutionPolicy(p.device, p.threads, p.blocks, segments)
+    ResolvedCUDAExecutionPolicy(p.device, p.threads, p.blocks, segments, p.turn_value_buffer)
 _with_segments(p, segments) = p
+
+_turn_value_buffer(policy) = 0
+_turn_value_buffer(policy::Union{CPUThreadsExecutionPolicy,MultiProcessExecutionPolicy,CUDAExecutionPolicy,
+                                 ResolvedCPUExecutionPolicy,ResolvedCUDAExecutionPolicy}) = policy.turn_value_buffer
 
 """
     backend_type(policy) -> Type{<:AbstractExecutionBackend}
@@ -1722,10 +1756,15 @@ function activate_policy!(policy::CUDAExecutionPolicy)
     return policy
 end
 
+_turn_value_buffer_meta(backend) =
+    ConfigurationOptionMeta(Union{Int,Symbol}, 0, _TURN_VALUE_BUFFER_MEANING;
+                            supported_backends=(backend,), consumer=:turn_values)
+
 const _CPU_POLICY_OPTION_SCHEMA = (
     threads=ConfigurationOptionMeta(Union{Int,Symbol}, :auto,
         "Number of Octopus logical workers in Julia's default thread pool.";
         supported_backends=(CPUThreadsBackend,), consumer=:cpu_logical_workers),
+    turn_value_buffer=_turn_value_buffer_meta(CPUThreadsBackend),
 )
 
 const _MULTI_PROCESS_POLICY_OPTION_SCHEMA = (
@@ -1748,6 +1787,7 @@ const _MULTI_PROCESS_POLICY_OPTION_SCHEMA = (
          rule requested and the alignment in force.";
         supported_backends=(CPUThreadsBackend,),
         consumer=:multi_process_communicator),
+    turn_value_buffer=_turn_value_buffer_meta(CPUThreadsBackend),
 )
 
 const _CUDA_POLICY_OPTION_SCHEMA = (
@@ -1781,6 +1821,7 @@ const _CUDA_POLICY_OPTION_SCHEMA = (
          fixed bytes and the limit; a split's rounding against one kernel is one measured \
          class per precision (_cuda_split_bound).";
         supported_backends=(CUDABackend,), consumer=:cuda_fused_launch),
+    turn_value_buffer=_turn_value_buffer_meta(CUDABackend),
 )
 
 """
@@ -1799,6 +1840,12 @@ policy_option_schema(::Type{CUDAExecutionPolicy}) = _CUDA_POLICY_OPTION_SCHEMA
 policy_option_schema(::CUDAExecutionPolicy) = _CUDA_POLICY_OPTION_SCHEMA
 policy_option_schema(::Type{PlaceholderPolicy}) = NamedTuple()
 policy_option_schema(::PlaceholderPolicy) = NamedTuple()
+
+# Storage validation alone knows neither the window length nor the plans.
+_turn_value_buffer_entry(policy) =
+    ConfigurationEntry(:turn_value_buffer, _turn_value_buffer(policy), nothing, :unresolved,
+        "Resolved per execution window from the active turn-value plans. Inactive without a plan.",
+        :turn_values)
 
 """
     configuration_report(object[, storage...])
@@ -1825,6 +1872,7 @@ function configuration_report(policy::CPUThreadsExecutionPolicy)
             policy.threads === :auto ? "inherited from Julia's default thread pool" :
                                        "explicit logical-worker count",
             :cpu_logical_workers),
+        _turn_value_buffer_entry(policy),
     )
 end
 
@@ -1852,6 +1900,7 @@ function configuration_report(policy::MultiProcessExecutionPolicy)
                 "whole reduction chunks per rank; a rank count that does not divide them is refused" :
                 "the aligned rule where the rank count divides the chunks, else balanced contiguous ranges (alignment in force recorded at execution)",
             :multi_process_communicator),
+        _turn_value_buffer_entry(policy),
     )
 end
 
@@ -1869,6 +1918,7 @@ function configuration_report(policy::CUDAExecutionPolicy)
                                              "explicit fused CUDA block count",
             :cuda_fused_launch),
         _segments_configuration_entry(policy.launch.segments, policy.launch.segments),
+        _turn_value_buffer_entry(policy),
     )
 end
 configuration_report(::PlaceholderPolicy) = ()

@@ -2192,3 +2192,50 @@ end
         @test_throws "provenance" execute!(altered,_rp_beam(Float64,ref);turns=2)
     end
 end
+
+@testset "A buffered recompile retapes prepared inputs without advancing the generator twice" begin
+    scale = @knob tv3m.scale = 1.0
+    energy = @knob tv3m.energy = TurnProgram([2.5e9,2.51e9,2.52e9])
+    ref = ReferenceParticle(:proton; E0=energy)
+    for k in (0,1,7,:auto)
+        set_knob!("tv3m.scale",1.)
+        calls = Int[]
+        values = (begin push!(calls,n); 0.01*n end for n in 0:9)
+        x = TurnValue(values; name="angles",nominal=0.0)
+        c = ThinCrabCavitySpec{1}(394e6;strengthX=(1e-4,),phase=(scale*x,))
+        act = _RecompileNoise(() -> set_knob!("tv3m.scale",2.))
+        art = RunArtifact(;storage=:memory,record_turn_values=true,capacity=3)
+        task = TrackingTask((c,);reference_program=ref,hooks=(act,),artifact=art,
+                            policy=CPUThreadsExecutionPolicy(turn_value_buffer=k))
+        beam = _rp_beam(Float64,ref)
+        audit = with_execution_audit(()->execute!(task,beam;turns=10))
+        r = _rp_receipt(audit,:turn_values)
+        @test r.recompiles == 1 && r.fills == (k === :auto ? 1 : k == 7 ? 2 : 10)
+        @test calls == collect(0:9)
+        w = only(turn_value_provenance(art))
+        @test w.values[:,2] == 0.01 .* collect(0:9)
+        @test w.fields[:,2] == 0.02 .* collect(0:9)
+        @test w.fields[1:3,1] == [2.5e9,2.51e9,2.52e9]
+    end
+end
+
+@testset "A recompile can change the tape width without resizing the admitted chunk" begin
+    energy = @knob tv3resize.energy = TurnProgram([2.5e9,2.51e9,2.52e9])
+    ref = ReferenceParticle(:proton;E0=energy)
+    for k in (:auto,3)
+        calls = Int[]
+        x = TurnValue((begin push!(calls,n); 0.01*n end for n in 0:8); name="angle",nominal=0.)
+        c = ThinCrabCavitySpec{1}(394e6;strengthX=(1e-4,),phase=(x,))
+        policy = CPUThreadsExecutionPolicy(turn_value_buffer=k)
+        art = RunArtifact(;storage=:memory,record_turn_values=true)
+        hook = _RecompileNoise(()->set_param!(c,:phase,(2*x,)))
+        task = TrackingTask((c,);reference_program=ref,hooks=(hook,),policy,artifact=art)
+        b = _rp_beam(Float64,ref)
+        audit = with_execution_audit(()->execute!(task,b;turns=9))
+        r = _rp_receipt(audit,:turn_values)
+        @test r.recompiles == 1 && r.fills == (k === :auto ? 1 : 3)
+        @test r.bytes == r.rows*2*sizeof(Float64)
+        @test calls == collect(0:8)
+        @test only(turn_value_provenance(art)).fields[:,2] == 0.02 .* collect(0:8)
+    end
+end

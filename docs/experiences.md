@@ -4940,3 +4940,26 @@ line before and after binding. Also check the opposite case with a
 physical voltage that starts at zero. Two species with equal gamma can
 have identical nominal strengths and respond differently on the first
 nonzero turn.
+
+## Prepared turns, recorded turns and a committed position can differ
+
+The [stage 3 review](history/audit_turn_values_stage3_2026_12_21.md)
+tested a generator that runs out during the first fill of a continued
+window. Three additional turns had valid values. They belong in the
+artifact after tracking, even though the task retains its earlier
+position when the window fails. Keep a working copy of iterator state
+and history. Validate the current turn before moving the beam, append
+after tracking and commit the generator at the same point as the task
+cursor. Retry with a copy of the entrance coordinates. An iterator with
+mutable returned state exposes shallow copies that a scalar test misses.
+
+## The size of a replacement expression is not the size of its buffer
+
+In the [same review](history/audit_turn_values_stage3_2026_12_21.md)
+a hook replaced `x` with `2*x` after the first turn. Source metadata
+and field labels stayed the same. The new tape needed four registers
+where the old one had two. Reporting its width against the earlier
+chunk gave 96 bytes for a 48-byte allocation. Keep the admitted storage
+layout with its data. A replacement plan reads the original source
+columns, then evaluates the changed expression against the new settings.
+Test an edit inside the first chunk and a later refill separately.

@@ -1,0 +1,4 @@
+err = "ArgumentError: turn_value_buffer=:auto has insufficient space for one row while another window is active"
+Test Summary: | Pass  Total  Time
+shared quota  |    1      1  6.2s
+exit 0

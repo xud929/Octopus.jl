@@ -57,9 +57,9 @@ _mpi_check_strong_beam() = Octopus.compile_runtime(
 
 """Build the beam the way a user would, under whichever policy is in force.
 Under the multi-process policy this returns only this rank's shard."""
-function _mpi_check_build_beam(policy)
+function _mpi_check_build_beam(policy, T=Float64)
     Octopus.set_global_rng!(seed=123456789, method=:philox)
-    return Octopus.Beam(_mpi_check_global_n(), policy, Float64;
+    return Octopus.Beam(_mpi_check_global_n(), policy, T;
                         rng_id=1, beta=(1.0, 1.0, 1.0),
                         emit=(1.0e-9, 1.0e-9, 1.0e-6), cutoff=5.0)
 end

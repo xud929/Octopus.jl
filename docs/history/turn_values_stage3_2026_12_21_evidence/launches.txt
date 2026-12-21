@@ -1,0 +1,25 @@
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/baseline/cpu/api precision=both mode=numerics case=all n=1025 turns=3 repeats=7 backend=cpu threads=4
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/api_migration_ramp_preservation.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/baseline/cpu/ramp precision=both n=257 turns=6 backend=cpu
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/turn_value_fixtures.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/baseline/cpu/fixtures backend=cpu
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/api_migration_ramp_preservation.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/baseline/cuda/ramp precision=both n=257 turns=6 backend=cuda
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/api_migration_ramp_preservation.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/repeat/cpu/ramp precision=both n=257 turns=6 backend=cpu
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/baseline/cuda/api precision=both mode=numerics case=all n=1025 turns=3 repeats=7 backend=cuda
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/turn_value_fixtures.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/repeat/cpu/fixtures backend=cpu
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/repeat/cuda/api precision=both mode=numerics case=all n=1025 turns=3 repeats=7 backend=cuda
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/turn_value_fixtures.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/repeat/cuda/fixtures backend=cuda
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/turn_value_fixtures.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/baseline/cuda/fixtures backend=cuda
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/api_migration_ramp_preservation.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/repeat/cuda/ramp precision=both n=257 turns=6 backend=cuda
+Mon Dec 21 11:52:26 2026 julia --startup-file=no --project=. --threads=4 validation/api_migration_preservation.jl out=/cfs/ad/dxu/Library/Julia/Octopus/result/tv3/verify01-data/repeat/cpu/api precision=both mode=numerics case=all n=1025 turns=3 repeats=7 backend=cpu threads=4
+Mon Dec 21 11:55:18 2026 baseline cpu ramp baseline ok
+Mon Dec 21 11:55:19 2026 repeat cpu ramp repeat ok
+Mon Dec 21 11:55:34 2026 repeat cpu fixtures repeat ok
+Mon Dec 21 11:55:37 2026 baseline cuda fixtures baseline ok
+Mon Dec 21 11:55:39 2026 repeat cuda fixtures repeat ok
+Mon Dec 21 11:55:40 2026 baseline cpu fixtures baseline ok
+Mon Dec 21 11:55:55 2026 baseline cuda ramp baseline ok
+Mon Dec 21 11:55:59 2026 repeat cuda ramp repeat ok
+Mon Dec 21 12:09:53 2026 repeat cpu api repeat ok
+Mon Dec 21 12:10:33 2026 baseline cpu api baseline ok
+Mon Dec 21 12:12:01 2026 repeat cuda api repeat ok
+Mon Dec 21 12:12:02 2026 baseline cuda api baseline ok
+preservation exit 0

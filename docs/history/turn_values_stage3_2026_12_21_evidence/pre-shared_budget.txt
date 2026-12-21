@@ -1,0 +1,110 @@
+Precompiling packages...
+  24120.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 26 seconds. 156 already precompiled.
+ERROR: LoadError: Some tests did not pass: 1 passed, 1 failed, 0 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:26
+bytes(outer) + bytes(inner) = 134217728
+shared quota: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:16
+  Expression: bytes(outer) + bytes(inner) <= 64 * 1024 ^ 2
+   Evaluated: 134217728 <= 67108864
+
+Stacktrace:
+  [1] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:16
+  [2] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+  [3] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:5
+  [4] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/BeamObservers.jl:521
+  [5] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:2306
+  [6] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:2078
+  [7] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1678
+  [8] top-level scope
+    @ scopedvalues.jl:269
+  [9] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1677
+ [10] top-level scope
+    @ scopedvalues.jl:269
+ [11] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1209
+ [12] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1217
+ [13] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1668
+ [14] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:203
+ [15] top-level scope
+    @ scopedvalues.jl:269
+ [16] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:202
+ [17] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1657
+ [18] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1611
+ [19] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1590
+ [20] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1576
+ [21] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1506
+ [22] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1500
+ [23] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:20
+ [24] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:5
+ [25] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/BeamObservers.jl:521
+ [26] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:2306
+ [27] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:2078
+ [28] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1678
+ [29] top-level scope
+    @ scopedvalues.jl:269
+ [30] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1677
+ [31] top-level scope
+    @ scopedvalues.jl:269
+ [32] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1209
+ [33] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1217
+ [34] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1668
+ [35] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:203
+ [36] top-level scope
+    @ scopedvalues.jl:269
+ [37] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:202
+ [38] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1657
+ [39] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1611
+ [40] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1590
+ [41] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1576
+ [42] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1506
+ [43] top-level scope
+    @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1500
+ [44] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:22
+ [45] top-level scope
+    @ ~/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:27
+ [46] macro expansion
+    @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [47] macro expansion
+    @ ~/Library/Julia/Octopus/result/tv3/evidence/shared_budget.jl:27 [inlined]
+err = "stop before fill"
+Test Summary: | Pass  Fail  Total   Time
+shared quota  |    1     1      2  12.9s
+RNG of the outermost testset: Random.Xoshiro(0x4dee030d067315b2, 0x1acc6821c787adba, 0x0f9c8816e153faad, 0x0fd1a55a8bd8c229, 0x5b1d695e969b5360)
+exit 1

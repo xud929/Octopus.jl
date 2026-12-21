@@ -138,7 +138,7 @@ end
 
 # Component and time are separate dimensions. A pink generator k reads
 # floor(n / 2^k), so every key in its interval occurs at least once.
-function _turn_overlap(a, b, first_turn, turns)
+function _turn_overlap(a, b, first_turn, turns, sequences=nothing)
     sa, sb = _base_turn_source(a), _base_turn_source(b)
     sa isa _TurnNoise && sb isa _TurnNoise && sa.rng_id == sb.rng_id || return nothing
     if sa isa _SpectralNoise && sb isa _SpectralNoise
@@ -150,8 +150,15 @@ function _turn_overlap(a, b, first_turn, turns)
     end
     turns == 0 && return nothing
     function times(source, i)
+        base = _base_turn_source(source)
+        if _is_turn_generator(base)
+            # Earlier innovations with this same seed and method still
+            # drive the state. A delayed white draw may reuse one now.
+            start = sequences === nothing ? first_turn : sequences[base.owner].since
+            return start:(first_turn+turns-1)
+        end
         lag = _source_delay(source)
-        k = _base_turn_source(source) isa _PinkNoise ? i-1 : 0
+        k = base isa _PinkNoise ? i-1 : 0
         return (max(0,first_turn-lag) >> k):((first_turn+(turns-1)-lag) >> k)
     end
     ca,cb = _turn_components(sa),_turn_components(sb)
@@ -207,7 +214,7 @@ function _check_radiation_draws!(reported, spectral, x, site, particles)
     return nothing
 end
 
-function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, sequences=nothing)
     all(isnothing,plans) && return nothing
     owners = IdDict{Any,Tuple{Any,Int}}()
     seen = Tuple{_TurnInput,String,Any,UInt64}[]
@@ -240,8 +247,9 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
             for (other,label,hash,seed) in seen
                 b = _base_turn_source(other)
                 b === s && continue
+                _is_turn_generator(b) && _is_turn_generator(s) && b.owner === s.owner && continue
                 s isa _SpectralNoise && b isa _SpectralNoise && seed != row.seed && continue
-                overlap = _turn_overlap(source,other,first_turn,turns)
+                overlap = _turn_overlap(source,other,first_turn,turns,sequences)
                 if overlap !== nothing
                     _warn_turn_overlap!(reported,label,site,overlap)
                 elseif digest !== nothing && digest == hash && (s isa _TurnTable || b isa _TurnTable)

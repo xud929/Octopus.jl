@@ -1,0 +1,15 @@
+Mon Dec 21 12:41:17 EST 2026
+13d2dd2982fb10b00d101d5ccacba19b42c2dafa
+ab89b89a6c8335e2c263ae2562288186df4a512c03942bd656b67431ae72c71e  -
+2.41 5.82 10.65 2/4229 3387936
+name, driver_version, utilization.gpu [%]
+NVIDIA RTX 4500 Ada Generation, 580.119.02, 0 %
+pid, process_name
+Julia 1.12.4 default workers on CPUs [4, 5, 6, 7] load 2.41 5.82 10.65 2/4247 3387961
+Precompiling packages...
+  40046.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 42 seconds. 156 already precompiled.
+module /tmp/octopus-tv3.SMBvKM/cost01/src/Octopus.jl GPU NVIDIA RTX 4500 Ada Generation
+Mon Dec 21 12:43:12 EST 2026
+3.55 5.43 9.96 5/4227 3388536
+exit 0

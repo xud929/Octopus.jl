@@ -14,6 +14,7 @@ luminosity(elem::Union{ThinStrongBeam,GaussianStrongBeam}, ctx::TrackingContext,
 # Warnings are derived from the resolved row. The two beam plans are
 # admitted together so an overlap spanning the collision is visible.
 const ReportedSharing = Set{String}
+include("turn_buffer.jl")
 
 # Mutable storage has a stable object identity and can be held weakly.
 # Immutable array wrappers (notably SubArray) may be boxed afresh when passed
@@ -58,6 +59,7 @@ struct TrackingTask <: AbstractTask
     contracts::Vector{DataType}
     analyses::Vector{DataType}
     next_turn::Base.RefValue{Int64}
+    turn_streams::_TurnStreams
     runtime_entries_cache::Base.RefValue{Any}
     plan_cache::Dict{Any,Any}
     loss_report::Bool
@@ -243,10 +245,9 @@ whose energy is a TurnProgram knob. A numeric beam entering a window must
 match that window's first reference. The host validates and refreshes every
 dynamic placement before tracking, then rescales momenta after the last
 element and before task observers. Program steps never assign global knobs.
-Static lines skip refresh. A noise rule's successor lives in the segment
-or in a local on the fast loop. That local
-dies with the call (`docs/current_runtime.md`), so neither loop persists a
-rule's successor across `execute!` calls -- see `execute!`.
+Static lines skip refresh. The task owns each generator's state and
+delayed outputs across calls, even if the line recompiles or a different
+segment runs. The execution policy controls `turn_value_buffer`.
 
 Task-level hooks are given through `hooks` alone: the `actions` and `observers`
 keywords, its compatibility aliases, were removed in the API cleanup (owner
@@ -378,7 +379,7 @@ function TrackingTask(elements;
     art = artifact === nothing ? nothing :
           artifact isa RunArtifact ? artifact : RunArtifact(String(artifact))
     return TrackingTask(element_tuple, policy, action_tuple, observer_tuple, contracts, analyses,
-                        Ref{Int64}(0), Ref{Any}(nothing), Dict{Any,Any}(),
+                        Ref{Int64}(0), _TurnStreams(), Ref{Any}(nothing), Dict{Any,Any}(),
                         loss_report, Ref{Any}(nothing), art, Ref{Any}(WeakRef(nothing)),
                         record_turn_times, Float64[], luminosity_tracking, reported_sharing,
                         Ref{Any}(nothing), Ref{Any}(nothing), Threads.Atomic{Int}(0),
@@ -1252,10 +1253,12 @@ are tracked through the resulting runtime element sequence in place.
 
 Successful calls continue from the task's next absolute turn, so splitting a
 run across multiple `execute!` calls preserves schedules, counter-based random
-streams and physical inputs. Turn values are addressable by absolute turn.
-Set `start_turn` to a non-negative
-integer to explicitly reposition the task before that call, for example when
-restoring a checkpoint. A failed call does not advance the stored turn,
+streams and physical inputs. With addressable sources, a nonnegative
+`start_turn` repositions the task. A generator must start at zero and continue
+at the next turn, including after a beam change. Only one task may advance
+it. A failed call leaves its state at the window entrance. Restore the
+entrance coordinates before retrying if earlier turns moved the beam.
+A failed call does not advance the stored turn,
 whatever failed: a turn, a finalizer after the last turn, or the output tail
 that follows (the loss accounting and the artifact's close); the turn is
 stored only once the call has completed in full, and an artifact a failure
@@ -1503,6 +1506,7 @@ function execute!(task::TrackingTask, rep; turns::Integer=1, start_turn=nothing)
         admission = _admit_storage!((rep,))
         return _execute_tracking_with_cleanup!(task, rep; turns=turns, start_turn=start_turn)
     finally
+        _discard_turn_streams!(task.turn_streams)
         _release_storage!(admission)
         _end_tracking_task_mutation!(task)
     end
@@ -1621,7 +1625,8 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
     _check_program_entrance(task,first_turn)
     runtime_entries = _runtime_entries(task, rep)
     runtime_elems = _physics_line(runtime_entries)
-    _turn_window!(_turn_plan(task), first_turn, nturns)
+    # Under MPI even an absent plan has to participate in admission.
+    task.policy isa MultiProcessExecutionPolicy || _turn_window!(_turn_plan(task), first_turn, nturns)
     resolved_policy = _resolve_execution_policy(task.policy, rep)
     # The explicit CUDA cuts (`SegmentCuts`, `SubLines`; docs/design/gpu_line_segments.md, D5, D6, D7),
     # resolved against the task's placements before anything runs, refused by name here when they cannot be
@@ -1662,7 +1667,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
             # collective, and every fold inside the run reads it from here
             # instead of paying for its own.
             _with_shard(rep, _mp_resolve_shard(length(rep))) do
-                draws = _check_turn_sources!(task.reported_sharing, (_turn_plan(task),), first_turn,nturns,
+                draws = _start_turn_plans!(task, (_turn_plan(task),), policy, first_turn,nturns,
                     (_read_tracking_runtime(captured_elems),), (rep,))
                 tune_state = _prepare_particle_tunes!(task, rep, _read_tracking_runtime(captured_entries))
                 reset_state = _prepare_phase_space_reset!(task, rep, _read_tracking_runtime(captured_entries); turns=nturns)
@@ -1803,6 +1808,7 @@ function _execute_tracking_window!(task::TrackingTask, rep; turns::Integer=1, st
         _close_artifact_after_failure!(task.artifact)
         rethrow()
     end
+    _commit_turn_streams!(task.turn_streams,nturns)
     task.next_turn[] = next_turn
     return result
 end
@@ -2304,7 +2310,7 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
                 # advances themselves never move the knob epoch.
                 _turn_program(reference_energy(ramp)) === tv.program || throw(ArgumentError(
                     "reference_program changed inside the tracking window before turn $turn"))
-                _restore_plan!(tv)
+                _restore_turn_bindings!(tv)
                 live_entries = Base.ScopedValues.with(_RECOMPILE_ROW => tv.row) do
                     _runtime_entries(task, rep)
                 end
@@ -2325,8 +2331,8 @@ function _execute_tracking_task!(task, rep, runtime_entries, runtime_elems,
             # fires DURING this turn and must persist THIS turn. Assigned
             # after the observers until the 2026-10-16 neighbour audit (U5-1),
             # when nothing but the luminosity flush persisted it anyway.
-            art === nothing || (art.current_turn = Int64(turn))
             _refresh_plan!(tv, ramp, turn)
+            art === nothing || (art.current_turn = Int64(turn))
             _execute_tracking_plan_turn!(rep, plan, policy, ctx)
             ramp === nothing || _step_reference!(rep, ramp, tv.program, turn)
             art === nothing || _record_turn_values!(art,turn,layout)
@@ -2506,12 +2512,8 @@ function _execute_fast_tracking_turns!(rep, runtime_elems, turns::Int,
         turn = first_turn + offset
         t0 = record ? time_ns() : UInt64(0)
         ctx = with_turn(base_ctx, turn)
-        # PURE per-turn update (design 4.4): rebind the local to the rebuilt
-        # tuple -- same type, zero allocation -- and track that one. Nothing is
-        # mutated in place; the rebound tuple carries a rule's successor. The
-        # plain hook, never the recording one: this loop is taken only without
-        # an artifact (see the predicate in `_execute_tracking_task!`), so there
-        # is no series to record here and the general loop owns the recorder.
+        # The host plan owns the sources. Only refreshed maps go into
+        # the local tuple. The general loop handles artifact recording.
         _refresh_plan!(tv,nothing,turn)
         runtime_elems = _segment_update(runtime_elems, ctx)
         track!(rep, runtime_elems, 1, policy, ctx)

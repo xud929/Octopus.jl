@@ -277,20 +277,32 @@ end
     # synthesised and an expression never draws in its element's precision.
     sources = (WhiteNoise(1e-3;rng_id=9120101),PinkNoise(1e-3;rng_id=9120102),
                CorrelatedNoise([1.0 0.0;0.0 1.0];rng_id=9120104, lanes=(1,2)),
+               RandomWalk(1e-3;rng_id=9120105),OrnsteinUhlenbeck(1e-3,2.;rng_id=9120106),
                SpectralNoise(1e-4,(1/64,0.5),:flat;rng_id=9120103,turns=64))
     @test Set(Base.unwrap_unionall(typeof(v.source)).name.wrapper for v in sources) ==
           Set(Base.unwrap_unionall(t).name.wrapper for t in O._concrete_octopus_subtypes(O._TurnNoise))
     for v in sources
         src = v.source
         @test O._counter_draw_type(src,BigFloat) === (src isa O._SpectralNoise ? nothing : Float64)
-        @test !counter_refusal(() -> turn_value(v,1))
+        if O._is_turn_generator(src)
+            @test_throws "runs in order" turn_value(v,1)
+        else
+            @test !counter_refusal(() -> turn_value(v,1))
+        end
         for dx in (0.0,1e-6)
             spec = ThinCrabCavitySpec{1,BigFloat}(197e6;phase=(v[1],),x_offset=dx)
             t = TrackingTask((spec,))
             ops = O._physics_line(O._runtime_entries(t))
             @test O._first_undrawable(ops,BigFloat) === nothing
             @test only(O._turn_plan(t).row.sources) === src
-            @test !counter_refusal(() -> O._refresh_plan!(O._turn_plan(t),nothing,1))
+            if O._is_turn_generator(src)
+                # An unowned plan has no history. Step its source directly.
+                row = O._turn_plan(t).row
+                values, _ = O._generator_step(only(row.inputs), row, 0, nothing)
+                @test only(values) isa Float64 && isfinite(only(values))
+            else
+                @test !counter_refusal(() -> O._refresh_plan!(O._turn_plan(t),nothing,1))
+            end
         end
     end
 end

@@ -1,0 +1,21 @@
+┌ Warning: Turn sources at beam1/#1@1.hkick and beam1/#1@1.hkick overlap on rng_id 9120394, particle 0, components [1025]. Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:179
+┌ Warning: Turn sources at beam1/#1@1.hkick and beam1/#1@1.hkick overlap on rng_id 9120394, particle 0, components [1025]. Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /cfs/ad/dxu/Library/Julia/Octopus/src/tasks/turn_record.jl:179
+r.recompiles = 1
+r.fills = 1
+r.row_bytes = 16
+r.bytes = 48
+readout.violations = String[]
+sizeof(p.buffer.data) = 0
+length(p.row.generators) = 0
+map((r->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:82 =#
+            map((e->begin
+                        #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:82 =#
+                        e.name
+                    end), r)
+        end), reports) = ((:threads, :ranks, :shard, :turn_value_buffer), (:threads, :ranks, :shard, :turn_value_buffer), (:threads, :ranks, :shard, :turn_value_buffer))
+Test Summary:   | Pass  Total   Time
+Review controls |   12     12  11.9s
+exit 0

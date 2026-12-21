@@ -531,8 +531,12 @@ counter-based stochastic tracking. Pass `start_turn=N` to `execute!` only when
 an explicit reposition is required, such as restoring a checkpoint.
 
 A task compiles [turn values](public_api.md#turn-values-and-reference-programs)
-into a host plan. Each turn it fills one Float64 row, validates the
-physical inputs and refreshes the affected maps before tracking. A bare
+into a host plan. A policy can fill several Float64 rows in order.
+Before each turn, the plan loads the selected row into the registers
+shared with the recorder, validates the physical inputs and refreshes
+the affected maps. Generator state and delayed outputs belong to the
+task and commit with its turn cursor. A static recompile reuses prepared
+source outputs and reevaluates the expressions against the new settings. A bare
 compile keeps the nominal settings. A Gaussian updates its live fields
 and restores them at window exit. The other maps use typed cells inside
 the placement transforms. A moving aperture keeps its placement id and

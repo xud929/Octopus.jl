@@ -438,33 +438,186 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
     @printf("MPI-TUNES rank=%d nranks=%d cases=%d schema_checks=%d one_rank_failure=true empty_shards=true OK\n", rank, nranks, checked, schema_checks)
 end
 
-# --- repeated reset trials: real sharded tracking and loss revival ------
-# Compare the row on all ranks before entering the first tracking kernel.
-# Neither the divergent source nor a one-rank failure may advance any shard.
+# --- coherent turn values on sharded beams ---------------------------------
 let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
-    policy = mp_policy(threads=1,ranks=nranks)
-    make(x) = TrackingTask((ThinCrabCavitySpec{1}(394.0e6; strengthX=(1e-4,),phase=(x,)),);
-                           policy=policy,loss_report=false)
-    dynamic, numeric = _mpi_check_build_beam(policy), _mpi_check_build_beam(policy)
-    live = make(TurnValue(n->0.1*n; name="coherent",nominal=0.2))
-    execute!(live,dynamic;turns=2)
-    for turn in 0:1
-        execute!(make(0.1*turn),numeric;start_turn=turn)
-    end
-    coordinate_arrays(dynamic) == coordinate_arrays(numeric) || fail("turn value differs from replay")
-    if nranks > 1
-        for source in (n->0.1*rank, n->rank == 1 ? error("one rank") : 0.1)
-            trial = make(TurnValue(source;name="divergent",nominal=0.0))
-            before = map(copy,coordinate_arrays(dynamic))
-            refusal_direction(()->execute!(trial,dynamic),"turn values disagree across ranks") ||
-                fail("turn values accepted a rank-dependent source")
-            trial.next_turn[] == 0 && coordinate_arrays(dynamic) == before ||
-                fail("a rank tracked before the row agreement")
+    policy(k) = mp_policy(threads=1, ranks=nranks, turn_value_buffer=k)
+    line(T, x) = (ThinCrabCavitySpec{1,T}(394e6; strengthX=(1e-4,), phase=(x,)),)
+    make(x, k=0; artifact=nothing) = TrackingTask(line(Float64, x); policy=policy(k), loss_report=false, artifact)
+    function window(k, task, beams, first_turn, turns; start_turn=nothing)
+        audit = with_execution_audit(() -> execute!(task, beams...; turns, start_turn))
+        comm = only(r.values for r in execution_receipts(audit) if r.consumer === :multi_process_communicator)
+        comm.resolved_by === :mpi_communicator && comm.nranks == nranks && comm.rank == rank &&
+            comm.shard === _CHECK_SHARD ||
+            fail("turn values did not run under the requested communicator")
+        plans = [r.values for r in execution_receipts(audit) if r.consumer === :turn_values]
+        getproperty.(plans, :beam) == collect(eachindex(beams)) || fail("missing turn-value plan")
+        # Each of these short windows fits the automatic budget in full.
+        resolved = k === :auto ? turns : min(turns, k)
+        rows = max(1, resolved)
+        if nranks > 1
+            digests = count(r -> r.consumer === :multi_process_collective &&
+                            r.values.kind === :allmin && r.values.count == 3, execution_receipts(audit))
+            digests == length(plans)*cld(turns,rows) || fail("wrong number of fill digest votes: $digests")
+        end
+        for r in plans
+            r.active && r.first_turn == first_turn && r.turns == turns &&
+                r.requested_turn_value_buffer === k && r.turn_value_buffer == r.lookahead == resolved &&
+                r.rows == rows && r.fills == cld(turns, rows) &&
+                r.row_bytes > 0 && r.bytes == rows * r.row_bytes && r.budget == 64 * 1024^2 ||
+                fail("wrong turn-value receipt for buffer $k at turn $first_turn: $r")
         end
     end
-    println("MPI-TURN-VALUES rank=$(rank) nranks=$(nranks) refusal_checks=$(nranks > 1 ? 2 : 0) OK")
+
+    # Addressable input can jump. Replay the same turns with fresh numeric
+    # cavities, retaining the two-turn prefix for the interrupted runs below.
+    buffers = (0, 1, 7, :auto)
+    numeric = _mpi_check_build_beam(policy(0))
+    for turn in 0:1
+        execute!(make(0.1 * turn), numeric; start_turn=turn)
+    end
+    prefix = map(copy, coordinate_arrays(numeric))
+    for turn in 4:12
+        execute!(make(0.1 * turn), numeric; start_turn=turn)
+    end
+    for k in buffers
+        beam = _mpi_check_build_beam(policy(k))
+        path = _mpi_check_artifact_path(_ARTIFACT_DIR, "turn_jump_$k")
+        art = RunArtifact(path; append=true, record_turn_values=false, machine_snapshot=false)
+        live = make(TurnValue(n -> 0.1 * n; name="coherent", nominal=0.2), k; artifact=art)
+        window(k, live, (beam,), 0, 2)
+        isequal(coordinate_arrays(beam), prefix) || fail("turn value differs from numeric replay")
+        window(k, live, (beam,), 4, 9; start_turn=4)
+        isequal(coordinate_arrays(beam), coordinate_arrays(numeric)) || fail("turn-value reposition failed at $k")
+        if rank == 0
+            records = turn_value_provenance(path)
+            [r.first_turn for r in records] == [0, 4] &&
+                all(r -> !r.recording && r.rows == 0 && r.values === r.fields === nothing, records) ||
+                fail("wrong provenance with recording off at buffer $k")
+        end
+    end
+
+    # A marker-free pair isolates the two refreshes from solver reductions.
+    # Both beams share the same generators. The independent single-beam run
+    # has no recorder, while rank zero saves both beams with a flush boundary
+    # deliberately different from the seven-row fill.
+    phase() = RandomWalk(0.01; rng_id=0x5171, name="walk") +
+              OrnsteinUhlenbeck(0.02, 2.0; rng_id=0x5172, name="ou")
+    windows = ((0, 9), (9, 3))
+    cases = 0
+    for T in (Float32, Float64)
+        baseline = Any[]
+        saved = nothing
+        for k in buffers
+            p = policy(k)
+            path = _mpi_check_artifact_path(_ARTIFACT_DIR, "turns_$(T)_$k")
+            art = RunArtifact(path; append=true, capacity=4, record_turn_values=true, machine_snapshot=false)
+            shared = line(T, phase())
+            pair = StrongStrongTask(shared, shared; policy=p, artifact=art, loss_report=false)
+            single = TrackingTask(line(T, phase()); policy=p, loss_report=false)
+            one, two, three = ntuple(_ -> _mpi_check_build_beam(p, T), 3)
+            for (i, (first_turn, turns)) in enumerate(windows)
+                window(k, single, (one,), first_turn, turns)
+                window(k, pair, (two, three), first_turn, turns)
+                coords = coordinate_arrays(one)
+                k == 0 && push!(baseline, map(copy, coords))
+                all(a -> all(isfinite, a), coords) &&
+                    all(b -> isequal(coordinate_arrays(b), baseline[i]), (one, two, three)) ||
+                    fail("$T generator coordinates differ at turn $first_turn with buffer $k")
+            end
+            if rank == 0
+                records = turn_value_provenance(path)
+                length(records) == length(windows) || fail("missing generator continuation at buffer $k")
+                for (entry, (first_turn, turns)) in zip(records, windows)
+                    entry.recording && entry.first_turn == first_turn && entry.rows == entry.turns == turns &&
+                        size(entry.values) == size(entry.fields) == (turns, 2) &&
+                        Set(s.name for s in entry.sources) == Set(("walk", "ou")) &&
+                        all(j -> !allequal(entry.values[:, j]), 1:2) &&
+                        [s.beam for s in entry.placements] == [1, 2] ||
+                        fail("wrong shared generator layout at buffer $k")
+                    inputs = entry.values[:, 1] + entry.values[:, 2]
+                    all(j -> isequal(entry.fields[:, j], inputs), 1:2) ||
+                        fail("shared generator register drift at buffer $k")
+                end
+                k == 0 && (saved = records)
+                isequal(records, saved) || fail("generator record depends on buffer $k")
+            end
+            # The parent joins every shard and compares with the one-rank job.
+            k == 0 && println("MPI-TURN-BEAM-$T ", rank, " ", _mpi_check_shard_line(one.rep))
+            cases += 1
+        end
+        rank == 0 && println("MPI-TURN-ROWS-$T ", join((_mpi_check_values(a) for e in saved
+                                                        for a in (e.values, e.fields)), " | "))
+    end
+
+    checks = 0
+    if nranks > 1
+        token = "turn values disagree across ranks"
+        beam = _mpi_check_build_beam(policy(0))
+        before = map(copy, coordinate_arrays(beam))
+        for source in (n -> 0.1 * rank, n -> rank == 1 ? error("one rank") : 0.1)
+            trial = make(TurnValue(source; name="divergent", nominal=0.0))
+            refusal_direction(() -> execute!(trial, beam), token) || fail("accepted a rank-dependent source")
+            trial.next_turn[] == 0 && isequal(coordinate_arrays(beam), before) ||
+                fail("a rank tracked before the row agreement")
+            checks += 1
+        end
+
+        # Only one rank has a different value or fails in the middle of the
+        # first chunk. Valid earlier turns must run on every shard.
+        for fault in (:value, :throw, :interrupt)
+            function sample(n)
+                n == 2 && rank == nranks-1 || return 0.1 * n
+                fault === :value && return -0.2
+                fault === :interrupt && throw(InterruptException())
+                error("one rank")
+            end
+            source = TurnValue((sample(n) for n in 0:8); name="divergent generator", nominal=0.0)
+            path = _mpi_check_artifact_path(_ARTIFACT_DIR, "turn_failure_$fault")
+            art = RunArtifact(path; capacity=4, record_turn_values=true, machine_snapshot=false)
+            # A refusal on the second beam must stop the first beam too.
+            trial = fault === :value ? make(source, 7; artifact=art) :
+                StrongStrongTask(line(Float64, 0.1 * TURN), line(Float64, source);
+                                 policy=policy(7), artifact=art, loss_report=false)
+            beams = ntuple(_ -> _mpi_check_build_beam(policy(7)), fault === :value ? 1 : 2)
+            refusal_direction(() -> execute!(trial, beams...; turns=9), token) ||
+                fail("accepted a generator $fault mismatch")
+            all(b -> isequal(coordinate_arrays(b), prefix), beams) ||
+                fail("wrong tracked prefix after generator $fault mismatch")
+            if rank == 0
+                entry = only(turn_value_provenance(path))
+                entry.rows == 2 && entry.values[:, end] == entry.fields[:, end] == [0.0, 0.1] &&
+                    only(read(TaskOutput(path), :execution).current_turn) == 1 ||
+                    fail("the generator $fault failure reported untracked turns")
+            end
+            checks += 1
+        end
+
+        # Presence and chunk sizes must agree even on the ranks that would
+        # otherwise skip refresh. Only one rank reuses a claimed generator.
+        fresh() = TurnValue((0.1 * n for n in 0:8); name="owned", nominal=0.0)
+        held, candidate = fresh(), fresh()
+        owner = make(held, 7)
+        other = _mpi_check_build_beam(policy(7))
+        execute!(owner, other)
+        for (reason, trial) in ((:presence, make(rank == 0 ? 0.0 : TURN, 7)),
+                                (:buffer, make(TURN, rank == 0 ? 1 : 7)),
+                                (:owner, make(rank == nranks-1 ? held : candidate, 7)))
+            refusal_direction(() -> execute!(trial, beam; turns=9), token) ||
+                fail("accepted turn-value $reason mismatch")
+            trial.next_turn[] == 0 && isequal(coordinate_arrays(beam), before) ||
+                fail("turn-value $reason mismatch moved a shard")
+            checks += 1
+        end
+        # A collective refusal leaves existing ownership and free sources intact.
+        execute!(owner, other)
+        execute!(make(candidate, 7), beam; turns=2)
+        isequal(coordinate_arrays(beam), prefix) && isequal(coordinate_arrays(other), prefix) ||
+            fail("generator ownership changed on failed admission")
+    end
+    println("MPI-TURN-VALUES rank=$rank nranks=$nranks cases=$cases refusal_checks=$checks OK")
 end
 
+# --- repeated reset trials: real sharded tracking and loss revival ------
 include(joinpath(@__DIR__, "phase_space_reset_probe.jl"))
 let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
     policy = mp_policy(threads=1, ranks=nranks)

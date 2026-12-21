@@ -3162,13 +3162,16 @@ end
     @test !same(configuration_report(rt(instances[4])), configuration_report(MomentObserver(; name="md4b_moments")))
 
     # Turn values have their own expression grammar. Compare its examples
-    # with the full tree of source types, including the refused functions.
+    # with the full tree of source types, including refused generators and functions.
     table = TurnValue([0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 0.7]; name="md4b_table")
     white = WhiteNoise(1f-3; rng_id=rng_b, lane=8, name="transverse")
     correlated = CorrelatedNoise([1.0 0.2; 0.2 0.5]; rng_id=rng_c, lanes=(3, 6))
     sources = (TURN, TurnProgram([1,2,3]), table, delay(table, 5), white,
                PinkNoise(1.0e-3; rng_id=rng_c, lane=4, octaves=8), correlated[2])
-    refused_sources = (TurnValue(identity; name="pulse", nominal=0),
+    generators = (TurnValue(((i,-i) for i in 1:3); name="joint orbit", nominal=(0,0))[2],
+                  RandomWalk(0.001; rng_id=rng_c, name="walk"),
+                  OrnsteinUhlenbeck(0.02, 3; rng_id=rng_c, name="drift"))
+    refused_sources = (TurnValue(identity; name="pulse", nominal=0), generators...,
                        SpectralNoise(1.0e-5, (1.0e-3, 1.0e-1), :pink; rng_id=rng_c, turns=2^16))
     @test Set(nameof(typeof(v.source)) for v in (sources..., refused_sources...)) ==
           Set(nameof(T) for T in O._concrete_octopus_subtypes(O._TurnInput))
@@ -3185,6 +3188,10 @@ end
     @test occursin("TurnValue", msg(() -> O._toml_decode_object(Dict("type"=>"TurnTable"), ctx)))
     @test occursin("pulse", msg(() -> O._toml_expression(first(refused_sources), ctx)))
     @test occursin("SpectralNoise", msg(() -> O._toml_expression(last(refused_sources), ctx)))
+    for v in generators, node in (v, 1 + delay(v, 2))
+        err = msg(() -> O._toml_expression(node, ctx))
+        @test occursin(v.source.name, err) && occursin("TurnValue table", err)
+    end
     # Refused by name: function holders, an unknown key, a value of the
     # wrong class and an option the constructor refuses.
     @test occursin("PredicateSchedule", msg(() -> O._toml_encode_object(PredicateSchedule(c -> true), ctx)))

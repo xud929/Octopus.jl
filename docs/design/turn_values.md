@@ -7,7 +7,8 @@
 > for the first kinds in section 9. [Stage 1b](../history/turn_values_stage1b_2026_12_21.md)
 > extends the physical inputs across the registry.
 > [Stage 2](../history/turn_values_stage2_2026_12_21.md) adds explicit noise lanes, correlation, delay and versioned
-> recording. For current syntax see the
+> recording. [Stage 3](../history/turn_values_stage3_2026_12_21.md) adds
+> generator ownership, delayed history and buffering. For current syntax see the
 > [public API](../public_api.md#turn-values-and-reference-programs).
 > Items in later stages remain planned.
 > The original proposal of 2026-12-13 was reviewed (RV5) and revised after

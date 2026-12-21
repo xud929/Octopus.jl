@@ -1,0 +1,45 @@
+execution policy = CUDAExecutionPolicy  (auto: a CUDA device is available)
+crab_noise: rule = white, effective phase_rms = 1.0e-5 rad, effective strength_rel_rms = 0.0001 (scale 1.0)
+turns = 2
+n_macro = 10000
+artifact = /tmp/octopus-tv3.SMBvKM/verify02/result/123456789/crab_noise_white_x1.h5
+  /luminosity/strong_beam_1, /moments/weak_beam, /execution, /turn_values
+turn_values receipt: first_turn = 0, turns = 2, backend = CUDABackend
+  beam 1, index 2, tccb.phase[1]
+  beam 1, index 2, tccb.phase[2]
+  beam 1, index 2, tccb.strengthX[1]
+  beam 1, index 2, tccb.strengthX[2]
+  beam 1, index 2, tccb.strengthY[1]
+  beam 1, index 2, tccb.strengthY[2]
+  beam 1, index 8, tcca.phase[1]
+  beam 1, index 8, tcca.phase[2]
+  beam 1, index 8, tcca.strengthX[1]
+  beam 1, index 8, tcca.strengthX[2]
+  beam 1, index 8, tcca.strengthY[1]
+  beam 1, index 8, tcca.strengthY[2]
+turn_values provenance, /execution row 1
+  tccb.strength[1] white rng_id = 14, lane = 4
+  tccb.strength[2] white rng_id = 15, lane = 5
+  tccb.phase[1] white rng_id = 11, lane = 1
+  tccb.phase[2] white rng_id = 12, lane = 2
+  tcca.strength[1] white rng_id = 24, lane = 4
+  tcca.strength[2] white rng_id = 25, lane = 5
+  tcca.phase[1] white rng_id = 21, lane = 1
+  tcca.phase[2] white rng_id = 22, lane = 2
+turn_values series: recorded offsets read from the artifact, realised rms against the requested rms
+  white and table rows: ratio = 1 within +-0.5 (one sigma, 1/sqrt(2 turns) at 2 turns); pink rows: no pin, the band-limited sum's finite-run rms wanders with its slow generators
+  tccb.strength[1] white length = 2 realised rms = 2.06965e-5 requested rms = 0.0001 ratio = 0.206965 1 +- 0.5 (1 sigma)
+  tccb.strength[2] white length = 2 realised rms = 6.31129e-5 requested rms = 0.0001 ratio = 0.631129 1 +- 0.5 (1 sigma)
+  tccb.phase[1] white length = 2 realised rms = 5.73746e-6 requested rms = 1.0e-5 ratio = 0.573746 1 +- 0.5 (1 sigma)
+  tccb.phase[2] white length = 2 realised rms = 8.4244e-6 requested rms = 1.0e-5 ratio = 0.84244 1 +- 0.5 (1 sigma)
+  tcca.strength[1] white length = 2 realised rms = 6.86106e-5 requested rms = 0.0001 ratio = 0.686106 1 +- 0.5 (1 sigma)
+  tcca.strength[2] white length = 2 realised rms = 7.47903e-5 requested rms = 0.0001 ratio = 0.747903 1 +- 0.5 (1 sigma)
+  tcca.phase[1] white length = 2 realised rms = 7.76125e-6 requested rms = 1.0e-5 ratio = 0.776125 1 +- 0.5 (1 sigma)
+  tcca.phase[2] white length = 2 realised rms = 5.3841e-6 requested rms = 1.0e-5 ratio = 0.53841 1 +- 0.5 (1 sigma)
+luminosity mean over 2 turns = 1.0798479446432903e30 (per-turn values in /luminosity/strong_beam_1)
+weak beam rms emittance estimator = sqrt(<x^2><px^2> - <x px>^2) from the central second moments of /moments/weak_beam
+  design (input) emittances: eps_x = 1.128125e-8, eps_y = 1.0034722222222222e-9
+  eps_x: first recorded (turn 0) = 1.128881425961898e-8, last recorded (turn 1) = 1.1291200672864338e-8
+  eps_y: first recorded (turn 0) = 1.0056289617596906e-9, last recorded (turn 1) = 1.0054825060493047e-9
+  the first-to-last growth is a measurement only for long runs (raise config.turns); at the suite-sized default it is noise of the estimator
+crab_cavity_noise exit 0

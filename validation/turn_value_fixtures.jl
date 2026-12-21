@@ -308,8 +308,9 @@ for T in (Float32, Float64)
 end
 if CASE == "all"
     # The historical baseline predates the joint process and the program,
-    # function and TURN sources. A new kind requires a coverage decision.
-    kinds = filter(k -> k ∉ (:correlated, :turn, :program, :function), Octopus._turn_source_kinds())
+    # function, TURN and in-order sources. A new kind requires a coverage decision.
+    kinds = filter(k -> k ∉ (:correlated, :turn, :program, :function, :generator,
+                              :random_walk, :ornstein_uhlenbeck), Octopus._turn_source_kinds())
     length(kinds) == 4 || error("check the baseline coverage against the rule catalogue: $kinds")
     foreach(crab, kinds)
     GPU || strong()

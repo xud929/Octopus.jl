@@ -1,0 +1,329 @@
+Precompiling packages...
+  24782.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 26 seconds. 156 already precompiled.
+┌ Warning: Turn sources at beam1/#1@1.hkick and beam1/#1@1.hkick overlap on rng_id 9120394, particle 0, components [1025]. Share one source explicitly or choose disjoint lanes or rng_id values.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_record.jl:172
+ERROR: LoadError: Some tests did not pass: 3 passed, 4 failed, 4 errored, 0 broken.
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:15
+A later lag can use the last retained row: Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+  Got exception outside of a @test
+  ArgumentError: generator series has insufficient history for delay 1 at turn 3
+  Stacktrace:
+    [1] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:72
+    [2] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:155
+    [3] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:193
+    [4] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1669
+    [5] top-level scope
+      @ scopedvalues.jl:269
+    [6] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1209
+    [7] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1217
+    [8] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1668
+    [9] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:203
+   [10] top-level scope
+      @ scopedvalues.jl:269
+   [11] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:202
+   [12] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1657
+   [13] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1611
+   [14] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1590
+   [15] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1576
+   [16] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1506
+   [17] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1500
+   [18] top-level scope
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+   [19] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [20] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:17 [inlined]
+   [21] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [22] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:24 [inlined]
+   [23] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [24] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [25] _start()
+      @ Base ./client.jl:550
+r.recompiles = 1
+r.fills = 1
+r.row_bytes = 32
+r.bytes = 96
+A new tape can change register width: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:40
+  Expression: r.bytes == 3 * 2 * sizeof(Float64)
+   Evaluated: 96 == 48
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:28 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:40 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+A contract does not consume the caller's source: Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:46
+  Test threw exception
+  Expression: (validate(ElementTrackingBackendConsistencyContract(; line = (c,), n_particles = 8, turns = 2))).passed
+  ArgumentError: generator random_walk already belongs to another task. Construct a new generator.
+  Stacktrace:
+    [1] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:84
+    [2] top-level scope
+      @ lock.jl:335
+    [3] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:81
+    [4] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:195
+    [5] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1669
+    [6] top-level scope
+      @ scopedvalues.jl:269
+    [7] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1209
+    [8] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1217
+    [9] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1668
+   [10] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:203
+   [11] top-level scope
+      @ scopedvalues.jl:269
+   [12] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:202
+   [13] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1657
+   [14] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1611
+   [15] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1590
+   [16] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1576
+   [17] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1506
+   [18] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1500
+   [19] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/contracts/Contracts.jl:2019
+   [20] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/contracts/Contracts.jl:1996
+   [21] top-level scope
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+   [22] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [23] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:45 [inlined]
+   [24] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [25] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:46 [inlined]
+   [26] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+   [27] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:46 [inlined]
+A contract does not consume the caller's source: Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:47
+  Test threw exception
+  Expression: execute!(TrackingTask((c,)), rep()) isa Phase6DRep
+  ArgumentError: generator random_walk already belongs to another task. Construct a new generator.
+  Stacktrace:
+    [1] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:84
+    [2] top-level scope
+      @ lock.jl:335
+    [3] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:81
+    [4] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:195
+    [5] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1669
+    [6] top-level scope
+      @ scopedvalues.jl:269
+    [7] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1209
+    [8] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1217
+    [9] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1668
+   [10] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:203
+   [11] top-level scope
+      @ scopedvalues.jl:269
+   [12] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:202
+   [13] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1657
+   [14] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1611
+   [15] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1590
+   [16] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1576
+   [17] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1506
+   [18] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1500
+   [19] top-level scope
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+   [20] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [21] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:45 [inlined]
+   [22] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [23] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:47 [inlined]
+   [24] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:677 [inlined]
+Independent rounding arms: Error During Test at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:49
+  Got exception outside of a @test
+  ArgumentError: generator random_walk already belongs to another task. Construct a new generator.
+  Stacktrace:
+    [1] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:84
+    [2] top-level scope
+      @ lock.jl:335
+    [3] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:81
+    [4] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/turn_buffer.jl:195
+    [5] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1669
+    [6] top-level scope
+      @ scopedvalues.jl:269
+    [7] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1209
+    [8] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:1217
+    [9] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1668
+   [10] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:203
+   [11] top-level scope
+      @ scopedvalues.jl:269
+   [12] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/policies/Policies.jl:202
+   [13] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1657
+   [14] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1611
+   [15] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1590
+   [16] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1576
+   [17] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1506
+   [18] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/tasks/Tasks.jl:1500
+   [19] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/contracts/rounding_reader.jl:190
+   [20] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/contracts/rounding_reader.jl:177
+   [21] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/contracts/rounding_reader.jl:569
+   [22] top-level scope
+      @ /tmp/octopus-tv3.SMBvKM/review/src/contracts/rounding_reader.jl:534
+   [23] top-level scope
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+   [24] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [25] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:50 [inlined]
+   [26] macro expansion
+      @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+   [27] macro expansion
+      @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:51 [inlined]
+   [28] include(mod::Module, _path::String)
+      @ Base ./Base.jl:306
+   [29] exec_options(opts::Base.JLOptions)
+      @ Base ./client.jl:317
+   [30] _start()
+      @ Base ./client.jl:550
+sizeof(p.buffer.data) = 56
+length(p.row.generators) = 1
+A refused owner releases scratch: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:63
+  Expression: isempty(p.buffer.data) && isempty(p.row.generators)
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:57 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:63 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+An old increment remains part of the state: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:76
+  Expression: probe((2,)) == probe((1, 1)) == 1
+   Evaluated: 1 == 0 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:66 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:76 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+map((r->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:82 =#
+            map((e->begin
+                        #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:82 =#
+                        e.name
+                    end), r)
+        end), reports) = ((:threads, :ranks, :shard, :turn_value_buffer), (:threads, :ranks, :turn_value_buffer), (:threads, :ranks, :turn_value_buffer))
+A no-op relabel does not create a second column: Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/review.jl:91
+  Expression: size(r.values, 2) == length(t.turn_streams.committed) == 1
+   Evaluated: 2 == 1 == 1
+
+Stacktrace:
+ [1] top-level scope
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:16
+ [2] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [3] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:85 [inlined]
+ [4] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:1776 [inlined]
+ [5] macro expansion
+   @ ~/Library/Julia/Octopus/result/tv3/evidence/review.jl:91 [inlined]
+ [6] macro expansion
+   @ /cfs/ad/dxu/packages/julias/julia-1.12.4/share/julia/stdlib/v1.12/Test/src/Test.jl:680 [inlined]
+Test Summary:                                     | Pass  Fail  Error  Total   Time
+Review controls                                   |    3     4      4     11  11.2s
+  A later lag can use the last retained row       |                 1      1   5.3s
+  A new tape can change register width            |    2     1             3   3.5s
+  A contract does not consume the caller's source |                 2      2   0.1s
+  Independent rounding arms                       |                 1      1   0.1s
+  A refused owner releases scratch                |    1     1             2   0.1s
+  An old increment remains part of the state      |          1             1   0.1s
+  MPI report inventory                            |                        0   0.0s
+  A no-op relabel does not create a second column |          1             1   2.1s
+RNG of the outermost testset: Random.Xoshiro(0x56b92baae0ed7b77, 0xf3716fa38845110d, 0xf1848597a969c098, 0xe143bb8e80e0c42e, 0x117e37714ef2ced8)
+review exit 1

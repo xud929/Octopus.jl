@@ -1,0 +1,6 @@
+Precompiling packages...
+  21873.3 ms  ✓ Octopus
+  1 dependency successfully precompiled in 23 seconds. 156 already precompiled.
+Test Summary:          | Pass  Total  Time
+Stage 3 feature probes |    6      6  0.0s
+exit 0

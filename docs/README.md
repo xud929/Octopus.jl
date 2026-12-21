@@ -214,7 +214,8 @@ predates this folder and stays top-level because `AGENTS.md` links it.)
   sources, precision, recording, migration and checks for stages 0 through 8.
   Stages 1a and 1b cover deterministic programs and element inputs.
   Stage 2 covers noise, delay, source sharing and versioned recording.
-  Stages 3 through 8 remain planned.
+  Stage 3 adds in-order generators and host buffering. Stages 4 through 8
+  remain planned.
 
 ## Development guides (`guides/`)
 
@@ -1025,6 +1026,12 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   documents on the reader), unit U3 (one Float64-accurate w(z) on both backends), unit U5 (the Forest-Ruth coefficients
   consistent in the working precision, a misaligned marker the identity), unit U7 (the large-step warning at order 2),
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
+- [Turn values, stage 3](history/turn_values_stage3_2026_12_21.md) covers
+  iterator ownership, random walks, Ornstein–Uhlenbeck processes and host
+  buffering. The [neighbour audit](history/audit_turn_values_stage3_2026_12_21.md)
+  checks continuation, failure cleanup, MPI agreement and the storage budget.
+<!-- indexed-wholesale: history/turn_values_stage3_2026_12_21_evidence -->
+<!-- indexed-wholesale: history/audit_turn_values_stage3_2026_12_21_unit_reports -->
 - [Stage 2 gate corrections and neighbour audit](history/turn_values_stage2_gate_2026_12_21.md)
   cover the calibrated CUDA split point and radiation draw type.
 <!-- indexed-wholesale: history/turn_values_stage2_gate_2026_12_21_evidence -->

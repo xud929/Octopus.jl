@@ -1,0 +1,98 @@
+julia=1.12.4 default threads=4 path=/tmp/octopus-tv3.SMBvKM/verify01/src/Octopus.jl
+GPU=NVIDIA RTX 4500 Ada Generation
+metadata and reference_program passed
+help crab_dispersion both forms, eligible 4 zeta1,zeta2,zeta3,zeta4
+help momentum_dispersion both forms, eligible 4 eta1,eta2,eta3,eta4
+help xy_coupling both forms, eligible 4 r1,r2,r3,r4
+help linear6d both forms, eligible 12 matrix,beta1,beta2,alpha1,alpha2,dmu,zeta1,eta1,R1,zeta2,eta2,R2
+help thin_crab_cavity both forms, eligible 4 frequency,strengthX,strengthY,phase
+help lorentz_boost both forms, eligible 1 angle
+help rev_lorentz_boost both forms, eligible 1 angle
+help chromaticity_kick both forms, eligible 6 xi,beta,alpha,zeta,eta,R
+help lumped_radiation both forms, eligible 7 damping_turns,beta,alpha,emit,zeta,eta,R
+help thin_strong_beam both forms, eligible 11 charge,npart,kbb,klum,beta,alpha,sigma,covariance,center,angle,curvature
+help gaussian_strong_beam both forms, eligible 12 charge,npart,thin,slice_center,slice_weight,slice_hoffset,slice_voffset,slice_pxoffset,slice_pyoffset,sigz,covariance,slice_width
+help drift both forms, eligible 14 b0,kn,ks,wedge_coeff,e1,e2,fint1,fint2,hgap1,hgap2,hface1,hface2,va,vs
+help quadrupole both forms, eligible 16 b0,kn,ks,wedge_coeff,e1,e2,fint1,fint2,hgap1,hgap2,hface1,hface2,va,vs,k1,k1s
+help sextupole both forms, eligible 16 b0,kn,ks,wedge_coeff,e1,e2,fint1,fint2,hgap1,hgap2,hface1,hface2,va,vs,k2,k2s
+help octupole both forms, eligible 16 b0,kn,ks,wedge_coeff,e1,e2,fint1,fint2,hgap1,hgap2,hface1,hface2,va,vs,k3,k3s
+help multipole both forms, eligible 26 b0,kn,ks,wedge_coeff,e1,e2,fint1,fint2,hgap1,hgap2,hface1,hface2,va,vs,k0,k0s,k1,k1s,k2,k2s,k3,k3s,k4,k4s,k5,k5s
+help sbend both forms, eligible 18 b0,kn,ks,wedge_coeff,e1,e2,fint1,fint2,hgap1,hgap2,hface1,hface2,va,vs,k1,k1s,k2,k2s
+help marker both forms, eligible 0
+help thin_multipole both forms, eligible 14 knl,ksl,k0l,k0sl,k1l,k1sl,k2l,k2sl,k3l,k3sl,k4l,k4sl,k5l,k5sl
+help thin_dipole both forms, eligible 4 k0l,k0sl,knl,ksl
+help thin_quadrupole both forms, eligible 4 k1l,k1sl,knl,ksl
+help thin_sextupole both forms, eligible 4 k2l,k2sl,knl,ksl
+help hkicker both forms, eligible 1 hkick
+help vkicker both forms, eligible 1 vkick
+help kicker both forms, eligible 2 hkick,vkick
+help solenoid both forms, eligible 3 ks,kn,kskew
+help patch both forms, eligible 1 t_offset
+help thin_rf_cavity both forms, eligible 8 frequency,strength,phase,gamma0,voltage,e0,mc2,charge
+help thin_accelerating_cavity both forms, eligible 8 frequency,strength,phase,gamma0,voltage,e0,mc2,charge
+help corrector both forms, eligible 2 hkick,vkick
+help rf_cavity both forms, eligible 8 strength,voltage,frequency,phase,gamma0,e0,mc2,charge
+help crab_cavity both forms, eligible 10 strengthX,strengthY,voltageX,voltageY,frequency,phase,gamma0,e0,mc2,charge
+help line both forms, eligible 0
+help phase_space_reset both forms, eligible 0
+help aperture both forms, eligible 4 x_limit,y_limit,dx,dy
+32 kinds 246 eligible metadata fields
+snapshot matches
+running KnobEffectivenessContract
+r.status = :passed
+r.message = "Knob expressions reach compiled runtime elements, knob changes and post-construction bindings recompile them, and definition-time guards fire."
+running ElementParameterEffectivenessContract
+r.status = :passed
+r.message = "every parameter this contract could decide reached the map (630 checked, 0 kinds without a probe); undecided and NOT verified: 36 with no formable perturbation (33 tracking_method declarations; 3 values of a type the sweep cannot vary: gaussian_strong_beam.thin, line.entries, thin_strong_beam.covariance), 30 whose every candidate was refused (22 by the constructor; 8 accepted at construction and failing at compile or in the map: phase_space_reset.misalign_convention, phase_space_reset.ref_tilt, phase_space_reset.tilt, phase_space_reset.x_offset, phase_space_reset.x_pitch, phase_space_reset.y_offset, phase_space_reset.y_pitch, phase_space_reset.z_offset); 11 checked on weak evidence (largest movement below 1.0e-12): aperture.misalign_convention, aperture.x_pitch, aperture.y_pitch, aperture.z_offset, multipole.curved_order, multipole.k5, multipole.k5s, rf_cavity.ref_tilt, thin_multipole.k5l, thin_multipole.k5sl, thin_rf_cavity.misalign_convention; expression arm: 379 parameters built with a knob expression compile equal to their numeric twin and move with the knob, 0 refused by the constructor (0 without the name and the remedy)"
+running PublicConfigurationEffectivenessContract
+r.status = :passed
+r.message = "Public configuration reached CPU, fused CUDA, and CUDA PIC consumers."
+running SymplecticityContract
+r.status = :passed
+r.message = "All 6D runtime maps are finite-difference symplectic within tolerance; the Lorentz crossing pair is exact-inverse quasi-symplectic."
+Precompiling packages...
+  41789.1 ms  ✓ Octopus
+  1 dependency successfully precompiled in 44 seconds. 156 already precompiled.
+┌ Warning: rng_id 1, claimed explicitly by a lumped_radiation consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :lumped_radiation
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/math/counter_rng.jl:317
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (damping is requested but Diffusion6DMap does not permit it; excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Diffusion6DMap
+│   is_damping = true
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/elements/radiation.jl:504
+┌ Warning: lumped_radiation compiles to the identity: neither damping nor excitation applies (excitation follows the emittance and none is given). Use Radiation6DMap() for both components, give emit (the geometric rms emittances, see ?LinearOptics) for excitation, or set is_damping=false and is_excitation=false to ask for the identity explicitly.
+│   method = :Radiation6DMap
+│   is_damping = false
+│   is_excitation = true
+│   excitation_available = false
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/elements/radiation.jl:504
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.05
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/elements/lattice_magnets.jl:3414
+┌ Warning: element has curved = false with h != 0; the frame curvature is ignored and the body tracks in a straight frame
+│   h = 0.18
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/elements/lattice_magnets.jl:3414
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a bpm_observer consumer (auto-assigned at construction), a lumped_radiation consumer (explicit): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/math/counter_rng.jl:317
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a lumped_radiation consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/verify01/src/math/counter_rng.jl:317
+targeted exit 0

@@ -472,6 +472,8 @@ function _fill_turn_source!(row::_TurnRow{W}, s::_CorrelatedNoise{N}) where {W,N
     return nothing
 end
 
+include("turn_generators.jl")
+
 # A delay is a view of a source, so it keeps the source's kind.
 # The suite walks all source types and compares their receipt tags.
 _turn_source_kind(::Type{_TurnTable}) = :table
@@ -485,8 +487,13 @@ _turn_source_kind(::Type{<:_CorrelatedNoise}) = :correlated
 _turn_source_kind(::Type{<:_SpectralNoise}) = :spectral
 _turn_source_kinds() = Tuple(sort!([_turn_source_kind(T) for T in _concrete_octopus_subtypes(_TurnInput)
                                    if !(T <: _DelayedSource)]))
-for (source_type, ctor) in ((_WhiteNoise, WhiteNoise), (_PinkNoise, PinkNoise),
-                            (_CorrelatedNoise, CorrelatedNoise), (_SpectralNoise, SpectralNoise))
+const _TURN_NOISE_CONSTRUCTORS = ((_WhiteNoise, WhiteNoise), (_PinkNoise, PinkNoise),
+    (_CorrelatedNoise, CorrelatedNoise), (_SpectralNoise, SpectralNoise),
+    (_RandomWalk, RandomWalk), (_OrnsteinUhlenbeck, OrnsteinUhlenbeck))
+const _TURN_NOISE_KINDS = map(pair -> _turn_source_kind(first(pair)), _TURN_NOISE_CONSTRUCTORS)
+const _TURN_STOCHASTIC_GENERATOR_KINDS = Tuple(_turn_source_kind(T)
+    for (T, _) in _TURN_NOISE_CONSTRUCTORS if T <: _StochasticGenerator)
+for (source_type, ctor) in _TURN_NOISE_CONSTRUCTORS
     @eval _turn_constructor(::Type{<:$source_type}) = $ctor
     push!(_TURN_CONSTRUCTOR_NAMES, nameof(ctor))
 end
@@ -544,8 +551,9 @@ end
     turn_source_option_schema(ctor)
 
 Keyword metadata for [`WhiteNoise`](@ref), [`PinkNoise`](@ref),
-[`CorrelatedNoise`](@ref), [`SpectralNoise`](@ref), [`spectral_turn_table`](@ref)
-or [`turn_value`](@ref). Pass the function itself. A required integer
+[`CorrelatedNoise`](@ref), [`SpectralNoise`](@ref), [`RandomWalk`](@ref),
+[`OrnsteinUhlenbeck`](@ref), [`spectral_turn_table`](@ref) or [`turn_value`](@ref).
+Pass the function itself. A required parameter
 with a `nothing` default must be supplied. Defaults for direct evaluation
 reflect the current global RNG settings.
 """

@@ -434,6 +434,13 @@ CUDA launch receipts, policy/storage mismatch rejection before mutation, and
 all CUDA PIC launch-family overrides. Execution-geometry changes must preserve
 the deterministic fused tracking result.
 
+For each executable policy, check `turn_value_buffer` at 0, 1, 7 and
+`:auto` against the plan's actual fill count and storage, and compare every
+coordinate bitwise with the ordered kicks of a zero-length corrector.
+A static line must report a nonzero request as inactive. The measurements
+are grouped by policy and request in `metrics[:turn_value_buffer_cpu]` and,
+when available, `metrics[:turn_value_buffer_cuda]`.
+
 `cuda_threads` is the generic CUDA thread count of the policies the contract
 installs; `cuda_pic_threads` is the per-family override it requests through
 `CUDAPICLaunchConfig` for every family of `_CUDA_PIC_LAUNCH_FAMILIES`. The two
@@ -1203,6 +1210,77 @@ function _reference_program_effectiveness()
     end
 end
 
+# A single dynamic plan. Its register width and the window are independent
+# of the requested K. In particular, :auto must report a number of rows.
+function _turn_value_buffer_applied(v, requested, turns, row_bytes)
+    active = row_bytes > 0
+    k = if !active || turns == 0
+        0
+    elseif requested === :auto
+        clamp(div(_TURN_VALUE_BUFFER_BUDGET, row_bytes), 1, turns)
+    else
+        min(requested, turns)
+    end
+    rows = active && turns > 0 ? max(1, k) : 0
+    fills = rows > 0 ? cld(turns, rows) : 0
+    return get(v, :requested_turn_value_buffer, nothing) === requested &&
+           get(v, :active, nothing) === active &&
+           get(v, :turn_value_buffer, nothing) === k && get(v, :lookahead, nothing) === k &&
+           get(v, :rows, nothing) === rows && get(v, :fills, nothing) === fills &&
+           get(v, :bytes, nothing) === rows * row_bytes &&
+           (!active || (get(v, :row_bytes, nothing) === row_bytes &&
+                        get(v, :budget, nothing) === _TURN_VALUE_BUFFER_BUDGET))
+end
+
+function _turn_value_buffer_effectiveness(backend, base)
+    metrics = Dict{Symbol,Any}()
+    turns = 9  # K=7 has two fills, including a partial final chunk.
+    step = 2.0^-20
+    dynamic = (CorrectorSpec{Float64}(hkick=step * TURN),)
+    static = (CorrectorSpec{Float64}(),)
+    # At zero length the kick adds to px exactly once. The power of two
+    # makes the product exact, so the CPU and device each round just the sum.
+    expected = _contract_rep_for_backend(base, CPUThreadsBackend)
+    for turn in 0:(turns - 1)
+        expected.px .+= step * turn
+    end
+    for P in _concrete_octopus_subtypes(AbstractExecutionPolicy)
+        P === PlaceholderPolicy && continue
+        backend_type(P()) === backend || continue
+        consumer = policy_option_schema(P).turn_value_buffer.consumer
+        observed = Dict{Union{Int,Symbol},NamedTuple}()
+        metrics[nameof(P)] = observed
+        for case in (0, 1, 7, :auto, :inactive)
+            active = case !== :inactive
+            requested = active ? case : 7
+            policy = P(; turn_value_buffer=requested)
+            task = TrackingTask(active ? dynamic : static; policy, loss_report=false)
+            rep = _contract_rep_for_backend(base, backend)
+            audit = with_execution_audit() do
+                execute!(task, rep; turns)
+            end
+            receipts = filter(r -> r.consumer === consumer && r.backend === backend,
+                              execution_receipts(audit))
+            length(receipts) == 1 || return ContractResult(false,
+                "$(P) turn_value_buffer=$(case) recorded $(length(receipts)) plan receipts"; metrics)
+            v = only(receipts).values
+            plan = _turn_plan(task)
+            active == (plan !== nothing) || return ContractResult(false,
+                "$(P) turn_value_buffer=$(case) did not select the expected turn-value plan"; metrics)
+            width = active ? sizeof(plan.row.values) : 0
+            _turn_value_buffer_applied(v, requested, turns, width) || return ContractResult(false,
+                "$(P) turn_value_buffer=$(case) did not produce the expected fills and storage. Got $(v)"; metrics)
+            reference = active ? expected : base
+            all(isequal(a, Array(b)) for (a, b) in zip(coordinate_arrays(reference), coordinate_arrays(rep))) ||
+                return ContractResult(false,
+                    "$(P) turn_value_buffer=$(case) changed the ordered corrector kicks"; metrics)
+            observed[case] = (active=v.active, rows=v.rows, fills=v.fills, bytes=v.bytes)
+        end
+    end
+    isempty(metrics) && return ContractResult(false, "No turn-value buffers checked on $(backend)"; metrics)
+    return ContractResult(true, "Turn-value buffers checked on $(backend)"; metrics)
+end
+
 function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
     _reject_unknown_validate_kwargs(contract, kwargs)
     metrics = Dict{Symbol,Any}()
@@ -1254,6 +1332,9 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
         "CPU particle tune effectiveness failed: $(tunes_cpu.message)"; metrics=metrics)
 
     base = _contract_default_initial_rep(contract.n_particles, Float64)
+    buffer_cpu = _turn_value_buffer_effectiveness(CPUThreadsBackend, base)
+    metrics[:turn_value_buffer_cpu] = buffer_cpu.metrics
+    buffer_cpu.passed || return ContractResult(false, buffer_cpu.message; metrics)
     line = (CrabDispersionSpec{Float64}(zeta1=0.02, zeta3=-0.01),)
     worker_sweep = unique((1, min(2, Threads.nthreads(:default)),
                            Threads.nthreads(:default)))
@@ -1693,6 +1774,9 @@ function validate(contract::PublicConfigurationEffectivenessContract; kwargs...)
             metrics=metrics)
     end
 
+    buffer_cuda = _turn_value_buffer_effectiveness(CUDABackend, base)
+    metrics[:turn_value_buffer_cuda] = buffer_cuda.metrics
+    buffer_cuda.passed || return ContractResult(false, buffer_cuda.message; metrics)
     initialization_cuda = _beam_initialization_effectiveness(CUDABackend)
     metrics[:beam_initialization_cuda] = initialization_cuda.metrics
     initialization_cuda.passed || return ContractResult(false,
@@ -1918,6 +2002,15 @@ function _cuda_pic_algorithm_ran(values, solver)
                keys(expected))
 end
 
+# A comparison executes several fresh tasks on the same spec, including
+# the precision and perturbed arms. Each uses a private generator state.
+# A contract must never reserve an input that belongs to the caller.
+function _comparison_task(line; kwargs...)
+    task = TrackingTask(line;kwargs...)
+    task.turn_streams.preview = true
+    return task
+end
+
 function validate(contract::ElementTrackingBackendConsistencyContract; kwargs...)
     _reject_unknown_validate_kwargs(contract, kwargs)
     available, reason = _contract_backends_available(contract.backend_a, contract.backend_b)
@@ -1936,12 +2029,12 @@ function validate(contract::ElementTrackingBackendConsistencyContract; kwargs...
 
     old_seed = global_rng_seed()
     old_method = global_rng_method()
-    task_a = TrackingTask(contract.line; policy=_contract_policy(contract.backend_a))
+    task_a = _comparison_task(contract.line; policy=_contract_policy(contract.backend_a))
     try
         set_global_rng!(seed=contract.seed, method=contract.rng_method)
         execute!(task_a, rep_a; turns=contract.turns)
         set_global_rng!(seed=contract.seed, method=contract.rng_method)
-        execute!(TrackingTask(contract.line; policy=_contract_policy(contract.backend_b)),
+        execute!(_comparison_task(contract.line; policy=_contract_policy(contract.backend_b)),
                  rep_b; turns=contract.turns)
     finally
         set_global_rng!(seed=old_seed, method=old_method)
@@ -2003,7 +2096,7 @@ function _contract_rounding_verdict!(metrics, contract, task, base, rep_a, rep_b
             old_seed, old_method = global_rng_seed(), global_rng_method()
             try
                 set_global_rng!(seed=contract.seed, method=contract.rng_method)
-                execute!(TrackingTask(contract.line; policy=_contract_policy(CPUThreadsBackend)), rep; turns=contract.turns)
+                execute!(_comparison_task(contract.line; policy=_contract_policy(CPUThreadsBackend)), rep; turns=contract.turns)
             finally
                 set_global_rng!(seed=old_seed, method=old_method)
             end
@@ -2045,7 +2138,7 @@ function _cross_backend_track!(rep, element, policy, turns::Integer)
             "_cross_backend_track!: a task-managed $(kind(element)) is measured by mutate and " *
             "restore, which needs at least 2 turns; its class states $(turns)"))
         saved = Tuple(copy(Array(a)) for a in coordinate_arrays(rep))
-        task = TrackingTask((element,); policy=policy)
+        task = _comparison_task((element,); policy=policy)
         execute!(task, rep; turns=1)
         for (i, array) in enumerate(coordinate_arrays(rep))
             array .+= eltype(array)(i)
@@ -2054,7 +2147,7 @@ function _cross_backend_track!(rep, element, policy, turns::Integer)
         all(isequal(Array(a), b) for (a, b) in zip(coordinate_arrays(rep), saved)) || throw(ArgumentError(
             "_cross_backend_track!: the task-managed $(kind(element)) did not restore its captured state"))
     else
-        execute!(TrackingTask(element isa Tuple ? element : (element,); policy=policy), rep; turns=turns)
+        execute!(_comparison_task(element isa Tuple ? element : (element,); policy=policy), rep; turns=turns)
     end
     return rep
 end

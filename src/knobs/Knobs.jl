@@ -637,8 +637,9 @@ names, not modules. Forms:
   `1 / 3`) is a value, and the knob is independent.
 - A [`TurnProgram`](@ref) or an expression containing a turn source defines a
   program knob. Its namespace property returns the live reference and
-  [`turn_value`](@ref) reads the program at a specified turn. A namespace
-  read of a static knob still returns its number. Capture the reference
+  [`turn_value`](@ref) reads an addressable program at a specified turn.
+  A generator advances in its task only. A namespace read of a static
+  knob still returns its number. Capture the reference
   returned by this macro to build a deferred arithmetic expression.
 
 `::T` declares the knob's value type; the default is `Float64`. Assigned
@@ -796,8 +797,12 @@ function _knob_value_locked(path::Symbol, active::Set{Symbol})
     entry.expression === nothing && throw(ArgumentError(
         "knob $(path) has no value; assign it with @knob $(path) = value, " *
         "$(path) = value through its namespace, or set_knob!"))
-    _has_turn_value(entry.expression) && throw(ArgumentError(
-        "program knob $(path) has a value per turn. Use turn_value(\"$(path)\", turn)."))
+    if _has_turn_value(entry.expression)
+        for v in knob_dependencies(path; transitive=true, turn_sources=true).sources
+            _require_addressable(v.source)
+        end
+        throw(ArgumentError("program knob $(path) has a value per turn. Use turn_value(\"$(path)\", turn)."))
+    end
     path in active && throw(ArgumentError("knob dependency cycle at $(path)"))
     push!(active, path)
     v = _eval_knob_node(entry.expression, active)

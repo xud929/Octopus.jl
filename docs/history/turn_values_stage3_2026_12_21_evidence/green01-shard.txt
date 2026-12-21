@@ -1,0 +1,13 @@
+map((e->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shard.jl:6 =#
+            e.name
+        end), report) = (:threads, :ranks, :shard, :turn_value_buffer)
+map((e->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shard.jl:6 =#
+            e.name
+        end), report) = (:threads, :ranks, :shard, :turn_value_buffer)
+map((e->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shard.jl:6 =#
+            e.name
+        end), report) = (:threads, :ranks, :shard, :turn_value_buffer)
+exit 0

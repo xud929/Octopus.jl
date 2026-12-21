@@ -959,12 +959,10 @@ moves at the end of the window. Under a flat profile, a derived Gaussian
 kick reads the current energy throughout the turn. Reference programs
 cannot yet be used with MPI, StrongStrongTask or an accelerating cavity.
 
-The host fills one row at a time, sharing sources by identity. Evaluation
-uses Float64 before conversion to the tracking precision. A matrix table
-has one output per column, selected with `source[i]`. `turn_value(phase, 1)`
-returns `0.3`. The task validates the row before tracking. A failing turn
-leaves the task cursor at the window start. Earlier turns may already have
-changed the coordinates.
+The host shares sources by identity and evaluates each row in Float64
+before conversion to the tracking precision. A matrix table has one output
+per column, selected with `source[i]`. `turn_value(phase, 1)` returns `0.3`.
+Tables, functions and programs allow a nonnegative `start_turn`.
 
 Use a turn value for a physical scalar or an entry of a fixed-size
 collection. For example, this line steers the beam as a quadrupole passes
@@ -1001,6 +999,74 @@ Under `with_execution_audit`, the `:turn_values` receipt reports the
 window, beam, source metadata, field labels, fills, realisers, reference
 program, recompiles and host time. Each dynamic beam has a receipt.
 See the [design](design/turn_values.md) for later stages.
+
+### Generators and buffering
+
+Use a generator when an input depends on its previous state. This example
+shares the same kick between a corrector and a second corrector that acts
+two turns later. The delayed kick is zero for the first two turns.
+
+```julia
+walk = RandomWalk(1e-6; rng_id=41)
+drive = OrnsteinUhlenbeck(2e-6, 40.0; rng_id=42)
+line = (CorrectorSpec(hkick=walk + drive), CorrectorSpec(hkick=delay(walk, 2)))
+policy = CPUThreadsExecutionPolicy(turn_value_buffer=7)
+art = RunArtifact(; storage=:memory, append=true, record_turn_values=true)
+t = TrackingTask(line; policy, artifact=art)
+b = Beam(64, policy, Float64; rng_id=43)
+execute!(t, b; turns=9)
+execute!(t, b; turns=3)
+windows = turn_value_provenance(art)
+@assert windows[2].first_turn == 9
+@assert windows[2].fields[1,2] == windows[1].values[8,1]
+```
+
+`RandomWalk` takes the rms of an increment. `OrnsteinUhlenbeck` takes the
+stationary rms and correlation time in turns. Both start from `initial`
+(default zero) and take the first step at turn zero. A positive explicit
+`rng_id` is required. The counter uses the execution's seed, method,
+absolute turn and lane. A delayed generator advances once per turn even
+when its only use is delayed.
+
+For a deterministic Julia iterator use
+`TurnValue((sin(n/10) for n in 0:99); name="phase", nominal=0)`.
+Return a scalar or a fixed tuple matching the nominal. Keep all changing
+data in the state returned by `iterate`. The state must have a stable type
+and support `deepcopy`. The iterator itself must stay unchanged. The host
+can call it ahead of tracking, so it must have no external side effects.
+Exhaustion is an error at the first missing turn.
+
+Reuse one declaration across placements, delays and the two beams of a
+single task. A generator requires consecutive execution windows starting
+at zero. A second task needs a new declaration. `measure_execution` uses
+private copies of the current state. Use the recorded series to inspect
+generators. Direct `turn_value` queries, machine snapshots containing
+generators and restart from the reserved `state` group are unsupported.
+
+All three execution policies accept `turn_value_buffer`. The default 0
+evaluates each row at its turn. A positive integer prepares at most that
+many rows per fill, stopping at the end of the requested window.
+`:auto` divides the remaining share of 64 MiB by the combined register
+bytes of the beam plans, rounds down and clamps to one through the
+window length. Concurrent automatic windows share this process budget.
+If the other windows leave no room for a row, the new window is refused.
+A single window can always prepare one row. Explicit sizes bypass the
+automatic budget.
+An empty window consumes no rows. A task with no dynamic fields reports
+a nondefault request as inactive. The `:turn_values` receipt gives the
+request, resolved `turn_value_buffer`, row capacity (`rows`), `row_bytes`,
+storage in `bytes`, `budget` and actual `fills`. At zero lookahead the
+receipt counts the current register row. With lookahead it counts the
+allocated chunk, excluding the working registers and delay history.
+Artifact `capacity` still controls when completed rows are written.
+
+On multiple MPI ranks each ordinary fill compares a digest. When a
+chunk differs, the ranks compare individual rows and stop at the first
+disagreement. Every turn still checks for a local validation failure.
+The host validates the physical inputs on each turn before tracking.
+If a window fails, the task cursor and generator state stay at the
+window entrance. The artifact can contain a completed prefix. The beam
+can already have moved, so retry with the entrance coordinates.
 
 ## Turn Modulation
 

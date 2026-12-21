@@ -1,0 +1,85 @@
+Precompiling packages...
+  35347.2 ms  ✓ Octopus
+  1 dependency successfully precompiled in 37 seconds. 156 already precompiled.
+Precompiling packages...
+   6633.5 ms  ✓ OctopusForwardDiffExt (serial)
+  1 dependency successfully precompiled in 7 seconds
+Precompiling packages...
+  13366.8 ms  ✓ OctopusSymbolicsExt (serial)
+  1 dependency successfully precompiled in 13 seconds
+┌ Warning: rng_id 1, claimed explicitly by a beam consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000001
+│   claimant = :beam
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/math/counter_rng.jl:317
+┌ Warning: rng_id 2, claimed explicitly by a beam consumer, is already held in this process by a unspecified consumer (auto-assigned at construction): two consumers on one counter-RNG stream draw identical normals wherever their key regions coincide (the key layout above _RULE_COMPONENT_BASE in src/knobs/turn_noise.jl says which classes do). Choose an unheld id, or leave rng_id = 0 to assign a fresh stream.
+│   rng_id = 0x0000000000000002
+│   claimant = :beam
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/math/counter_rng.jl:317
+┌ Warning: /turn_values/3 holds 3 of 8 planned turns from 2. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/3 holds 3 of 8 planned turns from 2. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/3 holds 3 of 8 planned turns from 2. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/3 holds 3 of 8 planned turns from 2. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/3 holds 3 of 8 planned turns from 2. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/3 holds 3 of 8 planned turns from 2. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/3 holds 3 of 8 planned turns from 2. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/3 holds 3 of 8 planned turns from 2. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/4 holds 2 of 10 planned turns from 0. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/4 holds 2 of 10 planned turns from 0. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/4 holds 2 of 10 planned turns from 0. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+┌ Warning: /turn_values/4 holds 2 of 10 planned turns from 0. Only complete rows are available.
+└ @ Octopus /tmp/octopus-tv3.SMBvKM/runtime/src/tasks/RunArtifact.jl:5158
+=== extracted: Turn noise identities, counter cells, schemas and nominal delay (turn_modulation.jl) ===
+Test Summary:                                                   | Pass  Total   Time
+Turn noise identities, counter cells, schemas and nominal delay |  324    324  13.9s
+=== extracted: Turn generators advance by Julia iteration or keyed Gaussian increments (turn_modulation.jl) ===
+Test Summary:                                                           | Pass  Total  Time
+Turn generators advance by Julia iteration or keyed Gaussian increments |  339    339  3.7s
+=== extracted: Turn buffers preserve every row across windows, tasks and precisions (turn_modulation.jl) ===
+Test Summary:                                                        | Pass  Broken  Total     Time
+Turn buffers preserve every row across windows, tasks and precisions | 2123       1   2124  1m22.5s
+=== extracted: Turn generators commit on success and reject a competing owner (turn_modulation.jl) ===
+Test Summary:                                                  | Pass  Total   Time
+Turn generators commit on success and reject a competing owner |   94     94  14.6s
+=== extracted: Buffered functions reposition, prepare bounded chunks and validate one turn at a time (turn_modulation.jl) ===
+Test Summary:                                                                         | Pass  Total   Time
+Buffered functions reposition, prepare bounded chunks and validate one turn at a time |  140    140  17.9s
+=== extracted: Turn generators survive rebinds and measurement copies (turn_modulation.jl) ===
+Test Summary:                                          | Pass  Total  Time
+Turn generators survive rebinds and measurement copies |    7      7  6.8s
+=== extracted: A drawing element on a beam type the counter RNG cannot draw is refused before the first element runs: the derived draws property against what each registered kind and turn rule does in BigFloat (plan step 9 part (c), the owner's answer 4) (beam_core.jl) ===
+Test Summary:                                                                                                                                                                                                                                   | Pass  Total   Time
+A drawing element on a beam type the counter RNG cannot draw is refused before the first element runs: the derived draws property against what each registered kind and turn rule does in BigFloat (plan step 9 part (c), the owner's answer 4) |  130    130  34.6s
+=== extracted: A buffered recompile retapes prepared inputs without advancing the generator twice (reference_preparation.jl) ===
+Test Summary:                                                                      | Pass  Total  Time
+A buffered recompile retapes prepared inputs without advancing the generator twice |   20     20  5.0s
+=== extracted: Turn-value buffering preserves the request through policy resolution and measurement (contracts_metadata.jl) ===
+Test Summary:                                                                        | Pass  Broken  Total  Time
+Turn-value buffering preserves the request through policy resolution and measurement |  126       1    127  7.9s
+=== extracted: every public configuration schema is exported (core.jl) ===
+Test Summary:                                 | Pass  Total  Time
+every public configuration schema is exported |   22     22  0.3s
+=== extracted: No method grows a Core.Box outside the argued allowlist (core.jl) ===
+Test Summary:                                           | Pass  Total  Time
+No method grows a Core.Box outside the argued allowlist |    5      5  2.2s
+=== extracted: Every export is documented (core.jl) ===
+Test Summary:              | Pass  Total  Time
+Every export is documented |    1      1  1.7s
+=== extracted: No docstring is detached by comment lines (core.jl) ===
+Test Summary:                             | Pass  Total  Time
+No docstring is detached by comment lines |   11     11  0.2s
+=== extracted: Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name (lattice_machine.jl) ===
+Test Summary:                                                                                                                  | Pass  Total   Time
+Machine description: every hook, marker, solver, schedule and rule type round-trips through the snapshot or is refused by name |  117    117  14.1s
+=== extracted run finished; failed blocks: 0 ===
+exit 0

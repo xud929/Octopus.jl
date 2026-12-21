@@ -1,0 +1,47 @@
+source lattice:  Lattice("HSR": 13 placements, 0.0 m, Float64, no knob roots)
+derived lattice: Lattice("HSR_RUN": 13 placements, 0.0 m, Float64, no knob roots)
+reference: ReferenceParticle(charge = 1.0, mc2 = 9.3827208943e8 eV, E0 = 2.75e11 eV)
+execution policy = CUDAExecutionPolicy  (auto: a CUDA device is available)
+turns = 2, n_macro = 10000
+artifact = /tmp/octopus-tv3.SMBvKM/verify02/result/123456789/weak_strong_machine_description.h5
+machine snapshot = /tmp/octopus-tv3.SMBvKM/verify02/result/123456789/weak_strong_machine_description.machine.toml
+turn_values receipt: first_turn = 0, turns = 2, backend = CUDABackend
+  beam 1, index 2, HSR/TCCB.phase[1]
+  beam 1, index 2, HSR/TCCB.phase[2]
+  beam 1, index 2, HSR/TCCB.strengthX[1]
+  beam 1, index 2, HSR/TCCB.strengthX[2]
+  beam 1, index 2, HSR/TCCB.strengthY[1]
+  beam 1, index 2, HSR/TCCB.strengthY[2]
+  beam 1, index 8, HSR/TCCA.phase[1]
+  beam 1, index 8, HSR/TCCA.phase[2]
+  beam 1, index 8, HSR/TCCA.strengthX[1]
+  beam 1, index 8, HSR/TCCA.strengthX[2]
+  beam 1, index 8, HSR/TCCA.strengthY[1]
+  beam 1, index 8, HSR/TCCA.strengthY[2]
+turn_values provenance, /execution row 1
+  TCCB.strength[1] rng_id = 14 lane = 4 requested rms = 0.0001
+    length = 2 realised rms = 2.06965e-5 ratio = 0.206965 (one sigma 0.5)
+  TCCB.strength[2] rng_id = 15 lane = 5 requested rms = 0.0001
+    length = 2 realised rms = 6.31129e-5 ratio = 0.631129 (one sigma 0.5)
+  TCCB.phase[1] rng_id = 11 lane = 1 requested rms = 0.0001
+    length = 2 realised rms = 5.73746e-5 ratio = 0.573746 (one sigma 0.5)
+  TCCB.phase[2] rng_id = 12 lane = 2 requested rms = 0.0001
+    length = 2 realised rms = 8.4244e-5 ratio = 0.84244 (one sigma 0.5)
+  TCCA.strength[1] rng_id = 24 lane = 4 requested rms = 0.0001
+    length = 2 realised rms = 6.86106e-5 ratio = 0.686106 (one sigma 0.5)
+  TCCA.strength[2] rng_id = 25 lane = 5 requested rms = 0.0001
+    length = 2 realised rms = 7.47903e-5 ratio = 0.747903 (one sigma 0.5)
+  TCCA.phase[1] rng_id = 21 lane = 1 requested rms = 0.0001
+    length = 2 realised rms = 7.76125e-5 ratio = 0.776125 (one sigma 0.5)
+  TCCA.phase[2] rng_id = 22 lane = 2 requested rms = 0.0001
+    length = 2 realised rms = 5.3841e-5 ratio = 0.53841 (one sigma 0.5)
+strong beam scale receipt: GSB (physics form): kbb = -9.00789458182559e-10, klum = 1.18373843e18 from the bunch's charge -1.0 and npart 1.7203e11 and the beam's npart 6.881e10 over n_macro 10000
+luminosity mean over 2 turns = 1.0798501019714582e30 (per-turn values in /luminosity/GSB at s = 0.0 m, scaled by the recorded klum)
+weak beam rms emittances from the central second moments of /moments/weak_beam
+  saved beam definition: eps_x = 1.128125e-8, eps_y = 1.0034722222222222e-9
+  eps_x: first recorded (turn 0) = 1.128880297732162e-8, last recorded (turn 1) = 1.1291158858242422e-8
+  eps_y: first recorded (turn 0) = 1.0056290184272374e-9, last recorded (turn 1) = 1.005484223995922e-9
+  the first-to-last growth is a measurement only for long runs (raise config.turns)
+the artifact's embedded machine equals the derived lattice and saved data: true
+the source file still reads as the source lattice: true (the derived lattice differs from it by the two cavities' overrides alone)
+weak_strong_machine_description exit 0

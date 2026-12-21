@@ -1,0 +1,2 @@
+e = ArgumentError("interrupted vote")
+exit 0

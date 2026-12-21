@@ -1,8 +1,8 @@
-"""Compare a stage-2 capture with verified stage-0 archives (Python 3.11+).
+"""Compare a turn-value capture with verified stage-0 or stage-2 archives (Python 3.11+).
 
-    python3 -B validation/turn_value_distances.py STAGE0 STAGE2 REPORT
+    python3 -B validation/turn_value_distances.py BASELINE CURRENT REPORT
 
-First run turn_value_preservation.py check on STAGE2. No references are
+First run turn_value_preservation.py check on CURRENT. No references are
 updated. The numerical comparison keeps the original factor of two on CUDA
 control distances and equality on CPU. Even differences expected from D8 are
 printed as differences. The exit code is 1 if any API numerical comparison
@@ -39,6 +39,10 @@ def distances(xs, ys):
 def fixtures(old, new, backend, report):
     a, b = (tv.read_pairs(p / "fixtures.tsv") for p in (old, new))
     for path in sorted(old.glob("*.bin")):
+        if path.name.endswith(".draws.bin"):
+            # A post-D8 capture keeps two vectors, old and new. The
+            # second is the actual recorded vector for this archive.
+            continue
         key = path.stem
         precision = a[key + ".type"]
         left, right = (coordinates(p / path.name, precision) for p in (old, new))
@@ -72,6 +76,10 @@ def fixtures(old, new, backend, report):
         )
         raw = (new / (key + ".draws.bin")).read_bytes()
         n = len(x)
+        prior = old / (key + ".draws.bin")
+        if prior.is_file():
+            require(len(raw) == prior.stat().st_size == 16*n, key)
+            raw = prior.read_bytes()[8*n:] + raw[8*n:]
         draws = struct.unpack(f"<{2*n}d", raw)
         for i, rec in enumerate((a, b)):
             require(
@@ -191,6 +199,14 @@ def compare_api(old, new, arm, backend, cases, failures, draws):
                     continue
                 r = dict(receipt)
                 vals = dict(r["values"])
+                if r["consumer"] == "turn_values" and "turn_value_buffer" in vals:
+                    # The unbuffered fixture keeps the original receipt.
+                    # Check every added field before comparing the rest.
+                    expected = dict(active=True, requested_turn_value_buffer=0,
+                                    turn_value_buffer=0, rows=1, row_bytes=vals["bytes"],
+                                    budget=64 * 1024**2)
+                    for k, v in expected.items():
+                        require(api.same(vals.pop(k), v), f"{name}: unexpected {k}")
                 if migrated and r["consumer"] == "run_artifact_output" and "record_turn_modulation" in vals:
                     vals["record_turn_values"] = vals.pop("record_turn_modulation")
                 rows.append({**r, "values": vals})
@@ -280,7 +296,7 @@ def main(old, new, dest):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("stage0", "stage2", "report"):
+    for key in ("baseline", "current", "report"):
         parser.add_argument(key, type=Path)
     args = parser.parse_args()
-    raise SystemExit(main(args.stage0, args.stage2, args.report))
+    raise SystemExit(main(args.baseline, args.current, args.report))

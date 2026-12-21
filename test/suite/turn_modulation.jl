@@ -1410,6 +1410,8 @@ end
     O = Octopus
     shapes = ((WhiteNoise, (1.0,), (;)),
               (PinkNoise, (1.0,), (;octaves=3)),
+              (RandomWalk, (1.0,), (;initial=2.)),
+              (OrnsteinUhlenbeck, (1.0,3.), (;initial=2.)),
               (CorrelatedNoise, ([1.0 0.1; 0.1 1.0],), (;lanes=(5,6))),
               (SpectralNoise, (1.0, (0.01,0.5), :pink), (;turns=128)))
     @test Set(O._turn_constructor(T) for T in O._concrete_octopus_subtypes(O._TurnNoise)) ==
@@ -1418,7 +1420,7 @@ end
     for (ctor, args, opts) in shapes
         @test nameof(ctor) in O._TURN_CONSTRUCTOR_NAMES
         schema = turn_source_option_schema(ctor)
-        @test Set(keys(schema)) == Set(Base.kwarg_decl(only(methods(ctor))))
+        @test Set(keys(schema)) == Set(k for m in methods(ctor) for k in Base.kwarg_decl(m))
         @test all(meta -> meta.consumer === :turn_values, schema)
         @test_throws ArgumentError ctor(args...; opts...)
         for rng_id in (0,-1,true,1.5,nothing,big(2)^64)
@@ -1441,9 +1443,15 @@ end
         @test occursin(string(nameof(ctor)), string(source))
         @test occursin("signal",string(source))
         @test delay(source,0) === source
-        @test turn_value(delay(source,4), 3) === (ctor === CorrelatedNoise ? (0.0,0.0) : 0.0)
-        @test turn_value(delay(source,4), 47) === turn_value(source,43)
-        @test turn_value(delay(delay(source,1),3), 47) === turn_value(source,43)
+        if O._is_turn_generator(source.source)
+            @test O._turn_nominal(source) === 0.0
+            @test_throws "signal" turn_value(delay(source,4), 3)
+            @test_throws "signal" turn_value(delay(delay(source,1),3), 47)
+        else
+            @test turn_value(delay(source,4), 3) === (ctor === CorrelatedNoise ? (0.0,0.0) : 0.0)
+            @test turn_value(delay(source,4), 47) === turn_value(source,43)
+            @test turn_value(delay(delay(source,1),3), 47) === turn_value(source,43)
+        end
         @test_throws ArgumentError delay(source,-1)
         @test_throws ArgumentError delay(source,true)
         @test_throws ArgumentError delay(delay(source,typemax(Int)),1)
@@ -1519,6 +1527,163 @@ end
             @test O._turn_read(p) == BigFloat(1e-3) * z / sqrt(BigFloat(5))
         end
     end
+end
+
+# Exercise both iterate methods, including a legitimate state of nothing.
+struct _TurnIteratorProbe{F}
+    step::F
+end
+Base.iterate(g::_TurnIteratorProbe, state...) = g.step(state...)
+
+@testset "Turn generators advance by Julia iteration or keyed Gaussian increments" begin
+    O = Octopus
+    calls = Ref(0)
+    function next_pair(state...)
+        calls[] += 1
+        return (isempty(state) ? (1, -2) : (2, -4)), nothing
+    end
+    probe = _TurnIteratorProbe(next_pair)
+    for bad in (1, "text", :wrong, nothing, Channel{Int}(0), Iterators.Stateful(1:3))
+        @test_throws "invalid" TurnValue(bad; name="invalid", nominal=0)
+    end
+    @test_throws "name" TurnValue(probe; nominal=0)
+    @test_throws "nominal" TurnValue(probe; name="trial")
+    for nominal in ((), true, Inf, (0, NaN))
+        @test_throws "trial" TurnValue(probe; name="trial", nominal)
+    end
+    trial = TurnValue(probe; name="trial", nominal=(3, 5))
+    @test deepcopy(trial) === trial
+    @test trial !== TurnValue(probe; name="trial", nominal=(3,5))
+    @test occursin("trial", string(trial[2]))
+    @test O._turn_nominal(trial[1] + 2trial[2]) === 13.0
+    @test_throws "trial" turn_value(trial, 0)
+    @test_throws "trial" turn_value(delay(trial[2], 3) + TURN, 1)
+    @test calls[] == 0
+    row = O._TurnRow()
+    O._turn_field!(row, trial[1] + trial[2])
+    desc = O._source_receipt(row, 1)
+    @test desc.kind === :generator && desc.nominal === (3.0, 5.0) && !desc.snapshotable
+    @test isnothing(O._ra_tv_source(desc, "trial"))
+    @test_throws "snapshot" O._ra_tv_source(merge(desc, (snapshotable=true,)), "trial")
+    @test calls[] == 0
+    outputs, state = O._generator_step(trial.source, row, 0, nothing)
+    @test outputs === (1.0, -2.0) && state === nothing
+    @test O._generator_step(trial.source, row, 1, Some(state)) === ((2.0,-4.0),nothing)
+    @test calls[] == 2
+    for (f, reason) in ((() -> nothing, "exhausted"), (() -> (1,), "iterate"),
+                        (() -> error("broken"), "broken"), (() -> (true,0), "finite"),
+                        (() -> (NaN,0), "finite"), (() -> ((1,2),0), "outputs"))
+        src = TurnValue(_TurnIteratorProbe(f); name="invalid_step", nominal=0)
+        message = try
+            O._generator_step(src.source, row, 0, nothing)
+            ""
+        catch err
+            @test err isa ArgumentError
+            sprint(showerror, err)
+        end
+        @test all(word -> occursin(word, message), ("invalid_step", "turn 0", reason))
+    end
+    unstable = TurnValue(_TurnIteratorProbe(x -> (1, 1.0)); name="unstable", nominal=1)
+    @test_throws "state type" O._generator_step(unstable.source, row, 1, Some(1))
+
+    id = O._unheld_rng_id(O.next_rng_id!() + 1_000_000)
+    for bad in (NaN, Inf, true, "bad", nothing, 1im)
+        @test_throws "initial" RandomWalk(1; initial=bad, rng_id=id)
+        @test_throws "initial" OrnsteinUhlenbeck(1, 2; initial=bad, rng_id=id)
+        @test_throws "tau" OrnsteinUhlenbeck(1, bad; rng_id=id)
+    end
+    for bad in (0, -1, -Inf, big"1e-500")
+        @test_throws "tau" OrnsteinUhlenbeck(; sigma=1, tau=bad, rng_id=id)
+    end
+    for bad in (-1, Inf, NaN, true, "bad")
+        @test_throws "sigma" RandomWalk(bad; rng_id=id)
+        @test_throws "sigma" OrnsteinUhlenbeck(bad, 2; rng_id=id)
+    end
+    @test !O._rng_id_held(id)
+    for ctor in (RandomWalk, OrnsteinUhlenbeck)
+        schema = turn_source_option_schema(ctor)
+        args = ctor === RandomWalk ? (1.,) : (1., 2.)
+        src = ctor(args...; rng_id=id).source
+        @test schema.lane.default == src.lane && schema.name.default == src.name
+        @test schema.initial.default == src.initial
+        @test schema.sigma.default === nothing
+        @test O._turn_overlap(src, WhiteNoise(1.; rng_id=id).source, 0, 1) !== nothing
+        @test O._turn_overlap(src, WhiteNoise(1.; rng_id=id, lane=2).source, 0, 1) === nothing
+    end
+
+    reset_knobs!()
+    try
+        walk = @knob tv_gen.walk = RandomWalk(; sigma=0.25, rng_id=id, name="trial walk")
+        @test_throws "trial walk" turn_value(walk.path, 0)
+        @test_throws "trial walk" knob_value(walk)
+        @test occursin("RandomWalk", sprint(io -> knob_report(io=io)))
+        @test @knob_expr(OrnsteinUhlenbeck(0.5, 4; rng_id=$id)) ==
+              OrnsteinUhlenbeck(; sigma=0.5, tau=4, rng_id=id)
+        src = OrnsteinUhlenbeck(; tau=2.0e4, sigma=1e-6, rng_id=id)
+        drift = TurnValue(src; name="ip_orbit", nominal=0.0)
+        @test drift.source.owner === src.source.owner
+        @test O._turn_nominal(drift) === 0.0
+        @test occursin("ip_orbit", string(drift))
+        named = TurnValue(src; name="offset", nominal=2)
+        @test O._turn_nominal(named) === 2.0 && named.source.initial === 0.0
+        @test_throws "nominal" TurnValue(src; name="wrong", nominal=(1,2))
+    finally
+        reset_knobs!()
+    end
+
+    # Use the public counter keys. Exact equality checks both the order
+    # of the recurrence and the Float64 draw before widening to BigFloat.
+    function recurrence(W, method, lane, tau)
+        seed = UInt64(20261221)
+        # A later execution can use different live settings from those
+        # captured at compile. Neither the step nor its receipt may go stale.
+        r = O._TurnRow(W; seed=41, method=method === :philox ? :splitmix : :philox)
+        r.live_seed, r.live_method = seed, O.rng_method_code(method)
+        sigma, initial = 0.123, -0.251
+        w = RandomWalk(sigma; rng_id=id, lane, initial)
+        u = OrnsteinUhlenbeck(sigma, tau; rng_id=id, lane, initial)
+        x = y = W(initial)
+        a = exp(-one(W)/W(tau))
+        b = W(sigma) * sqrt(-expm1(-W(2)/W(tau)))
+        for n in 0:8
+            z = W(octopus_normal(seed, method, n, id, 0, 1024 + lane, Float64))
+            vx, sx = O._generator_step(w.source, r, n, n == 0 ? nothing : Some(x))
+            vy, sy = O._generator_step(u.source, r, n, n == 0 ? nothing : Some(y))
+            x += W(sigma) * z
+            y = a * y + b * z
+            @test only(vx) isa W && only(vx) == sx == x
+            @test only(vy) isa W && only(vy) == sy == y
+        end
+        for v in (w, u)
+            O._turn_field!(r, delay(v, 3))
+            meta = merge(O._source_receipt(r, length(r.sources)), (outputs=1,))
+            @test meta.seed == seed && meta.method == method && meta.lanes == (lane,)
+            @test meta.initial == initial && meta.sigma == sigma && meta.delay == 3
+            @test isnothing(O._ra_tv_source(meta, "test"))
+            for bad in ((initial=NaN,), (rng_id=UInt64(0),), (lanes=(0,),), (sigma=-1.,),
+                        (outputs=2,), (delay=0,), (snapshotable=true,))
+                @test_throws "test" O._ra_tv_source(merge(meta, bad), "test")
+            end
+            if v === u
+                @test meta.kind === :ornstein_uhlenbeck && meta.tau == tau
+                @test_throws "tau" O._ra_tv_source(merge(meta, (tau=0.,)), "test")
+            else
+                @test meta.kind === :random_walk
+            end
+        end
+    end
+    for method in (:philox,:splitmix), lane in (9, O._TURN_LANE_MAX)
+        recurrence(Float64, method, lane, 2.51)
+    end
+    for T in (Float32, Float64)
+        O._with_exact_reference(T) do
+            recurrence(BigFloat, :philox, 9, 2.51)
+        end
+    end
+    # In this regime 1 - exp(-2/tau) would erase every innovation.
+    slow = OrnsteinUhlenbeck(1., 1e20; rng_id=id)
+    @test 1 - exp(-2/slow.source.tau) == 0.0
+    @test !iszero(last(O._generator_step(slow.source, row, 0, nothing)))
 end
 
 @testset "CorrelatedNoise reproduces the joint draw and covariance" begin
@@ -3669,4 +3834,338 @@ end
         end
         close(art.image)
     end
+end
+
+# The vector is the state returned by iterate. Reusing it makes a shallow
+# copy on a failed window observable. The log measures actual consumption.
+struct _TVSequence
+    calls::Vector{Int}
+    stop::Int
+end
+function Base.iterate(g::_TVSequence, state=[0])
+    n = only(state)
+    push!(g.calls,n)
+    n == g.stop && return nothing
+    state[1] += 1
+    return ((0.001*(n+1),-0.002*(n+1)), state)
+end
+_tv_sequence(calls; stop=typemax(Int)) =
+    TurnValue(_TVSequence(calls,stop); name="pair", nominal=(0.04,0.03))
+_tv_receipts(a) = [r.values for r in execution_receipts(a) if r.consumer === :turn_values]
+
+function _tv_check_buffer(r, k, n)
+    width = k === :auto ? n : min(k,n)
+    @test r.active && r.requested_turn_value_buffer === k
+    @test r.lookahead == r.turn_value_buffer == width
+    @test r.rows == (n == 0 ? 0 : max(width,1))
+    @test r.fills == cld(n,max(width,1))
+    @test r.row_bytes > 0 && r.bytes == r.rows*r.row_bytes
+    @test r.budget == 64*1024^2
+end
+
+function _tv_run_buffer(T, device, strong, k, recording)
+    set_global_rng!(seed=173,method=:philox)
+    policy = device ? CUDAExecutionPolicy(turn_value_buffer=k) :
+                      CPUThreadsExecutionPolicy(threads=4,turn_value_buffer=k)
+    calls = Int[]
+    v = _tv_sequence(calls)
+    a = RandomWalk(0.001;rng_id=9120251,initial=0.003,lane=2)
+    b = OrnsteinUhlenbeck(0.002,4.0;rng_id=9120252,lane=3)
+    # A delayed use before the first immediate one, sharing across
+    # placements and both beams. The lag exceeds the shorter window.
+    c(x) = ThinCrabCavitySpec{1,T}(394e6;strengthX=(1e-4,),phase=(x,))
+    left = (c(delay(v[2],5)),c(v[1]+a+b))
+    right = (c(v[2]),c(delay(a,2)+b))
+    art = recording === nothing ? nothing :
+          RunArtifact(;storage=:memory,capacity=3,record_turn_values=recording,append=true)
+    task = strong ? StrongStrongTask(left,right;policy,artifact=art,loss_report=false) :
+                    TrackingTask((left...,right...);policy,artifact=art,loss_report=false)
+    beam(id) = Beam(64,policy,T;rng_id=id,reference=ReferenceParticle(:proton;E0=2.5e9),
+                    emit=(1e-8,1e-9,1e-4),npart=1e10)
+    beams = strong ? (beam(1),beam(2)) : (beam(1),)
+    start = 0
+    for n in (3,9)
+        audit = with_execution_audit(()->execute!(task,beams...;turns=n))
+        rows = _tv_receipts(audit)
+        @test length(rows) == length(beams)
+        @test getproperty.(rows,:beam) == collect(eachindex(beams))
+        for r in rows
+            _tv_check_buffer(r,k,n)
+            @test r.first_turn == start
+        end
+        @test sum(r.bytes for r in rows) <= first(rows).budget
+        start += n
+        @test calls == collect(0:start-1)
+        @test task.next_turn[] == start
+    end
+    coords = map(beam -> map(Array,coordinate_arrays(beam)),beams)
+    @test all(xs -> all(x -> all(isfinite,x),xs),coords)
+    art === nothing && return coords,nothing
+    records = turn_value_provenance(art)
+    @test length(records) == 2
+    @test all(w -> w.recording === recording && w.state === nothing,records)
+    @test all(w -> length(w.sources) == 5 && length(w.placements) == 4,records)
+    if !recording
+        @test all(w -> w.rows == 0 && w.values === w.fields === nothing,records)
+        return coords,nothing
+    end
+    @test getproperty.(records,:rows) == [3,9]
+    values = reduce(vcat,getproperty.(records,:values))
+    fields = reduce(vcat,getproperty.(records,:fields))
+    @test size(values) == (12,7) && size(fields) == (12,4)
+    # Independent recurrence and nominal prehistory. Physical columns
+    # retain line order even when both plans point to the first register.
+    walk, ou = 0.003, 0.0
+    walks = Float64[]
+    for n in 0:11
+        walk += 0.001 * octopus_normal(173,:philox,n,9120251,0,1026)
+        ou = exp(-0.25)*ou + 0.002*sqrt(-expm1(-0.5))*octopus_normal(173,:philox,n,9120252,0,1027)
+        push!(walks,walk)
+        want = (n < 5 ? 0.03 : -0.002*(n-4), (0.001*(n+1)+walk)+ou,
+                -0.002*(n+1), (n < 2 ? 0.0 : walks[n-1])+ou)
+        @test Tuple(fields[n+1,:]) === want
+        @test Tuple(values[n+1,:]) === (n < 5 ? 0.04 : 0.001*(n-4), want[1],
+            0.001*(n+1), want[3], walk, ou, n < 2 ? 0.0 : walks[n-1])
+    end
+    return coords,(values,fields)
+end
+
+@testset "Turn buffers preserve every row across windows, tasks and precisions" begin
+    O = Octopus
+    @test O._buffer_width(:auto,typemax(Int),3*8) == div(64*1024^2,24)
+    @test O._buffer_width(:auto,17,64*1024^2+1) == 1
+    @test O._buffer_width(:auto,0,8) == O._buffer_width(:auto,17,0) == 0
+    for device in (false,true)
+        if device && !CUDA_TESTS_ACTIVE
+            @test_skip "CUDA not available for buffered tracking and strong-strong lines"
+            continue
+        end
+        for T in (Float32,Float64), strong in (false,true)
+            reference = _tv_run_buffer(T,device,strong,0,true)
+            for k in (0,1,7,:auto), recording in (true,false,nothing)
+                k === 0 && recording === true && continue
+                @testset let device=device, T=T, strong=strong, buffer=k, record=recording
+                    coords,rows = _tv_run_buffer(T,device,strong,k,recording)
+                    @test isequal(coords,first(reference))
+                    recording === true && @test isequal(rows,last(reference))
+                end
+            end
+        end
+    end
+end
+
+@testset "Turn generators commit on success and reject a competing owner" begin
+    O = Octopus
+    rep() = _tv_coordinates(Float64,false)
+    snap(b) = map(copy,coordinate_arrays(b))
+    line(x) = (ThinCrabCavitySpec{1}(394e6;strengthX=(1e-4,),phase=(x,)),)
+    for k in (0,1,7,:auto)
+        policy = CPUThreadsExecutionPolicy(turn_value_buffer=k,threads=1)
+        calls = Int[]
+        v = _tv_sequence(calls; stop=5)
+        art = RunArtifact(;storage=:memory,capacity=2,record_turn_values=true,append=true)
+        t = TrackingTask(line(v[1]);policy,artifact=art,loss_report=false)
+        b = rep()
+        before = snap(b)
+        @test_throws "pair" execute!(t,b;start_turn=3)
+        @test isempty(calls) && snap(b) == before && t.next_turn[] == 0
+        a = with_execution_audit(()->execute!(t,b;turns=0))
+        _tv_check_buffer(only(_tv_receipts(a)),k,0)
+        @test isempty(calls)
+        execute!(t,b;turns=2)
+        @test calls == [0,1]
+        accepted = snap(b)
+        @test_throws "another task" execute!(TrackingTask(line(deepcopy(delay(v[2],1)));policy),rep())
+        for n in (0,1,3)
+            @test_throws "pair" execute!(t,b;start_turn=n)
+        end
+        @test snap(b) == accepted && t.next_turn[] == 2 && calls == [0,1]
+        @test length(turn_value_provenance(art)) == 2
+        err = try execute!(t,b;turns=8); "" catch e; sprint(showerror,e) end
+        @test occursin("pair",err) && occursin("turn 5",err) && occursin("exhausted",err)
+        @test calls == collect(0:5) && t.next_turn[] == 2
+        prefix = last(turn_value_provenance(art))
+        @test prefix.rows == 3 && prefix.fields[:,1] == [0.001*i for i in 3:5]
+        @test last(read(TaskOutput(art),:execution).current_turn) == 4
+        # The caller supplies the beam at the window entrance on retry.
+        retry = Phase6DRep(accepted...)
+        execute!(t,retry;start_turn=2,turns=3)
+        @test calls == [0:5; 2:4] && t.next_turn[] == 5
+        @test isequal(snap(retry),snap(b))
+        @test isequal(last(turn_value_provenance(art)).values,prefix.values)
+    end
+    # A refused admission does not reserve the first generator in a pair.
+    owned = RandomWalk(0.001;rng_id=9120253)
+    execute!(TrackingTask(line(owned)),rep())
+    free = _tv_sequence(Int[])[1]
+    @test_throws "another task" execute!(TrackingTask(line(free+owned)),rep())
+    execute!(TrackingTask(line(free)),rep())
+    @test_throws "another task" execute!(TrackingTask(line(free)),rep())
+end
+
+@testset "Buffered functions reposition, prepare bounded chunks and validate one turn at a time" begin
+    O = Octopus
+    for k in (0,1,7,:auto)
+        policy = CPUThreadsExecutionPolicy(turn_value_buffer=k)
+        calls = Int[]
+        x = TurnValue(n -> (push!(calls,n); 0.001*n); name="orbit",nominal=0.0)
+        art = RunArtifact(;storage=:memory,record_turn_values=true,append=true,capacity=2)
+        line(phase) = (ThinCrabCavitySpec{1}(394e6;strengthX=(1e-4,),phase=(phase,)),)
+        task = TrackingTask(line(x);policy,artifact=art,loss_report=false)
+        beam = _tv_coordinates(Float64,false)
+        control = _tv_coordinates(Float64,false)
+        for (start,n) in ((9,10),(6,0),(2,8))
+            empty!(calls)
+            audit = with_execution_audit(()->execute!(task,beam;start_turn=start,turns=n))
+            _tv_check_buffer(only(_tv_receipts(audit)),k,n)
+            @test calls == collect(start:start+n-1)
+            for i in calls
+                execute!(TrackingTask(line(0.001*i);loss_report=false),control;start_turn=i)
+            end
+            @test isequal(coordinate_arrays(beam),coordinate_arrays(control))
+            w = last(turn_value_provenance(art))
+            @test w.rows == n && w.first_turn == start
+            @test w.fields == w.values == reshape(0.001 .* calls,:,1)
+        end
+
+        # The realiser refuses the third row, after preparing exactly
+        # the first chunk(s). A source failure on turn four cannot mask it.
+        empty!(calls)
+        bad = TurnValue(n -> (push!(calls,n); n == 4 && error("later"); n == 2 ? -1.0 : 1.0);
+                        name="beta", nominal=1.0)
+        lens = Linear6DSpec(;beta1=(bad,1.,1.),beta2=(1.,1.,1.),dmu=(0.01,0.02,0.03))
+        broken = TrackingTask((lens,);policy,artifact=art,loss_report=false)
+        err = try execute!(broken,beam;turns=10); "" catch e; sprint(showerror,e) end
+        @test occursin("turn 2",err) && occursin("beta",err) && !occursin("later",err)
+        @test calls == (k in (0,1) ? collect(0:2) : collect(0:4))
+        @test last(turn_value_provenance(art)).rows == 2
+        @test last(read(TaskOutput(art),:execution).current_turn) == 1
+        @test broken.next_turn[] == 0
+    end
+end
+
+@testset "Turn generators survive rebinds and measurement copies" begin
+    O = Octopus
+    calls = Int[]
+    v = _tv_sequence(calls)
+    policy = CPUThreadsExecutionPolicy(turn_value_buffer=7)
+    spec = ThinCrabCavitySpec{1}(394e6;strengthX=(1e-4,),phase=(delay(v[1],2),))
+    art = RunArtifact(;storage=:memory,record_turn_values=true,append=true)
+    task = TrackingTask((spec,ApertureSpec(x_limit=1.));policy,artifact=art,loss_report=false)
+    # A fresh beam changes the loss-record binding and recompiles the line.
+    execute!(task,_tv_coordinates(Float64,false);turns=3)
+    old = O._turn_plan(task)
+    b = _tv_coordinates(Float64,false)
+    execute!(task,b;turns=2)
+    @test O._turn_plan(task) !== old
+    @test calls == collect(0:4)
+    @test last(turn_value_provenance(art)).fields[:,1] == [0.002,0.003]
+    # The same exact field copy path used for each timed variant.
+    copy_task = O._measure_task_copy(task,CPUThreadsExecutionPolicy())
+    execute!(copy_task,_tv_coordinates(Float64,false);turns=2)
+    @test task.next_turn[] == 5
+    execute!(task,b;turns=2)
+    @test calls == [0:6;5:6]
+    @test last(turn_value_provenance(art)).fields[:,1] == [0.004,0.005]
+    @test only(turn_value_provenance(copy_task.artifact)).fields == last(turn_value_provenance(art)).fields
+end
+
+@testset "Generator validation, delayed history and buffer reservations respect ownership" begin
+    O = Octopus
+    rep() = _tv_coordinates(Float64,false)
+    line(x) = (CorrectorSpec{Float64}(hkick=x),)
+    policy = CPUThreadsExecutionPolicy(turn_value_buffer=:auto)
+    x = RandomWalk(1e-6;rng_id=9120391,name="walk")
+    @test TurnValue(x;name="walk",nominal=0.) === x
+    c = only(line(x))
+    @test validate(ElementTrackingBackendConsistencyContract(;line=(c,),n_particles=8,turns=2)).passed
+    reading = O._rounding_read("walk",c,Float64;turns=2,arms=:cpu,n=8)
+    @test isempty(reading.violations)
+    task = TrackingTask((c,);policy)
+    execute!(task,rep())
+    rejected = TrackingTask((c,);policy)
+    @test_throws "another task" execute!(rejected,rep();turns=7)
+    p = O._turn_plan(rejected)
+    @test isempty(p.buffer.data) && isempty(p.row.generators)
+    @test O._TURN_BUFFER_RESERVED[] == 0
+    # Exercise the actual shared budget without allocating a production
+    # matrix. A second automatic window can use only the remainder.
+    a,b = O._TurnStreams(), O._TurnStreams()
+    try
+        @test O._reserve_turn_buffer!(a,:auto,7,8*1024^2) == 7
+        @test O._reserve_turn_buffer!(b,:auto,12,4*1024^2) == 2
+        @test O._TURN_BUFFER_RESERVED[] == O._TURN_VALUE_BUFFER_BUDGET
+        @test_throws "turn_value_buffer" O._reserve_turn_buffer!(O._TurnStreams(),:auto,1,8)
+    finally
+        O._discard_turn_streams!(b)
+        O._discard_turn_streams!(a)
+    end
+    @test O._TURN_BUFFER_RESERVED[] == 0
+
+    v = _tv_sequence(Int[])[1]
+    spec = only(line(v))
+    art = RunArtifact(;storage=:memory,record_turn_values=true)
+    t = TrackingTask((spec,);policy,artifact=art)
+    r = rep()
+    execute!(t,r;turns=3)
+    for i in 1:2
+        set_param!(spec,:hkick,delay(v,i))
+        execute!(t,r;turns=2)
+        @test vec(only(turn_value_provenance(art)).values[:,1]) == [0.001*j for j in (i+2):(i+3)]
+    end
+    set_param!(spec,:hkick,delay(v,4))
+    @test_throws "insufficient history" execute!(t,r)
+    @test t.next_turn[] == 7
+
+    # At turn one the delayed draw is turn zero's innovation only if
+    # both use the same counter settings.
+    for changed in (false,true)
+        set_global_rng!(seed=42,method=:philox)
+        a1 = RandomWalk(1e-6;rng_id=9120394)
+        a2 = delay(WhiteNoise(1e-6;rng_id=9120394),1)
+        probe = TrackingTask(line(a1+a2);policy)
+        execute!(probe,rep())
+        @test isempty(probe.reported_sharing)
+        changed && set_global_rng!(seed=43,method=:philox)
+        logs,_ = Test.collect_test_logs(() -> execute!(probe,rep()))
+        @test count(l -> occursin("overlap on rng_id",l.message),logs) == Int(!changed)
+    end
+end
+
+@testset "Scheduled segments share one generator and concurrent tasks admit one owner" begin
+    O = Octopus
+    calls = Int[]
+    pair = _tv_sequence(calls)
+    kick(x) = CorrectorSpec{Float64}(hkick=x)
+    bp = BPMObserver("mid")
+    schedule = ScheduledObserver(bp,AtTurns([1,3,7,10]))
+    policy = CPUThreadsExecutionPolicy(turn_value_buffer=7,threads=1)
+    t = TrackingTask((kick(pair[1]),schedule,kick(pair[2]));policy)
+    beam = _tv_coordinates(Float64,false)
+    control = _tv_coordinates(Float64,false)
+    for count in (5,7)
+        execute!(t,beam;turns=count)
+    end
+    @test bp.turns == [1,3,7,10]
+    @test length(t.plan_cache) == 2 && calls == collect(0:11)
+    for i in 1:12
+        execute!(TrackingTask((kick(0.001*i),kick(-0.002*i));policy),control)
+    end
+    @test isequal(coordinate_arrays(beam),coordinate_arrays(control))
+
+    x = RandomWalk(1e-6;rng_id=9120398)
+    tasks = ntuple(_->TrackingTask((kick(x),);policy),2)
+    function attempt(task)
+        b = _tv_coordinates(Float64,false)
+        try
+            execute!(task,b)
+            return :advanced
+        catch err
+            err isa ArgumentError && occursin("another task",err.msg) || rethrow()
+            return :refused
+        end
+    end
+    attempts = map(task -> Threads.@spawn(attempt(task)),tasks)
+    @test sort(collect(fetch.(attempts))) == [:advanced,:refused]
+    @test sum(task.next_turn[] for task in tasks) == 1
 end

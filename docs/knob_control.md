@@ -181,8 +181,10 @@ the same shape as its nominal. Use `v[1]`, `v[2]` and so on to bind
 individual outputs. Using the same source in several expressions shares
 one evaluation per turn. A knob holds a scalar, so select a column before
 assigning a joint source to a knob. The namespace returns a live reference
-for a program knob. `knob_value` refuses that reference and directs the
-caller to `turn_value`. To replace a program, redeclare it with `@knob`.
+for a program knob. Read addressable sources with `turn_value`.
+A generator knob such as `@knob rf.walk = RandomWalk(1e-5; rng_id=9)`
+advances only in its owning task. Inspect its recorded outputs with
+`turn_value_provenance`. To replace a program, redeclare it with `@knob`.
 
 Library noise sources also form expressions. For example,
 `jitter = @knob rf.jitter = WhiteNoise(1e-4; rng_id=12, lane=2)` and

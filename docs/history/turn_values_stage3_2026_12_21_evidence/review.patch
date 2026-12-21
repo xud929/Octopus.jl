@@ -1,0 +1,560 @@
+diff --git a/src/beam/Beam.jl b/src/beam/Beam.jl
+index e815bbb9..a9f573ea 100644
+--- a/src/beam/Beam.jl
++++ b/src/beam/Beam.jl
+@@ -666,3 +666,4 @@ function configuration_report(policy::AbstractExecutionPolicy, rep::Phase6DRep)
+-		# Only the worker count resolves from storage. Preserve the
+-		# communicator options and buffer exactly as in the policy report.
+-		return (threads_entry, Base.tail(configuration_report(policy))...)
++		return (threads_entry,
++			ConfigurationEntry(:ranks, policy.ranks, policy.ranks, :unresolved,
++				"read from the MPI communicator at execution", :multi_process_communicator),
++			_turn_value_buffer_entry(policy))
+diff --git a/src/contracts/Contracts.jl b/src/contracts/Contracts.jl
+index c1ec6a87..bba06876 100644
+--- a/src/contracts/Contracts.jl
++++ b/src/contracts/Contracts.jl
+@@ -1217,9 +1217,4 @@ function _turn_value_buffer_applied(v, requested, turns, row_bytes)
+-    k = if !active || turns == 0
+-        0
+-    elseif requested === :auto
+-        clamp(div(_TURN_VALUE_BUFFER_BUDGET, row_bytes), 1, turns)
+-    else
+-        min(requested, turns)
+-    end
+-    rows = active && turns > 0 ? max(1, k) : 0
+-    fills = rows > 0 ? cld(turns, rows) : 0
++    k = !active ? 0 : requested === :auto ?
++        clamp(div(_TURN_VALUE_BUFFER_BUDGET, row_bytes), 1, turns) : min(requested, turns)
++    rows = active ? max(1, k) : 0
++    fills = active ? cld(turns, rows) : 0
+@@ -1267,4 +1262 @@ function _turn_value_buffer_effectiveness(backend, base)
+-            plan = _turn_plan(task)
+-            active == (plan !== nothing) || return ContractResult(false,
+-                "$(P) turn_value_buffer=$(case) did not select the expected turn-value plan"; metrics)
+-            width = active ? sizeof(plan.row.values) : 0
++            width = active ? sizeof(_turn_plan(task).row.values) : 0
+@@ -1280,2 +1272 @@ function _turn_value_buffer_effectiveness(backend, base)
+-    isempty(metrics) && return ContractResult(false, "No turn-value buffers checked on $(backend)"; metrics)
+-    return ContractResult(true, "Turn-value buffers checked on $(backend)"; metrics)
++    return ContractResult(!isempty(metrics), "Turn-value buffers on $(backend)"; metrics)
+@@ -2005,9 +1995,0 @@ end
+-# A comparison executes several fresh tasks on the same spec, including
+-# the precision and perturbed arms. Each uses a private generator state.
+-# A contract must never reserve an input that belongs to the caller.
+-function _comparison_task(line; kwargs...)
+-    task = TrackingTask(line;kwargs...)
+-    task.turn_streams.preview = true
+-    return task
+-end
+-
+@@ -2032 +2014 @@ function validate(contract::ElementTrackingBackendConsistencyContract; kwargs...
+-    task_a = _comparison_task(contract.line; policy=_contract_policy(contract.backend_a))
++    task_a = TrackingTask(contract.line; policy=_contract_policy(contract.backend_a))
+@@ -2037 +2019 @@ function validate(contract::ElementTrackingBackendConsistencyContract; kwargs...
+-        execute!(_comparison_task(contract.line; policy=_contract_policy(contract.backend_b)),
++        execute!(TrackingTask(contract.line; policy=_contract_policy(contract.backend_b)),
+@@ -2099 +2081 @@ function _contract_rounding_verdict!(metrics, contract, task, base, rep_a, rep_b
+-                execute!(_comparison_task(contract.line; policy=_contract_policy(CPUThreadsBackend)), rep; turns=contract.turns)
++                execute!(TrackingTask(contract.line; policy=_contract_policy(CPUThreadsBackend)), rep; turns=contract.turns)
+@@ -2141 +2123 @@ function _cross_backend_track!(rep, element, policy, turns::Integer)
+-        task = _comparison_task((element,); policy=policy)
++        task = TrackingTask((element,); policy=policy)
+@@ -2150 +2132 @@ function _cross_backend_track!(rep, element, policy, turns::Integer)
+-        execute!(_comparison_task(element isa Tuple ? element : (element,); policy=policy), rep; turns=turns)
++        execute!(TrackingTask(element isa Tuple ? element : (element,); policy=policy), rep; turns=turns)
+diff --git a/src/contracts/rounding_reader.jl b/src/contracts/rounding_reader.jl
+index 0fa1296c..77e892d3 100644
+--- a/src/contracts/rounding_reader.jl
++++ b/src/contracts/rounding_reader.jl
+@@ -188 +188 @@ function _rounding_series(el, policy, rep, turns::Integer; rng=_cross_backend_po
+-    task = el isa AbstractTrackOp ? nothing : _comparison_task(el isa Tuple ? el : (el,); policy=policy, loss_report=false)
++    task = el isa AbstractTrackOp ? nothing : TrackingTask(el isa Tuple ? el : (el,); policy=policy, loss_report=false)
+@@ -239 +239 @@ function _rounding_reference_series(big_el, base, turns::Integer; rng=_cross_bac
+-                task = _comparison_task(big_el isa Tuple ? big_el : (big_el,); policy=cpu, loss_report=false)
++                task = TrackingTask(big_el isa Tuple ? big_el : (big_el,); policy=cpu, loss_report=false)
+diff --git a/src/knobs/turn_generators.jl b/src/knobs/turn_generators.jl
+index 98b9e723..9c693689 100644
+--- a/src/knobs/turn_generators.jl
++++ b/src/knobs/turn_generators.jl
+@@ -59,2 +59 @@ function TurnValue(g; name=nothing, nominal=nothing)
+-    if g isa Union{Nothing,Number,Symbol,AbstractString,Base.AbstractChannel,
+-                   Base.Iterators.Stateful,IO,Random.AbstractRNG} ||
++    if g isa Union{Number,AbstractString,Base.AbstractChannel,Base.Iterators.Stateful,IO,Random.AbstractRNG} ||
+@@ -125 +123,0 @@ function TurnValue(v::TurnSource{<:_StochasticGenerator}; name=nothing, nominal=
+-    label == s.name && isequal(base,s.nominal) && return v
+diff --git a/src/tasks/ExecutionMeasurement.jl b/src/tasks/ExecutionMeasurement.jl
+index 8887f27a..6bad716b 100644
+--- a/src/tasks/ExecutionMeasurement.jl
++++ b/src/tasks/ExecutionMeasurement.jl
+@@ -218 +218 @@ function _measure_task_copy(task::T, policy::AbstractExecutionPolicy) where {T<:
+-                      rule === :preview ? _TurnStreams(v.token,true,copy(v.committed),IdDict(),0,()) :
++                      rule === :preview ? _TurnStreams(v.token,true,copy(v.committed),IdDict()) :
+@@ -658,3 +657,0 @@ carries every field of the beam (its current reference included).
+-Each variant starts its generators from the caller's committed positions,
+-with private iterator states and delayed history. A measurement cannot
+-reserve a fresh generator or advance the caller's position.
+diff --git a/src/tasks/Tasks.jl b/src/tasks/Tasks.jl
+index 65a3808c..fd62181b 100644
+--- a/src/tasks/Tasks.jl
++++ b/src/tasks/Tasks.jl
+@@ -248,3 +248,4 @@ element and before task observers. Program steps never assign global knobs.
+-Static lines skip refresh. The task owns each generator's state and
+-delayed outputs across calls, even if the line recompiles or a different
+-segment runs. The execution policy controls `turn_value_buffer`.
++Static lines skip refresh. A noise rule's successor lives in the segment
++or in a local on the fast loop. That local
++dies with the call (`docs/current_runtime.md`), so neither loop persists a
++rule's successor across `execute!` calls -- see `execute!`.
+@@ -1256,6 +1257,4 @@ run across multiple `execute!` calls preserves schedules, counter-based random
+-streams and physical inputs. With addressable sources, a nonnegative
+-`start_turn` repositions the task. A generator must start at zero and continue
+-at the next turn, including after a beam change. Only one task may advance
+-it. A failed call leaves its state at the window entrance. Restore the
+-entrance coordinates before retrying if earlier turns moved the beam.
+-A failed call does not advance the stored turn,
++streams and physical inputs. Turn values are addressable by absolute turn.
++Set `start_turn` to a non-negative
++integer to explicitly reposition the task before that call, for example when
++restoring a checkpoint. A failed call does not advance the stored turn,
+@@ -2515,2 +2514,6 @@ function _execute_fast_tracking_turns!(rep, runtime_elems, turns::Int,
+-        # The host plan owns the sources. Only refreshed maps go into
+-        # the local tuple. The general loop handles artifact recording.
++        # PURE per-turn update (design 4.4): rebind the local to the rebuilt
++        # tuple -- same type, zero allocation -- and track that one. Nothing is
++        # mutated in place; the rebound tuple carries a rule's successor. The
++        # plain hook, never the recording one: this loop is taken only without
++        # an artifact (see the predicate in `_execute_tracking_task!`), so there
++        # is no series to record here and the general loop owns the recorder.
+diff --git a/src/tasks/strongstrong/interface.jl b/src/tasks/strongstrong/interface.jl
+index f84611c4..0994d190 100644
+--- a/src/tasks/strongstrong/interface.jl
++++ b/src/tasks/strongstrong/interface.jl
+@@ -2930,2 +2929,0 @@ function validate_configuration_metadata()
+-    mp_schema.shard.default === default_mp.shard ||
+-        push!(errors, "multi-process policy metadata shard default disagrees with constructor")
+@@ -3914,5 +3912,2 @@ elements, diagnostics, and luminosity output retain global turn numbering across
+-replaced default keeps that turn. A nonnegative `start_turn` can reposition
+-addressable inputs. A generator on either line requires contiguous windows
+-from turn zero. Both lines can share one generator. A failed call leaves the
+-stored turn and generator state at the window entrance. Coordinates from
+-earlier turns may already have changed.
++replaced default keeps that turn. Set `start_turn` to a non-negative integer to explicitly
++reposition the task before the call. A failed call does not advance the stored turn.
+diff --git a/src/tasks/turn_buffer.jl b/src/tasks/turn_buffer.jl
+index fd601b02..2f9aa060 100644
+--- a/src/tasks/turn_buffer.jl
++++ b/src/tasks/turn_buffer.jl
+@@ -5 +4,0 @@ const _TURN_OWNER_LOCK = ReentrantLock()
+-const _TURN_BUFFER_RESERVED = Ref(0)  # bytes in concurrent automatic windows
+@@ -8 +7 @@ mutable struct _TurnStreams
+-    preview::Bool
++    const preview::Bool
+@@ -11,2 +9,0 @@ mutable struct _TurnStreams
+-    reserved::Int
+-    plans::Tuple
+@@ -14 +11 @@ end
+-_TurnStreams() = _TurnStreams(Ref(nothing), false, IdDict(), IdDict(), 0, ())
++_TurnStreams() = _TurnStreams(Ref(nothing), false, IdDict(), IdDict())
+@@ -20 +17 @@ mutable struct _TurnSequence{S,W,N,P}
+-    history::Vector{NTuple{N,W}}
++    const history::Vector{NTuple{N,W}}
+@@ -24,3 +20,0 @@ mutable struct _TurnSequence{S,W,N,P}
+-    seed::UInt64
+-    method::UInt8
+-    since::Int
+@@ -28 +22 @@ end
+-function _turn_sequence(s, row::_TurnRow{W}) where W
++function _turn_sequence(s, ::Type{W}) where W
+@@ -31 +25 @@ function _turn_sequence(s, row::_TurnRow{W}) where W
+-    return _TurnSequence{typeof(s),W,N,P}(s, NTuple{N,W}[], 1, 0, nothing, row.live_seed, row.live_method, 0)
++    return _TurnSequence{typeof(s),W,N,P}(s, NTuple{N,W}[], 1, 0, nothing)
+@@ -34,2 +28 @@ function _copy_sequence(h::_TurnSequence)
+-    return typeof(h)(h.source, copy(h.history), h.limit, h.next, deepcopy(h.state),
+-                     h.seed, h.method, h.since)
++    return typeof(h)(h.source, copy(h.history), h.limit, h.next, deepcopy(h.state))
+@@ -63 +56 @@ end
+-function _bind_generator!(streams, s, lag, row::_TurnRow{W}, first_turn) where W
++function _bind_generator!(streams, s, lag, W, first_turn)
+@@ -72 +65 @@ function _bind_generator!(streams, s, lag, row::_TurnRow{W}, first_turn) where W
+-        h = prior === nothing ? _turn_sequence(s,row) : _copy_sequence(prior)
++        h = prior === nothing ? _turn_sequence(s,W) : _copy_sequence(prior)
+@@ -75,3 +67,0 @@ function _bind_generator!(streams, s, lag, row::_TurnRow{W}, first_turn) where W
+-        if h.seed != row.live_seed || h.method != row.live_method
+-            h.seed, h.method, h.since = row.live_seed, row.live_method, first_turn
+-        end
+@@ -80,2 +70 @@ function _bind_generator!(streams, s, lag, row::_TurnRow{W}, first_turn) where W
+-    # The old ring holds the last limit samples, even after wrapping.
+-    # A new lag can use all of them if we make room for the current row.
++    # A larger lag is possible while the ring still holds the whole prefix.
+@@ -83 +72 @@ function _bind_generator!(streams, s, lag, row::_TurnRow{W}, first_turn) where W
+-        length(h.history) >= min(lag,h.next) || throw(ArgumentError(
++        length(h.history) == h.next || throw(ArgumentError(
+@@ -85,9 +74 @@ function _bind_generator!(streams, s, lag, row::_TurnRow{W}, first_turn) where W
+-        limit = lag == typemax(Int) ? lag : lag+1
+-        if h.next > h.limit
+-            grown = fill(first(h.history),limit)
+-            for n in h.next-h.limit:h.next-1
+-                grown[mod(n,limit)+1] = h.history[mod(n,h.limit)+1]
+-            end
+-            h.history = grown
+-        end
+-        h.limit = limit
++        h.limit = lag == typemax(Int) ? lag : lag+1
+@@ -117,2 +97,0 @@ end
+-# Registered before allocation. This outer cleanup also covers owner,
+-# artifact, observer and MPI refusals before the tracking loop is entered.
+@@ -120,5 +99 @@ function _discard_turn_streams!(streams)
+-    for p in streams.plans
+-        p === nothing || _release_turn_buffer!(p)
+-    end
+-    streams.plans = ()
+-    isempty(streams.pending) && streams.reserved == 0 && return
++    isempty(streams.pending) && return
+@@ -126,2 +100,0 @@ function _discard_turn_streams!(streams)
+-        _TURN_BUFFER_RESERVED[] -= streams.reserved
+-        streams.reserved = 0
+@@ -154 +126,0 @@ mutable struct _TurnBuffer{W}
+-    agreed::Bool
+@@ -158 +130 @@ _TurnBuffer(row::_TurnRow{W}) where W =
+-    _TurnBuffer(Matrix{W}(undef,0,0), 0, 0, 0, 0, nothing, false, false, row.offsets)
++    _TurnBuffer(Matrix{W}(undef,0,0), 0, 0, 0, 0, nothing, false, row.offsets)
+@@ -160 +132 @@ _TurnBuffer(row::_TurnRow{W}) where W =
+-function _buffer_width(request, turns, bytes, budget=_TURN_VALUE_BUFFER_BUDGET)
++function _buffer_width(request, turns, bytes)
+@@ -162 +134 @@ function _buffer_width(request, turns, bytes, budget=_TURN_VALUE_BUFFER_BUDGET)
+-    request === :auto && return clamp(div(budget,bytes),1,turns)
++    request === :auto && return clamp(div(_TURN_VALUE_BUFFER_BUDGET,bytes),1,turns)
+@@ -165,14 +136,0 @@ end
+-function _reserve_turn_buffer!(streams,request,turns,bytes)
+-    request === :auto && turns > 0 || return _buffer_width(request,turns,bytes)
+-    lock(_TURN_OWNER_LOCK) do
+-        remaining = _TURN_VALUE_BUFFER_BUDGET - _TURN_BUFFER_RESERVED[]
+-        # One oversized row is the documented minimum for a single
+-        # window. A second call must not exceed the process allowance.
+-        remaining < bytes && _TURN_BUFFER_RESERVED[] > 0 && throw(ArgumentError(
+-            "turn_value_buffer=:auto has insufficient space for one row while another window is active"))
+-        width = _buffer_width(request,turns,bytes,remaining)
+-        streams.reserved = width * bytes
+-        _TURN_BUFFER_RESERVED[] += streams.reserved
+-        return width
+-    end
+-end
+@@ -197 +155 @@ function _configure_turn_buffer!(streams, plan, first_turn, turns, width)
+-        row.generators[i] = _bind_generator!(streams,s,row.delays[i],row,first_turn)
++        row.generators[i] = _bind_generator!(streams,s,row.delays[i],eltype(row.values),first_turn)
+@@ -232,2 +190,2 @@ function _start_turn_plans!(task, plans, policy, first_turn, turns, lines, reps)
+-            width = _reserve_turn_buffer!(task.turn_streams,request,turns,bytes)
+-            task.turn_streams.plans = plans
++            width = _buffer_width(request,turns,bytes)
++            draws = _check_turn_sources!(task.reported_sharing,plans,first_turn,turns,lines,reps)
+@@ -238,2 +195,0 @@ function _start_turn_plans!(task, plans, policy, first_turn, turns, lines, reps)
+-            draws = _check_turn_sources!(task.reported_sharing,plans,first_turn,turns,lines,reps,
+-                                         task.turn_streams.pending)
+@@ -258 +214 @@ function _store_turn!(p, turn)
+-        err isa InterruptException && _mp_nranks() == 1 && rethrow()
++        err isa InterruptException && rethrow()
+@@ -270,10 +226,2 @@ function _store_turn!(p, turn)
+-    first = b.count*size(b.data,1)
+-    if b.replay
+-        # A replacement tape need not have the same number of registers.
+-        # Retain the original storage allocation and source column layout.
+-        for i in eachindex(row.inputs)
+-            copyto!(b.data,first+b.offsets[i],row.values,row.offsets[i],_turn_count(row.inputs[i]))
+-        end
+-    else
+-        copyto!(b.data,first+1,row.values,1,length(row.values))
+-    end
++    n = length(row.values)
++    copyto!(b.data, b.count*n+1, row.values, 1, n)
+@@ -285,0 +234,4 @@ function _begin_chunk!(p, first_turn)
++    if size(b.data,1) != length(row.values)
++        b.data = similar(row.values,length(row.values),b.width)
++    end
++    b.offsets = row.offsets
+@@ -288,2 +240 @@ function _begin_chunk!(p, first_turn)
+-    b.replay = size(b.data,1) != length(row.values)
+-    b.replay || (b.offsets = row.offsets)
++    b.replay = false
+diff --git a/src/tasks/turn_plan.jl b/src/tasks/turn_plan.jl
+index 93ece77d..5dd5c570 100644
+--- a/src/tasks/turn_plan.jl
++++ b/src/tasks/turn_plan.jl
+@@ -247,21 +247,2 @@ end
+-# One digest per fill in the ordinary case. A minimum on both d and
+-# its complement yields the minimum and maximum in a single collective.
+-# Realisers can still fail locally, so each later turn votes on success.
+-# If a chunk differs, fall back to row comparisons to keep its valid
+-# prefix and refuse at the first divergent turn, even on the other beam.
+-function _turn_digest(data, n)
+-    digest = UInt64(0xcbf29ce484222325)
+-    for i in 1:n
+-        digest = (digest ⊻ reinterpret(UInt64,data[i])) * UInt64(0x100000001b3)
+-    end
+-    return digest
+-end
+-function _turn_vote(ok, digest, turn)
+-    vote = UInt64[ok,digest,~digest]
+-    _mp_allmin!(vote)
+-    vote[1] == 1 || _turn_disagreement(turn)
+-    return vote[2] == ~vote[3]
+-end
+-_turn_disagreement(turn) = throw(ArgumentError(
+-    "turn values disagree across ranks or a rank refused turn $turn. " *
+-    "Check that every function and generator is deterministic."))
++# Reduce a fixed-size digest even on a local refusal so that no healthy
++# peer proceeds to a tracking collective while another has thrown.
+@@ -269,15 +250,3 @@ function _agree_turn!(plan, ok, turn)
+-    b, values = plan.buffer, plan.row.values
+-    if b.width > 1
+-        if turn == b.first
+-            # Replayed registers are only defined at consumption. Never
+-            # hash uninitialised storage or a not-yet-evaluated tape.
+-            digest = b.replay ? UInt64(0) : _turn_digest(b.data,b.count*size(b.data,1))
+-            b.agreed = _turn_vote(ok,digest,turn) && !b.replay
+-            # All ranks must take the same fallback, even if only one
+-            # rank failed to evaluate an expression in advance.
+-            b.agreed && digest != 0 && return nothing
+-            b.agreed = false
+-        elseif b.agreed
+-            _mp_global_count(!ok) == 0 || _turn_disagreement(turn)
+-            return nothing
+-        end
++    digest = UInt64(0xcbf29ce484222325)
++    for x in plan.row.values
++        digest = (digest ⊻ reinterpret(UInt64,x)) * UInt64(0x100000001b3)
+@@ -285,2 +254,6 @@ function _agree_turn!(plan, ok, turn)
+-    _turn_vote(ok,_turn_digest(values,length(values)),turn) || _turn_disagreement(turn)
+-    return nothing
++    lo = UInt64[ok, digest]
++    hi = copy(lo)
++    _mp_allmin!(lo)
++    _mp_allmax!(hi)
++    lo[1] == 1 && lo == hi || throw(ArgumentError(
++        "turn values disagree across ranks or a rank refused turn $turn. Check that every function is pure."))
+@@ -303 +275,0 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing)
+-        _mp_nranks() > 1 && _agree_turn!(p,false,turn)
+@@ -304,0 +277 @@ function _refresh_plan!(p::TurnValuePlan, reference, turn, other=nothing)
++        _mp_nranks() > 1 && _agree_turn!(p,false,turn)
+@@ -336 +309 @@ function _record_turn_plan!(plan, policy, first_turn, turns; program=nothing, be
+-    row_bytes = width == 0 ? sizeof(plan.row.values) : div(sizeof(plan.buffer.data),rows)
++    row_bytes = sizeof(plan.row.values)
+diff --git a/src/tasks/turn_record.jl b/src/tasks/turn_record.jl
+index b18840a6..720ccddc 100644
+--- a/src/tasks/turn_record.jl
++++ b/src/tasks/turn_record.jl
+@@ -141 +141 @@ end
+-function _turn_overlap(a, b, first_turn, turns, sequences=nothing)
++function _turn_overlap(a, b, first_turn, turns)
+@@ -153,9 +153,2 @@ function _turn_overlap(a, b, first_turn, turns, sequences=nothing)
+-        base = _base_turn_source(source)
+-        if _is_turn_generator(base)
+-            # Earlier innovations with this same seed and method still
+-            # drive the state. A delayed white draw may reuse one now.
+-            start = sequences === nothing ? first_turn : sequences[base.owner].since
+-            return start:(first_turn+turns-1)
+-        end
+-        lag = _source_delay(source)
+-        k = base isa _PinkNoise ? i-1 : 0
++        lag = _is_turn_generator(_base_turn_source(source)) ? 0 : _source_delay(source)
++        k = _base_turn_source(source) isa _PinkNoise ? i-1 : 0
+@@ -217 +210 @@ end
+-function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, sequences=nothing)
++function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps)
+@@ -252 +245 @@ function _check_turn_sources!(reported, plans, first_turn, turns, lines, reps, s
+-                overlap = _turn_overlap(source,other,first_turn,turns,sequences)
++                overlap = _turn_overlap(source,other,first_turn,turns)
+diff --git a/test/mpi_seam_check.jl b/test/mpi_seam_check.jl
+index 5ee4288c..46959c61 100644
+--- a/test/mpi_seam_check.jl
++++ b/test/mpi_seam_check.jl
+@@ -457,5 +456,0 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
+-        if nranks > 1
+-            digests = count(r -> r.consumer === :multi_process_collective &&
+-                            r.values.kind === :allmin && r.values.count == 3, execution_receipts(audit))
+-            digests == length(plans)*cld(turns,rows) || fail("wrong number of fill digest votes: $digests")
+-        end
+@@ -567 +562 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
+-        for fault in (:value, :throw, :interrupt)
++        for fault in (:value, :throw)
+@@ -571 +565,0 @@ let rank = child_rank(), nranks = MPI.Comm_size(MPI.COMM_WORLD)
+-                fault === :interrupt && throw(InterruptException())
+diff --git a/test/suite/contracts_metadata.jl b/test/suite/contracts_metadata.jl
+index d697a278..542d36ea 100644
+--- a/test/suite/contracts_metadata.jl
++++ b/test/suite/contracts_metadata.jl
+@@ -2143 +2143 @@ end
+-    @test !isempty(policies)
++    @test Set(policies) == Set((CPUThreadsExecutionPolicy, MultiProcessExecutionPolicy, CUDAExecutionPolicy))
+@@ -2186,2 +2186 @@ end
+-                    task_report = configuration_report(TrackingTask((DriftSpec(L=0.0),); policy=p), rep)
+-                    @test buffer_entry(task_report.policy).requested === request
++                    @test buffer_entry(configuration_report(TrackingTask((DriftSpec(L=0.0),); policy=p), rep).policy).requested === request
+diff --git a/test/suite/mpi.jl b/test/suite/mpi.jl
+index eeac62c5..fd95dca3 100644
+--- a/test/suite/mpi.jl
++++ b/test/suite/mpi.jl
+@@ -277,7 +276,0 @@ end
+-    policy_probe = MultiProcessExecutionPolicy(shard=:balanced,turn_value_buffer=7)
+-    rep_probe = Octopus._contract_default_initial_rep(16)
+-    for entries in (configuration_report(policy_probe,rep_probe),
+-                    configuration_report(TrackingTask((DriftSpec(L=0.0),);policy=policy_probe),rep_probe).policy)
+-        @test only(e for e in entries if e.name === :shard) == balanced_entry
+-        @test only(e for e in entries if e.name === :turn_value_buffer).requested == 7
+-    end
+@@ -1617 +1610 @@ if _lane_gate("The multi-process seam runs under an MPI launcher")
+-                    @test "MPI-TURN-VALUES rank=$(rank) nranks=$(ranks) cases=8 refusal_checks=$(ranks > 1 ? 8 : 0) OK" in tv_receipts
++                    @test "MPI-TURN-VALUES rank=$(rank) nranks=$(ranks) cases=8 refusal_checks=$(ranks > 1 ? 7 : 0) OK" in tv_receipts
+diff --git a/test/suite/reference_preparation.jl b/test/suite/reference_preparation.jl
+index a412aadf..684b525d 100644
+--- a/test/suite/reference_preparation.jl
++++ b/test/suite/reference_preparation.jl
+@@ -2221,21 +2220,0 @@ end
+-
+-@testset "A recompile can change the tape width without resizing the admitted chunk" begin
+-    energy = @knob tv3resize.energy = TurnProgram([2.5e9,2.51e9,2.52e9])
+-    ref = ReferenceParticle(:proton;E0=energy)
+-    for k in (:auto,3)
+-        calls = Int[]
+-        x = TurnValue((begin push!(calls,n); 0.01*n end for n in 0:8); name="angle",nominal=0.)
+-        c = ThinCrabCavitySpec{1}(394e6;strengthX=(1e-4,),phase=(x,))
+-        policy = CPUThreadsExecutionPolicy(turn_value_buffer=k)
+-        art = RunArtifact(;storage=:memory,record_turn_values=true)
+-        hook = _RecompileNoise(()->set_param!(c,:phase,(2*x,)))
+-        task = TrackingTask((c,);reference_program=ref,hooks=(hook,),policy,artifact=art)
+-        b = _rp_beam(Float64,ref)
+-        audit = with_execution_audit(()->execute!(task,b;turns=9))
+-        r = _rp_receipt(audit,:turn_values)
+-        @test r.recompiles == 1 && r.fills == (k === :auto ? 1 : 3)
+-        @test r.bytes == r.rows*2*sizeof(Float64)
+-        @test calls == collect(0:8)
+-        @test only(turn_value_provenance(art)).fields[:,2] == 0.02 .* collect(0:8)
+-    end
+-end
+diff --git a/test/suite/turn_modulation.jl b/test/suite/turn_modulation.jl
+index ca62d5c8..3614c6d4 100644
+--- a/test/suite/turn_modulation.jl
++++ b/test/suite/turn_modulation.jl
+@@ -1541 +1541 @@ Base.iterate(g::_TurnIteratorProbe, state...) = g.step(state...)
+-    function next_pair(state...)
++    probe = _TurnIteratorProbe() do state...
+@@ -1545 +1544,0 @@ Base.iterate(g::_TurnIteratorProbe, state...) = g.step(state...)
+-    probe = _TurnIteratorProbe(next_pair)
+@@ -1638,5 +1637,2 @@ Base.iterate(g::_TurnIteratorProbe, state...) = g.step(state...)
+-        # A later execution can use different live settings from those
+-        # captured at compile. Neither the step nor its receipt may go stale.
+-        r = O._TurnRow(W; seed=41, method=method === :philox ? :splitmix : :philox)
+-        r.live_seed, r.live_method = seed, O.rng_method_code(method)
+-        sigma, initial = 0.123, -0.251
++        r = O._TurnRow(W; seed, method)
++        sigma, initial = 0.125, -0.25
+@@ -1676 +1672 @@ Base.iterate(g::_TurnIteratorProbe, state...) = g.step(state...)
+-        recurrence(Float64, method, lane, 2.51)
++        recurrence(Float64, method, lane, 2.5)
+@@ -1680 +1676 @@ Base.iterate(g::_TurnIteratorProbe, state...) = g.step(state...)
+-            recurrence(BigFloat, :philox, 9, 2.51)
++            recurrence(BigFloat, :philox, 9, 2.5)
+@@ -4036 +4032 @@ end
+-        lens = Linear6DSpec(;beta1=(bad,1.,1.),beta2=(1.,1.,1.),dmu=(0.01,0.02,0.03))
++        lens = Linear6DSpec(;beta1=(bad,1.,1.),dmu=(0.01,0.02,0.03))
+@@ -4072,100 +4067,0 @@ end
+-
+-@testset "Generator validation, delayed history and buffer reservations respect ownership" begin
+-    O = Octopus
+-    rep() = _tv_coordinates(Float64,false)
+-    line(x) = (CorrectorSpec{Float64}(hkick=x),)
+-    policy = CPUThreadsExecutionPolicy(turn_value_buffer=:auto)
+-    x = RandomWalk(1e-6;rng_id=9120391,name="walk")
+-    @test TurnValue(x;name="walk",nominal=0.) === x
+-    c = only(line(x))
+-    @test validate(ElementTrackingBackendConsistencyContract(;line=(c,),n_particles=8,turns=2)).passed
+-    reading = O._rounding_read("walk",c,Float64;turns=2,arms=:cpu,n=8)
+-    @test isempty(reading.violations)
+-    task = TrackingTask((c,);policy)
+-    execute!(task,rep())
+-    rejected = TrackingTask((c,);policy)
+-    @test_throws "another task" execute!(rejected,rep();turns=7)
+-    p = O._turn_plan(rejected)
+-    @test isempty(p.buffer.data) && isempty(p.row.generators)
+-    @test O._TURN_BUFFER_RESERVED[] == 0
+-    # Exercise the actual shared budget without allocating a production
+-    # matrix. A second automatic window can use only the remainder.
+-    a,b = O._TurnStreams(), O._TurnStreams()
+-    try
+-        @test O._reserve_turn_buffer!(a,:auto,7,8*1024^2) == 7
+-        @test O._reserve_turn_buffer!(b,:auto,12,4*1024^2) == 2
+-        @test O._TURN_BUFFER_RESERVED[] == O._TURN_VALUE_BUFFER_BUDGET
+-        @test_throws "turn_value_buffer" O._reserve_turn_buffer!(O._TurnStreams(),:auto,1,8)
+-    finally
+-        O._discard_turn_streams!(b)
+-        O._discard_turn_streams!(a)
+-    end
+-    @test O._TURN_BUFFER_RESERVED[] == 0
+-
+-    v = _tv_sequence(Int[])[1]
+-    spec = only(line(v))
+-    art = RunArtifact(;storage=:memory,record_turn_values=true)
+-    t = TrackingTask((spec,);policy,artifact=art)
+-    r = rep()
+-    execute!(t,r;turns=3)
+-    for i in 1:2
+-        set_param!(spec,:hkick,delay(v,i))
+-        execute!(t,r;turns=2)
+-        @test vec(only(turn_value_provenance(art)).values[:,1]) == [0.001*j for j in (i+2):(i+3)]
+-    end
+-    set_param!(spec,:hkick,delay(v,4))
+-    @test_throws "insufficient history" execute!(t,r)
+-    @test t.next_turn[] == 7
+-
+-    # At turn one the delayed draw is turn zero's innovation only if
+-    # both use the same counter settings.
+-    for changed in (false,true)
+-        set_global_rng!(seed=42,method=:philox)
+-        a1 = RandomWalk(1e-6;rng_id=9120394)
+-        a2 = delay(WhiteNoise(1e-6;rng_id=9120394),1)
+-        probe = TrackingTask(line(a1+a2);policy)
+-        execute!(probe,rep())
+-        @test isempty(probe.reported_sharing)
+-        changed && set_global_rng!(seed=43,method=:philox)
+-        logs,_ = Test.collect_test_logs(() -> execute!(probe,rep()))
+-        @test count(l -> occursin("overlap on rng_id",l.message),logs) == Int(!changed)
+-    end
+-end
+-
+-@testset "Scheduled segments share one generator and concurrent tasks admit one owner" begin
+-    O = Octopus
+-    calls = Int[]
+-    pair = _tv_sequence(calls)
+-    kick(x) = CorrectorSpec{Float64}(hkick=x)
+-    bp = BPMObserver("mid")
+-    schedule = ScheduledObserver(bp,AtTurns([1,3,7,10]))
+-    policy = CPUThreadsExecutionPolicy(turn_value_buffer=7,threads=1)
+-    t = TrackingTask((kick(pair[1]),schedule,kick(pair[2]));policy)
+-    beam = _tv_coordinates(Float64,false)
+-    control = _tv_coordinates(Float64,false)
+-    for count in (5,7)
+-        execute!(t,beam;turns=count)
+-    end
+-    @test bp.turns == [1,3,7,10]
+-    @test length(t.plan_cache) == 2 && calls == collect(0:11)
+-    for i in 1:12
+-        execute!(TrackingTask((kick(0.001*i),kick(-0.002*i));policy),control)
+-    end
+-    @test isequal(coordinate_arrays(beam),coordinate_arrays(control))
+-
+-    x = RandomWalk(1e-6;rng_id=9120398)
+-    tasks = ntuple(_->TrackingTask((kick(x),);policy),2)
+-    function attempt(task)
+-        b = _tv_coordinates(Float64,false)
+-        try
+-            execute!(task,b)
+-            return :advanced
+-        catch err
+-            err isa ArgumentError && occursin("another task",err.msg) || rethrow()
+-            return :refused
+-        end
+-    end
+-    attempts = map(task -> Threads.@spawn(attempt(task)),tasks)
+-    @test sort(collect(fetch.(attempts))) == [:advanced,:refused]
+-    @test sum(task.next_turn[] for task in tasks) == 1
+-end

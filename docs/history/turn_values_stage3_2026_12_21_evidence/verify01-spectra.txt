@@ -1,0 +1,28 @@
+turn-modulation spectra: turns = 65536, seed = 42, rng_id = 7, rng_method = philox, pink octaves = 16
+rules through ThinCrabCavitySpec{1}(394.0e6; strengthX=(2.0e-3,), phase=(rule,)), slot 1
+
+octave band (f_rev units)      bins      white       pink    (power, top octave = 1)
+  1.5e-05 .. 3.1e-05          2      0.000      0.642   (untrusted: too few bins)
+  4.6e-05 .. 9.2e-05          4      0.000      1.670   (untrusted: too few bins)
+  1.1e-04 .. 2.1e-04          8      0.000      0.738
+  2.3e-04 .. 4.6e-04         16      0.001      1.053
+  4.7e-04 .. 9.5e-04         32      0.003      1.234
+  9.6e-04 .. 1.9e-03         64      0.004      1.061
+  1.9e-03 .. 3.9e-03        128      0.009      1.177
+  3.9e-03 .. 7.8e-03        256      0.017      1.208
+  7.8e-03 .. 1.6e-02        512      0.031      1.241
+  1.6e-02 .. 3.1e-02       1024      0.064      1.177
+  3.1e-02 .. 6.2e-02       2048      0.129      1.115
+  6.2e-02 .. 1.2e-01       4096      0.249      1.057
+  1.2e-01 .. 2.5e-01       8192      0.501      0.996
+  2.5e-01 .. 5.0e-01      16384      1.000      1.000
+
+log2 power change per octave, least squares over the 12 trusted bands: white +0.984   pink +0.010   (expected +1 and 0)
+the note's definition (two-endpoint, all 14 bands):                   white +0.991   pink +0.049   (note: +1.09 and -0.11)
+sample rms about zero (sigma = 1):   white 0.9966   pink 0.9054   (pink bound [0.80, 1.25])
+sample std about the run's mean:     white 0.9966   pink 0.9022   (pink expectation 0.9683: E[s^2] = (N/(N-1)) (1 - (1/K) sum_k min(2^k, N)/N))
+pink offset on turn 40000 computed alone == sequence entry: true   (-1.324145e-02)
+
+verdicts: white slope within +1 +- 0.15: PASS; pink slope within 0 +- 0.2: PASS; pink rms within [0.8, 1.25]: PASS; stateless: PASS
+TM-SPECTRA white_slope=0.9839 pink_slope=0.0102 white_rms=0.9966 pink_rms=0.9054 stateless=true turns=65536 seed=42 verdict=PASS
+spectra exit 0

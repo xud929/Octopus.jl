@@ -1,0 +1,16 @@
+ERROR: LoadError: There was an error during testing
+in expression starting at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shard.jl:4
+map((e->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shard.jl:6 =#
+            e.name
+        end), report) = (:threads, :ranks, :shard, :turn_value_buffer)
+map((e->begin
+            #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shard.jl:6 =#
+            e.name
+        end), report) = (:threads, :ranks, :turn_value_buffer)
+Test Failed at /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shard.jl:7
+  Expression: count((e->begin
+                #= /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/evidence/shard.jl:7 =#
+                e.name === :shard && e.requested === :balanced
+            end), report) == 1
+   Evaluated: 0 == 1

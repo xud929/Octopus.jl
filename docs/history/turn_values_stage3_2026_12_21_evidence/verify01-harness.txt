@@ -1,0 +1,53 @@
+┌ Warning: Assignment to `series` in soft scope is ambiguous because a global variable by the same name exists: `series` will be treated as a new local. Disambiguate by using `local series` to suppress this warning or `global series` to assign to the existing global variable.
+└ @ /tmp/octopus-tv3.SMBvKM/verify01/test/examples/crab_cavity_noise.jl:1292
+execution policy = CPUThreadsExecutionPolicy
+crab_noise: rule = spectral, effective phase_rms = 1.0e-5 rad, effective strength_rel_rms = 0.0001 (scale 1.0), spectrum = pink, band = 1.52587890625e-5,0.5 cycles/turn, amplitudes = rayleigh, table_turns = 256 (the bin phases keyed on the run's seed 123456789 and the slots' rng_ids, as the white and pink rules are)
+table slot tccb_phase_noise_1: sample rms over the run's 128 turns = 1.2358185884678966e-5
+table slot tccb_phase_noise_2: sample rms over the run's 128 turns = 8.82933183064209e-6
+table slot tccb_strength_noise_1: sample rms over the run's 128 turns = 0.00012143404706340407
+table slot tccb_strength_noise_2: sample rms over the run's 128 turns = 9.115728970360724e-5
+table slot tcca_phase_noise_1: sample rms over the run's 128 turns = 1.0742368066207924e-5
+table slot tcca_phase_noise_2: sample rms over the run's 128 turns = 9.500394370630857e-6
+table slot tcca_strength_noise_1: sample rms over the run's 128 turns = 9.446795812084212e-5
+table slot tcca_strength_noise_2: sample rms over the run's 128 turns = 0.00010607546120209851
+chromaticity = (2.0, 2.0)
+kbb_scale = 1.0
+radiation = 1
+turns = 128
+n_macro = 512
+artifact = /home/cfsd/dxu/Library/Julia/Octopus/result/tv3/verify01-harness/123456789/crab_noise_spectral_x1.h5
+  /luminosity/strong_beam_1, /moments/weak_beam, /execution, /turn_values
+turn_values receipt: first_turn = 0, turns = 128, backend = CPUThreadsBackend
+  beam 1, index 2, tccb.phase[1]
+  beam 1, index 2, tccb.phase[2]
+  beam 1, index 2, tccb.strengthX[1]
+  beam 1, index 2, tccb.strengthX[2]
+  beam 1, index 2, tccb.strengthY[1]
+  beam 1, index 2, tccb.strengthY[2]
+  beam 1, index 8, tcca.phase[1]
+  beam 1, index 8, tcca.phase[2]
+  beam 1, index 8, tcca.strengthX[1]
+  beam 1, index 8, tcca.strengthX[2]
+  beam 1, index 8, tcca.strengthY[1]
+  beam 1, index 8, tcca.strengthY[2]
+turn_values provenance, /execution row 1
+  tccb_strength_noise_1 spectral rng_id = 14, lane = 4
+  tccb_strength_noise_2 spectral rng_id = 15, lane = 5
+  tccb_phase_noise_1 spectral rng_id = 11, lane = 1
+  tccb_phase_noise_2 spectral rng_id = 12, lane = 2
+  tcca_strength_noise_1 spectral rng_id = 24, lane = 4
+  tcca_strength_noise_2 spectral rng_id = 25, lane = 5
+  tcca_phase_noise_1 spectral rng_id = 21, lane = 1
+  tcca_phase_noise_2 spectral rng_id = 22, lane = 2
+series tccb_strength_noise_1: spectral table (rayleigh amplitudes), 128 entries == the table bitwise, rms = 0.00012143404706340407, sigma = 0.0001, ratio = 1.2143404706340406 (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = 0.044194173824159216 for a flat band of K = 128 bins)
+series tccb_strength_noise_2: spectral table (rayleigh amplitudes), 128 entries == the table bitwise, rms = 9.115728970360724e-5, sigma = 0.0001, ratio = 0.9115728970360724 (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = 0.044194173824159216 for a flat band of K = 128 bins)
+series tccb_phase_noise_1: spectral table (rayleigh amplitudes), 128 entries == the table bitwise, rms = 1.2358185884678966e-5, sigma = 1.0e-5, ratio = 1.2358185884678965 (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = 0.044194173824159216 for a flat band of K = 128 bins)
+series tccb_phase_noise_2: spectral table (rayleigh amplitudes), 128 entries == the table bitwise, rms = 8.82933183064209e-6, sigma = 1.0e-5, ratio = 0.882933183064209 (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = 0.044194173824159216 for a flat band of K = 128 bins)
+series tcca_strength_noise_1: spectral table (rayleigh amplitudes), 128 entries == the table bitwise, rms = 9.446795812084212e-5, sigma = 0.0001, ratio = 0.9446795812084212 (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = 0.044194173824159216 for a flat band of K = 128 bins)
+series tcca_strength_noise_2: spectral table (rayleigh amplitudes), 128 entries == the table bitwise, rms = 0.00010607546120209851, sigma = 0.0001, ratio = 1.0607546120209852 (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = 0.044194173824159216 for a flat band of K = 128 bins)
+series tcca_phase_noise_1: spectral table (rayleigh amplitudes), 128 entries == the table bitwise, rms = 1.0742368066207924e-5, sigma = 1.0e-5, ratio = 1.0742368066207924 (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = 0.044194173824159216 for a flat band of K = 128 bins)
+series tcca_phase_noise_2: spectral table (rayleigh amplitudes), 128 entries == the table bitwise, rms = 9.500394370630857e-6, sigma = 1.0e-5, ratio = 0.9500394370630856 (no pin: sigma is the expected rms; one sigma 1/(2 sqrt(K)) = 0.044194173824159216 for a flat band of K = 128 bins)
+readbacks: seed = 123456789 (ledger rng_seed), chrom = (2.0, 2.0), kbb_scale = 1.0, radiation = 1 (compiled line of 12 elements), device = NA (CPU)
+emittance estimator = sqrt(<x^2><px^2> - <x px>^2) from the central second moments; 128 moment rows, first at turn 0, last at turn 127; design eps_x = 1.128125e-8, eps_y = 1.0034722222222222e-9
+CRAB-NOISE rule=spectral scale=1.0 phase_rms=1.0e-5 strength_rel_rms=0.0001 chrom=2.0,2.0 table_file=none turns=128 n_macro=512 kbb_scale=1.0 radiation=1 seed=123456789 artifact=/home/cfsd/dxu/Library/Julia/Octopus/result/tv3/verify01-harness/123456789/crab_noise_spectral_x1.h5 eps_x_first=1.127439361217853e-8 eps_x_last=1.1268876255462303e-8 eps_y_first=1.0055058118951017e-9 eps_y_last=1.0067760961947451e-9 lumi_mean=1.0705123192873265e30 wall_s=46.50816893577576 ms_per_turn=363.3450698107481 ranks=1 threads=4 steady_ms_per_turn=NA record=true rms_tccb_strength_noise_1=0.00012143404706340407 rms_tccb_strength_noise_2=9.115728970360724e-5 rms_tccb_phase_noise_1=1.2358185884678966e-5 rms_tccb_phase_noise_2=8.82933183064209e-6 rms_tcca_strength_noise_1=9.446795812084212e-5 rms_tcca_strength_noise_2=0.00010607546120209851 rms_tcca_phase_noise_1=1.0742368066207924e-5 rms_tcca_phase_noise_2=9.500394370630857e-6 spectrum=pink band=1.52587890625e-5,0.5 amplitudes=rayleigh device=NA
+harness exit 0

@@ -1,0 +1,11 @@
+Precompiling packages...
+  36789.6 ms  ✓ Octopus
+  1 dependency successfully precompiled in 38 seconds. 156 already precompiled.
+Available strong-strong solvers:
+  - GaussianPICPoissonSolver
+  - GaussianPoissonSolver
+  - PICPoissonSolver
+  - SpectralPoissonSolver
+Use solver_help(PICPoissonSolver) or solver_option_schema(PICPoissonSolver).
+generator example passed
+public exit 0
