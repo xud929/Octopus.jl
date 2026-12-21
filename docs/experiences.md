@@ -4872,3 +4872,13 @@ can allocate on every assignment. Keep the wrapper as the input and store
 the bare realized element inline. Measure the row, the segment update and
 the launch conversion as well as complete turns. A timer stopping after
 the row omits the last two costs.
+
+## File comparison must work before knob installation
+
+The [stage 1a gate](history/audit_turn_values_gate_followup_2026_12_20.md)
+caught a snapshot change in a read-only tool. Normalizing aliases in
+`machine_diff` decodes a value, folds the name and writes the value
+again. Live lookup on that last step rejected two matching files with a
+knob the Julia session had never installed. Test both directions with a
+fresh name, including a structured expression and an invalid operator.
+Verify that neither the registry nor its epoch changed.

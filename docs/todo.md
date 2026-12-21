@@ -13,7 +13,7 @@ When an item below closes: move its row (with the closing measurements) to the
 archive under a dated note, and if it taught something reusable, add the
 lesson to `experiences.md`.
 
-Latest implementation closure is [stage 1a](history/turn_values_stage1a_2026_12_20.md) of the turn-value redesign. The [review](history/audit_turn_values_stage1a_2026_12_20.md) maps the regressions and the remaining scope.
+Latest implementation closure is [stage 1a](history/turn_values_stage1a_2026_12_20.md) of the turn-value redesign. The [review](history/audit_turn_values_stage1a_2026_12_20.md) maps the regressions and the remaining scope. The [gate follow-up](history/audit_turn_values_gate_followup_2026_12_20.md) covers file-only knob comparisons and CUDA benchmark discovery.
 
 ## Open, most actionable first
 

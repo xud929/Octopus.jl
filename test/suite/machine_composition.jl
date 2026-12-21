@@ -554,6 +554,19 @@ end
         @test knob_epoch() == epoch
         @test isempty(list_knobs("mdc_saved_diff"))
 
+        # A structured expression goes through the same offline fold.
+        # Keep the operator whitelist even with no live registry.
+        tree = Dict("op"=>"+", "args"=>["mdc_saved_diff.k1","TURN"])
+        qf["kn"] = Any[0.0, Dict("expr"=>tree)]
+        write(canonical, sprint(io -> TOML.print(io, doc; sorted=true)))
+        qf["k1"] = pop!(qf,"kn")[2]
+        write(authoring, sprint(io -> TOML.print(io, doc; sorted=true)))
+        @test isempty(machine_diff(canonical,authoring))
+        tree["op"] = "unsupported"
+        write(authoring, sprint(io -> TOML.print(io, doc; sorted=true)))
+        @test_throws ArgumentError machine_diff(canonical,authoring)
+        @test isempty(list_knobs("mdc_saved_diff")) && knob_epoch() == epoch
+
         typed = """
         format = 1
         [machine]

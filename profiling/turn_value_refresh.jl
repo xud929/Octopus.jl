@@ -1,4 +1,6 @@
 #=
+GATE-CUDA-ARM: args smoke mixed ; verdict "TURN-VALUE REFRESH COMPLETE cpu+cuda"
+
 Measure a stage 1a turn. Run at the project root on a quiet GPU machine.
   julia --startup-file=no --project=. --threads=4 profiling/turn_value_refresh.jl
 No environment switches. Optional "smoke" uses 257 particles. Pass "mixed" or "crab" to limit the roster.
@@ -154,6 +156,9 @@ function main()
     println("backend\ttype\tn\tlength\tdynamic\tbytes_per_100\thost_ns\tconvert_raw_ns\tconvert_ready_ns\tplain_ns\tlive_ns\thost_pct\ttotal_pct\tdigest")
     for device in devices, T in (Float32,Float64), count in counts
         one(T,count,device,"smoke" in ARGS)
+    end
+    if "smoke" in ARGS && true in devices
+        println("TURN-VALUE REFRESH COMPLETE cpu+cuda")
     end
 end
 main()

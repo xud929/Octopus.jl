@@ -4,7 +4,9 @@ _diff_document(machine::Machine) = TOML.parse(machine_toml(machine))
 _diff_document(lattice::Lattice) = _diff_document(Machine(lattice))
 function _diff_document(path::AbstractString)
     bundle = _load_machine_document(path)
-    return _normalize_diff_folds!(bundle.document, bundle.tables)
+    return Base.ScopedValues.with(_TURN_SNAPSHOT => _TurnSnapshot()) do
+        _normalize_diff_folds!(bundle.document, bundle.tables)
+    end
 end
 
 # Reuse the flexible constructor's fold, without constructing elements or
@@ -29,7 +31,7 @@ function _normalize_diff_folds!(document, tables)
             haskey(definition, "numeric_type") &&
                 (T = _toml_decode_value(definition["numeric_type"], _toml_element_hint(meta, :numeric_type),
                                         _toml_at(ctx, "numeric_type")))
-            ctx = _TomlContext(T, tables, ctx.where)
+            ctx = _TomlContext(T, tables, ctx.where; check_live_knobs=false)
             params = Dict{Symbol,Any}(Symbol(key) => value for (key, value) in definition if key != "kind")
             for key in touched
                 haskey(params, key) || continue
@@ -50,9 +52,7 @@ function _normalize_diff_folds!(document, tables)
 end
 function _diff_fold_value(value, hint, ctx)
     if value isa AbstractDict && Set(keys(value)) == Set(("expr",))
-        text = value["expr"]
-        text isa AbstractString || _toml_refuse(ctx, "a knob expression must be a string")
-        return _lower_knob(Meta.parse(String(text)))
+        return _toml_decode_knob_expression(value["expr"], ctx; validate=false)
     elseif value isa AbstractVector
         return Tuple(_diff_fold_value(v, nothing, ctx) for v in value)
     elseif value isa AbstractDict && Set(keys(value)) in (Set(("tuple",)), Set(("vector",)))

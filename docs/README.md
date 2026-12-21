@@ -1026,7 +1026,8 @@ frozen pre-2026-08-16 TODO ledger is [`todo_ledger_archive.md`](history/todo_led
   the review's first pass (3 Major, 7 Minor, 7 Note), the gate, the owner's questions.
 - [Turn values, stage 1a](history/turn_values_stage1a_2026_12_20.md) covers the
   program and expression interface, host refresh, live reference energy,
-  preservation and timings. See the [neighbour audit](history/audit_turn_values_stage1a_2026_12_20.md).
+  preservation and timings. See the [neighbour audit](history/audit_turn_values_stage1a_2026_12_20.md)
+  and [gate follow-up](history/audit_turn_values_gate_followup_2026_12_20.md).
 <!-- indexed-wholesale: history/turn_values_stage1a_2026_12_20_evidence -->
 <!-- indexed-wholesale: history/audit_turn_values_stage1a_2026_12_20_unit_reports -->
 - [`turn_values_stage0_2026_12_20.md`](history/turn_values_stage0_2026_12_20.md) —

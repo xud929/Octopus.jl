@@ -535,7 +535,7 @@ end
 # ---------------------------------------------------------------------------
 
 """
-    _TomlContext(numeric_type, tables, where)
+    _TomlContext(numeric_type, tables, where; check_live_knobs=true)
 
 What the codec carries while it walks: `numeric_type`, the lattice's numeric
 type (`Float64` outside a lattice), which re-narrows floats on reading and
@@ -549,7 +549,9 @@ struct _TomlContext
     numeric_type::Type
     tables::Union{Nothing,AbstractDict}
     where::Vector{String}
+    check_live_knobs::Bool
 end
+_TomlContext(T, tables, path; check_live_knobs=true) = _TomlContext(T, tables, path, check_live_knobs)
 _TomlContext(; numeric_type::Type=Float64, tables=Dict{String,Any}()) =
     _TomlContext(numeric_type, tables, String[])
 
@@ -562,7 +564,7 @@ The context one level down, for the messages: the same numeric type and
 tables, `where` extended by `segment`.
 """
 _toml_at(ctx::_TomlContext, segment::AbstractString) =
-    _TomlContext(ctx.numeric_type, ctx.tables, vcat(ctx.where, String(segment)))
+    _TomlContext(ctx.numeric_type, ctx.tables, vcat(ctx.where, String(segment)), ctx.check_live_knobs)
 
 """
     _toml_refuse(ctx::_TomlContext, message::AbstractString)
@@ -1004,7 +1006,9 @@ end
 # order, independent of the lattice's tracking precision.
 function _toml_expression(node, ctx)
     _toml_located(ctx) do
-        lock(() -> _validate_refs_locked(node), _KNOB_LOCK)
+        # File-only alias normalization has no live registry. Its input
+        # has already gone through the same expression grammar as a read.
+        ctx.check_live_knobs && lock(() -> _validate_refs_locked(node), _KNOB_LOCK)
         node isa TurnSource && _require_turn_column(node)
     end
     return _toml_expression_tree(node, ctx)
